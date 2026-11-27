@@ -4,7 +4,6 @@ import MultiVaultSubTab from './security/MultiVaultSubTab';
 import AuditSubTab from './security/AuditSubTab';
 
 const SecuritySettingsTab = ({
-  contentHeight,
   activeSubTab = 'clave-maestra',
   onMasterPasswordConfigured,
   onMasterPasswordChanged,
@@ -25,51 +24,27 @@ const SecuritySettingsTab = ({
   const currentSubTab = activeSubTab || 'clave-maestra';
 
   return (
-    <div
-      className="settings-tab-outer-wrapper"
-      style={{
-        height: contentHeight ? `${contentHeight}px` : '100%',
-        maxHeight: contentHeight ? `${contentHeight}px` : '100%',
-        minHeight: contentHeight ? `${contentHeight}px` : '100%',
-        overflow: 'hidden',
-        position: 'relative'
-      }}
-    >
-      <div style={{
-        height: '100%',
-        maxHeight: '100%',
-        minHeight: 0,
-        overflowY: 'auto',
-        overflowX: 'hidden',
-        position: 'absolute',
-        top: 0,
-        left: 0,
-        right: '8px',
-        bottom: 0,
-        width: 'calc(100% - 8px)',
-        padding: '1rem 1.5rem 1.5rem 1.5rem'
-      }}>
-        {currentSubTab === 'clave-maestra' && (
-          <MasterKeySubTab
-            onMasterPasswordConfigured={onMasterPasswordConfigured}
-            onMasterPasswordChanged={onMasterPasswordChanged}
-            onMasterKeyWiped={onMasterKeyWiped}
-            showToast={handleShowToast}
-            toastRef={toastRef}
-          />
-        )}
-        {currentSubTab === 'vaults' && (
-          <MultiVaultSubTab showToast={handleShowToast} />
-        )}
-        {currentSubTab === 'auditoria' && (
-          <AuditSubTab
-            onHide={onHide}
-            showToast={handleShowToast}
-            toastRef={toastRef}
-            isVisible={isVisible}
-          />
-        )}
-      </div>
+    <div style={{ height: '100%', minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+      {currentSubTab === 'clave-maestra' && (
+        <MasterKeySubTab
+          onMasterPasswordConfigured={onMasterPasswordConfigured}
+          onMasterPasswordChanged={onMasterPasswordChanged}
+          onMasterKeyWiped={onMasterKeyWiped}
+          showToast={handleShowToast}
+          toastRef={toastRef}
+        />
+      )}
+      {currentSubTab === 'vaults' && (
+        <MultiVaultSubTab showToast={handleShowToast} />
+      )}
+      {currentSubTab === 'auditoria' && (
+        <AuditSubTab
+          onHide={onHide}
+          showToast={handleShowToast}
+          toastRef={toastRef}
+          isVisible={isVisible}
+        />
+      )}
     </div>
   );
 };

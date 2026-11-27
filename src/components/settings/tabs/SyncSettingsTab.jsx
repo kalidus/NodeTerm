@@ -1,7 +1,27 @@
 import React, { useState } from 'react';
-import { Button } from 'primereact/button';
 import { useTranslation } from '../../../i18n/hooks/useTranslation';
 import SyncSettingsDialog from '../../SyncSettingsDialog';
+import { SettingsPage, SettingsSection, SettingRow } from '../../ui/SettingsPage';
+import Button from '../../ui/Button';
+import Icon from '../../ui/Icon';
+
+const SYNC_FEATURES = [
+  {
+    icon: 'ShieldCheck',
+    title: 'Cifrado extremo a extremo',
+    description: 'Tus conexiones, contraseñas y notas se cifran localmente antes de enviarse a tu servidor.'
+  },
+  {
+    icon: 'RefreshCw',
+    title: 'Automático o bajo demanda',
+    description: 'Sincronización periódica en segundo plano cada pocos minutos o manual cuando lo necesites.'
+  },
+  {
+    icon: 'Smartphone',
+    title: 'Multiplataforma',
+    description: 'Mantén el mismo espacio de trabajo en Windows, Linux y macOS usando tu propio Nextcloud.'
+  }
+];
 
 export const SyncSettingsTab = ({
   exportTreeToJson,
@@ -12,85 +32,44 @@ export const SyncSettingsTab = ({
   const [syncDialogVisible, setSyncDialogVisible] = useState(false);
 
   return (
-    <div className="general-settings-container" style={{ height: '100%', maxHeight: '100%', minHeight: 0, overflowY: 'auto', overflowX: 'hidden', position: 'absolute', top: 0, left: 0, right: '8px', bottom: 0, width: 'calc(100% - 8px)' }}>
-      {/* Header */}
-      <div className="general-settings-header-wrapper">
-        <div className="general-header-content">
-          <span className="general-header-icon protocol-dialog-header-icon">
-            <i className="pi pi-cloud"></i>
-          </span>
-          <div className="general-header-text">
-            <h3 className="general-header">{t('sync.title')}</h3>
-            <p className="general-description">Sincroniza tu configuración personal entre todos tus dispositivos usando Nextcloud</p>
-          </div>
-        </div>
-      </div>
-
-      {/* Contenido */}
-      <div className="general-settings-content sync-settings-content">
-        <div className="sync-main-content">
-          <div style={{ marginBottom: '2rem', textAlign: 'center' }}>
-            <i className="pi pi-cloud" style={{
-              fontSize: '4rem',
-              color: 'var(--primary-color)',
-              marginBottom: '1rem',
-              display: 'block'
-            }}></i>
-            <h3 style={{ margin: '0 0 1rem 0', color: 'var(--text-color)', textAlign: 'center' }}>
-              {t('sync.cloudTitle')}
-            </h3>
-            <p style={{
-              margin: '0 0 2rem 0',
-              color: 'var(--text-color-secondary)',
-              fontSize: '1rem',
-              textAlign: 'center'
-            }}>
-              {t('sync.description')}
-            </p>
-          </div>
-
-          <div style={{ marginBottom: '2rem', display: 'flex', justifyContent: 'center' }}>
+    <SettingsPage
+      title={t('sync.title')}
+      description="Sincroniza tu configuración y bóvedas cifradas entre todos tus dispositivos mediante Nextcloud."
+      showSavedIndicator={false}
+    >
+      <SettingsSection title={t('sync.cloudTitle')}>
+        <SettingRow
+          icon="Cloud"
+          label="Conexión con Nextcloud"
+          description={t('sync.description')}
+          control={
             <Button
-              label={t('sync.configure')}
-              icon="pi pi-cog"
+              variant="primary"
+              icon="Settings"
               onClick={() => setSyncDialogVisible(true)}
-              className="p-button-lg"
-              style={{
-                padding: '1rem 2rem',
-                fontSize: '1.1rem'
-              }}
-            />
-          </div>
+            >
+              {t('sync.configure')}
+            </Button>
+          }
+        />
+      </SettingsSection>
 
-          <div style={{ marginTop: '2rem', width: '100%' }}>
-            <div className="sync-features-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '2rem', textAlign: 'center' }}>
-              <div>
-                <i className="pi pi-shield" style={{ fontSize: '2rem', color: 'var(--green-500)', marginBottom: '1rem', display: 'block' }}></i>
-                <h4 style={{ margin: '0 0 0.5rem 0', color: 'var(--text-color)' }}>Seguro</h4>
-                <p style={{ margin: 0, color: 'var(--text-color-secondary)', fontSize: '0.9rem' }}>
-                  Tus datos se cifran y almacenan de forma segura en tu instancia de Nextcloud
-                </p>
+      <div className="nt-settings-grid-3">
+        {SYNC_FEATURES.map((feat) => (
+          <SettingsSection key={feat.title} padded>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--nt-space-2)' }}>
+              <Icon name={feat.icon} size={18} style={{ color: 'var(--nt-color-accent)' }} />
+              <div style={{ fontSize: 'var(--nt-text-md)', fontWeight: 'var(--nt-weight-medium)', color: 'var(--nt-color-text)' }}>
+                {feat.title}
               </div>
-              <div>
-                <i className="pi pi-sync" style={{ fontSize: '2rem', color: 'var(--blue-500)', marginBottom: '1rem', display: 'block' }}></i>
-                <h4 style={{ margin: '0 0 0.5rem 0', color: 'var(--text-color)' }}>Automático</h4>
-                <p style={{ margin: 0, color: 'var(--text-color-secondary)', fontSize: '0.9rem' }}>
-                  Sincronización automática cada 5 minutos o manual cuando lo necesites
-                </p>
-              </div>
-              <div>
-                <i className="pi pi-mobile" style={{ fontSize: '2rem', color: 'var(--orange-500)', marginBottom: '1rem', display: 'block' }}></i>
-                <h4 style={{ margin: '0 0 0.5rem 0', color: 'var(--text-color)' }}>Multiplataforma</h4>
-                <p style={{ margin: 0, color: 'var(--text-color-secondary)', fontSize: '0.9rem' }}>
-                  Funciona en Windows, macOS y Linux con la misma configuración
-                </p>
-              </div>
+              <p style={{ margin: 0, fontSize: 'var(--nt-text-sm)', color: 'var(--nt-color-text-muted)', lineHeight: 'var(--nt-leading-normal)' }}>
+                {feat.description}
+              </p>
             </div>
-          </div>
-        </div>
+          </SettingsSection>
+        ))}
       </div>
 
-      {/* Diálogo de Sincronización */}
       <SyncSettingsDialog
         visible={syncDialogVisible}
         onHide={() => setSyncDialogVisible(false)}
@@ -98,7 +77,7 @@ export const SyncSettingsTab = ({
         importTreeFromJson={importTreeFromJson}
         sessionManager={sessionManager}
       />
-    </div>
+    </SettingsPage>
   );
 };
 

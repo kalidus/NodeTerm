@@ -1,7 +1,4 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Checkbox } from 'primereact/checkbox';
-import { InputText } from 'primereact/inputtext';
-import { Button } from 'primereact/button';
 import { Dropdown } from 'primereact/dropdown';
 import { useTranslation } from '../../../i18n/hooks/useTranslation';
 import { STORAGE_KEYS } from '../../../utils/constants';
@@ -14,23 +11,32 @@ import {
   formatShortcutLabel,
   shortcutFromKeyboardEvent,
   isValidShortcut,
+  DEFAULT_CONNECTION_SEARCH_SHORTCUT
 } from '../../../utils/keyboardShortcuts';
 import { setHomeTabIcon } from '../../../themes/home-tab-icons';
 import { setGroupTabIcon } from '../../../themes/group-tab-icons';
 import { HomeIconSelectorGrid, GroupIconSelectorGrid } from '../common/IconSelectorGrids';
+import {
+  SettingsPage,
+  SettingsSection,
+  SettingRow,
+  notifySettingSaved
+} from '../../ui/SettingsPage';
+import Toggle from '../../ui/Toggle';
+import Button from '../../ui/Button';
+import Kbd from '../../ui/Kbd';
 
 const INTERACTIVE_ICON_STORAGE_KEY = 'nodeterm_interactive_icon';
 
 const GeneralSettingsTab = ({
-  contentHeight,
   defaultLocalTerminal,
   defaultTerminalOptions = [],
   terminalOptionsReady = true,
   onDefaultTerminalChange
 }) => {
   const { t, locale, setLocale, availableLocales } = useTranslation('settings');
+  const mountedRef = useRef(false);
 
-  // Estados de comportamiento
   const [lockHomeButton, setLockHomeButton] = useState(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEYS.LOCK_HOME_BUTTON);
@@ -71,88 +77,72 @@ const GeneralSettingsTab = ({
 
   const sidebarStartCollapsedUserChangeRef = useRef(false);
 
-  // Atajo de teclado para buscar conexiones
   const [connectionSearchShortcut, setConnectionSearchShortcutState] = useState(() => getConnectionSearchShortcut());
-  const [isCapturingConnectionSearchShortcut, setIsCapturingConnectionSearchShortcut] = useState(false);
-  const connectionSearchShortcutInputRef = useRef(null);
+  const [isCapturingShortcut, setIsCapturingShortcut] = useState(false);
 
-  // Iconos de Home y Grupos
-  const [selectedHomeIcon, setSelectedHomeIcon] = useState(() => {
-    return localStorage.getItem('nodeterm_home_tab_icon') || 'home';
-  });
+  const [selectedHomeIcon, setSelectedHomeIcon] = useState(
+    () => localStorage.getItem('nodeterm_home_tab_icon') || 'home'
+  );
+  const [selectedGroupIcon, setSelectedGroupIcon] = useState(
+    () => localStorage.getItem('nodeterm_group_tab_icon') || 'folder'
+  );
 
-  const [selectedGroupIcon, setSelectedGroupIcon] = useState(() => {
-    return localStorage.getItem('nodeterm_group_tab_icon') || 'folder';
-  });
+  useEffect(() => {
+    mountedRef.current = true;
+  }, []);
 
-  // Guardar lockHomeButton
   useEffect(() => {
     try {
       localStorage.setItem(STORAGE_KEYS.LOCK_HOME_BUTTON, JSON.stringify(lockHomeButton));
       persistSyncedSetting(STORAGE_KEYS.LOCK_HOME_BUTTON, lockHomeButton);
-      window.dispatchEvent(new CustomEvent('lock-home-button-changed', {
-        detail: { locked: lockHomeButton }
-      }));
+      window.dispatchEvent(new CustomEvent('lock-home-button-changed', { detail: { locked: lockHomeButton } }));
     } catch (e) {
       console.warn('Error saving lockHomeButton:', e);
     }
   }, [lockHomeButton]);
 
-  // Guardar interactiveIcon
   useEffect(() => {
     try {
       localStorage.setItem(INTERACTIVE_ICON_STORAGE_KEY, JSON.stringify(interactiveIcon));
       persistSyncedSetting(INTERACTIVE_ICON_STORAGE_KEY, interactiveIcon);
-      window.dispatchEvent(new CustomEvent('interactive-icon-changed', {
-        detail: { interactive: interactiveIcon }
-      }));
+      window.dispatchEvent(new CustomEvent('interactive-icon-changed', { detail: { interactive: interactiveIcon } }));
     } catch (e) {
       console.warn('Error saving interactiveIcon:', e);
     }
   }, [interactiveIcon]);
 
-  // Guardar sidebarStartCollapsed
   useEffect(() => {
     try {
       localStorage.setItem(STORAGE_KEYS.SIDEBAR_START_COLLAPSED, JSON.stringify(sidebarStartCollapsed));
       persistSyncedSetting(STORAGE_KEYS.SIDEBAR_START_COLLAPSED, sidebarStartCollapsed);
       if (sidebarStartCollapsedUserChangeRef.current) {
-        window.dispatchEvent(new CustomEvent('sidebar-collapsed-changed', {
-          detail: { collapsed: sidebarStartCollapsed }
-        }));
+        window.dispatchEvent(new CustomEvent('sidebar-collapsed-changed', { detail: { collapsed: sidebarStartCollapsed } }));
       }
     } catch (e) {
       console.warn('Error saving sidebarStartCollapsed:', e);
     }
   }, [sidebarStartCollapsed]);
 
-  // Guardar mainFrameHeaderStartCollapsed
   useEffect(() => {
     try {
       localStorage.setItem(STORAGE_KEYS.MAIN_FRAME_HEADER_START_COLLAPSED, mainFrameHeaderStartCollapsed.toString());
       persistSyncedSetting(STORAGE_KEYS.MAIN_FRAME_HEADER_START_COLLAPSED, mainFrameHeaderStartCollapsed.toString());
-      window.dispatchEvent(new CustomEvent('main-frame-header-collapsed-changed', {
-        detail: { collapsed: mainFrameHeaderStartCollapsed }
-      }));
+      window.dispatchEvent(new CustomEvent('main-frame-header-collapsed-changed', { detail: { collapsed: mainFrameHeaderStartCollapsed } }));
     } catch (e) {
       console.warn('Error saving mainFrameHeaderStartCollapsed:', e);
     }
   }, [mainFrameHeaderStartCollapsed]);
 
-  // Guardar localTelemetryEnabled
   useEffect(() => {
     try {
       localStorage.setItem(STORAGE_KEYS.LOCAL_TELEMETRY_ENABLED, String(localTelemetryEnabled));
       persistSyncedSetting(STORAGE_KEYS.LOCAL_TELEMETRY_ENABLED, String(localTelemetryEnabled));
-      window.dispatchEvent(new CustomEvent('local-telemetry-enabled-changed', {
-        detail: { enabled: localTelemetryEnabled }
-      }));
+      window.dispatchEvent(new CustomEvent('local-telemetry-enabled-changed', { detail: { enabled: localTelemetryEnabled } }));
     } catch (e) {
       console.warn('Error saving localTelemetryEnabled:', e);
     }
   }, [localTelemetryEnabled]);
 
-  // Guardar iconos seleccionados
   useEffect(() => {
     setHomeTabIcon(selectedHomeIcon);
   }, [selectedHomeIcon]);
@@ -161,17 +151,12 @@ const GeneralSettingsTab = ({
     setGroupTabIcon(selectedGroupIcon);
   }, [selectedGroupIcon]);
 
-  // Escuchar eventos externos de sincronización
   useEffect(() => {
     const reloadBehaviorFromStorage = () => {
       try {
         const lock = localStorage.getItem(STORAGE_KEYS.LOCK_HOME_BUTTON);
         if (lock !== null) {
-          try {
-            setLockHomeButton(JSON.parse(lock));
-          } catch {
-            setLockHomeButton(lock === 'true');
-          }
+          try { setLockHomeButton(JSON.parse(lock)); } catch { setLockHomeButton(lock === 'true'); }
         }
         const icon = localStorage.getItem(INTERACTIVE_ICON_STORAGE_KEY);
         if (icon !== null) setInteractiveIcon(JSON.parse(icon));
@@ -196,372 +181,259 @@ const GeneralSettingsTab = ({
     };
   }, []);
 
-  // Captura de atajos de teclado
-  const startConnectionSearchShortcutCapture = () => {
-    setIsCapturingConnectionSearchShortcut(true);
-    setTimeout(() => {
-      connectionSearchShortcutInputRef.current?.focus();
-    }, 0);
-  };
-
-  const handleResetConnectionSearchShortcut = () => {
-    const defaultShortcut = resetConnectionSearchShortcut();
-    setConnectionSearchShortcutState(defaultShortcut);
-    setIsCapturingConnectionSearchShortcut(false);
-  };
-
   useEffect(() => {
-    if (!isCapturingConnectionSearchShortcut) return;
-
+    if (!isCapturingShortcut) return;
     const handleKeyDown = (e) => {
       e.preventDefault();
       e.stopPropagation();
-
       if (e.key === 'Escape') {
-        setIsCapturingConnectionSearchShortcut(false);
+        setIsCapturingShortcut(false);
         return;
       }
-
       const parsed = shortcutFromKeyboardEvent(e);
       if (!parsed || !isValidShortcut(parsed)) return;
-
       setConnectionSearchShortcut(parsed);
       setConnectionSearchShortcutState(parsed);
-      setIsCapturingConnectionSearchShortcut(false);
+      setIsCapturingShortcut(false);
+      notifySettingSaved();
     };
-
     window.addEventListener('keydown', handleKeyDown, true);
     return () => window.removeEventListener('keydown', handleKeyDown, true);
-  }, [isCapturingConnectionSearchShortcut]);
+  }, [isCapturingShortcut]);
+
+  const apply = (setter, val) => {
+    setter(val);
+    if (mountedRef.current) notifySettingSaved();
+  };
+
+  const handleResetShortcut = () => {
+    const defaultShortcut = resetConnectionSearchShortcut();
+    setConnectionSearchShortcutState(defaultShortcut);
+    setIsCapturingShortcut(false);
+    notifySettingSaved();
+  };
+
+  const formattedShortcut = formatShortcutLabel(connectionSearchShortcut, locale);
+  const shortcutKeys = formattedShortcut ? formattedShortcut.split('+').map(k => k.trim()).filter(Boolean) : [];
+  const defaultShortcutLabel = DEFAULT_CONNECTION_SEARCH_SHORTCUT
+    ? formatShortcutLabel(DEFAULT_CONNECTION_SEARCH_SHORTCUT, locale)
+    : '';
+  const isShortcutModified = Boolean(defaultShortcutLabel && formattedShortcut !== defaultShortcutLabel);
 
   return (
-    <div className="settings-tab-outer-wrapper" style={{ height: `${contentHeight}px`, maxHeight: `${contentHeight}px`, minHeight: `${contentHeight}px`, overflow: 'hidden', position: 'relative' }}>
-      <div className="general-settings-container" style={{ height: '100%', maxHeight: '100%', minHeight: 0, overflowY: 'auto', overflowX: 'hidden', position: 'absolute', top: 0, left: 0, right: '8px', bottom: 0, width: 'calc(100% - 8px)' }}>
-        {/* Header */}
-        <div className="general-settings-header-wrapper" style={{ flexShrink: 0 }}>
-          <div className="general-header-content">
-            <span className="general-header-icon protocol-dialog-header-icon">
-              <i className="pi pi-sliders-h"></i>
-            </span>
-            <div className="general-header-text">
-              <h3 className="general-header">{t('general.title')}</h3>
-              <p className="general-description">{t('description')}</p>
+    <SettingsPage title={t('general.title')} description={t('description')}>
+      <SettingsSection title={t('language.title')}>
+        <SettingRow
+          icon="Languages"
+          label={t('language.select')}
+          htmlFor="language-select"
+          description={t('language.description')}
+          control={
+            <Dropdown
+              id="language-select"
+              value={locale}
+              options={availableLocales.map(loc => ({
+                label: `${loc.flag} ${loc.name}`,
+                value: loc.code
+              }))}
+              onChange={(e) => {
+                setLocale(e.value);
+                notifySettingSaved();
+              }}
+              style={{ minWidth: '180px' }}
+            />
+          }
+        />
+
+        {defaultLocalTerminal !== undefined && onDefaultTerminalChange && (
+          <SettingRow
+            icon="Terminal"
+            label="Terminal local por defecto"
+            htmlFor="default-terminal"
+            description="Terminal que se abre al crear una nueva pestaña local."
+            control={
+              <Dropdown
+                id="default-terminal"
+                value={defaultLocalTerminal}
+                options={
+                  defaultTerminalOptions.length > 0
+                    ? defaultTerminalOptions
+                    : [{ label: 'PowerShell', value: 'powershell' }]
+                }
+                optionLabel="label"
+                optionValue="value"
+                onChange={(e) => {
+                  onDefaultTerminalChange(e.value);
+                  notifySettingSaved();
+                }}
+                placeholder="Seleccionar terminal"
+                style={{ minWidth: '200px' }}
+                disabled={!terminalOptionsReady || defaultTerminalOptions.length === 0}
+              />
+            }
+          />
+        )}
+      </SettingsSection>
+
+      <SettingsSection title={t('general.sections.behavior.title')}>
+        <SettingRow
+          icon="Lock"
+          label={t('general.sections.behavior.lockHomeButton.label')}
+          htmlFor="lock-home-button"
+          description={t('general.sections.behavior.lockHomeButton.description')}
+          modified={lockHomeButton !== false}
+          onReset={() => apply(setLockHomeButton, false)}
+          onRowClick={() => apply(setLockHomeButton, !lockHomeButton)}
+          control={
+            <Toggle
+              id="lock-home-button"
+              checked={lockHomeButton}
+              onChange={(val) => apply(setLockHomeButton, val)}
+            />
+          }
+        />
+
+        <SettingRow
+          icon="Sparkles"
+          label={t('general.sections.behavior.interactiveIcon.label')}
+          htmlFor="interactive-icon"
+          description={t('general.sections.behavior.interactiveIcon.description')}
+          modified={interactiveIcon !== false}
+          onReset={() => apply(setInteractiveIcon, false)}
+          onRowClick={() => apply(setInteractiveIcon, !interactiveIcon)}
+          control={
+            <Toggle
+              id="interactive-icon"
+              checked={interactiveIcon}
+              onChange={(val) => apply(setInteractiveIcon, val)}
+            />
+          }
+        />
+
+        <SettingRow
+          icon="PanelLeftClose"
+          label={t('general.sections.behavior.sidebarStartCollapsed.label')}
+          htmlFor="sidebar-start-collapsed"
+          description={t('general.sections.behavior.sidebarStartCollapsed.description')}
+          modified={sidebarStartCollapsed !== false}
+          onReset={() => {
+            sidebarStartCollapsedUserChangeRef.current = true;
+            apply(setSidebarStartCollapsed, false);
+          }}
+          onRowClick={() => {
+            sidebarStartCollapsedUserChangeRef.current = true;
+            apply(setSidebarStartCollapsed, !sidebarStartCollapsed);
+          }}
+          control={
+            <Toggle
+              id="sidebar-start-collapsed"
+              checked={sidebarStartCollapsed}
+              onChange={(val) => {
+                sidebarStartCollapsedUserChangeRef.current = true;
+                apply(setSidebarStartCollapsed, val);
+              }}
+            />
+          }
+        />
+
+        <SettingRow
+          icon="Maximize2"
+          label={t('general.sections.behavior.mainFrameHeaderStartCollapsed.label')}
+          htmlFor="main-frame-header-start-collapsed"
+          description={t('general.sections.behavior.mainFrameHeaderStartCollapsed.description')}
+          modified={mainFrameHeaderStartCollapsed !== false}
+          onReset={() => apply(setMainFrameHeaderCollapsed, false)}
+          onRowClick={() => apply(setMainFrameHeaderCollapsed, !mainFrameHeaderStartCollapsed)}
+          control={
+            <Toggle
+              id="main-frame-header-start-collapsed"
+              checked={mainFrameHeaderStartCollapsed}
+              onChange={(val) => apply(setMainFrameHeaderCollapsed, val)}
+            />
+          }
+        />
+
+        <SettingRow
+          icon="ChartColumn"
+          label={t('general.sections.behavior.localTelemetryEnabled.label')}
+          htmlFor="local-telemetry-enabled"
+          description={t('general.sections.behavior.localTelemetryEnabled.description')}
+          modified={localTelemetryEnabled !== true}
+          onReset={() => apply(setLocalTelemetryEnabled, true)}
+          onRowClick={() => apply(setLocalTelemetryEnabled, !localTelemetryEnabled)}
+          control={
+            <Toggle
+              id="local-telemetry-enabled"
+              checked={localTelemetryEnabled}
+              onChange={(val) => apply(setLocalTelemetryEnabled, val)}
+            />
+          }
+        />
+
+        <SettingRow
+          icon="Search"
+          label={t('general.sections.behavior.connectionSearchShortcut.label')}
+          description={t('general.sections.behavior.connectionSearchShortcut.description')}
+          hint={t('general.sections.behavior.connectionSearchShortcut.hint')}
+          modified={isShortcutModified}
+          onReset={handleResetShortcut}
+          control={
+            <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--nt-space-2)' }}>
+              {isCapturingShortcut ? (
+                <span style={{ fontSize: 'var(--nt-text-xs)', color: 'var(--nt-color-accent)', fontWeight: 500 }}>
+                  {t('general.sections.behavior.connectionSearchShortcut.capturePlaceholder')}
+                </span>
+              ) : (
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                  {shortcutKeys.map((k, idx) => (
+                    <Kbd key={`${k}-${idx}`}>{k}</Kbd>
+                  ))}
+                </span>
+              )}
+              <Button
+                variant={isCapturingShortcut ? 'primary' : 'secondary'}
+                size="sm"
+                onClick={() => setIsCapturingShortcut(prev => !prev)}
+              >
+                {isCapturingShortcut
+                  ? 'Cancelar'
+                  : t('general.sections.behavior.connectionSearchShortcut.change')}
+              </Button>
             </div>
-          </div>
-        </div>
+          }
+        />
+      </SettingsSection>
 
-        {/* Grid de 2 columnas para las secciones */}
-        <div className="general-settings-content">
-          {/* Columna Izquierda: Comportamiento */}
-          <div className="general-settings-column">
-            <div className="general-settings-section">
-              <div className="general-section-header">
-                <div className="general-section-icon">
-                  <i className="pi pi-sliders-h"></i>
-                </div>
-                <h4 className="general-section-title">{t('general.sections.behavior.title')}</h4>
-              </div>
+      <SettingsSection title={t('general.sections.visual.title')}>
+        <SettingRow
+          icon="House"
+          label={t('general.sections.visual.homeTabIcon.title')}
+          description={t('general.sections.visual.homeTabIcon.description')}
+          modified={selectedHomeIcon !== 'home'}
+          onReset={() => apply(setSelectedHomeIcon, 'home')}
+          control={
+            <HomeIconSelectorGrid
+              selected={selectedHomeIcon}
+              onSelect={(val) => apply(setSelectedHomeIcon, val)}
+            />
+          }
+        />
 
-              <div className="general-settings-options">
-                <div className="general-setting-card" onClick={() => setLockHomeButton(!lockHomeButton)}>
-                  <div className="general-setting-content">
-                    <div className="general-setting-icon lock">
-                      <i className="pi pi-lock"></i>
-                    </div>
-                    <div className="general-setting-info">
-                      <label htmlFor="lock-home-button" className="general-setting-label">
-                        {t('general.sections.behavior.lockHomeButton.label')}
-                      </label>
-                      <p className="general-setting-description">
-                        {t('general.sections.behavior.lockHomeButton.description')}
-                      </p>
-                    </div>
-                    <div className="general-setting-control" onClick={(e) => e.stopPropagation()}>
-                      <Checkbox
-                        id="lock-home-button"
-                        checked={lockHomeButton}
-                        onChange={(e) => setLockHomeButton(e.checked)}
-                      />
-                    </div>
-                  </div>
-                </div>
-
-                <div className="general-setting-card" onClick={() => setInteractiveIcon(!interactiveIcon)}>
-                  <div className="general-setting-content">
-                    <div className="general-setting-icon bolt">
-                      <i className="pi pi-bolt"></i>
-                    </div>
-                    <div className="general-setting-info">
-                      <label htmlFor="interactive-icon" className="general-setting-label">
-                        {t('general.sections.behavior.interactiveIcon.label')}
-                      </label>
-                      <p className="general-setting-description">
-                        {t('general.sections.behavior.interactiveIcon.description')}
-                      </p>
-                    </div>
-                    <div className="general-setting-control" onClick={(e) => e.stopPropagation()}>
-                      <Checkbox
-                        id="interactive-icon"
-                        checked={interactiveIcon}
-                        onChange={(e) => setInteractiveIcon(e.checked)}
-                      />
-                    </div>
-                  </div>
-                </div>
-
-                <div className="general-setting-card" onClick={() => {
-                  sidebarStartCollapsedUserChangeRef.current = true;
-                  setSidebarStartCollapsed(!sidebarStartCollapsed);
-                }}>
-                  <div className="general-setting-content">
-                    <div className="general-setting-icon collapse">
-                      <i className="pi pi-angle-left"></i>
-                    </div>
-                    <div className="general-setting-info">
-                      <label htmlFor="sidebar-start-collapsed" className="general-setting-label">
-                        {t('general.sections.behavior.sidebarStartCollapsed.label')}
-                      </label>
-                      <p className="general-setting-description">
-                        {t('general.sections.behavior.sidebarStartCollapsed.description')}
-                      </p>
-                    </div>
-                    <div className="general-setting-control" onClick={(e) => e.stopPropagation()}>
-                      <Checkbox
-                        id="sidebar-start-collapsed"
-                        checked={sidebarStartCollapsed}
-                        onChange={(e) => {
-                          sidebarStartCollapsedUserChangeRef.current = true;
-                          setSidebarStartCollapsed(e.checked);
-                        }}
-                      />
-                    </div>
-                  </div>
-                </div>
-
-                <div className="general-setting-card" onClick={() => setMainFrameHeaderCollapsed(!mainFrameHeaderStartCollapsed)}>
-                  <div className="general-setting-content">
-                    <div className="general-setting-icon">
-                      <i className="pi pi-window-maximize"></i>
-                    </div>
-                    <div className="general-setting-info">
-                      <label htmlFor="main-frame-header-start-collapsed" className="general-setting-label">
-                        {t('general.sections.behavior.mainFrameHeaderStartCollapsed.label')}
-                      </label>
-                      <p className="general-setting-description">
-                        {t('general.sections.behavior.mainFrameHeaderStartCollapsed.description')}
-                      </p>
-                    </div>
-                    <div className="general-setting-control" onClick={(e) => e.stopPropagation()}>
-                      <Checkbox
-                        id="main-frame-header-start-collapsed"
-                        checked={mainFrameHeaderStartCollapsed}
-                        onChange={(e) => setMainFrameHeaderCollapsed(e.checked)}
-                      />
-                    </div>
-                  </div>
-                </div>
-
-                <div className="general-setting-card" onClick={() => setLocalTelemetryEnabled(!localTelemetryEnabled)}>
-                  <div className="general-setting-content">
-                    <div className="general-setting-icon">
-                      <i className="pi pi-chart-bar"></i>
-                    </div>
-                    <div className="general-setting-info">
-                      <label htmlFor="local-telemetry-enabled" className="general-setting-label">
-                        {t('general.sections.behavior.localTelemetryEnabled.label')}
-                      </label>
-                      <p className="general-setting-description">
-                        {t('general.sections.behavior.localTelemetryEnabled.description')}
-                      </p>
-                    </div>
-                    <div className="general-setting-control" onClick={(e) => e.stopPropagation()}>
-                      <Checkbox
-                        id="local-telemetry-enabled"
-                        checked={localTelemetryEnabled}
-                        onChange={(e) => setLocalTelemetryEnabled(e.checked)}
-                      />
-                    </div>
-                  </div>
-                </div>
-
-                <div className="general-setting-card general-setting-card--shortcut">
-                  <div className="general-setting-content general-setting-content--shortcut">
-                    <div className="general-setting-icon">
-                      <i className="pi pi-search"></i>
-                    </div>
-                    <div className="general-setting-info">
-                      <label htmlFor="connection-search-shortcut" className="general-setting-label">
-                        {t('general.sections.behavior.connectionSearchShortcut.label')}
-                      </label>
-                      <p className="general-setting-description">
-                        {t('general.sections.behavior.connectionSearchShortcut.description')}
-                      </p>
-                      <p className="general-setting-description general-setting-hint">
-                        {t('general.sections.behavior.connectionSearchShortcut.hint')}
-                      </p>
-                    </div>
-                    <div
-                      className="general-setting-control general-setting-control--shortcut"
-                      data-capturing-shortcut={isCapturingConnectionSearchShortcut ? 'true' : 'false'}
-                      onClick={(e) => e.stopPropagation()}
-                    >
-                      <InputText
-                        id="connection-search-shortcut"
-                        ref={connectionSearchShortcutInputRef}
-                        readOnly
-                        value={isCapturingConnectionSearchShortcut
-                          ? t('general.sections.behavior.connectionSearchShortcut.capturePlaceholder')
-                          : formatShortcutLabel(connectionSearchShortcut, locale)}
-                        onBlur={() => setIsCapturingConnectionSearchShortcut(false)}
-                        className="general-setting-shortcut-input"
-                      />
-                      <Button
-                        type="button"
-                        label={t('general.sections.behavior.connectionSearchShortcut.change')}
-                        className="p-button-sm"
-                        onClick={startConnectionSearchShortcutCapture}
-                      />
-                      <Button
-                        type="button"
-                        label={t('general.sections.behavior.connectionSearchShortcut.reset')}
-                        className="p-button-sm p-button-text"
-                        onClick={handleResetConnectionSearchShortcut}
-                      />
-                    </div>
-                  </div>
-                </div>
-
-                {defaultLocalTerminal !== undefined && onDefaultTerminalChange && (
-                  <div className="general-setting-card">
-                    <div className="general-setting-content">
-                      <div className="general-setting-icon">
-                        <i className="pi pi-terminal"></i>
-                      </div>
-                      <div className="general-setting-info">
-                        <label htmlFor="default-terminal" className="general-setting-label">
-                          Terminal por Defecto
-                        </label>
-                        <p className="general-setting-description">
-                          Selecciona el terminal que se abrirá por defecto al crear una nueva pestaña local
-                        </p>
-                      </div>
-                      <div className="general-setting-control" onClick={(e) => e.stopPropagation()}>
-                        <Dropdown
-                          id="default-terminal"
-                          value={defaultLocalTerminal}
-                          options={defaultTerminalOptions.length > 0 ? defaultTerminalOptions : [{ label: 'PowerShell', value: 'powershell' }]}
-                          optionLabel="label"
-                          optionValue="value"
-                          onChange={(e) => onDefaultTerminalChange(e.value)}
-                          placeholder="Seleccionar terminal"
-                          style={{ minWidth: '200px' }}
-                          disabled={!terminalOptionsReady || defaultTerminalOptions.length === 0}
-                        />
-                      </div>
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
-
-          {/* Columna Derecha: Idioma & Personalización Visual */}
-          <div className="general-settings-column">
-            {/* Sección de Idioma */}
-            <div className="general-settings-section">
-              <div className="general-section-header">
-                <div className="general-section-icon">
-                  <i className="pi pi-globe"></i>
-                </div>
-                <h4 className="general-section-title">{t('language.title')}</h4>
-              </div>
-
-              <div className="general-settings-options">
-                <div className="general-setting-card">
-                  <div className="general-setting-content">
-                    <div className="general-setting-icon" style={{ background: 'linear-gradient(135deg, #4CAF50 0%, #2196F3 100%)' }}>
-                      <i className="pi pi-language"></i>
-                    </div>
-                    <div className="general-setting-info">
-                      <label htmlFor="language-select" className="general-setting-label">
-                        {t('language.select')}
-                      </label>
-                      <p className="general-setting-description">
-                        {t('language.description')}
-                      </p>
-                    </div>
-                    <div className="general-setting-control" onClick={(e) => e.stopPropagation()} style={{ minWidth: '180px' }}>
-                      <Dropdown
-                        id="language-select"
-                        value={locale}
-                        options={availableLocales.map(loc => ({
-                          label: `${loc.flag} ${loc.name}`,
-                          value: loc.code
-                        }))}
-                        onChange={(e) => setLocale(e.value)}
-                        style={{ width: '100%' }}
-                      />
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Sección de Personalización Visual */}
-            <div className="general-settings-section">
-              <div className="general-section-header">
-                <div className="general-section-icon">
-                  <i className="pi pi-palette"></i>
-                </div>
-                <h4 className="general-section-title">{t('general.sections.visual.title')}</h4>
-              </div>
-
-              {/* Selector de Icono de Pestaña de Inicio */}
-              <div className="general-icon-selector-section">
-                <div className="general-selector-row-expandable">
-                  <div className="general-selector-info-group">
-                    <div className="general-selector-icon-compact">
-                      <i className="pi pi-home"></i>
-                    </div>
-                    <div className="general-selector-text-group">
-                      <span className="general-selector-title-compact">{t('general.sections.visual.homeTabIcon.title')}</span>
-                      <span className="general-selector-description-compact">{t('general.sections.visual.homeTabIcon.description')}</span>
-                    </div>
-                  </div>
-                  <div className="general-selector-action-wrapper">
-                    <HomeIconSelectorGrid
-                      selected={selectedHomeIcon}
-                      onSelect={setSelectedHomeIcon}
-                    />
-                  </div>
-                </div>
-              </div>
-
-              {/* Selector de Icono de Grupos */}
-              <div className="general-icon-selector-section">
-                <div className="general-selector-row-expandable">
-                  <div className="general-selector-info-group">
-                    <div className="general-selector-icon-compact">
-                      <i className="pi pi-th-large"></i>
-                    </div>
-                    <div className="general-selector-text-group">
-                      <span className="general-selector-title-compact">{t('general.sections.visual.groupTabIcon.title')}</span>
-                      <span className="general-selector-description-compact">{t('general.sections.visual.groupTabIcon.description')}</span>
-                    </div>
-                  </div>
-                  <div className="general-selector-action-wrapper">
-                    <GroupIconSelectorGrid
-                      selected={selectedGroupIcon}
-                      onSelect={setSelectedGroupIcon}
-                    />
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
+        <SettingRow
+          icon="LayoutGrid"
+          label={t('general.sections.visual.groupTabIcon.title')}
+          description={t('general.sections.visual.groupTabIcon.description')}
+          modified={selectedGroupIcon !== 'folder'}
+          onReset={() => apply(setSelectedGroupIcon, 'folder')}
+          control={
+            <GroupIconSelectorGrid
+              selected={selectedGroupIcon}
+              onSelect={(val) => apply(setSelectedGroupIcon, val)}
+            />
+          }
+        />
+      </SettingsSection>
+    </SettingsPage>
   );
 };
 

@@ -27,7 +27,7 @@ import ImportExportSettingsTab from './settings/tabs/ImportExportSettingsTab';
 import IntegrationsSettingsTab from './settings/tabs/IntegrationsSettingsTab';
 import InfoSettingsTab from './settings/tabs/InfoSettingsTab';
 
-import '../styles/components/settings-sidebar.css';
+import '../styles/components/ui/settings-page.css';
 import '../styles/components/tree-themes.css';
 
 const SettingsContent = ({
@@ -119,9 +119,36 @@ const SettingsContent = ({
   // Hook para internacionalización
   const { t } = useTranslation('settings');
 
+  // Recordar la última sección visitada cuando no se fuerza una por props
+  const LAST_SECTION_KEY = 'nodeterm_last_settings_section';
+  const savedSection = useMemo(() => {
+    try {
+      return JSON.parse(localStorage.getItem(LAST_SECTION_KEY) || 'null');
+    } catch {
+      return null;
+    }
+  }, []);
+
   // Estados para navegación con sidebar vertical
-  const [activeMainTab, setActiveMainTab] = useState(initialMainTab || propMainTab || 'general');
-  const [activeSubTab, setActiveSubTab] = useState(initialSubTab || propSubTab || null);
+  const [activeMainTab, setActiveMainTab] = useState(
+    initialMainTab || propMainTab || savedSection?.mainTab || 'general'
+  );
+  const [activeSubTab, setActiveSubTab] = useState(
+    initialMainTab || propMainTab
+      ? (initialSubTab || propSubTab || null)
+      : (savedSection?.subTab || null)
+  );
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        LAST_SECTION_KEY,
+        JSON.stringify({ mainTab: activeMainTab, subTab: activeSubTab })
+      );
+    } catch {
+      /* noop */
+    }
+  }, [activeMainTab, activeSubTab]);
 
   // Sincronizar sección activa desde props si está embebido o initialTab provisto
   useEffect(() => {
@@ -568,131 +595,39 @@ const SettingsContent = ({
         )}
 
         {/* Contenedor de Contenido */}
-        <div className="settings-content-wrapper" style={isEmbedded ? { display: 'flex', flexDirection: 'column', flex: 1, height: '100%', overflow: 'hidden' } : undefined}>
-          <style>{`
-            .settings-dialog-tabview .p-tabview-nav {
-              display: none !important;
-            }
-            .settings-dialog-tabview .p-tabview-panels {
-              height: 100% !important;
-              padding: 0 !important;
-              background: transparent !important;
-            }
-            .settings-dialog-tabview .p-tabview-panel {
-              height: 100% !important;
-              padding: 0 !important;
-              background: transparent !important;
-            }
-            .settings-dialog .settings-dialog-tabview .p-tabview-panel,
-            .p-dialog.settings-dialog .settings-dialog-tabview .p-tabview-panel {
-              min-height: var(--content-height, 1000px) !important;
-              height: var(--content-height, 1000px) !important;
-              max-height: var(--content-height, 1000px) !important;
-            }
-            .settings-dialog .settings-dialog-tabview .p-tabview-panel > div:first-child,
-            .p-dialog.settings-dialog .settings-dialog-tabview .p-tabview-panel > div:first-child {
-              height: var(--content-height, 1000px) !important;
-              max-height: var(--content-height, 1000px) !important;
-              min-height: var(--content-height, 1000px) !important;
-            }
-            .apariencia-tab-container {
-              height: 100% !important;
-              max-height: 100% !important;
-              min-height: 0 !important;
-              display: flex !important;
-              flex-direction: column !important;
-              overflow: hidden !important;
-            }
-            .presets-tab-wrapper {
-              flex: 1 !important;
-              overflow-y: auto !important;
-              padding-right: 4px;
-            }
-            .apariencia-tab-container > .style-picker-scroll-shell {
-              position: relative !important;
-              flex: 1 1 auto !important;
-              min-height: 0 !important;
-              height: 100% !important;
-              max-height: 100% !important;
-              overflow: hidden !important;
-            }
-            .style-picker-scroll-body.general-settings-container,
-            .style-picker-scroll-body {
-              position: absolute !important;
-              inset: 0 8px 0 0 !important;
-              overflow-y: scroll !important;
-              overflow-x: hidden !important;
-              height: auto !important;
-              max-height: none !important;
-              min-height: 0 !important;
-              display: block !important;
-              padding-bottom: 2rem !important;
-            }
-            .presets-tab-wrapper::-webkit-scrollbar {
-              width: 8px !important;
-              display: block !important;
-            }
-            .presets-tab-wrapper::-webkit-scrollbar-track {
-              background: rgba(0,0,0,0.1) !important;
-            }
-            .presets-tab-wrapper::-webkit-scrollbar-thumb {
-              background: rgba(255,255,255,0.1) !important;
-              border-radius: 4px !important;
-            }
-            .presets-tab-wrapper::-webkit-scrollbar-thumb:hover {
-              background: rgba(255,255,255,0.2) !important;
-            }
-          `}</style>
+        <div className="settings-content-wrapper">
           <TabView
             activeIndex={activeIndex}
             onTabChange={(e) => setActiveIndex(e.index)}
             className="settings-dialog-tabview"
           >
             {/* Tab 0: General */}
-            <TabPanel header={t('tabs.general')} leftIcon="pi pi-sliders-h" style={{ '--content-height': `${contentHeight}px` }}>
-              <div className="settings-tab-outer-wrapper" style={{ height: `${contentHeight}px`, maxHeight: `${contentHeight}px`, minHeight: `${contentHeight}px`, overflow: 'hidden', position: 'relative' }}>
-                <GeneralSettingsTab
-                  contentHeight={contentHeight}
-                  defaultLocalTerminal={defaultLocalTerminal}
-                  defaultTerminalOptions={defaultTerminalOptions}
-                  terminalOptionsReady={terminalOptionsReady}
-                  onDefaultTerminalChange={handleDefaultTerminalChange}
-                />
-              </div>
+            <TabPanel header={t('tabs.general')}>
+              <GeneralSettingsTab
+                contentHeight={contentHeight}
+                defaultLocalTerminal={defaultLocalTerminal}
+                defaultTerminalOptions={defaultTerminalOptions}
+                terminalOptionsReady={terminalOptionsReady}
+                onDefaultTerminalChange={handleDefaultTerminalChange}
+              />
             </TabPanel>
 
             {/* Tab 1: Seguridad */}
-            <TabPanel
-              header={
-                <span>
-                  <i className="pi pi-shield" style={{ marginRight: 8 }}></i>
-                  {t('sidebar.security') || 'Seguridad'}
-                </span>
-              }
-              style={{ '--content-height': `${contentHeight}px` }}
-            >
-              <div style={{
-                height: `${contentHeight}px`,
-                maxHeight: `${contentHeight}px`,
-                minHeight: `${contentHeight}px`,
-                overflow: 'hidden',
-                position: 'relative'
-              }}>
-                <SecuritySettingsTab
-                  contentHeight={contentHeight}
-                  activeSubTab={activeSubTab}
-                  toastRef={toastRef}
-                  onHide={onHide}
-                  isVisible={visible}
-                  onMasterPasswordConfigured={onMasterPasswordConfigured}
-                  onMasterPasswordChanged={onMasterPasswordChanged}
-                />
-              </div>
+            <TabPanel header={t('sidebar.security') || 'Seguridad'}>
+              <SecuritySettingsTab
+                contentHeight={contentHeight}
+                activeSubTab={activeSubTab}
+                toastRef={toastRef}
+                onHide={onHide}
+                isVisible={visible}
+                onMasterPasswordConfigured={onMasterPasswordConfigured}
+                onMasterPasswordChanged={onMasterPasswordChanged}
+              />
             </TabPanel>
 
             {/* Tab 2: Usuarios */}
-            <TabPanel header="Usuarios" leftIcon="pi pi-users" style={{ '--content-height': `${contentHeight}px` }}>
-              <div style={{ height: `${contentHeight}px`, maxHeight: `${contentHeight}px`, minHeight: `${contentHeight}px`, overflow: 'hidden', position: 'relative' }}>
+            <TabPanel header="Usuarios">
+              <div style={{ height: '100%', minHeight: 0, overflow: 'hidden', position: 'relative' }}>
                 <UsersSettingsTab
                   nodes={nodes}
                   onUpdatePassword={onUpdateUserPassword}
@@ -703,7 +638,7 @@ const SettingsContent = ({
             </TabPanel>
 
             {/* Tab 3: Apariencia */}
-            <TabPanel header={t('tabs.appearance')} leftIcon="pi pi-palette" style={{ '--content-height': `${contentHeight}px` }}>
+            <TabPanel header={t('tabs.appearance')}>
               <AppearanceSettingsTab
                 activeSubTab={activeSubTab}
                 toastRef={toastRef}
@@ -771,8 +706,8 @@ const SettingsContent = ({
             </TabPanel>
 
             {/* Tab 4: Apps */}
-            <TabPanel header={<span><i className="pi pi-th-large" style={{ marginRight: 8 }}></i>{t('sidebar.apps') || 'Apps'}</span>} style={{ '--content-height': `${contentHeight}px` }}>
-              <div style={{ height: `${contentHeight}px`, maxHeight: `${contentHeight}px`, minHeight: `${contentHeight}px`, overflow: 'hidden', position: 'relative' }}>
+            <TabPanel header={t('sidebar.apps') || 'Aplicaciones'}>
+              <div style={{ height: '100%', minHeight: 0, overflow: 'hidden', position: 'relative' }}>
                 <AppsTab
                   themeColors={{ primary: 'var(--primary-color)' }}
                   activeSubTab={activeSubTab}
@@ -782,7 +717,7 @@ const SettingsContent = ({
             </TabPanel>
 
             {/* Tab 5: Actualizaciones */}
-            <TabPanel header={t('updateChannels.updatesTitle')} leftIcon="pi pi-refresh" style={{ '--content-height': `${contentHeight}px` }}>
+            <TabPanel header={t('updateChannels.updatesTitle')}>
               <UpdatesSettingsTab
                 contentHeight={contentHeight}
                 toastRef={toastRef}
@@ -791,43 +726,35 @@ const SettingsContent = ({
             </TabPanel>
 
             {/* Tab 6: Sincronización */}
-            <TabPanel header={t('sync.title')} leftIcon="pi pi-cloud" style={{ '--content-height': `${contentHeight}px` }}>
-              <div style={{ height: `${contentHeight}px`, maxHeight: `${contentHeight}px`, minHeight: `${contentHeight}px`, overflow: 'hidden', position: 'relative' }}>
-                <SyncSettingsTab
-                  exportTreeToJson={exportTreeToJson}
-                  importTreeFromJson={importTreeFromJson}
-                  sessionManager={sessionManager}
-                />
-              </div>
+            <TabPanel header={t('sync.title')}>
+              <SyncSettingsTab
+                exportTreeToJson={exportTreeToJson}
+                importTreeFromJson={importTreeFromJson}
+                sessionManager={sessionManager}
+              />
             </TabPanel>
 
             {/* Tab 7: Importar / Exportar */}
-            <TabPanel header={t('sidebar.importExport') || 'Importar / Exportar'} leftIcon="pi pi-arrow-right-arrow-left" style={{ '--content-height': `${contentHeight}px` }}>
-              <div style={{ height: `${contentHeight}px`, maxHeight: `${contentHeight}px`, minHeight: `${contentHeight}px`, overflow: 'hidden', position: 'relative' }}>
-                <ImportExportSettingsTab
-                  wizardInitialSource={wizardInitialSource}
-                  setWizardInitialSource={setWizardInitialSource}
-                  wizardInitialStep={wizardInitialStep}
-                  setWizardInitialStep={setWizardInitialStep}
-                  handleImportComplete={handleImportComplete}
-                  toast={toastRef}
-                  nodes={nodes}
-                />
-              </div>
+            <TabPanel header={t('sidebar.importExport') || 'Importar / Exportar'}>
+              <ImportExportSettingsTab
+                wizardInitialSource={wizardInitialSource}
+                setWizardInitialSource={setWizardInitialSource}
+                wizardInitialStep={wizardInitialStep}
+                setWizardInitialStep={setWizardInitialStep}
+                handleImportComplete={handleImportComplete}
+                toast={toastRef}
+                nodes={nodes}
+              />
             </TabPanel>
 
             {/* Tab 8: Integraciones */}
-            <TabPanel header={t('sidebar.integrations') || 'Integraciones'} leftIcon="pi pi-link" style={{ '--content-height': `${contentHeight}px` }}>
-              <div style={{ height: `${contentHeight}px`, maxHeight: `${contentHeight}px`, minHeight: `${contentHeight}px`, overflow: 'hidden', position: 'relative' }}>
-                <IntegrationsSettingsTab toastRef={toastRef} />
-              </div>
+            <TabPanel header={t('sidebar.integrations') || 'Integraciones'}>
+              <IntegrationsSettingsTab toastRef={toastRef} />
             </TabPanel>
 
             {/* Tab 9: Información */}
-            <TabPanel header={t('info.title')} leftIcon="pi pi-info-circle" style={{ '--content-height': `${contentHeight}px` }}>
-              <div style={{ height: `${contentHeight}px`, maxHeight: `${contentHeight}px`, minHeight: `${contentHeight}px`, overflow: 'hidden', position: 'relative' }}>
-                <InfoSettingsTab />
-              </div>
+            <TabPanel header={t('info.title')}>
+              <InfoSettingsTab />
             </TabPanel>
           </TabView>
         </div>

@@ -322,7 +322,7 @@ export const UpdatesSettingsTab = ({
   };
 
   return (
-    <div style={{ height: `${contentHeight}px`, overflow: 'hidden' }}>
+    <div style={{ height: '100%', minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
       <AppUpdateTab 
         contentHeight={contentHeight}
         currentAppVersion={currentAppVersion}

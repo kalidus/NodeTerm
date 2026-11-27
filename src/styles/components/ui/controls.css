@@ -1,0 +1,236 @@
+/* ==========================================================================
+   UI Controls — Toggle, Button, Badge, Kbd
+   Solo consume tokens --nt-* (ver styles/tokens/tokens.css).
+   ========================================================================== */
+
+/* --- Toggle (Switch accesible) ------------------------------------------- */
+.nt-toggle {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 20px;
+  padding: 2px;
+  border: 1px solid var(--nt-color-border-strong);
+  border-radius: var(--nt-radius-full);
+  background: var(--nt-color-field-bg);
+  cursor: pointer;
+  transition:
+    background-color var(--nt-duration-fast) var(--nt-ease-standard),
+    border-color var(--nt-duration-fast) var(--nt-ease-standard);
+}
+
+.nt-toggle:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--nt-color-text) 32%, transparent);
+}
+
+.nt-toggle:focus-visible {
+  outline: 2px solid var(--nt-color-focus-ring);
+  outline-offset: 2px;
+}
+
+.nt-toggle.is-checked {
+  background: var(--nt-color-accent);
+  border-color: var(--nt-color-accent);
+}
+
+.nt-toggle.is-checked:hover:not(:disabled) {
+  background: var(--nt-color-accent-hover);
+  border-color: var(--nt-color-accent-hover);
+}
+
+.nt-toggle:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.nt-toggle__thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: var(--nt-radius-full);
+  background: var(--nt-color-text-muted);
+  box-shadow: var(--nt-shadow-1);
+  transform: translateX(0);
+  transition:
+    transform var(--nt-duration-base) var(--nt-ease-emphasized),
+    background-color var(--nt-duration-fast) var(--nt-ease-standard);
+}
+
+.nt-toggle.is-checked .nt-toggle__thumb {
+  background: var(--nt-color-accent-fg);
+  transform: translateX(16px);
+}
+
+/* --- Button -------------------------------------------------------------- */
+.nt-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--nt-space-1-5);
+  height: 32px;
+  padding: 0 var(--nt-space-3);
+  border: 1px solid transparent;
+  border-radius: var(--nt-radius-md);
+  font-family: var(--nt-font-ui);
+  font-size: var(--nt-text-base);
+  font-weight: var(--nt-weight-medium);
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    background-color var(--nt-duration-fast) var(--nt-ease-standard),
+    border-color var(--nt-duration-fast) var(--nt-ease-standard),
+    color var(--nt-duration-fast) var(--nt-ease-standard),
+    opacity var(--nt-duration-fast) var(--nt-ease-standard);
+}
+
+.nt-btn--sm {
+  height: 28px;
+  padding: 0 var(--nt-space-2-5, 10px);
+  font-size: var(--nt-text-sm);
+}
+
+.nt-btn--icon {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+}
+
+.nt-btn--icon.nt-btn--sm {
+  width: 26px;
+  height: 26px;
+}
+
+.nt-btn:focus-visible {
+  outline: 2px solid var(--nt-color-focus-ring);
+  outline-offset: 2px;
+}
+
+.nt-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.nt-btn--primary {
+  background: var(--nt-color-accent);
+  border-color: var(--nt-color-accent);
+  color: var(--nt-color-accent-fg);
+}
+
+.nt-btn--primary:hover:not(:disabled) {
+  background: var(--nt-color-accent-hover);
+  border-color: var(--nt-color-accent-hover);
+}
+
+.nt-btn--secondary {
+  background: var(--nt-color-field-bg);
+  border-color: var(--nt-color-border-strong);
+  color: var(--nt-color-text);
+}
+
+.nt-btn--secondary:hover:not(:disabled) {
+  background: var(--nt-color-hover);
+  border-color: color-mix(in srgb, var(--nt-color-text) 28%, transparent);
+}
+
+.nt-btn--ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--nt-color-text-muted);
+}
+
+.nt-btn--ghost:hover:not(:disabled) {
+  background: var(--nt-color-hover);
+  color: var(--nt-color-text);
+}
+
+.nt-btn--danger {
+  background: color-mix(in srgb, var(--nt-color-danger) 14%, transparent);
+  border-color: color-mix(in srgb, var(--nt-color-danger) 35%, transparent);
+  color: var(--nt-color-danger);
+}
+
+.nt-btn--danger:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--nt-color-danger) 22%, transparent);
+  border-color: color-mix(in srgb, var(--nt-color-danger) 50%, transparent);
+}
+
+.nt-btn__spinner {
+  animation: nt-spin 0.8s linear infinite;
+}
+
+@keyframes nt-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* --- Badge --------------------------------------------------------------- */
+.nt-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--nt-space-1);
+  height: 22px;
+  padding: 0 var(--nt-space-2);
+  border: 1px solid var(--nt-color-border);
+  border-radius: var(--nt-radius-full);
+  background: var(--nt-color-field-bg);
+  color: var(--nt-color-text-muted);
+  font-family: var(--nt-font-ui);
+  font-size: var(--nt-text-xs);
+  font-weight: var(--nt-weight-medium);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.nt-badge__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--nt-radius-full);
+  background: currentColor;
+}
+
+.nt-badge--accent {
+  background: var(--nt-color-selected);
+  border-color: color-mix(in srgb, var(--nt-color-accent) 32%, transparent);
+  color: var(--nt-color-accent);
+}
+
+.nt-badge--success {
+  background: color-mix(in srgb, var(--nt-color-success) 14%, transparent);
+  border-color: color-mix(in srgb, var(--nt-color-success) 32%, transparent);
+  color: var(--nt-color-success);
+}
+
+.nt-badge--warning {
+  background: color-mix(in srgb, var(--nt-color-warning) 14%, transparent);
+  border-color: color-mix(in srgb, var(--nt-color-warning) 32%, transparent);
+  color: var(--nt-color-warning);
+}
+
+.nt-badge--danger {
+  background: color-mix(in srgb, var(--nt-color-danger) 14%, transparent);
+  border-color: color-mix(in srgb, var(--nt-color-danger) 32%, transparent);
+  color: var(--nt-color-danger);
+}
+
+/* --- Kbd (Atajos de teclado) -------------------------------------------- */
+.nt-kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 var(--nt-space-1-5);
+  border: 1px solid var(--nt-color-border-strong);
+  border-bottom-width: 2px;
+  border-radius: var(--nt-radius-sm);
+  background: var(--nt-color-field-bg);
+  color: var(--nt-color-text);
+  font-family: var(--nt-font-mono);
+  font-size: var(--nt-text-xs);
+  font-weight: var(--nt-weight-medium);
+  line-height: 1;
+}

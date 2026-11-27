@@ -1,0 +1,798 @@
+/* ==========================================================================
+   Settings Shell & SettingsPage Primitives
+   --------------------------------------------------------------------------
+   Reemplaza settings-sidebar.css (752 líneas), general-settings.css (1014)
+   y security-settings.css (1039) con un único lenguaje sobrio estilo
+   VS Code / Linear / Raycast basado 100% en tokens --nt-*.
+   ========================================================================== */
+
+/* --- Scope de color sobre superficie de contenido/diálogo ---------------- */
+.settings-dialog-vertical,
+.nt-settings-page {
+  --nt-color-text: var(--ui-dialog-text, var(--ui-fg, #e5e7eb));
+  --nt-color-text-muted: color-mix(in srgb, var(--nt-color-text) 70%, transparent);
+  --nt-color-text-subtle: color-mix(in srgb, var(--nt-color-text) 50%, transparent);
+  --nt-color-text-disabled: color-mix(in srgb, var(--nt-color-text) 34%, transparent);
+
+  --nt-color-surface-dialog: var(--ui-dialog-bg, var(--ui-content-bg, #18181b));
+  --nt-color-surface-1: color-mix(in srgb, var(--nt-color-text) 3%, var(--nt-color-surface-dialog));
+  --nt-color-surface-2: color-mix(in srgb, var(--nt-color-text) 6%, var(--nt-color-surface-dialog));
+  --nt-color-surface-3: color-mix(in srgb, var(--nt-color-text) 10%, var(--nt-color-surface-dialog));
+
+  --nt-color-border: color-mix(in srgb, var(--nt-color-text) 10%, transparent);
+  --nt-color-border-strong: color-mix(in srgb, var(--nt-color-text) 18%, transparent);
+
+  --nt-color-hover: color-mix(in srgb, var(--nt-color-text) 5%, transparent);
+  --nt-color-pressed: color-mix(in srgb, var(--nt-color-text) 9%, transparent);
+  --nt-color-field-bg: color-mix(in srgb, var(--nt-color-text) 4.5%, transparent);
+  --nt-color-field-bg-focus: color-mix(in srgb, var(--nt-color-text) 7.5%, transparent);
+}
+
+/* --- Contenedor del diálogo / pestaña embebida de Ajustes ---------------- */
+.settings-dialog .p-dialog-content {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  margin: 0;
+  overflow: hidden;
+  position: relative;
+}
+
+.settings-tab-container.settings-embedded,
+.settings-dialog-vertical {
+  display: flex;
+  flex-direction: row;
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--nt-color-surface-dialog);
+  color: var(--nt-color-text);
+}
+
+.settings-sidebar {
+  width: clamp(232px, calc(236px + (var(--ui-font-size, 14px) - 14px) * 4), 276px);
+  flex-shrink: 0;
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding-top: var(--nt-space-2);
+  background: var(--ui-sidebar-bg, var(--nt-color-surface-1));
+  border-right: 1px solid var(--nt-color-border);
+  overflow: hidden;
+}
+
+.settings-content-wrapper {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--nt-color-surface-dialog);
+}
+
+/* Ocultar únicamente la barra del TabView raíz (sin tocar TabViews hijos como ThemeSelector) */
+.settings-content-wrapper > .settings-dialog-tabview {
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: transparent;
+  border: none;
+}
+
+.settings-content-wrapper > .settings-dialog-tabview > .p-tabview-nav,
+.settings-content-wrapper > .settings-dialog-tabview > .p-tabview-nav-container {
+  display: none !important;
+}
+
+.settings-content-wrapper > .settings-dialog-tabview > .p-tabview-panels {
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  border: none;
+  overflow: hidden;
+}
+
+.settings-content-wrapper > .settings-dialog-tabview > .p-tabview-panels > .p-tabview-panel {
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  border: none;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.settings-content-wrapper > .settings-dialog-tabview > .p-tabview-panels > .p-tabview-panel > div {
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+}
+
+.apariencia-tab-container {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.apariencia-tab-container > .theme-selector-container {
+  flex: 1;
+  min-height: 0;
+}
+
+.apariencia-tab-container > div:not(.theme-selector-container) {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.resize-handle {
+  transition: background-color var(--nt-duration-fast) var(--nt-ease-standard);
+}
+
+.resize-handle:hover {
+  background-color: color-mix(in srgb, var(--nt-color-accent) 45%, transparent);
+}
+
+/* --- SettingsPage -------------------------------------------------------- */
+.nt-settings-page {
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: var(--nt-space-6) var(--nt-space-8) var(--nt-space-10);
+  box-sizing: border-box;
+  font-family: var(--nt-font-ui);
+  color: var(--nt-color-text);
+  container-type: inline-size;
+}
+
+.aqp-embed .nt-settings-page {
+  padding: var(--nt-space-4);
+}
+
+@media (max-width: 760px) {
+  .nt-settings-page {
+    padding: var(--nt-space-4);
+  }
+}
+
+.nt-settings-page__inner {
+  width: 100%;
+  max-width: 920px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--nt-space-6);
+}
+
+.nt-settings-page--wide .nt-settings-page__inner {
+  max-width: 1140px;
+}
+
+/* --- Cabecera de página -------------------------------------------------- */
+.nt-settings-page__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--nt-space-4);
+  padding-bottom: var(--nt-space-4);
+  border-bottom: 1px solid var(--nt-color-border);
+}
+
+.nt-settings-page__heading {
+  min-width: 0;
+  flex: 1;
+}
+
+.nt-settings-page__title {
+  margin: 0;
+  color: var(--nt-color-text);
+  font-size: var(--nt-text-xl);
+  font-weight: var(--nt-weight-semibold);
+  letter-spacing: -0.015em;
+  line-height: var(--nt-leading-tight);
+}
+
+.nt-settings-page__description {
+  margin: var(--nt-space-1) 0 0;
+  color: var(--nt-color-text-muted);
+  font-size: var(--nt-text-base);
+  line-height: var(--nt-leading-normal);
+}
+
+.nt-settings-page__header-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--nt-space-2);
+  flex-shrink: 0;
+}
+
+/* Indicador discreto de guardado automático ("✓ Guardado") */
+.nt-saved-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--nt-space-1);
+  height: 24px;
+  padding: 0 var(--nt-space-2);
+  border-radius: var(--nt-radius-full);
+  background: color-mix(in srgb, var(--nt-color-success) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--nt-color-success) 30%, transparent);
+  color: var(--nt-color-success);
+  font-size: var(--nt-text-xs);
+  font-weight: var(--nt-weight-medium);
+  opacity: 0;
+  transform: translateY(-2px);
+  pointer-events: none;
+  transition:
+    opacity var(--nt-duration-base) var(--nt-ease-standard),
+    transform var(--nt-duration-base) var(--nt-ease-standard);
+}
+
+.nt-saved-pill.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* --- Sección de ajustes -------------------------------------------------- */
+.nt-settings-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nt-space-2);
+}
+
+.nt-settings-section--disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.nt-settings-section__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--nt-space-3);
+  padding: 0 var(--nt-space-0-5);
+}
+
+.nt-settings-section__head-text {
+  min-width: 0;
+}
+
+.nt-settings-section__title {
+  margin: 0;
+  color: var(--nt-color-text);
+  font-size: var(--nt-text-md);
+  font-weight: var(--nt-weight-semibold);
+  line-height: var(--nt-leading-tight);
+}
+
+.nt-settings-section__description {
+  margin: 2px 0 0;
+  color: var(--nt-color-text-muted);
+  font-size: var(--nt-text-sm);
+  line-height: var(--nt-leading-normal);
+}
+
+.nt-settings-section__card {
+  display: flex;
+  flex-direction: column;
+  background: var(--nt-color-surface-1);
+  border: 1px solid var(--nt-color-border);
+  border-radius: var(--nt-radius-lg);
+  overflow: hidden;
+}
+
+.nt-settings-section__body {
+  padding: var(--nt-space-4);
+}
+
+/* --- Fila de ajuste (SettingRow) ----------------------------------------- */
+.nt-setting-row {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--nt-space-3);
+  padding: var(--nt-space-3) var(--nt-space-4);
+  transition: background-color var(--nt-duration-fast) var(--nt-ease-standard);
+}
+
+.nt-setting-row + .nt-setting-row {
+  border-top: 1px solid var(--nt-color-border);
+}
+
+.nt-setting-row--clickable {
+  cursor: pointer;
+}
+
+.nt-setting-row--clickable:hover {
+  background: var(--nt-color-hover);
+}
+
+/* Indicador lateral sutil cuando difiere del valor por defecto (estilo VS Code) */
+.nt-setting-row.is-modified::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: var(--nt-space-2);
+  bottom: var(--nt-space-2);
+  width: 2px;
+  border-radius: var(--nt-radius-full);
+  background: var(--nt-color-accent);
+}
+
+.nt-setting-row__main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--nt-space-4);
+  min-width: 0;
+}
+
+.nt-setting-row--align-start .nt-setting-row__main {
+  align-items: flex-start;
+}
+
+.nt-setting-row__info {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--nt-space-3);
+  flex: 1;
+  min-width: 0;
+}
+
+.nt-setting-row__icon {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--nt-color-text-subtle);
+}
+
+.nt-setting-row__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.nt-setting-row__label-line {
+  display: flex;
+  align-items: center;
+  gap: var(--nt-space-2);
+  flex-wrap: wrap;
+}
+
+.nt-setting-row__label {
+  color: var(--nt-color-text);
+  font-size: var(--nt-text-md);
+  font-weight: var(--nt-weight-medium);
+  line-height: var(--nt-leading-tight);
+  cursor: inherit;
+}
+
+.nt-setting-row__description {
+  margin: 0;
+  color: var(--nt-color-text-muted);
+  font-size: var(--nt-text-sm);
+  line-height: var(--nt-leading-normal);
+}
+
+.nt-setting-row__hint {
+  margin: 2px 0 0;
+  color: var(--nt-color-text-subtle);
+  font-size: var(--nt-text-xs);
+  line-height: var(--nt-leading-normal);
+}
+
+.nt-setting-row__control {
+  display: flex;
+  align-items: center;
+  gap: var(--nt-space-2);
+  flex-shrink: 0;
+  max-width: 52%;
+}
+
+.nt-setting-row__reset {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: none;
+  border-radius: var(--nt-radius-sm);
+  background: transparent;
+  color: var(--nt-color-text-subtle);
+  cursor: pointer;
+  transition:
+    background-color var(--nt-duration-fast) var(--nt-ease-standard),
+    color var(--nt-duration-fast) var(--nt-ease-standard);
+}
+
+.nt-setting-row__reset:hover {
+  background: var(--nt-color-hover);
+  color: var(--nt-color-text);
+}
+
+.nt-setting-row__body {
+  padding-left: calc(var(--nt-icon-md) + var(--nt-space-3));
+}
+
+.nt-setting-row--no-icon .nt-setting-row__body {
+  padding-left: 0;
+}
+
+@container (max-width: 560px) {
+  .nt-setting-row__main {
+    flex-wrap: wrap;
+  }
+  .nt-setting-row__control {
+    max-width: 100%;
+    margin-left: auto;
+  }
+  .nt-setting-row__body {
+    padding-left: 0;
+  }
+}
+
+/* --- Grids y bloques auxiliares de Ajustes ------------------------------- */
+.nt-settings-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--nt-space-4);
+  align-items: start;
+}
+
+.nt-settings-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--nt-space-3);
+  align-items: start;
+}
+
+@container (max-width: 680px) {
+  .nt-settings-grid-2,
+  .nt-settings-grid-3 {
+    grid-template-columns: 1fr;
+  }
+}
+
+.nt-settings-preview {
+  padding: var(--nt-space-4);
+  background: var(--nt-color-surface-dialog);
+  border-bottom: 1px solid var(--nt-color-border);
+}
+
+.nt-settings-preview__label {
+  display: flex;
+  align-items: center;
+  gap: var(--nt-space-1-5);
+  margin-bottom: var(--nt-space-2);
+  color: var(--nt-color-text-subtle);
+  font-size: var(--nt-text-xs);
+  font-weight: var(--nt-weight-semibold);
+  letter-spacing: var(--nt-tracking-caps);
+  text-transform: uppercase;
+}
+
+.nt-code-block {
+  position: relative;
+  padding: var(--nt-space-3) var(--nt-space-4);
+  background: color-mix(in srgb, #000000 22%, var(--nt-color-surface-dialog));
+  border: 1px solid var(--nt-color-border);
+  border-radius: var(--nt-radius-md);
+  color: var(--nt-color-text);
+  font-family: var(--nt-font-mono);
+  font-size: var(--nt-text-sm);
+  line-height: 1.55;
+  overflow-x: auto;
+  margin: 0;
+}
+
+.nt-kv-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: var(--nt-space-3);
+  padding: var(--nt-space-3) var(--nt-space-4);
+}
+
+.nt-kv-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.nt-kv-item__label {
+  color: var(--nt-color-text-subtle);
+  font-size: var(--nt-text-xs);
+}
+
+.nt-kv-item__value {
+  color: var(--nt-color-text);
+  font-size: var(--nt-text-base);
+  font-weight: var(--nt-weight-medium);
+  font-family: var(--nt-font-mono);
+}
+
+/* --- Formularios verticales limpios (Seguridad / Clave maestra) ---------- */
+.nt-form-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nt-space-3);
+  padding: var(--nt-space-4);
+}
+
+.nt-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nt-space-1-5);
+}
+
+.nt-field__label {
+  color: var(--nt-color-text);
+  font-size: var(--nt-text-sm);
+  font-weight: var(--nt-weight-medium);
+}
+
+.nt-field .p-password,
+.nt-field .p-password-input,
+.nt-field .p-inputtext {
+  width: 100%;
+}
+
+.nt-form-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--nt-space-2);
+  padding-top: var(--nt-space-2);
+}
+
+/* --- Lista limpia de ítems (p. ej. Bóvedas) ------------------------------ */
+.nt-item-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.nt-item-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--nt-space-3);
+  padding: var(--nt-space-3) var(--nt-space-4);
+}
+
+.nt-item-row + .nt-item-row {
+  border-top: 1px solid var(--nt-color-border);
+}
+
+.nt-item-row__main {
+  display: flex;
+  align-items: center;
+  gap: var(--nt-space-3);
+  min-width: 0;
+  flex: 1;
+}
+
+.nt-item-row__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--nt-radius-md);
+  background: var(--nt-color-field-bg);
+  border: 1px solid var(--nt-color-border);
+  color: var(--nt-color-text-muted);
+  flex-shrink: 0;
+}
+
+.nt-item-row__icon.is-accent {
+  background: var(--nt-color-selected);
+  border-color: color-mix(in srgb, var(--nt-color-accent) 30%, transparent);
+  color: var(--nt-color-accent);
+}
+
+.nt-item-row__info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.nt-item-row__title-line {
+  display: flex;
+  align-items: center;
+  gap: var(--nt-space-2);
+}
+
+.nt-item-row__name {
+  color: var(--nt-color-text);
+  font-size: var(--nt-text-md);
+  font-weight: var(--nt-weight-medium);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nt-item-row__subtitle {
+  color: var(--nt-color-text-muted);
+  font-size: var(--nt-text-xs);
+}
+
+.nt-item-row__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--nt-space-1);
+  flex-shrink: 0;
+}
+
+.nt-empty-inline {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--nt-space-1-5);
+  padding: var(--nt-space-6) var(--nt-space-4);
+  text-align: center;
+  color: var(--nt-color-text-muted);
+}
+
+.nt-empty-inline__title {
+  margin: 0;
+  color: var(--nt-color-text);
+  font-size: var(--nt-text-base);
+  font-weight: var(--nt-weight-medium);
+}
+
+.nt-empty-inline__desc {
+  margin: 0;
+  color: var(--nt-color-text-subtle);
+  font-size: var(--nt-text-sm);
+}
+
+/* --- Armonización de controles PrimeReact dentro de SettingsPage --------- */
+.nt-settings-page .p-dropdown,
+.nt-settings-page .p-inputtext,
+.nt-settings-page .p-inputnumber-input {
+  min-height: 34px;
+  height: 34px;
+  border-radius: var(--nt-radius-md);
+  border-color: var(--nt-color-border-strong);
+  background: var(--nt-color-field-bg);
+  color: var(--nt-color-text);
+  font-family: var(--nt-font-ui);
+  font-size: var(--nt-text-base);
+}
+
+.nt-settings-page .p-dropdown:not(.p-disabled):hover,
+.nt-settings-page .p-inputtext:enabled:hover {
+  border-color: color-mix(in srgb, var(--nt-color-text) 28%, transparent);
+}
+
+.nt-settings-page .p-dropdown:not(.p-disabled).p-focus,
+.nt-settings-page .p-inputtext:enabled:focus {
+  border-color: var(--nt-color-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--nt-color-accent) 18%, transparent);
+}
+
+.nt-settings-page .p-dropdown .p-dropdown-label {
+  padding: 0 var(--nt-space-3);
+  display: flex;
+  align-items: center;
+  font-size: var(--nt-text-base);
+  color: var(--nt-color-text);
+}
+
+.nt-settings-page .p-dropdown .p-dropdown-trigger {
+  width: 30px;
+  color: var(--nt-color-text-subtle);
+}
+
+/* --- Cuadrícula de Presets visuales -------------------------------------- */
+.nt-preset-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: var(--nt-space-3);
+}
+
+.nt-preset-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nt-space-2);
+  padding: var(--nt-space-3);
+  border: 1px solid var(--nt-color-border);
+  border-radius: var(--nt-radius-lg);
+  background: var(--nt-color-surface-dialog);
+  transition:
+    border-color var(--nt-duration-fast) var(--nt-ease-standard),
+    background-color var(--nt-duration-fast) var(--nt-ease-standard);
+}
+
+.nt-preset-card:hover {
+  border-color: var(--nt-color-border-strong);
+  background: var(--nt-color-hover);
+}
+
+.nt-preset-card.is-active {
+  border-color: var(--nt-color-accent);
+  background: var(--nt-color-selected);
+}
+
+.nt-preset-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--nt-space-2);
+}
+
+.nt-preset-card__info {
+  display: flex;
+  align-items: center;
+  gap: var(--nt-space-2-5, 10px);
+  min-width: 0;
+  flex: 1;
+}
+
+.nt-preset-card__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--nt-radius-md);
+  background: var(--nt-color-field-bg);
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.nt-preset-card__meta {
+  min-width: 0;
+  flex: 1;
+}
+
+.nt-preset-card__name {
+  display: block;
+  color: var(--nt-color-text);
+  font-size: var(--nt-text-base);
+  font-weight: var(--nt-weight-semibold);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nt-preset-card__desc {
+  display: block;
+  color: var(--nt-color-text-muted);
+  font-size: var(--nt-text-xs);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nt-preset-card__footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--nt-space-1);
+  padding-top: var(--nt-space-1-5);
+  border-top: 1px solid var(--nt-color-border);
+}

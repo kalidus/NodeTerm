@@ -85,10 +85,7 @@ export const AppearanceSettingsTab = ({
   }, [setSidebarFontColor]);
 
   return (
-    <div
-      className="apariencia-tab-container"
-      style={{ right: '8px', width: 'calc(100% - 8px)', height: '100%', minHeight: 0 }}
-    >
+    <div className="apariencia-tab-container">
       {activeSubTab === 'interfaz' && (
         <ThemeSelector
           showPreview={true}
@@ -172,9 +169,7 @@ export const AppearanceSettingsTab = ({
       )}
 
       {activeSubTab === 'presets' && (
-        <div className="apariencia-tab-container presets-tab-wrapper">
-          <PresetSelector />
-        </div>
+        <PresetSelector />
       )}
 
       {activeSubTab === 'splash-screen' && (

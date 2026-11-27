@@ -1,9 +1,15 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useCallback, useEffect } from 'react';
 import { useTranslation } from '../i18n/hooks/useTranslation';
+import { SidePanel, NavSection, NavGroup, NavItem } from './ui/SidePanel';
+import {
+  SETTINGS_NAV,
+  settingsTargetKey,
+  resolveFilteredSettingsNav
+} from './settings/settingsNavConfig';
 
 /**
- * Componente de Sidebar de Navegación para SettingsDialog
- * Maneja la navegación vertical con items principales y subitems
+ * Navegación lateral dentro del diálogo modal SettingsDialog.
+ * Comparte la misma estructura, buscador e iconos Lucide que SettingsSidebar.
  */
 const SettingsSidebarNav = ({
   activeMainTab,
@@ -12,174 +18,110 @@ const SettingsSidebarNav = ({
   onSubTabChange
 }) => {
   const { t } = useTranslation('settings');
-  
-  const [expandedItems, setExpandedItems] = useState({ 
-    seguridad: true, 
-    apariencia: true 
+  const [query, setQuery] = useState('');
+  const [expandedGroups, setExpandedGroups] = useState({
+    apariencia: true,
+    seguridad: true,
+    exploradores: false,
+    pantallas: false,
+    integraciones: false
   });
 
-  const navigationStructure = useMemo(() => [
-    {
-      id: 'general',
-      label: t('sidebar.general'),
-      icon: 'pi pi-cog',
-      subitems: []
-    },
-    {
-      id: 'seguridad',
-      label: t('sidebar.security'),
-      icon: 'pi pi-shield',
-      subitems: [
-        { id: 'clave-maestra', label: t('sidebar.masterKey'), icon: 'pi pi-key' },
-        { id: 'vaults', label: 'Vaults', icon: 'pi pi-box' },
-        { id: 'auditoria', label: t('sidebar.audit'), icon: 'pi pi-video' }
-      ]
-    },
-    {
-      id: 'usuarios',
-      label: t('sidebar.users'),
-      icon: 'pi pi-users',
-      subitems: []
-    },
-    {
-      id: 'apariencia',
-      label: t('sidebar.appearance'),
-      icon: 'pi pi-palette',
-      subitems: [
-        { id: 'interfaz', label: t('sidebar.interface'), icon: 'pi pi-eye' },
-        { id: 'layouts', label: t('sidebar.layouts'), icon: 'pi pi-th-large' },
-        { id: 'pestanas', label: t('sidebar.tabs'), icon: 'pi pi-palette' },
-        { id: 'pagina-inicio', label: t('sidebar.homePage'), icon: 'pi pi-home' },
-        { id: 'terminal', label: t('sidebar.terminal'), icon: 'pi pi-desktop' },
-        { id: 'status-bar', label: t('sidebar.statusBar'), icon: 'pi pi-sliders-h' },
-        { id: 'explorador-sesiones', label: t('sidebar.sessionExplorer'), icon: 'pi pi-sitemap' },
-        { id: 'explorador-archivos', label: t('sidebar.fileExplorer'), icon: 'pi pi-folder-open' },
-        { id: 'presets', label: t('sidebar.presets'), icon: 'pi pi-star' },
-        { id: 'splash-screen', label: t('sidebar.splashScreen'), icon: 'pi pi-bolt' },
-        { id: 'unlock-screen', label: t('sidebar.unlockScreen'), icon: 'pi pi-lock' }
-      ]
-    },
-    {
-      id: 'apps',
-      label: t('sidebar.apps') || 'Apps',
-      icon: 'pi pi-th-large',
-      subitems: []
-    },
-    {
-      id: 'actualizaciones',
-      label: t('sidebar.updates'),
-      icon: 'pi pi-refresh',
-      subitems: []
-    },
-    {
-      id: 'sincronizacion',
-      label: t('sidebar.sync'),
-      icon: 'pi pi-cloud',
-      subitems: []
-    },
-    {
-      id: 'importar-exportar',
-      label: t('sidebar.importExport') || 'Importar / Exportar',
-      icon: 'pi pi-arrow-right-arrow-left',
-      subitems: []
-    },
-    {
-      id: 'integraciones',
-      label: t('sidebar.integrations') || 'Integraciones',
-      icon: 'pi pi-link',
-      subitems: [
-        { id: 'mcp', label: t('sidebar.mcp') || 'MCP', icon: 'pi pi-server' }
-      ]
-    },
-    {
-      id: 'informacion',
-      label: t('sidebar.info'),
-      icon: 'pi pi-info-circle',
-      subitems: []
-    }
-  ], [t]);
+  const tr = useCallback((key, fallback) => {
+    if (!key) return fallback || '';
+    const value = t(key);
+    return value && value !== key ? value : (fallback || '');
+  }, [t]);
 
-  const toggleExpandItem = (itemId) => {
-    setExpandedItems(prev => ({
-      ...prev,
-      [itemId]: !prev[itemId]
-    }));
-  };
+  // Normalizar activeSubTab por defecto cuando un tab con hijos no trae subTab explícito
+  const resolvedSubTab = useMemo(() => {
+    if (activeSubTab) return activeSubTab;
+    if (activeMainTab === 'apariencia') return 'interfaz';
+    if (activeMainTab === 'seguridad') return 'clave-maestra';
+    if (activeMainTab === 'integraciones') return 'mcp';
+    return null;
+  }, [activeMainTab, activeSubTab]);
 
-  const handleMainItemClick = (tabId) => {
-    const item = navigationStructure.find(i => i.id === tabId);
-    
-    if (item && item.subitems.length === 0) {
-      // Item SIN subitems: cambiar el tab
-      onMainTabChange(tabId);
-      onSubTabChange(null);
-      console.log(`[SettingsSidebarNav] Main item clicked (sin subitems): ${tabId}`);
-    } else if (item && item.subitems.length > 0) {
-      // Item CON subitems: si no estaba activo, activar el primer subitem
-      if (activeMainTab !== tabId) {
-        onMainTabChange(tabId);
-        onSubTabChange(item.subitems[0].id);
+  const activeKey = settingsTargetKey([activeMainTab || 'general', resolvedSubTab]);
+
+  // Asegurar que el grupo que contiene el item activo esté expandido
+  useEffect(() => {
+    for (const section of SETTINGS_NAV) {
+      for (const entry of section.entries) {
+        if (entry.children?.some(c => settingsTargetKey(c.target) === activeKey)) {
+          setExpandedGroups(prev => (prev[entry.id] ? prev : { ...prev, [entry.id]: true }));
+          return;
+        }
       }
-      console.log(`[SettingsSidebarNav] Item con subitems clickeado: ${tabId}`);
     }
-  };
+  }, [activeKey]);
 
-  const handleSubItemClick = (subitemId, parentId) => {
-    setExpandedItems(prev => ({ ...prev, [parentId]: true }));
-    // Primero cambiar al tab principal (para que se abra el TabPanel padre)
-    onMainTabChange(parentId);
-    // Luego cambiar al subitem
-    onSubTabChange(subitemId);
-    
-    console.log(`[SettingsSidebarNav] Sub item clicked: ${subitemId} (parent: ${parentId})`);
-  };
+  const handleSelect = useCallback((target) => {
+    const [mainTab, subTab] = target;
+    onMainTabChange?.(mainTab);
+    onSubTabChange?.(subTab || null);
+  }, [onMainTabChange, onSubTabChange]);
+
+  const toggleGroup = useCallback((id) => {
+    setExpandedGroups(prev => ({ ...prev, [id]: !prev[id] }));
+  }, []);
+
+  const sections = useMemo(() => resolveFilteredSettingsNav(query, tr), [query, tr]);
+  const isSearching = query.trim().length > 0;
 
   return (
-    <div className="settings-sidebar">
-      <div className="settings-nav-items">
-        {navigationStructure.map((item) => (
-          <div key={item.id}>
-            {/* Item Principal */}
-            <div
-              className={`settings-nav-item ${activeMainTab === item.id && !activeSubTab ? 'active' : ''} ${expandedItems[item.id] && item.subitems.length > 0 ? 'expanded' : ''}`}
-              onClick={() => {
-                handleMainItemClick(item.id);
-                if (item.subitems.length > 0) {
-                  toggleExpandItem(item.id);
-                }
-              }}
-            >
-              <i className={`${item.icon} settings-nav-item-icon`}></i>
-              <span className="settings-nav-item-text">{item.label}</span>
-              {item.subitems.length > 0 && (
-                <i className="pi pi-chevron-right settings-nav-item-chevron"></i>
-              )}
-            </div>
-            
-            {/* Subitems */}
-            {item.subitems.length > 0 && expandedItems[item.id] && (
-              <div className="settings-nav-subitems">
-                {item.subitems.map((subitem) => (
-                  <div
-                    key={subitem.id}
-                    className={`settings-nav-subitem ${activeSubTab === subitem.id ? 'active' : ''}`}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleSubItemClick(subitem.id, item.id);
-                    }}
+    <aside className="settings-sidebar">
+      <SidePanel
+        ariaLabel={tr('title', 'Configuración')}
+        searchValue={query}
+        onSearchChange={setQuery}
+        searchPlaceholder={tr('sidebarNav.searchPlaceholder', 'Buscar ajustes…')}
+        emptyText={tr('sidebarNav.noResults', 'Sin resultados')}
+        isEmpty={sections.length === 0}
+      >
+        {sections.map(section => (
+          <NavSection key={section.id} title={section.title}>
+            {section.entries.map(entry => {
+              if (entry.children) {
+                const containsActive = entry.children.some(c => settingsTargetKey(c.target) === activeKey);
+                return (
+                  <NavGroup
+                    key={entry.id}
+                    icon={entry.icon}
+                    label={entry.label}
+                    expanded={isSearching || !!expandedGroups[entry.id]}
+                    onToggle={() => toggleGroup(entry.id)}
+                    active={containsActive}
                   >
-                    <i className={`${subitem.icon} settings-nav-subitem-icon`}></i>
-                    <span>{subitem.label}</span>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
+                    {entry.children.map(child => (
+                      <NavItem
+                        key={child.id}
+                        nested
+                        label={child.label}
+                        title={child.description ? `${child.label} — ${child.description}` : child.label}
+                        active={settingsTargetKey(child.target) === activeKey}
+                        onClick={() => handleSelect(child.target)}
+                      />
+                    ))}
+                  </NavGroup>
+                );
+              }
+              return (
+                <NavItem
+                  key={entry.id}
+                  icon={entry.icon}
+                  label={entry.label}
+                  title={entry.description ? `${entry.label} — ${entry.description}` : entry.label}
+                  active={settingsTargetKey(entry.target) === activeKey}
+                  onClick={() => handleSelect(entry.target)}
+                />
+              );
+            })}
+          </NavSection>
         ))}
-      </div>
-    </div>
+      </SidePanel>
+    </aside>
   );
 };
 
 export default SettingsSidebarNav;
-

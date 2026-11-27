@@ -86,6 +86,7 @@
 
   /* --- Color semántico (derivado del tema activo) ------------------------- */
   --nt-color-accent: var(--ui-button-primary, #3b82f6);
+  --nt-color-accent-hover: color-mix(in srgb, var(--nt-color-accent) 86%, #ffffff);
   --nt-color-accent-fg: var(--ui-button-primary-text, #ffffff);
 
   --nt-color-bg: var(--ui-content-bg, #1e1e1e);
@@ -97,6 +98,10 @@
   --nt-color-text-muted: color-mix(in srgb, var(--nt-color-text) 72%, transparent);
   --nt-color-text-subtle: color-mix(in srgb, var(--nt-color-text) 50%, transparent);
   --nt-color-text-disabled: color-mix(in srgb, var(--nt-color-text) 35%, transparent);
+
+  --nt-color-surface-1: color-mix(in srgb, var(--nt-color-text) 3%, var(--nt-color-surface-dialog));
+  --nt-color-surface-2: color-mix(in srgb, var(--nt-color-text) 6%, var(--nt-color-surface-dialog));
+  --nt-color-surface-3: color-mix(in srgb, var(--nt-color-text) 10%, var(--nt-color-surface-dialog));
 
   --nt-color-border: color-mix(in srgb, var(--nt-color-text) 10%, transparent);
   --nt-color-border-strong: color-mix(in srgb, var(--nt-color-text) 18%, transparent);
@@ -110,9 +115,9 @@
   --nt-color-field-bg: color-mix(in srgb, var(--nt-color-text) 5%, transparent);
   --nt-color-field-bg-focus: color-mix(in srgb, var(--nt-color-text) 8%, transparent);
 
-  --nt-color-success: #22c55e;
-  --nt-color-warning: #f59e0b;
-  --nt-color-danger: #ef4444;
+  --nt-color-success: var(--ui-success, #22c55e);
+  --nt-color-warning: var(--ui-warning, #f59e0b);
+  --nt-color-danger: var(--ui-danger, #ef4444);
   --nt-color-info: #3b82f6;
 }
 

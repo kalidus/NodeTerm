@@ -214,14 +214,9 @@
   overflow: hidden;
 }
 
-.aqp-embed .general-settings-content,
-.aqp-embed .security-layout-grid {
+.aqp-embed .nt-settings-grid-2,
+.aqp-embed .nt-settings-grid-3 {
   grid-template-columns: 1fr;
-}
-
-.aqp-embed .security-layout-grid > * {
-  grid-column: 1 !important;
-  grid-row: auto !important;
 }
 
 body:has(.aqp) .p-dropdown-panel,

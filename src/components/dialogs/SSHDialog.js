@@ -55,7 +55,7 @@ export function SSHDialog({
       onConfirm={onConfirm}
       loading={loading}
     >
-      <div className="general-settings-container" style={{ padding: '2rem' }}>
+      <div style={{ padding: '1.5rem 2rem' }}>
         {/* Sección: Conexión */}
         <div className="settings-section">
           <div className="section-header">

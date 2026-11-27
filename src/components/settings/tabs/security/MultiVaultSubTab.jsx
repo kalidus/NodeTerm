@@ -1,13 +1,15 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Button } from 'primereact/button';
-import { Badge } from 'primereact/badge';
-import { InputSwitch } from 'primereact/inputswitch';
 import { InputText } from 'primereact/inputtext';
 import { isMultiVaultEnabled, setMultiVaultEnabled } from '../../../../utils/multiVaultFlag';
 import { DEFAULT_VAULT_ID } from '../../../../utils/activeConnectionVault';
 import vaultKeyring from '../../../../services/VaultKeyring';
 import { appConfirm } from '../../../ui/AppConfirm';
 import CreateExtraVaultDialog from '../../../vault/CreateExtraVaultDialog';
+import { SettingsPage, SettingsSection, SettingRow } from '../../../ui/SettingsPage';
+import Toggle from '../../../ui/Toggle';
+import Button from '../../../ui/Button';
+import Badge from '../../../ui/Badge';
+import Icon from '../../../ui/Icon';
 
 const MultiVaultSubTab = ({ showToast }) => {
   const [enabled, setEnabled] = useState(() => isMultiVaultEnabled());
@@ -27,10 +29,8 @@ const MultiVaultSubTab = ({ showToast }) => {
     try {
       const res = await window.electron.vaults.list();
       setVaults(res?.vaults || []);
-      setDefaultVaultName(
-        String(res?.defaultVaultName || '').trim() || 'Principal'
-      );
-    } catch (_) {
+      setDefaultVaultName(String(res?.defaultVaultName || '').trim() || 'Principal');
+    } catch {
       setVaults([]);
       setDefaultVaultName('Principal');
     }
@@ -47,15 +47,15 @@ const MultiVaultSubTab = ({ showToast }) => {
     };
   }, [refresh]);
 
-  const handleToggle = async (checked) => {
+  const handleToggle = (checked) => {
     setMultiVaultEnabled(!!checked);
     setEnabled(!!checked);
     showToast?.(
       'info',
-      'Vaults',
+      'Bóvedas',
       checked
-        ? 'Activo: puedes crear vaults adicionales.'
-        : 'Desactivado: los vaults adicionales no se montan en el árbol.'
+        ? 'Activo: puedes crear bóvedas adicionales.'
+        : 'Desactivado: las bóvedas adicionales no se montan en el árbol.'
     );
     window.dispatchEvent(new CustomEvent('extra-vaults-reload'));
   };
@@ -72,9 +72,9 @@ const MultiVaultSubTab = ({ showToast }) => {
       setRenameId(null);
       await refresh();
       window.dispatchEvent(new CustomEvent('extra-vaults-reload'));
-      showToast?.('success', 'Vault', 'Nombre actualizado');
+      showToast?.('success', 'Bóveda', 'Nombre actualizado');
     } catch (e) {
-      showToast?.('error', 'Vault', e?.message || 'No se pudo renombrar');
+      showToast?.('error', 'Bóveda', e?.message || 'No se pudo renombrar');
     } finally {
       setLoading(false);
     }
@@ -82,7 +82,7 @@ const MultiVaultSubTab = ({ showToast }) => {
 
   const handleDelete = async (vault) => {
     const ok = await appConfirm({
-      header: 'Eliminar vault',
+      header: 'Eliminar bóveda',
       message: `¿Eliminar permanentemente «${vault.name}» y todas sus conexiones? Esta acción no se puede deshacer.`,
       acceptLabel: 'Eliminar',
       rejectLabel: 'Cancelar',
@@ -99,78 +99,38 @@ const MultiVaultSubTab = ({ showToast }) => {
           '../../../../utils/extraDomainVaults'
         );
         removeExtraVaultLocalStorageKeys(vault.id);
-      } catch (_) {
+      } catch {
         try {
           localStorage.removeItem(`connections_encrypted__${vault.id}`);
           localStorage.removeItem(`passwords_encrypted__${vault.id}`);
           localStorage.removeItem(`documents_encrypted__${vault.id}`);
-        } catch (__) {
+        } catch {
           /* noop */
         }
       }
       await refresh();
       window.dispatchEvent(new CustomEvent('extra-vaults-reload'));
-      showToast?.('success', 'Vault', `«${vault.name}» eliminado`);
+      showToast?.('success', 'Bóveda', `«${vault.name}» eliminada`);
     } catch (e) {
-      showToast?.('error', 'Vault', e?.message || 'No se pudo eliminar');
+      showToast?.('error', 'Bóveda', e?.message || 'No se pudo eliminar');
     } finally {
       setLoading(false);
     }
   };
 
-  const renderRenameControls = (vault) => (
-    <div className="multi-vault-row-actions">
-      {renameId === vault.id ? (
-        <Button
-          icon="pi pi-check"
-          className="p-button-rounded p-button-text"
-          onClick={() => handleRename(vault)}
-          disabled={loading}
-          tooltip="Guardar"
-          tooltipOptions={{ position: 'top' }}
-        />
-      ) : (
-        <Button
-          icon="pi pi-pencil"
-          className="p-button-rounded p-button-text"
-          onClick={() => {
-            setRenameId(vault.id);
-            setRenameValue(vault.name);
-          }}
-          tooltip="Renombrar"
-          tooltipOptions={{ position: 'top' }}
-        />
-      )}
-      {vault.id !== DEFAULT_VAULT_ID ? (
-        <Button
-          icon="pi pi-trash"
-          className="p-button-rounded p-button-text p-button-danger"
-          onClick={() => handleDelete(vault)}
-          disabled={loading}
-          tooltip="Eliminar"
-          tooltipOptions={{ position: 'top' }}
-        />
-      ) : null}
-    </div>
-  );
-
-  const renderVaultRow = ({ vault, icon, subtitle, badgeValue, badgeSeverity }) => {
+  const renderVaultRow = ({ vault, icon, isPrincipal = false, subtitle, badgeText, badgeVariant }) => {
     const isRenaming = renameId === vault.id;
     return (
-      <li
-        key={vault.id}
-        className="multi-vault-row"
-        title={vault.id}
-      >
-        <div className="multi-vault-row-main">
-          <div className={`multi-vault-row-icon ${vault.id === DEFAULT_VAULT_ID ? 'is-principal' : ''}`}>
-            <i className={icon} />
+      <li key={vault.id} className="nt-item-row" title={vault.id}>
+        <div className="nt-item-row__main">
+          <div className={`nt-item-row__icon ${isPrincipal ? 'is-accent' : ''}`}>
+            <Icon name={icon} size={16} />
           </div>
           {isRenaming ? (
             <InputText
               value={renameValue}
               onChange={(e) => setRenameValue(e.target.value)}
-              className="multi-vault-rename-input w-full"
+              style={{ flex: 1 }}
               autoFocus
               onKeyDown={(e) => {
                 if (e.key === 'Enter') handleRename(vault);
@@ -178,182 +138,145 @@ const MultiVaultSubTab = ({ showToast }) => {
               }}
             />
           ) : (
-            <div className="multi-vault-row-info">
-              <div className="multi-vault-row-title-line">
-                <span className="multi-vault-row-name">{vault.name}</span>
-                {badgeValue ? (
-                  <Badge value={badgeValue} severity={badgeSeverity || 'info'} />
-                ) : null}
+            <div className="nt-item-row__info">
+              <div className="nt-item-row__title-line">
+                <span className="nt-item-row__name">{vault.name}</span>
+                {badgeText ? <Badge variant={badgeVariant}>{badgeText}</Badge> : null}
               </div>
-              {subtitle ? (
-                <small className="multi-vault-row-subtitle">{subtitle}</small>
-              ) : null}
+              {subtitle ? <span className="nt-item-row__subtitle">{subtitle}</span> : null}
             </div>
           )}
         </div>
-        {renderRenameControls(vault)}
+        <div className="nt-item-row__actions">
+          {isRenaming ? (
+            <>
+              <Button
+                variant="primary"
+                size="sm"
+                icon="Check"
+                iconOnly
+                disabled={loading}
+                title="Guardar nombre"
+                onClick={() => handleRename(vault)}
+              />
+              <Button
+                variant="ghost"
+                size="sm"
+                icon="X"
+                iconOnly
+                title="Cancelar"
+                onClick={() => setRenameId(null)}
+              />
+            </>
+          ) : (
+            <Button
+              variant="ghost"
+              size="sm"
+              icon="Pencil"
+              iconOnly
+              title="Renombrar"
+              onClick={() => {
+                setRenameId(vault.id);
+                setRenameValue(vault.name);
+              }}
+            />
+          )}
+          {!isPrincipal && (
+            <Button
+              variant="ghost"
+              size="sm"
+              icon="Trash2"
+              iconOnly
+              disabled={loading}
+              title="Eliminar bóveda"
+              onClick={() => handleDelete(vault)}
+              style={{ color: 'var(--nt-color-danger)' }}
+            />
+          )}
+        </div>
       </li>
     );
   };
 
-  const principalVault = {
-    id: DEFAULT_VAULT_ID,
-    name: defaultVaultName,
-    icon: 'pi pi-home'
-  };
+  const principalVault = { id: DEFAULT_VAULT_ID, name: defaultVaultName };
 
   return (
-    <div className="security-settings-container">
-      <div className="security-settings-content">
-        <div className="security-settings-header-wrapper">
-          <div className="security-header-content">
-            <span className="security-header-icon protocol-dialog-header-icon">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <defs>
-                  <linearGradient id="vaultsHeaderGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stopColor="#11998e" />
-                    <stop offset="100%" stopColor="#38ef7d" />
-                  </linearGradient>
-                  <linearGradient id="vaultsLockGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stopColor="#ffffff" />
-                    <stop offset="100%" stopColor="#e8e8f0" />
-                  </linearGradient>
-                </defs>
-                <path
-                  d="M12 2L4 5v6c0 5.55 3.84 10.74 8 12 4.16-1.26 8-6.45 8-12V5l-8-3z"
-                  fill="url(#vaultsHeaderGradient)"
-                  stroke="rgba(255,255,255,0.35)"
-                  strokeWidth="0.6"
-                />
-                <g transform="translate(12, 11)">
-                  <rect
-                    x="-3.2"
-                    y="-0.2"
-                    width="6.4"
-                    height="5.2"
-                    rx="1.2"
-                    fill="url(#vaultsLockGradient)"
-                    opacity="0.98"
-                  />
-                  <path
-                    d="M-1.6 -0.2 V-1.6 a1.6 1.6 0 0 1 3.2 0 V-0.2"
-                    fill="none"
-                    stroke="url(#vaultsLockGradient)"
-                    strokeWidth="1.3"
-                    strokeLinecap="round"
-                  />
-                  <circle cx="0" cy="2.2" r="0.85" fill="rgba(17, 153, 142, 0.75)" />
-                </g>
-              </svg>
-            </span>
-            <div className="security-header-text">
-              <h3 className="security-header">Vaults</h3>
-              <p className="security-description">
-                Crea vaults adicionales con clave propia para conexiones, passwords y notas.
-              </p>
-            </div>
-          </div>
-        </div>
+    <SettingsPage
+      title="Bóvedas"
+      description="Organiza conexiones, contraseñas y notas en bóvedas separadas, cada una con su propia clave maestra."
+      showSavedIndicator={false}
+    >
+      <SettingsSection>
+        <SettingRow
+          icon="Vault"
+          label="Habilitar bóvedas adicionales"
+          htmlFor="multi-vault-flag"
+          description="Permite montar bóvedas independientes en el explorador lateral y alternarlas desde la barra superior."
+          onRowClick={() => handleToggle(!enabled)}
+          control={
+            <Toggle
+              id="multi-vault-flag"
+              checked={enabled}
+              onChange={(val) => handleToggle(val)}
+            />
+          }
+        />
+      </SettingsSection>
 
-        <div className="general-settings-section multi-vault-enable-section">
-          <div className="general-settings-options">
-            <div
-              className="general-setting-card"
-              onClick={() => handleToggle(!enabled)}
-            >
-              <div className="general-setting-content">
-                <div className="general-setting-icon lock">
-                  <i className="pi pi-lock" />
-                </div>
-                <div className="general-setting-info">
-                  <label htmlFor="multi-vault-flag" className="general-setting-label">
-                    Habilitar vaults adicionales
-                  </label>
-                  <p className="general-setting-description">
-                    Monta vaults independientes en el árbol, cada uno con su propia clave maestra.
-                  </p>
-                </div>
-                <div className="general-setting-control" onClick={(e) => e.stopPropagation()}>
-                  <InputSwitch
-                    inputId="multi-vault-flag"
-                    checked={enabled}
-                    onChange={(e) => handleToggle(!!e.value)}
-                  />
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+      {enabled && (
+        <>
+          <SettingsSection title="Bóveda principal">
+            <ul className="nt-item-list">
+              {renderVaultRow({
+                vault: principalVault,
+                icon: 'House',
+                isPrincipal: true,
+                subtitle: 'Protegida por la clave maestra principal de NodeTerm',
+                badgeText: 'Principal',
+                badgeVariant: 'accent'
+              })}
+            </ul>
+          </SettingsSection>
 
-        {enabled && (
-          <>
-            <div className="general-settings-section">
-              <div className="general-section-header">
-                <div className="general-section-icon">
-                  <i className="pi pi-home" />
-                </div>
-                <h4 className="general-section-title">Vault principal</h4>
+          <SettingsSection
+            title="Bóvedas adicionales"
+            action={
+              <Button
+                variant="primary"
+                size="sm"
+                icon="Plus"
+                disabled={loading}
+                onClick={() => setCreateVisible(true)}
+              >
+                Nueva bóveda
+              </Button>
+            }
+          >
+            {vaults.length === 0 ? (
+              <div className="nt-empty-inline">
+                <Icon name="Inbox" size={20} />
+                <p className="nt-empty-inline__title">Todavía no hay bóvedas adicionales</p>
+                <p className="nt-empty-inline__desc">
+                  Crea una bóveda para aislar entornos de clientes, trabajo o laboratorio con otra clave.
+                </p>
               </div>
-              <div className="general-settings-options multi-vault-list-wrap">
-                <ul className="multi-vault-list">
-                  {renderVaultRow({
-                    vault: principalVault,
-                    icon: 'pi pi-home',
-                    subtitle: 'Usa la clave maestra de la app',
-                    badgeValue: 'Principal',
-                    badgeSeverity: 'success'
-                  })}
-                </ul>
-              </div>
-            </div>
-
-            <div className="general-settings-section">
-              <div className="general-section-header multi-vault-section-header">
-                <div className="multi-vault-section-header-left">
-                  <div className="general-section-icon">
-                    <i className="pi pi-folder" />
-                  </div>
-                  <h4 className="general-section-title">Vaults adicionales</h4>
-                </div>
-                <Button
-                  label="Nuevo vault"
-                  icon="pi pi-plus"
-                  size="small"
-                  className="multi-vault-new-btn"
-                  onClick={() => setCreateVisible(true)}
-                  disabled={loading}
-                />
-              </div>
-              <div className="general-settings-options multi-vault-list-wrap">
-                {vaults.length === 0 ? (
-                  <div className="multi-vault-empty">
-                    <div className="multi-vault-empty-icon">
-                      <i className="pi pi-inbox" />
-                    </div>
-                    <p className="multi-vault-empty-title">Todavía no hay vaults adicionales</p>
-                    <p className="multi-vault-empty-text">
-                      Crea uno para agrupar hosts, passwords y notas con otra clave.
-                    </p>
-                  </div>
-                ) : (
-                  <ul className="multi-vault-list">
-                    {vaults.map((vault) => {
-                      const unlocked = vaultKeyring.isUnlocked(vault.id);
-                      return renderVaultRow({
-                        vault,
-                        icon: vault.icon || 'pi pi-lock',
-                        subtitle: unlocked ? 'Desbloqueado' : 'Bloqueado',
-                        badgeValue: unlocked ? 'Abierto' : 'Bloqueado',
-                        badgeSeverity: unlocked ? 'success' : 'warning'
-                      });
-                    })}
-                  </ul>
-                )}
-              </div>
-            </div>
-          </>
-        )}
-      </div>
+            ) : (
+              <ul className="nt-item-list">
+                {vaults.map((vault) => {
+                  const unlocked = vaultKeyring.isUnlocked(vault.id);
+                  return renderVaultRow({
+                    vault,
+                    icon: vault.icon && vault.icon.startsWith('pi ') ? vault.icon : (unlocked ? 'LockOpen' : 'Lock'),
+                    subtitle: unlocked ? 'Desbloqueada en esta sesión' : 'Bloqueada',
+                    badgeText: unlocked ? 'Abierta' : 'Bloqueada',
+                    badgeVariant: unlocked ? 'success' : 'warning'
+                  });
+                })}
+              </ul>
+            )}
+          </SettingsSection>
+        </>
+      )}
 
       <CreateExtraVaultDialog
         visible={createVisible}
@@ -364,7 +287,7 @@ const MultiVaultSubTab = ({ showToast }) => {
         }}
         showToast={showToast}
       />
-    </div>
+    </SettingsPage>
   );
 };
 

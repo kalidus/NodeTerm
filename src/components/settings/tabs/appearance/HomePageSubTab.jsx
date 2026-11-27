@@ -1,429 +1,104 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { Dropdown } from 'primereact/dropdown';
-import { Checkbox } from 'primereact/checkbox';
 import { useTranslation } from '../../../../i18n/hooks/useTranslation';
 import { STORAGE_KEYS } from '../../../../utils/constants';
 import { actionBarThemes } from '../../../../themes/action-bar-themes';
 import {
-  actionBarIconThemes,
   actionBarIconThemeList,
   getActionBarIcon,
-  actionBarIconColors,
-  actionBarIconNames
+  actionBarIconColors
 } from '../../../../themes/action-bar-icon-themes';
 import HomeWallpaperPicker from '../../../home/HomeWallpaperPicker';
+import {
+  SettingsPage,
+  SettingsSection,
+  SettingRow,
+  notifySettingSaved
+} from '../../../ui/SettingsPage';
+import Toggle from '../../../ui/Toggle';
+import Icon from '../../../ui/Icon';
 
 export const HomePageSubTab = () => {
   const { t } = useTranslation('settings');
+  const mountedRef = useRef(false);
 
-  // Tema de iconos de la barra de acciones
   const [actionBarIconTheme, setActionBarIconTheme] = useState(() => {
-    try {
-      return localStorage.getItem('actionBarIconTheme') || 'original';
-    } catch {
-      return 'original';
-    }
+    try { return localStorage.getItem('actionBarIconTheme') || 'original'; } catch { return 'original'; }
   });
 
-  // Tema visual de la barra de acciones (Contenedor/Efectos)
   const [actionBarTheme, setActionBarTheme] = useState(() => {
-    try {
-      return localStorage.getItem('actionBarTheme') || 'default';
-    } catch {
-      return 'default';
-    }
+    try { return localStorage.getItem('actionBarTheme') || 'default'; } catch { return 'default'; }
   });
 
-  const activeActionBarVisualTheme = useMemo(() => {
-    return actionBarThemes[actionBarTheme] || actionBarThemes.default;
-  }, [actionBarTheme]);
+  const activeActionBarVisualTheme = useMemo(
+    () => actionBarThemes[actionBarTheme] || actionBarThemes.default,
+    [actionBarTheme]
+  );
 
-  // Configuración para mostrar/ocultar terminal local al iniciar
   const [localTerminalVisible, setLocalTerminalVisible] = useState(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEYS.HOME_TAB_LOCAL_TERMINAL_VISIBLE);
-      return saved !== null ? saved === 'true' : false; // Por defecto false (oculto)
+      return saved !== null ? saved === 'true' : false;
     } catch {
       return false;
     }
   });
 
-  // Configuración para mostrar/ocultar statusbar al iniciar
   const [statusBarVisible, setStatusBarVisible] = useState(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEYS.HOME_TAB_STATUS_BAR_VISIBLE);
-      return saved !== null ? saved === 'true' : true; // Por defecto true (visible)
+      return saved !== null ? saved === 'true' : true;
     } catch {
       return true;
     }
   });
 
-  // Persistir tema de iconos de la barra de acciones
+  useEffect(() => {
+    mountedRef.current = true;
+  }, []);
+
   useEffect(() => {
     try {
       localStorage.setItem('actionBarIconTheme', actionBarIconTheme);
-      window.dispatchEvent(new CustomEvent('action-bar-icon-theme-changed', {
-        detail: { theme: actionBarIconTheme }
-      }));
-    } catch { }
+      window.dispatchEvent(new CustomEvent('action-bar-icon-theme-changed', { detail: { theme: actionBarIconTheme } }));
+    } catch { /* noop */ }
   }, [actionBarIconTheme]);
 
-  // Persistir configuración de visibilidad del terminal local
   useEffect(() => {
     try {
       localStorage.setItem(STORAGE_KEYS.HOME_TAB_LOCAL_TERMINAL_VISIBLE, String(localTerminalVisible));
       window.dispatchEvent(new CustomEvent('home-tab-local-terminal-visibility-changed'));
-    } catch { }
+    } catch { /* noop */ }
   }, [localTerminalVisible]);
 
-  // Persistir configuración de visibilidad de la statusbar
   useEffect(() => {
     try {
       localStorage.setItem(STORAGE_KEYS.HOME_TAB_STATUS_BAR_VISIBLE, String(statusBarVisible));
-      window.dispatchEvent(new CustomEvent('statusbar-visibility-changed', {
-        detail: { visible: statusBarVisible }
-      }));
-    } catch { }
+      window.dispatchEvent(new CustomEvent('statusbar-visibility-changed', { detail: { visible: statusBarVisible } }));
+    } catch { /* noop */ }
   }, [statusBarVisible]);
 
+  const apply = (setter, val) => {
+    setter(val);
+    if (mountedRef.current) notifySettingSaved();
+  };
+
   return (
-    <div className="general-settings-container" style={{ maxWidth: '100%', margin: '0 auto' }}>
-      {/* Header */}
-      <div className="general-settings-header-wrapper">
-        <div className="general-header-content">
-          <span className="general-header-icon protocol-dialog-header-icon" style={{
-            background: 'linear-gradient(135deg, #4fc3f7 0%, #29b6f6 100%)',
-            boxShadow: '0 2px 8px rgba(79, 195, 247, 0.25)'
-          }}>
-            <i className="pi pi-home"></i>
-          </span>
-          <div className="general-header-text">
-            <h3 className="general-header">{t('sidebar.homePage')}</h3>
-            <p className="general-description">{t('appearance.homePage.description')}</p>
+    <SettingsPage
+      title={t('sidebar.homePage')}
+      description={t('appearance.homePage.description')}
+    >
+      <SettingsSection title={t('appearance.homePage.optionsTitle')}>
+        <div className="nt-settings-preview">
+          <div className="nt-settings-preview__label">
+            <Icon name="Eye" size={12} />
+            <span>{t('appearance.homePage.preview')}</span>
           </div>
-        </div>
-      </div>
-
-      {/* Opciones de inicio */}
-      <div className="general-settings-section" style={{
-        marginBottom: 0,
-        maxWidth: '100%',
-        width: '100%'
-      }}>
-        <div className="general-section-header">
-          <div className="general-section-icon" style={{
-            background: 'linear-gradient(135deg, #4fc3f7 0%, #29b6f6 100%)',
-            boxShadow: '0 2px 8px rgba(79, 195, 247, 0.3)'
-          }}>
-            <i className="pi pi-palette"></i>
-          </div>
-          <h4 className="general-section-title">{t('appearance.homePage.optionsTitle')}</h4>
-        </div>
-
-        <div className="general-settings-options" style={{ padding: '1rem 1.25rem' }}>
-          {/* Tema de Iconos */}
-          <div style={{
-            background: 'rgba(0, 0, 0, 0.08)',
-            borderRadius: '10px',
-            padding: '0.875rem 1rem',
-            border: '1px solid rgba(255, 255, 255, 0.05)',
-            marginTop: '1rem'
-          }}>
-            <div style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '0.5rem',
-              marginBottom: '0.75rem'
-            }}>
-              <i className="pi pi-palette" style={{ fontSize: '0.875rem', color: 'var(--ui-button-primary)' }}></i>
-              <span style={{
-                fontSize: '0.875rem',
-                fontWeight: 600,
-                color: 'var(--ui-dialog-text)'
-              }}>{t('appearance.homePage.iconTheme')}</span>
-            </div>
-
-            <div style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '0.75rem'
-            }}>
-              <div style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '0.5rem',
-                minWidth: '60px'
-              }}>
-                <span style={{ fontSize: '0.8125rem', color: 'var(--text-color-secondary)' }}>{t('appearance.homePage.selectIconTheme')}</span>
-              </div>
-              <Dropdown
-                id="actionbar-icon-theme"
-                value={actionBarIconTheme}
-                options={actionBarIconThemeList}
-                onChange={e => setActionBarIconTheme(e.value)}
-                placeholder={t('appearance.homePage.selectIconTheme')}
-                style={{ flex: 1 }}
-                itemTemplate={option => (
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                    <div style={{
-                      width: '24px',
-                      height: '24px',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center'
-                    }}>
-                      {getActionBarIcon(option.value, 'nuevo', 18)}
-                    </div>
-                    <div>
-                      <div style={{ fontWeight: 500 }}>{option.label}</div>
-                      <div style={{ fontSize: '0.75rem', color: 'var(--text-color-secondary)' }}>{option.description}</div>
-                    </div>
-                  </div>
-                )}
-                valueTemplate={option => option ? (
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                    <div style={{
-                      width: '20px',
-                      height: '20px',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center'
-                    }}>
-                      {getActionBarIcon(option.value, 'nuevo', 16)}
-                    </div>
-                    <span>{option.label}</span>
-                  </div>
-                ) : t('appearance.homePage.selectIconTheme')}
-              />
-            </div>
-          </div>
-
-          {/* Tema Visual de la Barra */}
-          <div style={{
-            background: 'rgba(0, 0, 0, 0.08)',
-            borderRadius: '10px',
-            padding: '0.875rem 1rem',
-            border: '1px solid rgba(255, 255, 255, 0.05)',
-            marginTop: '1rem'
-          }}>
-            <div style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '0.5rem',
-              marginBottom: '0.75rem'
-            }}>
-              <i className="pi pi-palette" style={{ fontSize: '0.875rem', color: 'var(--ui-button-primary)' }}></i>
-              <span style={{
-                fontSize: '0.875rem',
-                fontWeight: 600,
-                color: 'var(--ui-dialog-text)'
-              }}>Tema de la Barra de Acciones</span>
-            </div>
-
-            <div style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '0.75rem'
-            }}>
-              <div style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '0.5rem',
-                minWidth: '60px'
-              }}>
-                <span style={{ fontSize: '0.8125rem', color: 'var(--text-color-secondary)' }}>Seleccionar tema</span>
-              </div>
-              <Dropdown
-                id="actionbar-visual-theme"
-                value={actionBarTheme}
-                options={Object.values(actionBarThemes).map(theme => ({ label: theme.name, value: theme.id }))}
-                onChange={e => {
-                  setActionBarTheme(e.value);
-                  localStorage.setItem('actionBarTheme', e.value);
-                  window.dispatchEvent(new CustomEvent('action-bar-theme-changed'));
-                }}
-                placeholder="Seleccionar tema visual"
-                style={{ flex: 1 }}
-                itemTemplate={option => {
-                  const theme = actionBarThemes[option.value];
-                  return (
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                      <div style={{
-                        width: '24px',
-                        height: '24px',
-                        borderRadius: '4px',
-                        background: theme.container.background,
-                        border: theme.container.border !== 'none' ? theme.container.border : '1px solid rgba(255,255,255,0.1)',
-                        backdropFilter: theme.container.backdropFilter
-                      }}></div>
-                      <span>{theme.name}</span>
-                    </div>
-                  );
-                }}
-              />
-            </div>
-          </div>
-
-          {/* Terminal Local */}
-          <div style={{
-            background: 'rgba(0, 0, 0, 0.08)',
-            borderRadius: '10px',
-            padding: '0.875rem 1rem',
-            border: '1px solid rgba(255, 255, 255, 0.05)',
-            marginTop: '1rem'
-          }}>
-            <div style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '0.5rem',
-              marginBottom: '0.75rem'
-            }}>
-              <i className="pi pi-terminal" style={{ fontSize: '0.875rem', color: 'var(--ui-button-primary)' }}></i>
-              <span style={{
-                fontSize: '0.875rem',
-                fontWeight: 600,
-                color: 'var(--ui-dialog-text)'
-              }}>{t('appearance.homePage.localTerminal')}</span>
-            </div>
-
-            <div style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between'
-            }}>
-              <div style={{
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '0.25rem',
-                flex: 1
-              }}>
-                <span style={{
-                  fontSize: '0.8125rem',
-                  color: 'var(--ui-dialog-text)',
-                  fontWeight: 500
-                }}>{t('appearance.homePage.showLocalTerminal')}</span>
-                <span style={{
-                  fontSize: '0.75rem',
-                  color: 'var(--text-color-secondary)'
-                }}>{t('appearance.homePage.showLocalTerminalDescription')}</span>
-              </div>
-              <Checkbox
-                inputId="local-terminal-visible"
-                checked={localTerminalVisible}
-                onChange={(e) => setLocalTerminalVisible(e.checked)}
-              />
-            </div>
-          </div>
-
-          {/* Status Bar */}
-          <div style={{
-            background: 'rgba(0, 0, 0, 0.08)',
-            borderRadius: '10px',
-            padding: '0.875rem 1rem',
-            border: '1px solid rgba(255, 255, 255, 0.05)',
-            marginTop: '1rem'
-          }}>
-            <div style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '0.5rem',
-              marginBottom: '0.75rem'
-            }}>
-              <i className="pi pi-bars" style={{ fontSize: '0.875rem', color: 'var(--ui-button-primary)' }}></i>
-              <span style={{
-                fontSize: '0.875rem',
-                fontWeight: 600,
-                color: 'var(--ui-dialog-text)'
-              }}>{t('appearance.homePage.statusBar')}</span>
-            </div>
-
-            <div style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between'
-            }}>
-              <div style={{
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '0.25rem',
-                flex: 1
-              }}>
-                <span style={{
-                  fontSize: '0.8125rem',
-                  color: 'var(--ui-dialog-text)',
-                  fontWeight: 500
-                }}>{t('appearance.homePage.showStatusBar')}</span>
-                <span style={{
-                  fontSize: '0.75rem',
-                  color: 'var(--text-color-secondary)'
-                }}>{t('appearance.homePage.showStatusBarDescription')}</span>
-              </div>
-              <Checkbox
-                inputId="status-bar-visible"
-                checked={statusBarVisible}
-                onChange={(e) => setStatusBarVisible(e.checked)}
-              />
-            </div>
-          </div>
-
-          {/* Fondo de pantalla */}
-          <div style={{
-            background: 'rgba(0, 0, 0, 0.08)',
-            borderRadius: '10px',
-            padding: '0.875rem 1rem',
-            border: '1px solid rgba(255, 255, 255, 0.05)',
-            marginTop: '1rem'
-          }}>
-            <div style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '0.5rem',
-              marginBottom: '0.75rem'
-            }}>
-              <i className="pi pi-image" style={{ fontSize: '0.875rem', color: 'var(--ui-button-primary)' }}></i>
-              <span style={{
-                fontSize: '0.875rem',
-                fontWeight: 600,
-                color: 'var(--ui-dialog-text)'
-              }}>{t('appearance.homePage.wallpaper.title')}</span>
-            </div>
-            <HomeWallpaperPicker hideHeading />
-          </div>
-
-          {/* Vista Previa */}
-          <div style={{
-            background: 'rgba(0, 0, 0, 0.08)',
-            borderRadius: '10px',
-            padding: '0.875rem 1rem',
-            border: '1px solid rgba(255, 255, 255, 0.05)',
-            marginTop: '1rem'
-          }}>
-            <div style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '0.5rem',
-              marginBottom: '0.75rem'
-            }}>
-              <i className="pi pi-eye" style={{ fontSize: '0.875rem', color: 'var(--ui-button-primary)' }}></i>
-              <span style={{
-                fontSize: '0.875rem',
-                fontWeight: 600,
-                color: 'var(--ui-dialog-text)'
-              }}>{t('appearance.homePage.preview')}</span>
-            </div>
-            <div style={{
-              background: 'rgba(0, 0, 0, 0.15)',
-              borderRadius: '12px',
-              padding: '1.25rem',
-              border: '1px solid rgba(255, 255, 255, 0.05)',
-              display: 'flex',
-              justifyContent: 'center',
-              alignItems: 'center'
-            }}>
-              <div style={{
-                width: '74px',
-                height: 'auto',
-                minHeight: '240px',
+          <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--nt-space-4)' }}>
+            <div
+              style={{
+                width: '72px',
+                minHeight: '216px',
                 background: activeActionBarVisualTheme.container.background,
                 backdropFilter: activeActionBarVisualTheme.container.backdropFilter,
                 WebkitBackdropFilter: activeActionBarVisualTheme.container.backdropFilter,
@@ -432,78 +107,165 @@ export const HomePageSubTab = () => {
                 boxShadow: activeActionBarVisualTheme.container.boxShadow,
                 display: 'flex',
                 flexDirection: 'column',
-                padding: '0.6rem 0.4rem',
-                gap: '0.35rem',
-                boxSizing: 'border-box'
-              }}>
-                {[
-                  { label: 'Nuevo', icon: 'nuevo' },
-                  { label: 'Grupo', icon: 'grupo' },
-                  { label: 'Sesiones', icon: 'conexiones' },
-                  { label: 'Contraseñas', icon: 'contraseñas' },
-                  { label: 'Audit', icon: 'audit' }
-                ].map((item, idx) => (
-                  <div key={idx} style={{
+                padding: '8px 6px',
+                gap: '5px',
+                boxSizing: 'border-box',
+                flexShrink: 0
+              }}
+            >
+              {[
+                { label: 'Nuevo', icon: 'nuevo' },
+                { label: 'Grupo', icon: 'grupo' },
+                { label: 'Sesiones', icon: 'conexiones' },
+                { label: 'Claves', icon: 'contraseñas' },
+                { label: 'Audit', icon: 'audit' }
+              ].map((item) => (
+                <div
+                  key={item.icon}
+                  style={{
                     display: 'flex',
                     flexDirection: 'column',
                     alignItems: 'center',
-                    gap: '0.125rem',
-                    padding: '0.4rem 0',
-                    borderRadius: '12px',
+                    gap: '2px',
+                    padding: '5px 0',
+                    borderRadius: '10px',
                     background: activeActionBarVisualTheme.button.background,
-                    border: activeActionBarVisualTheme.button.border,
-                    boxShadow: activeActionBarVisualTheme.button.boxShadow,
-                    backdropFilter: activeActionBarVisualTheme.button.backdropFilter || 'none',
-                    WebkitBackdropFilter: activeActionBarVisualTheme.button.backdropFilter || 'none',
-                    position: 'relative'
-                  }}>
-                    <div style={{
-                      width: '28px',
-                      height: '28px',
+                    border: activeActionBarVisualTheme.button.border
+                  }}
+                >
+                  <div
+                    style={{
+                      width: '26px',
+                      height: '26px',
                       borderRadius: activeActionBarVisualTheme.iconBox.borderRadius,
                       background: `linear-gradient(135deg, ${actionBarIconColors[item.icon] || '#4fc3f7'} 0%, ${(actionBarIconColors[item.icon] || '#4fc3f7')}dd 100%)`,
                       display: 'flex',
                       alignItems: 'center',
-                      justifyContent: 'center',
-                      boxShadow: `0 1px 4px ${(actionBarIconColors[item.icon] || '#4fc3f7')}40`
-                    }}>
-                      {getActionBarIcon(actionBarIconTheme, item.icon, 16)}
-                    </div>
-                    <span style={{
-                      fontSize: '8px',
-                      color: 'var(--text-color-secondary)',
-                      textAlign: 'center',
-                      opacity: 0.8,
-                      whiteSpace: 'nowrap',
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis',
-                      width: '100%',
-                      padding: '0 2px'
-                    }}>{item.label}</span>
+                      justifyContent: 'center'
+                    }}
+                  >
+                    {getActionBarIcon(actionBarIconTheme, item.icon, 15)}
                   </div>
-                ))}
-              </div>
+                  <span style={{ fontSize: '8px', color: 'var(--nt-color-text-muted)' }}>
+                    {item.label}
+                  </span>
+                </div>
+              ))}
+            </div>
 
-              <div style={{
-                marginLeft: '1.5rem',
+            <div
+              style={{
                 flex: 1,
-                height: '240px',
-                background: 'rgba(255, 255, 255, 0.02)',
-                borderRadius: '12px',
-                border: '1px dashed rgba(255, 255, 255, 0.1)',
+                height: '216px',
+                borderRadius: 'var(--nt-radius-lg)',
+                border: '1px dashed var(--nt-color-border-strong)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                color: 'var(--text-color-secondary)',
-                fontSize: '0.8rem'
-              }}>
-                Contenido del HomeTab
-              </div>
+                color: 'var(--nt-color-text-subtle)',
+                fontSize: 'var(--nt-text-sm)'
+              }}
+            >
+              Área principal de inicio
             </div>
           </div>
         </div>
-      </div>
-    </div>
+
+        <SettingRow
+          icon="Sparkles"
+          label={t('appearance.homePage.iconTheme')}
+          htmlFor="actionbar-icon-theme"
+          description="Estilo de los iconos del lanzador lateral en la pestaña de inicio."
+          modified={actionBarIconTheme !== 'original'}
+          onReset={() => apply(setActionBarIconTheme, 'original')}
+          control={
+            <Dropdown
+              id="actionbar-icon-theme"
+              value={actionBarIconTheme}
+              options={actionBarIconThemeList}
+              onChange={(e) => apply(setActionBarIconTheme, e.value)}
+              placeholder={t('appearance.homePage.selectIconTheme')}
+              style={{ minWidth: '210px' }}
+              itemTemplate={(option) => (
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                  <div style={{ width: 22, height: 22, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    {getActionBarIcon(option.value, 'nuevo', 17)}
+                  </div>
+                  <div>
+                    <div style={{ fontWeight: 500 }}>{option.label}</div>
+                    <div style={{ fontSize: 'var(--nt-text-xs)', opacity: 0.7 }}>{option.description}</div>
+                  </div>
+                </div>
+              )}
+            />
+          }
+        />
+
+        <SettingRow
+          icon="Palette"
+          label="Estilo del contenedor de acciones"
+          htmlFor="actionbar-visual-theme"
+          description="Acabado visual y transparencia del dock de acciones rápidas."
+          modified={actionBarTheme !== 'default'}
+          onReset={() => {
+            apply(setActionBarTheme, 'default');
+            localStorage.setItem('actionBarTheme', 'default');
+            window.dispatchEvent(new CustomEvent('action-bar-theme-changed'));
+          }}
+          control={
+            <Dropdown
+              id="actionbar-visual-theme"
+              value={actionBarTheme}
+              options={Object.values(actionBarThemes).map((theme) => ({ label: theme.name, value: theme.id }))}
+              onChange={(e) => {
+                apply(setActionBarTheme, e.value);
+                localStorage.setItem('actionBarTheme', e.value);
+                window.dispatchEvent(new CustomEvent('action-bar-theme-changed'));
+              }}
+              style={{ minWidth: '210px' }}
+            />
+          }
+        />
+
+        <SettingRow
+          icon="SquareTerminal"
+          label={t('appearance.homePage.showLocalTerminal')}
+          htmlFor="local-terminal-visible"
+          description={t('appearance.homePage.showLocalTerminalDescription')}
+          modified={localTerminalVisible !== false}
+          onReset={() => apply(setLocalTerminalVisible, false)}
+          onRowClick={() => apply(setLocalTerminalVisible, !localTerminalVisible)}
+          control={
+            <Toggle
+              id="local-terminal-visible"
+              checked={localTerminalVisible}
+              onChange={(val) => apply(setLocalTerminalVisible, val)}
+            />
+          }
+        />
+
+        <SettingRow
+          icon="PanelBottom"
+          label={t('appearance.homePage.showStatusBar')}
+          htmlFor="status-bar-visible"
+          description={t('appearance.homePage.showStatusBarDescription')}
+          modified={statusBarVisible !== true}
+          onReset={() => apply(setStatusBarVisible, true)}
+          onRowClick={() => apply(setStatusBarVisible, !statusBarVisible)}
+          control={
+            <Toggle
+              id="status-bar-visible"
+              checked={statusBarVisible}
+              onChange={(val) => apply(setStatusBarVisible, val)}
+            />
+          }
+        />
+      </SettingsSection>
+
+      <SettingsSection title={t('appearance.homePage.wallpaper.title')} padded>
+        <HomeWallpaperPicker hideHeading />
+      </SettingsSection>
+    </SettingsPage>
   );
 };
 
