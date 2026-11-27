@@ -743,10 +743,10 @@ index 59eb048..2607f21 100644
 +}
 +
 +impl GraphicsPipelineClient {
-+    /// Teselas por vuelta. 128 + flush_partial: el arrastre pinta a trozos
-+    /// sin esperar al EndFrame; el ratón sigue cediendo el hilo a menudo.
++    /// Teselas por vuelta. 64 + flush_partial: trozos más finos = arrastre
++    /// más suave; el session loop cede tras cada blit para presentarlos.
 +    pub fn tiles_per_slice() -> usize {
-+        128
++        64
 +    }
 +
 +    /// Continue a graphics payload that was too large for one turn.
@@ -3485,7 +3485,7 @@ index a47bd3d..879cf49 100644
                  _ = cleanup_interval.next() => {
                      // Drive clipboard lock timeout cleanup
                      if let Some(cliprdr) = active_stage.get_svc_processor_mut::<CliprdrClient>() {
-@@ -913,20 +1650,109 @@ impl iron_remote_desktop::Session for Session {
+@@ -913,20 +1650,119 @@ impl iron_remote_desktop::Session for Session {
                          Vec::new()
                      }
                  }
@@ -3500,14 +3500,18 @@ index a47bd3d..879cf49 100644
 +                .fuse() => active_stage.resume_pending_graphics(&mut image).context("continuar bitmap EGFX")?,
              };
  
-+            // Un frame KRDP a 4K son cientos de teselas. Se sigue decodificando
-+            // hasta GRAPHICS_BUDGET_MS. Ratón y paint parcial no esperan al final.
-+            let budget_started = monotonic_ms();
++            // Decodifica hasta GRAPHICS_BUDGET_MS de CPU (sin contar yields).
++            // Tras cada blit se cede al navegador: varios putImageData en el
++            // mismo turno no se ven — solo el último — y el arrastre “salta”.
++            let mut decode_elapsed = 0.0;
 +            let mut budget_slices = 0u32;
 +            let mut blit_count: u16 = 0;
 +            while active_stage.egfx_backlog() {
-+                let elapsed = monotonic_ms() - budget_started;
-+                if budget_slices > 0 && (elapsed >= GRAPHICS_BUDGET_MS || elapsed == 0.0 || budget_slices >= 320) {
++                if budget_slices > 0
++                    && (decode_elapsed >= GRAPHICS_BUDGET_MS
++                        || decode_elapsed == 0.0
++                        || budget_slices >= 480)
++                {
 +                    break;
 +                }
 +                if budget_slices > 0 {
@@ -3521,7 +3525,7 @@ index a47bd3d..879cf49 100644
 +                                for out in fp_outs {
 +                                    match out {
 +                                        ActiveStageOutput::ResponseFrame(frame) => {
-+                                            // Alambre inmediato: no dejar el ratón en cola 40 ms.
++                                            // Alambre inmediato: no dejar el ratón en cola.
 +                                            self.writer_tx
 +                                                .unbounded_send(frame)
 +                                                .context("Send FastPath durante EGFX")?;
@@ -3548,6 +3552,7 @@ index a47bd3d..879cf49 100644
 +                        break;
 +                    }
 +                }
++                let slice_started = monotonic_ms();
 +                let slice_outs = active_stage
 +                    .resume_pending_graphics(&mut image)
 +                    .context("continuar bitmap EGFX")?;
@@ -3560,8 +3565,8 @@ index a47bd3d..879cf49 100644
 +                        other => outputs.push(other),
 +                    }
 +                }
-+                // EndFrame cerrado en este slice: pintar y ACK ya (servidor + pantalla).
-+                if !slice_graphics.is_empty() {
++                let painted = !slice_graphics.is_empty();
++                if painted {
 +                    blit_count = blit_count.saturating_add(paint_coalesced_regions(
 +                        &image,
 +                        &mut gui,
@@ -3571,6 +3576,11 @@ index a47bd3d..879cf49 100644
 +                }
 +                if !slice_responses.is_empty() {
 +                    flush_presented_responses(&mut active_stage, &self.writer_tx, &mut slice_responses)?;
++                }
++                decode_elapsed += monotonic_ms() - slice_started;
++                // Presentar este trozo antes de seguir decodificando.
++                if painted {
++                    yield_to_browser().await;
 +                }
 +                budget_slices += 1;
 +            }
@@ -4103,13 +4113,12 @@ index a47bd3d..879cf49 100644
      )
      .await?;
  
-@@ -1920,6 +3082,88 @@ where
+@@ -1920,6 +3082,87 @@ where
      }
  }
  
-+/// Tope de decodificación antes de ceder el hilo. Con flush_partial por slice,
-+/// 24 ms da varios trozos visibles y cede antes para encolar mousemove.
-+const GRAPHICS_BUDGET_MS: f64 = 24.0;
++/// Tope de CPU de decode por tanda (los yields de presentación no cuentan).
++const GRAPHICS_BUDGET_MS: f64 = 32.0;
 +
 +fn monotonic_ms() -> f64 {
 +    #[cfg(target_arch = "wasm32")]

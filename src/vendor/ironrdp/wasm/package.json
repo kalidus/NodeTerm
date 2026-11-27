@@ -5,8 +5,8 @@
   "contributors": [
     "Benoit Cortier"
   ],
-  "description": "NodeTerm vendor IronRDP 38b074e4befeed6dd25a67decf3558bb9e7762f9 + EGFX V10.7 (sin thin-client) + Soft-Sync + ACK eager + blits contiguos + rdpsnd (sin AUDIO_PLAYBACK_DVC en EGFX) + Progressive flush_partial 128/24ms + eager FastPath",
-  "version": "0.7.0-nodeterm-egfx.59",
+  "description": "NodeTerm vendor IronRDP 38b074e4befeed6dd25a67decf3558bb9e7762f9 + EGFX V10.7 (sin thin-client) + Soft-Sync + ACK eager + blits contiguos + rdpsnd (sin AUDIO_PLAYBACK_DVC en EGFX) + Progressive flush_partial 64/32ms + yield-after-blit",
+  "version": "0.7.0-nodeterm-egfx.60",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Devolutions/IronRDP.git"

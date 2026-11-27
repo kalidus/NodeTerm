@@ -64,8 +64,8 @@ Copy-Item (Join-Path $IronRdpSrc 'web-client\iron-remote-desktop-rdp\dist\*') $d
 $pkgPath = Join-Path $dst 'package.json'
 $pkg = Get-Content $pkgPath -Raw | ConvertFrom-Json
 $pkg.name = '@devolutions/iron-remote-desktop-rdp'
-$pkg.version = '0.7.0-nodeterm-egfx.59'
-$pkg.description = "NodeTerm vendor IronRDP $Commit + EGFX V10.7 (sin thin-client) + Soft-Sync + ACK eager + blits contiguos + rdpsnd (sin AUDIO_PLAYBACK_DVC en EGFX) + Progressive flush_partial 128/24ms + eager FastPath"
+$pkg.version = '0.7.0-nodeterm-egfx.60'
+$pkg.description = "NodeTerm vendor IronRDP $Commit + EGFX V10.7 (sin thin-client) + Soft-Sync + ACK eager + blits contiguos + rdpsnd (sin AUDIO_PLAYBACK_DVC en EGFX) + Progressive flush_partial 64/32ms + yield-after-blit"
 $json = ($pkg | ConvertTo-Json -Depth 8) -replace "`r`n", "`n"
 if (-not $json.EndsWith("`n")) { $json += "`n" }
 $utf8 = New-Object System.Text.UTF8Encoding $false
