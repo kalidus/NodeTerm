@@ -2489,8 +2489,9 @@ const IronRdpCanvasTab = forwardRef(({ tabId, rdpConfig = {}, isActive = true, o
     let lastSentMoveTime = 0;
     let lastKnownMousePos = null;
     let lastMouseWakeTime = 0;
-    const MOUSE_THROTTLE_MS = 6; // ~167 Hz: cursor reactivo en movimiento libre
-    const DRAG_THROTTLE_MS = 4;  // ~250 Hz: trayectoria de arrastre más densa/suave
+    const MOUSE_THROTTLE_MS = 4; // ~250 Hz en movimiento libre
+    // En drag: sin throttle. WASM cede tras cada blit; hay que empujar cada move.
+    const DRAG_THROTTLE_MS = 0;
 
     let isMouseDown = false;
     let mouseDownPos = null;

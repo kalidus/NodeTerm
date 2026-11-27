@@ -743,10 +743,10 @@ index 59eb048..2607f21 100644
 +}
 +
 +impl GraphicsPipelineClient {
-+    /// Teselas por vuelta. Sin flush_partial mid-frame: priorizar cerrar
-+    /// EndFrame entero (blit atómico) frente a trozos que provocan tearing.
++    /// Teselas por vuelta. Ceder a menudo (ratón) sin publicar a medias:
++    /// el paint limpio va solo en EndFrame (anti-tearing).
 +    pub fn tiles_per_slice() -> usize {
-+        192
++        32
 +    }
 +
 +    /// Continue a graphics payload that was too large for one turn.
@@ -782,8 +782,8 @@ index 59eb048..2607f21 100644
 +                    self.wts2_skip = skip.saturating_add(consumed);
 +                    budget = budget.saturating_sub(consumed);
 +                    if !done {
-+                        // No flush_partial: publicar a medias = tearing al arrastrar.
-+                        // Las teselas siguen en surface; EndFrame materializa el frame.
++                        // Sin flush_partial (tearing). Las teselas quedan en
++                        // surface; EndFrame materializa un frame limpio.
 +                        self.gfx_pending.push_front(GfxPdu::WireToSurface2(pdu));
 +                        break;
 +                    }
@@ -3484,7 +3484,7 @@ index a47bd3d..879cf49 100644
                  _ = cleanup_interval.next() => {
                      // Drive clipboard lock timeout cleanup
                      if let Some(cliprdr) = active_stage.get_svc_processor_mut::<CliprdrClient>() {
-@@ -913,20 +1650,130 @@ impl iron_remote_desktop::Session for Session {
+@@ -913,20 +1650,121 @@ impl iron_remote_desktop::Session for Session {
                          Vec::new()
                      }
                  }
@@ -3499,56 +3499,52 @@ index a47bd3d..879cf49 100644
 +                .fuse() => active_stage.resume_pending_graphics(&mut image).context("continuar bitmap EGFX")?,
              };
  
-+            // Un present por vsync (rAF): MessageChannel iba a cientos de Hz y
-+            // el monitor (60/120) no podía seguir → tearing. Se acumulan trozos
-+            // hasta ~PRESENT_BATCH_MS o EndFrame, se pinta una vez y se espera rAF.
++            // Separar ratón y paint: ceder cada slice (input instantáneo) pero
++            // pintar solo en EndFrame con un blit atómico (sin tearing).
 +            let mut decode_elapsed = 0.0;
-+            let mut batch_decode = 0.0;
 +            let mut budget_slices = 0u32;
 +            let mut blit_count: u16 = 0;
 +            let mut pending_present: Vec<InclusiveRectangle> = Vec::new();
-+            while active_stage.egfx_backlog() {
++            let mut stop_budget = false;
++            while active_stage.egfx_backlog() && !stop_budget {
 +                if budget_slices > 0
 +                    && (decode_elapsed >= GRAPHICS_BUDGET_MS
 +                        || decode_elapsed == 0.0
-+                        || budget_slices >= 480)
++                        || budget_slices >= 800)
 +                {
 +                    break;
 +                }
-+                if budget_slices > 0 {
-+                    let mut stop_budget = false;
-+                    loop {
-+                        match input_events.try_recv() {
-+                            Ok(RdpInputEvent::FastPath(events)) => {
-+                                let fp_outs = active_stage
-+                                    .process_fastpath_input(&mut image, &events)
-+                                    .context("fast path durante EGFX")?;
-+                                for out in fp_outs {
-+                                    match out {
-+                                        ActiveStageOutput::ResponseFrame(frame) => {
-+                                            self.writer_tx
-+                                                .unbounded_send(frame)
-+                                                .context("Send FastPath durante EGFX")?;
-+                                        }
-+                                        other => outputs.push(other),
++                loop {
++                    match input_events.try_recv() {
++                        Ok(RdpInputEvent::FastPath(events)) => {
++                            let fp_outs = active_stage
++                                .process_fastpath_input(&mut image, &events)
++                                .context("fast path durante EGFX")?;
++                            for out in fp_outs {
++                                match out {
++                                    ActiveStageOutput::ResponseFrame(frame) => {
++                                        self.writer_tx
++                                            .unbounded_send(frame)
++                                            .context("Send FastPath durante EGFX")?;
 +                                    }
++                                    other => outputs.push(other),
 +                                }
 +                            }
-+                            Ok(other) => {
-+                                let _ = self.input_events_tx.unbounded_send(other);
-+                                stop_budget = true;
-+                                break;
-+                            }
-+                            Err(err) if err.is_empty() => break,
-+                            Err(_) => {
-+                                stop_budget = true;
-+                                break;
-+                            }
++                        }
++                        Ok(other) => {
++                            let _ = self.input_events_tx.unbounded_send(other);
++                            stop_budget = true;
++                            break;
++                        }
++                        Err(err) if err.is_empty() => break,
++                        Err(_) => {
++                            stop_budget = true;
++                            break;
 +                        }
 +                    }
-+                    if stop_budget {
-+                        break;
-+                    }
++                }
++                if stop_budget {
++                    break;
 +                }
 +                let slice_started = monotonic_ms();
 +                let slice_outs = active_stage
@@ -3566,25 +3562,20 @@ index a47bd3d..879cf49 100644
 +                if end_frame {
 +                    flush_presented_responses(&mut active_stage, &self.writer_tx, &mut slice_responses)?;
 +                }
-+                let slice_ms = monotonic_ms() - slice_started;
-+                decode_elapsed += slice_ms;
-+                batch_decode += slice_ms;
++                decode_elapsed += monotonic_ms() - slice_started;
 +                budget_slices += 1;
 +
-+                let should_present = !pending_present.is_empty()
-+                    && (end_frame
-+                        || batch_decode >= PRESENT_BATCH_MS
-+                        || !active_stage.egfx_backlog());
-+                if should_present {
++                // Solo frames completos → sin tearing.
++                if !pending_present.is_empty() && (end_frame || !active_stage.egfx_backlog()) {
 +                    blit_count = blit_count.saturating_add(paint_coalesced_regions(
 +                        &image,
 +                        &mut gui,
 +                        &mut draw_buffer,
 +                        &mut pending_present,
 +                    )?);
-+                    await_animation_frame().await;
-+                    batch_decode = 0.0;
 +                }
++                // Siempre ceder: el ratón no espera al EndFrame.
++                yield_to_browser().await;
 +            }
 +            if !pending_present.is_empty() {
 +                blit_count = blit_count.saturating_add(paint_coalesced_regions(
@@ -4123,14 +4114,13 @@ index a47bd3d..879cf49 100644
      )
      .await?;
  
-@@ -1920,6 +3082,127 @@ where
+@@ -1920,6 +3082,99 @@ where
      }
  }
  
-+/// Tope de CPU de decode por tanda (los awaits de rAF no cuentan).
-+const GRAPHICS_BUDGET_MS: f64 = 32.0;
-+/// Agrupa blits hacia ~120 Hz máx.; rAF baja al Hz real del monitor (60/120/144).
-+const PRESENT_BATCH_MS: f64 = 8.0;
++/// Tope de CPU de decode (los yields MessageChannel no cuentan en la práctica
++/// porque se miden aparte del slice_started).
++const GRAPHICS_BUDGET_MS: f64 = 40.0;
 +
 +fn monotonic_ms() -> f64 {
 +    #[cfg(target_arch = "wasm32")]
@@ -4166,33 +4156,6 @@ index a47bd3d..879cf49 100644
 +        if channel.port2().post_message(&JsValue::NULL).is_err() {
 +            return;
 +        }
-+        let _ = receiver.await;
-+    }
-+}
-+
-+/// Espera al siguiente vsync del display (`requestAnimationFrame`).
-+/// La presentación queda al Hz del monitor (p. ej. 60 o 120), no al MessageChannel.
-+async fn await_animation_frame() {
-+    #[cfg(target_arch = "wasm32")]
-+    {
-+        use wasm_bindgen::closure::Closure;
-+
-+        let Some(window) = web_sys::window() else {
-+            yield_to_browser().await;
-+            return;
-+        };
-+        let (sender, receiver) = futures_channel::oneshot::channel();
-+        let closure = Closure::once(move |_timestamp: f64| {
-+            let _ = sender.send(());
-+        });
-+        if window
-+            .request_animation_frame(closure.as_ref().unchecked_ref())
-+            .is_err()
-+        {
-+            yield_to_browser().await;
-+            return;
-+        }
-+        let _keep = closure.into_js_value();
 +        let _ = receiver.await;
 +    }
 +}

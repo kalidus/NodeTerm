@@ -14,8 +14,8 @@ const patch = fs.readFileSync(
   'utf8'
 );
 
-test('vendor WASM es egfx.62: CapsAdvertise V10.7 sin AVC_THINCLIENT', () => {
-  assert.equal(vendorPkg.version, '0.7.0-nodeterm-egfx.62');
+test('vendor WASM es egfx.66: CapsAdvertise V10.7 sin AVC_THINCLIENT', () => {
+  assert.equal(vendorPkg.version, '0.7.0-nodeterm-egfx.66');
   assert.match(patch, /CapabilitySet::V10_7/);
   assert.match(patch, /CapabilitiesV107Flags::SMALL_CACHE/);
   assert.match(patch, /sin AVC_THINCLIENT|sin thin-client|sin AVC_THIN/);
@@ -24,12 +24,10 @@ test('vendor WASM es egfx.62: CapsAdvertise V10.7 sin AVC_THINCLIENT', () => {
     /CapabilitySet::V10_7 \{\s*flags: CapabilitiesV107Flags::SMALL_CACHE \| CapabilitiesV107Flags::AVC_THIN_CLIENT/
   );
   assert.doesNotMatch(patch, /should_pace_progressive/);
-  // Mid-budget: FastPath + present atómico EndFrame + vsync.
   assert.match(patch, /fast path durante EGFX/);
   assert.match(patch, /input_events\.try_recv\(\)/);
   assert.match(patch, /Send FastPath durante EGFX/);
-  assert.match(patch, /await_animation_frame/);
-  assert.match(patch, /PRESENT_BATCH_MS: f64 = 8\.0/);
+  assert.doesNotMatch(patch, /await_animation_frame/);
   assert.match(patch, /union_inclusive_rects/);
   assert.match(patch, /coalesce_contiguous_rects/);
   assert.match(patch, /wts2:\{\},s2s:\{\},prog:\{\}/);
@@ -40,14 +38,15 @@ test('vendor WASM es egfx.62: CapsAdvertise V10.7 sin AVC_THINCLIENT', () => {
   assert.doesNotMatch(patch, /carried_damage/);
   assert.match(patch, /pump_egfx/);
   assert.match(patch, /struct BitCursor/);
-  assert.match(patch, /fn tiles_per_slice\(\) -> usize \{\r?\n\+        192/);
+  assert.match(patch, /fn tiles_per_slice\(\) -> usize \{\r?\n\+        32/);
   assert.match(patch, /yield_to_browser/);
-  assert.match(patch, /GRAPHICS_BUDGET_MS: f64 = 32\.0/);
-  assert.match(patch, /budget_slices >= 480/);
+  assert.match(patch, /GRAPHICS_BUDGET_MS: f64 = 40\.0/);
+  assert.match(patch, /budget_slices >= 800/);
   assert.match(patch, /fn flush_partial\(/);
-  // No publicar a medias en pump (tearing).
-  assert.match(patch, /No flush_partial: publicar a medias/);
+  assert.match(patch, /Sin flush_partial \(tearing\)/);
   assert.doesNotMatch(patch, /self\.compositor\.flush_partial\(\);\r?\n\+                        self\.gfx_pending\.push_front/);
+  assert.match(patch, /Siempre ceder: el ratón no espera/);
+  assert.match(patch, /Solo frames completos/);
   assert.match(patch, /avc420_only/);
   assert.doesNotMatch(patch, /set_superseded_absolute/);
   assert.doesNotMatch(patch, /PROGRESSIVE_TILES_PER_SLICE/);
