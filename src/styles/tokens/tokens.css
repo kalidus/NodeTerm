@@ -1,0 +1,126 @@
+/* ==========================================================================
+   NodeTerm Design Tokens (--nt-*)
+   --------------------------------------------------------------------------
+   Fuente única de verdad para espaciado, tipografía, radios, elevación,
+   movimiento, z-index y colores semánticos.
+
+   Los colores semánticos NO definen paleta propia: se derivan de las
+   variables que publica themeManager (--ui-*) para que todos los temas
+   existentes sigan funcionando. Los temas cambian colores; los componentes
+   solo consumen --nt-*.
+
+   Regla: el código nuevo NO usa hex, px sueltos de radio/sombra ni z-index
+   numéricos; usa estos tokens.
+   ========================================================================== */
+
+:root {
+  /* --- Tipografía --------------------------------------------------------- */
+  --nt-font-ui: var(--ui-font-family, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif);
+  --nt-font-mono: ui-monospace, 'JetBrains Mono', 'Cascadia Code', Consolas, monospace;
+
+  --nt-text-xs: 11px;
+  --nt-text-sm: 12px;
+  --nt-text-base: 13px;
+  --nt-text-md: 14px;
+  --nt-text-lg: 16px;
+  --nt-text-xl: 20px;
+  --nt-text-2xl: 24px;
+
+  --nt-weight-regular: 400;
+  --nt-weight-medium: 500;
+  --nt-weight-semibold: 600;
+
+  --nt-leading-tight: 1.25;
+  --nt-leading-normal: 1.45;
+
+  --nt-tracking-caps: 0.06em;
+
+  /* --- Espaciado (escala 4px) -------------------------------------------- */
+  --nt-space-0: 0;
+  --nt-space-0-5: 2px;
+  --nt-space-1: 4px;
+  --nt-space-1-5: 6px;
+  --nt-space-2: 8px;
+  --nt-space-3: 12px;
+  --nt-space-4: 16px;
+  --nt-space-5: 20px;
+  --nt-space-6: 24px;
+  --nt-space-8: 32px;
+  --nt-space-10: 40px;
+  --nt-space-12: 48px;
+
+  /* --- Radios ------------------------------------------------------------- */
+  --nt-radius-sm: 4px;
+  --nt-radius-md: 6px;
+  --nt-radius-lg: 10px;
+  --nt-radius-full: 999px;
+
+  /* --- Iconos ------------------------------------------------------------- */
+  --nt-icon-sm: 14px;
+  --nt-icon-md: 16px;
+  --nt-icon-lg: 20px;
+  --nt-icon-stroke: 1.75;
+
+  /* --- Elevación ---------------------------------------------------------- */
+  --nt-shadow-1: 0 1px 2px rgba(0, 0, 0, 0.18);
+  --nt-shadow-2: 0 4px 12px rgba(0, 0, 0, 0.22), 0 1px 3px rgba(0, 0, 0, 0.16);
+  --nt-shadow-3: 0 12px 32px rgba(0, 0, 0, 0.28), 0 2px 6px rgba(0, 0, 0, 0.18);
+  --nt-shadow-4: 0 24px 64px rgba(0, 0, 0, 0.36), 0 4px 12px rgba(0, 0, 0, 0.2);
+
+  /* --- Movimiento --------------------------------------------------------- */
+  --nt-duration-fast: 120ms;
+  --nt-duration-base: 180ms;
+  --nt-duration-slow: 260ms;
+  --nt-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --nt-ease-emphasized: cubic-bezier(0.3, 0, 0, 1.15);
+
+  /* --- Z-index ------------------------------------------------------------ */
+  --nt-z-base: 1;
+  --nt-z-sticky: 10;
+  --nt-z-dropdown: 1000;
+  --nt-z-overlay: 1100;
+  --nt-z-modal: 1200;
+  --nt-z-popover: 1300;
+  --nt-z-toast: 1400;
+  --nt-z-tooltip: 1500;
+
+  /* --- Color semántico (derivado del tema activo) ------------------------- */
+  --nt-color-accent: var(--ui-button-primary, #3b82f6);
+  --nt-color-accent-fg: var(--ui-button-primary-text, #ffffff);
+
+  --nt-color-bg: var(--ui-content-bg, #1e1e1e);
+  --nt-color-surface-sidebar: var(--ui-sidebar-bg, #252526);
+  --nt-color-surface-rail: var(--ui-sidebar-rail-bg, var(--nt-color-surface-sidebar));
+  --nt-color-surface-dialog: var(--ui-dialog-bg, var(--nt-color-bg));
+
+  --nt-color-text: var(--ui-sidebar-text, #e5e7eb);
+  --nt-color-text-muted: color-mix(in srgb, var(--nt-color-text) 72%, transparent);
+  --nt-color-text-subtle: color-mix(in srgb, var(--nt-color-text) 50%, transparent);
+  --nt-color-text-disabled: color-mix(in srgb, var(--nt-color-text) 35%, transparent);
+
+  --nt-color-border: color-mix(in srgb, var(--nt-color-text) 10%, transparent);
+  --nt-color-border-strong: color-mix(in srgb, var(--nt-color-text) 18%, transparent);
+
+  --nt-color-hover: color-mix(in srgb, var(--nt-color-text) 7%, transparent);
+  --nt-color-pressed: color-mix(in srgb, var(--nt-color-text) 11%, transparent);
+  --nt-color-selected: color-mix(in srgb, var(--nt-color-accent) 16%, transparent);
+  --nt-color-selected-strong: color-mix(in srgb, var(--nt-color-accent) 24%, transparent);
+  --nt-color-focus-ring: color-mix(in srgb, var(--nt-color-accent) 70%, transparent);
+
+  --nt-color-field-bg: color-mix(in srgb, var(--nt-color-text) 5%, transparent);
+  --nt-color-field-bg-focus: color-mix(in srgb, var(--nt-color-text) 8%, transparent);
+
+  --nt-color-success: #22c55e;
+  --nt-color-warning: #f59e0b;
+  --nt-color-danger: #ef4444;
+  --nt-color-info: #3b82f6;
+}
+
+/* Movimiento reducido: los componentes que usan --nt-duration-* lo respetan. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --nt-duration-fast: 0ms;
+    --nt-duration-base: 0ms;
+    --nt-duration-slow: 0ms;
+  }
+}

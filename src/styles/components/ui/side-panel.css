@@ -1,0 +1,329 @@
+/* ==========================================================================
+   SidePanel — listas de navegación de la barra lateral
+   Solo consume tokens --nt-* (ver styles/tokens/tokens.css).
+   ========================================================================== */
+
+.nt-sidepanel {
+  --nt-panel-font-size: var(--nt-text-md);
+  --nt-panel-font-family: var(--nt-font-ui);
+  --nt-panel-icon: calc(var(--nt-panel-font-size) * 1.15);
+  --nt-panel-row-h: calc(var(--nt-panel-font-size) * 2.15);
+
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  font-family: var(--nt-panel-font-family);
+  font-size: var(--nt-panel-font-size);
+  line-height: var(--nt-leading-tight);
+  color: var(--nt-color-text);
+  user-select: none;
+}
+
+/* --- Buscador ------------------------------------------------------------ */
+.nt-sidepanel__search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  margin: var(--nt-space-1) var(--nt-space-2) var(--nt-space-2);
+}
+
+.nt-sidepanel__search-icon {
+  position: absolute;
+  left: var(--nt-space-2);
+  width: var(--nt-icon-sm) !important;
+  height: var(--nt-icon-sm) !important;
+  color: var(--nt-color-text-subtle);
+  pointer-events: none;
+}
+
+.nt-sidepanel__search-input {
+  width: 100%;
+  height: calc(var(--nt-panel-font-size) * 2.15);
+  padding: 0 calc(var(--nt-space-6) + var(--nt-space-1)) 0 calc(var(--nt-space-6) + var(--nt-space-1));
+  border: 1px solid var(--nt-color-border);
+  border-radius: var(--nt-radius-md);
+  background: var(--nt-color-field-bg);
+  color: var(--nt-color-text);
+  font-family: inherit;
+  font-size: 0.93em;
+  outline: none;
+  transition:
+    border-color var(--nt-duration-fast) var(--nt-ease-standard),
+    background-color var(--nt-duration-fast) var(--nt-ease-standard),
+    box-shadow var(--nt-duration-fast) var(--nt-ease-standard);
+}
+
+.nt-sidepanel__search-input::placeholder {
+  color: var(--nt-color-text-subtle);
+}
+
+.nt-sidepanel__search-input:hover {
+  border-color: var(--nt-color-border-strong);
+}
+
+.nt-sidepanel__search-input:focus {
+  border-color: var(--nt-color-accent);
+  background: var(--nt-color-field-bg-focus);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--nt-color-accent) 18%, transparent);
+}
+
+.nt-sidepanel__search-clear {
+  position: absolute;
+  right: var(--nt-space-1);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: none;
+  border-radius: var(--nt-radius-sm);
+  background: transparent;
+  color: var(--nt-color-text-subtle);
+  cursor: pointer;
+}
+
+.nt-sidepanel__search-clear:hover {
+  background: var(--nt-color-hover);
+  color: var(--nt-color-text);
+}
+
+/* --- Zona con scroll ----------------------------------------------------- */
+.nt-sidepanel__scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 0 var(--nt-space-2) var(--nt-space-4);
+}
+
+.nt-sidepanel__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--nt-space-2);
+  padding: var(--nt-space-8) var(--nt-space-4);
+  color: var(--nt-color-text-subtle);
+  font-size: 0.93em;
+  text-align: center;
+}
+
+/* --- Sección (título de grupo) ------------------------------------------ */
+.nt-navsection + .nt-navsection {
+  margin-top: var(--nt-space-3);
+}
+
+.nt-navsection__title {
+  display: flex;
+  align-items: center;
+  gap: var(--nt-space-1);
+  width: 100%;
+  padding: var(--nt-space-1-5) var(--nt-space-2) var(--nt-space-1);
+  border: none;
+  background: transparent;
+  color: var(--nt-color-text-subtle);
+  font-family: inherit;
+  font-size: 0.76em;
+  font-weight: var(--nt-weight-semibold);
+  letter-spacing: var(--nt-tracking-caps);
+  text-transform: uppercase;
+  text-align: left;
+}
+
+.nt-navsection__title--button {
+  cursor: pointer;
+  border-radius: var(--nt-radius-sm);
+  transition: color var(--nt-duration-fast) var(--nt-ease-standard);
+}
+
+.nt-navsection__title--button:hover {
+  color: var(--nt-color-text-muted);
+}
+
+.nt-navsection__chevron {
+  flex-shrink: 0;
+  transition: transform var(--nt-duration-base) var(--nt-ease-standard);
+}
+
+.nt-navsection__chevron.is-open {
+  transform: rotate(90deg);
+}
+
+.nt-navsection__items {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+/* --- Ítem ---------------------------------------------------------------- */
+.nt-navitem {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--nt-space-2);
+  width: 100%;
+  min-height: var(--nt-panel-row-h);
+  padding: var(--nt-space-1) var(--nt-space-2);
+  border: none;
+  border-radius: var(--nt-radius-md);
+  background: transparent;
+  color: var(--nt-color-text-muted);
+  font-family: inherit;
+  font-size: 1em;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color var(--nt-duration-fast) var(--nt-ease-standard),
+    color var(--nt-duration-fast) var(--nt-ease-standard);
+}
+
+.nt-navitem.has-description {
+  min-height: calc(var(--nt-panel-row-h) * 1.45);
+  padding-top: var(--nt-space-1-5);
+  padding-bottom: var(--nt-space-1-5);
+}
+
+.nt-navitem:hover {
+  background: var(--nt-color-hover);
+  color: var(--nt-color-text);
+}
+
+.nt-navitem:active {
+  background: var(--nt-color-pressed);
+}
+
+.nt-navitem:focus-visible {
+  outline: 2px solid var(--nt-color-focus-ring);
+  outline-offset: -2px;
+}
+
+.nt-navitem.is-active {
+  background: var(--nt-color-selected);
+  color: var(--nt-color-text);
+}
+
+/* Indicador lateral de acento, igual que el rail */
+.nt-navitem.is-active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 22%;
+  bottom: 22%;
+  width: 3px;
+  border-radius: var(--nt-radius-full);
+  background: var(--nt-color-accent);
+}
+
+.nt-navitem__icon {
+  flex-shrink: 0;
+  width: var(--nt-panel-icon) !important;
+  height: var(--nt-panel-icon) !important;
+  color: var(--nt-color-text-subtle);
+  transition: color var(--nt-duration-fast) var(--nt-ease-standard);
+}
+
+.nt-navitem__icon.nt-icon--pi {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: calc(var(--nt-panel-icon) * 0.9) !important;
+}
+
+.nt-navitem:hover .nt-navitem__icon {
+  color: var(--nt-color-text-muted);
+}
+
+.nt-navitem.is-active .nt-navitem__icon {
+  color: var(--nt-color-accent);
+}
+
+.nt-navitem__icon-spacer {
+  flex-shrink: 0;
+  width: var(--nt-panel-icon);
+}
+
+.nt-navitem__text {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  gap: 1px;
+}
+
+.nt-navitem__label,
+.nt-navitem__description {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.nt-navitem__label {
+  font-weight: var(--nt-weight-regular);
+}
+
+.nt-navitem.has-description .nt-navitem__label {
+  font-weight: var(--nt-weight-medium);
+}
+
+.nt-navitem.is-active .nt-navitem__label {
+  font-weight: var(--nt-weight-medium);
+}
+
+.nt-navitem__description {
+  color: var(--nt-color-text-subtle);
+  font-size: 0.86em;
+}
+
+.nt-navitem__trailing {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  color: var(--nt-color-text-subtle);
+  font-size: 0.82em;
+}
+
+/* --- Grupo colapsable ---------------------------------------------------- */
+.nt-navgroup__chevron {
+  flex-shrink: 0;
+  color: var(--nt-color-text-subtle);
+  transition: transform var(--nt-duration-base) var(--nt-ease-standard);
+}
+
+.nt-navgroup__chevron.is-open {
+  transform: rotate(90deg);
+}
+
+.nt-navgroup__header.is-active-within {
+  color: var(--nt-color-text);
+}
+
+.nt-navgroup__header.is-active-within .nt-navitem__icon {
+  color: var(--nt-color-accent);
+}
+
+.nt-navgroup__children {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin: 1px 0 var(--nt-space-1);
+  padding-left: calc(var(--nt-panel-icon) + var(--nt-space-2));
+}
+
+/* Guía vertical sutil para la jerarquía */
+.nt-navgroup__children::before {
+  content: '';
+  position: absolute;
+  left: calc(var(--nt-space-2) + var(--nt-panel-icon) / 2);
+  top: 2px;
+  bottom: 2px;
+  width: 1px;
+  background: var(--nt-color-border);
+}
+
+.nt-navitem.is-nested {
+  min-height: calc(var(--nt-panel-row-h) * 0.93);
+}

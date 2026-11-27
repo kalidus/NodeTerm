@@ -1,534 +1,237 @@
 import React, { useState, useMemo, useCallback, useEffect } from 'react';
-import { Tree } from 'primereact/tree';
 import { useTranslation } from '../i18n/hooks/useTranslation';
-import { themeManager, getThemeGroupColorPalette } from '../utils/themeManager';
+import { SidePanel, NavSection, NavGroup, NavItem } from './ui/SidePanel';
 
 /**
  * Settings navigation panel for the main Sidebar.
- * Displays configuration sections in a tree-like structure (similar to ToolsSidebar).
- * Clicking a section dispatches an event to open/focus a single settings tab
- * and navigate to the corresponding section within it.
+ *
+ * Agrupa las secciones de configuración en tres bloques (Personalización,
+ * Seguridad y datos, Sistema). Los ids de destino (mainTab / subTab) son los
+ * mismos que entiende SettingsDialog, así que solo cambia la presentación.
+ *
+ * Clicking an item dispatches `open-settings-tab` to open/focus the single
+ * settings tab and navigate to the corresponding section within it.
  */
 
-const SETTINGS_SECTIONS = [
+// item:  { id, labelKey, icon, target: [mainTab, subTab|null], descriptionKey? }
+// group: { id, labelKey, icon, children: [item…] }
+const SETTINGS_NAV = [
   {
-    id: 'general',
-    labelKey: 'sidebar.general',
-    descriptionKey: 'sidebarDescriptions.general',
-    icon: 'pi pi-cog',
-    subitems: []
-  },
-  {
-    id: 'seguridad',
-    labelKey: 'sidebar.security',
-    icon: 'pi pi-shield',
-    subitems: [
-      { id: 'clave-maestra', labelKey: 'sidebar.masterKey', descriptionKey: 'sidebarDescriptions.masterKey', icon: 'pi pi-key' },
-      { id: 'vaults', labelKey: 'sidebar.vaults', descriptionKey: 'sidebarDescriptions.vaults', icon: 'pi pi-box' },
-      { id: 'auditoria', labelKey: 'sidebar.audit', descriptionKey: 'sidebarDescriptions.audit', icon: 'pi pi-video' }
+    id: 'personalization',
+    titleKey: 'sidebarNav.groupPersonalization',
+    entries: [
+      { id: 'general', labelKey: 'sidebar.general', icon: 'Settings', target: ['general', null], descriptionKey: 'sidebarDescriptions.general' },
+      {
+        id: 'apariencia',
+        labelKey: 'sidebar.appearance',
+        icon: 'Palette',
+        children: [
+          { id: 'interfaz', labelKey: 'sidebarNav.theme', target: ['apariencia', 'interfaz'], descriptionKey: 'sidebarDescriptions.interface' },
+          { id: 'layouts', labelKey: 'sidebarNav.styles', target: ['apariencia', 'layouts'], descriptionKey: 'sidebarDescriptions.layouts' },
+          { id: 'pestanas', labelKey: 'sidebar.tabs', target: ['apariencia', 'pestanas'], descriptionKey: 'sidebarDescriptions.tabs' },
+          { id: 'status-bar', labelKey: 'sidebar.statusBar', target: ['apariencia', 'status-bar'], descriptionKey: 'sidebarDescriptions.statusBar' },
+          { id: 'presets', labelKey: 'sidebar.presets', target: ['apariencia', 'presets'], descriptionKey: 'sidebarDescriptions.presets' }
+        ]
+      },
+      { id: 'terminal', labelKey: 'sidebar.terminal', icon: 'SquareTerminal', target: ['apariencia', 'terminal'], descriptionKey: 'sidebarDescriptions.terminal' },
+      {
+        id: 'exploradores',
+        labelKey: 'sidebarNav.explorers',
+        icon: 'ListTree',
+        children: [
+          { id: 'explorador-sesiones', labelKey: 'sidebarNav.sessions', target: ['apariencia', 'explorador-sesiones'], descriptionKey: 'sidebarDescriptions.sessionExplorer' },
+          { id: 'explorador-archivos', labelKey: 'sidebarNav.files', target: ['apariencia', 'explorador-archivos'], descriptionKey: 'sidebarDescriptions.fileExplorer' }
+        ]
+      },
+      {
+        id: 'pantallas',
+        labelKey: 'sidebarNav.screens',
+        icon: 'Monitor',
+        children: [
+          { id: 'pagina-inicio', labelKey: 'sidebarNav.home', target: ['apariencia', 'pagina-inicio'], descriptionKey: 'sidebarDescriptions.homePage' },
+          { id: 'splash-screen', labelKey: 'sidebarNav.splash', target: ['apariencia', 'splash-screen'], descriptionKey: 'sidebarDescriptions.splashScreen' },
+          { id: 'unlock-screen', labelKey: 'sidebarNav.unlock', target: ['apariencia', 'unlock-screen'], descriptionKey: 'sidebarDescriptions.unlockScreen' }
+        ]
+      }
     ]
   },
   {
-    id: 'usuarios',
-    labelKey: 'sidebar.users',
-    descriptionKey: 'sidebarDescriptions.users',
-    icon: 'pi pi-users',
-    subitems: []
-  },
-  {
-    id: 'apariencia',
-    labelKey: 'sidebar.appearance',
-    icon: 'pi pi-palette',
-    subitems: [
-      { id: 'interfaz', labelKey: 'sidebar.interface', descriptionKey: 'sidebarDescriptions.interface', icon: 'pi pi-eye' },
-      { id: 'layouts', labelKey: 'sidebar.layouts', descriptionKey: 'sidebarDescriptions.layouts', icon: 'pi pi-th-large' },
-      { id: 'pestanas', labelKey: 'sidebar.tabs', descriptionKey: 'sidebarDescriptions.tabs', icon: 'pi pi-palette' },
-      { id: 'pagina-inicio', labelKey: 'sidebar.homePage', descriptionKey: 'sidebarDescriptions.homePage', icon: 'pi pi-home' },
-      { id: 'terminal', labelKey: 'sidebar.terminal', descriptionKey: 'sidebarDescriptions.terminal', icon: 'pi pi-desktop' },
-      { id: 'status-bar', labelKey: 'sidebar.statusBar', descriptionKey: 'sidebarDescriptions.statusBar', icon: 'pi pi-sliders-h' },
-      { id: 'explorador-sesiones', labelKey: 'sidebar.sessionExplorer', descriptionKey: 'sidebarDescriptions.sessionExplorer', icon: 'pi pi-sitemap' },
-      { id: 'explorador-archivos', labelKey: 'sidebar.fileExplorer', descriptionKey: 'sidebarDescriptions.fileExplorer', icon: 'pi pi-folder-open' },
-      { id: 'presets', labelKey: 'sidebar.presets', descriptionKey: 'sidebarDescriptions.presets', icon: 'pi pi-star' },
-      { id: 'splash-screen', labelKey: 'sidebar.splashScreen', descriptionKey: 'sidebarDescriptions.splashScreen', icon: 'pi pi-bolt' },
-      { id: 'unlock-screen', labelKey: 'sidebar.unlockScreen', descriptionKey: 'sidebarDescriptions.unlockScreen', icon: 'pi pi-lock' }
+    id: 'security-data',
+    titleKey: 'sidebarNav.groupSecurityData',
+    entries: [
+      {
+        id: 'seguridad',
+        labelKey: 'sidebar.security',
+        icon: 'Shield',
+        children: [
+          { id: 'clave-maestra', labelKey: 'sidebar.masterKey', target: ['seguridad', 'clave-maestra'], descriptionKey: 'sidebarDescriptions.masterKey' },
+          { id: 'vaults', labelKey: 'sidebar.vaults', target: ['seguridad', 'vaults'], descriptionKey: 'sidebarDescriptions.vaults' },
+          { id: 'auditoria', labelKey: 'sidebar.audit', target: ['seguridad', 'auditoria'], descriptionKey: 'sidebarDescriptions.audit' }
+        ]
+      },
+      { id: 'usuarios', labelKey: 'sidebar.users', icon: 'Users', target: ['usuarios', null], descriptionKey: 'sidebarDescriptions.users' },
+      { id: 'sincronizacion', labelKey: 'sidebar.sync', icon: 'Cloud', target: ['sincronizacion', null], descriptionKey: 'sidebarDescriptions.sync' },
+      { id: 'importar-exportar', labelKey: 'sidebar.importExport', icon: 'ArrowLeftRight', target: ['importar-exportar', null], descriptionKey: 'sidebarDescriptions.importExport' }
     ]
   },
   {
-    id: 'apps',
-    labelKey: 'sidebar.apps',
-    descriptionKey: 'sidebarDescriptions.apps',
-    icon: 'pi pi-th-large',
-    subitems: []
-  },
-  {
-    id: 'actualizaciones',
-    labelKey: 'sidebar.updates',
-    descriptionKey: 'sidebarDescriptions.updates',
-    icon: 'pi pi-refresh',
-    subitems: []
-  },
-  {
-    id: 'sincronizacion',
-    labelKey: 'sidebar.sync',
-    descriptionKey: 'sidebarDescriptions.sync',
-    icon: 'pi pi-cloud',
-    subitems: []
-  },
-  {
-    id: 'importar-exportar',
-    labelKey: 'sidebar.importExport',
-    descriptionKey: 'sidebarDescriptions.importExport',
-    icon: 'pi pi-arrow-right-arrow-left',
-    subitems: []
-  },
-  {
-    id: 'integraciones',
-    labelKey: 'sidebar.integrations',
-    descriptionKey: 'sidebarDescriptions.integrations',
-    icon: 'pi pi-link',
-    subitems: [
-      { id: 'mcp', labelKey: 'sidebar.mcp', descriptionKey: 'sidebarDescriptions.mcp', icon: 'pi pi-server' }
+    id: 'system',
+    titleKey: 'sidebarNav.groupSystem',
+    entries: [
+      { id: 'apps', labelKey: 'sidebar.apps', icon: 'LayoutGrid', target: ['apps', null], descriptionKey: 'sidebarDescriptions.apps' },
+      {
+        id: 'integraciones',
+        labelKey: 'sidebar.integrations',
+        icon: 'Plug',
+        children: [
+          { id: 'mcp', labelKey: 'sidebar.mcp', target: ['integraciones', 'mcp'], descriptionKey: 'sidebarDescriptions.mcp' }
+        ]
+      },
+      { id: 'actualizaciones', labelKey: 'sidebar.updates', icon: 'RefreshCw', target: ['actualizaciones', null], descriptionKey: 'sidebarDescriptions.updates' },
+      { id: 'informacion', labelKey: 'sidebar.info', icon: 'Info', target: ['informacion', null], descriptionKey: 'sidebarDescriptions.info' }
     ]
-  },
-  {
-    id: 'informacion',
-    labelKey: 'sidebar.info',
-    descriptionKey: 'sidebarDescriptions.info',
-    icon: 'pi pi-info-circle',
-    subitems: []
   }
 ];
 
+const GROUP_IDS = SETTINGS_NAV.flatMap(s => s.entries.filter(e => e.children).map(e => e.id));
+const targetKey = (target) => (target ? `${target[0]}::${target[1] || ''}` : '');
+const normalize = (s) => (s || '').toString().normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
 const SettingsSidebar = ({
-  iconTheme,
-  iconSize = 20,
-  folderIconSize = 20,
-  connectionIconSize = 20,
   explorerFont,
   explorerFontSize = 14,
-  treeTheme = 'cursorCompact',
   explorerFontColor,
   onSessionOpened
 }) => {
   const { t } = useTranslation('settings');
 
-  const [expandedCategories, setExpandedCategories] = useState({
-    seguridad: true,
-    apariencia: true
-  });
-  const [hoveredItem, setHoveredItem] = useState(null);
-  const [selectedItemKey, setSelectedItemKey] = useState(null);
+  const [expandedGroups, setExpandedGroups] = useState({ apariencia: true, seguridad: false, exploradores: false, pantallas: false, integraciones: false });
+  const [activeKey, setActiveKey] = useState(null);
+  const [query, setQuery] = useState('');
 
-  const [themePalette, setThemePalette] = useState(() => {
-    return getThemeGroupColorPalette(themeManager.currentTheme?.colors);
-  });
+  const tr = useCallback((key, fallback) => {
+    if (!key) return fallback || '';
+    const value = t(key);
+    return value && value !== key ? value : (fallback || '');
+  }, [t]);
 
+  // Mantener la selección sincronizada si la pestaña de ajustes se abre desde otro sitio
   useEffect(() => {
-    const handleThemeChanged = () => {
-      setThemePalette(getThemeGroupColorPalette(themeManager.currentTheme?.colors));
+    const onOpen = (e) => {
+      const { mainTab, subTab } = e.detail || {};
+      if (mainTab) setActiveKey(targetKey([mainTab, subTab || null]));
     };
-    window.addEventListener('theme-changed', handleThemeChanged);
-    return () => window.removeEventListener('theme-changed', handleThemeChanged);
+    window.addEventListener('open-settings-tab', onOpen);
+    return () => window.removeEventListener('open-settings-tab', onOpen);
   }, []);
 
-  const getSectionColor = useCallback((sectionId, index) => {
-    if (themePalette && themePalette[index]) {
-      return themePalette[index];
-    }
-    // Fallbacks
-    switch (sectionId) {
-      case 'general': return '#a78bfa';
-      case 'seguridad': return '#ef4444';
-      case 'usuarios': return '#f59e0b';
-      case 'apariencia': return '#3b82f6';
-      case 'apps': return '#3b82f6';
-      case 'actualizaciones': return '#8b5cf6';
-      case 'sincronizacion': return '#64b5f6';
-      case 'importar-exportar': return '#10b981';
-      case 'informacion': return '#9ca3af';
-      default: return '#5e81ac';
-    }
-  }, [themePalette]);
-
-  const toggleCategory = useCallback((categoryId) => {
-    setExpandedCategories(prev => ({ ...prev, [categoryId]: !prev[categoryId] }));
-  }, []);
-
-  const allExpanded = useMemo(() => {
-    return Object.values(expandedCategories).every(v => v === true);
-  }, [expandedCategories]);
+  // Compatibilidad con el botón "expandir / colapsar todo" de la cabecera
+  const allExpanded = useMemo(() => GROUP_IDS.every(id => expandedGroups[id]), [expandedGroups]);
 
   useEffect(() => {
-    window.dispatchEvent(new CustomEvent('settings-sidebar:expand-state', {
-      detail: { allExpanded }
-    }));
+    window.dispatchEvent(new CustomEvent('settings-sidebar:expand-state', { detail: { allExpanded } }));
   }, [allExpanded]);
 
   useEffect(() => {
     const handleToggleAll = () => {
-      setExpandedCategories(prev => {
-        const nextState = !allExpanded;
-        const updated = {};
-        Object.keys(prev).forEach(key => {
-          updated[key] = nextState;
-        });
-        return updated;
-      });
+      setExpandedGroups(() => GROUP_IDS.reduce((acc, id) => ({ ...acc, [id]: !allExpanded }), {}));
     };
-
     window.addEventListener('settings-sidebar:toggle-expand-all', handleToggleAll);
-    return () => {
-      window.removeEventListener('settings-sidebar:toggle-expand-all', handleToggleAll);
-    };
+    return () => window.removeEventListener('settings-sidebar:toggle-expand-all', handleToggleAll);
   }, [allExpanded]);
 
-  const openSettingsSection = useCallback((mainTab, subTab) => {
-    window.dispatchEvent(new CustomEvent('open-settings-tab', {
-      detail: { mainTab, subTab }
-    }));
+  const openSection = useCallback((target) => {
+    const [mainTab, subTab] = target;
+    setActiveKey(targetKey(target));
+    window.dispatchEvent(new CustomEvent('open-settings-tab', { detail: { mainTab, subTab } }));
     onSessionOpened?.();
   }, [onSessionOpened]);
 
-  const resolvedSections = useMemo(() => {
-    return SETTINGS_SECTIONS.map((section, index) => ({
-      ...section,
-      color: getSectionColor(section.id, index),
-      label: t(section.labelKey) || section.id,
-      description: section.descriptionKey ? (t(section.descriptionKey) || '') : '',
-      subitems: section.subitems.map(sub => ({
-        ...sub,
-        label: t(sub.labelKey) || sub.id,
-        description: sub.descriptionKey ? (t(sub.descriptionKey) || '') : ''
-      }))
-    }));
-  }, [t, getSectionColor]);
+  const toggleGroup = useCallback((id) => {
+    setExpandedGroups(prev => ({ ...prev, [id]: !prev[id] }));
+  }, []);
 
-  const treeNodes = useMemo(() => {
-    return resolvedSections.map(section => ({
-      key: section.id,
-      label: section.label,
-      icon: null,
-      categoryIcon: section.icon,
-      color: section.color,
-      description: section.description,
-      selectable: section.subitems.length === 0,
-      isLeaf: section.subitems.length === 0,
-      children: section.subitems.map(sub => ({
-        key: `${section.id}__${sub.id}`,
-        label: sub.label,
-        icon: null,
-        toolIcon: sub.icon,
-        description: sub.description,
-        color: section.color,
-        selectable: true,
-        isLeaf: true,
-        parentId: section.id,
-        subitemId: sub.id
-      }))
-    }));
-  }, [resolvedSections]);
+  // Resolver textos y aplicar el filtro de búsqueda
+  const sections = useMemo(() => {
+    const q = normalize(query.trim());
+    const matches = (label, description, extra = '') =>
+      !q || normalize(`${label} ${description} ${extra}`).includes(q);
 
-  const sectionFontSize = Math.round(explorerFontSize * 0.85);
-  const subitemFontSize = Math.round(explorerFontSize * 0.94);
-  const badgeFontSize = Math.round(explorerFontSize * 0.72);
+    return SETTINGS_NAV.map(section => {
+      const entries = section.entries.map(entry => {
+        const label = tr(entry.labelKey, entry.id);
+        if (entry.children) {
+          const children = entry.children
+            .map(child => ({
+              ...child,
+              label: tr(child.labelKey, child.id),
+              description: tr(child.descriptionKey)
+            }))
+            .filter(child => matches(child.label, child.description, label));
+          return children.length ? { ...entry, label, children } : null;
+        }
+        const description = tr(entry.descriptionKey);
+        return matches(label, description) ? { ...entry, label, description } : null;
+      }).filter(Boolean);
+      return entries.length ? { ...section, title: tr(section.titleKey), entries } : null;
+    }).filter(Boolean);
+  }, [query, tr]);
 
-  const nodeTemplate = useCallback((node) => {
-    const isLeaf = node.isLeaf;
-    const isTopLevel = !node.parentId;
-    const hoverKey = node.parentId ? node.key : `${node.key}__main`;
-    const isHovered = hoveredItem === hoverKey;
-    const itemColor = 'var(--ui-sidebar-text)';
-
-    if (isTopLevel) {
-      return (
-        <div
-          onClick={!isLeaf ? (e) => {
-            e.stopPropagation();
-            toggleCategory(node.key);
-          } : undefined}
-          onMouseEnter={() => setHoveredItem(hoverKey)}
-          onMouseLeave={() => setHoveredItem(null)}
-          className="flex align-items-center"
-          style={{
-            cursor: 'pointer',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '8px',
-            userSelect: 'none',
-            width: '100%',
-            fontFamily: explorerFont || 'inherit',
-            transition: 'all 0.12s ease',
-            padding: '0 2px'
-          }}
-          title={node.description || node.label}
-        >
-          <span
-            style={{
-              width: `${folderIconSize}px`,
-              minWidth: `${folderIconSize}px`,
-              height: `${folderIconSize}px`,
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              flexShrink: 0
-            }}
-          >
-            <i
-              className={node.categoryIcon}
-              style={{
-                fontSize: `${folderIconSize}px`,
-                color: 'var(--ui-button-primary)',
-                opacity: isHovered || !isLeaf ? 1 : 0.95,
-                transition: 'all 0.12s ease'
-              }}
-            />
-          </span>
-
-          <span className="settings-section-label">
-            {node.label}
-          </span>
-
-          {!isLeaf && (
-            <span
-              style={{
-                marginLeft: 'auto',
-                background: 'color-mix(in srgb, var(--ui-sidebar-selected) 18%, transparent)',
-                color: 'var(--ui-sidebar-selected)',
-                borderRadius: '10px',
-                padding: '0 6px',
-                fontSize: `${badgeFontSize}px`,
-                fontWeight: '700',
-                border: '1px solid color-mix(in srgb, var(--ui-sidebar-selected) 35%, transparent)',
-                flexShrink: 0
-              }}
-            >
-              {node.children.length}
-            </span>
-          )}
-
-          {isLeaf && isHovered && (
-            <i
-              className="pi pi-arrow-right animate-fade-in"
-              style={{
-                fontSize: '0.65rem',
-                color: 'var(--ui-sidebar-selected)',
-                flexShrink: 0,
-                marginLeft: 'auto',
-                marginRight: '2px'
-              }}
-            />
-          )}
-        </div>
-      );
-    }
-
-    return (
-      <div
-        onMouseEnter={() => setHoveredItem(hoverKey)}
-        onMouseLeave={() => setHoveredItem(null)}
-        className="flex align-items-center"
-        style={{
-          cursor: 'pointer',
-          display: 'flex',
-          alignItems: 'center',
-          gap: '8px',
-          userSelect: 'none',
-          width: '100%',
-          fontFamily: explorerFont || 'inherit',
-          transition: 'all 0.12s ease',
-          padding: '0 2px'
-        }}
-        title={node.description || node.label}
-      >
-        <span
-          style={{
-            width: `${connectionIconSize}px`,
-            minWidth: `${connectionIconSize}px`,
-            height: `${connectionIconSize}px`,
-            display: 'inline-flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            flexShrink: 0
-          }}
-        >
-          <i
-            className={node.toolIcon}
-            style={{
-              fontSize: `${connectionIconSize}px`,
-              color: isHovered ? 'var(--ui-sidebar-selected)' : itemColor,
-              opacity: isHovered ? 1 : 0.65,
-              transition: 'all 0.12s ease'
-            }}
-          />
-        </span>
-
-        <span
-          className="settings-subitem-label"
-          style={{
-            color: isHovered ? 'var(--ui-sidebar-selected)' : itemColor,
-            opacity: isHovered ? 1 : 0.82,
-            transition: 'all 0.12s ease'
-          }}
-        >
-          {node.label}
-        </span>
-
-        {isHovered && (
-          <i
-            className="pi pi-arrow-right animate-fade-in"
-            style={{
-              fontSize: '0.65rem',
-              color: 'var(--ui-sidebar-selected)',
-              flexShrink: 0,
-              marginLeft: 'auto',
-              marginRight: '2px'
-            }}
-          />
-        )}
-      </div>
-    );
-  }, [badgeFontSize, connectionIconSize, explorerFont, folderIconSize, hoveredItem, toggleCategory]);
+  const isSearching = query.trim().length > 0;
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden' }}>
-      <style>{`
-        .settings-sidebar-scroll-container {
-          padding: 0.35rem 0.25rem !important;
-        }
-        /* Altura y padding consistente para TODOS los items raíz (secciones principales) */
-        .settings-tree > .p-tree-container > .p-treenode > .p-treenode-content {
-          min-height: 28px !important;
-          height: auto !important;
-          line-height: normal !important;
-          padding-top: 3px !important;
-          padding-bottom: 3px !important;
-          padding-left: 2px !important;
-          padding-right: 6px !important;
-          margin-top: 2px !important;
-          margin-bottom: 1px !important;
-          border-radius: 4px !important;
-          transition: background-color 0.15s ease, color 0.15s ease !important;
-        }
-        /* Altura y padding consistente para los subitems */
-        .settings-tree .p-treenode-children .p-treenode-content {
-          min-height: 26px !important;
-          height: auto !important;
-          line-height: normal !important;
-          padding-top: 2px !important;
-          padding-bottom: 2px !important;
-          padding-left: 2px !important;
-          padding-right: 6px !important;
-          margin-top: 1px !important;
-          margin-bottom: 1px !important;
-          border-radius: 4px !important;
-          transition: background-color 0.15s ease, color 0.15s ease !important;
-        }
-        /* Contenedor de subitems con indentación limpia (36px) y separación respecto a otras secciones */
-        html body .sidebar-tree.settings-tree .p-treenode-children,
-        html body .sidebar-tree[class*="tree-theme-"].settings-tree .p-treenode-children,
-        html body .settings-tree .p-treenode-children {
-          padding-left: 36px !important;
-          padding-top: 2px !important;
-          padding-bottom: 6px !important;
-        }
-        /* Ocultar el toggler invisible en subitems para evitar cualquier desplazamiento horizontal */
-        html body .sidebar-tree.settings-tree .p-treenode-children .p-tree-toggler,
-        html body .sidebar-tree[class*="tree-theme-"].settings-tree .p-treenode-children .p-tree-toggler,
-        html body .settings-tree .p-treenode-children .p-tree-toggler {
-          display: none !important;
-        }
-        /* Toggler de categorías raíz: ancho fijo y perfectamente alineado */
-        .settings-tree > .p-tree-container > .p-treenode > .p-treenode-content > .p-tree-toggler {
-          width: 16px !important;
-          min-width: 16px !important;
-          height: 16px !important;
-          margin-right: 2px !important;
-          display: flex !important;
-          align-items: center !important;
-          justify-content: center !important;
-          flex-shrink: 0 !important;
-        }
-        .settings-tree .p-treenode-label {
-          width: 100% !important;
-          display: flex !important;
-          align-items: center !important;
-          overflow: hidden !important;
-        }
-        .settings-tree > .p-tree-container > .p-treenode > .p-treenode-content::before {
-          display: none !important;
-        }
-        /* Tamano y estilo uniforme para secciones principales */
-        html body .sidebar-tree.settings-tree .settings-section-label {
-          flex: 1 1 auto !important;
-          min-width: 0 !important;
-          overflow: hidden !important;
-          text-overflow: ellipsis !important;
-          white-space: nowrap !important;
-          line-height: 1.25 !important;
-          color: var(--ui-button-primary) !important;
-          font-size: var(--settings-section-font-size) !important;
-          font-weight: 600 !important;
-          text-transform: uppercase !important;
-          letter-spacing: 0.5px !important;
-        }
-        /* Tamano y estilo uniforme para subitems */
-        html body .sidebar-tree.settings-tree .settings-subitem-label {
-          flex: 1 1 auto !important;
-          min-width: 0 !important;
-          overflow: hidden !important;
-          text-overflow: ellipsis !important;
-          white-space: nowrap !important;
-          line-height: 1.25 !important;
-          font-size: var(--settings-subitem-font-size) !important;
-          font-weight: 400 !important;
-        }
-      `}</style>
-      <div className="settings-sidebar-scroll-container" style={{ flex: 1, overflowY: 'auto', padding: '0.25rem 0' }}>
-        <Tree
-          key={`settings-tree-${iconTheme}-${explorerFont}-${explorerFontSize}-${treeTheme}-${folderIconSize}-${connectionIconSize}`}
-          value={treeNodes}
-          selectionMode="single"
-          selectionKeys={selectedItemKey}
-          onSelectionChange={(e) => setSelectedItemKey(e.value)}
-          onNodeClick={(e) => {
-            const node = e.node;
-            if (node.selectable) {
-              setSelectedItemKey(node.key);
-              if (node.parentId) {
-                openSettingsSection(node.parentId, node.subitemId);
-              } else {
-                openSettingsSection(node.key, null);
-              }
+    <SidePanel
+      ariaLabel={tr('title', 'Configuración')}
+      searchValue={query}
+      onSearchChange={setQuery}
+      searchPlaceholder={tr('sidebarNav.searchPlaceholder', 'Buscar ajustes…')}
+      emptyText={tr('sidebarNav.noResults', 'Sin resultados')}
+      isEmpty={sections.length === 0}
+      fontSize={explorerFontSize}
+      fontFamily={explorerFont || undefined}
+      textColor={explorerFontColor || undefined}
+    >
+      {sections.map(section => (
+        <NavSection key={section.id} title={section.title}>
+          {section.entries.map(entry => {
+            if (entry.children) {
+              const containsActive = entry.children.some(c => targetKey(c.target) === activeKey);
+              return (
+                <NavGroup
+                  key={entry.id}
+                  icon={entry.icon}
+                  label={entry.label}
+                  expanded={isSearching || !!expandedGroups[entry.id]}
+                  onToggle={() => toggleGroup(entry.id)}
+                  active={containsActive}
+                >
+                  {entry.children.map(child => (
+                    <NavItem
+                      key={child.id}
+                      nested
+                      label={child.label}
+                      title={child.description ? `${child.label} — ${child.description}` : child.label}
+                      active={targetKey(child.target) === activeKey}
+                      onClick={() => openSection(child.target)}
+                    />
+                  ))}
+                </NavGroup>
+              );
             }
-          }}
-          expandedKeys={expandedCategories}
-          onToggle={(e) => setExpandedCategories(e.value)}
-          className={`sidebar-tree tree-theme-${treeTheme} settings-tree`}
-          data-icon-theme={iconTheme}
-          data-tree-theme={treeTheme}
-          style={{
-            height: '100%',
-            overflow: 'auto',
-            fontSize: `${explorerFontSize}px`,
-            fontFamily: explorerFont || 'inherit',
-            '--settings-section-font-size': `${sectionFontSize}px`,
-            '--settings-subitem-font-size': `${subitemFontSize}px`,
-            '--icon-size': `${iconSize}px`,
-            '--sidebar-folder-icon-size': `${folderIconSize}px`,
-            '--sidebar-connection-icon-size': `${connectionIconSize}px`,
-            '--sidebar-icon-size': `${Math.max(folderIconSize, connectionIconSize)}px`,
-            '--sidebar-row-min-h': `${Math.max(folderIconSize, connectionIconSize) + 2}px`,
-            '--sidebar-row-pad-y': '0px',
-            '--tree-node-padding': '0',
-            ...(explorerFontColor ? {
-              '--ui-sidebar-text': explorerFontColor,
-              '--tree-text-color': explorerFontColor
-            } : {})
-          }}
-          nodeTemplate={nodeTemplate}
-        />
-      </div>
-    </div>
+            return (
+              <NavItem
+                key={entry.id}
+                icon={entry.icon}
+                label={entry.label}
+                title={entry.description ? `${entry.label} — ${entry.description}` : entry.label}
+                active={targetKey(entry.target) === activeKey}
+                onClick={() => openSection(entry.target)}
+              />
+            );
+          })}
+        </NavSection>
+      ))}
+    </SidePanel>
   );
 };
 

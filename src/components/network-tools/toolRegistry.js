@@ -11,11 +11,11 @@ export const TOOL_CATEGORIES = [
     icon: 'pi pi-wifi',
     color: '#22c55e',
     tools: [
-      { id: 'ping', label: 'Ping', icon: 'pi pi-clock', description: 'Test de conectividad con estadísticas' },
-      { id: 'traceroute', label: 'Traceroute', icon: 'pi pi-sitemap', description: 'Trazado de rutas de red' },
-      { id: 'port-scan', label: 'Port Scanner', icon: 'pi pi-th-large', description: 'Escaneo de puertos TCP' },
-      { id: 'network-scan', label: 'Network Scan', icon: 'pi pi-globe', description: 'Descubrimiento de hosts en red' },
-      { id: 'ssh-fingerprint', label: 'Huella SSH', icon: 'pi pi-key', description: 'Banner y fingerprint de la clave del host' }
+      { id: 'ping', label: 'Ping', icon: 'pi pi-clock', lucideIcon: 'Clock', description: 'Latencia y pérdida de paquetes' },
+      { id: 'traceroute', label: 'Traceroute', icon: 'pi pi-sitemap', lucideIcon: 'Route', description: 'Saltos de red hasta un host' },
+      { id: 'port-scan', label: 'Escáner de puertos', icon: 'pi pi-th-large', lucideIcon: 'ScanLine', description: 'Puertos TCP abiertos en un host' },
+      { id: 'network-scan', label: 'Descubrimiento de red', icon: 'pi pi-globe', lucideIcon: 'Radar', description: 'Hosts activos en una red' },
+      { id: 'ssh-fingerprint', label: 'Huella SSH', icon: 'pi pi-key', lucideIcon: 'Fingerprint', description: 'Banner y huella de la clave del host' }
     ]
   },
   {
@@ -24,8 +24,8 @@ export const TOOL_CATEGORIES = [
     icon: 'pi pi-database',
     color: '#3b82f6',
     tools: [
-      { id: 'dns-lookup', label: 'DNS', icon: 'pi pi-search-plus', description: 'Resolución, comparación y correo del dominio' },
-      { id: 'whois', label: 'WHOIS', icon: 'pi pi-id-card', description: 'Información de dominio y de IP' }
+      { id: 'dns-lookup', label: 'DNS', icon: 'pi pi-search-plus', lucideIcon: 'Earth', description: 'Registros, resolvers y correo' },
+      { id: 'whois', label: 'WHOIS', icon: 'pi pi-id-card', lucideIcon: 'FileSearch', description: 'Datos de dominio y de IP' }
     ]
   },
   {
@@ -34,8 +34,8 @@ export const TOOL_CATEGORIES = [
     icon: 'pi pi-globe',
     color: '#f59e0b',
     tools: [
-      { id: 'ssl-check', label: 'SSL Checker', icon: 'pi pi-lock', description: 'Certificado SSL/TLS y caducidad en lote' },
-      { id: 'web-security-scan', label: 'Seguridad web', icon: 'pi pi-shield', description: 'Auditoría, cabeceras y redirecciones' }
+      { id: 'ssl-check', label: 'Certificados SSL', icon: 'pi pi-lock', lucideIcon: 'BadgeCheck', description: 'Certificados TLS y caducidad' },
+      { id: 'web-security-scan', label: 'Seguridad web', icon: 'pi pi-shield', lucideIcon: 'ShieldCheck', description: 'Cabeceras, auditoría y redirecciones' }
     ]
   },
   {
@@ -44,9 +44,9 @@ export const TOOL_CATEGORIES = [
     icon: 'pi pi-exclamation-triangle',
     color: '#ef4444',
     tools: [
-      { id: 'host-vuln-scan', label: 'Host Vuln Scanner', icon: 'pi pi-exclamation-triangle', description: 'Detecta vulnerabilidades y CVEs en servicios' },
-      { id: 'cvss-calculator', label: 'CVSS Calculator', icon: 'pi pi-chart-bar', description: 'Calcula CVSS 3.1 y 4.0 · Templates · Reportes HTML/PDF' },
-      { id: 'recent-vulns', label: 'Critical Vulns', icon: 'pi pi-shield', description: 'Consulta vulnerabilidades críticas globales de los últimos años' }
+      { id: 'host-vuln-scan', label: 'Escáner de vulnerabilidades', icon: 'pi pi-exclamation-triangle', lucideIcon: 'Bug', description: 'CVEs en servicios expuestos' },
+      { id: 'cvss-calculator', label: 'Calculadora CVSS', icon: 'pi pi-chart-bar', lucideIcon: 'Gauge', description: 'CVSS 3.1 y 4.0, plantillas e informes' },
+      { id: 'recent-vulns', label: 'Vulnerabilidades críticas', icon: 'pi pi-shield', lucideIcon: 'Siren', description: 'CVEs críticos de los últimos años' }
     ]
   },
   {
@@ -55,7 +55,7 @@ export const TOOL_CATEGORIES = [
     icon: 'pi pi-search',
     color: '#ef4444',
     tools: [
-      { id: 'forensics-dfir', label: 'Análisis forense', icon: 'pi pi-search', description: 'Triage y live response de hosts comprometidos (Linux, Windows, red)' }
+      { id: 'forensics-dfir', label: 'Análisis forense', icon: 'pi pi-search', lucideIcon: 'Microscope', description: 'Triage y respuesta en vivo' }
     ]
   },
   {
@@ -64,9 +64,9 @@ export const TOOL_CATEGORIES = [
     icon: 'pi pi-server',
     color: '#8b5cf6',
     tools: [
-      { id: 'subnet-calc', label: 'Subnet Calculator', icon: 'pi pi-calculator', description: 'Subredes y si una IP pertenece al CIDR' },
-      { id: 'wake-on-lan', label: 'Wake on LAN', icon: 'pi pi-power-off', description: 'Despertar equipos en red' },
-      { id: 'my-network', label: 'Este equipo', icon: 'pi pi-desktop', description: 'Interfaces, vecinos y rutas de esta máquina' }
+      { id: 'subnet-calc', label: 'Calculadora de subredes', icon: 'pi pi-calculator', lucideIcon: 'Calculator', description: 'Subredes y rangos CIDR' },
+      { id: 'wake-on-lan', label: 'Wake on LAN', icon: 'pi pi-power-off', lucideIcon: 'Power', description: 'Encender equipos por red' },
+      { id: 'my-network', label: 'Este equipo', icon: 'pi pi-desktop', lucideIcon: 'Monitor', description: 'Interfaces, vecinos y rutas locales' }
     ]
   }
 ];
@@ -110,7 +110,7 @@ const TOOL_ALIASES = {
   },
   'http-headers': {
     id: 'http-headers',
-    label: 'HTTP Headers',
+    label: 'Cabeceras HTTP',
     icon: 'pi pi-file',
     description: 'Análisis de cabeceras HTTP',
     categoryId: 'web',

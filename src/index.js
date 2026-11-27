@@ -27,6 +27,7 @@ import 'primereact/resources/primereact.min.css';
 import 'primeicons/primeicons.css';
 warmDeferredFeatureCss();
 import './styles/base/base.css'; // Importamos la nueva base de estilos
+import './styles/tokens/tokens.css'; // Design tokens (--nt-*) — sistema de diseño común
 import PrimeReact from 'primereact/api';
 
 // Configuración global de PrimeReact para evitar errores de overlays
