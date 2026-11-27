@@ -118,6 +118,25 @@ export function syncTerminalRenderer(termInstance, customAddons, preferWebgl, cu
 }
 
 /**
+ * Repara glifos corruptos tras ocultar/mostrar una pestaña keepWarm
+ * (WebGL/Canvas atlas obsoleto con content-visibility / visibility:hidden).
+ * @param {import('@xterm/xterm').Terminal | null | undefined} term
+ * @param {{ addon?: { clearTextureAtlas?: () => void } | null } | null | undefined} renderer
+ */
+export function healTerminalViewport(term, renderer) {
+  if (!term) return;
+  try {
+    renderer?.addon?.clearTextureAtlas?.();
+  } catch (_) { /* noop */ }
+  const rows = term.rows || 0;
+  if (rows > 0) {
+    try {
+      term.refresh(0, rows - 1);
+    } catch (_) { /* noop */ }
+  }
+}
+
+/**
  * Opciones de xterm para un TUI a pantalla completa (AI CLI).
  * convertEol queda apagado: un \\n solo baja de fila y no arrastra el cursor a la columna 0.
  */

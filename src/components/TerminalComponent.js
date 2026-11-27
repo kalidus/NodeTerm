@@ -15,6 +15,7 @@ import {
     attachVisibleTerminalRenderer,
     createStableTerminalFit,
     getTerminalScrollback,
+    healTerminalViewport,
     scheduleTerminalActivatePaint,
     syncTerminalRenderer,
     useTerminalMemoryGuards
@@ -1012,7 +1013,7 @@ const TerminalComponent = forwardRef(({
         if (!active || !xtermLib || !term.current) return undefined;
 
         return scheduleTerminalActivatePaint(
-            ({ isRetry }) => {
+            () => {
                 if (!term.current) return { needsRetry: true };
                 try {
                     if (writeBufferRef.current?.setActive) {
@@ -1034,9 +1035,8 @@ const TerminalComponent = forwardRef(({
                     const el = terminalRef.current;
                     const sizeMissing = !el || el.offsetWidth <= 0 || el.offsetHeight <= 0;
                     fitStable();
-                    if (recreated || isRetry) {
-                        term.current.refresh(0, Math.max(0, term.current.rows - 1));
-                    }
+                    // keepWarm: el addon no se recrea; hay que sanar el atlas en cada activación.
+                    healTerminalViewport(term.current, rendererRef.current);
                     term.current.focus();
                     return {
                         recreated,

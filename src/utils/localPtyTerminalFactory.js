@@ -13,6 +13,7 @@ import {
   createStableFitBinding,
   getTerminalScrollback,
   registerScrollbackSync,
+  healTerminalViewport,
   scheduleTerminalActivatePaint,
   useTerminalMemoryGuards
 } from './xtermRenderer';
@@ -652,6 +653,7 @@ export function createLocalPtyTerminal(kind) {
           const el = terminalRef.current;
           const sizeMissing = !el || el.offsetWidth <= 0 || el.offsetHeight <= 0;
           fitStable();
+          healTerminalViewport(term.current, rendererRef.current);
           try { term.current?.focus(); } catch (_) { /* noop */ }
           return {
             needsRetry: sizeMissing,
