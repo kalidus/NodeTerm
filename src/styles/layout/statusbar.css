@@ -4,13 +4,15 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background-color: var(--statusbar-bg, var(--ui-statusbar-bg, #252526)) !important;
-  color: var(--statusbar-text, var(--ui-statusbar-text, #cccccc)) !important;
-  padding: 0 10px;
+  background-color: var(--statusbar-bg, var(--ui-statusbar-bg, #181a1f)) !important;
+  color: var(--statusbar-text, var(--ui-statusbar-text, #c9d1d9)) !important;
+  padding: 0 12px;
   margin: 0 !important;
   border: none !important;
-  height: var(--statusbar-height, 32px) !important;
-  font-family: var(--statusbar-font-family, var(--terminal-font-family, monospace)) !important;
+  border-top: 1px solid var(--statusbar-border, var(--ui-statusbar-border, rgba(255, 255, 255, 0.08))) !important;
+  height: var(--statusbar-height, 28px) !important;
+  font-family: var(--nt-font-ui, var(--ui-font-family, system-ui, -apple-system, sans-serif)) !important;
+  font-variant-numeric: tabular-nums;
   container-type: inline-size;
   overflow: hidden;
 }
@@ -21,14 +23,18 @@
   font-family: inherit !important;
 }
 
+.status-bar .status-bar-mono {
+  font-family: var(--nt-font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace) !important;
+  font-size: 0.94em;
+}
+
 .status-group {
   display: flex;
   align-items: center;
   flex-wrap: nowrap;
   white-space: nowrap;
-  /* La letra sigue el ancho de la barra, con suelo y tope para que no se vea enorme ni ilegible */
-  font-size: clamp(9px, 1.1cqi, 12px);
-  gap: 0.85em;
+  font-size: clamp(10.5px, 1.05cqi, 12px);
+  gap: 1.05em;
 }
 
 .status-bar-metrics {
@@ -82,13 +88,14 @@
 }
 
 .sparkline-container {
-  width: 4.2em;
-  height: 1.15em;
+  width: 3.4em;
+  height: 0.95em;
   display: flex;
   align-items: flex-end;
-  margin-left: 0.35em;
-  border: 1px solid var(--statusbar-border, var(--ui-statusbar-border, #2c313a)) !important;
-  background-color: var(--statusbar-bg, var(--ui-statusbar-bg, #1e1e1e)) !important;
+  margin-left: 0.3em;
+  border: none !important;
+  border-radius: 2px;
+  background-color: color-mix(in srgb, currentColor 10%, transparent) !important;
   overflow: hidden;
   padding: 1px;
   box-sizing: border-box;
@@ -105,37 +112,83 @@
 
 .sparkline-bar {
   flex-grow: 1;
-  background-color: var(--statusbar-sparkline-color, #40a9f3) !important;
+  background-color: var(--statusbar-sparkline-color, #3b82f6) !important;
   min-width: 1px;
+  border-radius: 1px 1px 0 0;
 }
 
 .status-bar-icon {
-  font-size: 1.15em;
+  font-size: 1.05em;
+  opacity: 0.82;
+  display: inline-flex;
+  align-items: center;
   color: var(--statusbar-icon-color, inherit) !important;
 }
 
 .status-bar-icon.cpu {
-  color: var(--statusbar-cpu) !important;
+  color: var(--statusbar-cpu, var(--statusbar-icon-color, inherit)) !important;
 }
 
 .status-bar-icon.disk {
-  color: var(--statusbar-disk) !important;
+  color: var(--statusbar-disk, var(--statusbar-icon-color, inherit)) !important;
 }
 
 .status-bar-icon.mem {
-  color: var(--statusbar-mem) !important;
+  color: var(--statusbar-mem, var(--statusbar-icon-color, inherit)) !important;
 }
 
 .status-bar-icon.net-up {
-  color: var(--statusbar-red-up) !important;
+  color: var(--statusbar-red-up, var(--statusbar-icon-color, inherit)) !important;
 }
 
 .status-bar-icon.net-down {
-  color: var(--statusbar-red-down) !important;
+  color: var(--statusbar-red-down, var(--statusbar-icon-color, inherit)) !important;
 }
 
 .status-bar-icon.icons {
-  color: var(--statusbar-icons) !important;
+  color: var(--statusbar-icons, var(--statusbar-icon-color, inherit)) !important;
+}
+
+/* Alertas semánticas por umbral (CPU / RAM / Disco / Temp GPU) */
+.status-bar-section.is-warn,
+.status-bar-section.is-warn .status-bar-icon {
+  color: var(--nt-color-warning, #f59e0b) !important;
+  opacity: 1;
+}
+
+.status-bar-section.is-warn .sparkline-bar {
+  background-color: var(--nt-color-warning, #f59e0b) !important;
+}
+
+.status-bar-section.is-crit,
+.status-bar-section.is-crit .status-bar-icon {
+  color: var(--nt-color-danger, #ef4444) !important;
+  font-weight: 600;
+  opacity: 1;
+}
+
+.status-bar-section.is-crit .sparkline-bar {
+  background-color: var(--nt-color-danger, #ef4444) !important;
+}
+
+.status-bar-settings-btn {
+  appearance: none;
+  background: transparent;
+  border: none;
+  border-radius: 4px;
+  padding: 3px 5px;
+  color: inherit;
+  cursor: pointer;
+  opacity: 0.62;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.15s ease, background-color 0.15s ease;
+}
+
+.status-bar-settings-btn:hover {
+  opacity: 1;
+  background: color-mix(in srgb, currentColor 12%, transparent);
 }
 
 .disk-info {

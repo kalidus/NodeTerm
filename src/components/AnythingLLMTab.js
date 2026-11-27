@@ -43,6 +43,7 @@ const AnythingLLMTab = () => {
     env: ''
   });
   const [showPathDialog, setShowPathDialog] = useState(false);
+  const [mcpDiagReport, setMcpDiagReport] = useState(null);
   const [showEnvDialog, setShowEnvDialog] = useState(false);
   const [pendingServer, setPendingServer] = useState(null);
   const [pathInput, setPathInput] = useState('');
@@ -921,13 +922,23 @@ ${diag.mcpJsonContent ? `📝 Contenido de mcp.json (raíz):\n${JSON.stringify(d
 ${diag.alternativeFiles?.length > 0 ? `📄 Archivos alternativos encontrados:\n${diag.alternativeFiles.map(f => `  - ${f.path}\n    Contenido: ${JSON.stringify(f.content, null, 2)}`).join('\n\n')}` : ''}
                         `.trim();
                         
-                        alert(info);
+                        setMcpDiagReport(info);
                         console.log('Diagnóstico MCP:', diag);
                       } else {
-                        alert('Error: ' + (response.error || 'No se pudo ejecutar el diagnóstico'));
+                        window.toast?.current?.show?.({
+                          severity: 'error',
+                          summary: 'Diagnóstico MCP',
+                          detail: response.error || 'No se pudo ejecutar el diagnóstico',
+                          life: 3500
+                        });
                       }
                     } catch (error) {
-                      alert('Error: ' + error.message);
+                      window.toast?.current?.show?.({
+                        severity: 'error',
+                        summary: 'Diagnóstico MCP',
+                        detail: error.message || 'Error al ejecutar el diagnóstico',
+                        life: 3500
+                      });
                     } finally {
                       setLoadingMCP(false);
                     }
@@ -1151,6 +1162,47 @@ ${diag.alternativeFiles?.length > 0 ? `📄 Archivos alternativos encontrados:\n
             Este valor se almacenara de forma segura en la configuracion.
           </p>
         </div>
+      </AppDialog>
+
+      <AppDialog
+        headerTitle="Diagnóstico MCP"
+        headerIcon="pi pi-info-circle"
+        visible={Boolean(mcpDiagReport)}
+        size="lg"
+        onHide={() => setMcpDiagReport(null)}
+        cancelLabel="Cerrar"
+        confirmLabel="Copiar informe"
+        confirmIcon="pi pi-copy"
+        onConfirm={() => {
+          if (mcpDiagReport && navigator.clipboard?.writeText) {
+            navigator.clipboard.writeText(mcpDiagReport);
+            window.toast?.current?.show?.({
+              severity: 'success',
+              summary: 'Copiado',
+              detail: 'Informe de diagnóstico copiado al portapapeles.',
+              life: 2200
+            });
+          }
+        }}
+      >
+        <pre
+          style={{
+            margin: 0,
+            padding: '12px',
+            maxHeight: '55vh',
+            overflow: 'auto',
+            borderRadius: '8px',
+            background: 'color-mix(in srgb, var(--ui-dialog-text) 6%, transparent)',
+            border: '1px solid var(--ui-dialog-border)',
+            fontFamily: 'var(--nt-font-mono, monospace)',
+            fontSize: '12px',
+            lineHeight: 1.5,
+            whiteSpace: 'pre-wrap',
+            wordBreak: 'break-word'
+          }}
+        >
+          {mcpDiagReport}
+        </pre>
       </AppDialog>
     </div>
   );

@@ -23,20 +23,20 @@
 }
 
 .title-bar-icon-btn {
-  width: 25px;
-  height: 25px;
+  width: 27px;
+  height: 27px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   background: transparent;
   border: none;
-  border-radius: 4px;
+  border-radius: 6px;
   margin: 0;
   padding: 0;
   color: var(--ui-titlebar-text, #fff);
-  opacity: 0.95;
+  opacity: 0.86;
   cursor: pointer;
-  transition: background-color 0.12s ease, opacity 0.12s ease;
+  transition: background-color 0.12s ease, opacity 0.12s ease, color 0.12s ease;
   -webkit-app-region: no-drag;
   position: relative;
   vertical-align: middle;
@@ -65,6 +65,14 @@
 .title-bar-icon-btn svg {
   pointer-events: none;
   flex-shrink: 0;
+}
+
+/* Evitar que layouts.css (fill: ... !important en .title-bar svg) rellene iconos SVG de trazo (Lucide / fill="none") */
+body .title-bar svg.nt-icon,
+body .title-bar svg[fill="none"],
+html[data-custom-titlebar="true"] body .title-bar svg.nt-icon,
+html[data-custom-titlebar="true"] body .title-bar svg[fill="none"] {
+  fill: none !important;
 }
 
 .title-bar-icon-btn i {

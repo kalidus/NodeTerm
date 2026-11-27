@@ -1,5 +1,6 @@
 import React from 'react';
 import { renderPasswordNodeIcon } from './passwordNodeIcon';
+import { buildSidebarFontStack } from '../../utils/sidebarFontStack';
 import {
   VAULT_SECTIONS,
   collectSearchHits,
@@ -12,8 +13,8 @@ import {
 import '../../styles/components/password-vault-layouts.css';
 
 const ICON_SIZE = {
-  icons: 36,
-  cards: 28,
+  icons: 30,
+  cards: 22,
   list: 18,
   detail: 18,
   sections: 18
@@ -24,12 +25,16 @@ function VaultItem({
   layout,
   selected,
   iconTheme,
+  baseIconSize = 18,
   onActivate,
   onContextMenu
 }) {
   const folder = isVaultFolder(node);
   const showMeta = layout === 'detail' || layout === 'cards' || layout === 'sections';
   const meta = layout === 'cards' ? vaultTypeLabel(node) : vaultSubtitle(node);
+  const resolvedSize = layout === 'icons' || layout === 'cards'
+    ? ICON_SIZE[layout]
+    : (baseIconSize || ICON_SIZE[layout] || 18);
 
   return (
     <button
@@ -47,7 +52,7 @@ function VaultItem({
       <span className="vault-item-icon">
         {renderPasswordNodeIcon(node, {
           iconTheme,
-          size: ICON_SIZE[layout] || 18,
+          size: resolvedSize,
           expanded: false
         })}
       </span>
@@ -69,6 +74,7 @@ const VaultBrowser = ({
   iconTheme = 'nord',
   explorerFont,
   explorerFontSize = 14,
+  iconSize,
   onCrumb,
   onActivate,
   onContextMenu
@@ -76,7 +82,7 @@ const VaultBrowser = ({
   const browse = resolveBrowse(nodes, browseStack);
   const items = searching ? collectSearchHits(nodes, searchTerm) : browse.children;
   const fontStyle = {
-    fontFamily: explorerFont || undefined,
+    fontFamily: explorerFont ? buildSidebarFontStack(explorerFont) : undefined,
     fontSize: `${explorerFontSize}px`
   };
 
@@ -87,6 +93,7 @@ const VaultBrowser = ({
       layout={layout === 'sections' ? 'sections' : layout}
       selected={selectedKey != null && node.key === selectedKey}
       iconTheme={iconTheme}
+      baseIconSize={iconSize}
       onActivate={onActivate}
       onContextMenu={onContextMenu}
     />

@@ -22,6 +22,9 @@ html[data-custom-titlebar="true"] body.layout-dock .title-bar {
 html[data-custom-titlebar="true"] body.layout-dock .title-bar span,
 html[data-custom-titlebar="true"] body.layout-dock .title-bar svg {
   color: var(--ui-titlebar-text) !important;
+}
+
+html[data-custom-titlebar="true"] body.layout-dock .title-bar svg:not(.nt-icon):not([fill="none"]) {
   fill: var(--ui-titlebar-text) !important;
 }
 

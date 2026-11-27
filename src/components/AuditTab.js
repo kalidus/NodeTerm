@@ -2,6 +2,9 @@
  * AuditTab - Muestra lista de grabaciones para una conexión SSH específica
  */
 import React, { useState, useEffect } from 'react';
+import { appConfirm } from './ui/AppConfirm';
+import EmptyState from './ui/EmptyState';
+import Skeleton from './ui/Skeleton';
 
 const AuditTab = ({ connectionInfo, onPlayRecording }) => {
   const [recordings, setRecordings] = useState([]);
@@ -58,8 +61,19 @@ const AuditTab = ({ connectionInfo, onPlayRecording }) => {
     }
   };
 
+  const notifyToast = (severity, summary, detail) => {
+    window.toast?.current?.show?.({ severity, summary, detail, life: 3200 });
+  };
+
   const handleDeleteRecording = async (recordingId) => {
-    if (!confirm('¿Estás seguro de que quieres eliminar esta grabación?')) {
+    const confirmed = await appConfirm({
+      header: 'Eliminar grabación',
+      message: '¿Seguro que quieres eliminar esta grabación de sesión?',
+      severity: 'danger',
+      acceptLabel: 'Eliminar',
+      rejectLabel: 'Cancelar'
+    });
+    if (!confirmed) {
       return;
     }
 
@@ -67,15 +81,15 @@ const AuditTab = ({ connectionInfo, onPlayRecording }) => {
       const result = await window.electron.ipcRenderer.invoke('recording:delete', { recordingId });
       
       if (result.success) {
-        // Recargar lista
         loadRecordings();
         loadStats();
+        notifyToast('success', 'Grabación eliminada', 'La grabación se eliminó correctamente.');
       } else {
-        alert('Error eliminando grabación: ' + result.error);
+        notifyToast('error', 'No se pudo eliminar', result.error || 'Error eliminando la grabación.');
       }
     } catch (error) {
       console.error('Error eliminando grabación:', error);
-      alert('Error eliminando grabación');
+      notifyToast('error', 'Error', 'No se pudo eliminar la grabación.');
     }
   };
 
@@ -97,14 +111,14 @@ const AuditTab = ({ connectionInfo, onPlayRecording }) => {
         });
 
         if (exportResult.success) {
-          alert('Grabación exportada correctamente');
+          notifyToast('success', 'Grabación exportada', 'El archivo Asciicast se guardó correctamente.');
         } else {
-          alert('Error exportando: ' + exportResult.error);
+          notifyToast('error', 'Error al exportar', exportResult.error || 'No se pudo exportar la grabación.');
         }
       }
     } catch (error) {
       console.error('Error exportando grabación:', error);
-      alert('Error al exportar grabación');
+      notifyToast('error', 'Error', 'Error al exportar la grabación.');
     }
   };
 
@@ -222,24 +236,17 @@ const AuditTab = ({ connectionInfo, onPlayRecording }) => {
 
       {/* Lista de grabaciones */}
       {loading ? (
-        <div style={{ textAlign: 'center', padding: '40px', color: 'var(--ui-dialog-text)' }}>
-          <span className="pi pi-spin pi-spinner" style={{ fontSize: '32px' }}></span>
-          <p>Cargando grabaciones...</p>
-        </div>
+        <Skeleton variant="card" rows={3} surface="content" />
       ) : recordings.length === 0 ? (
-        <div style={{
-          textAlign: 'center',
-          padding: '60px 20px',
-          color: 'var(--ui-dialog-text)',
-          opacity: 0.6
-        }}>
-          <span className="pi pi-inbox" style={{ fontSize: '64px', display: 'block', marginBottom: '16px', opacity: 0.3 }}></span>
-          <h3 style={{ margin: '0 0 8px 0' }}>No hay grabaciones</h3>
-          <p style={{ margin: 0, fontSize: '14px' }}>
-            Las grabaciones de esta conexión aparecerán aquí.<br/>
-            Usa el menú contextual del terminal para iniciar una grabación.
-          </p>
-        </div>
+        <EmptyState
+          surface="content"
+          icon="Video"
+          title="Sin grabaciones en este servidor"
+          description="Usa el menú contextual del terminal para iniciar una grabación o activa la grabación automática en Ajustes → Auditoría."
+          actionLabel="Ajustes de auditoría"
+          actionIcon="Settings"
+          onAction={() => window.dispatchEvent(new CustomEvent('open-settings-dialog', { detail: { tab: 'security', subTab: 'audit' } }))}
+        />
       ) : (
         <div style={{ flex: 1, overflow: 'auto' }}>
           {recordings.map((recording, index) => (

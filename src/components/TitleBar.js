@@ -5,6 +5,7 @@ import { ensureIconTheme } from '../themes/icon-themes';
 import { useTranslation } from '../i18n/hooks/useTranslation';
 import { themeManager } from '../utils/themeManager';
 import { appConfirm } from './ui/AppConfirm';
+import Icon from './ui/Icon';
 import TitleBarUpdateButton from './TitleBarUpdateButton';
 import TitleBarSearch from './TitleBarSearch';
 import VaultSelector from './vault/VaultSelector';
@@ -528,7 +529,12 @@ const TitleBar = ({
         // Abrir Configuracion -> Importar/Exportar para aplicar con opciones
         window.dispatchEvent(new CustomEvent('open-settings-tab', { detail: { mainTab: 'importar-exportar' } }));
       } else {
-        alert('No se han detectado cambios en el archivo vinculado.');
+        window.toast?.current?.show?.({
+          severity: 'info',
+          summary: 'Sin cambios',
+          detail: 'No se han detectado cambios en el archivo vinculado.',
+          life: 2600
+        });
       }
       setImportBanner(null);
     } catch (err) {

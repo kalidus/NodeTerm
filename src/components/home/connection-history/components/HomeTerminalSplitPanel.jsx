@@ -1,6 +1,7 @@
 import React from 'react';
 import FilterBadge from '../../../FilterBadge';
 import StandaloneStatusBar from '../../../StandaloneStatusBar';
+import { appConfirm } from '../../../ui/AppConfirm';
 import { CyberConnectionList, usePanelBreakpoints } from './CyberConnectionList';
 
 const SplitSessionsList = ({
@@ -228,11 +229,18 @@ export const HomeTerminalSplitPanel = ({
 
 										{splitView === 'recent' && (
 											<button
+												type="button"
+												aria-label="Limpiar panel de recientes"
 												onClick={(e) => {
 													e.stopPropagation();
-													if (confirm('¿Estás seguro de que deseas limpiar el historial de recientes?')) {
-														clearRecents?.();
-													}
+													appConfirm({
+														header: 'Limpiar recientes',
+														message: '¿Deseas limpiar el historial de conexiones recientes?',
+														severity: 'warn',
+														acceptLabel: 'Limpiar',
+														rejectLabel: 'Cancelar',
+														accept: () => clearRecents?.()
+													});
 												}}
 												style={{
 													background: 'transparent',

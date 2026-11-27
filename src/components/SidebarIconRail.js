@@ -129,6 +129,20 @@ const SidebarIconRail = React.memo(({
     opennotebook: null,
   };
 
+  const aiClientLabelsFallback = {
+    opencode: 'OpenCode',
+    codexcli: 'Codex CLI',
+    antigravitycli: 'Antigravity CLI',
+    hermescli: 'Hermes Agent',
+    claude: 'Claude Code',
+    anythingllm: 'AnythingLLM',
+    openwebui: 'Open WebUI',
+    librechat: 'LibreChat',
+    agentzero: 'Agent Zero',
+    openclaw: 'OpenClaw',
+    opennotebook: 'Open Notebook',
+  };
+
   const isHorizontal = orientation === 'horizontal';
   const visibleSections = isHorizontal
     ? SECTIONS.filter((section) => LAUNCHER_SECTION_IDS.has(section.id))
@@ -137,6 +151,8 @@ const SidebarIconRail = React.memo(({
   return (
     <div
       className={`sidebar-icon-rail${isHorizontal ? ' sidebar-icon-rail--horizontal' : ''}`}
+      role="navigation"
+      aria-label="Secciones principales"
       style={isHorizontal ? undefined : { width: RAIL_WIDTH }}
     >
       {/* Main sections */}
@@ -148,17 +164,20 @@ const SidebarIconRail = React.memo(({
           return (
             <button
               key={section.id}
+              type="button"
               className={`sidebar-icon-rail-item${isActive ? ' active' : ''}`}
               onClick={() => onSectionClick(section.id)}
               title={tooltip}
+              aria-label={tooltip}
+              aria-pressed={isActive || undefined}
               style={{ '--rail-item-color': section.color }}
             >
               {customIcon ? (
-                <span className="sidebar-rail-svg-wrapper" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <span className="sidebar-rail-svg-wrapper" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }} aria-hidden="true">
                   {customIcon}
                 </span>
               ) : (
-                <i className={section.icon} style={{ fontSize: `${Math.round(ICON_SIZE * 0.75)}px` }} />
+                <i className={section.icon} style={{ fontSize: `${Math.round(ICON_SIZE * 0.75)}px` }} aria-hidden="true" />
               )}
             </button>
           );
@@ -167,6 +186,7 @@ const SidebarIconRail = React.memo(({
         {/* Navegador Web Integrado (Apps → browser; default ON) — no en launcher */}
         {!isHorizontal && browserAppEnabled && (
           <button
+            type="button"
             className="sidebar-icon-rail-item"
             onClick={() => {
               window.dispatchEvent(new CustomEvent('open-browser-tab', {
@@ -178,6 +198,7 @@ const SidebarIconRail = React.memo(({
               if (typeof onIntegratedBrowserOpen === 'function') onIntegratedBrowserOpen();
             }}
             title={t('tooltips.webBrowser', 'Navegador Web')}
+            aria-label={t('tooltips.webBrowser', 'Navegador Web')}
             style={{ '--rail-item-color': '#38bdf8' }}
           >
             <span className="sidebar-rail-svg-wrapper" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -208,13 +229,15 @@ const SidebarIconRail = React.memo(({
               {cliClients.map(clientId => {
                 if (!aiClientsEnabled[clientId]) return null;
                 const tooltipKey = aiClientTooltips[clientId];
-                const tooltip = tooltipKey ? t(tooltipKey) : clientId;
+                const tooltip = tooltipKey ? t(tooltipKey, aiClientLabelsFallback[clientId]) : (aiClientLabelsFallback[clientId] || clientId);
                 return (
                   <button
                     key={clientId}
+                    type="button"
                     className="sidebar-icon-rail-item"
                     onClick={() => onOpenAIClient(clientId)}
                     title={tooltip}
+                    aria-label={tooltip}
                   >
                     <AIClientBrandIcon tabType={aiClientTabTypes[clientId]} size={Math.round(ICON_SIZE * 0.85)} />
                   </button>
@@ -222,20 +245,22 @@ const SidebarIconRail = React.memo(({
               })}
 
               {hasAnyCli && hasAnyApp && (
-                <div className="sidebar-icon-rail-separator mini" />
+                <div className="sidebar-icon-rail-separator mini" aria-hidden="true" />
               )}
 
               {appClients.map(clientId => {
                 if (!aiClientsEnabled[clientId]) return null;
                 const tooltipKey = aiClientTooltips[clientId];
-                const tooltip = tooltipKey ? t(tooltipKey) : clientId;
+                const tooltip = tooltipKey ? t(tooltipKey, aiClientLabelsFallback[clientId]) : (aiClientLabelsFallback[clientId] || clientId);
 
                 return (
                   <button
                     key={clientId}
+                    type="button"
                     className="sidebar-icon-rail-item"
                     onClick={() => onOpenAIClient(clientId)}
                     title={tooltip}
+                    aria-label={tooltip}
                   >
                     <AIClientBrandIcon tabType={aiClientTabTypes[clientId]} size={Math.round(ICON_SIZE * 0.85)} />
                   </button>
@@ -245,24 +270,29 @@ const SidebarIconRail = React.memo(({
           )}
 
           {/* Spacer */}
-          <div style={{ flex: 1 }} />
+          <div style={{ flex: 1 }} aria-hidden="true" />
 
           {/* Bottom actions */}
           <div className="sidebar-icon-rail-bottom">
             <button
+              type="button"
               className={`sidebar-icon-rail-item${panelOpen && activeSection === 'settings' ? ' active' : ''}`}
               onClick={() => onSectionClick('settings')}
               title={t('tooltips.settings')}
+              aria-label={t('tooltips.settings')}
+              aria-pressed={(panelOpen && activeSection === 'settings') || undefined}
               style={{ '--rail-item-color': '#a78bfa' }}
             >
-              <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: ICON_SIZE, height: ICON_SIZE }}>
+              <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: ICON_SIZE, height: ICON_SIZE }} aria-hidden="true">
                 {sessionActionIconThemes[sessionActionIconTheme]?.icons.settings || sessionActionIconThemes.modern.icons.settings}
               </span>
             </button>
             <button
+              type="button"
               className="sidebar-icon-rail-item"
               onClick={handleAppMenuClick}
               title={t('tooltips.appMenu')}
+              aria-label={t('tooltips.appMenu')}
               style={{ '--rail-item-color': 'var(--ui-sidebar-text)' }}
             >
               <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: ICON_SIZE, height: ICON_SIZE }}>

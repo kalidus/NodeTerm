@@ -1,5 +1,5 @@
 :root {
-  --ui-font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+  --ui-font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
   --ui-font-size: 14px;
   --ui-font-size-xs: 12px;
   --ui-font-size-sm: 13px;
@@ -96,6 +96,20 @@ input, button, select, textarea {
   font-size: inherit;
 }
 
+button:focus:not(:focus-visible),
+[role="button"]:focus:not(:focus-visible),
+[role="tab"]:focus:not(:focus-visible) {
+  outline: none;
+}
+
+button:focus-visible,
+[role="button"]:focus-visible,
+[role="tab"]:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--nt-color-focus-ring, var(--primary-color, #3b82f6));
+  outline-offset: 2px;
+}
+
 #root {
   height: 100vh;
 }
@@ -125,9 +139,20 @@ html {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html,
+  .tree-container {
+    scroll-behavior: auto !important;
+  }
+
   [data-animation],
   [data-animation]::before,
-  [data-animation]::after {
+  [data-animation]::after,
+  .status-bar-section.loading-section,
+  .status-bar-icon.loading,
+  .sparkline-bar.loading,
+  .sbpop-panel,
+  .app-menu-surface {
     animation: none !important;
+    transition: none !important;
   }
 }

@@ -1,23 +1,33 @@
 import React from 'react';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faCog } from '@fortawesome/free-solid-svg-icons';
 import { FaLinux, FaUbuntu, FaRedhat, FaCentos, FaFedora, FaWindows } from 'react-icons/fa';
 import { SiDebian } from 'react-icons/si';
+import Icon from '../ui/Icon';
 import { getVisibleStatusBarOrder } from '../../config/statusBarItems';
 
-export const CpuSparkline = ({ history }) => (
-  <div className="sparkline-container">
-    <div className="sparkline-bars">
-      {history.map((value, index) => (
-        <div
-          key={index}
-          className="sparkline-bar"
-          style={{ height: `${Math.max(value, 1)}%` }}
-        />
-      ))}
+function thresholdClass(pct, warnAt = 78, critAt = 90) {
+  const n = Number(pct);
+  if (!Number.isFinite(n)) return '';
+  if (n >= critAt) return ' is-crit';
+  if (n >= warnAt) return ' is-warn';
+  return '';
+}
+
+export const CpuSparkline = ({ history }) => {
+  if (!Array.isArray(history) || history.length < 2) return null;
+  return (
+    <div className="sparkline-container" aria-hidden="true">
+      <div className="sparkline-bars">
+        {history.map((value, index) => (
+          <div
+            key={index}
+            className="sparkline-bar"
+            style={{ height: `${Math.max(Number(value) || 0, 4)}%` }}
+          />
+        ))}
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 export const DistroIcon = ({ distro }) => {
   const id = String(distro || '').toLowerCase();
@@ -168,9 +178,10 @@ export function createStatusBarItemRenderers(ctx) {
     },
     cpu: () => {
       if (cpu === undefined) return null;
+      const alertCls = thresholdClass(cpu, 75, 90);
       return (
-        <div key="cpu" className="status-bar-section cpu-section sbpop-trigger" {...makeHoverProps('cpu')}>
-          <span className="status-bar-icon cpu" style={{ color: currentIconTheme.colors.cpu }}>
+        <div key="cpu" className={`status-bar-section cpu-section sbpop-trigger${alertCls}`} {...makeHoverProps('cpu')}>
+          <span className="status-bar-icon cpu" style={currentIconTheme.colors.cpu ? { color: currentIconTheme.colors.cpu } : undefined}>
             {currentIconTheme.icons.cpu}
           </span>
           <span>{cpu}%</span>
@@ -180,9 +191,11 @@ export function createStatusBarItemRenderers(ctx) {
     },
     memory: () => {
       if (!mem || mem.total <= 0) return null;
+      const memPct = (mem.used / mem.total) * 100;
+      const alertCls = thresholdClass(memPct, 80, 92);
       return (
-        <div key="memory" className="status-bar-section sbpop-trigger" {...makeHoverProps('mem')}>
-          <span className="status-bar-icon mem" style={{ color: currentIconTheme.colors.memory }}>
+        <div key="memory" className={`status-bar-section sbpop-trigger${alertCls}`} {...makeHoverProps('mem')}>
+          <span className="status-bar-icon mem" style={currentIconTheme.colors.memory ? { color: currentIconTheme.colors.memory } : undefined}>
             {currentIconTheme.icons.memory}
           </span>
           <span>{formatBytes(mem.used)} / {formatBytes(mem.total)}</span>
@@ -191,10 +204,11 @@ export function createStatusBarItemRenderers(ctx) {
     },
     gpu: () => {
       if (!gpuStats || !gpuStats.ok || !gpuStats.type) return null;
+      const tempAlertCls = gpuStats.temperature !== null ? thresholdClass(gpuStats.temperature, 75, 85) : '';
       return (
         <div
           key="gpu"
-          className="status-bar-section gpu-section sbpop-trigger"
+          className={`status-bar-section gpu-section sbpop-trigger${tempAlertCls}`}
           title={gpuStats.name || `${gpuStats.type.toUpperCase()} GPU`}
           {...makeHoverProps('gpu')}
         >
@@ -204,7 +218,7 @@ export function createStatusBarItemRenderers(ctx) {
               color: getGPUColor(gpuStats.type),
               display: 'inline-flex',
               alignItems: 'center',
-              fontSize: '1.15em',
+              fontSize: '1.1em',
               lineHeight: '1'
             }}
           >
@@ -227,13 +241,13 @@ export function createStatusBarItemRenderers(ctx) {
       if (!network) return null;
       return (
         <div key="network" className="status-bar-section network-section sbpop-trigger" {...makeHoverProps('net')}>
-          <span className="status-bar-icon net-down" style={{ color: currentIconTheme.colors.networkDown }}>
+          <span className="status-bar-icon net-down" style={currentIconTheme.colors.networkDown ? { color: currentIconTheme.colors.networkDown } : undefined}>
             {currentIconTheme.icons.networkDown}
           </span>
           <span>{formatSpeed(network.rx_speed)}</span>
           <span
             className="status-bar-icon net-up"
-            style={{ color: currentIconTheme.colors.networkUp, marginLeft: '5px' }}
+            style={{ ...(currentIconTheme.colors.networkUp ? { color: currentIconTheme.colors.networkUp } : {}), marginLeft: '4px' }}
           >
             {currentIconTheme.icons.networkUp}
           </span>
@@ -243,13 +257,14 @@ export function createStatusBarItemRenderers(ctx) {
     },
     diskLocal: () => {
       if (localDisks.length === 0) return null;
+      const alertCls = thresholdClass(localDiskAvgUse, 80, 90);
       return (
         <div
           key="diskLocal"
-          className="status-bar-section disk-section disk-local-section"
+          className={`status-bar-section disk-section disk-local-section${alertCls}`}
         >
           <div className="disk-info-item sbpop-trigger" {...makeHoverProps('disk-local-summary')}>
-            <span className="status-bar-icon disk" style={{ color: currentIconTheme.colors.disk }}>
+            <span className="status-bar-icon disk" style={currentIconTheme.colors.disk ? { color: currentIconTheme.colors.disk } : undefined}>
               {currentIconTheme.icons.disk}
             </span>
             <span className="disk-info-text">Local {localDiskAvgUse}%</span>
@@ -259,13 +274,14 @@ export function createStatusBarItemRenderers(ctx) {
     },
     diskNetwork: () => {
       if (networkDisks.length === 0) return null;
+      const alertCls = thresholdClass(networkDiskAvgUse, 80, 90);
       return (
         <div
           key="diskNetwork"
-          className="status-bar-section disk-section disk-network-section"
+          className={`status-bar-section disk-section disk-network-section${alertCls}`}
         >
           <div className="disk-info-item sbpop-trigger" {...makeHoverProps('disk-network-summary')}>
-            <span className="status-bar-icon disk" style={{ color: currentIconTheme.colors.networkDown }}>
+            <span className="status-bar-icon disk" style={currentIconTheme.colors.networkDown ? { color: currentIconTheme.colors.networkDown } : undefined}>
               {currentIconTheme.icons.disk}
             </span>
             <span className="disk-info-text">Red {networkDiskAvgUse}%</span>
@@ -277,7 +293,7 @@ export function createStatusBarItemRenderers(ctx) {
       if (!uptime) return null;
       return (
         <div key="uptime" className="status-bar-section">
-          <span className="status-bar-icon" style={{ color: currentIconTheme.colors.uptime }}>
+          <span className="status-bar-icon" style={currentIconTheme.colors.uptime ? { color: currentIconTheme.colors.uptime } : undefined}>
             {currentIconTheme.icons.uptime}
           </span>
           <span>{uptime}</span>
@@ -290,10 +306,10 @@ export function createStatusBarItemRenderers(ctx) {
       }
       return (
         <div key="ip" className="status-bar-section ip-section sbpop-trigger" {...makeHoverProps('host-net')}>
-          <span className="status-bar-icon" style={{ color: currentIconTheme.colors.server }}>
+          <span className="status-bar-icon" style={currentIconTheme.colors.server ? { color: currentIconTheme.colors.server } : undefined}>
             {currentIconTheme.icons.server}
           </span>
-          <span>{ip}</span>
+          <span className="status-bar-mono">{ip}</span>
         </div>
       );
     },
@@ -312,21 +328,16 @@ export function createStatusBarItemRenderers(ctx) {
       );
     },
     settings: () => (
-      <div
+      <button
         key="settings"
-        className="status-bar-section settings-section"
-        style={{
-          cursor: 'pointer',
-          opacity: 0.5,
-          transition: 'opacity 0.2s',
-          display: 'flex',
-          alignItems: 'center'
-        }}
-        title="Configuración rápida de temas"
+        type="button"
+        className="status-bar-section settings-section status-bar-settings-btn"
+        title="Temas y opciones de barra de estado"
+        aria-label="Temas y opciones de barra de estado"
         onClick={(e) => op.current.toggle(e)}
       >
-        <FontAwesomeIcon icon={faCog} className="status-bar-settings-icon" />
-      </div>
+        <Icon name="SlidersHorizontal" size={13} />
+      </button>
     )
   };
 }

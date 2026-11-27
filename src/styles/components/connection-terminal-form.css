@@ -1,8 +1,13 @@
 .connection-terminal-form {
-  font-family: 'JetBrains Mono', 'Fira Code', monospace !important;
+  font-family: var(--nt-font-ui, var(--ui-font-family, system-ui, -apple-system, sans-serif)) !important;
   background: var(--ui-dialog-bg);
   color: var(--ui-dialog-text);
   min-height: 0;
+}
+
+.terminal-host-port-row .terminal-input,
+.terminal-key-file-name {
+  font-family: var(--nt-font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace) !important;
 }
 
 .terminal-host-port-row {
@@ -25,22 +30,22 @@
 
 .terminal-label {
   display: block;
-  font-size: 0.65rem;
-  font-weight: 700;
-  color: var(--ui-button-primary);
-  margin-bottom: 0.5rem;
-  letter-spacing: 0.05em;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: color-mix(in srgb, var(--ui-dialog-text) 82%, transparent);
+  margin-bottom: 0.4rem;
+  letter-spacing: 0.01em;
 }
 
 .terminal-input-wrap {
   position: relative;
   display: flex;
   align-items: center;
-  background: color-mix(in srgb, var(--ui-dialog-text) 3%, transparent);
+  background: color-mix(in srgb, var(--ui-dialog-text) 4%, transparent);
   border: 1px solid var(--ui-dialog-border);
-  border-radius: 4px;
-  padding: 0 0.5rem;
-  transition: all 0.2s ease;
+  border-radius: 6px;
+  padding: 0 0.55rem;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
 }
 
 .terminal-port-input-wrap {

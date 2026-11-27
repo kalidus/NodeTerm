@@ -5,6 +5,8 @@ import { InputText } from 'primereact/inputtext';
 import { Tree } from 'primereact/tree';
 import AppDialog from './ui/AppDialog';
 import { appConfirm } from './ui/AppConfirm';
+import EmptyState from './ui/EmptyState';
+import Skeleton from './ui/Skeleton';
 import { ContextMenu } from 'primereact/contextmenu';
 import LibraryAddMenu from './library/LibraryAddMenu';
 import {
@@ -2520,10 +2522,7 @@ const DocumentsSidebar = ({
           </div>
         )}
         {isLoading ? (
-          <div className="documents-empty-state">
-            <i className="pi pi-spin pi-spinner" />
-            <p>Cargando biblioteca...</p>
-          </div>
+          <Skeleton variant="tree" rows={6} surface="sidebar" />
         ) : notesLayout === 'notebook' ? (
           <NotebookNavigator
             nodes={documentNodes}
@@ -2608,13 +2607,26 @@ const DocumentsSidebar = ({
             </div>
 
             {filteredDocumentNodes.length === 0 ? (
-              <div className="documents-empty-state" style={{ flex: 1 }}>
-                <i className="pi pi-book" />
-                <p>La biblioteca está vacía.</p>
-                <p style={{ fontSize: '0.78rem', opacity: 0.65 }}>
-                  Enlaza una carpeta de Windows o monta una de Nextcloud. Los archivos se leen en su sitio.
-                </p>
-              </div>
+              Boolean(sidebarFilter && String(sidebarFilter).trim()) ? (
+                <EmptyState
+                  compact
+                  surface="sidebar"
+                  icon="Search"
+                  title="Sin resultados"
+                  description={`Ninguna nota coincide con «${String(sidebarFilter).trim()}».`}
+                />
+              ) : (
+                <EmptyState
+                  compact
+                  surface="sidebar"
+                  icon="FileText"
+                  title="Tu biblioteca está vacía"
+                  description="Crea una nota o enlaza una carpeta local o de Nextcloud."
+                  actionLabel="Nueva nota"
+                  actionIcon="Plus"
+                  onAction={handleCreateNewNote}
+                />
+              )
             ) : (
               <div
                 className="documents-tree-scroll-area"

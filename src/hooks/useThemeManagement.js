@@ -6,7 +6,7 @@ import { statusBarThemeManager } from '../utils/statusBarThemeManager';
 import { STORAGE_KEYS } from '../utils/constants';
 import { TREE_THEME_STORAGE_KEY } from '../themes/tree-themes';
 import { clearSidebarSectionAppearance } from '../utils/sidebarSectionAppearance';
-import { getAvailableFonts } from '../utils/fontsList';
+import { getAvailableFonts, DEFAULT_UI_FONT } from '../utils/fontsList';
 import { applyTabTheme } from '../utils/tabThemeLoader';
 import { presetManager } from '../utils/presetManager';
 import { ACTIVE_PRESET_STORAGE_KEY } from '../themes/presets/index';
@@ -208,9 +208,9 @@ export const useThemeManagement = () => {
 
   const [explorerFont, setExplorerFontState] = useState(() => {
     try {
-      return migrateStoredFont(localStorage.getItem('uiFont') || localStorage.getItem('explorerFont') || explorerFonts[0]);
+      return migrateStoredFont(localStorage.getItem('uiFont') || localStorage.getItem('explorerFont') || DEFAULT_UI_FONT);
     } catch {
-      return explorerFonts[0];
+      return DEFAULT_UI_FONT;
     }
   });
 
@@ -233,17 +233,17 @@ export const useThemeManagement = () => {
 
   const [sidebarFont, setSidebarFontState] = useState(() => {
     try {
-      return migrateStoredFont(localStorage.getItem('sidebarFont') || explorerFonts[0]);
+      return migrateStoredFont(localStorage.getItem('sidebarFont') || DEFAULT_UI_FONT);
     } catch {
-      return explorerFonts[0];
+      return DEFAULT_UI_FONT;
     }
   });
 
   const [uiFont, setUiFontState] = useState(() => {
     try {
-      return migrateStoredFont(localStorage.getItem('uiFont') || localStorage.getItem('sidebarFont') || explorerFonts[0]);
+      return migrateStoredFont(localStorage.getItem('uiFont') || localStorage.getItem('sidebarFont') || DEFAULT_UI_FONT);
     } catch {
-      return explorerFonts[0];
+      return DEFAULT_UI_FONT;
     }
   });
 

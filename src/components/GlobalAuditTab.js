@@ -2,6 +2,9 @@
  * GlobalAuditTab - Muestra todas las grabaciones organizadas por conexión
  */
 import React, { useState, useEffect, useCallback } from 'react';
+import { appConfirm } from './ui/AppConfirm';
+import EmptyState from './ui/EmptyState';
+import Skeleton from './ui/Skeleton';
 
 const GlobalAuditTab = ({ recordings: initialRecordings = [], onPlayRecording }) => {
   const [recordings, setRecordings] = useState(initialRecordings);
@@ -128,7 +131,14 @@ const GlobalAuditTab = ({ recordings: initialRecordings = [], onPlayRecording })
   };
 
   const handleDeleteRecording = async (recordingId) => {
-    if (!confirm('¿Estás seguro de que quieres eliminar esta grabación?')) {
+    const confirmed = await appConfirm({
+      header: 'Eliminar grabación',
+      message: '¿Seguro que quieres eliminar esta grabación de sesión?',
+      severity: 'danger',
+      acceptLabel: 'Eliminar',
+      rejectLabel: 'Cancelar'
+    });
+    if (!confirmed) {
       return;
     }
 
@@ -137,7 +147,6 @@ const GlobalAuditTab = ({ recordings: initialRecordings = [], onPlayRecording })
       const result = await window.electron.ipcRenderer.invoke('recording:delete', { recordingId });
       
       if (result.success) {
-        // Recargar la lista directamente
         await loadRecordings();
         showToast('success', 'Grabación eliminada', 'La grabación se eliminó correctamente');
       } else {
@@ -152,11 +161,7 @@ const GlobalAuditTab = ({ recordings: initialRecordings = [], onPlayRecording })
   };
 
   const showToast = (severity, summary, detail) => {
-    // Buscar el toast en el DOM
-    const toast = document.querySelector('.p-toast');
-    if (toast && toast.__vue__) {
-      toast.__vue__.show({ severity, summary, detail, life: 3000 });
-    }
+    window.toast?.current?.show?.({ severity, summary, detail, life: 3000 });
   };
 
   const groups = Object.values(groupedRecordings);
@@ -242,23 +247,17 @@ const GlobalAuditTab = ({ recordings: initialRecordings = [], onPlayRecording })
       </div>
 
       {loading && recordings.length === 0 ? (
-        <div style={{ textAlign: 'center', padding: '40px', color: 'var(--ui-dialog-text)' }}>
-          <span className="pi pi-spin pi-spinner" style={{ fontSize: '32px' }}></span>
-          <p>Cargando grabaciones...</p>
-        </div>
+        <Skeleton variant="card" rows={4} surface="content" />
       ) : groups.length === 0 ? (
-        <div style={{
-          textAlign: 'center',
-          padding: '60px 20px',
-          color: 'var(--ui-dialog-text)',
-          opacity: 0.6
-        }}>
-          <span className="pi pi-inbox" style={{ fontSize: '64px', display: 'block', marginBottom: '16px', opacity: 0.3 }}></span>
-          <h3 style={{ margin: '0 0 8px 0' }}>No hay grabaciones</h3>
-          <p style={{ margin: 0, fontSize: '14px' }}>
-            Las grabaciones de sesiones SSH aparecerán aquí cuando se activen.
-          </p>
-        </div>
+        <EmptyState
+          surface="content"
+          icon="Video"
+          title="Sin grabaciones de sesión"
+          description="Las grabaciones de sesiones SSH aparecerán aquí automáticamente cuando actives la auditoría."
+          actionLabel="Configurar auditoría"
+          actionIcon="Settings"
+          onAction={() => window.dispatchEvent(new CustomEvent('open-settings-dialog', { detail: { tab: 'security', subTab: 'audit' } }))}
+        />
       ) : (
         <div style={{ display: 'flex', gap: '16px', flex: 1 }}>
           {/* Lista de conexiones */}

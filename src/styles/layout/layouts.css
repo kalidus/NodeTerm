@@ -155,6 +155,15 @@ body.layout-unified-app-rounded .title-bar {
   background: var(--ui-titlebar-accent, var(--ui-chrome-header-bg, var(--ui-sidebar-bg, #0e1116))) !important;
 }
 
+body.layout-default .title-bar svg:not(.nt-icon):not([fill="none"]),
+body.layout-modern-custom .title-bar svg:not(.nt-icon):not([fill="none"]),
+body.layout-cyberpunk .title-bar svg:not(.nt-icon):not([fill="none"]),
+body.layout-unified .title-bar svg:not(.nt-icon):not([fill="none"]),
+body.layout-unified-rounded .title-bar svg:not(.nt-icon):not([fill="none"]),
+body.layout-unified-app-rounded .title-bar svg:not(.nt-icon):not([fill="none"]) {
+  fill: var(--ui-titlebar-text, var(--ui-sidebar-text, rgba(255, 255, 255, 0.85))) !important;
+}
+
 body.layout-default .title-bar,
 body.layout-default .title-bar span,
 body.layout-default .title-bar svg,
@@ -180,6 +189,14 @@ body.layout-unified-app-rounded .title-bar span,
 body.layout-unified-app-rounded .title-bar svg,
 body.layout-unified-app-rounded .title-bar .title-cursor-blink {
   color: var(--ui-titlebar-text, var(--ui-sidebar-text, rgba(255, 255, 255, 0.85))) !important;
+}
+
+body.layout-default .title-bar .title-cursor-blink,
+body.layout-modern-custom .title-bar .title-cursor-blink,
+body.layout-cyberpunk .title-bar .title-cursor-blink,
+body.layout-unified .title-bar .title-cursor-blink,
+body.layout-unified-rounded .title-bar .title-cursor-blink,
+body.layout-unified-app-rounded .title-bar .title-cursor-blink {
   fill: var(--ui-titlebar-text, var(--ui-sidebar-text, rgba(255, 255, 255, 0.85))) !important;
 }
 
@@ -490,6 +507,21 @@ html[data-custom-titlebar="true"] .title-bar[data-animation] {
   background: var(--ui-titlebar-accent) !important;
 }
 
+html[data-custom-titlebar="true"] body.layout-default .title-bar svg:not(.nt-icon):not([fill="none"]),
+html[data-custom-titlebar="true"] body.layout-modern-custom .title-bar svg:not(.nt-icon):not([fill="none"]),
+html[data-custom-titlebar="true"] body.layout-cyberpunk .title-bar svg:not(.nt-icon):not([fill="none"]),
+html[data-custom-titlebar="true"] body.layout-unified .title-bar svg:not(.nt-icon):not([fill="none"]),
+html[data-custom-titlebar="true"] body.layout-unified-rounded .title-bar svg:not(.nt-icon):not([fill="none"]),
+html[data-custom-titlebar="true"] body.layout-unified-app-rounded .title-bar svg:not(.nt-icon):not([fill="none"]),
+html[data-custom-titlebar="true"] body.layout-default .title-bar .title-cursor-blink,
+html[data-custom-titlebar="true"] body.layout-modern-custom .title-bar .title-cursor-blink,
+html[data-custom-titlebar="true"] body.layout-cyberpunk .title-bar .title-cursor-blink,
+html[data-custom-titlebar="true"] body.layout-unified .title-bar .title-cursor-blink,
+html[data-custom-titlebar="true"] body.layout-unified-rounded .title-bar .title-cursor-blink,
+html[data-custom-titlebar="true"] body.layout-unified-app-rounded .title-bar .title-cursor-blink {
+  fill: var(--ui-titlebar-text) !important;
+}
+
 html[data-custom-titlebar="true"] body.layout-default .title-bar,
 html[data-custom-titlebar="true"] body.layout-modern-custom .title-bar,
 html[data-custom-titlebar="true"] body.layout-cyberpunk .title-bar,
@@ -515,7 +547,6 @@ html[data-custom-titlebar="true"] body.layout-unified .title-bar .title-cursor-b
 html[data-custom-titlebar="true"] body.layout-unified-rounded .title-bar .title-cursor-blink,
 html[data-custom-titlebar="true"] body.layout-unified-app-rounded .title-bar .title-cursor-blink {
   color: var(--ui-titlebar-text) !important;
-  fill: var(--ui-titlebar-text) !important;
 }
 
 html[data-custom-titlebar="true"] body.layout-default .title-bar svg path,

@@ -1,12 +1,10 @@
 /* --- Component: Dialogs --- */
 
 /* ========================================
-   NOTA: Los estilos de configuración general se encuentran en:
-   - general-settings.css (configuración general)
-   - security-settings.css (seguridad)
-   - terminal-settings.css (terminal)
-   - status-bar-settings.css (barra de estado)
-   - ai-clients-tab.css (clientes IA)
+   NOTA: Las páginas de ajustes unificadas consumen:
+   - ui/settings-page.css
+   - ui/controls.css
+   - ui/theme-pickers.css
    ======================================== */
 
 /* Contenedor principal del TabView de configuración */

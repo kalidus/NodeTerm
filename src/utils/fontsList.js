@@ -71,6 +71,18 @@ export const getAvailableFonts = () => {
   });
 };
 
-export const getExplorerFonts = () => (
-  sortNames(catalog.fonts.filter(isPickerFont).map((font) => font.family))
-);
+export const DEFAULT_UI_FONT = 'Inter';
+
+export const getExplorerFonts = () => {
+  const pickerFonts = catalog.fonts.filter(isPickerFont);
+  const sansFonts = sortNames(
+    pickerFonts.filter((font) => font.role !== 'mono').map((font) => font.family)
+  );
+  const monoFonts = sortNames(
+    pickerFonts.filter((font) => font.role === 'mono').map((font) => font.family)
+  );
+  const prioritizedSans = sansFonts.includes(DEFAULT_UI_FONT)
+    ? [DEFAULT_UI_FONT, ...sansFonts.filter((name) => name !== DEFAULT_UI_FONT)]
+    : sansFonts;
+  return [...prioritizedSans, ...monoFonts];
+};

@@ -1,0 +1,206 @@
+/* ==========================================================================
+   UI Feedback — EmptyState & Skeleton
+   Adapta automáticamente el contraste entre paneles laterales (--ui-sidebar-*)
+   y áreas de contenido/diálogo (--ui-dialog-* / --nt-*).
+   ========================================================================== */
+
+.nt-empty-state {
+  --nt-es-fg: var(--ui-dialog-text, var(--nt-color-text, #e5e7eb));
+  --nt-es-accent: var(--primary-color, var(--ui-button-primary, var(--nt-color-accent, #3b82f6)));
+  --nt-es-accent-fg: var(--primary-color-text, var(--ui-button-primary-text, #ffffff));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 2.5rem 1.5rem;
+  gap: 0.65rem;
+  color: var(--nt-es-fg);
+  font-family: var(--nt-font-ui, var(--ui-font-family, system-ui, sans-serif));
+  box-sizing: border-box;
+  margin: auto;
+  max-width: 380px;
+}
+
+.nt-empty-state--sidebar {
+  --nt-es-fg: var(--ui-sidebar-text, var(--nt-color-text, #e5e7eb));
+}
+
+.nt-empty-state--compact {
+  padding: 1.75rem 1rem;
+  gap: 0.5rem;
+  max-width: 260px;
+}
+
+.nt-empty-state__icon-box {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, var(--nt-es-fg) 7%, transparent);
+  border: 1px solid color-mix(in srgb, var(--nt-es-fg) 12%, transparent);
+  color: color-mix(in srgb, var(--nt-es-fg) 72%, transparent);
+  margin-bottom: 0.2rem;
+  flex-shrink: 0;
+}
+
+.nt-empty-state--compact .nt-empty-state__icon-box {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+}
+
+.nt-empty-state__title {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--nt-es-fg);
+}
+
+.nt-empty-state--compact .nt-empty-state__title {
+  font-size: 0.82rem;
+}
+
+.nt-empty-state__desc {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: color-mix(in srgb, var(--nt-es-fg) 64%, transparent);
+}
+
+.nt-empty-state--compact .nt-empty-state__desc {
+  font-size: 0.74rem;
+}
+
+.nt-empty-state__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  margin-top: 0.45rem;
+}
+
+.nt-empty-state__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  height: 28px;
+  padding: 0 0.75rem;
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: 500;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: background-color 0.14s ease, border-color 0.14s ease, opacity 0.14s ease;
+}
+
+.nt-empty-state__btn--primary {
+  background: var(--nt-es-accent);
+  border-color: var(--nt-es-accent);
+  color: var(--nt-es-accent-fg);
+}
+
+.nt-empty-state__btn--primary:hover {
+  filter: brightness(1.08);
+}
+
+.nt-empty-state__btn--secondary {
+  background: color-mix(in srgb, var(--nt-es-fg) 7%, transparent);
+  border-color: color-mix(in srgb, var(--nt-es-fg) 16%, transparent);
+  color: var(--nt-es-fg);
+}
+
+.nt-empty-state__btn--secondary:hover {
+  background: color-mix(in srgb, var(--nt-es-fg) 13%, transparent);
+}
+
+.nt-empty-state__btn:focus-visible {
+  outline: 2px solid var(--nt-es-accent);
+  outline-offset: 2px;
+}
+
+/* --- Skeletons ----------------------------------------------------------- */
+.nt-skeleton-group {
+  --nt-sk-fg: var(--ui-dialog-text, var(--nt-color-text, #e5e7eb));
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.nt-skeleton-group--sidebar {
+  --nt-sk-fg: var(--ui-sidebar-text, var(--nt-color-text, #e5e7eb));
+  padding: 0.85rem 0.75rem;
+  gap: 0.6rem;
+}
+
+.nt-skeleton-tree-row {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.nt-skeleton-bone {
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--nt-sk-fg) 11%, transparent);
+  animation: nt-skeleton-pulse 1.6s ease-in-out infinite;
+}
+
+.nt-skeleton-bone--icon {
+  width: 15px;
+  height: 15px;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+.nt-skeleton-bone--line {
+  height: 11px;
+}
+
+.nt-skeleton-card {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.9rem 1rem;
+  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, var(--nt-sk-fg) 10%, transparent);
+  background: color-mix(in srgb, var(--nt-sk-fg) 3%, transparent);
+}
+
+.nt-skeleton-card__avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+
+.nt-skeleton-card__body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+@keyframes nt-skeleton-pulse {
+  0%, 100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nt-skeleton-bone {
+    animation: none;
+    opacity: 0.6;
+  }
+}

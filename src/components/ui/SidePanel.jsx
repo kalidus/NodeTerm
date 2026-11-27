@@ -1,5 +1,6 @@
 import React, { useId } from 'react';
 import Icon from './Icon';
+import { buildSidebarFontStack } from '../../utils/sidebarFontStack';
 import '../../styles/components/ui/side-panel.css';
 
 /**
@@ -35,7 +36,7 @@ export const SidePanel = ({
 }) => {
   const style = {};
   if (fontSize) style['--nt-panel-font-size'] = `${fontSize}px`;
-  if (fontFamily) style['--nt-panel-font-family'] = fontFamily;
+  if (fontFamily) style['--nt-panel-font-family'] = buildSidebarFontStack(fontFamily);
   if (textColor) style['--nt-color-text'] = textColor;
 
   return (

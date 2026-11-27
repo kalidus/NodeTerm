@@ -2,31 +2,31 @@ export const statusBarThemes = {
   'Default Dark': {
     name: 'Default Dark',
     colors: {
-      background: '#1e1e1e',
-      text: '#d4d4d4',
-      border: '#333333',
-      iconColor: '#007acc',
-      cpuBarColor: '#007acc',
-      memoryBarColor: '#00aa00',
-      diskBarColor: '#ffaa00',
-      networkUpColor: '#00aa00',
-      networkDownColor: '#0080ff',
-      sparklineColor: '#007acc'
+      background: '#181a1f',
+      text: '#c9d1d9',
+      border: 'rgba(255, 255, 255, 0.08)',
+      iconColor: '#8b949e',
+      cpuBarColor: '#8b949e',
+      memoryBarColor: '#8b949e',
+      diskBarColor: '#8b949e',
+      networkUpColor: '#8b949e',
+      networkDownColor: '#8b949e',
+      sparklineColor: '#3b82f6'
     }
   },
   'Default Light': {
     name: 'Default Light',
     colors: {
-      background: '#f3f3f3',
-      text: '#333333',
-      border: '#d4d4d4',
-      iconColor: '#0078d4',
-      cpuBarColor: '#0078d4',
-      memoryBarColor: '#107c10',
-      diskBarColor: '#ff8c00',
-      networkUpColor: '#107c10',
-      networkDownColor: '#0078d4',
-      sparklineColor: '#0078d4'
+      background: '#f4f6f8',
+      text: '#24292f',
+      border: 'rgba(15, 23, 42, 0.1)',
+      iconColor: '#57606a',
+      cpuBarColor: '#57606a',
+      memoryBarColor: '#57606a',
+      diskBarColor: '#57606a',
+      networkUpColor: '#57606a',
+      networkDownColor: '#57606a',
+      sparklineColor: '#2563eb'
     }
   },
   'Dracula': {

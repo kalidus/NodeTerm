@@ -55,7 +55,8 @@ const STANDARD_ICON_COLORS = [
 const FOLDER_TINTS = ['#5e81ac', '#88c0d0', '#a3be8c', '#ebcb8b', '#d08770', '#b48ead', '#bf616a', '#8fbcbb'];
 
 export function getThemeDefaultColor(themeName) {
-  const theme = iconThemes[themeName];
+  const key = String(themeName || 'nord').toLowerCase();
+  const theme = iconThemes[key] || iconThemes[themeName];
   if (!theme || !theme.icons || !theme.icons.folder) return '#5e81ac';
 
   const folderIcon = theme.icons.folder;
@@ -90,7 +91,8 @@ function renderStandardIcon(id, sizePx) {
   const index = Number(id) || 0;
   const cls = STANDARD_ICON_IDS[index % STANDARD_ICON_IDS.length];
   const color = STANDARD_ICON_COLORS[index % STANDARD_ICON_COLORS.length];
-  return <span className={`pi ${cls}`} style={{ color, fontSize: `${sizePx}px` }} />;
+  const glyphPx = Math.max(12, Math.round(sizePx * 0.76));
+  return <span className={`pi ${cls}`} style={{ color, fontSize: `${glyphPx}px`, lineHeight: 1 }} />;
 }
 
 function cloneThemeIcon(themeIcon, sizePx, color) {
@@ -103,7 +105,8 @@ function cloneThemeIcon(themeIcon, sizePx, color) {
       color,
       width: `${sizePx}px`,
       height: `${sizePx}px`,
-      flexShrink: 0
+      flexShrink: 0,
+      display: 'block'
     }
   });
 }
@@ -114,22 +117,24 @@ function isSecretNode(node) {
 }
 
 /**
- * Icono de carpeta o secreto, el mismo que pinta el árbol de vaults.
+ * Icono de carpeta o secreto, alineado ópticamente con el árbol de conexiones.
  */
 export function renderPasswordNodeIcon(node, { iconTheme = 'nord', size = 20, expanded = false } = {}) {
   if (!node) return null;
-  const themeIcons = iconThemes[iconTheme]?.icons || iconThemes.nord?.icons || {};
-  const themeColor = getThemeDefaultColor(iconTheme);
+  const themeKey = String(iconTheme || 'nord').toLowerCase();
+  const themeIcons = iconThemes[themeKey]?.icons || iconThemes[iconTheme]?.icons || iconThemes.nord?.icons || {};
+  const themeColor = getThemeDefaultColor(themeKey);
   const isFolder = Boolean(node.droppable);
 
   if (isSecretNode(node)) {
     const secretType = node.data?.type || 'password';
+    const secretSize = Math.max(13, Math.round(size * 0.8));
     if (node.data?.iconImage) {
       return (
         <img
           src={node.data.iconImage}
           alt=""
-          style={{ width: `${size}px`, height: `${size}px`, objectFit: 'cover', borderRadius: 3 }}
+          style={{ width: `${secretSize}px`, height: `${secretSize}px`, objectFit: 'cover', borderRadius: 3 }}
         />
       );
     }
@@ -139,7 +144,7 @@ export function renderPasswordNodeIcon(node, { iconTheme = 'nord', size = 20, ex
 
     if (secretType === 'crypto_wallet') {
       return (
-        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={themeColor} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
+        <svg width={secretSize} height={secretSize} viewBox="0 0 24 24" fill="none" stroke={themeColor} strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0, display: 'block' }}>
           <path d="M20 12V8H6a2 2 0 0 1-2-2c0-1.1.9-2 2-2h14v4" />
           <path d="M4 6v12a2 2 0 0 0 2 2h14v-4" />
           <path d="M18 12a2 2 0 0 0-2 2v2a2 2 0 0 0 2 2h4v-6h-4z" />
@@ -148,14 +153,14 @@ export function renderPasswordNodeIcon(node, { iconTheme = 'nord', size = 20, ex
     }
     if (secretType === 'api_key') {
       return (
-        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={themeColor} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
+        <svg width={secretSize} height={secretSize} viewBox="0 0 24 24" fill="none" stroke={themeColor} strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0, display: 'block' }}>
           <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.778-7.778zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4" />
         </svg>
       );
     }
     if (secretType === 'secure_note') {
-      return cloneThemeIcon(themeIcons.file, size, themeColor) || (
-        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={themeColor} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
+      return cloneThemeIcon(themeIcons.file, secretSize, themeColor) || (
+        <svg width={secretSize} height={secretSize} viewBox="0 0 24 24" fill="none" stroke={themeColor} strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0, display: 'block' }}>
           <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
           <polyline points="14 2 14 8 20 8" />
           <line x1="16" y1="13" x2="8" y2="13" />
@@ -163,8 +168,8 @@ export function renderPasswordNodeIcon(node, { iconTheme = 'nord', size = 20, ex
         </svg>
       );
     }
-    return cloneThemeIcon(themeIcons.password, size, themeColor) || (
-      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={themeColor} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
+    return cloneThemeIcon(themeIcons.password, secretSize, themeColor) || (
+      <svg width={secretSize} height={secretSize} viewBox="0 0 24 24" fill="none" stroke={themeColor} strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0, display: 'block' }}>
         <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
         <path d="M7 11V7a5 5 0 0 1 10 0v4" />
       </svg>
@@ -194,6 +199,6 @@ export function renderPasswordNodeIcon(node, { iconTheme = 'nord', size = 20, ex
   }
   const themeIcon = expanded ? themeIcons.folderOpen : themeIcons.folder;
   return cloneThemeIcon(themeIcon, size, tintColor) || (
-    <span className={expanded ? 'pi pi-folder-open' : 'pi pi-folder'} style={{ color: tintColor, fontSize: `${size}px` }} />
+    <span className={expanded ? 'pi pi-folder-open' : 'pi pi-folder'} style={{ color: tintColor, fontSize: `${Math.max(13, Math.round(size * 0.8))}px` }} />
   );
 }

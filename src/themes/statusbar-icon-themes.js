@@ -172,13 +172,13 @@ export const statusBarIconThemes = {
       server: <FontAwesomeIcon icon={faServer} />
     },
     colors: {
-      cpu: '#ff6b35',
-      memory: '#4fc3f7',
-      disk: '#ffa726',
-      networkDown: '#66bb6a',
-      networkUp: '#ef5350',
-      uptime: '#ab47bc',
-      server: '#78909c'
+      cpu: '',
+      memory: '',
+      disk: '',
+      networkDown: '',
+      networkUp: '',
+      uptime: '',
+      server: ''
     }
   },
 

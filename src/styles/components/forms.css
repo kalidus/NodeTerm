@@ -75,12 +75,18 @@ select:not([disabled]) {
   pointer-events: auto !important;
 }
 
-/* Mejorar el focus visual */
-input:focus, 
-textarea:focus, 
+/* Foco accesible por teclado sin provocar doble contorno al hacer clic con ratón */
+input:focus,
+textarea:focus,
 select:focus {
-  outline: 2px solid var(--primary-color) !important;
-  outline-offset: 2px !important;
+  outline: none;
+}
+
+input:focus-visible:not(.search-input):not(.terminal-input):not(.nt-side-panel-search-input):not(.nt-catalog-search-input):not(.remote-explorer-path-input),
+textarea:focus-visible:not(.terminal-input),
+select:focus-visible {
+  outline: 2px solid var(--primary-color, var(--nt-color-accent, #3b82f6));
+  outline-offset: 1px;
 }
 
 /* Eliminar el outline de foco del buscador principal */
@@ -116,14 +122,6 @@ select:focus {
 
 .p-checkbox .p-checkbox-box {
   pointer-events: auto !important;
-}
-
-/* Mejorar la accesibilidad del teclado */
-input:focus-visible,
-textarea:focus-visible,
-select:focus-visible {
-  outline: 2px solid var(--primary-color) !important;
-  outline-offset: 2px !important;
 }
 
 /* Prevenir que los overlays bloqueen los inputs */

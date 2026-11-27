@@ -1,8 +1,0 @@
-/* ---
-  Compat entry — prefer shell.css (sync) + features.css (idle) from index.js.
-  This file keeps a full stack for any leftover sync importers.
-  base/base.css stays owned by index.js to avoid double-load in the boot path.
---- */
-
-@import './shell.css';
-@import './features.css';

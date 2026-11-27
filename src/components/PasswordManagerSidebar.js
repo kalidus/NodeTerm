@@ -1,4 +1,6 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
+import EmptyState from './ui/EmptyState';
+import Skeleton from './ui/Skeleton';
 import ReactDOM from 'react-dom';
 import { Button } from 'primereact/button';
 import { InputText } from 'primereact/inputtext';
@@ -28,6 +30,8 @@ import {
   ensureSessionActionIconTheme,
   onSessionActionIconThemeLoaded
 } from '../themes/session-action-icons';
+import { ensureIconTheme, onIconThemeLoaded } from '../themes/icon-themes';
+import { buildSidebarFontStack } from '../utils/sidebarFontStack';
 import { CRYPTO_NETWORK_OPTIONS, getNetworkById } from '../utils/cryptoNetworks';
 import { validateSeedPhrase, countWords } from '../utils/bip39Validator';
 import {
@@ -59,31 +63,7 @@ import { stripVaultRootNodes } from '../utils/extraConnectionVaults';
 import '../styles/components/password-manager-sidebar.css';
 import '../styles/components/tree-themes.css';
 
-// Skeleton loader para simular árbol de passwords de forma premium
-const PasswordSkeleton = () => {
-  return (
-    <div className="sidebar-skeleton">
-      {[...Array(5)].map((_, idx) => {
-        let indent = '0px';
-        if (idx === 1 || idx === 3) indent = '16px';
-        else if (idx === 2) indent = '32px';
-        
-        let width = '70%';
-        if (idx === 1) width = '55%';
-        else if (idx === 2) width = '45%';
-        else if (idx === 3) width = '60%';
-        else if (idx === 4) width = '40%';
-        
-        return (
-          <div key={idx} className="sidebar-skeleton-item" style={{ paddingLeft: indent }}>
-            <div className="sidebar-skeleton-icon" />
-            <div className="sidebar-skeleton-text" style={{ width }} />
-          </div>
-        );
-      })}
-    </div>
-  );
-};
+const PasswordSkeleton = () => <Skeleton variant="tree" rows={5} surface="sidebar" />;
 
 const PasswordManagerSidebar = ({ 
   nodes, 
@@ -100,6 +80,7 @@ const PasswordManagerSidebar = ({
   connectionIconSize = 20,
   explorerFont,
   explorerFontSize = 14,
+  explorerFontColor,
   masterKey,
   secureStorage,
   setShowSettingsDialog,
@@ -120,6 +101,27 @@ const PasswordManagerSidebar = ({
   const [passwordNodes, setPasswordNodes] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [actionPackVersion, setActionPackVersion] = useState(0);
+  const [iconPackVersion, setIconPackVersion] = useState(0);
+
+  const sidebarTypographyStyle = useMemo(() => {
+    const stack = buildSidebarFontStack(explorerFont);
+    return {
+      '--sidebar-font-family': stack,
+      '--sidebar-font-size': `${explorerFontSize}px`,
+      fontFamily: stack
+    };
+  }, [explorerFont, explorerFontSize]);
+
+  useEffect(() => {
+    if (iconTheme) ensureIconTheme(iconTheme);
+  }, [iconTheme]);
+  useEffect(() => {
+    return onIconThemeLoaded((id) => {
+      if (String(iconTheme || 'nord').toLowerCase() !== String(id || '').toLowerCase()) return;
+      setIconPackVersion((v) => v + 1);
+    });
+  }, [iconTheme]);
+  void iconPackVersion;
 
   useEffect(() => {
     ensureSessionActionIconTheme(sessionActionIconTheme);
@@ -1245,10 +1247,15 @@ const PasswordManagerSidebar = ({
 
     // Detectar si tiene icono personalizado (para ajustar alineación del texto)
     const hasCustomFolderIcon = isFolder && node.folderIcon && node.folderIcon !== 'general' && FolderIconPresets[node.folderIcon.toUpperCase()];
+    const iconSlotSize = isFolder ? (folderIconSize || 20) : (connectionIconSize || 20);
+    const iconSlotClass = [
+      'sidebar-node-icon-slot',
+      hasCustomFolderIcon ? 'sidebar-node-icon-slot--badge' : ''
+    ].filter(Boolean).join(' ');
     
     return (
       <div 
-        className="flex align-items-center gap-1"
+        className="sidebar-tree-node-row flex align-items-center gap-1"
         onContextMenu={options.onNodeContextMenu ? (e) => options.onNodeContextMenu(e, node) : undefined}
         onClick={(e) => {
           if (isSecret) {
@@ -1281,35 +1288,38 @@ const PasswordManagerSidebar = ({
         }}
         style={{ 
           cursor: 'pointer', 
-          fontFamily: explorerFont,
+          ...sidebarTypographyStyle,
           display: 'flex',
-          alignItems: 'flex-end',
-          gap: '6px'
+          alignItems: 'center',
+          gap: `${Math.max(3, Math.round((folderIconSize || 20) * 0.12))}px`
         }}
         data-connection-type={isSecret ? secretType : null}
         data-node-key={node.key}
         data-node-type={isFolder ? 'folder' : 'connection'}
         draggable={!node.data?.isShowMoreBtn}
       >
-        <span style={{ 
-          minWidth: 20,
-          display: 'flex', 
-          alignItems: 'flex-end', 
-          justifyContent: 'center', 
-          height: '20px',
-          position: 'relative'
-        }}>
+        <span
+          className={iconSlotClass}
+          style={{ 
+            minWidth: hasCustomFolderIcon ? undefined : iconSlotSize,
+            width: hasCustomFolderIcon ? undefined : iconSlotSize,
+            display: 'flex', 
+            alignItems: 'center', 
+            justifyContent: 'center', 
+            height: `${iconSlotSize}px`,
+            position: 'relative',
+            '--sidebar-icon-slot-size': `${iconSlotSize}px`
+          }}
+        >
           {icon}
         </span>
         <span className="node-label" style={{ 
           flex: 1,
-          marginLeft: '0px',
-          lineHeight: '20px',
-          height: '20px',
-          display: 'block',
           margin: 0,
           padding: 0,
-          ...(hasCustomFolderIcon ? { transform: 'translateY(3px)' } : {})
+          lineHeight: 'normal',
+          fontFamily: sidebarTypographyStyle.fontFamily,
+          fontSize: sidebarTypographyStyle['--sidebar-font-size']
         }}>{node.label}</span>
       </div>
     );
@@ -2168,7 +2178,10 @@ const PasswordManagerSidebar = ({
           overflowY: 'hidden', 
           overflowX: 'auto',
           position: 'relative',
-          fontSize: `${explorerFontSize}px`
+          fontSize: `${explorerFontSize}px`,
+          color: explorerFontColor || undefined,
+          ...sidebarTypographyStyle,
+          ...(explorerFontColor ? { '--ui-sidebar-text': explorerFontColor } : {})
         }}
         onContextMenu={onTreeAreaContextMenu}
         onDragStartCapture={noteDragStartKey}
@@ -2188,19 +2201,37 @@ const PasswordManagerSidebar = ({
             searchTerm={sidebarFilter}
             selectedKey={typeof selectedNodeKey === 'string' ? selectedNodeKey : (selectedNodeKey ? Object.keys(selectedNodeKey)[0] : null)}
             iconTheme={iconTheme}
-            explorerFont={explorerFont}
+            explorerFont={sidebarTypographyStyle.fontFamily}
             explorerFontSize={explorerFontSize}
+            iconSize={connectionIconSize}
             onCrumb={(index) => setBrowseStack((prev) => prev.slice(0, index))}
             onActivate={activateVaultItem}
             onContextMenu={onNodeContextMenu}
           />
         ) : filteredPasswordNodes.length === 0 ? (
-          <div className="empty-tree-message" style={{ padding: '2rem', textAlign: 'center', color: '#888' }}>
-            No hay passwords guardados.<br/>Usa el botón "+" para crear uno.
-          </div>
+          Boolean(sidebarFilter && String(sidebarFilter).trim()) ? (
+            <EmptyState
+              compact
+              surface="sidebar"
+              icon="Search"
+              title="Sin resultados"
+              description={`Ningún secreto coincide con «${String(sidebarFilter).trim()}».`}
+            />
+          ) : (
+            <EmptyState
+              compact
+              surface="sidebar"
+              icon="KeyRound"
+              title="Sin secretos guardados"
+              description="Guarda contraseñas, claves API, semillas o notas cifradas en tu bóveda."
+              actionLabel="Nuevo secreto"
+              actionIcon="Plus"
+              onAction={() => window.dispatchEvent(new CustomEvent('open-new-unified-connection-dialog', { detail: { initialCategory: 'secrets' } }))}
+            />
+          )
         ) : (
                   <Tree
-                    key={`password-tree-${iconTheme}-${explorerFontSize}-${treeTheme}`}
+                    key={`password-tree-${iconTheme}-${explorerFont}-${explorerFontSize}-${treeTheme}-${explorerFontColor || 'default'}-${folderIconSize}-${iconSize}`}
                     value={processedPasswordNodes}
                     selectionMode="single"
                     selectionKeys={selectedNodeKey}
@@ -2218,11 +2249,24 @@ const PasswordManagerSidebar = ({
                     className={`sidebar-tree tree-theme-${treeTheme}`}
                     data-icon-theme={iconTheme}
                     data-tree-theme={treeTheme}
+                    data-font-color={explorerFontColor || ''}
                     style={{
                       height: '100%',
                       overflow: 'auto',
                       fontSize: `${explorerFontSize}px`,
-                      '--icon-size': `${iconSize}px`
+                      color: explorerFontColor || undefined,
+                      ...sidebarTypographyStyle,
+                      '--icon-size': `${iconSize}px`,
+                      '--sidebar-folder-icon-size': `${folderIconSize || 20}px`,
+                      '--sidebar-connection-icon-size': `${connectionIconSize || 20}px`,
+                      '--sidebar-icon-size': `${Math.max(folderIconSize || 20, connectionIconSize || 20)}px`,
+                      '--sidebar-row-min-h': `${Math.max(folderIconSize || 20, connectionIconSize || 20) + 2}px`,
+                      '--sidebar-row-pad-y': '0px',
+                      '--tree-node-padding': '0',
+                      ...(explorerFontColor ? {
+                        '--ui-sidebar-text': explorerFontColor,
+                        '--tree-text-color': explorerFontColor
+                      } : {})
                     }}
                     nodeTemplate={(node, options) => nodeTemplate(node, { ...options, onNodeContextMenu })}
                   />

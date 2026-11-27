@@ -173,7 +173,7 @@ body.is-splitter-resizing .p-splitter-panel {
 }
 
 .SplitPane .Resizer:hover {
-  transition: all 0.2s ease;
+  transition: opacity 0.2s ease, background-color 0.2s ease;
   opacity: 1;
   background: #555;
 }

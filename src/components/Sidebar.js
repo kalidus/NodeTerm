@@ -76,6 +76,7 @@ import { requestNextVaultShrink } from '../utils/vaultAllowShrink';
 import { useTranslation } from '../i18n/hooks/useTranslation';
 import '../styles/components/tree-themes.css';
 import SidebarSkeleton from './sidebar/SidebarSkeleton';
+import EmptyState from './ui/EmptyState';
 import SidebarVaultLocked from './sidebar/SidebarVaultLocked';
 import { getCachedIcon, clearSidebarIconCaches } from './sidebar/iconCache';
 import {
@@ -2965,8 +2966,9 @@ const Sidebar = React.memo(({
       className="sidebar-panel-toolbar-btn"
       onClick={() => setShowCreateGroupDialog(true)}
       title={t('tooltips.createGroup')}
+      aria-label={t('tooltips.createGroup')}
     >
-      <span style={TB_ICON}>{sessionIcons?.newGroup}</span>
+      <span style={TB_ICON} aria-hidden="true">{sessionIcons?.newGroup}</span>
     </button>
   );
 
@@ -3018,16 +3020,18 @@ const Sidebar = React.memo(({
               }
             }}
             title={t('tooltips.newConnection')}
+            aria-label={t('tooltips.newConnection')}
           >
-            <span style={TB_ICON}>{sessionIcons?.newConnection}</span>
+            <span style={TB_ICON} aria-hidden="true">{sessionIcons?.newConnection}</span>
           </button>
           <button
             type="button"
             className="sidebar-panel-toolbar-btn"
             onClick={() => { setParentNodeKey(null); setEditingNode(null); setShowFolderDialog(true); }}
             title={t('tooltips.createFolder')}
+            aria-label={t('tooltips.createFolder')}
           >
-            <span style={TB_ICON}>{sessionIcons?.newFolder}</span>
+            <span style={TB_ICON} aria-hidden="true">{sessionIcons?.newFolder}</span>
           </button>
           {createTabGroupBtn}
           {activeSshConnected && (<>
@@ -3037,6 +3041,7 @@ const Sidebar = React.memo(({
               className={`sidebar-panel-toolbar-btn${remoteExplorerOpen ? ' is-active' : ''}`}
               onClick={toggleConnectionsPane}
               title={remoteExplorerOpen ? t('tooltips.showConnectionTree') : t('tooltips.showRemoteExplorer')}
+              aria-label={remoteExplorerOpen ? t('tooltips.showConnectionTree') : t('tooltips.showRemoteExplorer')}
               aria-pressed={remoteExplorerOpen}
             >
               <span style={TB_ICON}>
@@ -3061,8 +3066,9 @@ const Sidebar = React.memo(({
             className="sidebar-panel-toolbar-btn"
             onClick={() => { setParentNodeKey(FAVORITES_ROOT_KEY); setEditingNode(null); setShowFolderDialog(true); }}
             title={t('tooltips.createFolder')}
+            aria-label={t('tooltips.createFolder')}
           >
-            <span style={TB_ICON}>{sessionIcons?.newFolder}</span>
+            <span style={TB_ICON} aria-hidden="true">{sessionIcons?.newFolder}</span>
           </button>
           {createTabGroupBtn}
         </>)}
@@ -3074,16 +3080,18 @@ const Sidebar = React.memo(({
             className="sidebar-panel-toolbar-btn"
             onClick={() => window.dispatchEvent(new CustomEvent('documents-sidebar:new-doc'))}
             title="Nueva nota"
+            aria-label="Nueva nota"
           >
-            <span style={TB_ICON}>{newNoteIcon}</span>
+            <span style={TB_ICON} aria-hidden="true">{newNoteIcon}</span>
           </button>
           <button
             type="button"
             className="sidebar-panel-toolbar-btn"
             onClick={() => window.dispatchEvent(new CustomEvent('documents-sidebar:new-folder'))}
             title={documentsNotesLayout === 'notebook' ? 'Nueva libreta' : 'Nueva carpeta'}
+            aria-label={documentsNotesLayout === 'notebook' ? 'Nueva libreta' : 'Nueva carpeta'}
           >
-            <span style={TB_ICON}>{sessionIcons?.newFolder}</span>
+            <span style={TB_ICON} aria-hidden="true">{sessionIcons?.newFolder}</span>
           </button>
           {createTabGroupBtn}
           <span className="sidebar-panel-toolbar-sep" aria-hidden="true" />
@@ -3095,8 +3103,9 @@ const Sidebar = React.memo(({
               setLibraryAddAnchor((current) => (current === anchor ? null : anchor));
             }}
             title="Añadir a la biblioteca"
+            aria-label="Añadir a la biblioteca"
           >
-            <span style={TB_ICON}>
+            <span style={TB_ICON} aria-hidden="true">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                 <path d="M12 3v9" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
                 <path d="M8.5 8.5 12 12l3.5-3.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
@@ -3113,16 +3122,18 @@ const Sidebar = React.memo(({
             className="sidebar-panel-toolbar-btn"
             onClick={() => window.dispatchEvent(new CustomEvent('open-new-unified-connection-dialog', { detail: { initialCategory: 'secrets' } }))}
             title="Nuevo secreto"
+            aria-label="Nuevo secreto"
           >
-            <span style={TB_ICON}>{sessionIcons?.newConnection}</span>
+            <span style={TB_ICON} aria-hidden="true">{sessionIcons?.newConnection}</span>
           </button>
           <button
             type="button"
             className="sidebar-panel-toolbar-btn"
             onClick={() => window.dispatchEvent(new CustomEvent('passwords-sidebar:new-folder'))}
             title={t('tooltips.createFolder')}
+            aria-label={t('tooltips.createFolder')}
           >
-            <span style={TB_ICON}>{sessionIcons?.newFolder}</span>
+            <span style={TB_ICON} aria-hidden="true">{sessionIcons?.newFolder}</span>
           </button>
           {createTabGroupBtn}
         </>)}
@@ -3145,8 +3156,9 @@ const Sidebar = React.memo(({
               className="sidebar-panel-toolbar-btn"
               onClick={handleToolbarExpandAll}
               title={toolbarAllExpanded ? t('tooltips.collapseAll') : t('tooltips.expandAll')}
+              aria-label={toolbarAllExpanded ? t('tooltips.collapseAll') : t('tooltips.expandAll')}
             >
-              <span style={TB_ICON}>
+              <span style={TB_ICON} aria-hidden="true">
                 {toolbarAllExpanded ? sessionIcons?.collapseAll : sessionIcons?.expandAll}
               </span>
             </button>
@@ -3245,17 +3257,48 @@ const Sidebar = React.memo(({
               onContextMenu={onConnectionsBrowserContextMenu}
             />
           ) : !hasRenderableTreeNodes ? (
-            <div className="empty-tree-message" style={{ padding: '2rem', textAlign: 'center', color: '#888' }}>
-              {showFavoritesView
-                ? (totalFavoriteShortcutCount === 0
+            Boolean(sidebarFilter && String(sidebarFilter).trim()) ? (
+              <EmptyState
+                compact
+                surface="sidebar"
+                icon="Search"
+                title="Sin coincidencias"
+                description={`No hay elementos que coincidan con «${String(sidebarFilter).trim()}».`}
+              />
+            ) : showFavoritesView ? (
+              <EmptyState
+                compact
+                surface="sidebar"
+                icon="Star"
+                title="Sin favoritos todavía"
+                description={totalFavoriteShortcutCount === 0
                   ? t('messages.favoritesEmpty')
-                  : t('messages.favoritesFilteredEmpty'))
-                : (
-                  <>
-                    No hay elementos en el árbol.<br />Usa el botón &quot;+&quot; para crear una carpeta o conexión.
-                  </>
-                )}
-            </div>
+                  : t('messages.favoritesFilteredEmpty')}
+              />
+            ) : (
+              <EmptyState
+                compact
+                surface="sidebar"
+                icon="Server"
+                title="Sin conexiones guardadas"
+                description="Añade tu primer servidor SSH, RDP, VNC o SFTP, o crea una carpeta para organizarlos."
+                actionLabel="Nueva conexión"
+                actionIcon="Plus"
+                onAction={() => {
+                  if (sidebarCallbacksRef?.current?.showProtocolSelection) {
+                    sidebarCallbacksRef.current.showProtocolSelection();
+                  } else {
+                    window.dispatchEvent(new CustomEvent('open-new-unified-connection-dialog'));
+                  }
+                }}
+                secondaryLabel="Nueva carpeta"
+                onSecondaryAction={() => {
+                  setParentNodeKey(null);
+                  setEditingNode(null);
+                  setShowFolderDialog(true);
+                }}
+              />
+            )
           ) : (
             <Tree
               key={`tree-${activeTreeAppearance.iconTheme}-${explorerFont}-${explorerFontSize}-${activeTreeAppearance.treeTheme}-${explorerFontColor || 'default'}-${folderIconSize}-${iconSize}-${showFavoritesView ? 'favorites' : 'all'}`}
@@ -3439,6 +3482,7 @@ const Sidebar = React.memo(({
             connectionIconSize={connectionIconSize}
             explorerFont={explorerFont}
             explorerFontSize={explorerFontSize}
+            explorerFontColor={explorerFontColor}
             masterKey={masterKey}
             secureStorage={secureStorage}
             setShowSettingsDialog={setShowSettingsDialog}
@@ -3715,39 +3759,18 @@ const Sidebar = React.memo(({
           {!embedded && !sidebarCollapsed && viewMode === 'connections' && (
             <button
               id="sidebar-trash-btn"
+              type="button"
+              className={`sidebar-trash-fab${trashedConnections.length > 0 ? ' has-items' : ''}`}
               onClick={() => setShowTrashModal(true)}
               title={`Papelera (${trashedConnections.length})`}
+              aria-label={`Abrir papelera (${trashedConnections.length} elementos)`}
               style={{
-                position: 'absolute',
-                bottom: isDetailsPanelVisible && detailsCollapsed ? '44px' : '12px',
-                right: '10px',
-                width: '30px',
-                height: '30px',
-                borderRadius: '8px',
-                border: 'none',
-                background: trashedConnections.length > 0 ? 'rgba(239,68,68,0.15)' : 'rgba(120,120,140,0.12)',
-                color: trashedConnections.length > 0 ? '#f87171' : 'var(--ui-sidebar-text, #888)',
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                fontSize: '13px',
-                transition: 'background 0.2s, color 0.2s, transform 0.15s, bottom 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94)',
-                backdropFilter: 'blur(4px)',
-                zIndex: 10,
+                bottom: isDetailsPanelVisible && detailsCollapsed ? '44px' : '10px',
               }}
-              onMouseEnter={e => { e.currentTarget.style.background = trashedConnections.length > 0 ? 'rgba(239,68,68,0.28)' : 'rgba(120,120,140,0.22)'; e.currentTarget.style.transform = 'scale(1.1)'; }}
-              onMouseLeave={e => { e.currentTarget.style.background = trashedConnections.length > 0 ? 'rgba(239,68,68,0.15)' : 'rgba(120,120,140,0.12)'; e.currentTarget.style.transform = 'scale(1)'; }}
             >
-              <i className="pi pi-trash" style={{ fontSize: '13px' }} />
+              <i className="pi pi-trash" style={{ fontSize: '12px' }} aria-hidden="true" />
               {trashedConnections.length > 0 && (
-                <span style={{
-                  position: 'absolute', top: '-4px', right: '-4px',
-                  background: '#ef4444', color: '#fff', borderRadius: '50%',
-                  width: '14px', height: '14px', fontSize: '9px',
-                  display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  fontWeight: 700, lineHeight: 1,
-                }}>
+                <span className="sidebar-trash-fab-badge">
                   {trashedConnections.length > 9 ? '9+' : trashedConnections.length}
                 </span>
               )}

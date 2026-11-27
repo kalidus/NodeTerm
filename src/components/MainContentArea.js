@@ -42,6 +42,15 @@ import { useTabBarChrome } from '../hooks/useTabBarChrome';
 import { setLauncherSidebarProps } from '../utils/launcherSidebarBridge';
 import { setTabSurfaceHandlers, setTabSurfaceRuntime } from '../utils/tabSurfaceRuntime';
 import NodeTermAppIcon from './NodeTermAppIcon';
+import { appConfirm } from './ui/AppConfirm';
+
+const AI_CLI_CLIENT_LABELS = {
+  claude: 'Claude Code',
+  opencode: 'OpenCode',
+  codexcli: 'Codex CLI',
+  antigravitycli: 'Antigravity CLI',
+  hermescli: 'Hermes Agent'
+};
 
 const TAB_THEME_STORAGE_KEY = 'nodeterm_tab_theme';
 const TAB_LAYOUT_STORAGE_KEY = 'nodeterm_tab_layout';
@@ -1270,67 +1279,26 @@ const MainContentArea = ({
 
   // Función para crear una nueva pestaña de terminal local independiente
   const createLocalTerminalTab = (terminalType, distroInfo = null) => {
-    if (terminalType === 'claude') {
+    const aiClientLabel = AI_CLI_CLIENT_LABELS[terminalType];
+    if (aiClientLabel) {
+      let enabled = false;
       try {
         const cfg = JSON.parse(localStorage.getItem('ai_clients_enabled') || '{}');
-        if (cfg.claude !== true) {
-          window.alert('Claude Code está desactivado. Actívalo en Configuración -> Clientes de IA.');
-          return;
-        }
+        enabled = cfg[terminalType] === true;
       } catch {
-        window.alert('Claude Code está desactivado. Actívalo en Configuración -> Clientes de IA.');
-        return;
+        enabled = false;
       }
-    }
-
-    if (terminalType === 'opencode') {
-      try {
-        const cfg = JSON.parse(localStorage.getItem('ai_clients_enabled') || '{}');
-        if (cfg.opencode !== true) {
-          window.alert('OpenCode está desactivado. Actívalo en Configuración -> Clientes de IA.');
-          return;
-        }
-      } catch {
-        window.alert('OpenCode está desactivado. Actívalo en Configuración -> Clientes de IA.');
-        return;
-      }
-    }
-
-    if (terminalType === 'codexcli') {
-      try {
-        const cfg = JSON.parse(localStorage.getItem('ai_clients_enabled') || '{}');
-        if (cfg.codexcli !== true) {
-          window.alert('Codex CLI está desactivado. Actívalo en Configuración -> Clientes de IA.');
-          return;
-        }
-      } catch {
-        window.alert('Codex CLI está desactivado. Actívalo en Configuración -> Clientes de IA.');
-        return;
-      }
-    }
-
-    if (terminalType === 'antigravitycli') {
-      try {
-        const cfg = JSON.parse(localStorage.getItem('ai_clients_enabled') || '{}');
-        if (cfg.antigravitycli !== true) {
-          window.alert('Antigravity CLI está desactivado. Actívalo en Configuración -> Clientes de IA.');
-          return;
-        }
-      } catch {
-        window.alert('Antigravity CLI está desactivado. Actívalo en Configuración -> Clientes de IA.');
-        return;
-      }
-    }
-
-    if (terminalType === 'hermescli') {
-      try {
-        const cfg = JSON.parse(localStorage.getItem('ai_clients_enabled') || '{}');
-        if (cfg.hermescli !== true) {
-          window.alert('Hermes Agent está desactivado. Actívalo en Configuración -> Clientes de IA.');
-          return;
-        }
-      } catch {
-        window.alert('Hermes Agent está desactivado. Actívalo en Configuración -> Clientes de IA.');
+      if (!enabled) {
+        appConfirm({
+          header: `${aiClientLabel} está desactivado`,
+          message: `Para abrir ${aiClientLabel}, actívalo primero en Configuración → Aplicaciones.`,
+          severity: 'info',
+          acceptLabel: 'Abrir Aplicaciones',
+          rejectLabel: 'Cerrar',
+          accept: () => {
+            window.dispatchEvent(new CustomEvent('open-settings-dialog', { detail: { tab: 'apps' } }));
+          }
+        });
         return;
       }
     }

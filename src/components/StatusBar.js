@@ -1,7 +1,6 @@
-import React, { useMemo, useRef, useCallback, useState, useEffect, useLayoutEffect } from 'react';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faExternalLinkAlt } from '@fortawesome/free-solid-svg-icons';
+import React, { useMemo, useRef, useCallback, useState, useEffect } from 'react';
 import { OverlayPanel } from 'primereact/overlaypanel';
+import Icon from './ui/Icon';
 import { getVersionInfo } from '../version-info';
 import { statusBarIconThemes } from '../themes/statusbar-icon-themes';
 import { statusBarThemes } from '../themes/status-bar-themes';
@@ -16,37 +15,6 @@ import {
   createStatusBarItemRenderers,
   renderStatusBarLoadingItems
 } from './statusbar/statusBarItemRenderers';
-import { resolveTerminalFontFamily } from '../utils/resolveTerminalFontFamily';
-
-function readTerminalFontFallback() {
-  try {
-    return document.documentElement.style.getPropertyValue('--terminal-font-family').trim()
-      || getComputedStyle(document.documentElement).getPropertyValue('--terminal-font-family').trim()
-      || 'monospace';
-  } catch {
-    return 'monospace';
-  }
-}
-
-function applyStatusBarFont(el, fontFamily) {
-  if (!el) return;
-  const resolved = resolveTerminalFontFamily(fontFamily || readTerminalFontFallback());
-  el.style.setProperty('--statusbar-font-family', resolved);
-  el.style.setProperty('font-family', resolved, 'important');
-  const nodes = el.querySelectorAll('*');
-  for (let i = 0; i < nodes.length; i += 1) {
-    const node = nodes[i];
-    const tag = node.tagName;
-    if (
-      tag === 'SVG' || tag === 'PATH' || tag === 'CIRCLE' || tag === 'RECT'
-      || tag === 'LINE' || tag === 'POLYLINE' || tag === 'POLYGON' || tag === 'G'
-      || node.classList.contains('pi')
-    ) {
-      continue;
-    }
-    node.style.setProperty('font-family', 'inherit', 'important');
-  }
-}
 
 const StatusBar = ({
   stats,
@@ -59,14 +27,9 @@ const StatusBar = ({
   terminalType = 'ssh',
   fontFamily
 }) => {
-  const resolvedFontFamily = useMemo(
-    () => resolveTerminalFontFamily(fontFamily || readTerminalFontFallback()),
-    [fontFamily]
-  );
   const statusBarFontStyle = useMemo(() => ({
-    '--statusbar-font-family': resolvedFontFamily,
-    fontFamily: resolvedFontFamily
-  }), [resolvedFontFamily]);
+    fontVariantNumeric: 'tabular-nums'
+  }), []);
   const op = useRef(null);
   const { open: popOpen, openPopover, closePopover, cancelClose } = useMetricPopover();
   const { appVersion } = getVersionInfo();
@@ -109,12 +72,6 @@ const StatusBar = ({
   const metricsRef = useRef(null);
   const [fitScale, setFitScale] = useState(1);
   const fitContentKey = `${isLoading ? 'loading' : 'live'}:${visibleOrder.join(',')}:${stats?.hostname || ''}:${stats?.ip || ''}`;
-
-  // Los layouts (unified/cyberpunk/mux) fuerzan --ui-font-family con !important de alta
-  // especificidad; setProperty(..., 'important') en el DOM es lo único que los pisa.
-  useLayoutEffect(() => {
-    applyStatusBarFont(barRef.current, fontFamily);
-  }, [fontFamily, fitContentKey, resolvedFontFamily]);
 
   useEffect(() => {
     const metrics = metricsRef.current;
@@ -399,7 +356,7 @@ const StatusBar = ({
               op.current.hide();
             }}
           >
-            <FontAwesomeIcon icon={faExternalLinkAlt} style={{ fontSize: '0.9em' }} />
+            <Icon name="ExternalLink" size={12} />
             Configuración completa...
           </div>
         </div>

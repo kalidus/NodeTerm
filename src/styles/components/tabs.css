@@ -1,5 +1,5 @@
 /* Override: quitar hueco superior en layout VSCode para que las pestañas toquen arriba */
-::root[data-tab-layout="vscode"] .main-tab-view .p-tabview-nav-container {
+:root[data-tab-layout="vscode"] .main-tab-view .p-tabview-nav-container {
   padding-top: 0 !important;
 }
 
@@ -94,18 +94,18 @@
   margin-bottom: 0;
   padding-bottom: 0;
   margin-right: 1px !important;
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1) !important; /* Transición suave de tamaño */
+  transition: opacity 0.18s cubic-bezier(0.4, 0, 0.2, 1), transform 0.18s cubic-bezier(0.4, 0, 0.2, 1) !important;
 }
 
-/* Pestaña de inicio: misma altura/alineación que el resto */
+/* Pestaña de inicio: misma altura/alineación que el resto, plana y sin recuadro pesado */
 .p-tabview .p-tabview-nav li.home-tab {
-  margin-right: 4px !important;
-  width: 40px !important;
-  min-width: 40px !important;
-  max-width: 40px !important;
-  flex: 0 0 40px !important;
+  margin-right: 2px !important;
+  width: 38px !important;
+  min-width: 38px !important;
+  max-width: 38px !important;
+  flex: 0 0 38px !important;
   height: auto !important;
-  align-self: auto !important;
+  align-self: stretch !important;
 }
 
 /* El nav-link del home: misma altura que otras pestañas, contenido centrado */
@@ -118,43 +118,52 @@
   justify-content: center !important;
   align-items: center !important;
   box-sizing: border-box !important;
-  align-self: center !important;
-  border-radius: 6px !important;
-  border: 1px solid var(--ui-tab-border, rgba(255, 255, 255, 0.22)) !important;
+  align-self: stretch !important;
+  border-radius: 6px 6px 0 0 !important;
+  border: 1px solid transparent !important;
+  border-bottom: none !important;
+  border-top: 2px solid transparent !important;
   margin-bottom: 0 !important;
-  background: var(--home-tab-theme-bg, var(--ui-tab-bg, rgba(255, 255, 255, 0.04))) !important;
-  color: var(--ui-tab-text, rgba(255, 255, 255, 0.65)) !important;
-  transition: background 0.2s, border-color 0.2s, box-shadow 0.2s, transform 0.15s !important;
+  background: transparent !important;
+  color: var(--ui-tab-text, rgba(255, 255, 255, 0.62)) !important;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease !important;
   outline: none !important;
+  box-shadow: none !important;
 }
 
 .p-tabview .p-tabview-nav li.home-tab.p-highlight .p-tabview-nav-link {
-  border-color: var(--ui-tab-border, rgba(255, 255, 255, 0.22)) !important;
-  background: var(--ui-tab-active-bg, rgba(255, 255, 255, 0.12)) !important;
+  border-color: color-mix(in srgb, var(--ui-tab-border, rgba(255, 255, 255, 0.16)) 65%, transparent) !important;
+  border-bottom: none !important;
+  border-top: 2px solid var(--primary-color) !important;
+  background: var(--ui-tab-active-bg, rgba(255, 255, 255, 0.08)) !important;
   color: var(--ui-tab-active-text, #ffffff) !important;
   box-shadow: none !important;
 }
 
 .p-tabview .p-tabview-nav li.home-tab:not(.p-highlight) .p-tabview-nav-link:hover {
-  border-color: rgba(255, 255, 255, 0.25) !important;
-  background: var(--ui-tab-hover-bg, rgba(255, 255, 255, 0.08)) !important;
+  border-color: transparent !important;
+  background: var(--ui-tab-hover-bg, rgba(255, 255, 255, 0.06)) !important;
+  color: var(--ui-tab-text-hover, rgba(255, 255, 255, 0.92)) !important;
 }
 
 .p-tabview .p-tabview-nav li .p-tabview-nav-link {
-  padding: 0 0.75rem !important;
-  font-size: 0.82rem !important; /* Texto un poco más legible */
+  padding: 0 0.7rem !important;
+  font-size: 0.8rem !important;
+  font-weight: 450;
   height: 100%;
   min-height: 0;
   margin-bottom: 0;
   padding-bottom: 0;
   display: flex;
   align-items: center;
-  border-radius: 6px 6px 0 0 !important; /* Esquinas superiores suaves */
+  border-radius: 6px 6px 0 0 !important;
   border: 1px solid transparent !important;
   border-bottom: none !important;
+  border-top: 2px solid transparent !important;
   background: transparent !important;
   color: var(--ui-tab-text, rgba(255, 255, 255, 0.6)) !important;
-  transition: all 0.2s ease !important;
+  box-shadow: none !important;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease !important;
 }
 
 /* Hover en pestaña inactiva */
@@ -163,14 +172,33 @@
   color: var(--ui-tab-text-hover, rgba(255, 255, 255, 0.9)) !important;
 }
 
-/* Pestaña ACTIVA: Estilo Profesional */
+/* Botón de cierre discreto: oculto en inactivas hasta hover, visible en activa */
+.p-tabview .p-tabview-nav li:not(.p-highlight):not(:hover) .close-tab-btn {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.p-tabview .p-tabview-nav li:hover .close-tab-btn,
+.p-tabview .p-tabview-nav li.p-highlight .close-tab-btn {
+  opacity: 0.7;
+  pointer-events: auto;
+  transition: opacity 0.12s ease, background-color 0.12s ease;
+}
+
+.p-tabview .p-tabview-nav li .close-tab-btn:hover {
+  opacity: 1 !important;
+  background: color-mix(in srgb, currentColor 14%, transparent) !important;
+}
+
+/* Pestaña ACTIVA: plana, nítida y sin neón por defecto */
 .p-tabview .p-tabview-nav li.p-highlight .p-tabview-nav-link {
   background: var(--ui-tab-active-bg, rgba(255, 255, 255, 0.08)) !important;
   color: var(--ui-tab-active-text, #fff) !important;
-  border: 1px solid var(--ui-tab-border, rgba(255, 255, 255, 0.15)) !important;
+  font-weight: 500;
+  border: 1px solid color-mix(in srgb, var(--ui-tab-border, rgba(255, 255, 255, 0.15)) 65%, transparent) !important;
   border-bottom: none !important;
-  border-top: 2px solid var(--primary-color) !important; /* Línea de acento superior */
-  box-shadow: 0 -2px 10px rgba(var(--primary-rgb, 0, 122, 255), 0.2) !important; /* Sutil resplandor */
+  border-top: 2px solid var(--primary-color) !important;
+  box-shadow: none !important;
   position: relative;
   z-index: 2;
 }
