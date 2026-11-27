@@ -784,6 +784,40 @@ class McpApiServer {
   }
 
   /**
+   * Prepara A/B RDP (H.264 / Progressive / bitmap) y opcionalmente conecta.
+   * Body: { mode?: 'h264'|'progressive'|'bitmap', connectName?: string }
+   */
+  async _handleRdpAbPrep(req, res) {
+    let body = {};
+    try {
+      body = await this._parseBody(req);
+    } catch (err) {
+      this._sendJson(res, 400, { error: err.message });
+      return;
+    }
+    const mode = ['h264', 'progressive', 'bitmap'].includes(body.mode) ? body.mode : 'h264';
+    const connectName = body.connectName ? String(body.connectName) : null;
+    try {
+      // Persistir en rdp-flags.json ANTES del connect: el renderer leia el fichero
+      // y pisaba Progressive (siempre H.264).
+      try {
+        const {
+          writeDiagFlagsPatch,
+          diagFlagsForAbMode
+        } = require('./RdpNativeBridgeService');
+        writeDiagFlagsPatch(diagFlagsForAbMode(mode));
+      } catch (flagErr) {
+        console.warn('[MCP-API] ab-prep flags:', flagErr?.message || flagErr);
+      }
+      const result = await this._callIntegration('prepareRdpAbTest', [{ mode, connectName }]);
+      this._sendJson(res, 200, result || { success: false, error: 'Sin respuesta' });
+    } catch (err) {
+      const status = err.statusCode || 500;
+      this._sendJson(res, status, { error: err.message });
+    }
+  }
+
+  /**
    * Llama a un metodo async/sync de window.nodeterm_integration y parsea JSON.
    */
   async _callIntegration(methodName, args = []) {
@@ -1353,6 +1387,8 @@ class McpApiServer {
         } else {
           await this._handleGetRecording(req, res, recordingId);
         }
+      } else if (method === 'POST' && pathname === '/api/rdp/ab-prep') {
+        await this._handleRdpAbPrep(req, res);
       } else {
         this._sendJson(res, 404, {
           error: 'Not found',
@@ -1377,7 +1413,8 @@ class McpApiServer {
             'GET /api/recordings',
             'GET /api/recordings/stats',
             'GET /api/recordings/:id',
-            'POST /api/recordings/export'
+            'POST /api/recordings/export',
+            'POST /api/rdp/ab-prep'
           ]
         });
       }

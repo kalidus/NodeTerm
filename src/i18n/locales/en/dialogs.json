@@ -207,7 +207,13 @@
       "enableWallpaper": "Show wallpaper",
       "enableEgfx": "Modern graphics",
       "enableH264": "H.264 Acceleration",
+      "ironRdpGraphics": "Graphics",
       "bastionLogicalDesktop": "HiDPI adjustment"
+    },
+    "graphics": {
+      "egfx": "Modern",
+      "progressive": "Progressive",
+      "bitmap": "Classic"
     },
     "advanced": {
       "performance": "Performance",
@@ -244,8 +250,11 @@
       "enableDriveGuacamole": "Mounts a local folder as a drive in the remote session.",
       "autoResize": "Adapts the remote resolution to the NodeTerm panel size.",
       "enableWallpaper": "Shows the remote desktop wallpaper.",
+      "ironRdpGraphics": "Modern = H.264 (smooth dragging). Progressive = RFX tiles (better typing on KRDP). Classic = bitmap.",
+      "graphicsEgfx": "EGFX with H.264 — best for dragging windows.",
+      "graphicsProgressive": "EGFX without H.264 — better typing and focus on KRDP.",
+      "graphicsBitmap": "Classic Fast-Path without the Graphics channel.",
       "enableGfx": "Enables GFX extensions for certain visual scenarios.",
-      "ironRdpGraphics": "Modern negotiates H.264 and steps down if the server cannot use it. Classic is the compatible mode.",
       "ironRdpGraphicsBitmap": "Classic graphics, for servers that do not speak the graphics channel.",
       "ironRdpGraphicsEgfx": "Modern graphics: NodeTerm advertises H.264 and uses whatever the server confirms.",
       "enableH264": "WebCodecs H.264 video acceleration for 60 FPS video. Disable it to use RemoteFX Progressive / ClearCodec without video encoding (eliminates keyboard lag in terminals like Konsole).",

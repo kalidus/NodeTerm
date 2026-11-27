@@ -743,11 +743,11 @@ index 59eb048..2607f21 100644
 +}
 +
 +impl GraphicsPipelineClient {
-+    /// Teselas por vuelta al navegador. Un arrastre KRDP son cientos de teselas;
-+    /// acabarlas en un solo turno congela el ratón. 24 amortigua el parseo y
-+    /// deja un hueco para el mousemove.
++    /// Teselas por vuelta al navegador. Un arrastre KRDP a 4K son cientos de
++    /// teselas; acabarlas en un solo turno congela el ratón. 256 prioriza
++    /// acabar el EndFrame (blit) y deja un hueco corto al mousemove.
 +    pub fn tiles_per_slice() -> usize {
-+        24
++        256
 +    }
 +
 +    /// Continue a graphics payload that was too large for one turn.
@@ -3485,14 +3485,14 @@ index a47bd3d..879cf49 100644
 +                .fuse() => active_stage.resume_pending_graphics(&mut image).context("continuar bitmap EGFX")?,
              };
  
-+            // Un frame KRDP son cientos de teselas. Ceder el hilo cada 24
++            // Un frame KRDP a 4K son cientos de teselas. Ceder el hilo cada 256
 +            // retrasa el EndFrame, que es el único blit. Se sigue decodificando
-+            // hasta 12 ms y solo entonces se vuelve al navegador.
++            // hasta 40 ms y solo entonces se vuelve al navegador.
 +            let budget_started = monotonic_ms();
 +            let mut budget_slices = 0u32;
 +            while active_stage.egfx_backlog() {
 +                let elapsed = monotonic_ms() - budget_started;
-+                if budget_slices > 0 && (elapsed >= GRAPHICS_BUDGET_MS || elapsed == 0.0 || budget_slices >= 64) {
++                if budget_slices > 0 && (elapsed >= GRAPHICS_BUDGET_MS || elapsed == 0.0 || budget_slices >= 320) {
 +                    break;
 +                }
 +                outputs.extend(
@@ -3544,7 +3544,7 @@ index a47bd3d..879cf49 100644
                          // Execute the Deactivation-Reactivation Sequence:
                          // https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-rdpbcgr/dfc234ce-481a-4674-9a5d-2a7bafb14432
                          debug!("Received Server Deactivate All PDU, executing Deactivation-Reactivation Sequence");
-@@ -1111,9 +1887,32 @@ impl iron_remote_desktop::Session for Session {
+@@ -1111,9 +1887,34 @@ impl iron_remote_desktop::Session for Session {
                      ActiveStageOutput::SaveSessionInfo { logon_complete: false } => {
                          debug!("RDP session info notification");
                      }
@@ -3572,13 +3572,15 @@ index a47bd3d..879cf49 100644
 +                &mut pending_graphics,
 +            )?);
 +            flush_presented_responses(&mut active_stage, &self.writer_tx, &mut deferred_responses)?;
-+            if blit_count >= 24 && !active_stage.egfx_backlog() {
++            // Solo en ráfagas tipo resize (muchos blits). En arrastre normal
++            // el coalesce deja pocos spans; ceder aquí retrasa el siguiente frame.
++            if blit_count >= 256 && !active_stage.egfx_backlog() {
 +                gloo_timers::future::TimeoutFuture::new(0).await;
 +            }
          };
  
          info!(%disconnect_reason, "RDP session terminated");
-@@ -1201,6 +2000,12 @@ impl iron_remote_desktop::Session for Session {
+@@ -1201,6 +2002,12 @@ impl iron_remote_desktop::Session for Session {
          }
      }
  
@@ -3591,7 +3593,7 @@ index a47bd3d..879cf49 100644
      fn supports_unicode_keyboard_shortcuts(&self) -> bool {
          // RDP does not support Unicode keyboard shortcuts.
          // When key combinations are executed, only plain scancode events are allowed to function correctly.
-@@ -1459,6 +2264,7 @@ fn build_config(
+@@ -1459,6 +2266,7 @@ fn build_config(
      client_name: String,
      desktop_size: DesktopSize,
      legacy_graphics: bool,
@@ -3599,7 +3601,7 @@ index a47bd3d..879cf49 100644
  ) -> connector::Config {
      // Win7-class servers need 32-bpp lossless bitmaps and no advertised codecs.
      let bitmap = if legacy_graphics {
-@@ -1468,10 +2274,15 @@ fn build_config(
+@@ -1468,10 +2276,15 @@ fn build_config(
              codecs: BitmapCodecs(Vec::new()),
          }
      } else {
@@ -3618,7 +3620,7 @@ index a47bd3d..879cf49 100644
          }
      };
  
-@@ -1484,7 +2295,9 @@ fn build_config(
+@@ -1484,7 +2297,9 @@ fn build_config(
          enable_standard_rdp_security: false,
          keyboard_type: ironrdp::pdu::gcc::KeyboardType::IBM_ENHANCED,
          keyboard_subtype: 0,
@@ -3629,7 +3631,7 @@ index a47bd3d..879cf49 100644
          keyboard_functional_keys_count: 12,
          connection_type: ironrdp::pdu::gcc::ConnectionType::Lan,
          ime_file_name: String::new(),
-@@ -1495,19 +2308,15 @@ fn build_config(
+@@ -1495,19 +2310,15 @@ fn build_config(
          },
          monitor_layout: None,
          bitmap: Some(bitmap),
@@ -3654,7 +3656,7 @@ index a47bd3d..879cf49 100644
          compression_type: None,
          enable_server_pointer: true,
          autologon: false,
-@@ -1515,10 +2324,21 @@ fn build_config(
+@@ -1515,10 +2326,21 @@ fn build_config(
          enable_audio_capture: false,
          request_data: None,
          pointer_software_rendering: false,
@@ -3679,7 +3681,7 @@ index a47bd3d..879cf49 100644
          hardware_id: None,
          license_cache: None,
          timezone_info: TimezoneInfo::default(),
-@@ -1584,6 +2404,11 @@ struct ConnectParams {
+@@ -1584,6 +2406,11 @@ struct ConnectParams {
      /// `computer_name` when constructing the `Rdpdr` processor.
      computer_name: String,
      use_display_control: bool,
@@ -3691,7 +3693,7 @@ index a47bd3d..879cf49 100644
  }
  
  fn default_printer_driver_name() -> String {
-@@ -1618,6 +2443,57 @@ fn macos_major_version_from_user_agent(user_agent: &str) -> Option<u32> {
+@@ -1618,6 +2445,57 @@ fn macos_major_version_from_user_agent(user_agent: &str) -> Option<u32> {
          .and_then(|major| major.parse().ok())
  }
  
@@ -3749,7 +3751,7 @@ index a47bd3d..879cf49 100644
  async fn connect(
      ConnectParams {
          ws,
-@@ -1634,6 +2510,11 @@ async fn connect(
+@@ -1634,6 +2512,11 @@ async fn connect(
          printer_driver_name,
          computer_name,
          use_display_control,
@@ -3761,7 +3763,7 @@ index a47bd3d..879cf49 100644
      }: ConnectParams,
  ) -> Result<(connector::ConnectionResult, WebSocket), IronError> {
      let mut framed = ironrdp_futures::LocalFuturesFramed::new(ws);
-@@ -1647,11 +2528,15 @@ async fn connect(
+@@ -1647,11 +2530,15 @@ async fn connect(
          connector.attach_static_channel(CliprdrClient::new(Box::new(clipboard_backend)));
      }
  
@@ -3781,7 +3783,7 @@ index a47bd3d..879cf49 100644
          connector.attach_static_channel(
              Rdpdr::new(Box::new(printer_backend), computer_name).with_printer_driver(
                  printer_device_id,
-@@ -1661,10 +2546,216 @@ async fn connect(
+@@ -1661,10 +2548,216 @@ async fn connect(
          );
      }
  
@@ -4002,7 +4004,7 @@ index a47bd3d..879cf49 100644
      }
  
      let kerberos_config = url::Url::parse(kdc_proxy_url.unwrap_or_default().as_str())
-@@ -1693,7 +2784,16 @@ async fn connect(
+@@ -1693,7 +2786,16 @@ async fn connect(
      )
      .await?;
  
@@ -4020,7 +4022,7 @@ index a47bd3d..879cf49 100644
          upgraded,
          connector,
          &mut framed,
-@@ -1701,6 +2801,9 @@ async fn connect(
+@@ -1701,6 +2803,9 @@ async fn connect(
          server_name,
          server_public_key,
          kerberos_config,
@@ -4030,13 +4032,13 @@ index a47bd3d..879cf49 100644
      )
      .await?;
  
-@@ -1920,6 +3023,88 @@ where
+@@ -1920,6 +3025,88 @@ where
      }
  }
  
-+/// Tope de decodificación antes de ceder el hilo. Cabe en un frame de 60 Hz
-+/// y deja sitio al `putImageData` del EndFrame.
-+const GRAPHICS_BUDGET_MS: f64 = 12.0;
++/// Tope de decodificación antes de ceder el hilo. A 4K Progressive el frame
++/// necesita más trabajo; 40 ms prioriza acabar el blit del EndFrame.
++const GRAPHICS_BUDGET_MS: f64 = 40.0;
 +
 +fn monotonic_ms() -> f64 {
 +    #[cfg(target_arch = "wasm32")]

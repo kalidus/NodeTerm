@@ -1382,7 +1382,9 @@ export const useFormHandlers = ({
             guacEnableDrive: rdpData.guacEnableDrive !== false && (rdpData.guacEnableDrive === true || rdpData.redirectFolders !== false),
             guacDriveHostDir: (typeof rdpData.guacDriveHostDir === 'string') ? rdpData.guacDriveHostDir : '',
             guacEnableGfx: (rdpData.guacEnableGfx === true) || (rdpData.guacWin11Compat === true),
-            ironRdpGraphics: rdpData.ironRdpGraphics === 'bitmap' ? 'bitmap' : 'egfx',
+            ironRdpGraphics: (rdpData.ironRdpGraphics === 'bitmap' || rdpData.ironRdpGraphics === 'progressive')
+              ? rdpData.ironRdpGraphics
+              : 'egfx',
             useH264: rdpData.useH264 === true,
             bastionLogicalDesktop: rdpData.bastionLogicalDesktop !== false,
             // Nuevos flags avanzados
@@ -1445,7 +1447,9 @@ export const useFormHandlers = ({
           guacEnableDrive: rdpData.guacEnableDrive !== false && (rdpData.guacEnableDrive === true || rdpData.redirectFolders !== false),
           guacDriveHostDir: (typeof rdpData.guacDriveHostDir === 'string') ? rdpData.guacDriveHostDir : '',
           guacEnableGfx: (rdpData.guacEnableGfx === true) || (rdpData.guacWin11Compat === true),
-          ironRdpGraphics: rdpData.ironRdpGraphics === 'bitmap' ? 'bitmap' : 'egfx',
+          ironRdpGraphics: (rdpData.ironRdpGraphics === 'bitmap' || rdpData.ironRdpGraphics === 'progressive')
+              ? rdpData.ironRdpGraphics
+              : 'egfx',
           useH264: rdpData.useH264 === true,
           bastionLogicalDesktop: rdpData.bastionLogicalDesktop !== false,
           // Nuevos flags avanzados
@@ -1516,7 +1520,9 @@ export const useFormHandlers = ({
                 guacEnableDrive: rdpData.guacEnableDrive !== false && (rdpData.guacEnableDrive === true || rdpData.redirectFolders !== false),
                 guacDriveHostDir: (typeof rdpData.guacDriveHostDir === 'string') ? rdpData.guacDriveHostDir : '',
                 guacEnableGfx: (rdpData.guacEnableGfx === true) || (rdpData.guacWin11Compat === true),
-                ironRdpGraphics: rdpData.ironRdpGraphics === 'bitmap' ? 'bitmap' : 'egfx',
+                ironRdpGraphics: (rdpData.ironRdpGraphics === 'bitmap' || rdpData.ironRdpGraphics === 'progressive')
+              ? rdpData.ironRdpGraphics
+              : 'egfx',
                 useH264: rdpData.useH264 === true,
                 bastionLogicalDesktop: rdpData.bastionLogicalDesktop !== false,
                 guacDisableGlyphCaching: rdpData.guacDisableGlyphCaching === true,

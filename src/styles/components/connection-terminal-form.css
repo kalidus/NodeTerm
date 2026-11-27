@@ -424,6 +424,11 @@ body.layout-cyberpunk .connection-terminal-form .p-inputtext.p-focus,
   }
 }
 
+.terminal-options-grid > .terminal-row {
+  grid-column: 1 / -1;
+  margin-bottom: 0.45rem;
+}
+
 .terminal-options-grid .terminal-option-item {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;

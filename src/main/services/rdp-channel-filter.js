@@ -978,6 +978,7 @@ function learnFromServerGcc(state, buf) {
 function learnClientInitiator(state, buf) {
   if (!state || !Buffer.isBuffer(buf) || buf[0] !== 0x03) return false;
 
+  let learned = false;
   if (!state.clientChannelNames || state.clientChannelNames.length === 0) {
     try {
       const {
@@ -987,6 +988,7 @@ function learnClientInitiator(state, buf) {
       const chs = findClientNetworkChannels(buf);
       if (chs.length) {
         state.clientChannelNames = chs;
+        learned = true;
         if (!state.wasmChannelNames || state.wasmChannelNames.length === 0) {
           state.wasmChannelNames = chs.slice();
         }
@@ -999,12 +1001,12 @@ function learnClientInitiator(state, buf) {
   }
 
   const parsed = parseMcsSendData(buf);
-  if (!parsed || parsed.mcsType !== 0x64) return false;
-  if (parsed.initiator > 0) {
+  if (!parsed || parsed.mcsType !== 0x64) return learned;
+  if (parsed.initiator > 0 && state.clientInitiator !== parsed.initiator) {
     state.clientInitiator = parsed.initiator;
-    return true;
+    learned = true;
   }
-  return false;
+  return learned;
 }
 
 function markDropped(state, channelId) {
@@ -1276,8 +1278,12 @@ function consumeAutodetect(state, channelId, userData, force) {
     return null;
   }
 
-  // CHANNEL_PDU / DYNVC nunca es auto-detect
-  if (isChannelPduHeader(userData) || isChannelPduHeader(sec.body)) {
+  // SEC_AUTODETECT_REQ (flags=0x1000) se lee como CHANNEL length=4096. Si strip
+  // confirma cabecera de seguridad, priorizar AutoDetect (BeeSer msg channel).
+  if (!sec.hadSec && (isChannelPduHeader(userData) || isChannelPduHeader(sec.body))) {
+    return null;
+  }
+  if (sec.hadSec && isChannelPduHeader(sec.body)) {
     return null;
   }
 
@@ -2250,6 +2256,11 @@ function buildMcsIndicationWithChannelPdu(initiator, channelId, payload, chFlags
 /**
  * IronRDP StaticVirtualChannel::dechunkify exige la serie FIRST…LAST intacta.
  * Promueve FIRST-only cuando el payload ya cumple length (BeeSer).
+ *
+ * drdynvc/EGFX: no reensamblar ni dropear orphans. KRDP/BeeSer solapa series de
+ * 4KB con FIRST|LAST cortos; un solo slot provocaba static-vc-reasm-orphan y lag.
+ * Solo se corrigen flags (demote incompleto / promote FIRST-only) y se reenvía;
+ * IronRDP hace el dechunkify (igual que el path bastion).
  */
 function reassembleStaticChannelPduForWasm(state, reasmKey, buf, channelId, userData) {
   if (!isChannelPduHeader(userData)) {
@@ -2260,19 +2271,22 @@ function reassembleStaticChannelPduForWasm(state, reasmKey, buf, channelId, user
   const first = (flags & CHANNEL_FLAG_FIRST) !== 0;
   const last = (flags & CHANNEL_FLAG_LAST) !== 0;
   const chunk = userData.subarray(CHANNEL_PDU_HEADER_LEN);
+  // FIRST|LAST con length > chunk: TPKT/KRDP a medias. Pasarlo entero deja los
+  // middles siguientes como static-vc-reasm-orphan y rompe EGFX (lag al teclear).
+  const incompleteFirstLast = first && last && totalLen > 0 && chunk.length < totalLen;
+  const dynvcPassthrough = reasmKey === 'drdynvc';
 
-  if (first && last) {
-    setStaticVcReasmSlot(state, reasmKey, null);
+  if (first && last && !incompleteFirstLast) {
     return { action: 'pass', buf, userData };
   }
 
-  if (first && !last) {
+  if ((first && !last) || incompleteFirstLast) {
     const parsed = parseMcsSendData(buf);
     const initiator = parsed ? parsed.initiator : null;
     if (chunk.length >= totalLen && totalLen > 0) {
       const payload = chunk.subarray(0, totalLen);
       const outFlags = (flags | CHANNEL_FLAG_LAST) >>> 0;
-      setStaticVcReasmSlot(state, reasmKey, null);
+      if (!dynvcPassthrough) setStaticVcReasmSlot(state, reasmKey, null);
       const built = buildMcsIndicationWithChannelPdu(initiator, channelId, payload, outFlags);
       return {
         action: 'complete',
@@ -2281,14 +2295,44 @@ function reassembleStaticChannelPduForWasm(state, reasmKey, buf, channelId, user
         promotedFirstOnly: true
       };
     }
+    const firstFlags = incompleteFirstLast
+      ? ((flags & ~CHANNEL_FLAG_LAST) | CHANNEL_FLAG_FIRST) >>> 0
+      : flags;
+    // DynVC: demote flags y forward inmediato (sin buffer). IronRDP dechunkify.
+    if (dynvcPassthrough) {
+      if (incompleteFirstLast) {
+        // length = total de la serie (no chunk.length); IronRDP dechunkify lo necesita.
+        const chanUserData = Buffer.alloc(CHANNEL_PDU_HEADER_LEN + chunk.length);
+        chanUserData.writeUInt32LE(totalLen, 0);
+        chanUserData.writeUInt32LE(firstFlags, 4);
+        chunk.copy(chanUserData, CHANNEL_PDU_HEADER_LEN);
+        const outBuf = buildMcsSendDataIndication(
+          initiator == null ? 0 : initiator,
+          channelId,
+          chanUserData
+        );
+        return {
+          action: 'complete',
+          buf: outBuf,
+          userData: chanUserData,
+          demotedIncompleteFirstLast: true
+        };
+      }
+      return { action: 'pass', buf, userData };
+    }
     setStaticVcReasmSlot(state, reasmKey, {
       wireChannelId: channelId,
       totalLen,
       acc: Buffer.from(chunk),
       initiator,
-      firstFlags: flags
+      firstFlags
     });
-    return { action: 'buffer' };
+    return { action: 'buffer', demotedIncompleteFirstLast: incompleteFirstLast };
+  }
+
+  // DynVC: middles/LAST siempre al WASM (también "orphans" tras series solapadas).
+  if (dynvcPassthrough) {
+    return { action: 'pass', buf, userData };
   }
 
   const reasm = staticVcReasmSlot(state, reasmKey);
@@ -2357,13 +2401,31 @@ function consumeInjectOnlyChannelFragment(state, channelId, userData) {
 function applyStaticVcReasmForward(state, reasmKey, frame, channelId, userData, remapFn) {
   const reasmOut = reassembleStaticChannelPduForWasm(state, reasmKey, frame, channelId, userData);
   if (reasmOut.action === 'buffer') {
+    let bufferNote = `static-vc-reasm-buffer key=${reasmKey} ch=${channelId}`;
+    if (reasmOut.demotedIncompleteFirstLast) {
+      bufferNote += ' (demoted incomplete FIRST|LAST)';
+    }
     return {
       status: 'buffer',
-      note: `static-vc-reasm-buffer key=${reasmKey} ch=${channelId}`
+      note: bufferNote
     };
   }
   if (reasmOut.action === 'drop-orphan') {
-    return { status: 'drop', note: `static-vc-reasm-orphan key=${reasmKey} ch=${channelId}` };
+    const flags = Buffer.isBuffer(userData) && userData.length >= 8
+      ? userData.readUInt32LE(4)
+      : 0;
+    const declared = Buffer.isBuffer(userData) && userData.length >= 4
+      ? userData.readUInt32LE(0)
+      : 0;
+    const hex = Buffer.isBuffer(userData)
+      ? userData.toString('hex').slice(0, 48)
+      : '';
+    return {
+      status: 'drop',
+      note: `static-vc-reasm-orphan key=${reasmKey} ch=${channelId}`
+        + ` len=${declared} flags=0x${(flags >>> 0).toString(16)}`
+        + ` ud=${userData ? userData.length : 0}B hex=${hex}`
+    };
   }
   let outFrame = reasmOut.action === 'complete' ? reasmOut.buf : frame;
   if (typeof remapFn === 'function') {
@@ -2372,6 +2434,7 @@ function applyStaticVcReasmForward(state, reasmKey, frame, channelId, userData, 
   let note = `static-vc-reasm key=${reasmKey} ch=${channelId}`;
   if (reasmOut.action === 'complete') note += ' (reassembled FIRST|LAST)';
   if (reasmOut.promotedFirstOnly) note += ' (promoted FIRST-only)';
+  if (reasmOut.demotedIncompleteFirstLast) note += ' (demoted incomplete FIRST|LAST)';
   return { status: 'forward', frame: outFrame, note, reasmOut };
 }
 
@@ -3426,12 +3489,35 @@ function processServerFrame(state, buf) {
   // Sin passthrough de fragmentos, EGFX llega a medias (~1.5KB)
   // y el decoder ve ZGFX/GFX basura.
   if (!isIoChannel) {
+    // Message channel (SC_MSGCHANNEL): Multitransport + AutoDetect. Nunca DynVC ni
+    // forward a WASM — IronRDP cierra con unexpected channel / PDU basura.
+    // BeeSer: PDU 37B [SEC_AUTODETECT] en msg=1006 se colaba por el path DynVC alt.
+    if (parsed && state.messageChannelId != null
+        && channelId === state.messageChannelId) {
+      const mtMsg = consumeMultitransportRequest(state, channelId, parsed.userData);
+      if (mtMsg) return mtMsg;
+      const adMsg = consumeAutodetect(state, channelId, parsed.userData, true);
+      if (adMsg) return adMsg;
+      markDropped(state, channelId);
+      return {
+        forward: null,
+        replies: [],
+        dropped: true,
+        note: `msg-channel-absorb ch=${channelId} len=${parsed.userData.length}B`
+          + ` hex=${parsed.userData.toString('hex').slice(0, 40)}`,
+        channelId,
+        isCliprdr: false,
+        cliprdrDesc: null
+      };
+    }
+
     // messageChannelId solo sale de SC_MSGCHANNEL. Adivinarlo con el primer
     // canal desconocido marcaba un VC estatico como canal de usuario y
     // bloqueaba el write path de cliprdr.
     // DynVC en canal aun no aprendido (antes de SC_NET) u otro MCS: mismo filtro.
     if (parsed && isChannelPduHeader(parsed.userData)
-        && (state.drdynvcChannelId == null || channelId !== state.drdynvcChannelId)) {
+        && (state.drdynvcChannelId == null || channelId !== state.drdynvcChannelId)
+        && (state.messageChannelId == null || channelId !== state.messageChannelId)) {
       const dropCont = consumeDrdynvcDropContinuation(state, channelId, parsed.userData);
       if (dropCont) return dropCont;
       const allowDisplayControl = wasmDeclaredDrdynvc(state);

@@ -363,6 +363,71 @@ describe('cliprdr servidor→WASM reensamblado', () => {
     assert.equal(parseMcsSendData(r.buf).userData.readUInt32LE(4) & 0x03, 0x03);
   });
 
+  it('drdynvc: FIRST|LAST incompleto demotea flags y reenvia; middle pasa', () => {
+    const state = createChannelFilterState();
+    const totalLen = 0x1000;
+    const partA = Buffer.alloc(29, 0xaa);
+    const partB = Buffer.alloc(100, 0xbb);
+
+    const f1 = buildMcsIndication(
+      1007,
+      buildChannelPdu(partA, CHANNEL_FLAG_FIRST | CHANNEL_FLAG_LAST, totalLen)
+    );
+    let r = reassembleStaticChannelPduForWasm(
+      state,
+      'drdynvc',
+      f1,
+      1007,
+      parseMcsSendData(f1).userData
+    );
+    assert.equal(r.action, 'complete');
+    assert.equal(r.demotedIncompleteFirstLast, true);
+    assert.equal(r.userData.readUInt32LE(0), totalLen);
+    assert.equal(r.userData.readUInt32LE(4) & 0x03, CHANNEL_FLAG_FIRST);
+
+    const f2 = buildMcsIndication(1007, buildChannelPdu(partB, 0, totalLen));
+    r = reassembleStaticChannelPduForWasm(
+      state,
+      'drdynvc',
+      f2,
+      1007,
+      parseMcsSendData(f2).userData
+    );
+    assert.equal(r.action, 'pass');
+  });
+
+  it('cliprdr: FIRST|LAST incompleto sigue bufferizando (reasm clasico)', () => {
+    const state = createChannelFilterState();
+    const totalLen = 100;
+    const partA = Buffer.alloc(40, 0xaa);
+    const partB = Buffer.alloc(60, 0xbb);
+
+    const f1 = buildMcsIndication(
+      1005,
+      buildChannelPdu(partA, CHANNEL_FLAG_FIRST | CHANNEL_FLAG_LAST, totalLen)
+    );
+    let r = reassembleStaticChannelPduForWasm(
+      state,
+      'cliprdr',
+      f1,
+      1005,
+      parseMcsSendData(f1).userData
+    );
+    assert.equal(r.action, 'buffer');
+    assert.equal(r.demotedIncompleteFirstLast, true);
+
+    const f2 = buildMcsIndication(1005, buildChannelPdu(partB, CHANNEL_FLAG_LAST, totalLen));
+    r = reassembleStaticChannelPduForWasm(
+      state,
+      'cliprdr',
+      f2,
+      1005,
+      parseMcsSendData(f2).userData
+    );
+    assert.equal(r.action, 'complete');
+    assert.equal(parseMcsSendData(r.buf).userData.length, 8 + totalLen);
+  });
+
   it('processServerFrame entrega un solo forward tras serie de 3 fragmentos', () => {
     const state = directInjectFilterState();
     const clipHdr = Buffer.alloc(8);

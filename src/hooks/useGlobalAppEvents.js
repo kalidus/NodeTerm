@@ -1151,6 +1151,29 @@ export const useGlobalAppEvents = ({
     sidebarCallbacksRef.current.connectRDP = (node) => {
       onOpenRdpConnection(node, nodes);
     };
+    const onMcpConnectRdp = (ev) => {
+      const name = ev?.detail?.name;
+      if (!name || typeof onOpenRdpConnection !== 'function') return;
+      const want = String(name).toLowerCase();
+      const walk = (list) => {
+        for (const n of list || []) {
+          const id = String(n.key || n.id || '');
+          const label = String(n.label || n.name || '').toLowerCase();
+          const type = n.data?.type || n.type;
+          if ((type === 'rdp' || type === 'rdp-guacamole')
+              && (id === name || label === want || label.includes(want))) {
+            return n;
+          }
+          const child = walk(n.children);
+          if (child) return child;
+        }
+        return null;
+      };
+      const node = walk(nodes);
+      if (node) onOpenRdpConnection(node, nodes);
+      else console.warn('[MCP] mcp-connect-rdp: no se encontro', name);
+    };
+    window.addEventListener('mcp-connect-rdp', onMcpConnectRdp);
     sidebarCallbacksRef.current.editVNC = (node) => {
       openEditVncDialog(node);
     };
@@ -1185,6 +1208,9 @@ export const useGlobalAppEvents = ({
         }
       };
     }
+    return () => {
+      window.removeEventListener('mcp-connect-rdp', onMcpConnectRdp);
+    };
   }, [
     nodes,
     setNodes,

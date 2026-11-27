@@ -18,6 +18,10 @@ import {
   createRdpWebCodecsDecoder
 } from '../utils/rdpWebCodecsH264';
 import { createH264GpuPresenter } from '../utils/rdpH264GpuPresent';
+import {
+  normalizeIronRdpGraphics,
+  isIronRdpEgfxEnabled
+} from '../utils/ironRdpGraphics';
 import { clipRdpClipboardText, RDP_CLIPBOARD_TEXT_MAX_CHARS } from '../utils/rdpClipboardLimit';
 import { createRdpWebAudioPlayer } from '../utils/rdpWebAudio';
 import { isSessionHandoff } from '../utils/sessionHandoff';
@@ -334,7 +338,8 @@ const IronRdpCanvasTab = forwardRef(({ tabId, rdpConfig = {}, isActive = true, o
   const hostFileClipUnavailableRef = useRef(false);
   const filePathAsTextToastShownRef = useRef(false);
   const userClosingRef = useRef(false);
-  /** full → avc420 tras 0x112f → off (Progressive) si AVC420 también cae. */
+  /** full → avc420 tras 0x112f → off (Progressive) si AVC420 también cae.
+   * Si la conexión pide progressive, se inicializa en off (sin AVC). */
   const gfxAvcModeRef = useRef('full');
   const gfxFallbackPendingRef = useRef(false);
 
@@ -989,7 +994,9 @@ const IronRdpCanvasTab = forwardRef(({ tabId, rdpConfig = {}, isActive = true, o
       } catch (_) {}
     }
     hasEverConnectedRef.current = false;
-    gfxAvcModeRef.current = 'full';
+    gfxAvcModeRef.current = normalizeIronRdpGraphics(rdpConfig.ironRdpGraphics) === 'progressive'
+      ? 'off'
+      : 'full';
     lastBackendReasonRef.current = null;
     clipboardFailedRef.current = false;
     clipboardUnhealthyToastShownRef.current = false;
@@ -1135,9 +1142,14 @@ const IronRdpCanvasTab = forwardRef(({ tabId, rdpConfig = {}, isActive = true, o
     let disposeCanvasProbe = null;
     let webCodecsDecoder = null;
     let h264Presenter = null;
+    let h264StatsTimer = null;
     const isAborted = () => aborted || !isMounted;
 
     const releaseSessionMedia = () => {
+      if (h264StatsTimer) {
+        clearInterval(h264StatsTimer);
+        h264StatsTimer = null;
+      }
       if (webCodecsDecoder) {
         try { webCodecsDecoder.close(); } catch (_) {}
         webCodecsDecoder = null;
@@ -1316,6 +1328,51 @@ const IronRdpCanvasTab = forwardRef(({ tabId, rdpConfig = {}, isActive = true, o
           canvasRef.current.width = width;
           canvasRef.current.height = height;
         }
+
+        // rdp-flags.json = defaults de producto. Solo respetar localStorage/__NODETERM_*
+        // si hay A/B activo (__NODETERM_RDP_AB_MODE__). Sin A/B, el fichero pisa residuos
+        // del A/B (p.ej. WEBCODECS=0 pegado en LS → Progressive eterno).
+        try {
+          const diag = await window.electron.ipcRenderer.invoke('rdp:get-diag-flags');
+          const flags = diag?.flags || {};
+          const abMode = typeof window !== 'undefined' ? window.__NODETERM_RDP_AB_MODE__ : null;
+          const lsGet = (k) => {
+            try { return window.localStorage?.getItem(k); } catch (_) { return null; }
+          };
+          const lsSet = (k, v) => {
+            try { localStorage.setItem(k, v); } catch (_) { /* noop */ }
+          };
+          if (abMode == null) {
+            if (flags.NODETERM_RDP_DEBUG === '1') {
+              window.__NODETERM_RDP_DEBUG__ = true;
+              lsSet('NODETERM_RDP_DEBUG', '1');
+            } else if (flags.NODETERM_RDP_DEBUG === '0') {
+              window.__NODETERM_RDP_DEBUG__ = false;
+              lsSet('NODETERM_RDP_DEBUG', '0');
+            }
+            if (flags.NODETERM_RDP_WEBCODECS === '0') {
+              window.__NODETERM_RDP_WEBCODECS__ = false;
+              lsSet('NODETERM_RDP_WEBCODECS', '0');
+            } else if (flags.NODETERM_RDP_WEBCODECS === '1') {
+              window.__NODETERM_RDP_WEBCODECS__ = true;
+              lsSet('NODETERM_RDP_WEBCODECS', '1');
+            }
+            if (flags.NODETERM_RDP_EGFX === '0') {
+              window.__NODETERM_RDP_EGFX__ = false;
+              lsSet('NODETERM_RDP_EGFX', '0');
+            } else if (flags.NODETERM_RDP_EGFX === '1') {
+              window.__NODETERM_RDP_EGFX__ = true;
+              lsSet('NODETERM_RDP_EGFX', '1');
+            }
+          }
+          if (isRdpDebugEnabled()) {
+            console.info(
+              `[IronRDP] flags file wc=${flags.NODETERM_RDP_WEBCODECS} egfx=${flags.NODETERM_RDP_EGFX}` +
+              ` ls.wc=${lsGet('NODETERM_RDP_WEBCODECS')} win.wc=${String(window.__NODETERM_RDP_WEBCODECS__)}` +
+              (abMode ? ` ab=${abMode}` : '')
+            );
+          }
+        } catch (_) { /* noop */ }
 
         const configPayload = {
           ...rdpConfig,
@@ -1513,19 +1570,30 @@ const IronRdpCanvasTab = forwardRef(({ tabId, rdpConfig = {}, isActive = true, o
           builder.extension(displayControl(true));
         }
 
-        // EGFX: preferencia de conexión (ironRdpGraphics) + override debug localStorage.
-        // También en bastión: el codec se anuncia en el MCS Connect Initial, antes del banner.
-        // El rewriter de BITMAP sigue activo para el banner; Graphics va por DynVC.
-        let egfxEnabled = rdpConfig.ironRdpGraphics === 'egfx';
+        // EGFX: preferencia de conexión (ironRdpGraphics) manda.
+        // progressive = EGFX sin AVC (KRDP tecleo); egfx = H.264; bitmap = clásico.
+        // A/B/localStorage solo aplica si la conexión está en Moderno (egfx) y no hay
+        // preferencia explícita progressive/bitmap.
+        const graphicsMode = normalizeIronRdpGraphics(rdpConfig.ironRdpGraphics);
+        let egfxEnabled = isIronRdpEgfxEnabled(graphicsMode);
+        const preferProgressive = graphicsMode === 'progressive';
         try {
-          if (!egfxEnabled && typeof window !== 'undefined') {
-            egfxEnabled = window.__NODETERM_RDP_EGFX__ === true
-              || window.localStorage?.getItem('NODETERM_RDP_EGFX') === '1';
+          if (typeof window !== 'undefined' && graphicsMode === 'egfx') {
+            if (window.__NODETERM_RDP_EGFX__ === false
+                || window.localStorage?.getItem('NODETERM_RDP_EGFX') === '0') {
+              egfxEnabled = false;
+            } else if (!egfxEnabled && (
+              window.__NODETERM_RDP_EGFX__ === true
+              || window.localStorage?.getItem('NODETERM_RDP_EGFX') === '1'
+            )) {
+              egfxEnabled = true;
+            }
           }
         } catch (_) { /* noop */ }
 
         const avcMode = gfxAvcModeRef.current;
         const useWebCodecs = egfxEnabled
+          && !preferProgressive
           && avcMode !== 'off'
           && isWebCodecsH264Enabled()
           && typeof avc420Webcodecs === 'function'
@@ -1541,6 +1609,14 @@ const IronRdpCanvasTab = forwardRef(({ tabId, rdpConfig = {}, isActive = true, o
             wroteSession: false
           };
           setNegotiatedCodec(useWebCodecs ? 'h264' : 'progressive');
+          if (isRdpDebugEnabled()) {
+            console.info(
+              `[IronRDP] graphics=${useWebCodecs ? 'EGFX·H.264' : 'EGFX·Progressive'}` +
+              (typeof window !== 'undefined' && window.__NODETERM_RDP_AB_MODE__
+                ? ` ab=${window.__NODETERM_RDP_AB_MODE__}`
+                : '')
+            );
+          }
           if (typeof setEgfxCapsCallback === 'function') {
             setEgfxCapsCallback(gfxSessionId, (version, avc420, avc444) => {
               writeEgfxLine({
@@ -1586,6 +1662,14 @@ const IronRdpCanvasTab = forwardRef(({ tabId, rdpConfig = {}, isActive = true, o
             wroteSession: false
           };
           setNegotiatedCodec('bitmap');
+          if (isRdpDebugEnabled()) {
+            console.info(
+              `[IronRDP] graphics=Bitmap` +
+              (typeof window !== 'undefined' && window.__NODETERM_RDP_AB_MODE__
+                ? ` ab=${window.__NODETERM_RDP_AB_MODE__}`
+                : '')
+            );
+          }
           writeEgfxLine({ t: 'codec', chosen: 'bitmap' });
         }
 
@@ -1646,6 +1730,22 @@ const IronRdpCanvasTab = forwardRef(({ tabId, rdpConfig = {}, isActive = true, o
             builder.extension(avc420Webcodecs(true));
             if (avcMode === 'avc420' && typeof avc420Only === 'function') {
               builder.extension(avc420Only(true));
+            }
+            // Diagnóstico lag teclado: cola/paint H.264 cada 2s con NODETERM_RDP_DEBUG=1.
+            if (isRdpDebugEnabled() && !h264StatsTimer) {
+              h264StatsTimer = setInterval(() => {
+                if (!webCodecsDecoder || typeof webCodecsDecoder.getStats !== 'function') return;
+                try {
+                  const s = webCodecsDecoder.getStats();
+                  if (!s.lumaPushed && !s.chromaPushed && !s.paint420 && !s.paint444) return;
+                  console.log(
+                    `[IronRDP H264] luma=${s.lumaPushed} chroma=${s.chromaPushed}` +
+                    ` paint420=${s.paint420} paint444=${s.paint444}` +
+                    ` dropChroma=${s.chromaDropped} q=${s.queueNow}/${s.maxQueueDepth}` +
+                    ` mergeAvg=${(s.mergeMsAvg || 0).toFixed(1)}ms`
+                  );
+                } catch (_) { /* noop */ }
+              }, 2000);
             }
           } catch (wcErr) {
             if (isRdpDebugEnabled()) {
@@ -2397,6 +2497,29 @@ const IronRdpCanvasTab = forwardRef(({ tabId, rdpConfig = {}, isActive = true, o
     let hasDragged = false;
     const DRAG_THRESHOLD_PX = 4; // Umbral estándar de Windows (SM_CXDRAG) para proteger el click
 
+    // KRDP/kpipewire H.264 retiene 1 frame en updates escasos (tecla). Sin bajar de 4K,
+    // un RefreshRectangle tras el burst fuerza el flush del encoder (session.refresh).
+    let h264SparseFlushTimer = null;
+    let lastH264SparseFlushAt = 0;
+    const H264_SPARSE_FLUSH_DEBOUNCE_MS = 28;
+    const H264_SPARSE_FLUSH_MIN_INTERVAL_MS = 55;
+    const scheduleH264SparseFlush = () => {
+      if (gfxAvcModeRef.current === 'off') return;
+      if (normalizeIronRdpGraphics(rdpConfig.ironRdpGraphics) === 'progressive') return;
+      if (typeof window !== 'undefined' && window.__NODETERM_RDP_WEBCODECS__ === false) return;
+      if (h264SparseFlushTimer != null) clearTimeout(h264SparseFlushTimer);
+      h264SparseFlushTimer = setTimeout(() => {
+        h264SparseFlushTimer = null;
+        const session = sessionRef.current;
+        if (!session || typeof session.refresh !== 'function') return;
+        if (gfxAvcModeRef.current === 'off') return;
+        const now = performance.now();
+        if (now - lastH264SparseFlushAt < H264_SPARSE_FLUSH_MIN_INTERVAL_MS) return;
+        lastH264SparseFlushAt = now;
+        try { session.refresh(); } catch (_) {}
+      }, H264_SPARSE_FLUSH_DEBOUNCE_MS);
+    };
+
     const sendMouseMove = (x, y) => {
       if (!sessionRef.current) return;
       lastKnownMousePos = { x, y };
@@ -2557,6 +2680,7 @@ const IronRdpCanvasTab = forwardRef(({ tabId, rdpConfig = {}, isActive = true, o
 
       e.preventDefault();
       markUserInput();
+      scheduleH264SparseFlush();
 
       // Sincronización proactiva de Ctrl+V / Cmd+V:
       // Como e.preventDefault() cancela el evento 'paste' nativo del navegador,
@@ -2600,6 +2724,7 @@ const IronRdpCanvasTab = forwardRef(({ tabId, rdpConfig = {}, isActive = true, o
       }
       e.preventDefault();
       markUserInput();
+      scheduleH264SparseFlush();
       const scancode = CODE_TO_SCANCODE[e.code];
       try {
         const transaction = new Backend.InputTransaction();
@@ -2659,6 +2784,10 @@ const IronRdpCanvasTab = forwardRef(({ tabId, rdpConfig = {}, isActive = true, o
       if (mouseThrottleTimer != null) {
         clearTimeout(mouseThrottleTimer);
         mouseThrottleTimer = null;
+      }
+      if (h264SparseFlushTimer != null) {
+        clearTimeout(h264SparseFlushTimer);
+        h264SparseFlushTimer = null;
       }
       if (updateCanvasRectRef.current === updateCanvasRect) {
         updateCanvasRectRef.current = null;

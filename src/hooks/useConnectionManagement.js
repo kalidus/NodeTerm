@@ -647,7 +647,9 @@ export const useConnectionManagement = ({
         guacEnableFullWindowDrag: node.guacEnableFullWindowDrag || node.enableFullWindowDrag || false,
         guacEnableMenuAnimations: node.guacEnableMenuAnimations || node.enableMenuAnimations || false,
         guacEnableGfx: node.guacEnableGfx || node.enableGfx || false,
-        ironRdpGraphics: node.ironRdpGraphics === 'bitmap' ? 'bitmap' : 'egfx',
+        ironRdpGraphics: (node.ironRdpGraphics === 'bitmap' || node.ironRdpGraphics === 'progressive')
+          ? node.ironRdpGraphics
+          : 'egfx',
         useH264: node.useH264 === true,
         bastionLogicalDesktop: node.bastionLogicalDesktop !== false,
         guacDisableGlyphCaching: node.guacDisableGlyphCaching || node.disableGlyphCaching || false,
@@ -737,7 +739,9 @@ export const useConnectionManagement = ({
         guacEnableFullWindowDrag: baseRdp.guacEnableFullWindowDrag || false,
         guacEnableMenuAnimations: baseRdp.guacEnableMenuAnimations || false,
         guacEnableGfx: baseRdp.guacEnableGfx || false,
-        ironRdpGraphics: baseRdp.ironRdpGraphics === 'bitmap' ? 'bitmap' : 'egfx',
+        ironRdpGraphics: (baseRdp.ironRdpGraphics === 'bitmap' || baseRdp.ironRdpGraphics === 'progressive')
+          ? baseRdp.ironRdpGraphics
+          : 'egfx',
         useH264: baseRdp.useH264 === true,
         bastionLogicalDesktop: baseRdp.bastionLogicalDesktop !== false,
         guacDisableGlyphCaching: baseRdp.guacDisableGlyphCaching || false,
@@ -803,7 +807,9 @@ export const useConnectionManagement = ({
         // Forzar congelación de resizes iniciales para camuflar RDProxy solo si autoResize está activo
         freezeInitialResize: baseRdp.autoResize !== false,
         enableGfx: (baseRdp.guacEnableGfx === true) || (baseRdp.guacWin11Compat === true),
-        ironRdpGraphics: baseRdp.ironRdpGraphics === 'bitmap' ? 'bitmap' : 'egfx',
+        ironRdpGraphics: (baseRdp.ironRdpGraphics === 'bitmap' || baseRdp.ironRdpGraphics === 'progressive')
+          ? baseRdp.ironRdpGraphics
+          : 'egfx',
         useH264: baseRdp.useH264 === true,
         bastionLogicalDesktop: baseRdp.bastionLogicalDesktop !== false,
         enableDesktopComposition: baseRdp.guacEnableDesktopComposition === true,

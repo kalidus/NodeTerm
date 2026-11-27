@@ -10,6 +10,11 @@ import {
   RDP_RESOLUTION_VALUES,
   buildRdpPresetFormPatch
 } from '../utils/rdpScreenConfig';
+import {
+  ironRdpGraphicsLabel,
+  nextIronRdpGraphics,
+  normalizeIronRdpGraphics
+} from '../utils/ironRdpGraphics';
 
 export const TERMINAL_PRO_DIALOG_STYLE = {
   width: '680px',
@@ -134,7 +139,9 @@ export function mapEditNodeDataToRdpFormData(editNodeData) {
     guacEnableDrive: isDriveOn,
     guacDriveHostDir: data.guacDriveHostDir || '',
     guacEnableGfx: data.guacEnableGfx || false,
-    ironRdpGraphics: data.ironRdpGraphics === 'bitmap' ? 'bitmap' : 'egfx',
+    ironRdpGraphics: (data.ironRdpGraphics === 'bitmap' || data.ironRdpGraphics === 'progressive')
+      ? data.ironRdpGraphics
+      : 'egfx',
     useH264: data.useH264 === true,
     bastionLogicalDesktop: data.bastionLogicalDesktop !== false,
     guacEnableDesktopComposition: data.guacEnableDesktopComposition || false,
@@ -355,17 +362,47 @@ export function EnhancedRDPForm({
 
   const p = idPrefix;
 
-  const renderIronRdpEgfxSwitch = (idSuffix = 'opt') => {
+  const renderIronRdpGraphicsPicker = (idSuffix = 'opt') => {
     if (!isWebRdp) return null;
+    const mode = normalizeIronRdpGraphics(formData.ironRdpGraphics);
+    const choices = [
+      { value: 'egfx', label: t('rdp.graphics.egfx'), icon: 'pi-palette', title: t('rdp.help.graphicsEgfx') },
+      { value: 'progressive', label: t('rdp.graphics.progressive'), icon: 'pi-bolt', title: t('rdp.help.graphicsProgressive') },
+      { value: 'bitmap', label: t('rdp.graphics.bitmap'), icon: 'pi-th-large', title: t('rdp.help.graphicsBitmap') }
+    ];
     return (
-      <TerminalSwitchOption
-        iconClass="pi-palette"
-        labelText={t('rdp.options.enableEgfx', 'Gráficos modernos')}
-        checked={formData.ironRdpGraphics === 'egfx'}
-        onCheckedChange={(v) => handleInputChange('ironRdpGraphics', v ? 'egfx' : 'bitmap')}
-        inputId={`${p}-${idSuffix}-egfx`}
-        helpText={t('rdp.help.ironRdpGraphics', 'Moderno negocia H.264 y baja de codec si el servidor no puede. Clásico es el modo compatible.')}
-      />
+      <div className="terminal-row mb-2" style={{ gridColumn: '1 / -1' }}>
+        <label className="terminal-label terminal-label-with-help" htmlFor={`${p}-${idSuffix}-graphics`}>
+          <span>{t('rdp.options.ironRdpGraphics')}</span>
+          <TerminalOptionHelp text={t('rdp.help.ironRdpGraphics')} />
+        </label>
+        <div
+          className="terminal-auth-selector"
+          role="radiogroup"
+          aria-label={t('rdp.options.ironRdpGraphics')}
+          id={`${p}-${idSuffix}-graphics`}
+        >
+          {choices.map((choice) => (
+            <div
+              key={choice.value}
+              role="radio"
+              tabIndex={0}
+              aria-checked={mode === choice.value}
+              className={`terminal-auth-chip ${mode === choice.value ? 'active' : ''}`}
+              title={choice.title}
+              onClick={() => handleInputChange('ironRdpGraphics', choice.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  handleInputChange('ironRdpGraphics', choice.value);
+                }
+              }}
+            >
+              <i className={`pi ${choice.icon}`} aria-hidden="true"></i> {choice.label}
+            </div>
+          ))}
+        </div>
+      </div>
     );
   };
 
@@ -669,7 +706,7 @@ export function EnhancedRDPForm({
               </span>
             </div>
             <div className="terminal-options-grid">
-              {renderIronRdpEgfxSwitch('opt')}
+              {renderIronRdpGraphicsPicker('opt')}
               {renderBastionLogicalDesktopSwitch('opt')}
               <TerminalSwitchOption
                 iconClass="pi-copy"
@@ -1250,17 +1287,18 @@ export function EnhancedRDPForm({
 
                   {isWebRdp && (
                     <div
-                      className={`hud-badge-pill ${formData.ironRdpGraphics === 'egfx' ? 'active' : ''}`}
+                      className={`hud-badge-pill ${normalizeIronRdpGraphics(formData.ironRdpGraphics) !== 'bitmap' ? 'active' : ''}`}
                       onClick={() => {
-                        const next = formData.ironRdpGraphics === 'egfx' ? 'bitmap' : 'egfx';
+                        const next = nextIronRdpGraphics(formData.ironRdpGraphics);
                         handleInputChange('ironRdpGraphics', next);
-                        setStatusMessage(`Gráficos: ${next === 'egfx' ? 'Moderno' : 'Clásico'}`);
+                        setStatusMessage(`Gráficos: ${ironRdpGraphicsLabel(next)}`);
                       }}
-                      title="Moderno negocia H.264 y baja de codec si el servidor no puede. Clásico es el modo compatible."
+                      title="Clic: Moderno → Progressive → Clásico"
                     >
-                      <i className={`pi ${formData.ironRdpGraphics === 'egfx' ? 'pi-palette' : 'pi-th-large'} hud-badge-icon`}></i>
+                      <i className={`pi ${normalizeIronRdpGraphics(formData.ironRdpGraphics) === 'bitmap' ? 'pi-th-large' : normalizeIronRdpGraphics(formData.ironRdpGraphics) === 'progressive' ? 'pi-bolt' : 'pi-palette'} hud-badge-icon`}></i>
                       <span className="hud-badge-label">Gráficos:</span>
-                      <span className="hud-badge-value">{formData.ironRdpGraphics === 'egfx' ? 'Moderno' : 'Clásico'}</span>
+                      <span className="hud-badge-value">{ironRdpGraphicsLabel(formData.ironRdpGraphics)}</span>
+                      <span className="hud-badge-value" style={{ opacity: 0.55, marginLeft: 2 }}>↻</span>
                     </div>
                   )}
                 </>

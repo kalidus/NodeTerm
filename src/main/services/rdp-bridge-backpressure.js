@@ -139,7 +139,14 @@ class BridgeLatencyMetrics {
     if (!kind) return;
     this.updateBytesByKind[kind] = (this.updateBytesByKind[kind] || 0) + (bytes || 0);
     this.updateCountByKind[kind] = (this.updateCountByKind[kind] || 0) + 1;
-    if (this._pendingInputAt && (kind === 'BITMAP' || kind === 'SURFACE_CMDS' || kind === 'ORDERS')) {
+    // BITMAP/SURFACE/ORDERS = Fast-Path clasico. EGFX = DynVC Graphics (H.264/RFX).
+    // Sin EGFX, inputToUpdateMs quedaba vacio en sesiones KRDP/Windows AVC.
+    if (this._pendingInputAt && (
+      kind === 'BITMAP'
+      || kind === 'SURFACE_CMDS'
+      || kind === 'ORDERS'
+      || kind === 'EGFX'
+    )) {
       const ms = now - this._pendingInputAt;
       this._pendingInputAt = 0;
       if (ms >= 0 && ms < 5000 && this.inputToUpdateMs.length < 2000) {

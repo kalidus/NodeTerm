@@ -182,6 +182,78 @@ function readDiagFlag(name) {
   return value === true || value === '1' || value === 1;
 }
 
+/** Remap de host para pruebas (rdp-flags.json NODETERM_RDP_HOST_REMAP). */
+function applyHostRemap(host) {
+  if (!host) return host;
+  try {
+    const remapRaw = readDiagEntry('NODETERM_RDP_HOST_REMAP');
+    const remap = (remapRaw && typeof remapRaw === 'object') ? remapRaw : null;
+    if (remap && remap[host]) {
+      const mapped = String(remap[host]).trim();
+      if (mapped && mapped !== host) {
+        console.log(`[RdpNativeBridge] HOST_REMAP ${host} -> ${mapped}`);
+        return mapped;
+      }
+    }
+  } catch (_) { /* noop */ }
+  return host;
+}
+
+/** Snapshot de flags de diagnostico para el renderer (A/B H.264). */
+function getDiagFlagsSnapshot() {
+  return {
+    NODETERM_RDP_DEBUG: readDiagFlag('NODETERM_RDP_DEBUG') ? '1' : '0',
+    NODETERM_RDP_WEBCODECS: (() => {
+      const v = readDiagEntry('NODETERM_RDP_WEBCODECS');
+      if (v === false || v === '0' || v === 0) return '0';
+      if (v === true || v === '1' || v === 1) return '1';
+      return '';
+    })(),
+    NODETERM_RDP_EGFX: (() => {
+      const v = readDiagEntry('NODETERM_RDP_EGFX');
+      if (v === false || v === '0' || v === 0) return '0';
+      if (v === true || v === '1' || v === 1) return '1';
+      return '';
+    })(),
+    NODETERM_RDP_HOST_REMAP: readDiagEntry('NODETERM_RDP_HOST_REMAP') || null
+  };
+}
+
+/**
+ * Parchea rdp-flags.json (A/B). Sin esto el connect vuelve a leer WEBCODECS=1 del
+ * fichero y Progressive nunca llega a negociarse.
+ * @param {Record<string, unknown>} patch
+ */
+function writeDiagFlagsPatch(patch) {
+  if (!patch || typeof patch !== 'object') {
+    return { success: false, error: 'patch invalido' };
+  }
+  try {
+    const file = path.join(process.cwd(), DIAG_FLAGS_FILE);
+    let cur = {};
+    if (fs.existsSync(file)) {
+      try { cur = JSON.parse(fs.readFileSync(file, 'utf8')) || {}; } catch (_) { cur = {}; }
+    }
+    const next = { ...cur, ...patch };
+    fs.writeFileSync(file, `${JSON.stringify(next, null, 2)}\n`, 'utf8');
+    console.log(`[RdpNativeBridge] rdp-flags.json patch ${JSON.stringify(patch)}`);
+    return { success: true, flags: getDiagFlagsSnapshot() };
+  } catch (err) {
+    return { success: false, error: err?.message || String(err) };
+  }
+}
+
+/** Flags de codec para un mode A/B. */
+function diagFlagsForAbMode(mode) {
+  if (mode === 'progressive') {
+    return { NODETERM_RDP_WEBCODECS: '0', NODETERM_RDP_EGFX: '1', NODETERM_RDP_DEBUG: '0' };
+  }
+  if (mode === 'bitmap') {
+    return { NODETERM_RDP_EGFX: '0', NODETERM_RDP_DEBUG: '0' };
+  }
+  return { NODETERM_RDP_WEBCODECS: '1', NODETERM_RDP_EGFX: '1', NODETERM_RDP_DEBUG: '0' };
+}
+
 /** Interruptores que llevan un valor, no solo on/off. Devuelve '' si no esta definido. */
 function readDiagValue(name) {
   const value = readDiagEntry(name);
@@ -230,9 +302,14 @@ function isBastionSession(session) {
   return false;
 }
 
-/** Preferencia de gráficos del usuario. EGFX por defecto; Bitmap solo si se pide explícito. */
+const {
+  normalizeIronRdpGraphics,
+  isIronRdpEgfxEnabled
+} = require('../../utils/ironRdpGraphics');
+
+/** Preferencia de gráficos del usuario: egfx | progressive | bitmap. */
 function resolveIronRdpGraphics(config) {
-  return config && config.ironRdpGraphics === 'bitmap' ? 'bitmap' : 'egfx';
+  return normalizeIronRdpGraphics(config && config.ironRdpGraphics);
 }
 
 /**
@@ -364,6 +441,7 @@ function isNoisyDrop(note) {
       || note.includes('cliprdr-swallow-2nd-gen')
       || note.includes('cliprdr-defer-weak-caps')
       || note.includes('cliprdr-format-data-req-fail-local')
+      || note.includes('msg-channel-absorb')
       // DynVC keepalive / ruido: no saturar consola ni el tope de hitos del timeline.
       || note.includes('dvc-echo-reply')
       || note.includes('dvc-compressed-drop')
@@ -524,9 +602,10 @@ class RdpNativeBridgeService extends EventEmitter {
    */
   createSessionToken(config) {
     const tokenId = crypto.randomBytes(16).toString('hex');
+    const host = applyHostRemap(config.hostname || config.server || config.host);
     const sessionData = {
       id: tokenId,
-      host: config.hostname || config.server || config.host,
+      host,
       port: parseInt(config.port, 10) || 3389,
       username: (config.useBastionWallix && config.bastionUser) ? config.bastionUser : (config.username || config.user || ''),
       userChain: String(config.username || config.user || ''),
@@ -609,12 +688,11 @@ class RdpNativeBridgeService extends EventEmitter {
     // El anillo cliprdr se vuelca si el portapapeles fallo o si hay debug.
     // session.rdpDebug viene del renderer (localStorage / window.__NODETERM_RDP_DEBUG__).
     const isDebug = rdpDebug() || session.rdpDebug === true;
-    // Metricas de latencia: solo con debug (cero coste en uso normal).
-    const latencyMetrics = isDebug ? new BridgeLatencyMetrics() : null;
-    if (latencyMetrics) latencyMetrics.startLoopMonitor();
-    // En directo el splitter reenvia fragmentos sueltos; para clasificar updates
-    // en debug se usa un deframer independiente (copias solo en debug).
-    const statsDeframer = latencyMetrics ? new RdpStreamDeframer() : null;
+    // Metricas siempre: baratas. El lag venia del log por-frame con DEBUG, no de esto.
+    const latencyMetrics = new BridgeLatencyMetrics();
+    latencyMetrics.startLoopMonitor();
+    // En directo el splitter reenvia fragmentos sueltos; deframer para clasificar updates.
+    const statsDeframer = new RdpStreamDeframer();
     const recentRdpFrames = [];
     const recentWasmFrames = [];
     const recentCliprdrEvents = [];
@@ -722,7 +800,7 @@ class RdpNativeBridgeService extends EventEmitter {
       console.log(`[Bridge] Capa de canales: virtual (${channelFilter.wallixService || 'bastion'})`);
     }
     channelFilter.allowAudioPlayback = session.redirectAudio === true;
-    channelFilter.egfxGraphics = session.ironRdpGraphics === 'egfx';
+    channelFilter.egfxGraphics = isIronRdpEgfxEnabled(session.ironRdpGraphics);
     channelFilter.probeTempDirOnGreetEnabled = probeTempDirOnGreetFlag();
     // Selector n/a: no anunciar cliprdr/rdpdr (evita timeout Device List / clipboard).
     channelFilter.omitCliprdrRdpdr = Array.isArray(resolveStripChannels(session, channelFilter));
@@ -1095,7 +1173,9 @@ class RdpNativeBridgeService extends EventEmitter {
       try { sessionBackpressure?.dropPending(); } catch (e) {}
       sessionBackpressure = null;
       if (latencyMetrics) {
-        try { console.log(latencyMetrics.formatLine()); } catch (e) {}
+        if (isDebug) {
+          try { console.log(latencyMetrics.formatLine()); } catch (e) {}
+        }
         latencyMetrics.stopLoopMonitor();
       }
     };
@@ -2105,6 +2185,13 @@ class RdpNativeBridgeService extends EventEmitter {
                         );
                       }
                     }
+                    // H.264/RFX van por DynVC Graphics, no por Fast-Path BITMAP:
+                    // hay que contarlos para [Bridge Perf] in->upd en KRDP/Windows AVC.
+                    if (latencyMetrics && processed.dvcForward
+                        && typeof processed.note === 'string'
+                        && /GRAPHICS/i.test(processed.note)) {
+                      latencyMetrics.noteUpdate('EGFX', n);
+                    }
                   }
 
                   if (isDebug && processed.dvcForward) {
@@ -2131,9 +2218,13 @@ class RdpNativeBridgeService extends EventEmitter {
                     }
                   }
 
-                  // FastPath y el resto de frames sueltos no se listan: saturan el log y tapan cliprdr.
+                  // FastPath / EGFX flood no se listan: saturan el event loop (lag + WASM 1001).
                   if (!processed.isCliprdr && !isFastPathNoise(pduDesc) && isDebug) {
-                    console.log(`[Bridge] RDP->WASM frame#${framesFromRdp}: ${frame.length}B | ${pduDesc}`);
+                    channelFilter._fwdLogCount = (channelFilter._fwdLogCount || 0) + 1;
+                    const nLog = channelFilter._fwdLogCount;
+                    if (nLog <= 24 || (nLog % 500) === 0) {
+                      console.log(`[Bridge] RDP->WASM frame#${framesFromRdp}: ${frame.length}B | ${pduDesc}`);
+                    }
                   }
 
                   // Normalizar bitmaps 16bpp solo en sesiones Wallix / Bastión.
@@ -2283,7 +2374,7 @@ class RdpNativeBridgeService extends EventEmitter {
                 } catch (sendErr) {
                   console.warn('[Bridge] Error enviando lote a WebSocket:', sendErr.message);
                 }
-                if (latencyMetrics) {
+                if (isDebug && latencyMetrics) {
                   latencyMetrics.maybeLog((line) => console.log(line), normalizeBitmaps ? 2000 : 5000);
                 }
               });
@@ -3791,6 +3882,10 @@ module.exports.APP_INJECTED_CHANNELS_RAIL = APP_INJECTED_CHANNELS_RAIL;
 module.exports.isBastionSession = isBastionSession;
 module.exports.resolveIronRdpGraphics = resolveIronRdpGraphics;
 module.exports.shouldSanitizeBastionConfirm = shouldSanitizeBastionConfirm;
+module.exports.applyHostRemap = applyHostRemap;
+module.exports.getDiagFlagsSnapshot = getDiagFlagsSnapshot;
+module.exports.writeDiagFlagsPatch = writeDiagFlagsPatch;
+module.exports.diagFlagsForAbMode = diagFlagsForAbMode;
 /** Solo silencia logs; el bridge SIEMPRE escribe processed.replies en drops. */
 module.exports.isNoisyDrop = isNoisyDrop;
 module.exports.isInterestingDvcTimelineNote = isInterestingDvcTimelineNote;

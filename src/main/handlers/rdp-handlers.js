@@ -187,23 +187,46 @@ function registerRdpHandlers(dependencies) {
   });
   
   // Handler para RDP Web HTML5 Nativo (Sin guacd/WSL/Docker)
+  ipcMain.handle('rdp:get-diag-flags', async () => {
+    try {
+      const { getDiagFlagsSnapshot } = require('../services/RdpNativeBridgeService');
+      return { success: true, flags: getDiagFlagsSnapshot() };
+    } catch (error) {
+      return { success: false, error: error?.message || 'Error leyendo flags', flags: {} };
+    }
+  });
+
+  ipcMain.handle('rdp:set-diag-flags', async (_event, patch) => {
+    try {
+      const { writeDiagFlagsPatch } = require('../services/RdpNativeBridgeService');
+      return writeDiagFlagsPatch(patch || {});
+    } catch (error) {
+      return { success: false, error: error?.message || 'Error escribiendo flags' };
+    }
+  });
+
   ipcMain.handle('rdp:create-native-bridge-token', async (event, config) => {
     try {
       const rdpNativeBridgeService = require('../services/RdpNativeBridgeService');
       const { probeSelectedProtocol } = require('../services/rdp-nego-probe');
+      const { applyHostRemap } = require('../services/RdpNativeBridgeService');
       await rdpNativeBridgeService.initialize();
 
-      const host = config?.hostname || config?.server || config?.host;
+      const host = applyHostRemap(config?.hostname || config?.server || config?.host);
       const port = config?.port || 3389;
       const rawUser = (config?.useBastionWallix && config?.bastionUser)
         ? config.bastionUser
         : (config?.username || config?.user || 'nodeterm');
       const username = String(rawUser).trim();
+      // Propagar host remapeado al token (createSessionToken vuelve a aplicar remap idempotente).
+      if (host && config) {
+        config = { ...config, host, hostname: host, server: host };
+      }
 
       let nego = null;
       try {
         nego = await probeSelectedProtocol({ host, port, username });
-        if (process.env.NODETERM_RDP_DEBUG === '1') {
+        if (process.env.NODETERM_RDP_DEBUG === '1' || require('../services/RdpNativeBridgeService').getDiagFlagsSnapshot?.()?.NODETERM_RDP_DEBUG === '1') {
           console.log(`[RDP Native Bridge] Preflight X.224 ${host}:${port} -> ${nego.protocolLabel}${nego.error ? ` (${nego.error})` : ''}`);
         }
       } catch (probeErr) {

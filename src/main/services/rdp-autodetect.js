@@ -238,8 +238,11 @@ function parseAutoDetectRequest(userData) {
   const headerLength = userData[0];
   const typeId = userData[1];
   if (typeId !== TYPE_ID_AUTODETECT_REQUEST) return null;
-  // Cabeceras AD reales: 6 (RTT/BW start/stop corto) u 8+ (payload/stop con datos)
-  if (headerLength !== 0x06 && headerLength !== 0x08 && headerLength !== 0x0e) return null;
+  // Cabeceras AD: 6/8/0x0e (MS-RDPBCGR) y 0x12 (KRDP/BeeSer msg-channel, 18B).
+  if (headerLength !== 0x06 && headerLength !== 0x08 && headerLength !== 0x0e
+      && headerLength !== 0x12) {
+    return null;
+  }
   if (userData.length < headerLength) return null;
 
   const sequenceNumber = userData.readUInt16LE(2);
@@ -319,7 +322,18 @@ function handleAutoDetectRequest(autoState, channelId, initiator, userData, opts
   const body = stripped.body;
   const useSec = !!(opts.forceSec || opts.wrapSec || stripped.hadSec);
 
-  if (isChannelPduHeader(userData) || isChannelPduHeader(body)) {
+  // SEC_AUTODETECT_REQ (0x1000) parece CHANNEL length=4096. Si hay cabecera SEC real,
+  // no clasificar como CHANNEL_PDU (BeeSer msg channel 22B / headerLen=0x12).
+  if (!stripped.hadSec && (isChannelPduHeader(userData) || isChannelPduHeader(body))) {
+    return {
+      handled: false,
+      replies: [],
+      note: null,
+      channelPdu: true,
+      reqHex: userData.toString('hex').slice(0, 48)
+    };
+  }
+  if (stripped.hadSec && isChannelPduHeader(body)) {
     return {
       handled: false,
       replies: [],

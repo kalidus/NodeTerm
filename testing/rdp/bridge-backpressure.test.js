@@ -403,6 +403,18 @@ describe('metricas input->update y clasificacion Fast-Path', () => {
     assert.equal(s.updateBytesByKind.BITMAP, 500);
     assert.match(m.formatLine(), /in->upd n=1 p50=40ms/);
   });
+
+  it('cierra input->update tambien con EGFX DynVC (H.264/KRDP)', () => {
+    const m = new BridgeLatencyMetrics();
+    m.noteInput(2000);
+    m.noteUpdate('POINTER', 8, 2010);
+    m.noteUpdate('EGFX', 12_000, 2075);
+    const s = m.summary();
+    assert.equal(s.inputToUpdateCount, 1);
+    assert.equal(s.inputToUpdateP50Ms, 75);
+    assert.equal(s.updateCountByKind.EGFX, 1);
+    assert.match(m.formatLine(), /EGFX=/);
+  });
 });
 
 describe('bitmapPayloadNeedsRewrite / wrapFastPathUpdate', () => {

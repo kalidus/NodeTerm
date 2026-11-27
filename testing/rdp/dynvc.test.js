@@ -18,7 +18,8 @@ const {
   learnFromServerGcc,
   processServerFrame,
   remapClientDrdynvcFrame,
-  wasmAllowsGraphicsDvc
+  wasmAllowsGraphicsDvc,
+  CHANNEL_FLAG_FIRST
 } = require('../../src/main/services/rdp-channel-filter');
 const {
   isBastionSession,
@@ -821,8 +822,9 @@ describe('drdynvc remap DisplayControl', () => {
     assert.equal(res.replies.length, 1);
   });
 
-  it('directo: middle CHANNEL_PDU drdynvc huérfano se descarta (reasm)', () => {
+  it('directo: middle CHANNEL_PDU drdynvc se reenvia (passthrough, sin orphan drop)', () => {
     const state = injectedDrdynvcState();
+    state.egfxGraphics = true;
     // MIDDLE fragment: no FIRST/LAST, payload ZGFX-like (0xe0…) — no es PDU DVC parseable
     const body = Buffer.alloc(1590, 0xab);
     body[0] = 0xe0;
@@ -833,9 +835,54 @@ describe('drdynvc remap DisplayControl', () => {
     body.copy(channelPdu, 8);
     const frame = buildMcsIndication(1007, channelPdu);
     const res = processServerFrame(state, frame);
-    assert.equal(res.dropped, true);
+    assert.equal(res.dropped, false);
+    assert.ok(res.forward);
+    assert.equal(res.dvcForward, true);
+    assert.ok(!(res.note || '').includes('orphan'));
+  });
+
+  it('message channel: PDU tipo SEC_AUTODETECT/CHANNEL no llega a WASM (BeeSer crash)', () => {
+    const state = injectedDrdynvcState();
+    state.egfxGraphics = true;
+    state.messageChannelId = 1006;
+    // Mismo patron live: len=0x1000 flags=0xN0012 ud=22B en msg channel
+    const userData = Buffer.alloc(22, 0);
+    userData.writeUInt32LE(0x1000, 0);
+    userData.writeUInt32LE(0x50012, 4);
+    const res = processServerFrame(state, buildMcsIndication(1006, userData));
     assert.equal(res.forward, null);
-    assert.ok((res.note || '').includes('static-vc-reasm-orphan'));
+    assert.equal(res.dropped, true);
+    assert.ok(/msg-channel-absorb|autodetect|multitransport/i.test(res.note || ''));
+    assert.notEqual(res.dvcForward, true);
+  });
+
+  it('directo: FIRST|LAST incompleto (len=0x1000) demotea flags y reenvia; middle tambien', () => {
+    const state = injectedDrdynvcState();
+    state.egfxGraphics = true;
+    const totalLen = 0x1000;
+    const partA = Buffer.alloc(29, 0xaa);
+    partA[0] = 0x40; // DATA cmd-ish
+    const partB = Buffer.alloc(200, 0xbb);
+
+    const mk = (chunk, flags) => {
+      const pdu = Buffer.alloc(8 + chunk.length);
+      pdu.writeUInt32LE(totalLen, 0);
+      pdu.writeUInt32LE(flags, 4);
+      chunk.copy(pdu, 8);
+      return buildMcsIndication(1007, pdu);
+    };
+
+    const r1 = processServerFrame(state, mk(partA, 0x03)); // FIRST|LAST prematuro
+    assert.equal(r1.dropped, false);
+    assert.ok(r1.forward);
+    assert.ok((r1.note || '').includes('demoted incomplete FIRST|LAST'));
+    const ud1 = parseMcsSendData(r1.forward).userData;
+    assert.equal(ud1.readUInt32LE(0), totalLen);
+    assert.equal(ud1.readUInt32LE(4) & 0x03, CHANNEL_FLAG_FIRST); // LAST quitado
+
+    const r2 = processServerFrame(state, mk(partB, 0x00));
+    assert.equal(r2.dropped, false);
+    assert.ok(r2.forward);
   });
 
   it('bastion: middle CHANNEL_PDU drdynvc se reenvia (legacy passthrough)', () => {

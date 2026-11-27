@@ -207,7 +207,13 @@
       "enableWallpaper": "Mostrar fondo",
       "enableEgfx": "Gráficos modernos",
       "enableH264": "Aceleración H.264",
+      "ironRdpGraphics": "Gráficos",
       "bastionLogicalDesktop": "Ajuste HiDPI"
+    },
+    "graphics": {
+      "egfx": "Moderno",
+      "progressive": "Progressive",
+      "bitmap": "Clásico"
     },
     "advanced": {
       "performance": "Rendimiento",
@@ -244,8 +250,11 @@
       "enableDriveGuacamole": "Monta una carpeta local como unidad en la sesión remota.",
       "autoResize": "Adapta la resolución remota al tamaño del panel de NodeTerm.",
       "enableWallpaper": "Muestra el fondo de escritorio del sistema remoto.",
+      "ironRdpGraphics": "Moderno = H.264 (arrastre fluido). Progressive = teselas RFX (mejor tecleo en KRDP). Clásico = bitmap.",
+      "graphicsEgfx": "EGFX con H.264 — mejor para arrastrar ventanas.",
+      "graphicsProgressive": "EGFX sin H.264 — mejor tecleo y foco en KRDP.",
+      "graphicsBitmap": "Fast-Path clásico sin canal Graphics.",
       "enableGfx": "Activa extensiones gráficas para mejorar ciertos escenarios visuales.",
-      "ironRdpGraphics": "Moderno negocia H.264 y baja de codec si el servidor no puede. Clásico es el modo compatible.",
       "ironRdpGraphicsBitmap": "Gráficos clásicos, para servidores que no hablan el canal gráfico.",
       "ironRdpGraphicsEgfx": "Gráficos modernos: NodeTerm anuncia H.264 y usa lo que el servidor confirme.",
       "enableH264": "WebCodecs H.264 para vídeo/movimiento a 60 FPS. Desactívalo para usar RemoteFX Progressive / ClearCodec sin codificación de vídeo (elimina el lag de teclado en terminales como Konsole).",

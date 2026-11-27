@@ -18,7 +18,16 @@ function isWebCodecsH264Available() {
 
 function isWebCodecsH264Enabled() {
   if (typeof window === 'undefined') return true;
-  return window.__NODETERM_RDP_WEBCODECS__ !== false;
+  try {
+    if (window.__NODETERM_RDP_WEBCODECS__ === false) return false;
+    if (window.__NODETERM_RDP_WEBCODECS__ === true) return true;
+    if (typeof window.localStorage !== 'undefined') {
+      const v = window.localStorage.getItem('NODETERM_RDP_WEBCODECS');
+      if (v === '0' || v === 'false') return false;
+      if (v === '1' || v === 'true') return true;
+    }
+  } catch (_) { /* noop */ }
+  return true;
 }
 
 function isRdpDebugEnabled() {
@@ -693,10 +702,11 @@ function createRdpWebCodecsDecoder(opts = {}) {
   /** @type {{ frame: any, meta: object, targets: object, box: object, frameW: number, frameH: number }|null} */
   let heldLuma = null;
   let deliverChain = Promise.resolve();
-  const SETTLE_MS = 80;
   /**
    * Un frame de luma y uno de croma como máximo.
    * No se clona: clonar VideoFrame tumba el proceso GPU (exit 34).
+   * ACK/onFrameSettled se dispara al present 4:2:0 (sin espera artificial):
+   * retrasar el FrameAcknowledge hace que KRDP/Windows suspendan el stream H.264.
    */
   const hold = {
     gen: 0,
@@ -709,7 +719,6 @@ function createRdpWebCodecsDecoder(opts = {}) {
     frameW: 0,
     frameH: 0
   };
-  let settleTimer = null;
 
   const closeQuiet = (frame) => {
     if (!frame) return;
@@ -896,10 +905,6 @@ function createRdpWebCodecsDecoder(opts = {}) {
   const settle = async (gen) => {
     if (gen !== hold.gen) return;
     hold.gen += 1;
-    if (settleTimer) {
-      clearTimeout(settleTimer);
-      settleTimer = null;
-    }
     const lumaFrame = hold.lumaFrame;
     const chromaFrame = hold.chromaFrame;
     const meta = hold.meta;
@@ -1215,10 +1220,6 @@ function createRdpWebCodecsDecoder(opts = {}) {
           decoder = null;
         }
         clearHold();
-        if (settleTimer) {
-          clearTimeout(settleTimer);
-          settleTimer = null;
-        }
         fail(err);
       }
     });
@@ -1371,8 +1372,6 @@ function createRdpWebCodecsDecoder(opts = {}) {
       order.length = 0;
       lumaBySurface.clear();
       deliverChain = Promise.resolve();
-      if (settleTimer) clearTimeout(settleTimer);
-      settleTimer = null;
       clearHold();
       cancelPresent();
       if (decoder) {
@@ -1386,8 +1385,6 @@ function createRdpWebCodecsDecoder(opts = {}) {
       order.length = 0;
       lumaBySurface.clear();
       deliverChain = Promise.resolve();
-      if (settleTimer) clearTimeout(settleTimer);
-      settleTimer = null;
       clearHold();
       cancelPresent();
       if (decoder) {

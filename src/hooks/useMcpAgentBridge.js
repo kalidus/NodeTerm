@@ -25,6 +25,49 @@ export const useMcpAgentBridge = ({
   useEffect(() => {
     window.nodeterm_integration = {
       getConnections: () => nodes || [],
+      /** Prepara A/B RDP (localStorage) y opcionalmente conecta por nombre/id. */
+      prepareRdpAbTest: async ({ mode = 'h264', connectName = null } = {}) => {
+        try {
+          // Marca A/B: IronRdpCanvasTab no debe pisar esto con rdp-flags.json.
+          window.__NODETERM_RDP_AB_MODE__ = mode;
+          if (mode === 'progressive') {
+            localStorage.setItem('NODETERM_RDP_WEBCODECS', '0');
+            localStorage.setItem('NODETERM_RDP_EGFX', '1');
+            window.__NODETERM_RDP_WEBCODECS__ = false;
+            window.__NODETERM_RDP_EGFX__ = true;
+          } else if (mode === 'bitmap') {
+            localStorage.setItem('NODETERM_RDP_EGFX', '0');
+            window.__NODETERM_RDP_EGFX__ = false;
+          } else {
+            localStorage.setItem('NODETERM_RDP_WEBCODECS', '1');
+            localStorage.setItem('NODETERM_RDP_EGFX', '1');
+            window.__NODETERM_RDP_WEBCODECS__ = true;
+            window.__NODETERM_RDP_EGFX__ = true;
+          }
+          // DEBUG verbose mata el event loop con EGFX (miles de RDP->WASM frame#).
+          localStorage.setItem('NODETERM_RDP_DEBUG', '0');
+          window.__NODETERM_RDP_DEBUG__ = false;
+        } catch (e) {
+          return { success: false, error: e?.message || String(e) };
+        }
+        let connected = false;
+        if (connectName) {
+          window.dispatchEvent(new CustomEvent('mcp-connect-rdp', {
+            detail: { name: String(connectName) }
+          }));
+          connected = true;
+        }
+        return {
+          success: true,
+          mode,
+          connected,
+          flags: {
+            NODETERM_RDP_DEBUG: localStorage.getItem('NODETERM_RDP_DEBUG'),
+            NODETERM_RDP_WEBCODECS: localStorage.getItem('NODETERM_RDP_WEBCODECS'),
+            NODETERM_RDP_EGFX: localStorage.getItem('NODETERM_RDP_EGFX')
+          }
+        };
+      },
       getMasterKey: () => masterKey,
       getSecureStorage: () => secureStorage,
       getPasswords: async () => {

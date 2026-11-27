@@ -330,7 +330,9 @@ function toSerializable(connection) {
     guacEnableFullWindowDrag: connection.guacEnableFullWindowDrag || connection.enableFullWindowDrag || false,
     guacEnableMenuAnimations: connection.guacEnableMenuAnimations || connection.enableMenuAnimations || false,
     guacEnableGfx: connection.guacEnableGfx || connection.enableGfx || false,
-    ironRdpGraphics: connection.ironRdpGraphics === 'bitmap' ? 'bitmap' : 'egfx',
+    ironRdpGraphics: (connection.ironRdpGraphics === 'bitmap' || connection.ironRdpGraphics === 'progressive')
+      ? connection.ironRdpGraphics
+      : 'egfx',
     useH264: connection.useH264 === true,
     bastionLogicalDesktop: connection.bastionLogicalDesktop !== false,
     guacDisableGlyphCaching: connection.guacDisableGlyphCaching || connection.disableGlyphCaching || false,
@@ -422,7 +424,9 @@ function fromSidebarNode(node, typeOverride = null) {
     guacEnableFullWindowDrag: node.data?.guacEnableFullWindowDrag || node.data?.enableFullWindowDrag || false,
     guacEnableMenuAnimations: node.data?.guacEnableMenuAnimations || node.data?.enableMenuAnimations || false,
     guacEnableGfx: node.data?.guacEnableGfx || node.data?.enableGfx || false,
-    ironRdpGraphics: node.data?.ironRdpGraphics === 'bitmap' ? 'bitmap' : 'egfx',
+    ironRdpGraphics: (node.data?.ironRdpGraphics === 'bitmap' || node.data?.ironRdpGraphics === 'progressive')
+      ? node.data.ironRdpGraphics
+      : 'egfx',
     useH264: node.data?.useH264 === true,
     bastionLogicalDesktop: node.data?.bastionLogicalDesktop !== false,
     guacDisableGlyphCaching: node.data?.guacDisableGlyphCaching || node.data?.disableGlyphCaching || false,
