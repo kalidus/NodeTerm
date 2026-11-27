@@ -743,11 +743,10 @@ index 59eb048..2607f21 100644
 +}
 +
 +impl GraphicsPipelineClient {
-+    /// Teselas por vuelta al navegador. Un arrastre KRDP a 4K son cientos de
-+    /// teselas; acabarlas en un solo turno congela el ratón. 256 prioriza
-+    /// acabar el EndFrame (blit) y deja un hueco corto al mousemove.
++    /// Teselas por vuelta. 128 + flush_partial: el arrastre pinta a trozos
++    /// sin esperar al EndFrame; el ratón sigue cediendo el hilo a menudo.
 +    pub fn tiles_per_slice() -> usize {
-+        256
++        128
 +    }
 +
 +    /// Continue a graphics payload that was too large for one turn.
@@ -783,8 +782,9 @@ index 59eb048..2607f21 100644
 +                    self.wts2_skip = skip.saturating_add(consumed);
 +                    budget = budget.saturating_sub(consumed);
 +                    if !done {
-+                        // Las teselas ya están en el compositor. Publicarlas ahora
-+                        // pintaría el canvas en tiras; EndFrame suelta el recorte entero.
++                        // Publicar el daño del slice ya: en arrastre esperar al
++                        // EndFrame retrasa la ventana decenas de ms.
++                        self.compositor.flush_partial();
 +                        self.gfx_pending.push_front(GfxPdu::WireToSurface2(pdu));
 +                        break;
 +                    }
@@ -1060,17 +1060,32 @@ index ea7f600..28e9c66 100644
      }
  
      /// Evict a cache slot (`EvictCacheEntry`).
-@@ -455,7 +475,10 @@ impl Compositor {
-         // Released before materializing so the pixel copies can spend the budget the
-         // metadata was holding.
-         self.release(frame.len() * size_of::<DirtyRegion>());
+@@ -455,8 +475,19 @@ impl Compositor {
+-        let frame = core::mem::take(&mut self.frame);
+-        // Released before materializing so the pixel copies can spend the budget the
+-        // metadata was holding.
+-        self.release(frame.len() * size_of::<DirtyRegion>());
 -        for dirty in frame {
+-            self.materialize(&dirty);
+-        }
++        self.flush_partial();
++    }
++
++    /// Materializa el daño acumulado sin cerrar el frame lógico.
++    ///
++    /// En arrastre Progressive KRDP el EndFrame llega tras cientos de teselas;
++    /// publicar cada slice deja ver la ventana moverse en vez de esperar al ACK.
++    pub(crate) fn flush_partial(&mut self) {
++        let frame = core::mem::take(&mut self.frame);
++        // Released before materializing so the pixel copies can spend the budget the
++        // metadata was holding.
++        self.release(frame.len() * size_of::<DirtyRegion>());
 +        // KRDP manda el daño de una ventana como una tesela de 64px por entrada.
 +        // Materializar cada una reserva y copia un buffer. Las que se tocan se
 +        // fusionan; un hueco no entra en el blit.
 +        for dirty in coalesce_dirty_regions(&frame) {
-             self.materialize(&dirty);
-         }
++            self.materialize(&dirty);
++        }
      }
 @@ -566,6 +589,13 @@ impl Compositor {
          if right <= left || bottom <= top {
@@ -3470,7 +3485,7 @@ index a47bd3d..879cf49 100644
                  _ = cleanup_interval.next() => {
                      // Drive clipboard lock timeout cleanup
                      if let Some(cliprdr) = active_stage.get_svc_processor_mut::<CliprdrClient>() {
-@@ -913,20 +1650,53 @@ impl iron_remote_desktop::Session for Session {
+@@ -913,20 +1650,109 @@ impl iron_remote_desktop::Session for Session {
                          Vec::new()
                      }
                  }
@@ -3485,21 +3500,78 @@ index a47bd3d..879cf49 100644
 +                .fuse() => active_stage.resume_pending_graphics(&mut image).context("continuar bitmap EGFX")?,
              };
  
-+            // Un frame KRDP a 4K son cientos de teselas. Ceder el hilo cada 256
-+            // retrasa el EndFrame, que es el único blit. Se sigue decodificando
-+            // hasta 40 ms y solo entonces se vuelve al navegador.
++            // Un frame KRDP a 4K son cientos de teselas. Se sigue decodificando
++            // hasta GRAPHICS_BUDGET_MS. Ratón y paint parcial no esperan al final.
 +            let budget_started = monotonic_ms();
 +            let mut budget_slices = 0u32;
++            let mut blit_count: u16 = 0;
 +            while active_stage.egfx_backlog() {
 +                let elapsed = monotonic_ms() - budget_started;
 +                if budget_slices > 0 && (elapsed >= GRAPHICS_BUDGET_MS || elapsed == 0.0 || budget_slices >= 320) {
 +                    break;
 +                }
-+                outputs.extend(
-+                    active_stage
-+                        .resume_pending_graphics(&mut image)
-+                        .context("continuar bitmap EGFX")?,
-+                );
++                if budget_slices > 0 {
++                    let mut stop_budget = false;
++                    loop {
++                        match input_events.try_recv() {
++                            Ok(RdpInputEvent::FastPath(events)) => {
++                                let fp_outs = active_stage
++                                    .process_fastpath_input(&mut image, &events)
++                                    .context("fast path durante EGFX")?;
++                                for out in fp_outs {
++                                    match out {
++                                        ActiveStageOutput::ResponseFrame(frame) => {
++                                            // Alambre inmediato: no dejar el ratón en cola 40 ms.
++                                            self.writer_tx
++                                                .unbounded_send(frame)
++                                                .context("Send FastPath durante EGFX")?;
++                                        }
++                                        other => outputs.push(other),
++                                    }
++                                }
++                            }
++                            Ok(other) => {
++                                // Sin requeue nativo: reenviar por el tx y salir
++                                // para que el select! lo procese en orden.
++                                let _ = self.input_events_tx.unbounded_send(other);
++                                stop_budget = true;
++                                break;
++                            }
++                            Err(err) if err.is_empty() => break, // vacío
++                            Err(_) => {
++                                stop_budget = true; // canal cerrado
++                                break;
++                            }
++                        }
++                    }
++                    if stop_budget {
++                        break;
++                    }
++                }
++                let slice_outs = active_stage
++                    .resume_pending_graphics(&mut image)
++                    .context("continuar bitmap EGFX")?;
++                let mut slice_graphics: Vec<InclusiveRectangle> = Vec::new();
++                let mut slice_responses: Vec<Vec<u8>> = Vec::new();
++                for out in slice_outs {
++                    match out {
++                        ActiveStageOutput::GraphicsUpdate(region) => slice_graphics.push(region),
++                        ActiveStageOutput::ResponseFrame(frame) => slice_responses.push(frame),
++                        other => outputs.push(other),
++                    }
++                }
++                // EndFrame cerrado en este slice: pintar y ACK ya (servidor + pantalla).
++                if !slice_graphics.is_empty() {
++                    blit_count = blit_count.saturating_add(paint_coalesced_regions(
++                        &image,
++                        &mut gui,
++                        &mut draw_buffer,
++                        &mut slice_graphics,
++                    )?);
++                }
++                if !slice_responses.is_empty() {
++                    flush_presented_responses(&mut active_stage, &self.writer_tx, &mut slice_responses)?;
++                }
 +                budget_slices += 1;
 +            }
 +
@@ -3512,7 +3584,6 @@ index a47bd3d..879cf49 100644
 +            present_pending_avc(gfx_session_id, &mut active_stage, &mut image, &mut gui, &mut draw_buffer)?;
 +
 +            let mut pending_graphics: Vec<InclusiveRectangle> = Vec::new();
-+            let mut blit_count: u16 = 0;
 +            let mut deferred_responses: Vec<Vec<u8>> = Vec::new();
              for out in outputs {
                  match out {
@@ -3531,7 +3602,7 @@ index a47bd3d..879cf49 100644
                      }
                      ActiveStageOutput::PointerDefault => {
                          self.set_cursor_style(CursorStyle::Default)?;
-@@ -1038,6 +1808,12 @@ impl iron_remote_desktop::Session for Session {
+@@ -1038,6 +1865,12 @@ impl iron_remote_desktop::Session for Session {
                          // Windowing orders are not meaningful to the protocol-agnostic web component.
                      }
                      ActiveStageOutput::DeactivateAll => {
@@ -3544,7 +3615,7 @@ index a47bd3d..879cf49 100644
                          // Execute the Deactivation-Reactivation Sequence:
                          // https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-rdpbcgr/dfc234ce-481a-4674-9a5d-2a7bafb14432
                          debug!("Received Server Deactivate All PDU, executing Deactivation-Reactivation Sequence");
-@@ -1111,9 +1887,34 @@ impl iron_remote_desktop::Session for Session {
+@@ -1111,9 +1944,34 @@ impl iron_remote_desktop::Session for Session {
                      ActiveStageOutput::SaveSessionInfo { logon_complete: false } => {
                          debug!("RDP session info notification");
                      }
@@ -3580,7 +3651,7 @@ index a47bd3d..879cf49 100644
          };
  
          info!(%disconnect_reason, "RDP session terminated");
-@@ -1201,6 +2002,12 @@ impl iron_remote_desktop::Session for Session {
+@@ -1201,6 +2059,12 @@ impl iron_remote_desktop::Session for Session {
          }
      }
  
@@ -3593,7 +3664,7 @@ index a47bd3d..879cf49 100644
      fn supports_unicode_keyboard_shortcuts(&self) -> bool {
          // RDP does not support Unicode keyboard shortcuts.
          // When key combinations are executed, only plain scancode events are allowed to function correctly.
-@@ -1459,6 +2266,7 @@ fn build_config(
+@@ -1459,6 +2323,7 @@ fn build_config(
      client_name: String,
      desktop_size: DesktopSize,
      legacy_graphics: bool,
@@ -3601,7 +3672,7 @@ index a47bd3d..879cf49 100644
  ) -> connector::Config {
      // Win7-class servers need 32-bpp lossless bitmaps and no advertised codecs.
      let bitmap = if legacy_graphics {
-@@ -1468,10 +2276,15 @@ fn build_config(
+@@ -1468,10 +2333,15 @@ fn build_config(
              codecs: BitmapCodecs(Vec::new()),
          }
      } else {
@@ -3620,7 +3691,7 @@ index a47bd3d..879cf49 100644
          }
      };
  
-@@ -1484,7 +2297,9 @@ fn build_config(
+@@ -1484,7 +2354,9 @@ fn build_config(
          enable_standard_rdp_security: false,
          keyboard_type: ironrdp::pdu::gcc::KeyboardType::IBM_ENHANCED,
          keyboard_subtype: 0,
@@ -3631,7 +3702,7 @@ index a47bd3d..879cf49 100644
          keyboard_functional_keys_count: 12,
          connection_type: ironrdp::pdu::gcc::ConnectionType::Lan,
          ime_file_name: String::new(),
-@@ -1495,19 +2310,15 @@ fn build_config(
+@@ -1495,19 +2367,15 @@ fn build_config(
          },
          monitor_layout: None,
          bitmap: Some(bitmap),
@@ -3656,7 +3727,7 @@ index a47bd3d..879cf49 100644
          compression_type: None,
          enable_server_pointer: true,
          autologon: false,
-@@ -1515,10 +2326,21 @@ fn build_config(
+@@ -1515,10 +2383,21 @@ fn build_config(
          enable_audio_capture: false,
          request_data: None,
          pointer_software_rendering: false,
@@ -3681,7 +3752,7 @@ index a47bd3d..879cf49 100644
          hardware_id: None,
          license_cache: None,
          timezone_info: TimezoneInfo::default(),
-@@ -1584,6 +2406,11 @@ struct ConnectParams {
+@@ -1584,6 +2463,11 @@ struct ConnectParams {
      /// `computer_name` when constructing the `Rdpdr` processor.
      computer_name: String,
      use_display_control: bool,
@@ -3693,7 +3764,7 @@ index a47bd3d..879cf49 100644
  }
  
  fn default_printer_driver_name() -> String {
-@@ -1618,6 +2445,57 @@ fn macos_major_version_from_user_agent(user_agent: &str) -> Option<u32> {
+@@ -1618,6 +2502,57 @@ fn macos_major_version_from_user_agent(user_agent: &str) -> Option<u32> {
          .and_then(|major| major.parse().ok())
  }
  
@@ -3751,7 +3822,7 @@ index a47bd3d..879cf49 100644
  async fn connect(
      ConnectParams {
          ws,
-@@ -1634,6 +2512,11 @@ async fn connect(
+@@ -1634,6 +2569,11 @@ async fn connect(
          printer_driver_name,
          computer_name,
          use_display_control,
@@ -3763,7 +3834,7 @@ index a47bd3d..879cf49 100644
      }: ConnectParams,
  ) -> Result<(connector::ConnectionResult, WebSocket), IronError> {
      let mut framed = ironrdp_futures::LocalFuturesFramed::new(ws);
-@@ -1647,11 +2530,15 @@ async fn connect(
+@@ -1647,11 +2587,15 @@ async fn connect(
          connector.attach_static_channel(CliprdrClient::new(Box::new(clipboard_backend)));
      }
  
@@ -3783,7 +3854,7 @@ index a47bd3d..879cf49 100644
          connector.attach_static_channel(
              Rdpdr::new(Box::new(printer_backend), computer_name).with_printer_driver(
                  printer_device_id,
-@@ -1661,10 +2548,216 @@ async fn connect(
+@@ -1661,10 +2605,216 @@ async fn connect(
          );
      }
  
@@ -4004,7 +4075,7 @@ index a47bd3d..879cf49 100644
      }
  
      let kerberos_config = url::Url::parse(kdc_proxy_url.unwrap_or_default().as_str())
-@@ -1693,7 +2786,16 @@ async fn connect(
+@@ -1693,7 +2843,16 @@ async fn connect(
      )
      .await?;
  
@@ -4022,7 +4093,7 @@ index a47bd3d..879cf49 100644
          upgraded,
          connector,
          &mut framed,
-@@ -1701,6 +2803,9 @@ async fn connect(
+@@ -1701,6 +2860,9 @@ async fn connect(
          server_name,
          server_public_key,
          kerberos_config,
@@ -4032,13 +4103,13 @@ index a47bd3d..879cf49 100644
      )
      .await?;
  
-@@ -1920,6 +3025,88 @@ where
+@@ -1920,6 +3082,88 @@ where
      }
  }
  
-+/// Tope de decodificación antes de ceder el hilo. A 4K Progressive el frame
-+/// necesita más trabajo; 40 ms prioriza acabar el blit del EndFrame.
-+const GRAPHICS_BUDGET_MS: f64 = 40.0;
++/// Tope de decodificación antes de ceder el hilo. Con flush_partial por slice,
++/// 24 ms da varios trozos visibles y cede antes para encolar mousemove.
++const GRAPHICS_BUDGET_MS: f64 = 24.0;
 +
 +fn monotonic_ms() -> f64 {
 +    #[cfg(target_arch = "wasm32")]

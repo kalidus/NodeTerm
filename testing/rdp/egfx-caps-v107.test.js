@@ -14,8 +14,8 @@ const patch = fs.readFileSync(
   'utf8'
 );
 
-test('vendor WASM es egfx.56: CapsAdvertise V10.7 sin AVC_THINCLIENT', () => {
-  assert.equal(vendorPkg.version, '0.7.0-nodeterm-egfx.56');
+test('vendor WASM es egfx.59: CapsAdvertise V10.7 sin AVC_THINCLIENT', () => {
+  assert.equal(vendorPkg.version, '0.7.0-nodeterm-egfx.59');
   assert.match(patch, /CapabilitySet::V10_7/);
   assert.match(patch, /CapabilitiesV107Flags::SMALL_CACHE/);
   assert.match(patch, /sin AVC_THINCLIENT|sin thin-client|sin AVC_THIN/);
@@ -24,7 +24,11 @@ test('vendor WASM es egfx.56: CapsAdvertise V10.7 sin AVC_THINCLIENT', () => {
     /CapabilitySet::V10_7 \{\s*flags: CapabilitiesV107Flags::SMALL_CACHE \| CapabilitiesV107Flags::AVC_THIN_CLIENT/
   );
   assert.doesNotMatch(patch, /should_pace_progressive/);
-  assert.doesNotMatch(patch, /try_recv\(\)/);
+  // Mid-budget: ratón alambre inmediato + paint/ACK al cerrar EndFrame.
+  assert.match(patch, /fast path durante EGFX/);
+  assert.match(patch, /input_events\.try_recv\(\)/);
+  assert.match(patch, /Send FastPath durante EGFX/);
+  assert.match(patch, /EndFrame cerrado en este slice/);
   assert.match(patch, /coalesce_contiguous_rects/);
   assert.match(patch, /wts2:\{\},s2s:\{\},prog:\{\}/);
   assert.match(patch, /blit_count >= 256/);
@@ -34,10 +38,12 @@ test('vendor WASM es egfx.56: CapsAdvertise V10.7 sin AVC_THINCLIENT', () => {
   assert.doesNotMatch(patch, /carried_damage/);
   assert.match(patch, /pump_egfx/);
   assert.match(patch, /struct BitCursor/);
-  assert.match(patch, /fn tiles_per_slice\(\) -> usize \{\r?\n\+        256/);
+  assert.match(patch, /fn tiles_per_slice\(\) -> usize \{\r?\n\+        128/);
   assert.match(patch, /yield_to_browser/);
-  assert.match(patch, /GRAPHICS_BUDGET_MS: f64 = 40\.0/);
+  assert.match(patch, /GRAPHICS_BUDGET_MS: f64 = 24\.0/);
   assert.match(patch, /budget_slices >= 320/);
+  assert.match(patch, /fn flush_partial\(/);
+  assert.match(patch, /compositor\.flush_partial\(\)/);
   assert.match(patch, /avc420_only/);
   assert.doesNotMatch(patch, /set_superseded_absolute/);
   assert.doesNotMatch(patch, /PROGRESSIVE_TILES_PER_SLICE/);

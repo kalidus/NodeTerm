@@ -6,7 +6,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 IRONRDP_SRC="${IRONRDP_SRC:-$(dirname "$ROOT")/IronRDP}"
 COMMIT="${IRONRDP_COMMIT:-38b074e4befeed6dd25a67decf3558bb9e7762f9}"
-PKG_VERSION="${IRONRDP_PKG_VERSION:-0.7.0-nodeterm-egfx.56}"
+PKG_VERSION="${IRONRDP_PKG_VERSION:-0.7.0-nodeterm-egfx.59}"
 
 export PATH="${HOME}/.cargo/bin:${PATH}"
 
@@ -60,7 +60,7 @@ const pkgPath = path.join(process.argv[1], 'package.json');
 const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf8'));
 pkg.name = '@devolutions/iron-remote-desktop-rdp';
 pkg.version = process.argv[2];
-pkg.description = 'NodeTerm vendor IronRDP ${COMMIT} + EGFX V10.7 (sin thin-client) + Soft-Sync + ACK eager + blits contiguos + rdpsnd (sin AUDIO_PLAYBACK_DVC en EGFX) + Progressive tiles 256/40ms';
+pkg.description = 'NodeTerm vendor IronRDP ${COMMIT} + EGFX V10.7 (sin thin-client) + Soft-Sync + ACK eager + blits contiguos + rdpsnd (sin AUDIO_PLAYBACK_DVC en EGFX) + Progressive flush_partial 128/24ms + eager FastPath';
 fs.writeFileSync(pkgPath, JSON.stringify(pkg, null, 2) + '\n');
 " "$DST" "$PKG_VERSION"
 

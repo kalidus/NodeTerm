@@ -829,20 +829,23 @@ export const useConnectionManagement = ({
         span: baseRdp.span === true
       };
 
-      // DEBUG: parámetros efectivos enviados al cliente RDP (IronRDP / Guacamole)
+      // DEBUG: parámetros efectivos (solo con NODETERM_RDP_DEBUG=1).
       try {
-        const sourceType = (baseRdp.useBastionWallix || baseRdp.bastionUser || baseRdp.targetServer) ? 'wallix' : 'normal';
-        console.log(`[RDP Connect][${engineLabel}] config efectiva`, {
-          engine: engineLabel,
-          sourceType,
-          name: node.label || node.name || 'RDP Connection',
-          hostname: rdpConfig.hostname,
-          port: rdpConfig.port,
-          username: rdpConfig.username,
-          security: rdpConfig.security || 'any',
-          autoResize: rdpConfig.autoResize,
-          colorDepth: rdpConfig.colorDepth
-        });
+        if (typeof localStorage !== 'undefined' && localStorage.getItem('NODETERM_RDP_DEBUG') === '1') {
+          const sourceType = (baseRdp.useBastionWallix || baseRdp.bastionUser || baseRdp.targetServer) ? 'wallix' : 'normal';
+          console.log(`[RDP Connect][${engineLabel}] config efectiva`, {
+            engine: engineLabel,
+            sourceType,
+            name: node.label || node.name || 'RDP Connection',
+            hostname: rdpConfig.hostname,
+            port: rdpConfig.port,
+            username: rdpConfig.username,
+            security: rdpConfig.security || 'any',
+            autoResize: rdpConfig.autoResize,
+            colorDepth: rdpConfig.colorDepth,
+            ironRdpGraphics: rdpConfig.ironRdpGraphics
+          });
+        }
       } catch (_) { /* noop */ }
 
       // Crear pestaña RDP integrada (IronRDP / Guacamole)
