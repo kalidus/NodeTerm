@@ -687,7 +687,7 @@ index 59eb048..2607f21 100644
              self.handler.capabilities()
          } else {
              // No H.264 decoder: filter out capability sets that imply AVC support.
-@@ -1257,30 +1627,103 @@ impl DvcProcessor for GraphicsPipelineClient {
+@@ -1257,30 +1627,102 @@ impl DvcProcessor for GraphicsPipelineClient {
      }
  
      fn process(&mut self, _channel_id: u32, payload: &[u8]) -> PduResult<Vec<DvcMessage>> {
@@ -743,10 +743,10 @@ index 59eb048..2607f21 100644
 +}
 +
 +impl GraphicsPipelineClient {
-+    /// Teselas por vuelta. 64 + flush_partial: trozos más finos = arrastre
-+    /// más suave; el session loop cede tras cada blit para presentarlos.
++    /// Teselas por vuelta. Sin flush_partial mid-frame: priorizar cerrar
++    /// EndFrame entero (blit atómico) frente a trozos que provocan tearing.
 +    pub fn tiles_per_slice() -> usize {
-+        64
++        192
 +    }
 +
 +    /// Continue a graphics payload that was too large for one turn.
@@ -782,9 +782,8 @@ index 59eb048..2607f21 100644
 +                    self.wts2_skip = skip.saturating_add(consumed);
 +                    budget = budget.saturating_sub(consumed);
 +                    if !done {
-+                        // Publicar el daño del slice ya: en arrastre esperar al
-+                        // EndFrame retrasa la ventana decenas de ms.
-+                        self.compositor.flush_partial();
++                        // No flush_partial: publicar a medias = tearing al arrastrar.
++                        // Las teselas siguen en surface; EndFrame materializa el frame.
 +                        self.gfx_pending.push_front(GfxPdu::WireToSurface2(pdu));
 +                        break;
 +                    }
@@ -3485,7 +3484,7 @@ index a47bd3d..879cf49 100644
                  _ = cleanup_interval.next() => {
                      // Drive clipboard lock timeout cleanup
                      if let Some(cliprdr) = active_stage.get_svc_processor_mut::<CliprdrClient>() {
-@@ -913,20 +1650,119 @@ impl iron_remote_desktop::Session for Session {
+@@ -913,20 +1650,130 @@ impl iron_remote_desktop::Session for Session {
                          Vec::new()
                      }
                  }
@@ -3500,12 +3499,14 @@ index a47bd3d..879cf49 100644
 +                .fuse() => active_stage.resume_pending_graphics(&mut image).context("continuar bitmap EGFX")?,
              };
  
-+            // Decodifica hasta GRAPHICS_BUDGET_MS de CPU (sin contar yields).
-+            // Tras cada blit se cede al navegador: varios putImageData en el
-+            // mismo turno no se ven — solo el último — y el arrastre “salta”.
++            // Un present por vsync (rAF): MessageChannel iba a cientos de Hz y
++            // el monitor (60/120) no podía seguir → tearing. Se acumulan trozos
++            // hasta ~PRESENT_BATCH_MS o EndFrame, se pinta una vez y se espera rAF.
 +            let mut decode_elapsed = 0.0;
++            let mut batch_decode = 0.0;
 +            let mut budget_slices = 0u32;
 +            let mut blit_count: u16 = 0;
++            let mut pending_present: Vec<InclusiveRectangle> = Vec::new();
 +            while active_stage.egfx_backlog() {
 +                if budget_slices > 0
 +                    && (decode_elapsed >= GRAPHICS_BUDGET_MS
@@ -3525,7 +3526,6 @@ index a47bd3d..879cf49 100644
 +                                for out in fp_outs {
 +                                    match out {
 +                                        ActiveStageOutput::ResponseFrame(frame) => {
-+                                            // Alambre inmediato: no dejar el ratón en cola.
 +                                            self.writer_tx
 +                                                .unbounded_send(frame)
 +                                                .context("Send FastPath durante EGFX")?;
@@ -3535,15 +3535,13 @@ index a47bd3d..879cf49 100644
 +                                }
 +                            }
 +                            Ok(other) => {
-+                                // Sin requeue nativo: reenviar por el tx y salir
-+                                // para que el select! lo procese en orden.
 +                                let _ = self.input_events_tx.unbounded_send(other);
 +                                stop_budget = true;
 +                                break;
 +                            }
-+                            Err(err) if err.is_empty() => break, // vacío
++                            Err(err) if err.is_empty() => break,
 +                            Err(_) => {
-+                                stop_budget = true; // canal cerrado
++                                stop_budget = true;
 +                                break;
 +                            }
 +                        }
@@ -3556,33 +3554,45 @@ index a47bd3d..879cf49 100644
 +                let slice_outs = active_stage
 +                    .resume_pending_graphics(&mut image)
 +                    .context("continuar bitmap EGFX")?;
-+                let mut slice_graphics: Vec<InclusiveRectangle> = Vec::new();
 +                let mut slice_responses: Vec<Vec<u8>> = Vec::new();
 +                for out in slice_outs {
 +                    match out {
-+                        ActiveStageOutput::GraphicsUpdate(region) => slice_graphics.push(region),
++                        ActiveStageOutput::GraphicsUpdate(region) => pending_present.push(region),
 +                        ActiveStageOutput::ResponseFrame(frame) => slice_responses.push(frame),
 +                        other => outputs.push(other),
 +                    }
 +                }
-+                let painted = !slice_graphics.is_empty();
-+                if painted {
++                let end_frame = !slice_responses.is_empty();
++                if end_frame {
++                    flush_presented_responses(&mut active_stage, &self.writer_tx, &mut slice_responses)?;
++                }
++                let slice_ms = monotonic_ms() - slice_started;
++                decode_elapsed += slice_ms;
++                batch_decode += slice_ms;
++                budget_slices += 1;
++
++                let should_present = !pending_present.is_empty()
++                    && (end_frame
++                        || batch_decode >= PRESENT_BATCH_MS
++                        || !active_stage.egfx_backlog());
++                if should_present {
 +                    blit_count = blit_count.saturating_add(paint_coalesced_regions(
 +                        &image,
 +                        &mut gui,
 +                        &mut draw_buffer,
-+                        &mut slice_graphics,
++                        &mut pending_present,
 +                    )?);
++                    await_animation_frame().await;
++                    batch_decode = 0.0;
 +                }
-+                if !slice_responses.is_empty() {
-+                    flush_presented_responses(&mut active_stage, &self.writer_tx, &mut slice_responses)?;
-+                }
-+                decode_elapsed += monotonic_ms() - slice_started;
-+                // Presentar este trozo antes de seguir decodificando.
-+                if painted {
-+                    yield_to_browser().await;
-+                }
-+                budget_slices += 1;
++            }
++            if !pending_present.is_empty() {
++                blit_count = blit_count.saturating_add(paint_coalesced_regions(
++                    &image,
++                    &mut gui,
++                    &mut draw_buffer,
++                    &mut pending_present,
++                )?);
 +            }
 +
 +            if active_stage.reliable_udp_dvc_tunnel_in_use() {
@@ -4113,12 +4123,14 @@ index a47bd3d..879cf49 100644
      )
      .await?;
  
-@@ -1920,6 +3082,87 @@ where
+@@ -1920,6 +3082,127 @@ where
      }
  }
  
-+/// Tope de CPU de decode por tanda (los yields de presentación no cuentan).
++/// Tope de CPU de decode por tanda (los awaits de rAF no cuentan).
 +const GRAPHICS_BUDGET_MS: f64 = 32.0;
++/// Agrupa blits hacia ~120 Hz máx.; rAF baja al Hz real del monitor (60/120/144).
++const PRESENT_BATCH_MS: f64 = 8.0;
 +
 +fn monotonic_ms() -> f64 {
 +    #[cfg(target_arch = "wasm32")]
@@ -4136,9 +4148,7 @@ index a47bd3d..879cf49 100644
 +    }
 +}
 +
-+/// Suelta el hilo hasta el siguiente macrotask. `scheduler.yield` no está
-+/// en web-sys; un `MessageChannel` hace lo mismo y no lo recorta el navegador
-+/// a 4 ms como `setTimeout(0)`.
++/// Suelta el hilo hasta el siguiente macrotask (cola de input / socket).
 +async fn yield_to_browser() {
 +    #[cfg(target_arch = "wasm32")]
 +    {
@@ -4160,9 +4170,38 @@ index a47bd3d..879cf49 100644
 +    }
 +}
 +
-+/// Pinta las regiones de un frame fusionando teselas contiguas.
++/// Espera al siguiente vsync del display (`requestAnimationFrame`).
++/// La presentación queda al Hz del monitor (p. ej. 60 o 120), no al MessageChannel.
++async fn await_animation_frame() {
++    #[cfg(target_arch = "wasm32")]
++    {
++        use wasm_bindgen::closure::Closure;
++
++        let Some(window) = web_sys::window() else {
++            yield_to_browser().await;
++            return;
++        };
++        let (sender, receiver) = futures_channel::oneshot::channel();
++        let closure = Closure::once(move |_timestamp: f64| {
++            let _ = sender.send(());
++        });
++        if window
++            .request_animation_frame(closure.as_ref().unchecked_ref())
++            .is_err()
++        {
++            yield_to_browser().await;
++            return;
++        }
++        let _keep = closure.into_js_value();
++        let _ = receiver.await;
++    }
++}
++
++/// Pinta el daño de un present en **un solo** `putImageData`.
 +///
-+/// Devuelve cuántos blits quedaron. Un hueco entre teselas no se rellena.
++/// Varios blits seguidos al canvas visible se ven a medias en el scanout
++/// (tearing al arrastrar). La caja envolvente es un frame atómico; rAF alinea
++/// el vsync.
 +fn paint_coalesced_regions(
 +    image: &DecodedImage,
 +    gui: &mut Canvas,
@@ -4172,8 +4211,12 @@ index a47bd3d..879cf49 100644
 +    if pending.is_empty() {
 +        return Ok(0);
 +    }
++    // Primero coalescer vecinos; luego unir todo en una caja (un blit).
 +    let regions = coalesce_contiguous_rects(pending);
 +    pending.clear();
++    let Some(bounds) = union_inclusive_rects(&regions) else {
++        return Ok(0);
++    };
 +
 +    // ResetGraphics cambia el framebuffer sin Deactivate All. El canvas
 +    // conservaría el backing store anterior: un encogimiento deja la barra
@@ -4187,15 +4230,22 @@ index a47bd3d..879cf49 100644
 +        }
 +    }
 +
-+    let mut blits: u16 = 0;
-+    for region in regions {
-+        let region = extract_partial_image(image, region, draw_buffer);
-+        gui.draw(draw_buffer.filled_mut(), region)
-+            .context("draw updated region")?;
-+        draw_buffer.clear();
-+        blits = blits.saturating_add(1);
-+    }
-+    Ok(blits)
++    let region = extract_partial_image(image, bounds, draw_buffer);
++    gui.draw(draw_buffer.filled_mut(), region)
++        .context("draw updated region")?;
++    draw_buffer.clear();
++    Ok(1)
++}
++
++fn union_inclusive_rects(rects: &[InclusiveRectangle]) -> Option<InclusiveRectangle> {
++    let mut iter = rects.iter().cloned();
++    let first = iter.next()?;
++    Some(iter.fold(first, |acc, r| InclusiveRectangle {
++        left: acc.left.min(r.left),
++        top: acc.top.min(r.top),
++        right: acc.right.max(r.right),
++        bottom: acc.bottom.max(r.bottom),
++    }))
 +}
 +
  #[expect(clippy::as_conversions, clippy::cast_sign_loss, clippy::cast_possible_truncation)]
