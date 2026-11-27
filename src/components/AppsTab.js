@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
-import { InputSwitch } from 'primereact/inputswitch';
 import { Badge } from 'primereact/badge';
+import Toggle from './ui/Toggle';
 import { Button } from 'primereact/button';
 import { Password } from 'primereact/password';
 import { InputText } from 'primereact/inputtext';
@@ -2408,7 +2408,7 @@ const AppsTab = ({
           onClick={(e) => e.stopPropagation()}
           onKeyDown={(e) => e.stopPropagation()}
         >
-          <InputSwitch
+          <Toggle
             checked={isEnabled}
             onChange={() => handleToggleClient(client.key)}
             disabled={
@@ -2492,7 +2492,7 @@ const AppsTab = ({
           <div className="apps-hero-actions">
             <div className="apps-hero-enable">
               <span className="apps-hero-enable-label">{isEnabled ? 'Activada' : 'Desactivada'}</span>
-              <InputSwitch
+              <Toggle
                 checked={isEnabled}
                 onChange={() => handleToggleClient(client.key)}
                 disabled={

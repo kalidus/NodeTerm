@@ -174,9 +174,7 @@ body .p-checkbox .p-checkbox-box[style*="background"] {
 .p-dialog.settings-dialog,
 .settings-dialog-vertical,
 .settings-content-wrapper,
-.nt-settings-page,
-.terminal-settings-container,
-.statusbar-settings-container {
+.nt-settings-page {
   font-family: var(--ui-font-family, inherit) !important;
   font-size: var(--ui-font-size, 14px);
 }

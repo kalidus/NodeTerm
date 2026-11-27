@@ -1,234 +1,289 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef, memo } from 'react';
+import { Dropdown } from 'primereact/dropdown';
 import {
   themeManager,
-  getTitlebarColorConfig,
   getThemeTitlebarPalette,
   migrateTitlebarStorage,
   isUserCustomTitlebar,
   TITLEBAR_COLOR_MODE_KEY,
   adjustColorBrightness,
-  isColorLight,
+  isColorLight
 } from '../utils/themeManager';
-import { uiThemes, CLASSIC_UI_KEYS, FUTURISTIC_UI_KEYS, MODERN_UI_KEYS, ANIMATED_UI_KEYS, NATURE_UI_KEYS } from '../themes/ui-themes';
-import { buildAppFontStack, formatUiFontSize, UI_FONT_SIZE_DEFAULT } from '../utils/sidebarFontStack';
+import {
+  uiThemes,
+  CLASSIC_UI_KEYS,
+  FUTURISTIC_UI_KEYS,
+  MODERN_UI_KEYS,
+  ANIMATED_UI_KEYS,
+  NATURE_UI_KEYS
+} from '../themes/ui-themes';
+import { formatUiFontSize, UI_FONT_SIZE_DEFAULT } from '../utils/sidebarFontStack';
 import {
   resolveLiteEffectsEnabled,
-  persistLiteEffectsEnabled,
+  persistLiteEffectsEnabled
 } from '../utils/uiLiteEffects';
-import '../styles/components/theme-selector.css';
+import {
+  SettingsPage,
+  SettingsSection,
+  SettingRow,
+  notifySettingSaved
+} from './ui/SettingsPage';
+import Toggle from './ui/Toggle';
+import Button from './ui/Button';
+import Badge from './ui/Badge';
+import Icon from './ui/Icon';
+import '../styles/components/ui/theme-pickers.css';
 
 const ANIM_SPEED_KEY = 'nodeterm_ui_anim_speed';
 const REDUCED_MOTION_KEY = 'nodeterm_ui_reduced_motion';
 const THEMES_PER_ROW_KEY = 'nodeterm_themes_per_row';
+const FAVORITE_THEMES_KEY = 'nodeterm_favorite_themes';
 const TITLEBAR_COLOR_KEY = 'custom_titlebar_color';
 const LEGACY_TITLEBAR_KEY = 'use_primary_colors_titlebar';
 
-// Definición de categorías
-const CATEGORIES = [
-  { id: 'all', name: 'Todos', icon: '🎯', keys: [...CLASSIC_UI_KEYS, ...FUTURISTIC_UI_KEYS, ...MODERN_UI_KEYS, ...ANIMATED_UI_KEYS, ...NATURE_UI_KEYS] },
-  { id: 'classic', name: 'Clásicos', icon: '🎨', keys: CLASSIC_UI_KEYS },
-  { id: 'futuristic', name: 'Futuristas', icon: '🚀', keys: FUTURISTIC_UI_KEYS },
-  { id: 'modern', name: 'Modernos', icon: '✨', keys: MODERN_UI_KEYS },
-  { id: 'animated', name: 'Animados', icon: '🎬', keys: ANIMATED_UI_KEYS },
-  { id: 'nature', name: 'Naturaleza', icon: '🌿', keys: NATURE_UI_KEYS }
+// Selección curada de temas sobrios y equilibrados (Decisión #3 del plan)
+const FEATURED_THEME_NAMES = [
+  'Dark',
+  'Nord',
+  'One Dark',
+  'Dracula',
+  'Pro Moonlight',
+  'Pro Catppuccin',
+  'Pro Cobalt',
+  'Pro Everforest',
+  'Solarized Dark',
+  'Light'
 ];
 
-// Descripciones de temas
+const ALL_KEYS = [
+  ...CLASSIC_UI_KEYS,
+  ...MODERN_UI_KEYS,
+  ...NATURE_UI_KEYS,
+  ...FUTURISTIC_UI_KEYS,
+  ...ANIMATED_UI_KEYS
+];
+
+const FEATURED_KEYS = FEATURED_THEME_NAMES
+  .map((name) => ALL_KEYS.find((k) => uiThemes[k]?.name === name || k === name))
+  .filter(Boolean);
+
+const CATEGORIES = [
+  { id: 'featured', name: 'Destacados', keys: FEATURED_KEYS },
+  { id: 'favorites', name: 'Favoritos', keys: [] },
+  { id: 'all', name: 'Todos', keys: ALL_KEYS },
+  { id: 'classic', name: 'Clásicos', keys: CLASSIC_UI_KEYS },
+  { id: 'modern', name: 'Modernos', keys: MODERN_UI_KEYS },
+  { id: 'nature', name: 'Naturaleza', keys: NATURE_UI_KEYS },
+  { id: 'futuristic', name: 'Futuristas', keys: FUTURISTIC_UI_KEYS },
+  { id: 'animated', name: 'Animados', keys: ANIMATED_UI_KEYS }
+];
+
 const THEME_DESCRIPTIONS = {
-  'Light': 'Tema claro y limpio, ideal para ambientes bien iluminados',
-  'Dark': 'Tema oscuro elegante para reducir fatiga visual',
-  'Solarized Light': 'Paleta Solarized clara, equilibrada y suave',
-  'Solarized Dark': 'Paleta Solarized oscura, fácil para los ojos',
-  'Dracula': 'Colores vibrantes sobre fondo oscuro púrpura',
-  'Monokai': 'Inspirado en el clásico tema de Sublime Text',
-  'Gruvbox Dark': 'Tonos retro cálidos sobre fondo oscuro',
-  'Nord': 'Paleta ártica fría y minimalista',
-  'One Dark': 'Inspirado en Atom, moderno y profesional',
-  'Pro Cyberpunk': 'Estética neón futurista de alto contraste',
-  'Pro Aurora': 'Tonos polares suaves y relajantes',
-  'Pro Cosmic': 'Vastedad espacial con acentos estelares premium',
-  'Pro Emerald': 'Elegancia orgánica en verde esmeralda profundo',
-  'Pro Sakura': 'Sofisticación inspirada en los cerezos japoneses',
-  'Pro Autumn': 'Calidez otoñal profesional y reconfortante',
-  'Pro Cobalt': 'Azul real profundo con acentos oro, un clásico refinado',
-  'Pro Moonlight': 'Azul grisáceo minimalista para sesiones nocturnas',
-  'Pro Oceanic': 'Balance perfecto de verde azulado y tonos coral',
-  'Pro Everforest': 'Verde bosque orgánico y sereno para enfoque total',
-  'Pro Minty': 'Frescura digital con acentos menta sobre carbón',
-  'Pro Mirage': 'Gris cálido técnico con acentos naranja vibrante',
-  'Pro Solar Amber': 'Confort visual en tonos ámbar y miel vintage',
-  'Pro Magma': 'Potencia visual con rojo lava y naranja quemado',
-  'Pro Catppuccin': 'Paleta pastel reconfortante, tendencia en la comunidad',
-  'Pro Rosé Pine': 'Estética minimalista y zen con tonos lavanda',
-  'default': 'Un tema personalizado para tu terminal'
+  Light: 'Superficies claras y limpias para entornos muy iluminados.',
+  Dark: 'Contraste oscuro equilibrado para sesiones prolongadas.',
+  'Solarized Light': 'Paleta cálida de bajo contraste sobre fondo marfil.',
+  'Solarized Dark': 'Tonos azul petróleo diseñados para reducir la fatiga ocular.',
+  Dracula: 'Acentos violeta y cian sobre pizarra oscura.',
+  Monokai: 'Clásico de editores de código sobre carbón cálido.',
+  'Gruvbox Dark': 'Tonos tierra retro con excelente legibilidad.',
+  Nord: 'Paleta ártica sobria en azules grisáceos.',
+  'One Dark': 'Gris neutro técnico inspirado en Atom y VS Code.',
+  'Pro Moonlight': 'Azul pizarra sereno con acentos índigo.',
+  'Pro Catppuccin': 'Tonos pastel suaves sobre fondo mocha.',
+  'Pro Cobalt': 'Azul marino profundo de inspiración profesional.',
+  'Pro Everforest': 'Tonos bosque suaves para concentración continua.',
+  default: 'Esquema cromático completo para paneles, pestañas y diálogos.'
 };
 
-// Preview del tema hero (grande) - Memoizado para evitar re-renders innecesarios
+const SPEED_OPTIONS = [
+  { label: 'Lenta', value: 'slow' },
+  { label: 'Normal', value: 'normal' },
+  { label: 'Rápida', value: 'fast' },
+  { label: 'Instantánea', value: 'turbo' }
+];
+
 const HeroPreview = memo(({ theme }) => {
-  const colors = theme.colors;
+  const c = theme.colors;
   return (
-    <div className="theme-hero-preview">
+    <div className="nt-theme-mockup">
       <div
-        className="theme-hero-menubar"
-        style={{ background: colors.menuBarBackground, color: colors.menuBarText }}
+        className="nt-theme-mockup__titlebar"
+        style={{ background: c.menuBarBackground, color: c.menuBarText }}
       >
-        <span className="theme-hero-menubar-icons">🏠 📁 ⚙️</span>
-        <span className="theme-hero-menubar-title">NodeTerm</span>
+        <span className="nt-theme-mockup__dots">
+          <span style={{ background: '#ef4444' }} />
+          <span style={{ background: '#f59e0b' }} />
+          <span style={{ background: '#22c55e' }} />
+        </span>
+        <span>NodeTerm</span>
+        <span style={{ width: 24 }} />
       </div>
-      <div className="theme-hero-main">
+      <div className="nt-theme-mockup__body">
         <div
-          className="theme-hero-sidebar"
-          style={{ background: colors.sidebarBackground, color: colors.sidebarText, borderRight: `1px solid ${colors.sidebarBorder}` }}
+          className="nt-theme-mockup__sidebar"
+          style={{
+            background: c.sidebarBackground,
+            color: c.sidebarText,
+            borderRight: `1px solid ${c.sidebarBorder}`
+          }}
         >
-          <div className="theme-hero-sidebar-item" style={{ background: colors.sidebarSelected }}>📁 Projects</div>
-          <div className="theme-hero-sidebar-item">🖥️ SSH-Server</div>
-          <div className="theme-hero-sidebar-item">🖥️ Database</div>
-          <div className="theme-hero-sidebar-item">📂 Config</div>
-        </div>
-        <div className="theme-hero-content-area">
           <div
-            className="theme-hero-tabs"
-            style={{ background: colors.tabBackground, borderBottom: `1px solid ${colors.tabBorder}` }}
+            className="nt-theme-mockup__nav-row"
+            style={{ background: c.sidebarSelected, color: c.sidebarSelectedText || '#fff', fontWeight: 500 }}
+          >
+            Producción
+          </div>
+          <div className="nt-theme-mockup__nav-row" style={{ opacity: 0.78 }}>SSH · Kepler</div>
+          <div className="nt-theme-mockup__nav-row" style={{ opacity: 0.78 }}>PostgreSQL</div>
+          <div className="nt-theme-mockup__nav-row" style={{ opacity: 0.6 }}>Bóvedas</div>
+        </div>
+        <div className="nt-theme-mockup__main">
+          <div
+            className="nt-theme-mockup__tabs"
+            style={{ background: c.tabBackground, borderBottom: `1px solid ${c.tabBorder}` }}
           >
             <div
-              className="theme-hero-tab active"
-              style={{ background: colors.tabActiveBackground, color: colors.tabActiveText }}
+              className="nt-theme-mockup__tab"
+              style={{
+                background: c.tabActiveBackground,
+                color: c.tabActiveText,
+                borderBottom: `2px solid ${c.buttonPrimary}`
+              }}
             >
               Terminal
             </div>
-            <div className="theme-hero-tab" style={{ color: colors.tabText }}>Explorer</div>
-            <div className="theme-hero-tab" style={{ color: colors.tabText }}>Logs</div>
-          </div>
-          <div
-            className="theme-hero-terminal"
-            style={{ background: colors.contentBackground, color: colors.dialogText }}
-          >
-            <div style={{ color: colors.buttonPrimary, marginBottom: '4px' }}>user@server:~$</div>
-            <div style={{ opacity: 0.9 }}>Welcome to {theme.name} theme</div>
-            <div style={{ opacity: 0.7 }}>Last login: Today at 10:30</div>
-            <div style={{ opacity: 0.6, marginTop: '4px' }}>$ ls -la</div>
-          </div>
-        </div>
-      </div>
-      <div
-        className="theme-hero-statusbar"
-        style={{ background: colors.statusBarBackground, color: colors.statusBarText, borderTop: `1px solid ${colors.statusBarBorder}` }}
-      >
-        <span>✓ Connected • SSH</span>
-        <span>UTF-8 • LF</span>
-      </div>
-    </div>
-  );
-});
-
-// Preview miniatura - Memoizado para evitar re-renders durante resize
-const ThumbnailPreview = memo(({ theme }) => {
-  const colors = theme.colors;
-  return (
-    <div className="theme-thumbnail-preview">
-      <div
-        className="theme-thumbnail-menubar"
-        style={{ background: colors.menuBarBackground, color: colors.menuBarText }}
-      >
-        🏠📁⚙️ NodeTerm
-      </div>
-      <div className="theme-thumbnail-main">
-        <div
-          className="theme-thumbnail-sidebar"
-          style={{ background: colors.sidebarBackground, color: colors.sidebarText }}
-        >
-          <div className="theme-thumbnail-sidebar-item" style={{ background: colors.sidebarSelected }}>📁 Proj</div>
-          <div className="theme-thumbnail-sidebar-item">🖥️ SSH</div>
-        </div>
-        <div className="theme-thumbnail-content">
-          <div
-            className="theme-thumbnail-tabs"
-            style={{ background: colors.tabBackground }}
-          >
-            <div
-              className="theme-thumbnail-tab"
-              style={{ background: colors.tabActiveBackground, color: colors.tabActiveText }}
-            >
-              Term
+            <div className="nt-theme-mockup__tab" style={{ color: c.tabText, opacity: 0.65 }}>
+              SFTP
             </div>
           </div>
           <div
-            className="theme-thumbnail-terminal"
-            style={{ background: colors.contentBackground, color: colors.dialogText }}
+            className="nt-theme-mockup__term"
+            style={{ background: c.contentBackground, color: c.dialogText }}
           >
-            <span style={{ color: colors.buttonPrimary }}>$</span> ls
+            <div style={{ color: c.buttonPrimary }}>kalidus@node:~$</div>
+            <div style={{ opacity: 0.85 }}>Theme: {theme.name}</div>
+            <div style={{ opacity: 0.6 }}>Ready · AES-256</div>
           </div>
         </div>
       </div>
       <div
-        className="theme-thumbnail-statusbar"
-        style={{ background: colors.statusBarBackground, color: colors.statusBarText }}
+        className="nt-theme-mockup__statusbar"
+        style={{
+          background: c.statusBarBackground,
+          color: c.statusBarText,
+          borderTop: `1px solid ${c.statusBarBorder}`
+        }}
       >
-        <span>✓</span>
-        <span>{theme.name}</span>
+        <span>SSH · Conectado</span>
+        <span>UTF-8</span>
       </div>
     </div>
   );
 });
 
-// Componente memoizado para las tarjetas de tema - Evita re-renders durante cambios de color o resize
-const ThemeThumbnailCard = memo(({ theme, isActive, onSelect }) => {
+const MiniThemePreview = memo(({ theme }) => {
+  const c = theme.colors;
   return (
-    <div
-      className={`theme-thumbnail ${isActive ? 'active' : ''}`}
-      onClick={onSelect}
-    >
-      {isActive && (
-        <div className="theme-thumbnail-check">
-          <i className="pi pi-check"></i>
+    <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', fontSize: '9px' }}>
+      <div style={{ height: '14px', background: c.menuBarBackground, color: c.menuBarText, padding: '0 6px', display: 'flex', alignItems: 'center', fontWeight: 600 }}>
+        NodeTerm
+      </div>
+      <div style={{ display: 'flex', flex: 1, minHeight: 0 }}>
+        <div style={{ width: '32%', background: c.sidebarBackground, color: c.sidebarText, padding: '4px', display: 'flex', flexDirection: 'column', gap: '3px', borderRight: `1px solid ${c.sidebarBorder}` }}>
+          <div style={{ height: '8px', borderRadius: '2px', background: c.sidebarSelected }} />
+          <div style={{ height: '5px', width: '75%', borderRadius: '2px', background: c.sidebarText, opacity: 0.22 }} />
+          <div style={{ height: '5px', width: '60%', borderRadius: '2px', background: c.sidebarText, opacity: 0.22 }} />
         </div>
-      )}
-
-      <ThumbnailPreview theme={theme} />
-
-      <div className="theme-thumbnail-info">
-        <span className="theme-thumbnail-name">{theme.name}</span>
-        <div className="theme-thumbnail-palette">
-          {[
-            theme.colors.sidebarBackground,
-            theme.colors.buttonPrimary,
-            theme.colors.contentBackground
-          ].map((color, index) => (
-            <div
-              key={index}
-              className="theme-thumbnail-dot"
-              style={{ backgroundColor: color }}
-            />
-          ))}
+        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+          <div style={{ height: '13px', background: c.tabBackground, display: 'flex', alignItems: 'stretch' }}>
+            <div style={{ padding: '0 6px', background: c.tabActiveBackground, color: c.tabActiveText, display: 'flex', alignItems: 'center', borderBottom: `2px solid ${c.buttonPrimary}`, fontSize: '8px' }}>
+              SSH
+            </div>
+          </div>
+          <div style={{ flex: 1, background: c.contentBackground, color: c.dialogText, padding: '5px 6px', fontFamily: 'var(--nt-font-mono)', fontSize: '9px' }}>
+            <span style={{ color: c.buttonPrimary }}>$</span> status
+          </div>
         </div>
+      </div>
+      <div style={{ height: '11px', background: c.statusBarBackground, color: c.statusBarText, padding: '0 6px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '8px' }}>
+        <span>OK</span>
+        <span>24ms</span>
       </div>
     </div>
   );
-}, (prevProps, nextProps) => {
-  // Comparación personalizada: solo re-renderizar si cambia el tema activo o el tema mismo
-  return prevProps.isActive === nextProps.isActive &&
-    prevProps.theme.name === nextProps.theme.name;
 });
+
+const ThemeCard = memo(({ theme, isActive, isFavorite, onSelect, onToggleFavorite }) => (
+  <div
+    role="button"
+    tabIndex={0}
+    className={`nt-picker-card ${isActive ? 'is-active' : ''}`}
+    onClick={onSelect}
+    onKeyDown={(e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        onSelect();
+      }
+    }}
+  >
+    <div className="nt-picker-card__thumb">
+      <button
+        type="button"
+        className={`nt-picker-card__fav ${isFavorite ? 'is-fav' : ''}`}
+        title={isFavorite ? 'Quitar de favoritos' : 'Añadir a favoritos'}
+        aria-label={isFavorite ? 'Quitar de favoritos' : 'Añadir a favoritos'}
+        onClick={(e) => {
+          e.stopPropagation();
+          onToggleFavorite(theme.name);
+        }}
+      >
+        <Icon name="Star" size={12} />
+      </button>
+      {isActive && (
+        <span className="nt-picker-card__check">
+          <Icon name="Check" size={12} />
+        </span>
+      )}
+      <MiniThemePreview theme={theme} />
+    </div>
+    <div className="nt-picker-card__foot">
+      <div className="nt-picker-card__foot-row">
+        <span className="nt-picker-card__title">{theme.name}</span>
+        <span className="nt-picker-card__dots">
+          <span style={{ background: theme.colors.sidebarBackground }} />
+          <span style={{ background: theme.colors.buttonPrimary }} />
+          <span style={{ background: theme.colors.contentBackground }} />
+        </span>
+      </div>
+    </div>
+  </div>
+));
 
 const ThemeSelector = ({
-  showPreview = false,
   uiFont: uiFontProp,
   uiFontSize: uiFontSizeProp
 }) => {
   const [currentTheme, setCurrentTheme] = useState('Light');
   const [usePrimaryColorsForTitlebar, setUsePrimaryColorsForTitlebar] = useState(false);
   const [customTitlebarColor, setCustomTitlebarColor] = useState(null);
-  const [titlebarPaletteOpen, setTitlebarPaletteOpen] = useState(false);
-  const [customHexInput, setCustomHexInput] = useState('');
-  const paletteRef = useRef(null);
-  const paletteBtnRef = useRef(null);
   const rafRef = useRef(null);
   const saveTimeoutRef = useRef(null);
+
   const [animSpeed, setAnimSpeed] = useState('normal');
   const [reducedMotion, setReducedMotion] = useState(false);
   const [liteEffects, setLiteEffects] = useState(false);
-  const [selectedCategory, setSelectedCategory] = useState('all');
+  const [selectedCategory, setSelectedCategory] = useState('featured');
+  const [searchQuery, setSearchQuery] = useState('');
   const [themesPerRow, setThemesPerRow] = useState(4);
+  const [favorites, setFavorites] = useState(() => {
+    try {
+      const raw = JSON.parse(localStorage.getItem(FAVORITE_THEMES_KEY) || '[]');
+      return Array.isArray(raw) ? raw : [];
+    } catch {
+      return [];
+    }
+  });
+
   const [localUiFont, setLocalUiFont] = useState(() => {
     try {
       return uiFontProp || localStorage.getItem('uiFont') || localStorage.getItem('sidebarFont') || 'Segoe UI';
@@ -239,7 +294,7 @@ const ThemeSelector = ({
 
   const [localUiFontSize, setLocalUiFontSize] = useState(() => {
     try {
-      const saved = uiFontSizeProp ?? localStorage.getItem('uiFontSize') ?? localStorage.getItem('sidebarFontSize') ?? localStorage.getItem('explorerFontSize');
+      const saved = uiFontSizeProp ?? localStorage.getItem('uiFontSize') ?? localStorage.getItem('sidebarFontSize');
       return saved != null && saved !== '' ? parseFloat(saved) : UI_FONT_SIZE_DEFAULT;
     } catch {
       return UI_FONT_SIZE_DEFAULT;
@@ -267,23 +322,17 @@ const ThemeSelector = ({
   }, []);
 
   const openUiTypography = useCallback((event) => {
-    const anchor = event.currentTarget;
     window.dispatchEvent(new CustomEvent('open-appearance-quick-panel', {
-      detail: { anchor, section: 'ui', chip: 'typography' }
+      detail: { anchor: event.currentTarget, section: 'ui', chip: 'typography' }
     }));
   }, []);
 
   useEffect(() => {
-    const savedTheme = localStorage.getItem('ui_theme') || 'Light';
-    setCurrentTheme(savedTheme);
-
+    setCurrentTheme(localStorage.getItem('ui_theme') || 'Light');
     migrateTitlebarStorage();
-    const hasCustomTitlebar = isUserCustomTitlebar();
     setUsePrimaryColorsForTitlebar(localStorage.getItem(LEGACY_TITLEBAR_KEY) === 'true');
-    const storedColor = hasCustomTitlebar ? localStorage.getItem(TITLEBAR_COLOR_KEY) : null;
+    const storedColor = isUserCustomTitlebar() ? localStorage.getItem(TITLEBAR_COLOR_KEY) : null;
     setCustomTitlebarColor(storedColor);
-    setCustomHexInput(storedColor || '');
-    setTitlebarPaletteOpen(false);
 
     const savedSpeed = localStorage.getItem(ANIM_SPEED_KEY) || 'normal';
     setAnimSpeed(savedSpeed);
@@ -292,12 +341,9 @@ const ThemeSelector = ({
     }
 
     const savedReduced = localStorage.getItem(REDUCED_MOTION_KEY);
-    let initialReduced = false;
-    if (savedReduced === 'true' || savedReduced === 'false') {
-      initialReduced = savedReduced === 'true';
-    } else if (window.matchMedia) {
-      initialReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    }
+    const initialReduced = savedReduced === 'true' || savedReduced === 'false'
+      ? savedReduced === 'true'
+      : Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
     setReducedMotion(initialReduced);
     document.documentElement.setAttribute('data-ui-reduced-motion', initialReduced ? 'true' : 'false');
 
@@ -305,64 +351,24 @@ const ThemeSelector = ({
     setLiteEffects(initialLite);
     document.documentElement.setAttribute('data-ui-lite-effects', initialLite ? 'true' : 'false');
 
-    const savedThemesPerRow = localStorage.getItem(THEMES_PER_ROW_KEY);
-    if (savedThemesPerRow) {
-      const parsed = parseInt(savedThemesPerRow, 10);
-      if ([2, 4, 6, 8].includes(parsed)) {
-        setThemesPerRow(parsed);
-      } else {
-        setThemesPerRow(4);
-      }
-    } else {
-      setThemesPerRow(4);
-    }
+    const savedCols = parseInt(localStorage.getItem(THEMES_PER_ROW_KEY) || '4', 10);
+    setThemesPerRow([2, 3, 4, 6].includes(savedCols) ? savedCols : 4);
   }, []);
 
   useEffect(() => {
-    const syncTitlebarColorState = () => {
+    const syncTitlebar = () => {
       setUsePrimaryColorsForTitlebar(localStorage.getItem(LEGACY_TITLEBAR_KEY) === 'true');
-      const currentColor = isUserCustomTitlebar() ? localStorage.getItem(TITLEBAR_COLOR_KEY) : null;
-      setCustomTitlebarColor(currentColor);
-      setCustomHexInput(currentColor || '');
+      setCustomTitlebarColor(isUserCustomTitlebar() ? localStorage.getItem(TITLEBAR_COLOR_KEY) : null);
     };
-    window.addEventListener('theme-changed', syncTitlebarColorState);
-    return () => window.removeEventListener('theme-changed', syncTitlebarColorState);
+    window.addEventListener('theme-changed', syncTitlebar);
+    return () => window.removeEventListener('theme-changed', syncTitlebar);
   }, []);
 
-  useEffect(() => {
-    if (!titlebarPaletteOpen) return;
-    const handleOutsideClick = (e) => {
-      if (paletteRef.current && paletteRef.current.contains(e.target)) {
-        return;
-      }
-      if (paletteBtnRef.current && paletteBtnRef.current.contains(e.target)) {
-        return;
-      }
-      setTitlebarPaletteOpen(false);
-    };
-
-    const handleKeyDown = (e) => {
-      if (e.key === 'Escape') {
-        setTitlebarPaletteOpen(false);
-      }
-    };
-
-    document.addEventListener('mousedown', handleOutsideClick);
-    document.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.removeEventListener('mousedown', handleOutsideClick);
-      document.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [titlebarPaletteOpen]);
-
-  useEffect(() => {
-    return () => {
-      if (rafRef.current) cancelAnimationFrame(rafRef.current);
-      if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current);
-    };
+  useEffect(() => () => {
+    if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current);
   }, []);
 
-  // Actualización directa al DOM y variables CSS a 60fps sin bloquear el hilo principal
   const applyColorDirect = useCallback((color) => {
     if (!color) return;
     const root = document.documentElement;
@@ -372,15 +378,13 @@ const ThemeSelector = ({
 
     document.querySelectorAll('.title-bar').forEach((bar) => {
       bar.setAttribute('data-custom-titlebar', 'true');
-      const isModernCustom = document.body && document.body.classList.contains('layout-modern-custom');
+      const isModernCustom = document.body?.classList.contains('layout-modern-custom');
       const bgVal = isModernCustom ? `color-mix(in srgb, ${color} 55%, transparent)` : color;
       bar.style.setProperty('background', bgVal, 'important');
       bar.style.setProperty('color', isColorLight(color) ? '#222' : '#fff', 'important');
     });
 
-    if (saveTimeoutRef.current) {
-      clearTimeout(saveTimeoutRef.current);
-    }
+    if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current);
     saveTimeoutRef.current = setTimeout(() => {
       localStorage.setItem(TITLEBAR_COLOR_MODE_KEY, 'custom');
       localStorage.setItem(TITLEBAR_COLOR_KEY, color);
@@ -391,10 +395,20 @@ const ThemeSelector = ({
     if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current);
     setCurrentTheme(themeName);
     setCustomTitlebarColor(null);
-    setCustomHexInput('');
     localStorage.removeItem(TITLEBAR_COLOR_KEY);
     localStorage.setItem(TITLEBAR_COLOR_MODE_KEY, 'theme');
     themeManager.applyTheme(themeName);
+    notifySettingSaved();
+  }, []);
+
+  const handleToggleFavorite = useCallback((themeName) => {
+    setFavorites((prev) => {
+      const next = prev.includes(themeName)
+        ? prev.filter((n) => n !== themeName)
+        : [...prev, themeName];
+      try { localStorage.setItem(FAVORITE_THEMES_KEY, JSON.stringify(next)); } catch { /* noop */ }
+      return next;
+    });
   }, []);
 
   const handleSelectSidebarMode = useCallback(() => {
@@ -402,10 +416,10 @@ const ThemeSelector = ({
     setUsePrimaryColorsForTitlebar(false);
     localStorage.setItem(LEGACY_TITLEBAR_KEY, 'false');
     setCustomTitlebarColor(null);
-    setCustomHexInput('');
     localStorage.removeItem(TITLEBAR_COLOR_KEY);
     localStorage.setItem(TITLEBAR_COLOR_MODE_KEY, 'theme');
     themeManager.applyTheme(localStorage.getItem('ui_theme') || currentTheme);
+    notifySettingSaved();
   }, [currentTheme]);
 
   const handleSelectAccentMode = useCallback(() => {
@@ -413,91 +427,52 @@ const ThemeSelector = ({
     setUsePrimaryColorsForTitlebar(true);
     localStorage.setItem(LEGACY_TITLEBAR_KEY, 'true');
     setCustomTitlebarColor(null);
-    setCustomHexInput('');
     localStorage.removeItem(TITLEBAR_COLOR_KEY);
     localStorage.setItem(TITLEBAR_COLOR_MODE_KEY, 'theme');
     themeManager.applyTheme(localStorage.getItem('ui_theme') || currentTheme);
+    notifySettingSaved();
   }, [currentTheme]);
 
-  const handleTitlebarPaletteSelect = useCallback((color) => {
-    if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current);
+  const handleSwatchSelect = useCallback((color) => {
     applyColorDirect(color);
     setCustomTitlebarColor(color);
-    setCustomHexInput(color);
     localStorage.setItem(TITLEBAR_COLOR_MODE_KEY, 'custom');
     localStorage.setItem(TITLEBAR_COLOR_KEY, color);
+    notifySettingSaved();
   }, [applyColorDirect]);
 
   const handleCustomColorChange = useCallback((e) => {
     const color = e.target.value;
     applyColorDirect(color);
-
-    if (rafRef.current) {
-      cancelAnimationFrame(rafRef.current);
-    }
-    rafRef.current = requestAnimationFrame(() => {
-      setCustomTitlebarColor(color);
-      setCustomHexInput(color);
-    });
+    if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    rafRef.current = requestAnimationFrame(() => setCustomTitlebarColor(color));
   }, [applyColorDirect]);
 
-  const handleHexInputChange = useCallback((e) => {
-    const val = e.target.value;
-    setCustomHexInput(val);
-    const cleaned = val.trim();
-    if (/^#?([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$/.test(cleaned)) {
-      const fullHex = cleaned.startsWith('#') ? cleaned : `#${cleaned}`;
-      applyColorDirect(fullHex);
-      setCustomTitlebarColor(fullHex);
-    }
-  }, [applyColorDirect]);
-
-  const handleTitlebarUseThemeDefault = useCallback(() => {
-    if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current);
-    setCustomTitlebarColor(null);
-    setCustomHexInput('');
-    localStorage.setItem(TITLEBAR_COLOR_MODE_KEY, 'theme');
-    localStorage.removeItem(TITLEBAR_COLOR_KEY);
-    themeManager.applyTheme(localStorage.getItem('ui_theme') || currentTheme);
-  }, [currentTheme]);
-
-  const handleAnimSpeedChange = useCallback((e) => {
-    const speed = e.target.value;
+  const handleAnimSpeedChange = useCallback((speed) => {
     setAnimSpeed(speed);
     localStorage.setItem(ANIM_SPEED_KEY, speed);
     document.documentElement.setAttribute('data-ui-anim-speed', speed);
+    notifySettingSaved();
   }, []);
 
-  const handleReducedMotionToggle = useCallback(() => {
-    const newValue = !reducedMotion;
-    setReducedMotion(newValue);
-    localStorage.setItem(REDUCED_MOTION_KEY, newValue.toString());
-    document.documentElement.setAttribute('data-ui-reduced-motion', newValue ? 'true' : 'false');
-  }, [reducedMotion]);
+  const handleReducedMotionToggle = useCallback((enabledAnimations) => {
+    const nextReduced = !enabledAnimations;
+    setReducedMotion(nextReduced);
+    localStorage.setItem(REDUCED_MOTION_KEY, nextReduced.toString());
+    document.documentElement.setAttribute('data-ui-reduced-motion', nextReduced ? 'true' : 'false');
+    notifySettingSaved();
+  }, []);
 
-  const handleLiteEffectsToggle = useCallback(() => {
-    const newValue = !liteEffects;
-    setLiteEffects(newValue);
-    persistLiteEffectsEnabled(newValue);
-  }, [liteEffects]);
+  const handleLiteEffectsToggle = useCallback((enableGlass) => {
+    const nextLite = !enableGlass;
+    setLiteEffects(nextLite);
+    persistLiteEffectsEnabled(nextLite);
+    notifySettingSaved();
+  }, []);
 
-  const handleThemesPerRowToggle = useCallback(() => {
-    const options = [2, 4, 6, 8];
-    const currentIndex = options.indexOf(themesPerRow);
-    const nextIndex = (currentIndex + 1) % options.length;
-    const nextValue = options[nextIndex];
-    setThemesPerRow(nextValue);
-    localStorage.setItem(THEMES_PER_ROW_KEY, nextValue.toString());
-  }, [themesPerRow]);
-
-  // Obtener tema actual (memoizado)
   const activeTheme = useMemo(() => {
-    for (const category of CATEGORIES) {
-      for (const key of category.keys) {
-        if (uiThemes[key]?.name === currentTheme) {
-          return uiThemes[key];
-        }
-      }
+    for (const key of ALL_KEYS) {
+      if (uiThemes[key]?.name === currentTheme) return uiThemes[key];
     }
     return uiThemes[CLASSIC_UI_KEYS[0]];
   }, [currentTheme]);
@@ -507,416 +482,268 @@ const ThemeSelector = ({
     [activeTheme]
   );
 
-  const isCustomColorPredefined = useMemo(() => {
-    if (!customTitlebarColor) return false;
-    return titlebarPalette.some(
-      (swatch) => swatch.color.toLowerCase() === customTitlebarColor.toLowerCase()
-    );
-  }, [customTitlebarColor, titlebarPalette]);
+  const sidebarAutoColor = useMemo(
+    () => adjustColorBrightness(activeTheme.colors.sidebarBackground, 8) || activeTheme.colors.buttonPrimary || '#1976d2',
+    [activeTheme]
+  );
 
-  const sidebarAutoColor = useMemo(() => {
-    const bg = activeTheme.colors.sidebarBackground;
-    return adjustColorBrightness(bg, 8) || activeTheme.colors.buttonPrimary || '#1976d2';
-  }, [activeTheme]);
-
-  const accentAutoColor = useMemo(() => {
-    return activeTheme.colors['--ui-titlebar-accent'] || activeTheme.colors.buttonPrimary || '#1976d2';
-  }, [activeTheme]);
-
-  const titlebarModeLabel = useMemo(() => {
-    if (customTitlebarColor) {
-      const match = titlebarPalette.find(
-        (s) => s.color.toLowerCase() === customTitlebarColor.toLowerCase()
-      );
-      return match ? `Paleta: ${match.label}` : `Personalizado: ${customTitlebarColor}`;
+  const visibleThemes = useMemo(() => {
+    let baseList = [];
+    if (selectedCategory === 'favorites') {
+      baseList = ALL_KEYS
+        .map((k) => uiThemes[k])
+        .filter((th) => th && favorites.includes(th.name));
+    } else {
+      const cat = CATEGORIES.find((c) => c.id === selectedCategory) || CATEGORIES[0];
+      const keys = searchQuery.trim() ? ALL_KEYS : cat.keys;
+      baseList = keys.map((k) => uiThemes[k]).filter(Boolean);
     }
-    return usePrimaryColorsForTitlebar ? 'Acento del tema' : 'Automático (sidebar)';
-  }, [customTitlebarColor, usePrimaryColorsForTitlebar, titlebarPalette]);
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return baseList;
+    return baseList.filter((th) => th.name.toLowerCase().includes(q));
+  }, [selectedCategory, favorites, searchQuery]);
 
-  const normalizedCustomTitlebar = customTitlebarColor?.toLowerCase() || null;
-
-  // Obtener temas filtrados (memoizado para evitar recálculos durante resize)
-  const themes = useMemo(() => {
-    const category = CATEGORIES.find(c => c.id === selectedCategory);
-    if (!category) return [];
-    return category.keys
-      .filter(key => uiThemes[key])
-      .map(key => uiThemes[key]);
-  }, [selectedCategory]);
+  const isAnimatedActive = useMemo(
+    () => ANIMATED_UI_KEYS.some((k) => uiThemes[k]?.name === currentTheme),
+    [currentTheme]
+  );
 
   return (
-    <div className="theme-selector-container">
-      {/* Hero Section - Tema Activo */}
-      <div className="theme-hero-section">
-        <div className="theme-hero-content">
+    <SettingsPage
+      wide
+      title="Tema e interfaz"
+      description="Elige la paleta de colores de NodeTerm, la fuente de la interfaz y el nivel de efectos visuales."
+      headerRight={
+        <Badge variant="accent" icon="Check">
+          {activeTheme.name}
+        </Badge>
+      }
+    >
+      <SettingsSection title="Tema activo y preferencias de interfaz">
+        <div className="nt-theme-hero">
           <HeroPreview theme={activeTheme} />
-
-          <div className="theme-hero-info">
-            <div className="theme-hero-text">
-              <div className="theme-hero-badge">
-                <i className="pi pi-check"></i>
-                Tema Activo
-              </div>
-
-              <h2 className="theme-hero-name">{activeTheme.name}</h2>
-
-              <p className="theme-hero-description">
-                {THEME_DESCRIPTIONS[activeTheme.name] || THEME_DESCRIPTIONS['default']}
-              </p>
-
-              <div className="theme-hero-palette">
-                <span className="theme-hero-palette-label">Paleta:</span>
-                <div className="theme-hero-palette-colors">
-                  {[
-                    activeTheme.colors.sidebarBackground,
-                    activeTheme.colors.contentBackground,
-                    activeTheme.colors.buttonPrimary,
-                    activeTheme.colors.tabActiveBackground,
-                    activeTheme.colors.statusBarBackground,
-                    activeTheme.colors.menuBarBackground
-                  ].map((color, index) => (
-                    <div
-                      key={index}
-                      className="theme-hero-palette-dot"
-                      style={{ backgroundColor: color }}
-                      title={color}
-                    />
-                  ))}
-                </div>
-              </div>
+          <div className="nt-theme-hero__meta">
+            <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--nt-space-2)' }}>
+              <h3 className="nt-theme-hero__name">{activeTheme.name}</h3>
+              {isAnimatedActive && <Badge variant="warning">Animado</Badge>}
             </div>
-
-            {/* Panel de opciones en el hero banner (2 columnas) */}
-            <div className="theme-options-wrapper">
-              {/* Columna Izquierda: resumen de tipografía de interfaz */}
-              <div className="theme-options-col">
-                <div className="theme-anim-card theme-typography-card">
-                  <div className="theme-anim-card-header">
-                    <span className="theme-anim-card-title">Tipografía</span>
-                  </div>
-                  <div className="theme-anim-card-options">
-                    <div
-                      className="theme-typography-preview"
-                      style={{ fontFamily: buildAppFontStack(uiFont), fontSize: `${uiFontSize}px` }}
-                    >
-                      {uiFont}
-                    </div>
-                    <div style={{
-                      fontSize: '0.65rem',
-                      opacity: 0.7,
-                      textAlign: 'center',
-                      color: 'var(--ui-dialog-text)'
-                    }}>
-                      {formatUiFontSize(uiFontSize)} px · toda la interfaz
-                    </div>
-                    <button
-                      type="button"
-                      className="theme-anim-option"
-                      onClick={openUiTypography}
-                      title="Abrir el catálogo de tipografía de la interfaz"
-                    >
-                      <i className="pi pi-pencil"></i>
-                      <span>Editar tipografía</span>
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              {/* Columna Derecha: Animaciones y Titlebar */}
-              <div className="theme-options-col">
-                {/* Card de Animaciones */}
-                <div className="theme-anim-card">
-                  <div className="theme-anim-card-header">
-                    <span className="theme-anim-card-title">🎬 Animaciones</span>
-                    <span
-                      className="theme-anim-card-badge"
-                      title="Muestra solo temas con animaciones activas"
-                    >
-                      Solo animados
-                    </span>
-                  </div>
-                  <div className="theme-anim-card-options">
-                    <div className="theme-anim-option-wrapper">
-                      <button
-                        className={`theme-anim-option ${!reducedMotion ? 'active' : ''}`}
-                        onClick={handleReducedMotionToggle}
-                        title={reducedMotion ? "Activa las animaciones de la interfaz" : "Desactiva las animaciones para mejorar el rendimiento y reducir distracciones"}
-                      >
-                        <i className="pi pi-eye-slash" style={{ width: '0.6875rem', display: 'inline-flex', justifyContent: 'center', flexShrink: 0 }}></i>
-                        <span>Animaciones</span>
-                        <div className={`theme-mini-toggle ${!reducedMotion ? 'on' : ''}`} style={{ marginLeft: 'auto' }}></div>
-                      </button>
-                    </div>
-                    <div className="theme-anim-option-wrapper">
-                      <button
-                        className={`theme-anim-option ${!liteEffects ? 'active' : ''}`}
-                        onClick={handleLiteEffectsToggle}
-                        title={liteEffects
-                          ? 'Activa blur/glass de la interfaz (más carga GPU, sobre todo en Linux)'
-                          : 'Desactiva blur/glass para una UI más ligera (recomendado en Linux)'}
-                      >
-                        <i className="pi pi-bolt" style={{ width: '0.6875rem', display: 'inline-flex', justifyContent: 'center', flexShrink: 0 }}></i>
-                        <span>Efectos glass</span>
-                        <div className={`theme-mini-toggle ${!liteEffects ? 'on' : ''}`} style={{ marginLeft: 'auto' }}></div>
-                      </button>
-                    </div>
-                    <div className="theme-anim-speed-wrapper">
-                      <span style={{
-                        fontSize: '0.6875rem',
-                        fontWeight: 500,
-                        color: 'var(--ui-dialog-text)',
-                        marginBottom: '0.25rem',
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '0.375rem',
-                        paddingLeft: '0.375rem'
-                      }}>
-                        <i className="pi pi-forward" style={{ fontSize: '0.6875rem', opacity: 0.7, width: '0.6875rem', display: 'inline-flex', justifyContent: 'center', flexShrink: 0 }}></i>
-                        Velocidad animaciones
-                      </span>
-                      <div
-                        className="theme-anim-speed"
-                        title="Controla la velocidad de las animaciones de la interfaz"
-                      >
-                        <select
-                          className="theme-speed-select-mini"
-                          value={animSpeed}
-                          onChange={handleAnimSpeedChange}
-                        >
-                          <option value="slow">Lento</option>
-                          <option value="normal">Normal</option>
-                          <option value="fast">Rápido</option>
-                          <option value="turbo">Turbo</option>
-                        </select>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Titlebar: modo + paleta del tema */}
-                <div className="theme-titlebar-line">
-                  <span className="theme-titlebar-line-title" title={titlebarModeLabel}>
-                    <i className="pi pi-window-maximize" />
-                    Titlebar
-                  </span>
-
-                  <div className="theme-titlebar-controls">
-                    <button
-                      type="button"
-                      className={`theme-titlebar-dot-btn ${!customTitlebarColor && !usePrimaryColorsForTitlebar ? 'active' : ''}`}
-                      style={{ backgroundColor: sidebarAutoColor }}
-                      onClick={handleSelectSidebarMode}
-                      title="Automático (Sidebar)"
-                    >
-                      {!customTitlebarColor && !usePrimaryColorsForTitlebar && <i className="pi pi-check" />}
-                    </button>
-
-                    <button
-                      type="button"
-                      className={`theme-titlebar-dot-btn ${!customTitlebarColor && usePrimaryColorsForTitlebar ? 'active' : ''}`}
-                      style={{ backgroundColor: accentAutoColor }}
-                      onClick={handleSelectAccentMode}
-                      title="Automático (Acento)"
-                    >
-                      {!customTitlebarColor && usePrimaryColorsForTitlebar && <i className="pi pi-check" />}
-                    </button>
-
-                    <div className="theme-titlebar-palette-container">
-                      <button
-                        ref={paletteBtnRef}
-                        type="button"
-                        className={`theme-titlebar-palette-btn ${customTitlebarColor || titlebarPaletteOpen ? 'active' : ''}`}
-                        onClick={() => setTitlebarPaletteOpen((open) => !open)}
-                        title="Paleta de color de la titlebar"
-                      >
-                        <i className="pi pi-palette" />
-                        {customTitlebarColor && (
-                          <span 
-                            className="theme-titlebar-active-dot" 
-                            style={{ backgroundColor: customTitlebarColor }}
-                          />
-                        )}
-                      </button>
-                    </div>
-                  </div>
-
-                  {titlebarPaletteOpen && (
-                    <div className="theme-titlebar-palette-dropdown" ref={paletteRef}>
-                      <div className="theme-titlebar-palette-header">
-                        <div className="theme-titlebar-palette-title">
-                          <i className="pi pi-palette" />
-                          <span>Color de Titlebar</span>
-                        </div>
-                        <button
-                          type="button"
-                          className="theme-titlebar-palette-close-btn"
-                          onClick={() => setTitlebarPaletteOpen(false)}
-                          title="Cerrar"
-                        >
-                          <i className="pi pi-times" />
-                        </button>
-                      </div>
-
-                      <div className="theme-titlebar-section-label">Colores del tema</div>
-                      <div className="theme-titlebar-palette-grid">
-                        {titlebarPalette.map((swatch) => {
-                          const isSelected = normalizedCustomTitlebar === swatch.color.toLowerCase();
-                          return (
-                            <button
-                              key={swatch.id}
-                              type="button"
-                              className={`theme-titlebar-palette-item ${isSelected ? 'selected' : ''}`}
-                              title={`${swatch.label} (${swatch.color})`}
-                              onClick={() => handleTitlebarPaletteSelect(swatch.color)}
-                            >
-                              <span
-                                className="theme-titlebar-palette-swatch"
-                                style={{ backgroundColor: swatch.color }}
-                              >
-                                {isSelected && (
-                                  <i
-                                    className="pi pi-check"
-                                    style={{
-                                      fontSize: '0.5625rem',
-                                      fontWeight: 'bold',
-                                      color: isColorLight(swatch.color) ? '#111' : '#fff'
-                                    }}
-                                  />
-                                )}
-                              </span>
-                            </button>
-                          );
-                        })}
-                      </div>
-
-                      <div className="theme-titlebar-section-label">Personalizado</div>
-                      <div className="theme-titlebar-custom-row">
-                        <div
-                          className="theme-titlebar-picker-preview-wrapper"
-                          title="Clic para abrir selector de color nativo"
-                        >
-                          <span
-                            className="theme-titlebar-palette-swatch theme-titlebar-custom-preview"
-                            style={{
-                              backgroundColor: customTitlebarColor || '#1976d2',
-                              background: customTitlebarColor
-                                ? customTitlebarColor
-                                : 'conic-gradient(from 0deg, red, yellow, lime, aqua, blue, magenta, red)'
-                            }}
-                          >
-                            <i
-                              className="pi pi-pencil"
-                              style={{
-                                fontSize: '0.5625rem',
-                                color: customTitlebarColor && isColorLight(customTitlebarColor) ? '#111' : '#fff'
-                              }}
-                            />
-                          </span>
-                          <input
-                            type="color"
-                            value={customTitlebarColor || '#1976d2'}
-                            onChange={handleCustomColorChange}
-                            className="theme-titlebar-native-color-input"
-                            title="Selector de color del sistema"
-                          />
-                        </div>
-
-                        <div className="theme-titlebar-hex-input-wrapper" title="Código HEX del color">
-                          <span className="theme-titlebar-hex-prefix">#</span>
-                          <input
-                            type="text"
-                            className="theme-titlebar-hex-input"
-                            placeholder="1976D2"
-                            value={(customHexInput || '').replace(/^#/, '')}
-                            onChange={handleHexInputChange}
-                            maxLength={6}
-                            spellCheck={false}
-                          />
-                        </div>
-                      </div>
-
-                      <div className="theme-titlebar-palette-footer">
-                        <button
-                          type="button"
-                          className="theme-titlebar-reset-btn"
-                          onClick={handleTitlebarUseThemeDefault}
-                          title="Restablecer color automático del tema"
-                        >
-                          <i className="pi pi-replay" />
-                          <span>Por defecto</span>
-                        </button>
-                        <button
-                          type="button"
-                          className="theme-titlebar-done-btn"
-                          onClick={() => setTitlebarPaletteOpen(false)}
-                          title="Listo"
-                        >
-                          <i className="pi pi-check" />
-                          <span>Listo</span>
-                        </button>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              </div>
+            <p className="nt-theme-hero__desc">
+              {THEME_DESCRIPTIONS[activeTheme.name] || THEME_DESCRIPTIONS.default}
+            </p>
+            <div className="nt-swatch-row" style={{ marginTop: 'var(--nt-space-1)' }}>
+              {[
+                activeTheme.colors.sidebarBackground,
+                activeTheme.colors.contentBackground,
+                activeTheme.colors.buttonPrimary,
+                activeTheme.colors.tabActiveBackground,
+                activeTheme.colors.statusBarBackground
+              ].map((color, idx) => (
+                <span
+                  key={idx}
+                  className="nt-swatch-dot"
+                  style={{ backgroundColor: color, cursor: 'default' }}
+                  title={color}
+                />
+              ))}
             </div>
           </div>
         </div>
-      </div>
 
-      {/* Sección de Exploración */}
-      <div className="theme-explore-section">
-        <div className="theme-explore-header">
-          <div className="theme-explore-title">
-            <i className="pi pi-th-large"></i>
-            Explorar Temas
-          </div>
+        <SettingRow
+          icon="Code"
+          label="Tipografía de la interfaz"
+          description={`Actual: ${uiFont} · ${formatUiFontSize(uiFontSize)}px. Recomendamos una fuente sans (Inter o del sistema) para menús, árbol y paneles.`}
+          control={
+            <Button variant="secondary" size="sm" icon="Pencil" onClick={openUiTypography}>
+              Cambiar tipografía…
+            </Button>
+          }
+        />
 
-          <div className="theme-category-filters">
-            {CATEGORIES.map(category => {
-              const count = category.keys.filter(key => uiThemes[key]).length;
+        <SettingRow
+          icon="PanelTop"
+          label="Color de la barra superior"
+          description="Usa el color automático del tema, su color de acento o elige un tono personalizado."
+          modified={Boolean(customTitlebarColor || usePrimaryColorsForTitlebar)}
+          onReset={handleSelectSidebarMode}
+          control={
+            <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--nt-space-2)', flexWrap: 'wrap' }}>
+              <div className="nt-segmented">
+                <button
+                  type="button"
+                  className={`nt-segmented__btn ${!customTitlebarColor && !usePrimaryColorsForTitlebar ? 'is-active' : ''}`}
+                  onClick={handleSelectSidebarMode}
+                >
+                  Tema
+                </button>
+                <button
+                  type="button"
+                  className={`nt-segmented__btn ${!customTitlebarColor && usePrimaryColorsForTitlebar ? 'is-active' : ''}`}
+                  onClick={handleSelectAccentMode}
+                >
+                  Acento
+                </button>
+              </div>
+              <div className="nt-swatch-row">
+                {titlebarPalette.slice(0, 5).map((sw) => {
+                  const isSel = customTitlebarColor?.toLowerCase() === sw.color.toLowerCase();
+                  return (
+                    <button
+                      key={sw.id}
+                      type="button"
+                      className={`nt-swatch-dot ${isSel ? 'is-selected' : ''}`}
+                      style={{ backgroundColor: sw.color }}
+                      title={`${sw.label} (${sw.color})`}
+                      onClick={() => handleSwatchSelect(sw.color)}
+                    />
+                  );
+                })}
+                <input
+                  type="color"
+                  value={customTitlebarColor || sidebarAutoColor}
+                  onChange={handleCustomColorChange}
+                  onBlur={() => notifySettingSaved()}
+                  title="Color personalizado"
+                  style={{
+                    width: 24,
+                    height: 22,
+                    padding: 0,
+                    border: '1px solid var(--nt-color-border-strong)',
+                    borderRadius: 'var(--nt-radius-sm)',
+                    background: 'transparent',
+                    cursor: 'pointer'
+                  }}
+                />
+              </div>
+            </div>
+          }
+        />
+
+        <SettingRow
+          icon="Sparkles"
+          label="Efectos translúcidos (Glass / Blur)"
+          description="Aplica desenfoque de fondo en paneles compatibles. Desactivado por defecto en Linux para máxima nitidez y fluidez."
+          onRowClick={() => handleLiteEffectsToggle(liteEffects)}
+          control={<Toggle checked={!liteEffects} onChange={handleLiteEffectsToggle} />}
+        />
+
+        <SettingRow
+          icon="Activity"
+          label="Animaciones de interfaz y temas animados"
+          description="Habilita transiciones suaves y efectos en temas animados (opcional)."
+          onRowClick={() => handleReducedMotionToggle(reducedMotion)}
+          control={
+            <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--nt-space-2)' }}>
+              {!reducedMotion && (
+                <Dropdown
+                  value={animSpeed}
+                  options={SPEED_OPTIONS}
+                  onChange={(e) => handleAnimSpeedChange(e.value)}
+                  style={{ width: '132px' }}
+                />
+              )}
+              <Toggle checked={!reducedMotion} onChange={handleReducedMotionToggle} />
+            </div>
+          }
+        />
+      </SettingsSection>
+
+      <SettingsSection title="Catálogo de temas">
+        <div className="nt-catalog-toolbar">
+          <div className="nt-segmented" role="tablist" aria-label="Categorías de temas">
+            {CATEGORIES.map((cat) => {
+              const count = cat.id === 'favorites'
+                ? favorites.length
+                : cat.keys.filter((k) => uiThemes[k]).length;
               return (
                 <button
-                  key={category.id}
-                  className={`theme-category-pill ${selectedCategory === category.id ? 'active' : ''}`}
-                  onClick={() => setSelectedCategory(category.id)}
+                  key={cat.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={selectedCategory === cat.id}
+                  className={`nt-segmented__btn ${selectedCategory === cat.id ? 'is-active' : ''}`}
+                  onClick={() => setSelectedCategory(cat.id)}
                 >
-                  <span className="theme-category-pill-icon">{category.icon}</span>
-                  <span>{category.name}</span>
-                  <span className="theme-category-pill-count">{count}</span>
+                  {cat.id === 'featured' && <Icon name="Sparkles" size={13} />}
+                  {cat.id === 'favorites' && <Icon name="Star" size={13} />}
+                  <span>{cat.name}</span>
+                  <span className="nt-segmented__count">{count}</span>
                 </button>
               );
             })}
           </div>
 
-          <button
-            className="theme-per-row-btn"
-            onClick={handleThemesPerRowToggle}
-            title={`${themesPerRow} temas por fila. Clic para cambiar: 2 → 4 → 6 → 8 → 2...`}
-          >
-            <i className="pi pi-th-large"></i>
-          </button>
+          <div className="nt-catalog-toolbar__right">
+            <div className="nt-inline-search">
+              <Icon name="Search" size={14} className="nt-inline-search__icon" />
+              <input
+                type="text"
+                className="nt-inline-search__input"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Buscar tema…"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  className="nt-inline-search__clear"
+                  onClick={() => setSearchQuery('')}
+                  title="Limpiar búsqueda"
+                >
+                  <Icon name="X" size={13} />
+                </button>
+              )}
+            </div>
+
+            <div className="nt-segmented" title="Columnas por fila">
+              {[2, 3, 4, 6].map((cols) => (
+                <button
+                  key={cols}
+                  type="button"
+                  className={`nt-segmented__btn ${themesPerRow === cols ? 'is-active' : ''}`}
+                  style={{ padding: '0 8px' }}
+                  onClick={() => {
+                    setThemesPerRow(cols);
+                    localStorage.setItem(THEMES_PER_ROW_KEY, String(cols));
+                  }}
+                >
+                  {cols}
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
 
-        <div className="theme-thumbnails-container">
-          <div
-            className={`theme-thumbnails-grid themes-per-row-${themesPerRow}`}
-            style={{
-              gridTemplateColumns: `repeat(${themesPerRow}, 1fr)`
-            }}
-          >
-            {themes.map((theme) => (
-              <ThemeThumbnailCard
+        {visibleThemes.length === 0 ? (
+          <div className="nt-empty-inline">
+            <Icon name={selectedCategory === 'favorites' ? 'Star' : 'Search'} size={20} />
+            <p className="nt-empty-inline__title">
+              {selectedCategory === 'favorites' && !searchQuery
+                ? 'Aún no tienes temas favoritos'
+                : 'Ningún tema coincide con la búsqueda'}
+            </p>
+            <p className="nt-empty-inline__desc">
+              {selectedCategory === 'favorites' && !searchQuery
+                ? 'Pulsa la estrella en cualquier tarjeta de tema para guardarlo aquí.'
+                : 'Prueba con otro término o cambia de categoría.'}
+            </p>
+          </div>
+        ) : (
+          <div className="nt-picker-grid" style={{ '--nt-picker-cols': themesPerRow }}>
+            {visibleThemes.map((theme) => (
+              <ThemeCard
                 key={theme.name}
                 theme={theme}
                 isActive={currentTheme === theme.name}
+                isFavorite={favorites.includes(theme.name)}
                 onSelect={() => handleThemeChange(theme.name)}
+                onToggleFavorite={handleToggleFavorite}
               />
             ))}
           </div>
-        </div>
-      </div>
-    </div>
+        )}
+      </SettingsSection>
+    </SettingsPage>
   );
 };
 

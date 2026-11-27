@@ -130,16 +130,9 @@
   overflow: hidden;
 }
 
-.apariencia-tab-container > .theme-selector-container {
+.apariencia-tab-container > * {
   flex: 1;
   min-height: 0;
-}
-
-.apariencia-tab-container > div:not(.theme-selector-container) {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  overflow-x: hidden;
 }
 
 .resize-handle {

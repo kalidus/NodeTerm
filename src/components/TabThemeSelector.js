@@ -1,9 +1,19 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { Dropdown } from 'primereact/dropdown';
 import { uiThemes } from '../themes/ui-themes';
 import { themeManager } from '../utils/themeManager';
 import { generateAdvancedCSS } from '../utils/tabThemeStyles';
 import { applyTabTheme, applyTabLayout, getTabLayoutList } from '../utils/tabThemeLoader';
-import '../styles/components/tab-theme-selector.css';
+import {
+  SettingsPage,
+  SettingsSection,
+  SettingRow,
+  notifySettingSaved
+} from './ui/SettingsPage';
+import Toggle from './ui/Toggle';
+import Badge from './ui/Badge';
+import Icon from './ui/Icon';
+import '../styles/components/ui/theme-pickers.css';
 
 const TAB_THEME_STORAGE_KEY = 'nodeterm_tab_theme';
 const TAB_LAYOUT_STORAGE_KEY = 'nodeterm_tab_layout';
@@ -2543,59 +2553,57 @@ Object.assign(tabThemes, {
 // Storage key para columnas
 const COLS_PER_ROW_KEY = 'nodeterm_tab_themes_cols';
 
-// Definición de categorías
+const FEATURED_TAB_KEYS = ['default', 'termius', 'vscode_dark', 'minimal_underline', 'nord_calm', 'dracula_pro', 'catppuccin_mocha', 'github_dark'];
+
 const CATEGORIES = [
-  { id: 'clasicos', name: 'Clásicos', icon: '🎨', getKeys: () => Object.keys(tabThemes).filter(k => ![...NEW_FUTURISTIC_KEYS, ...NEW_PRO_KEYS, ...NEW_MINIMAL_KEYS, ...NEW_ANIMATED_KEYS, ...NEW_OTHERS_KEYS].includes(k)) },
-  { id: 'futuristas', name: 'Futuristas', icon: '🚀', getKeys: () => NEW_FUTURISTIC_KEYS.filter(k => tabThemes[k]) },
-  { id: 'modernos', name: 'Modernos', icon: '✨', getKeys: () => NEW_PRO_KEYS.filter(k => tabThemes[k]) },
-  { id: 'minimal', name: 'Minimal', icon: '◻️', getKeys: () => NEW_MINIMAL_KEYS.filter(k => tabThemes[k]) },
-  { id: 'animados', name: 'Animados', icon: '🎬', getKeys: () => NEW_ANIMATED_KEYS.filter(k => tabThemes[k]) },
-  { id: 'otros', name: 'Otros', icon: '🔮', getKeys: () => NEW_OTHERS_KEYS.filter(k => tabThemes[k]) }
+  { id: 'destacados', name: 'Destacados', getKeys: () => FEATURED_TAB_KEYS.filter(k => tabThemes[k]) },
+  { id: 'clasicos', name: 'Clásicos', getKeys: () => Object.keys(tabThemes).filter(k => ![...NEW_FUTURISTIC_KEYS, ...NEW_PRO_KEYS, ...NEW_MINIMAL_KEYS, ...NEW_ANIMATED_KEYS, ...NEW_OTHERS_KEYS].includes(k)) },
+  { id: 'modernos', name: 'Modernos', getKeys: () => NEW_PRO_KEYS.filter(k => tabThemes[k]) },
+  { id: 'minimal', name: 'Minimalistas', getKeys: () => NEW_MINIMAL_KEYS.filter(k => tabThemes[k]) },
+  { id: 'futuristas', name: 'Futuristas', getKeys: () => NEW_FUTURISTIC_KEYS.filter(k => tabThemes[k]) },
+  { id: 'animados', name: 'Animados', getKeys: () => NEW_ANIMATED_KEYS.filter(k => tabThemes[k]) },
+  { id: 'otros', name: 'Otros', getKeys: () => NEW_OTHERS_KEYS.filter(k => tabThemes[k]) }
+];
+
+const SPEED_OPTIONS = [
+  { label: 'Lenta', value: 'slow' },
+  { label: 'Normal', value: 'normal' },
+  { label: 'Rápida', value: 'fast' },
+  { label: 'Instantánea', value: 'turbo' }
 ];
 
 const TabThemeSelector = () => {
   const [selectedTheme, setSelectedTheme] = useState('default');
   const [selectedLayout, setSelectedLayout] = useState(() => localStorage.getItem(TAB_LAYOUT_STORAGE_KEY) || 'default');
-  const [currentUITheme, setCurrentUITheme] = useState('Light');
+  const [, setCurrentUITheme] = useState('Light');
   const [reducedMotion, setReducedMotion] = useState(false);
   const [animSpeed, setAnimSpeed] = useState('normal');
-  const [selectedCategory, setSelectedCategory] = useState('clasicos');
+  const [selectedCategory, setSelectedCategory] = useState('destacados');
+  const [searchQuery, setSearchQuery] = useState('');
   const [colsPerRow, setColsPerRow] = useState(() => {
-    const saved = localStorage.getItem(COLS_PER_ROW_KEY);
-    return saved ? parseInt(saved, 10) : 3;
+    const saved = parseInt(localStorage.getItem(COLS_PER_ROW_KEY) || '3', 10);
+    return [2, 3, 4].includes(saved) ? saved : 3;
   });
   const tabLayoutsList = useMemo(() => getTabLayoutList(), []);
 
   useEffect(() => {
-    // Cargar tema guardado al inicializar
     const savedTheme = localStorage.getItem(TAB_THEME_STORAGE_KEY) || 'default';
     setSelectedTheme(savedTheme);
-    const savedLayout = localStorage.getItem(TAB_LAYOUT_STORAGE_KEY) || 'default';
-    setSelectedLayout(savedLayout);
-    
-    // Aplicar tema inicial
+    setSelectedLayout(localStorage.getItem(TAB_LAYOUT_STORAGE_KEY) || 'default');
     applyTabThemeWithAnimations(savedTheme);
-    
-    // Obtener tema UI actual
+
     const currentTheme = themeManager.getCurrentTheme();
-    if (currentTheme) {
-      setCurrentUITheme(currentTheme.name);
-    }
-    // Reduced motion inicial
+    if (currentTheme) setCurrentUITheme(currentTheme.name);
+
     const savedReduced = localStorage.getItem(REDUCED_MOTION_KEY);
-    let initialReduced = false;
-    if (savedReduced === 'true' || savedReduced === 'false') {
-      initialReduced = savedReduced === 'true';
-    } else if (window.matchMedia) {
-      initialReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    }
+    const initialReduced = savedReduced === 'true' || savedReduced === 'false'
+      ? savedReduced === 'true'
+      : Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
     setReducedMotion(initialReduced);
     document.documentElement.setAttribute('data-tab-reduced-motion', initialReduced ? 'true' : 'false');
 
-    // Velocidad de animación (ya inicializada globalmente)
     const savedSpeed = localStorage.getItem(ANIM_SPEED_KEY) || 'normal';
     setAnimSpeed(savedSpeed);
-    // No sobrescribir si ya está establecido globalmente
     if (!document.documentElement.hasAttribute('data-tab-anim-speed')) {
       document.documentElement.setAttribute('data-tab-anim-speed', savedSpeed);
     }
@@ -2605,49 +2613,34 @@ const TabThemeSelector = () => {
     };
     window.addEventListener('tab-layout-changed', onLayoutChanged);
     return () => window.removeEventListener('tab-layout-changed', onLayoutChanged);
-  }, []); // Solo ejecutar al montar el componente
+  }, []);
 
   useEffect(() => {
-    // Escuchar cambios en el tema UI
     const handleThemeChange = () => {
       const currentTheme = themeManager.getCurrentTheme();
       if (currentTheme) {
         setCurrentUITheme(currentTheme.name);
-        
-        // Si el tema de pestañas no es 'default', cambiarlo automáticamente a 'default'
-        // para que respete el nuevo tema UI seleccionado
         if (selectedTheme !== 'default') {
-          console.log(`[TAB-THEME] Cambiando tema de pestañas de "${selectedTheme}" a "default" debido a cambio de tema UI`);
           setSelectedTheme('default');
           localStorage.setItem(TAB_THEME_STORAGE_KEY, 'default');
           applyTabThemeWithAnimations('default');
         } else {
-          // Re-aplicar tema de pestañas si ya es default
           applyTabThemeWithAnimations('default');
         }
       }
     };
-    
     window.addEventListener('theme-changed', handleThemeChange);
-    
-    return () => {
-      window.removeEventListener('theme-changed', handleThemeChange);
-    };
-  }, [selectedTheme]); // Dependencia solo para el listener
+    return () => window.removeEventListener('theme-changed', handleThemeChange);
+  }, [selectedTheme]);
 
   const applyTabThemeWithAnimations = (themeName) => {
-    // Usar la función del loader para aplicar el tema base
     applyTabTheme(themeName);
-    
-    // Añadir animaciones específicas si no es default
     if (themeName !== 'default') {
       const theme = tabThemes[themeName];
       if (theme) {
-        let tabStyleElement = document.getElementById('tab-theme-styles');
+        const tabStyleElement = document.getElementById('tab-theme-styles');
         if (tabStyleElement) {
-          // Añadir animaciones específicas al CSS existente
-          const animationsCSS = generateAdvancedCSS(themeName, theme.styles);
-          tabStyleElement.textContent += animationsCSS;
+          tabStyleElement.textContent += generateAdvancedCSS(themeName, theme.styles);
         }
       }
     }
@@ -2662,274 +2655,289 @@ const TabThemeSelector = () => {
       localStorage.setItem(TAB_LAYOUT_STORAGE_KEY, 'termius');
       applyTabLayout('termius');
     }
+    notifySettingSaved();
   };
 
   const handleLayoutSelect = (layoutId) => {
     setSelectedLayout(layoutId);
     localStorage.setItem(TAB_LAYOUT_STORAGE_KEY, layoutId);
     applyTabLayout(layoutId);
+    notifySettingSaved();
   };
 
-  const handleReducedMotionToggle = () => {
-    const newValue = !reducedMotion;
+  const handleReducedMotionToggle = (enableAnim) => {
+    const newValue = !enableAnim;
     setReducedMotion(newValue);
     localStorage.setItem(REDUCED_MOTION_KEY, newValue ? 'true' : 'false');
     document.documentElement.setAttribute('data-tab-reduced-motion', newValue ? 'true' : 'false');
+    notifySettingSaved();
   };
 
-  const handleAnimSpeedChange = (e) => {
-    const value = e.target.value;
+  const handleAnimSpeedChange = (value) => {
     setAnimSpeed(value);
     localStorage.setItem(ANIM_SPEED_KEY, value);
     document.documentElement.setAttribute('data-tab-anim-speed', value);
+    notifySettingSaved();
   };
 
-  const handleColsPerRowToggle = () => {
-    const nextCols = colsPerRow === 2 ? 3 : colsPerRow === 3 ? 4 : colsPerRow === 4 ? 5 : 2;
-    setColsPerRow(nextCols);
-    localStorage.setItem(COLS_PER_ROW_KEY, String(nextCols));
-  };
-
-  // Obtener tema actual para el hero
   const activeTheme = tabThemes[selectedTheme] || tabThemes.default;
 
-  // Obtener temas filtrados por categoría
   const filteredThemes = useMemo(() => {
-    const category = CATEGORIES.find(c => c.id === selectedCategory);
-    if (!category) return [];
-    return category.getKeys().map(key => ({ key, theme: tabThemes[key] })).filter(t => t.theme);
-  }, [selectedCategory]);
+    const q = searchQuery.trim().toLowerCase();
+    if (q) {
+      return Object.entries(tabThemes)
+        .filter(([, th]) => th && (th.name.toLowerCase().includes(q) || (th.description || '').toLowerCase().includes(q)))
+        .map(([key, theme]) => ({ key, theme }));
+    }
+    const category = CATEGORIES.find(c => c.id === selectedCategory) || CATEGORIES[0];
+    const keys = category.getKeys();
+    const effectiveKeys = keys.length > 0 ? keys : CATEGORIES[1].getKeys();
+    return effectiveKeys.map(key => ({ key, theme: tabThemes[key] })).filter(t => t.theme);
+  }, [selectedCategory, searchQuery]);
 
-  // Estilo para el preview de la pestaña
-  const getTabSampleStyle = (theme) => {
-    return {
-      background: theme.preview?.background || theme.styles?.['--ui-tab-bg'] || 'var(--ui-tab-bg)',
-      color: theme.styles?.['--ui-tab-text'] || 'var(--ui-tab-text)',
-      borderRadius: theme.preview?.borderRadius || theme.styles?.['--tab-border-radius'] || '4px 4px 0 0',
-      border: theme.preview?.border || `1px solid ${theme.styles?.['--ui-tab-border'] || 'var(--ui-tab-border)'}`,
-      boxShadow: theme.preview?.boxShadow || theme.styles?.['--tab-box-shadow'] || 'none'
-    };
-  };
+  const getTabSampleStyle = (theme) => ({
+    background: theme.preview?.background || theme.styles?.['--ui-tab-bg'] || 'var(--ui-tab-bg)',
+    color: theme.styles?.['--ui-tab-active-text'] || theme.styles?.['--ui-tab-text'] || 'var(--nt-color-text)',
+    borderRadius: theme.preview?.borderRadius || theme.styles?.['--tab-border-radius'] || '6px 6px 0 0',
+    border: theme.preview?.border || `1px solid ${theme.styles?.['--ui-tab-border'] || 'var(--nt-color-border-strong)'}`,
+    boxShadow: theme.preview?.boxShadow || theme.styles?.['--tab-box-shadow'] || 'none'
+  });
 
   return (
-    <div className="tab-theme-selector-container">
-      {/* Hero Section - Tema Activo */}
-      <div className="tab-theme-hero-section">
-        <div className="tab-theme-hero-content">
-          {/* Preview grande del tema activo */}
-          <div className="tab-theme-hero-preview">
-            <div className="tab-theme-hero-tab-preview" style={{ background: 'var(--ui-content-bg)' }}>
-              <div 
-                className="tab-theme-hero-tab-sample"
-                style={getTabSampleStyle(activeTheme)}
-              >
-                <i className="pi pi-desktop" />
-                <span>Terminal</span>
-                <i className="pi pi-times close-icon" />
-              </div>
-            </div>
-            <div className="tab-theme-hero-tabs-bar">
-              <div 
-                className="tab-theme-hero-mini-tab active"
-                style={getTabSampleStyle(activeTheme)}
-              >
-                <i className="pi pi-desktop" />
-                <span>Terminal</span>
-              </div>
-              <div 
-                className="tab-theme-hero-mini-tab"
-                style={{
-                  ...getTabSampleStyle(activeTheme),
-                  opacity: 0.5,
-                  background: activeTheme.styles?.['--ui-tab-bg'] || 'transparent'
-                }}
-              >
-                <i className="pi pi-folder" />
-                <span>SFTP</span>
-              </div>
-              <div 
-                className="tab-theme-hero-mini-tab"
-                style={{
-                  ...getTabSampleStyle(activeTheme),
-                  opacity: 0.5,
-                  background: activeTheme.styles?.['--ui-tab-bg'] || 'transparent'
-                }}
-              >
-                <i className="pi pi-code" />
-                <span>Editor</span>
-              </div>
-            </div>
+    <SettingsPage
+      wide
+      title="Pestañas"
+      description="Configura la geometría de la barra de pestañas y su estilo cromático."
+      headerRight={
+        <Badge variant="accent" icon="Check">
+          {activeTheme.name}
+        </Badge>
+      }
+    >
+      <SettingsSection title="Disposición y comportamiento">
+        <div className="nt-settings-preview">
+          <div className="nt-settings-preview__label">
+            <Icon name="Eye" size={12} />
+            <span>Vista previa — {activeTheme.name}</span>
           </div>
-
-          {/* Info del tema activo */}
-          <div className="tab-theme-hero-info">
-            <div className="tab-theme-hero-badge">
-              <i className="pi pi-check" />
-              Tema Activo
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'flex-end',
+              gap: '6px',
+              padding: '12px 14px 0',
+              borderRadius: 'var(--nt-radius-md)',
+              border: '1px solid var(--nt-color-border)',
+              background: activeTheme.styles?.['--ui-tab-bar-bg'] || 'var(--ui-content-bg)'
+            }}
+          >
+            <div
+              style={{
+                ...getTabSampleStyle(activeTheme),
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '8px',
+                padding: '7px 14px',
+                fontSize: 'var(--nt-text-sm)',
+                fontWeight: 500
+              }}
+            >
+              <Icon name="SquareTerminal" size={13} />
+              <span>Terminal</span>
+              <Icon name="X" size={12} style={{ opacity: 0.65 }} />
             </div>
-            <h2 className="tab-theme-hero-name">{activeTheme.name}</h2>
-            <p className="tab-theme-hero-description">{activeTheme.description}</p>
-
-            {/* Panel de opciones */}
-            <div className="tab-theme-options-wrapper">
-              <div className="tab-theme-anim-card">
-                <div className="tab-theme-anim-card-header">
-                  <span className="tab-theme-anim-card-title">🎬 Animaciones</span>
-                  <span 
-                    className="tab-theme-anim-card-badge" 
-                    title="Muestra solo temas con animaciones activas"
-                  >
-                    Solo animados
-                  </span>
-                </div>
-                <div className="tab-theme-anim-card-options">
-                  <div className="tab-theme-anim-option-wrapper">
-                    <button 
-                      className={`tab-theme-anim-option ${!reducedMotion ? 'active' : ''}`}
-                      onClick={handleReducedMotionToggle}
-                      title={reducedMotion ? "Activa las animaciones de las pestañas" : "Desactiva las animaciones para mejorar el rendimiento y reducir distracciones"}
-                    >
-                      <i className="pi pi-eye-slash" style={{ width: '0.6875rem', display: 'inline-flex', justifyContent: 'center', flexShrink: 0 }}></i>
-                      <span>Animaciones</span>
-                      <div className={`tab-theme-mini-toggle ${!reducedMotion ? 'on' : ''}`} style={{ marginLeft: 'auto' }}></div>
-                    </button>
-                  </div>
-                  <div className="tab-theme-anim-speed-wrapper">
-                    <span style={{ 
-                      fontSize: '0.6875rem', 
-                      fontWeight: 500, 
-                      color: 'var(--ui-dialog-text)',
-                      marginBottom: '0.25rem',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '0.375rem',
-                      paddingLeft: '0.375rem'
-                    }}>
-                      <i className="pi pi-forward" style={{ fontSize: '0.6875rem', opacity: 0.7, width: '0.6875rem', display: 'inline-flex', justifyContent: 'center', flexShrink: 0 }}></i>
-                      Velocidad animaciones
-                    </span>
-                    <div 
-                      className="tab-theme-anim-speed"
-                      title="Controla la velocidad de las animaciones de las pestañas"
-                    >
-                      <select 
-                        className="tab-theme-speed-select-mini"
-                        value={animSpeed} 
-                        onChange={handleAnimSpeedChange}
-                      >
-                        <option value="slow">Lento</option>
-                        <option value="normal">Normal</option>
-                        <option value="fast">Rápido</option>
-                        <option value="turbo">Turbo</option>
-                      </select>
-                    </div>
-                  </div>
-                </div>
-              </div>
+            <div
+              style={{
+                ...getTabSampleStyle(activeTheme),
+                opacity: 0.55,
+                background: activeTheme.styles?.['--ui-tab-bg'] || 'transparent',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '8px',
+                padding: '7px 14px',
+                fontSize: 'var(--nt-text-sm)'
+              }}
+            >
+              <Icon name="FolderOpen" size={13} />
+              <span>SFTP</span>
+            </div>
+            <div
+              style={{
+                ...getTabSampleStyle(activeTheme),
+                opacity: 0.55,
+                background: activeTheme.styles?.['--ui-tab-bg'] || 'transparent',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '8px',
+                padding: '7px 14px',
+                fontSize: 'var(--nt-text-sm)'
+              }}
+            >
+              <Icon name="Server" size={13} />
+              <span>Producción</span>
             </div>
           </div>
         </div>
-      </div>
 
-      {/* Sección de Estilos de Pestañas (Layouts) */}
-      <div className="tab-theme-explore-section" style={{ marginBottom: '1rem' }}>
-        <div className="tab-theme-explore-header" style={{ flexWrap: 'wrap', gap: '0.5rem' }}>
-          <div className="tab-theme-explore-title">
-            <i className="pi pi-sliders-h" />
-            Estilos de Pestañas
-          </div>
-          <div className="tab-theme-category-filters" style={{ flexWrap: 'wrap' }}>
-            {tabLayoutsList.map((layout) => (
-              <button
-                key={layout.id}
-                type="button"
-                className={`tab-theme-category-pill ${selectedLayout === layout.id ? 'active' : ''}`}
-                onClick={() => handleLayoutSelect(layout.id)}
-                title={layout.description}
-              >
-                <span>{layout.name}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
+        <SettingRow
+          icon="LayoutTemplate"
+          label="Disposición de la barra de pestañas"
+          description="Elige cómo se alinean y separan las pestañas abiertas."
+          modified={selectedLayout !== 'default'}
+          onReset={() => handleLayoutSelect('default')}
+          control={
+            <div className="nt-segmented">
+              {tabLayoutsList.map((layout) => (
+                <button
+                  key={layout.id}
+                  type="button"
+                  className={`nt-segmented__btn ${selectedLayout === layout.id ? 'is-active' : ''}`}
+                  onClick={() => handleLayoutSelect(layout.id)}
+                  title={layout.description}
+                >
+                  {layout.name}
+                </button>
+              ))}
+            </div>
+          }
+        />
 
-      {/* Sección de Exploración */}
-      <div className="tab-theme-explore-section">
-        {/* Header con filtros */}
-        <div className="tab-theme-explore-header">
-          <div className="tab-theme-explore-title">
-            <i className="pi pi-th-large" />
-            Explorar Estilos
-          </div>
+        <SettingRow
+          icon="Activity"
+          label="Animaciones en pestañas"
+          description="Activa transiciones y efectos dinámicos en los estilos de pestañas animados."
+          onRowClick={() => handleReducedMotionToggle(reducedMotion)}
+          control={
+            <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--nt-space-2)' }}>
+              {!reducedMotion && (
+                <Dropdown
+                  value={animSpeed}
+                  options={SPEED_OPTIONS}
+                  onChange={(e) => handleAnimSpeedChange(e.value)}
+                  style={{ width: '132px' }}
+                />
+              )}
+              <Toggle checked={!reducedMotion} onChange={handleReducedMotionToggle} />
+            </div>
+          }
+        />
+      </SettingsSection>
 
-          {/* Pills de categoría */}
-          <div className="tab-theme-category-filters">
-            {CATEGORIES.map(category => {
+      <SettingsSection title="Estilos de pestañas">
+        <div className="nt-catalog-toolbar">
+          <div className="nt-segmented" role="tablist">
+            {CATEGORIES.map((category) => {
               const count = category.getKeys().length;
+              if (count === 0) return null;
               return (
                 <button
                   key={category.id}
-                  className={`tab-theme-category-pill ${selectedCategory === category.id ? 'active' : ''}`}
+                  type="button"
+                  role="tab"
+                  aria-selected={selectedCategory === category.id}
+                  className={`nt-segmented__btn ${selectedCategory === category.id ? 'is-active' : ''}`}
                   onClick={() => setSelectedCategory(category.id)}
                 >
-                  <span className="tab-theme-category-pill-icon">{category.icon}</span>
+                  {category.id === 'destacados' && <Icon name="Sparkles" size={13} />}
                   <span>{category.name}</span>
-                  <span className="tab-theme-category-pill-count">{count}</span>
+                  <span className="nt-segmented__count">{count}</span>
                 </button>
               );
             })}
           </div>
 
-          {/* Botón de columnas */}
-          <button
-            className="tab-theme-per-row-btn"
-            onClick={handleColsPerRowToggle}
-            title={`${colsPerRow} columnas. Clic para cambiar: 2 → 3 → 4 → 5 → 2...`}
-          >
-            <i className="pi pi-th-large" />
-          </button>
-        </div>
-
-        {/* Grid de temas */}
-        <div className="tab-theme-thumbnails-container">
-          <div className={`tab-theme-thumbnails-grid cols-${colsPerRow}`}>
-            {filteredThemes.map(({ key, theme }) => (
-              <div 
-                key={key}
-                className={`tab-theme-thumbnail ${selectedTheme === key ? 'active' : ''}`}
-                onClick={() => handleThemeSelect(key)}
-              >
-                {selectedTheme === key && (
-                  <div className="tab-theme-thumbnail-check">
-                    <i className="pi pi-check" />
-                  </div>
-                )}
-                
-                <div 
-                  className="tab-theme-thumbnail-preview"
-                  style={{ background: theme.preview?.background || theme.styles?.['--ui-tab-bg'] || 'var(--ui-content-bg)' }}
+          <div className="nt-catalog-toolbar__right">
+            <div className="nt-inline-search">
+              <Icon name="Search" size={14} className="nt-inline-search__icon" />
+              <input
+                type="text"
+                className="nt-inline-search__input"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Buscar estilo…"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  className="nt-inline-search__clear"
+                  onClick={() => setSearchQuery('')}
+                  title="Limpiar"
                 >
-                  <div 
-                    className="tab-theme-thumbnail-tab-sample"
-                    style={getTabSampleStyle(theme)}
-                  >
-                    <i className="pi pi-desktop" />
-                    <span>Terminal</span>
-                    <i className="pi pi-times close-icon" />
-                  </div>
-                </div>
+                  <Icon name="X" size={13} />
+                </button>
+              )}
+            </div>
 
-                <div className="tab-theme-thumbnail-info">
-                  <div className="tab-theme-thumbnail-name">{theme.name}</div>
-                  <div className="tab-theme-thumbnail-description">{theme.description}</div>
-                </div>
-              </div>
-            ))}
+            <div className="nt-segmented" title="Columnas por fila">
+              {[2, 3, 4].map((cols) => (
+                <button
+                  key={cols}
+                  type="button"
+                  className={`nt-segmented__btn ${colsPerRow === cols ? 'is-active' : ''}`}
+                  style={{ padding: '0 8px' }}
+                  onClick={() => {
+                    setColsPerRow(cols);
+                    localStorage.setItem(COLS_PER_ROW_KEY, String(cols));
+                  }}
+                >
+                  {cols}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
-      </div>
-    </div>
+
+        <div className="nt-picker-grid" style={{ '--nt-picker-cols': colsPerRow }}>
+          {filteredThemes.map(({ key, theme }) => {
+            const isActive = selectedTheme === key;
+            return (
+              <button
+                key={key}
+                type="button"
+                className={`nt-picker-card ${isActive ? 'is-active' : ''}`}
+                onClick={() => handleThemeSelect(key)}
+              >
+                <div
+                  className="nt-picker-card__thumb"
+                  style={{
+                    height: '72px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    background: theme.styles?.['--ui-tab-bar-bg'] || 'var(--ui-content-bg)'
+                  }}
+                >
+                  {isActive && (
+                    <span className="nt-picker-card__check">
+                      <Icon name="Check" size={12} />
+                    </span>
+                  )}
+                  <div
+                    style={{
+                      ...getTabSampleStyle(theme),
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '7px',
+                      padding: '6px 14px',
+                      fontSize: 'var(--nt-text-xs)',
+                      fontWeight: 500
+                    }}
+                  >
+                    <Icon name="SquareTerminal" size={12} />
+                    <span>Terminal</span>
+                    <Icon name="X" size={11} style={{ opacity: 0.65 }} />
+                  </div>
+                </div>
+                <div className="nt-picker-card__foot">
+                  <span className="nt-picker-card__title">{theme.name}</span>
+                  <p className="nt-picker-card__subtitle">{theme.description}</p>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </SettingsSection>
+    </SettingsPage>
   );
 };
 

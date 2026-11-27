@@ -3,8 +3,6 @@ import { Dropdown } from 'primereact/dropdown';
 import { Slider } from 'primereact/slider';
 import { statusBarThemes } from '../themes/status-bar-themes';
 import { statusBarIconThemes } from '../themes/statusbar-icon-themes';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faClock, faArrowDown, faArrowUp, faServer } from '@fortawesome/free-solid-svg-icons';
 import { useTranslation } from '../i18n/hooks/useTranslation';
 import {
   STATUSBAR_CONFIGURABLE_ITEMS,
@@ -12,48 +10,45 @@ import {
   DEFAULT_STATUSBAR_LAYOUT
 } from '../config/statusBarItems';
 import NodeTermAppIcon from './NodeTermAppIcon';
-import '../styles/components/status-bar-settings.css';
+import {
+  SettingsPage,
+  SettingsSection,
+  SettingRow,
+  notifySettingSaved
+} from './ui/SettingsPage';
+import Toggle from './ui/Toggle';
+import Button from './ui/Button';
+import Icon from './ui/Icon';
+import '../styles/components/ui/theme-pickers.css';
 
-// Storage keys
 const STORAGE_KEYS = {
-  // Global
   HEIGHT: 'basicapp_statusbar_height',
   POLLING_INTERVAL: 'statusBarPollingInterval',
   STATUSBAR_VISIBLE: 'homeTab_statusBarVisible',
-  // SSH
   SSH_THEME: 'basicapp_statusbar_theme',
   SSH_ICON_THEME: 'basicapp_ssh_statusbar_icon_theme',
-  // PowerShell
   POWERSHELL_THEME: 'localPowerShellStatusBarTheme',
   POWERSHELL_ICON_THEME: 'basicapp_powershell_statusbar_icon_theme',
-  // Linux
   LINUX_THEME: 'localLinuxStatusBarTheme',
   LINUX_ICON_THEME: 'basicapp_linux_statusbar_icon_theme',
-  // Docker
   DOCKER_THEME: 'localDockerStatusBarTheme',
   DOCKER_ICON_THEME: 'basicapp_docker_statusbar_icon_theme',
-  // Cygwin
   CYGWIN_THEME: 'localCygwinStatusBarTheme',
   CYGWIN_ICON_THEME: 'basicapp_cygwin_statusbar_icon_theme'
 };
 
-// Terminal types for Status Bar
 const TERMINAL_TYPES = [
-  { id: 'ssh', name: 'SSH', icon: 'pi pi-server', iconClass: 'ssh' },
-  { id: 'powershell', name: 'PowerShell', icon: 'pi pi-microsoft', iconClass: 'powershell' },
-  { id: 'linux', name: 'Linux / WSL', icon: 'pi pi-desktop', iconClass: 'linux' },
-  { id: 'docker', name: 'Docker', icon: 'pi pi-box', iconClass: 'docker' },
-  { id: 'cygwin', name: 'NodeTerm', icon: 'app', iconClass: 'cygwin' }
+  { id: 'ssh', name: 'SSH', icon: 'Server' },
+  { id: 'powershell', name: 'PowerShell', icon: 'SquareTerminal' },
+  { id: 'linux', name: 'Linux / WSL', icon: 'Terminal' },
+  { id: 'docker', name: 'Docker', icon: 'HardDrive' },
+  { id: 'cygwin', name: 'NodeTerm', icon: 'app' }
 ];
 
-// Preview tabs
-const PREVIEW_TABS = [
-  { id: 'ssh', label: 'SSH', icon: 'pi pi-server' },
-  { id: 'powershell', label: 'PS', icon: 'pi pi-microsoft' },
-  { id: 'linux', label: 'Linux', icon: 'pi pi-desktop' },
-  { id: 'docker', label: 'Docker', icon: 'pi pi-box' },
-  { id: 'cygwin', label: 'NodeTerm', icon: 'app' }
-];
+const POLLING_OPTIONS = [1, 2, 3, 4, 5, 6, 8, 10, 15, 20].map((s) => ({
+  label: `${s} s`,
+  value: s
+}));
 
 const StatusBarSettingsTab = ({
   statusBarTheme,
@@ -67,7 +62,6 @@ const StatusBarSettingsTab = ({
 }) => {
   const { t } = useTranslation('settings');
 
-  // Global settings
   const [statusBarHeight, setStatusBarHeight] = useState(() => {
     const saved = localStorage.getItem(STORAGE_KEYS.HEIGHT);
     return saved ? parseInt(saved, 10) : 32;
@@ -77,53 +71,47 @@ const StatusBarSettingsTab = ({
     return saved !== null ? saved === 'true' : true;
   });
 
-  // Theme per terminal type (colors)
   const [sshTheme, setSshTheme] = useState(() => statusBarTheme || 'Default Dark');
-  const [powershellTheme, setPowershellTheme] = useState(() =>
-    localStorage.getItem(STORAGE_KEYS.POWERSHELL_THEME) || 'Monokai'
+  const [powershellTheme, setPowershellTheme] = useState(
+    () => localStorage.getItem(STORAGE_KEYS.POWERSHELL_THEME) || 'Monokai'
   );
-  const [linuxTheme, setLinuxTheme] = useState(() =>
-    localStorage.getItem(STORAGE_KEYS.LINUX_THEME) || 'Dracula'
+  const [linuxTheme, setLinuxTheme] = useState(
+    () => localStorage.getItem(STORAGE_KEYS.LINUX_THEME) || 'Dracula'
   );
-  const [dockerTheme, setDockerTheme] = useState(() =>
-    localStorage.getItem(STORAGE_KEYS.DOCKER_THEME) || 'One Dark'
+  const [dockerTheme, setDockerTheme] = useState(
+    () => localStorage.getItem(STORAGE_KEYS.DOCKER_THEME) || 'One Dark'
   );
-  const [cygwinTheme, setCygwinTheme] = useState(() =>
-    localStorage.getItem(STORAGE_KEYS.CYGWIN_THEME) || 'Default Dark'
-  );
-
-  // Icon theme per terminal type
-  const [sshIconTheme, setSshIconTheme] = useState(() =>
-    localStorage.getItem(STORAGE_KEYS.SSH_ICON_THEME) || statusBarIconTheme || 'classic'
-  );
-  const [powershellIconTheme, setPowershellIconTheme] = useState(() =>
-    localStorage.getItem(STORAGE_KEYS.POWERSHELL_ICON_THEME) || 'classic'
-  );
-  const [linuxIconTheme, setLinuxIconTheme] = useState(() =>
-    localStorage.getItem(STORAGE_KEYS.LINUX_ICON_THEME) || 'classic'
-  );
-  const [dockerIconTheme, setDockerIconTheme] = useState(() =>
-    localStorage.getItem(STORAGE_KEYS.DOCKER_ICON_THEME) || 'classic'
-  );
-  const [cygwinIconTheme, setCygwinIconTheme] = useState(() =>
-    localStorage.getItem(STORAGE_KEYS.CYGWIN_ICON_THEME) || 'classic'
+  const [cygwinTheme, setCygwinTheme] = useState(
+    () => localStorage.getItem(STORAGE_KEYS.CYGWIN_THEME) || 'Default Dark'
   );
 
-  // Preview state
+  const [sshIconTheme, setSshIconTheme] = useState(
+    () => localStorage.getItem(STORAGE_KEYS.SSH_ICON_THEME) || statusBarIconTheme || 'classic'
+  );
+  const [powershellIconTheme, setPowershellIconTheme] = useState(
+    () => localStorage.getItem(STORAGE_KEYS.POWERSHELL_ICON_THEME) || 'classic'
+  );
+  const [linuxIconTheme, setLinuxIconTheme] = useState(
+    () => localStorage.getItem(STORAGE_KEYS.LINUX_ICON_THEME) || 'classic'
+  );
+  const [dockerIconTheme, setDockerIconTheme] = useState(
+    () => localStorage.getItem(STORAGE_KEYS.DOCKER_ICON_THEME) || 'classic'
+  );
+  const [cygwinIconTheme, setCygwinIconTheme] = useState(
+    () => localStorage.getItem(STORAGE_KEYS.CYGWIN_ICON_THEME) || 'classic'
+  );
+
   const [activePreviewTab, setActivePreviewTab] = useState('ssh');
 
-  // Options
-  const themeOptions = useMemo(() =>
-    Object.keys(statusBarThemes).map(name => ({ label: name, value: name })), []
+  const themeOptions = useMemo(
+    () => Object.keys(statusBarThemes).map((name) => ({ label: name, value: name })),
+    []
   );
-  const iconThemeOptions = useMemo(() =>
-    Object.entries(statusBarIconThemes).map(([key, theme]) => ({
-      label: theme.name,
-      value: key
-    })), []
+  const iconThemeOptions = useMemo(
+    () => Object.entries(statusBarIconThemes).map(([key, th]) => ({ label: th.name, value: key })),
+    []
   );
 
-  // Handlers for global settings
   const handleHeightChange = useCallback((value) => {
     setStatusBarHeight(value);
     localStorage.setItem(STORAGE_KEYS.HEIGHT, value.toString());
@@ -132,8 +120,9 @@ const StatusBarSettingsTab = ({
 
   const handlePollingIntervalChange = useCallback((value) => {
     const clampedValue = Math.max(1, Math.min(20, value || 1));
-    setStatusBarPollingInterval(clampedValue);
+    setStatusBarPollingInterval?.(clampedValue);
     localStorage.setItem(STORAGE_KEYS.POLLING_INTERVAL, clampedValue.toString());
+    notifySettingSaved();
   }, [setStatusBarPollingInterval]);
 
   const hiddenSet = useMemo(() => new Set(statusBarLayout.hidden || []), [statusBarLayout.hidden]);
@@ -142,13 +131,11 @@ const StatusBarSettingsTab = ({
     if (!setStatusBarLayout) return;
     setStatusBarLayout((prev) => {
       const hidden = new Set(prev.hidden || []);
-      if (hidden.has(itemId)) {
-        hidden.delete(itemId);
-      } else {
-        hidden.add(itemId);
-      }
+      if (hidden.has(itemId)) hidden.delete(itemId);
+      else hidden.add(itemId);
       return { ...prev, hidden: [...hidden] };
     });
+    notifySettingSaved();
   }, [setStatusBarLayout]);
 
   const handleMoveStatusBarItem = useCallback((itemId, direction) => {
@@ -162,28 +149,25 @@ const StatusBarSettingsTab = ({
       [order[index], order[targetIndex]] = [order[targetIndex], order[index]];
       return { ...prev, order };
     });
+    notifySettingSaved();
   }, [setStatusBarLayout]);
 
   const handleResetStatusBarLayout = useCallback(() => {
-    if (!setStatusBarLayout) return;
-    setStatusBarLayout({ ...DEFAULT_STATUSBAR_LAYOUT });
+    setStatusBarLayout?.({ ...DEFAULT_STATUSBAR_LAYOUT });
+    notifySettingSaved();
   }, [setStatusBarLayout]);
 
   const handleStatusBarVisibleChange = useCallback((checked) => {
     setStatusBarVisible(checked);
     localStorage.setItem(STORAGE_KEYS.STATUSBAR_VISIBLE, checked.toString());
-    // Disparar evento personalizado para que HomeTab lo detecte
-    window.dispatchEvent(new CustomEvent('statusbar-visibility-changed', {
-      detail: { visible: checked }
-    }));
-    // También disparar StorageEvent para compatibilidad con otras ventanas
+    window.dispatchEvent(new CustomEvent('statusbar-visibility-changed', { detail: { visible: checked } }));
     window.dispatchEvent(new StorageEvent('storage', {
       key: STORAGE_KEYS.STATUSBAR_VISIBLE,
       newValue: checked.toString()
     }));
+    notifySettingSaved();
   }, []);
 
-  // Get/Set theme for each terminal type
   const getThemeForType = useCallback((type) => {
     switch (type) {
       case 'ssh': return sshTheme;
@@ -210,52 +194,40 @@ const StatusBarSettingsTab = ({
     switch (type) {
       case 'ssh':
         setSshTheme(themeName);
-        setStatusBarTheme(themeName);
+        setStatusBarTheme?.(themeName);
         localStorage.setItem(STORAGE_KEYS.SSH_THEME, themeName);
         break;
       case 'powershell':
         setPowershellTheme(themeName);
         localStorage.setItem(STORAGE_KEYS.POWERSHELL_THEME, themeName);
-        window.dispatchEvent(new StorageEvent('storage', {
-          key: STORAGE_KEYS.POWERSHELL_THEME,
-          newValue: themeName
-        }));
+        window.dispatchEvent(new StorageEvent('storage', { key: STORAGE_KEYS.POWERSHELL_THEME, newValue: themeName }));
         break;
       case 'linux':
         setLinuxTheme(themeName);
         localStorage.setItem(STORAGE_KEYS.LINUX_THEME, themeName);
-        window.dispatchEvent(new StorageEvent('storage', {
-          key: STORAGE_KEYS.LINUX_THEME,
-          newValue: themeName
-        }));
+        window.dispatchEvent(new StorageEvent('storage', { key: STORAGE_KEYS.LINUX_THEME, newValue: themeName }));
         break;
       case 'docker':
         setDockerTheme(themeName);
         localStorage.setItem(STORAGE_KEYS.DOCKER_THEME, themeName);
-        window.dispatchEvent(new StorageEvent('storage', {
-          key: STORAGE_KEYS.DOCKER_THEME,
-          newValue: themeName
-        }));
+        window.dispatchEvent(new StorageEvent('storage', { key: STORAGE_KEYS.DOCKER_THEME, newValue: themeName }));
         break;
       case 'cygwin':
         setCygwinTheme(themeName);
         localStorage.setItem(STORAGE_KEYS.CYGWIN_THEME, themeName);
-        window.dispatchEvent(new StorageEvent('storage', {
-          key: STORAGE_KEYS.CYGWIN_THEME,
-          newValue: themeName
-        }));
+        window.dispatchEvent(new StorageEvent('storage', { key: STORAGE_KEYS.CYGWIN_THEME, newValue: themeName }));
         break;
       default: break;
     }
+    notifySettingSaved();
   }, [setStatusBarTheme]);
 
   const handleIconThemeChange = useCallback((type, iconThemeName) => {
     switch (type) {
       case 'ssh':
         setSshIconTheme(iconThemeName);
-        setStatusBarIconTheme(iconThemeName);
+        setStatusBarIconTheme?.(iconThemeName);
         localStorage.setItem(STORAGE_KEYS.SSH_ICON_THEME, iconThemeName);
-        // Also update global for backwards compatibility
         localStorage.setItem('basicapp_statusbar_icon_theme', iconThemeName);
         break;
       case 'powershell':
@@ -276,393 +248,289 @@ const StatusBarSettingsTab = ({
         break;
       default: break;
     }
+    notifySettingSaved();
   }, [setStatusBarIconTheme]);
-
-  // Get preview data
-  const getPreviewTheme = useCallback((type) => {
-    const themeName = getThemeForType(type);
-    return statusBarThemes[themeName] || statusBarThemes['Default Dark'];
-  }, [getThemeForType]);
-
-  const getPreviewIconTheme = useCallback((type) => {
-    const iconThemeName = getIconThemeForType(type);
-    return statusBarIconThemes[iconThemeName] || statusBarIconThemes.classic;
-  }, [getIconThemeForType]);
-
-  // Mini color palette preview
-  const ColorPaletteMini = ({ themeName }) => {
-    const theme = statusBarThemes[themeName];
-    if (!theme) return null;
-    const colors = theme.colors;
-    const paletteColors = [
-      colors.cpuBarColor,
-      colors.memoryBarColor,
-      colors.diskBarColor,
-      colors.networkDownColor,
-      colors.networkUpColor
-    ];
-    return (
-      <div className="statusbar-palette-mini">
-        {paletteColors.map((color, idx) => (
-          <div
-            key={idx}
-            className="statusbar-palette-dot"
-            style={{ background: color }}
-            title={color}
-          />
-        ))}
-      </div>
-    );
-  };
-
-  // Icon theme preview mini
-  const IconThemeMini = ({ iconThemeName }) => {
-    const theme = statusBarIconThemes[iconThemeName];
-    if (!theme) return null;
-    return (
-      <div className="statusbar-icons-mini">
-        <span style={{ color: theme.colors.cpu }}>{theme.icons.cpu}</span>
-        <span style={{ color: theme.colors.memory }}>{theme.icons.memory}</span>
-        <span style={{ color: theme.colors.disk }}>{theme.icons.disk}</span>
-      </div>
-    );
-  };
 
   const previewVisibleOrder = useMemo(
     () => getVisibleStatusBarOrder(statusBarLayout),
     [statusBarLayout]
   );
 
-  const renderPreviewItem = useCallback((itemId, type, colors, iconTheme) => {
+  const activeThemeName = getThemeForType(activePreviewTab);
+  const activeIconThemeName = getIconThemeForType(activePreviewTab);
+  const previewTheme = statusBarThemes[activeThemeName] || statusBarThemes['Default Dark'];
+  const previewIconTheme = statusBarIconThemes[activeIconThemeName] || statusBarIconThemes.classic;
+  const previewColors = previewTheme?.colors || {};
+
+  const renderPreviewItem = (itemId) => {
     const hostnames = {
       ssh: 'server-01',
       powershell: 'DESKTOP-PC',
       linux: 'ubuntu@wsl',
       docker: 'container-01',
-      cygwin: 'cygwin@win'
+      cygwin: 'nodeterm'
     };
     switch (itemId) {
       case 'host':
         return (
-          <div key="host" className="statusbar-preview-item">
-            <span style={{ color: colors.iconColor }}>🐧</span>
-            <span>{hostnames[type]}</span>
+          <div key="host" className="nt-statusbar-preview__item">
+            <Icon name="Terminal" size={12} style={{ color: previewColors.iconColor }} />
+            <span>{hostnames[activePreviewTab]}</span>
           </div>
         );
       case 'cpu':
         return (
-          <div key="cpu" className="statusbar-preview-item">
-            <span style={{ color: iconTheme.colors.cpu }}>{iconTheme.icons.cpu}</span>
-            <span>45%</span>
+          <div key="cpu" className="nt-statusbar-preview__item">
+            <span style={{ color: previewIconTheme.colors.cpu, display: 'inline-flex' }}>{previewIconTheme.icons.cpu}</span>
+            <span>24%</span>
             <div
-              className="statusbar-preview-gauge"
-              style={{ background: `linear-gradient(to right, ${colors.cpuBarColor} 45%, ${colors.border} 45%)` }}
+              className="nt-statusbar-preview__gauge"
+              style={{ background: `linear-gradient(to right, ${previewColors.cpuBarColor} 24%, ${previewColors.border} 24%)` }}
             />
           </div>
         );
       case 'memory':
         return (
-          <div key="memory" className="statusbar-preview-item">
-            <span style={{ color: iconTheme.colors.memory }}>{iconTheme.icons.memory}</span>
-            <span>2.1GB / 8GB</span>
+          <div key="memory" className="nt-statusbar-preview__item">
+            <span style={{ color: previewIconTheme.colors.memory, display: 'inline-flex' }}>{previewIconTheme.icons.memory}</span>
+            <span>4.2 / 16 GB</span>
           </div>
         );
       case 'gpu':
         return (
-          <div key="gpu" className="statusbar-preview-item">
-            <span style={{ color: iconTheme.colors.memory }}>GPU</span>
-            <span>4GB / 8GB</span>
+          <div key="gpu" className="nt-statusbar-preview__item">
+            <span style={{ color: previewIconTheme.colors.memory, fontWeight: 600 }}>GPU</span>
+            <span>3.1 / 12 GB</span>
           </div>
         );
       case 'network':
         return (
-          <div key="network" className="statusbar-preview-item">
-            <FontAwesomeIcon icon={faArrowDown} style={{ color: colors.networkDownColor, fontSize: '9px' }} />
-            <span>1.2MB/s</span>
-            <FontAwesomeIcon icon={faArrowUp} style={{ color: colors.networkUpColor, fontSize: '9px' }} />
-            <span>256KB/s</span>
+          <div key="network" className="nt-statusbar-preview__item">
+            <Icon name="ArrowDown" size={11} style={{ color: previewColors.networkDownColor }} />
+            <span>1.2 MB/s</span>
+            <Icon name="ArrowUp" size={11} style={{ color: previewColors.networkUpColor }} />
+            <span>256 KB/s</span>
           </div>
         );
       case 'diskLocal':
         return (
-          <div key="diskLocal" className="statusbar-preview-item">
-            <span style={{ color: iconTheme.colors.disk }}>{iconTheme.icons.disk}</span>
-            <span>Local 67%</span>
+          <div key="diskLocal" className="nt-statusbar-preview__item">
+            <span style={{ color: previewIconTheme.colors.disk, display: 'inline-flex' }}>{previewIconTheme.icons.disk}</span>
+            <span>Local 42%</span>
           </div>
         );
       case 'diskNetwork':
         return (
-          <div key="diskNetwork" className="statusbar-preview-item">
-            <span style={{ color: iconTheme.colors.disk }}>{iconTheme.icons.disk}</span>
-            <span>Red 42%</span>
+          <div key="diskNetwork" className="nt-statusbar-preview__item">
+            <span style={{ color: previewIconTheme.colors.disk, display: 'inline-flex' }}>{previewIconTheme.icons.disk}</span>
+            <span>Red 38%</span>
           </div>
         );
       case 'uptime':
         return (
-          <div key="uptime" className="statusbar-preview-item">
-            <FontAwesomeIcon icon={faClock} style={{ color: colors.iconColor, fontSize: '10px' }} />
+          <div key="uptime" className="nt-statusbar-preview__item">
+            <Icon name="Clock" size={11} style={{ color: previewColors.iconColor }} />
             <span>3d 12h</span>
           </div>
         );
       case 'ip':
         return (
-          <div key="ip" className="statusbar-preview-item">
-            <FontAwesomeIcon icon={faServer} style={{ color: colors.iconColor, fontSize: '10px' }} />
+          <div key="ip" className="nt-statusbar-preview__item">
+            <Icon name="Server" size={11} style={{ color: previewColors.iconColor }} />
             <span>192.168.1.100</span>
           </div>
         );
       case 'version':
         return (
-          <div key="version" className="statusbar-preview-item">
-            <span>v1.0.0</span>
+          <div key="version" className="nt-statusbar-preview__item">
+            <span>v1.8</span>
           </div>
         );
       default:
         return null;
     }
-  }, []);
-
-  const StatusBarPreview = ({ type }) => {
-    const theme = getPreviewTheme(type);
-    const iconTheme = getPreviewIconTheme(type);
-    if (!theme || !theme.colors) return null;
-    const colors = theme.colors;
-
-    return (
-      <div
-        className="statusbar-preview-bar"
-        style={{
-          background: colors.background,
-          color: colors.text,
-          borderColor: colors.border,
-          height: `${statusBarHeight}px`
-        }}
-      >
-        {previewVisibleOrder.map((itemId) => renderPreviewItem(itemId, type, colors, iconTheme))}
-      </div>
-    );
   };
 
   return (
-    <div className="statusbar-settings-container">
-      <div className="statusbar-settings-section statusbar-unified-section">
-        <div className="statusbar-section-header statusbar-section-header-compact">
-          <div className="statusbar-section-icon">
-            <i className="pi pi-sliders-h"></i>
-          </div>
-          <div className="statusbar-section-info">
-            <h3 className="statusbar-section-title">Barra de estado</h3>
-          </div>
-        </div>
-        <div className="statusbar-section-content statusbar-section-content-integrated">
-          <div className="statusbar-global-row statusbar-global-row-inline">
-            <div className="statusbar-setting-group">
-              <span className="statusbar-mini-label">Altura</span>
-              <div className="statusbar-height-control">
-                <Slider
-                  value={statusBarHeight}
-                  onChange={(e) => handleHeightChange(e.value)}
-                  min={20}
-                  max={48}
-                  step={2}
-                  className="statusbar-height-slider"
-                />
-                <span className="statusbar-height-value">{statusBarHeight}px</span>
-              </div>
-            </div>
-            <div className="statusbar-setting-group">
-              <span className="statusbar-mini-label">Actualización</span>
-              <div className="statusbar-update-control">
-                <Dropdown
-                  value={statusBarPollingInterval}
-                  options={[
-                    { label: '1s', value: 1 },
-                    { label: '2s', value: 2 },
-                    { label: '3s', value: 3 },
-                    { label: '4s', value: 4 },
-                    { label: '5s', value: 5 },
-                    { label: '6s', value: 6 },
-                    { label: '8s', value: 8 },
-                    { label: '10s', value: 10 },
-                    { label: '15s', value: 15 },
-                    { label: '20s', value: 20 }
-                  ]}
-                  onChange={(e) => handlePollingIntervalChange(e.value)}
-                  className="statusbar-update-dropdown"
-                  placeholder="Seleccionar"
-                />
-              </div>
-            </div>
-            <div className="statusbar-setting-group statusbar-toggle-group">
-              <span className="statusbar-mini-label statusbar-label-normal">Visible en inicio</span>
-              <div className="statusbar-network-disks-control">
-                <div
-                  className={`statusbar-toggle-switch ${statusBarVisible ? 'active' : ''}`}
-                  onClick={() => handleStatusBarVisibleChange(!statusBarVisible)}
-                  title={statusBarVisible ? t('statusBar.hideStatusBar') : t('statusBar.showStatusBar')}
-                  role="switch"
-                  aria-checked={statusBarVisible}
-                  aria-label={statusBarVisible ? t('statusBar.hideStatusBar') : t('statusBar.showStatusBar')}
-                />
-              </div>
-            </div>
-          </div>
-
-          <div className="statusbar-integrated-panel">
-          {/* Selector de Pestañas de Terminales */}
-          <div className="statusbar-preview-tabs">
+    <SettingsPage
+      title={t('sidebar.statusBar') || 'Barra de estado'}
+      description="Controla las métricas visibles, el intervalo de muestreo y la paleta por entorno de terminal."
+    >
+      <SettingsSection title="Apariencia por entorno">
+        <div className="nt-catalog-toolbar">
+          <div className="nt-segmented" role="tablist" aria-label="Entorno">
             {TERMINAL_TYPES.map((tab) => (
               <button
                 key={tab.id}
-                className={`statusbar-preview-tab ${activePreviewTab === tab.id ? 'active' : ''}`}
+                type="button"
+                role="tab"
+                aria-selected={activePreviewTab === tab.id}
+                className={`nt-segmented__btn ${activePreviewTab === tab.id ? 'is-active' : ''}`}
                 onClick={() => setActivePreviewTab(tab.id)}
               >
-                {tab.icon === 'app' || tab.id === 'cygwin' ? (
-                  <NodeTermAppIcon size={14} />
-                ) : (
-                  <i className={tab.icon}></i>
-                )}
-                {tab.name}
+                {tab.icon === 'app' ? <NodeTermAppIcon size={14} /> : <Icon name={tab.icon} size={14} />}
+                <span>{tab.name}</span>
               </button>
             ))}
           </div>
-
-          <div className="statusbar-preview-content">
-            <StatusBarPreview type={activePreviewTab} />
-
-            <div className="statusbar-items-editor">
-              <div className="statusbar-items-editor-head">
-                <span className="statusbar-items-editor-title">{t('statusBar.itemsSectionTitle')}</span>
-                <span className="statusbar-items-editor-hint">{t('statusBar.itemsSectionHint')}</span>
-                {setStatusBarLayout && (
-                  <button
-                    type="button"
-                    className="statusbar-items-reset-btn"
-                    onClick={handleResetStatusBarLayout}
-                    title={t('statusBar.resetLayout')}
-                  >
-                    <i className="pi pi-refresh" />
-                    {t('statusBar.resetLayout')}
-                  </button>
-                )}
-              </div>
-              <div className="statusbar-items-chips" role="list">
-                {(statusBarLayout.order || DEFAULT_STATUSBAR_LAYOUT.order).map((itemId, index, orderArr) => {
-                  const meta = STATUSBAR_CONFIGURABLE_ITEMS.find((item) => item.id === itemId);
-                  if (!meta) return null;
-                  const isVisible = !hiddenSet.has(itemId);
-                  const shortKey = meta.shortLabelKey || meta.labelKey;
-                  return (
-                    <div
-                      key={itemId}
-                      className={`statusbar-item-chip ${isVisible ? 'is-on' : 'is-off'}`}
-                      role="listitem"
-                      title={t(meta.labelKey)}
-                    >
-                      <button
-                        type="button"
-                        className="statusbar-item-chip-nudge"
-                        disabled={index === 0}
-                        onClick={() => handleMoveStatusBarItem(itemId, 'up')}
-                        aria-label={t('statusBar.moveUp')}
-                      >
-                        <i className="pi pi-chevron-left" />
-                      </button>
-                      <button
-                        type="button"
-                        className="statusbar-item-chip-label"
-                        onClick={() => handleToggleStatusBarItem(itemId)}
-                        aria-pressed={isVisible}
-                      >
-                        {t(shortKey)}
-                      </button>
-                      <button
-                        type="button"
-                        className="statusbar-item-chip-nudge"
-                        disabled={index === orderArr.length - 1}
-                        onClick={() => handleMoveStatusBarItem(itemId, 'down')}
-                        aria-label={t('statusBar.moveDown')}
-                      >
-                        <i className="pi pi-chevron-right" />
-                      </button>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Controles de Configuración del Terminal Activo */}
-            <div className="statusbar-active-config-row">
-              <div className="statusbar-theme-selector color-selector">
-                <span className="statusbar-selector-label">Paleta de Colores</span>
-                <Dropdown
-                  value={getThemeForType(activePreviewTab)}
-                  options={themeOptions}
-                  onChange={(e) => handleThemeChange(activePreviewTab, e.value)}
-                  placeholder="Seleccionar Tema"
-                  className="statusbar-dropdown-compact"
-                />
-                <ColorPaletteMini themeName={getThemeForType(activePreviewTab)} />
-              </div>
-
-              <div className="statusbar-theme-selector icon-selector">
-                <span className="statusbar-selector-label">Estilo de Iconos</span>
-                <Dropdown
-                  value={getIconThemeForType(activePreviewTab)}
-                  options={iconThemeOptions}
-                  onChange={(e) => handleIconThemeChange(activePreviewTab, e.value)}
-                  placeholder="Seleccionar Iconos"
-                  className="statusbar-dropdown-compact"
-                />
-                <IconThemeMini iconThemeName={getIconThemeForType(activePreviewTab)} />
-              </div>
-            </div>
-
-            {/* Detalle de Colores de la Paleta */}
-            <div className="statusbar-preview-info">
-              <div className="statusbar-preview-info-left">
-                <span>
-                  <i className="pi pi-palette"></i>
-                  Tema: {getThemeForType(activePreviewTab)}
-                </span>
-                <span>
-                  <i className="pi pi-star"></i>
-                  Iconos: {statusBarIconThemes[getIconThemeForType(activePreviewTab)]?.name || 'Clásico'}
-                </span>
-              </div>
-              <div className="statusbar-preview-palette">
-                {(() => {
-                  const theme = getPreviewTheme(activePreviewTab);
-                  if (!theme?.colors) return null;
-                  const colors = theme.colors;
-                  const paletteColors = [
-                    { name: 'Fondo', color: colors.background },
-                    { name: 'Texto', color: colors.text },
-                    { name: 'CPU', color: colors.cpuBarColor },
-                    { name: 'Memoria', color: colors.memoryBarColor },
-                    { name: 'Disco', color: colors.diskBarColor },
-                    { name: 'Red ↓', color: colors.networkDownColor },
-                    { name: 'Red ↑', color: colors.networkUpColor },
-                    { name: 'Iconos', color: colors.iconColor }
-                  ];
-                  return paletteColors.map((item, idx) => (
-                    <div
-                      key={idx}
-                      className="statusbar-palette-item"
-                      title={`${item.name}: ${item.color}`}
-                      style={{ background: item.color }}
-                    />
-                  ));
-                })()}
-              </div>
-            </div>
-          </div>
-          </div>
         </div>
-      </div>
-    </div>
+
+        <div className="nt-settings-preview">
+          <div className="nt-settings-preview__label">
+            <Icon name="Eye" size={12} />
+            <span>Vista previa ({statusBarHeight}px)</span>
+          </div>
+          {previewTheme?.colors && (
+            <div
+              className="nt-statusbar-preview"
+              style={{
+                background: previewColors.background,
+                color: previewColors.text,
+                borderColor: previewColors.border,
+                height: `${statusBarHeight}px`
+              }}
+            >
+              {previewVisibleOrder.map((id) => renderPreviewItem(id))}
+            </div>
+          )}
+        </div>
+
+        <SettingRow
+          icon="Palette"
+          label={`Paleta de colores (${TERMINAL_TYPES.find(x => x.id === activePreviewTab)?.name})`}
+          description="Colores de fondo, texto e indicadores de uso para este tipo de pestaña."
+          control={
+            <Dropdown
+              value={activeThemeName}
+              options={themeOptions}
+              onChange={(e) => handleThemeChange(activePreviewTab, e.value)}
+              style={{ minWidth: '210px' }}
+            />
+          }
+        />
+
+        <SettingRow
+          icon="Sparkles"
+          label="Estilo de iconos de telemetría"
+          description="Iconografía empleada para CPU, memoria y discos en la barra inferior."
+          control={
+            <Dropdown
+              value={activeIconThemeName}
+              options={iconThemeOptions}
+              onChange={(e) => handleIconThemeChange(activePreviewTab, e.value)}
+              style={{ minWidth: '210px' }}
+            />
+          }
+        />
+      </SettingsSection>
+
+      <SettingsSection
+        title={t('statusBar.itemsSectionTitle') || 'Elementos visibles y orden'}
+        description={t('statusBar.itemsSectionHint') || 'Haz clic en una métrica para mostrarla u ocultarla y usa las flechas para cambiar su posición.'}
+        action={
+          setStatusBarLayout ? (
+            <Button variant="ghost" size="sm" icon="RotateCcw" onClick={handleResetStatusBarLayout}>
+              {t('statusBar.resetLayout') || 'Restablecer orden'}
+            </Button>
+          ) : null
+        }
+        padded
+      >
+        <div className="nt-chip-list" role="list">
+          {(statusBarLayout.order || DEFAULT_STATUSBAR_LAYOUT.order).map((itemId, index, orderArr) => {
+            const meta = STATUSBAR_CONFIGURABLE_ITEMS.find((item) => item.id === itemId);
+            if (!meta) return null;
+            const isVisible = !hiddenSet.has(itemId);
+            const shortKey = meta.shortLabelKey || meta.labelKey;
+            return (
+              <div
+                key={itemId}
+                className={`nt-order-chip ${isVisible ? 'is-on' : 'is-off'}`}
+                role="listitem"
+                title={t(meta.labelKey)}
+              >
+                <button
+                  type="button"
+                  className="nt-order-chip__nudge"
+                  disabled={index === 0}
+                  onClick={() => handleMoveStatusBarItem(itemId, 'up')}
+                  aria-label={t('statusBar.moveUp')}
+                >
+                  <Icon name="ChevronLeft" size={12} />
+                </button>
+                <button
+                  type="button"
+                  className="nt-order-chip__label"
+                  onClick={() => handleToggleStatusBarItem(itemId)}
+                  aria-pressed={isVisible}
+                >
+                  {t(shortKey)}
+                </button>
+                <button
+                  type="button"
+                  className="nt-order-chip__nudge"
+                  disabled={index === orderArr.length - 1}
+                  onClick={() => handleMoveStatusBarItem(itemId, 'down')}
+                  aria-label={t('statusBar.moveDown')}
+                >
+                  <Icon name="ChevronRight" size={12} />
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      </SettingsSection>
+
+      <SettingsSection title="Preferencias globales">
+        <SettingRow
+          icon="PanelBottom"
+          label="Mostrar en la pestaña de inicio"
+          description="Mantiene visible la barra de estado inferior también en la pantalla principal."
+          modified={statusBarVisible !== true}
+          onReset={() => handleStatusBarVisibleChange(true)}
+          onRowClick={() => handleStatusBarVisibleChange(!statusBarVisible)}
+          control={<Toggle checked={statusBarVisible} onChange={handleStatusBarVisibleChange} />}
+        />
+
+        <SettingRow
+          icon="SlidersHorizontal"
+          label={`Altura de la barra: ${statusBarHeight}px`}
+          description="Ajusta el grosor vertical de la barra de estado entre 20px y 48px."
+          modified={statusBarHeight !== 32}
+          onReset={() => {
+            handleHeightChange(32);
+            notifySettingSaved();
+          }}
+        >
+          <Slider
+            value={statusBarHeight}
+            onChange={(e) => handleHeightChange(e.value)}
+            onSlideEnd={() => notifySettingSaved()}
+            min={20}
+            max={48}
+            step={2}
+            style={{ width: '100%' }}
+          />
+        </SettingRow>
+
+        <SettingRow
+          icon="Clock"
+          label="Intervalo de muestreo"
+          description="Cada cuántos segundos se consultan las métricas de sistema."
+          modified={statusBarPollingInterval !== 3}
+          onReset={() => handlePollingIntervalChange(3)}
+          control={
+            <Dropdown
+              value={statusBarPollingInterval}
+              options={POLLING_OPTIONS}
+              onChange={(e) => handlePollingIntervalChange(e.value)}
+              style={{ width: '140px' }}
+            />
+          }
+        />
+      </SettingsSection>
+    </SettingsPage>
   );
 };
 
 export default StatusBarSettingsTab;
-

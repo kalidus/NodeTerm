@@ -12,16 +12,13 @@
 @import './components/apps-tab.css';
 @import './components/ui/controls.css';
 @import './components/ui/settings-page.css';
-@import './components/terminal-settings.css';
+@import './components/ui/theme-pickers.css';
 @import './components/export-import-dialogs.css';
 @import './components/sync-settings-dialog.css';
-@import './components/status-bar-settings.css';
 @import './components/appearance-quick-panel.css';
 @import './components/unlock-screen.css';
 @import './components/splash-screen.css';
-@import './components/theme-selector.css';
 @import './components/iron-rdp-toolbar.css';
-@import './components/users-settings.css';
 /* network-tool-header.css: lo carga NetworkToolHeader (lazy tab) — no reinyectar en idle */
 
 /* --- Pages --- */
