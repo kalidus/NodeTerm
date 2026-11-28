@@ -62,51 +62,16 @@ body.theme-transitioning .content-main {
 
 /* Ocultar scrollbar de herramientas (ToolsSidebar) */
 .tools-sidebar-scroll-container {
-  scrollbar-width: none !important; /* Firefox */
-  -ms-overflow-style: none !important; /* IE 10+ */
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
 }
 .tools-sidebar-scroll-container::-webkit-scrollbar {
-  display: none !important; /* WebKit (Chrome, Safari, Edge) */
-}
-
-/* Árbol de la sidebar */
-.sidebar-tree {
-  background: var(--ui-sidebar-bg) !important;
-  color: var(--ui-sidebar-text) !important;
-}
-
-/* Nodos del árbol */
-.sidebar-tree .p-tree {
-  background: var(--ui-sidebar-bg) !important;
-  color: var(--ui-sidebar-text) !important;
-}
-
-.sidebar-tree .p-treenode {
-  background: var(--ui-sidebar-bg) !important;
-}
-
-.sidebar-tree .p-treenode-content {
-  background: transparent !important;
-  color: var(--ui-sidebar-text) !important;
-}
-
-.sidebar-tree .p-treenode-content:hover::after {
-  background: var(--ui-sidebar-hover) !important;
-}
-
-.sidebar-tree .p-treenode-content.p-highlight::after {
-  background: var(--ui-sidebar-selected) !important;
-}
-
-.sidebar-tree .p-treenode-content.p-highlight:hover::after {
-  background: var(--ui-sidebar-selected) !important;
+  display: none !important;
 }
 
 /* Botones de acción de la sidebar */
 .sidebar-action-button {
   background: var(--ui-sidebar-button-bg, var(--ui-sidebar-bg)) !important;
-  /* Fallback para navegadores sin color-mix: */
-  /* background: rgba(0,0,0,0.06) !important; */
   color: var(--ui-sidebar-button-text, var(--ui-sidebar-text)) !important;
   border: none !important;
   box-shadow: 0 1px 4px 0 rgba(0,0,0,0.04);
@@ -144,38 +109,21 @@ body.theme-transitioning .content-main {
   border: 1px solid var(--ui-sidebar-border) !important;
 }
 
-/* Iconos específicos */
-.sidebar-tree .p-treenode-icon {
+/* Iconos y labels del árbol */
+.sidebar-tree :is(.p-treenode-icon, .p-tree-toggler, .p-treenode-label) {
   color: var(--ui-sidebar-text) !important;
 }
 
-.sidebar-tree .p-tree-toggler {
-  color: var(--ui-sidebar-text) !important;
-}
-
-/* Regla movida a themeManager.js para usar color directo del tema */
-
-/* Label de los nodos */
-.sidebar-tree .p-treenode-label {
-  color: var(--ui-sidebar-text) !important;
-}
-
-.sidebar-tree .p-treenode-content.p-highlight .p-treenode-label,
-.sidebar-tree .p-treenode-content.p-highlight .node-label,
-.sidebar-tree .p-treenode-content.p-highlight .p-treenode-icon,
-.sidebar-tree .p-treenode-content.p-highlight .p-tree-toggler,
-.sidebar-tree .p-treenode-content.p-highlight .p-tree-toggler-icon,
-.sidebar-tree .p-treenode-content.p-highlight .pi,
-.sidebar-tree .p-treenode-content.p-highlight div,
-.sidebar-tree .p-treenode-content.p-highlight i,
-.sidebar-tree .p-treenode-content.p-highlight span {
+.sidebar-tree .p-treenode-content.p-highlight :is(.p-treenode-label, .node-label, .p-treenode-icon, .p-tree-toggler, .p-tree-toggler-icon, .pi, div, i, span) {
   color: var(--ui-sidebar-selected-text) !important;
 }
 
 /* Connection indicators */
 .connection-indicator {
-  margin-left: 8px;
+  margin-left: 4px;
+  margin-right: 4px;
   font-size: 8px;
+  transition: color 0.3s ease;
 }
 
 .connection-indicator.connected {
@@ -190,55 +138,18 @@ body.theme-transitioning .content-main {
   color: #6b7280 !important;
 }
 
-/* Forzar tamaño de fuente en el árbol de sesiones */
-.sidebar-tree {
+.connection-indicator.unknown {
+  color: #ffc107;
+}
+
+/* Herencia tipográfica en el árbol de sesiones */
+.sidebar-tree,
+.sidebar-tree :is(.p-tree, .p-treenode, .p-treenode-content, .p-tree-filter, .pi, .p-tree-filter-container .p-inputtext, .p-treenode-content .connection-indicator) {
   font-size: inherit !important;
 }
 
-.sidebar-tree .p-tree {
-  font-size: inherit !important;
-}
-
-.sidebar-tree .p-treenode {
-  font-size: inherit !important;
-}
-
-.sidebar-tree .p-treenode-content {
-  font-size: inherit !important;
-}
-
-.sidebar-tree .p-treenode-label {
+.sidebar-tree :is(.p-treenode-label, .p-tree .p-treenode-content .p-treenode-label, .node-label) {
   font-family: inherit !important;
-  font-size: inherit !important;
-}
-
-.sidebar-tree .p-tree .p-treenode-content .p-treenode-label {
-  font-family: inherit !important;
-  font-size: inherit !important;
-}
-
-.sidebar-tree .p-tree .p-treenode {
-  font-size: inherit !important;
-}
-
-.sidebar-tree .p-tree-filter-container .p-inputtext {
-  font-size: inherit !important;
-}
-
-.sidebar-tree .p-tree-filter {
-  font-size: inherit !important;
-}
-
-.sidebar-tree .pi {
-  font-size: inherit !important;
-}
-
-.sidebar-tree .node-label {
-  font-family: inherit !important;
-  font-size: inherit !important;
-}
-
-.sidebar-tree .p-treenode-content .connection-indicator {
   font-size: inherit !important;
 }
 
@@ -443,30 +354,6 @@ body.theme-transitioning .content-main {
 .sidebar-tree .p-tree-filter-container {
   border: 1px solid var(--surface-d) !important;
   border-radius: 6px;
-}
-
-/* Indicadores de estado de conexión SSH */
-.connection-indicator {
-  font-size: 8px;
-  margin-left: 4px;
-  margin-right: 4px;
-  transition: color 0.3s ease;
-}
-
-.connection-indicator.connected {
-  color: #28a745; /* Verde */
-}
-
-.connection-indicator.error {
-  color: #dc3545; /* Rojo */
-}
-
-.connection-indicator.disconnected {
-  color: #6c757d; /* Gris */
-}
-
-.connection-indicator.unknown {
-  color: #ffc107; /* Amarillo */
 }
 
 /* Sin hueco extra entre filas (como el explorador de Cursor) */
@@ -769,127 +656,59 @@ body.theme-transitioning .content-main {
 }
 
 /* Colores de iconos personalizados */
-/* Los colores de carpetas e iconos ahora se manejan por tema específico */
 .sidebar-tree .pi-desktop {
-  color: #42a5f5 !important; /* Azul fijo para iconos de sesión */
+  color: #42a5f5 !important;
 }
 
-/* FORZAR COLOR PERSONALIZADO DE CARPETAS - MÁXIMA AGRESIVIDAD */
-/* Regla base para todos los iconos de carpeta con color personalizado */
-/* Solo aplicar a iconos que NO sean SVG */
 .sidebar-tree span[data-folder-color]:not(svg) {
   color: inherit !important;
 }
 
-/* Reglas específicas para cada color - Solo para iconos NO SVG */
-.sidebar-tree span[data-folder-color="#28a745"]:not(svg) {
-  color: #28a745 !important;
-}
-
-.sidebar-tree span[data-folder-color="#dc3545"]:not(svg) {
-  color: #dc3545 !important;
-}
-
-.sidebar-tree span[data-folder-color="#fd7e14"]:not(svg) {
-  color: #fd7e14 !important;
-}
-
-.sidebar-tree span[data-folder-color="#ff6b6b"]:not(svg) {
-  color: #ff6b6b !important;
-}
-
-.sidebar-tree span[data-folder-color="#6f42c1"]:not(svg) {
-  color: #6f42c1 !important;
-}
-
-.sidebar-tree span[data-folder-color="#e83e8c"]:not(svg) {
-  color: #e83e8c !important;
-}
-
-.sidebar-tree span[data-folder-color="#ffc107"]:not(svg) {
-  color: #ffc107 !important;
-}
-
-.sidebar-tree span[data-folder-color="#17a2b8"]:not(svg) {
-  color: #17a2b8 !important;
-}
-
-.sidebar-tree span[data-folder-color="#6c757d"]:not(svg) {
-  color: #6c757d !important;
-}
-
-.sidebar-tree span[data-folder-color="#6610f2"]:not(svg) {
-  color: #6610f2 !important;
-}
-
-.sidebar-tree span[data-folder-color="#20c997"]:not(svg) {
-  color: #20c997 !important;
-}
-
-.sidebar-tree span[data-folder-color="#007ad9"]:not(svg) {
-  color: #007ad9 !important;
-}
-
-.sidebar-tree span[data-folder-color="#5e81ac"]:not(svg) {
-  color: #5e81ac !important;
-}
-
-/* Reglas adicionales con mayor especificidad - Solo para iconos NO SVG */
-.sidebar-tree .p-tree span[data-folder-color]:not(svg) {
-  color: inherit !important;
-}
-
-.sidebar-tree .p-tree .p-treenode span[data-folder-color]:not(svg) {
-  color: inherit !important;
-}
-
-.sidebar-tree .p-tree .p-treenode .p-treenode-content span[data-folder-color]:not(svg) {
-  color: inherit !important;
-}
-
-/* Forzar color usando CSS custom properties - Solo para iconos NO SVG */
 .sidebar-tree span[style*="--icon-color"]:not(svg) {
   color: var(--icon-color) !important;
 }
 
-/* DEBUG: CSS extremadamente agresivo para debugging - Solo para iconos NO SVG */
-.sidebar-tree span[data-debug]:not(svg) {
-  color: red !important;
-  background: yellow !important;
-  border: 2px solid red !important;
-}
+.sidebar-tree span[data-folder-color="#28a745"]:not(svg) { color: #28a745 !important; }
+.sidebar-tree span[data-folder-color="#dc3545"]:not(svg) { color: #dc3545 !important; }
+.sidebar-tree span[data-folder-color="#fd7e14"]:not(svg) { color: #fd7e14 !important; }
+.sidebar-tree span[data-folder-color="#ff6b6b"]:not(svg) { color: #ff6b6b !important; }
+.sidebar-tree span[data-folder-color="#6f42c1"]:not(svg) { color: #6f42c1 !important; }
+.sidebar-tree span[data-folder-color="#e83e8c"]:not(svg) { color: #e83e8c !important; }
+.sidebar-tree span[data-folder-color="#ffc107"]:not(svg) { color: #ffc107 !important; }
+.sidebar-tree span[data-folder-color="#17a2b8"]:not(svg) { color: #17a2b8 !important; }
+.sidebar-tree span[data-folder-color="#6c757d"]:not(svg) { color: #6c757d !important; }
+.sidebar-tree span[data-folder-color="#6610f2"]:not(svg) { color: #6610f2 !important; }
+.sidebar-tree span[data-folder-color="#20c997"]:not(svg) { color: #20c997 !important; }
+.sidebar-tree span[data-folder-color="#007ad9"]:not(svg) { color: #007ad9 !important; }
+.sidebar-tree span[data-folder-color="#5e81ac"]:not(svg) { color: #5e81ac !important; }
 
-/* Forzar color específico para debugging - Solo para iconos NO SVG */
-.sidebar-tree span[data-folder-color="#28a745"]:not(svg) {
-  color: #28a745 !important;
-  background: rgba(40, 167, 69, 0.1) !important;
-}
-
-.sidebar-tree span[data-folder-color="#dc3545"]:not(svg) {
-  color: #dc3545 !important;
-  background: rgba(220, 53, 69, 0.1) !important;
-}
-
-.sidebar-tree span[data-folder-color="#fd7e14"]:not(svg) {
-  color: #fd7e14 !important;
-  background: rgba(253, 126, 20, 0.1) !important;
-}
-
-.sidebar-tree span[data-folder-color="#ff6b6b"]:not(svg) {
-  color: #ff6b6b !important;
-  background: rgba(255, 107, 107, 0.1) !important;
-}
-
-/* CSS con máxima especificidad posible - Solo para iconos NO SVG */
-.sidebar-container .sidebar-tree .p-tree .p-treenode .p-treenode-content span[data-folder-color]:not(svg) {
+.sidebar-tree :is(.pi-folder, .pi-folder-open) {
   color: inherit !important;
 }
 
-/* Forzar todos los iconos de carpeta */
-.sidebar-tree .pi-folder,
-.sidebar-tree .pi-folder-open {
-  color: inherit !important;
+/* Iconos de tipos de archivo en LocalFileExplorerSidebar / RemoteFileExplorerSidebar */
+.file-icon {
+  font-size: 1.25rem;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
+.directory-icon { color: var(--theme-primary, #667eea); }
+.symlink-icon, .file-audio-icon { color: #8b5cf6; }
+.file-pdf-icon { color: #ef4444; }
+.file-doc-icon { color: #3b82f6; }
+.file-excel-icon { color: #10b981; }
+.file-image-icon { color: #f59e0b; }
+.file-video-icon { color: #ec4899; }
+.file-code-icon { color: #06b6d4; }
+.file-web-icon { color: #f97316; }
+.file-archive-icon { color: #78716c; }
+.file-executable-icon { color: #dc2626; }
+.file-config-icon { color: #6366f1; }
+.file-database-icon { color: #14b8a6; }
+.file-generic-icon { color: var(--ui-sidebar-text, #9ca3af); opacity: 0.7; }
 /* Color de toggler (flecha) */
 .sidebar-tree .p-tree-toggler {
   margin-right: 4px !important;
@@ -1017,64 +836,14 @@ body.theme-transitioning .content-main {
   background: var(--ui-hover-bg, rgba(255, 255, 255, 0.1)) !important;
 }
 
-/* === Filesystem explorer estilos === */
-.filesystem-tree-root {
-  background: transparent !important;
-  border: none !important;
-  padding: 0 !important;
-  color: inherit !important;
-}
-.filesystem-tree .p-treenode {
-  margin: 0 !important;
-  width: 100%;
-  box-sizing: border-box;
-}
-.filesystem-tree .p-treenode-content {
-  padding: 0 !important;
-  width: 100%;
-  box-sizing: border-box;
-  border-radius: 0;
-  background: transparent !important;
-  border: none !important;
-}
-.filesystem-tree .p-treenode-icon {
-  display: none !important;
-}
-.filesystem-tree .filesystem-node {
-  background: transparent;
-  width: 100%;
-  box-sizing: border-box;
-}
-.filesystem-tree .p-treenode-content:focus-visible {
-  outline: none !important;
-  box-shadow: none !important;
-}
-.filesystem-tree .p-treenode-children {
-  padding-left: var(--tree-indent, 20px) !important;
-}
-.filesystem-tree .pi-folder,
-.filesystem-tree .pi-file {
-  color: inherit;
-}
-.filesystem-tree .pi-folder {
-  color: #8bc34a;
-}
-
 /* === ESTILOS DE SCROLL === */
 
-/* Ocultar completamente el scrollbar en WebKit (Chrome, Safari, Edge) */
-.p-tree::-webkit-scrollbar,
-.sidebar-tree::-webkit-scrollbar,
-.tree-container::-webkit-scrollbar,
-.p-tree .p-tree-container::-webkit-scrollbar {
+/* Ocultar completamente el scrollbar en WebKit y Firefox */
+:is(.p-tree, .sidebar-tree, .tree-container, .p-tree .p-tree-container)::-webkit-scrollbar {
   display: none !important;
 }
 
-/* Firefox scrollbar - completamente invisible */
-.p-tree,
-.sidebar-tree,
-.tree-container,
-.p-tree .p-tree-container {
+:is(.p-tree, .sidebar-tree, .tree-container, .p-tree .p-tree-container) {
   scrollbar-width: none !important;
   -ms-overflow-style: none !important;
 }
@@ -1087,21 +856,6 @@ body.theme-transitioning .content-main {
   transition: opacity 0.2s ease !important;
 }
 
-/* Fondo sólido para la toolbar superior del sidebar (evita “fade/blur” lateral) */
-.sidebar-top-toolbar {
-  background: var(--ui-sidebar-bg, #1a1b26) !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-  box-shadow: none !important;
-  filter: none !important;
-  height: var(--tab-bar-height, 34px) !important;
-  min-height: var(--tab-bar-height, 34px) !important;
-  box-sizing: border-box !important;
-  padding: 0 10px !important;
-  display: flex !important;
-  align-items: center !important;
-}
-
 .sidebar-action-button.glass-button:hover {
   opacity: 0.7 !important;
   background: transparent !important;
@@ -1110,18 +864,11 @@ body.theme-transitioning .content-main {
   transform: none !important;
 }
 
-/* Estilo especial para botón key (amarillo) */
 .sidebar-action-button.glass-button.key-button {
   color: #ffc107 !important;
 }
 
-.sidebar-action-button.glass-button.key-button:hover {
-  background: transparent !important;
-  box-shadow: none !important;
-}
-
 /* === ESTILOS PARA LOCAL FILE EXPLORER SIDEBAR === */
-/* Asegurar que el componente local file explorer se adapte al ancho */
 .local-file-explorer-sidebar {
   width: 100% !important;
   max-width: 100% !important;
@@ -1132,14 +879,12 @@ body.theme-transitioning .content-main {
   height: 100% !important;
 }
 
-/* Header del local file explorer */
 .local-file-explorer-sidebar > div:first-child {
   width: 100% !important;
   box-sizing: border-box !important;
   flex-shrink: 0 !important;
 }
 
-/* Contenedor del árbol en local file explorer */
 .local-file-explorer-sidebar .tree-container {
   width: 100% !important;
   max-width: 100% !important;
@@ -1151,40 +896,21 @@ body.theme-transitioning .content-main {
   overflow-x: hidden !important;
 }
 
-/* Árbol dentro del local file explorer */
-.local-file-explorer-sidebar .sidebar-tree {
-  width: 100% !important;
+.local-file-explorer-sidebar :is(.sidebar-tree, span) {
   max-width: 100% !important;
   box-sizing: border-box !important;
 }
 
-/* Asegurar que los textos se trunquen correctamente */
-.local-file-explorer-sidebar span {
-  max-width: 100% !important;
-  box-sizing: border-box !important;
-}
-
-/* Footer del local file explorer - siempre visible */
-.local-file-explorer-sidebar > div:last-child {
-  flex-shrink: 0 !important;
-  width: 100% !important;
-  box-sizing: border-box !important;
-  min-height: 48px !important;
-  display: flex !important;
-  align-items: center !important;
-}
-
-/* Asegurar que el footer interno también sea visible */
+.local-file-explorer-sidebar > div:last-child,
 .local-file-explorer-sidebar .sidebar-footer {
+  flex-shrink: 0 !important;
   width: 100% !important;
   box-sizing: border-box !important;
-  flex-shrink: 0 !important;
   min-height: 48px !important;
   display: flex !important;
   align-items: center !important;
 }
 
-/* Colores de iconos en el footer del local file explorer */
 .local-file-explorer-sidebar .sidebar-footer {
   background: var(--ui-sidebar-bg) !important;
   border-top: 1px solid var(--ui-sidebar-border) !important;
@@ -1195,90 +921,13 @@ body.theme-transitioning .content-main {
   background: transparent !important;
 }
 
-.local-file-explorer-sidebar .sidebar-footer .sidebar-action-button span {
-  color: var(--ui-sidebar-text) !important;
-}
-
-.local-file-explorer-sidebar .sidebar-footer .sidebar-action-button span svg {
-  fill: var(--ui-sidebar-text) !important;
-  color: var(--ui-sidebar-text) !important;
-}
-
-.local-file-explorer-sidebar .sidebar-footer .sidebar-action-button .p-button-icon {
-  color: var(--ui-sidebar-text) !important;
-}
-
 .local-file-explorer-sidebar .sidebar-footer .sidebar-action-button:hover {
   background: var(--ui-sidebar-hover) !important;
 }
 
-.local-file-explorer-sidebar .sidebar-footer .sidebar-action-button:hover span {
+.local-file-explorer-sidebar .sidebar-footer .sidebar-action-button :is(span, .p-button-icon, span svg) {
   color: var(--ui-sidebar-text) !important;
-}
-
-.local-file-explorer-sidebar .sidebar-footer .sidebar-action-button:hover span svg {
   fill: var(--ui-sidebar-text) !important;
-  color: var(--ui-sidebar-text) !important;
-}
-
-/* ═══════════════════════════════════════════════════════
-   UNIFIED TABBED SIDEBAR HEADER
-   ═══════════════════════════════════════════════════════ */
-.sidebar-unified-header {
-  flex-shrink: 0;
-  user-select: none;
-}
-
-/* Tab row (legacy) */
-.sidebar-unified-header > div:first-child {
-  border-bottom: none;
-}
-
-/* Individual tab buttons */
-.sidebar-unified-header button {
-  position: relative;
-  font-family: inherit;
-  min-width: 0;
-}
-
-.sidebar-unified-header button:hover {
-  color: rgba(255, 255, 255, 0.75) !important;
-  background: rgba(255, 255, 255, 0.04) !important;
-}
-
-.sidebar-unified-header button:focus {
-  outline: none;
-}
-
-/* Toolbar row — flat, no pill glass background */
-.sidebar-unified-header .sidebar-action-glass-group {
-  background: transparent !important;
-  border: none !important;
-  box-shadow: none !important;
-  border-radius: 0 !important;
-  padding: 4px 8px 5px !important;
-}
-
-/* Toolbar buttons in unified header keep the individual glass pill style */
-.sidebar-unified-header .sidebar-action-glass-group .p-button.sidebar-action-button.glass-button {
-  background: rgba(255, 255, 255, 0.05) !important;
-  border: 1px solid rgba(255, 255, 255, 0.10) !important;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2) !important;
-  border-radius: 8px !important;
-  transition: opacity 0.18s ease !important;
-}
-
-.sidebar-unified-header .sidebar-action-glass-group .p-button.sidebar-action-button.glass-button:hover {
-  background: rgba(255, 255, 255, 0.10) !important;
-  border-color: rgba(255, 255, 255, 0.18) !important;
-  transform: translateY(-1px) !important;
-  opacity: 1 !important;
-}
-
-/* Active state for toolbar buttons */
-.sidebar-unified-header .sidebar-action-glass-group .p-button.sidebar-action-button.glass-button.active {
-  background: rgba(139, 195, 74, 0.12) !important;
-  border-color: rgba(139, 195, 74, 0.35) !important;
 }
 
 /* ═══════════════════════════════════════════════════════
@@ -1423,27 +1072,8 @@ body.theme-transitioning .content-main {
   will-change: auto !important;
 }
 
-/* Legacy alias por si queda alguna referencia */
-.sidebar-panel-collapsed {
-  position: absolute !important;
-  left: 0 !important;
-  top: 0 !important;
-  width: 280px !important;
-  min-width: 280px !important;
-  max-width: 280px !important;
-  height: 100% !important;
-  visibility: hidden !important;
-  opacity: 1 !important;
-  pointer-events: none !important;
-  overflow: hidden !important;
-  border: none !important;
-  padding: 0 !important;
-  z-index: -1 !important;
-  transition: none !important;
-}
-
 /* Subtle border between rail and panel only when panel is open */
-.sidebar-icon-rail + .sidebar-panel:not(.sidebar-panel-hidden-layout):not(.sidebar-panel-collapsed) {
+.sidebar-icon-rail + .sidebar-panel:not(.sidebar-panel-hidden-layout) {
   border-left: 1px solid var(--ui-sidebar-border, rgba(255, 255, 255, 0.06));
 }
 

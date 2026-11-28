@@ -7,7 +7,7 @@
 @import './components/folder-dialog.css';
 /* password-manager-sidebar.css: lo carga PasswordManagerSidebar (lazy) — no reinyectar en idle */
 @import './components/password-tab-content.css';
-@import './components/anything-llm.css';
+@import './components/ai-webview-tabs.css';
 @import './components/apps-tab.css';
 @import './components/ui/controls.css';
 @import './components/ui/settings-page.css';
@@ -22,4 +22,3 @@
 
 /* --- Pages --- */
 @import './pages/dashboard.css';
-@import './pages/file-explorer.css';

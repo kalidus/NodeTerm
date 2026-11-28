@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { Button } from 'primereact/button';
 import { ProgressSpinner } from 'primereact/progressspinner';
 import { useTranslation } from '../i18n/hooks/useTranslation';
-import '../styles/components/open-webui.css';
+import '../styles/components/ai-webview-tabs.css';
 
 const INITIAL_STATUS = {
   phase: 'init',

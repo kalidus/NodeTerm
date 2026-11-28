@@ -11,7 +11,7 @@ import { TabView, TabPanel } from 'primereact/tabview';
 import { Card } from 'primereact/card';
 import { useTranslation } from '../i18n/hooks/useTranslation';
 import AppDialog from './ui/AppDialog';
-import '../styles/components/anything-llm.css';
+import '../styles/components/ai-webview-tabs.css';
 
 const INITIAL_STATUS = {
   phase: 'init',

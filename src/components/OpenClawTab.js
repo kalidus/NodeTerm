@@ -3,7 +3,7 @@ import { Button } from 'primereact/button';
 import { ProgressSpinner } from 'primereact/progressspinner';
 import { Toast } from 'primereact/toast';
 import { useTranslation } from '../i18n/hooks/useTranslation';
-import '../styles/components/agent-zero.css';
+import '../styles/components/ai-webview-tabs.css';
 
 const INITIAL_STATUS = {
   phase: 'init',

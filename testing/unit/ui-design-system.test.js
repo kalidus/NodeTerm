@@ -157,6 +157,11 @@ describe('Salvaguardas del sistema de diseño UI (--nt-*)', () => {
       'theme-selector.css',
       'tab-theme-selector.css',
       'ai-clients-tab.css',
+      'file-explorer.css',
+      'open-webui.css',
+      'anything-llm.css',
+      'agent-zero.css',
+      'libre-chat.css',
       'main.css'
     ];
 
@@ -226,12 +231,12 @@ describe('Salvaguardas del sistema de diseño UI (--nt-*)', () => {
     }
 
     assert.ok(
-      totalLines <= 48500,
-      `El volumen total de src/styles/ (${totalLines} líneas) supera el presupuesto máximo (48500)`
+      totalLines <= 46500,
+      `El volumen total de src/styles/ (${totalLines} líneas) supera el presupuesto máximo (46500)`
     );
     assert.ok(
-      totalImportant <= 4150,
-      `El número total de !important en src/styles/ (${totalImportant}) supera el presupuesto máximo (4150)`
+      totalImportant <= 3900,
+      `El número total de !important en src/styles/ (${totalImportant}) supera el presupuesto máximo (3900)`
     );
   });
 });

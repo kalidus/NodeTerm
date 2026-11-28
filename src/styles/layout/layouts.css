@@ -146,66 +146,20 @@ body.layout-cyberpunk *::-webkit-scrollbar-thumb:hover {
 }
 
 /* Titlebar: color del tema en todos los estilos de apariencia */
-body.layout-default .title-bar,
-body.layout-modern-custom .title-bar,
-body.layout-cyberpunk .title-bar,
-body.layout-unified .title-bar,
-body.layout-unified-rounded .title-bar,
-body.layout-unified-app-rounded .title-bar {
+body:is(.layout-default, .layout-modern-custom, .layout-cyberpunk, .layout-unified, .layout-unified-rounded, .layout-unified-app-rounded) .title-bar {
   background: var(--ui-titlebar-accent, var(--ui-chrome-header-bg, var(--ui-sidebar-bg, #0e1116))) !important;
 }
 
-body.layout-default .title-bar svg:not(.nt-icon):not([fill="none"]),
-body.layout-modern-custom .title-bar svg:not(.nt-icon):not([fill="none"]),
-body.layout-cyberpunk .title-bar svg:not(.nt-icon):not([fill="none"]),
-body.layout-unified .title-bar svg:not(.nt-icon):not([fill="none"]),
-body.layout-unified-rounded .title-bar svg:not(.nt-icon):not([fill="none"]),
-body.layout-unified-app-rounded .title-bar svg:not(.nt-icon):not([fill="none"]) {
+body:is(.layout-default, .layout-modern-custom, .layout-cyberpunk, .layout-unified, .layout-unified-rounded, .layout-unified-app-rounded) .title-bar svg:not(.nt-icon):not([fill="none"]),
+body:is(.layout-default, .layout-modern-custom, .layout-cyberpunk, .layout-unified, .layout-unified-rounded, .layout-unified-app-rounded) .title-bar .title-cursor-blink {
   fill: var(--ui-titlebar-text, var(--ui-sidebar-text, rgba(255, 255, 255, 0.85))) !important;
 }
 
-body.layout-default .title-bar,
-body.layout-default .title-bar span,
-body.layout-default .title-bar svg,
-body.layout-default .title-bar .title-cursor-blink,
-body.layout-modern-custom .title-bar,
-body.layout-modern-custom .title-bar span,
-body.layout-modern-custom .title-bar svg,
-body.layout-modern-custom .title-bar .title-cursor-blink,
-body.layout-cyberpunk .title-bar,
-body.layout-cyberpunk .title-bar span,
-body.layout-cyberpunk .title-bar svg,
-body.layout-cyberpunk .title-bar .title-cursor-blink,
-body.layout-unified .title-bar,
-body.layout-unified .title-bar span,
-body.layout-unified .title-bar svg,
-body.layout-unified .title-bar .title-cursor-blink,
-body.layout-unified-rounded .title-bar,
-body.layout-unified-rounded .title-bar span,
-body.layout-unified-rounded .title-bar svg,
-body.layout-unified-rounded .title-bar .title-cursor-blink,
-body.layout-unified-app-rounded .title-bar,
-body.layout-unified-app-rounded .title-bar span,
-body.layout-unified-app-rounded .title-bar svg,
-body.layout-unified-app-rounded .title-bar .title-cursor-blink {
+body:is(.layout-default, .layout-modern-custom, .layout-cyberpunk, .layout-unified, .layout-unified-rounded, .layout-unified-app-rounded) :is(.title-bar, .title-bar span, .title-bar svg, .title-bar .title-cursor-blink) {
   color: var(--ui-titlebar-text, var(--ui-sidebar-text, rgba(255, 255, 255, 0.85))) !important;
 }
 
-body.layout-default .title-bar .title-cursor-blink,
-body.layout-modern-custom .title-bar .title-cursor-blink,
-body.layout-cyberpunk .title-bar .title-cursor-blink,
-body.layout-unified .title-bar .title-cursor-blink,
-body.layout-unified-rounded .title-bar .title-cursor-blink,
-body.layout-unified-app-rounded .title-bar .title-cursor-blink {
-  fill: var(--ui-titlebar-text, var(--ui-sidebar-text, rgba(255, 255, 255, 0.85))) !important;
-}
-
-body.layout-default .title-bar svg path,
-body.layout-modern-custom .title-bar svg path,
-body.layout-cyberpunk .title-bar svg path,
-body.layout-unified .title-bar svg path,
-body.layout-unified-rounded .title-bar svg path,
-body.layout-unified-app-rounded .title-bar svg path {
+body:is(.layout-default, .layout-modern-custom, .layout-cyberpunk, .layout-unified, .layout-unified-rounded, .layout-unified-app-rounded) .title-bar svg path {
   stroke: var(--ui-titlebar-text, var(--ui-sidebar-text, rgba(255, 255, 255, 0.85))) !important;
 }
 
@@ -333,9 +287,9 @@ body.layout-cyberpunk .ai-md code:not(pre code) {
 }
 
 /* =========================================
-   LAYOUT: UNIFIED (SEAMLESS)
+   LAYOUT: UNIFIED (SEAMLESS / ROUNDED / APP-ROUNDED)
    ========================================= */
-body.layout-unified {
+body:is(.layout-unified, .layout-unified-app-rounded) {
   --layout-border-radius-main: 0px !important;
   --layout-border-radius-sm: 0px !important;
   --layout-border-radius-lg: 0px !important;
@@ -345,9 +299,6 @@ body.layout-unified {
   --layout-font-family: var(--ui-font-family, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif) !important;
 }
 
-/* =========================================
-   LAYOUT: UNIFIED (ROUNDED CORNERS)
-   ========================================= */
 body.layout-unified-rounded {
   --layout-border-radius-main: 10px !important;
   --layout-border-radius-sm: 5px !important;
@@ -355,19 +306,6 @@ body.layout-unified-rounded {
   --border-radius: 10px !important;
   --layout-panel-shadow: 0 4px 20px rgba(0, 0, 0, 0.2) !important;
   --layout-border-width: 1px !important;
-  --layout-font-family: var(--ui-font-family, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif) !important;
-}
-
-/* =========================================
-   LAYOUT: UNIFIED (APP WINDOW ROUNDED CORNERS ONLY)
-   ========================================= */
-body.layout-unified-app-rounded {
-  --layout-border-radius-main: 0px !important;
-  --layout-border-radius-sm: 0px !important;
-  --layout-border-radius-lg: 0px !important;
-  --border-radius: 0px !important;
-  --layout-panel-shadow: none !important;
-  --layout-border-width: 0px !important;
   --layout-font-family: var(--ui-font-family, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif) !important;
 }
 
@@ -387,33 +325,22 @@ body.layout-unified-app-rounded .app-container {
 }
 
 /* Font Family and Size Overrides for Unified layout (session explorer, previews, font options, notes editor, and status bar excluded) */
-body.layout-unified *:not(.pi):not(.xterm):not(.xterm *):not(code):not(pre):not(pre *):not(.status-bar):not(.status-bar *):not(.sidebar-container):not(.sidebar-container *):not(.tree-container):not(.tree-container *):not(.tree-preview-container):not(.tree-preview-container *):not(.explorer-preview-container):not(.explorer-preview-container *):not(.p-dropdown-item):not(.p-dropdown-item *):not(.document-editor-container):not(.document-editor-container *),
-body.layout-unified-rounded *:not(.pi):not(.xterm):not(.xterm *):not(code):not(pre):not(pre *):not(.status-bar):not(.status-bar *):not(.sidebar-container):not(.sidebar-container *):not(.tree-container):not(.tree-container *):not(.tree-preview-container):not(.tree-preview-container *):not(.explorer-preview-container):not(.explorer-preview-container *):not(.p-dropdown-item):not(.p-dropdown-item *):not(.document-editor-container):not(.document-editor-container *),
-body.layout-unified-app-rounded *:not(.pi):not(.xterm):not(.xterm *):not(code):not(pre):not(pre *):not(.status-bar):not(.status-bar *):not(.sidebar-container):not(.sidebar-container *):not(.tree-container):not(.tree-container *):not(.tree-preview-container):not(.tree-preview-container *):not(.explorer-preview-container):not(.explorer-preview-container *):not(.p-dropdown-item):not(.p-dropdown-item *):not(.document-editor-container):not(.document-editor-container *) {
+body:is(.layout-unified, .layout-unified-rounded, .layout-unified-app-rounded) *:not(.pi):not(.xterm):not(.xterm *):not(code):not(pre):not(pre *):not(.status-bar):not(.status-bar *):not(.sidebar-container):not(.sidebar-container *):not(.tree-container):not(.tree-container *):not(.tree-preview-container):not(.tree-preview-container *):not(.explorer-preview-container):not(.explorer-preview-container *):not(.p-dropdown-item):not(.p-dropdown-item *):not(.document-editor-container):not(.document-editor-container *) {
   font-family: var(--ui-font-family, var(--layout-font-family)) !important;
   font-size: 12px !important;
 }
 
-body.layout-unified .pi,
-body.layout-unified-rounded .pi,
-body.layout-unified-app-rounded .pi {
+body:is(.layout-unified, .layout-unified-rounded, .layout-unified-app-rounded) .pi {
   font-family: 'primeicons' !important;
 }
 
 /* Eliminate margins and paddings around the window */
-body.layout-unified .app-container,
-body.layout-unified-rounded .app-container {
+body:is(.layout-unified, .layout-unified-rounded) .app-container {
   background: var(--ui-sidebar-bg, #0e1116) !important;
 }
 
-body.layout-unified .p-splitter-panel,
-body.layout-unified-rounded .p-splitter-panel,
-body.layout-unified-app-rounded .p-splitter-panel {
-  padding: 0px !important;
-}
-
-body.layout-unified .terminal-frame-container,
-body.layout-unified-app-rounded .terminal-frame-container {
+body:is(.layout-unified, .layout-unified-rounded, .layout-unified-app-rounded) .p-splitter-panel,
+body:is(.layout-unified, .layout-unified-app-rounded) .terminal-frame-container {
   padding: 0px !important;
 }
 
@@ -421,8 +348,7 @@ body.layout-unified-rounded .terminal-frame-container {
   padding: 6px !important;
 }
 
-body.layout-unified .terminal-frame,
-body.layout-unified-app-rounded .terminal-frame {
+body:is(.layout-unified, .layout-unified-app-rounded) .terminal-frame {
   border-radius: 0px !important;
   border: none !important;
   box-shadow: none !important;
@@ -434,36 +360,26 @@ body.layout-unified-rounded .terminal-frame {
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25) !important;
 }
 
-body.layout-unified .terminal-frame-header,
-body.layout-unified-rounded .terminal-frame-header,
-body.layout-unified-app-rounded .terminal-frame-header {
+body:is(.layout-unified, .layout-unified-rounded, .layout-unified-app-rounded) .terminal-frame-header {
   background: var(--ui-chrome-header-bg, var(--ui-sidebar-bg, #0e1116)) !important;
   border-bottom: 1px solid var(--ui-sidebar-border, rgba(255, 255, 255, 0.05)) !important;
 }
 
-body.layout-unified .terminal-frame-title,
-body.layout-unified-rounded .terminal-frame-title,
-body.layout-unified-app-rounded .terminal-frame-title {
+body:is(.layout-unified, .layout-unified-rounded, .layout-unified-app-rounded) .terminal-frame-title {
   color: var(--ui-sidebar-text, rgba(255, 255, 255, 0.85)) !important;
   opacity: 0.9 !important;
 }
 
 /* Unificado: titlebar a ras de ventana */
-body.layout-unified .title-bar,
-body.layout-unified-rounded .title-bar,
-body.layout-unified-app-rounded .title-bar {
+body:is(.layout-unified, .layout-unified-rounded, .layout-unified-app-rounded) .title-bar {
   margin: 0px !important;
   border-radius: 0px !important;
-  border-left: none !important;
-  border-right: none !important;
-  border-top: none !important;
-  border-bottom: none !important;
+  border: none !important;
   box-shadow: none !important;
 }
 
 /* =========================================
    LAYOUT: UNIFIED COMPACTO (titlebar densa)
-   Hereda Unified vía clase layout-unified en body.
    ========================================= */
 body.layout-unified-compact .title-bar {
   height: 30px !important;
@@ -472,8 +388,7 @@ body.layout-unified-compact .title-bar {
   padding: 0 2px !important;
 }
 
-body.layout-unified-compact .title-bar-actions,
-body.layout-unified-compact .title-bar-action-group {
+body.layout-unified-compact :is(.title-bar-actions, .title-bar-action-group) {
   gap: 0;
 }
 
@@ -507,88 +422,37 @@ html[data-custom-titlebar="true"] .title-bar[data-animation] {
   background: var(--ui-titlebar-accent) !important;
 }
 
-html[data-custom-titlebar="true"] body.layout-default .title-bar svg:not(.nt-icon):not([fill="none"]),
-html[data-custom-titlebar="true"] body.layout-modern-custom .title-bar svg:not(.nt-icon):not([fill="none"]),
-html[data-custom-titlebar="true"] body.layout-cyberpunk .title-bar svg:not(.nt-icon):not([fill="none"]),
-html[data-custom-titlebar="true"] body.layout-unified .title-bar svg:not(.nt-icon):not([fill="none"]),
-html[data-custom-titlebar="true"] body.layout-unified-rounded .title-bar svg:not(.nt-icon):not([fill="none"]),
-html[data-custom-titlebar="true"] body.layout-unified-app-rounded .title-bar svg:not(.nt-icon):not([fill="none"]),
-html[data-custom-titlebar="true"] body.layout-default .title-bar .title-cursor-blink,
-html[data-custom-titlebar="true"] body.layout-modern-custom .title-bar .title-cursor-blink,
-html[data-custom-titlebar="true"] body.layout-cyberpunk .title-bar .title-cursor-blink,
-html[data-custom-titlebar="true"] body.layout-unified .title-bar .title-cursor-blink,
-html[data-custom-titlebar="true"] body.layout-unified-rounded .title-bar .title-cursor-blink,
-html[data-custom-titlebar="true"] body.layout-unified-app-rounded .title-bar .title-cursor-blink {
+html[data-custom-titlebar="true"] body:is(.layout-default, .layout-modern-custom, .layout-cyberpunk, .layout-unified, .layout-unified-rounded, .layout-unified-app-rounded) :is(.title-bar svg:not(.nt-icon):not([fill="none"]), .title-bar .title-cursor-blink) {
   fill: var(--ui-titlebar-text) !important;
 }
 
-html[data-custom-titlebar="true"] body.layout-default .title-bar,
-html[data-custom-titlebar="true"] body.layout-modern-custom .title-bar,
-html[data-custom-titlebar="true"] body.layout-cyberpunk .title-bar,
-html[data-custom-titlebar="true"] body.layout-unified .title-bar,
-html[data-custom-titlebar="true"] body.layout-unified-rounded .title-bar,
-html[data-custom-titlebar="true"] body.layout-unified-app-rounded .title-bar,
-html[data-custom-titlebar="true"] body.layout-default .title-bar span,
-html[data-custom-titlebar="true"] body.layout-modern-custom .title-bar span,
-html[data-custom-titlebar="true"] body.layout-cyberpunk .title-bar span,
-html[data-custom-titlebar="true"] body.layout-unified .title-bar span,
-html[data-custom-titlebar="true"] body.layout-unified-rounded .title-bar span,
-html[data-custom-titlebar="true"] body.layout-unified-app-rounded .title-bar span,
-html[data-custom-titlebar="true"] body.layout-default .title-bar svg,
-html[data-custom-titlebar="true"] body.layout-modern-custom .title-bar svg,
-html[data-custom-titlebar="true"] body.layout-cyberpunk .title-bar svg,
-html[data-custom-titlebar="true"] body.layout-unified .title-bar svg,
-html[data-custom-titlebar="true"] body.layout-unified-rounded .title-bar svg,
-html[data-custom-titlebar="true"] body.layout-unified-app-rounded .title-bar svg,
-html[data-custom-titlebar="true"] body.layout-default .title-bar .title-cursor-blink,
-html[data-custom-titlebar="true"] body.layout-modern-custom .title-bar .title-cursor-blink,
-html[data-custom-titlebar="true"] body.layout-cyberpunk .title-bar .title-cursor-blink,
-html[data-custom-titlebar="true"] body.layout-unified .title-bar .title-cursor-blink,
-html[data-custom-titlebar="true"] body.layout-unified-rounded .title-bar .title-cursor-blink,
-html[data-custom-titlebar="true"] body.layout-unified-app-rounded .title-bar .title-cursor-blink {
+html[data-custom-titlebar="true"] body:is(.layout-default, .layout-modern-custom, .layout-cyberpunk, .layout-unified, .layout-unified-rounded, .layout-unified-app-rounded) :is(.title-bar, .title-bar span, .title-bar svg, .title-bar .title-cursor-blink) {
   color: var(--ui-titlebar-text) !important;
 }
 
-html[data-custom-titlebar="true"] body.layout-default .title-bar svg path,
-html[data-custom-titlebar="true"] body.layout-modern-custom .title-bar svg path,
-html[data-custom-titlebar="true"] body.layout-cyberpunk .title-bar svg path,
-html[data-custom-titlebar="true"] body.layout-unified .title-bar svg path,
-html[data-custom-titlebar="true"] body.layout-unified-rounded .title-bar svg path,
-html[data-custom-titlebar="true"] body.layout-unified-app-rounded .title-bar svg path {
+html[data-custom-titlebar="true"] body:is(.layout-default, .layout-modern-custom, .layout-cyberpunk, .layout-unified, .layout-unified-rounded, .layout-unified-app-rounded) .title-bar svg path {
   stroke: var(--ui-titlebar-text) !important;
 }
 
 /* Splitter pane divider: completely seamless in unified layout */
-body.layout-unified .p-splitter-gutter,
-body.layout-unified-rounded .p-splitter-gutter,
-body.layout-unified-app-rounded .p-splitter-gutter {
+body:is(.layout-unified, .layout-unified-rounded, .layout-unified-app-rounded) .p-splitter-gutter {
   background: transparent !important;
   position: relative !important;
   width: 12px !important;
   margin: 0 -6px !important;
 }
 
-body.layout-unified .p-splitter-gutter::after,
-body.layout-unified-rounded .p-splitter-gutter::after,
-body.layout-unified-app-rounded .p-splitter-gutter::after {
+body:is(.layout-unified, .layout-unified-rounded, .layout-unified-app-rounded) .p-splitter-gutter::after {
   display: none !important;
 }
 
-body.layout-unified .p-splitter-gutter:hover::after,
-body.layout-unified .p-splitter-gutter:active::after,
-body.layout-unified.p-splitter.p-splitter-resizing .p-splitter-gutter::after,
-body.layout-unified-rounded .p-splitter-gutter:hover::after,
-body.layout-unified-rounded .p-splitter-gutter:active::after,
-body.layout-unified-rounded.p-splitter.p-splitter-resizing .p-splitter-gutter::after,
-body.layout-unified-app-rounded .p-splitter-gutter:hover::after,
-body.layout-unified-app-rounded .p-splitter-gutter:active::after,
-body.layout-unified-app-rounded.p-splitter.p-splitter-resizing .p-splitter-gutter::after {
+body:is(.layout-unified, .layout-unified-rounded, .layout-unified-app-rounded) .p-splitter-gutter:is(:hover, :active)::after,
+body:is(.layout-unified, .layout-unified-rounded, .layout-unified-app-rounded).p-splitter.p-splitter-resizing .p-splitter-gutter::after {
   display: block !important;
 }
 
 /* Sidebar overrides: plegada = IconRail */
-body.layout-unified .main-splitter > .p-splitter-panel:first-child:has(.sidebar-collapsed),
-body.layout-unified-app-rounded .main-splitter > .p-splitter-panel:first-child:has(.sidebar-collapsed) {
+body:is(.layout-unified, .layout-unified-app-rounded) .main-splitter > .p-splitter-panel:first-child:has(.sidebar-collapsed) {
   flex: 0 0 48px !important;
   flex-basis: 48px !important;
   width: 48px !important;
@@ -612,9 +476,7 @@ body.layout-unified-rounded .main-splitter .terminal-frame.sidebar-collapsed {
 }
 
 /* TitleBar: sidebar ocultada del todo */
-body.layout-unified .main-splitter > .p-splitter-panel:first-child:has(.sidebar-hidden),
-body.layout-unified-app-rounded .main-splitter > .p-splitter-panel:first-child:has(.sidebar-hidden),
-body.layout-unified-rounded .main-splitter > .p-splitter-panel:first-child:has(.sidebar-hidden) {
+body:is(.layout-unified, .layout-unified-app-rounded, .layout-unified-rounded) .main-splitter > .p-splitter-panel:first-child:has(.sidebar-hidden) {
   display: none !important;
   flex: 0 0 0 !important;
   flex-basis: 0 !important;
@@ -628,93 +490,46 @@ body.layout-unified-rounded .main-splitter .terminal-frame.sidebar-hidden {
   display: none !important;
 }
 
-body.layout-unified .sidebar-container,
-body.layout-unified-rounded .sidebar-container,
-body.layout-unified-app-rounded .sidebar-container {
+body:is(.layout-unified, .layout-unified-rounded, .layout-unified-app-rounded) .sidebar-container {
   border-right: none !important;
 }
 
-/* Sin borde derecho: compensar espacio para indicadores (sesión activa, Wallix, etc.) */
-body.layout-unified .sidebar-tree .p-treenode-content,
-body.layout-unified-rounded .sidebar-tree .p-treenode-content,
-body.layout-unified-app-rounded .sidebar-tree .p-treenode-content {
+body:is(.layout-unified, .layout-unified-rounded, .layout-unified-app-rounded) .sidebar-tree .p-treenode-content {
   padding-right: 10px !important;
 }
 
-body.layout-unified .sidebar-tree .sidebar-tree-node-row .session-active-dot,
-body.layout-unified .sidebar-tree .sidebar-tree-node-row .wallix-refresh-btn,
-body.layout-unified .sidebar-tree .p-treenode-content .connection-indicator,
-body.layout-unified-rounded .sidebar-tree .sidebar-tree-node-row .session-active-dot,
-body.layout-unified-rounded .sidebar-tree .sidebar-tree-node-row .wallix-refresh-btn,
-body.layout-unified-rounded .sidebar-tree .p-treenode-content .connection-indicator,
-body.layout-unified-app-rounded .sidebar-tree .sidebar-tree-node-row .session-active-dot,
-body.layout-unified-app-rounded .sidebar-tree .sidebar-tree-node-row .wallix-refresh-btn,
-body.layout-unified-app-rounded .sidebar-tree .p-treenode-content .connection-indicator {
+body:is(.layout-unified, .layout-unified-rounded, .layout-unified-app-rounded) .sidebar-tree :is(.sidebar-tree-node-row .session-active-dot, .sidebar-tree-node-row .wallix-refresh-btn, .p-treenode-content .connection-indicator) {
   margin-right: 6px;
 }
 
-/* Main content frame tab bar - flush top */
-body.layout-unified .terminal-frame.main-content-frame .p-tabview-nav-container,
-body.layout-unified-rounded .terminal-frame.main-content-frame .p-tabview-nav-container,
-body.layout-unified-app-rounded .terminal-frame.main-content-frame .p-tabview-nav-container {
+body:is(.layout-unified, .layout-unified-rounded, .layout-unified-app-rounded) .terminal-frame.main-content-frame .p-tabview-nav-container {
   border-bottom: 1px solid var(--ui-sidebar-border, rgba(255, 255, 255, 0.05)) !important;
   background: var(--ui-chrome-header-bg, var(--ui-sidebar-bg, #0e1116)) !important;
 }
 
-/* Tab panels and terminal area border-less */
-body.layout-unified .main-content-frame-content,
-body.layout-unified-rounded .main-content-frame-content,
-body.layout-unified-app-rounded .main-content-frame-content {
+body:is(.layout-unified, .layout-unified-rounded, .layout-unified-app-rounded) .main-content-frame-content {
   padding: 0 !important;
 }
 
 /* Session explorer: user typography (high specificity for layout-unified) */
-html body.layout-default .sidebar-container.sidebar-root,
-html body.layout-default .sidebar-container.sidebar-root .sidebar-tree,
-html body.layout-default .sidebar-tree .p-treenode-content .sidebar-tree-node-row,
-html body.layout-default .sidebar-tree .node-label,
-html body.layout-modern-custom .sidebar-container.sidebar-root,
-html body.layout-modern-custom .sidebar-container.sidebar-root .sidebar-tree,
-html body.layout-modern-custom .sidebar-tree .p-treenode-content .sidebar-tree-node-row,
-html body.layout-modern-custom .sidebar-tree .node-label,
-html body.layout-cyberpunk .sidebar-container.sidebar-root,
-html body.layout-cyberpunk .sidebar-container.sidebar-root .sidebar-tree,
-html body.layout-cyberpunk .sidebar-tree .p-treenode-content .sidebar-tree-node-row,
-html body.layout-cyberpunk .sidebar-tree .node-label,
-html body.layout-unified .sidebar-container.sidebar-root,
-html body.layout-unified .sidebar-container.sidebar-root .sidebar-tree,
-html body.layout-unified .sidebar-tree .p-treenode-content .sidebar-tree-node-row,
-html body.layout-unified .sidebar-tree .node-label,
-html body.layout-unified .sidebar-tree .p-treenode-label,
-html body.layout-unified-rounded .sidebar-container.sidebar-root,
-html body.layout-unified-rounded .sidebar-container.sidebar-root .sidebar-tree,
-html body.layout-unified-rounded .sidebar-tree .p-treenode-content .sidebar-tree-node-row,
-html body.layout-unified-rounded .sidebar-tree .node-label,
-html body.layout-unified-rounded .sidebar-tree .p-treenode-label,
-html body.layout-unified-app-rounded .sidebar-container.sidebar-root,
-html body.layout-unified-app-rounded .sidebar-container.sidebar-root .sidebar-tree,
-html body.layout-unified-app-rounded .sidebar-tree .p-treenode-content .sidebar-tree-node-row,
-html body.layout-unified-app-rounded .sidebar-tree .node-label,
-html body.layout-unified-app-rounded .sidebar-tree .p-treenode-label {
+html body:is(.layout-default, .layout-modern-custom, .layout-cyberpunk, .layout-unified, .layout-unified-rounded, .layout-unified-app-rounded) :is(
+  .sidebar-container.sidebar-root,
+  .sidebar-container.sidebar-root .sidebar-tree,
+  .sidebar-tree .p-treenode-content .sidebar-tree-node-row,
+  .sidebar-tree .node-label,
+  .sidebar-tree .p-treenode-label
+) {
   font-family: var(--ui-font-family, var(--sidebar-font-family, system-ui, sans-serif)) !important;
   font-size: var(--sidebar-font-size, inherit) !important;
 }
 
-html body.layout-unified .sidebar-container.sidebar-root,
-html body.layout-unified .sidebar-container.sidebar-root .sidebar-tree,
-html body.layout-unified .sidebar-tree .p-treenode-content .sidebar-tree-node-row,
-html body.layout-unified .sidebar-tree .node-label,
-html body.layout-unified .sidebar-tree .p-treenode-label,
-html body.layout-unified-rounded .sidebar-container.sidebar-root,
-html body.layout-unified-rounded .sidebar-container.sidebar-root .sidebar-tree,
-html body.layout-unified-rounded .sidebar-tree .p-treenode-content .sidebar-tree-node-row,
-html body.layout-unified-rounded .sidebar-tree .node-label,
-html body.layout-unified-rounded .sidebar-tree .p-treenode-label,
-html body.layout-unified-app-rounded .sidebar-container.sidebar-root,
-html body.layout-unified-app-rounded .sidebar-container.sidebar-root .sidebar-tree,
-html body.layout-unified-app-rounded .sidebar-tree .p-treenode-content .sidebar-tree-node-row,
-html body.layout-unified-app-rounded .sidebar-tree .node-label,
-html body.layout-unified-app-rounded .sidebar-tree .p-treenode-label {
+html body:is(.layout-unified, .layout-unified-rounded, .layout-unified-app-rounded) :is(
+  .sidebar-container.sidebar-root,
+  .sidebar-container.sidebar-root .sidebar-tree,
+  .sidebar-tree .p-treenode-content .sidebar-tree-node-row,
+  .sidebar-tree .node-label,
+  .sidebar-tree .p-treenode-label
+) {
   font-size: var(--sidebar-font-size, 12px) !important;
 }
 
