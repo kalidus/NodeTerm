@@ -2028,7 +2028,7 @@ body.tab-bar-hidden .terminal-frame.main-content-frame .main-tab-view.p-tabview 
     color: #00f0ff;
     font-size: 10px;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5), 0 0 8px rgba(0, 240, 255, 0.25);
-    transition: all 0.2s ease;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
 }
 
 .minimal-mode-toolbar-handle:hover,

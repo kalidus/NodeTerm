@@ -201,7 +201,7 @@
     font-size: 10px;
     font-weight: 600;
     font-family: inherit;
-    transition: all 0.2s ease;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
     height: 22px;
     white-space: nowrap;
 }
@@ -245,7 +245,7 @@
     background: transparent;
     color: #8b949e;
     cursor: pointer;
-    transition: all 0.15s ease;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, opacity 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
     flex-shrink: 0;
     font-family: inherit;
 }
@@ -313,7 +313,7 @@
     align-items: center;
     justify-content: center;
     font-size: 10px;
-    transition: all 0.15s ease;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, opacity 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
     flex-shrink: 0;
 }
 
@@ -380,7 +380,7 @@
     opacity: 0;
     visibility: hidden;
     transform: translateY(-8px);
-    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: background-color 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s cubic-bezier(0.16, 1, 0.3, 1), color 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1), transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
     pointer-events: none;
 }
 
@@ -594,7 +594,7 @@
     padding: 4px 10px;
     font-size: 11px;
     font-family: inherit;
-    transition: all 0.15s ease;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, opacity 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
 }
 
 .ssh-monitor-subtab-btn:hover:not(:disabled) {
@@ -670,7 +670,7 @@
     font-size: 11px;
     padding: 4px 10px;
     font-family: inherit;
-    transition: all 0.15s ease;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, opacity 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
 }
 
 .ssh-monitor-services-refresh-btn:hover:not(:disabled) {
@@ -689,7 +689,7 @@
     border-radius: 4px;
     color: #c9d1d9;
     cursor: pointer;
-    transition: all 0.15s ease;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, opacity 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
     margin: 0 2px;
     outline: none;
     display: inline-flex;
@@ -1056,7 +1056,7 @@
     padding: 4px 10px;
     color: #8b949e;
     cursor: pointer;
-    transition: all 0.2s;
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s, opacity 0.2s, box-shadow 0.2s, transform 0.2s;
     font-family: inherit;
 }
 
@@ -1082,7 +1082,7 @@
     padding: 4px 10px;
     color: #8b949e;
     cursor: pointer;
-    transition: all 0.2s;
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s, opacity 0.2s, box-shadow 0.2s, transform 0.2s;
     font-family: inherit;
     height: 28px;
     min-width: 32px;
@@ -1325,7 +1325,7 @@
     border-radius: 5px;
     border: 1px solid;
     cursor: pointer;
-    transition: all 0.12s ease;
+    transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease, opacity 0.12s ease, box-shadow 0.12s ease, transform 0.12s ease;
     flex-shrink: 0;
 }
 
@@ -2159,7 +2159,7 @@
     padding: 6px 14px;
     font-size: 0.72rem;
     border-bottom: 1px solid rgba(48, 54, 61, 0.3);
-    transition: all 0.15s ease;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, opacity 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
     background: transparent;
 }
 
@@ -2468,7 +2468,7 @@
     margin: 0 2px !important;
     background: rgba(0, 229, 255, 0.03) !important;
     color: #00e5ff !important;
-    transition: all 0.2s ease !important;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease !important;
 }
 
 .cyberpunk-style .local-pane .explorer-breadcrumb-seg {
@@ -2518,7 +2518,7 @@
     border-radius: 4px !important;
     height: 24px !important;
     min-width: 24px !important;
-    transition: all 0.15s ease !important;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, opacity 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease !important;
 }
 
 .cyberpunk-style .local-pane .pane-toolbar-btn {
@@ -2528,7 +2528,7 @@
     border-radius: 4px !important;
     height: 24px !important;
     min-width: 24px !important;
-    transition: all 0.15s ease !important;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, opacity 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease !important;
 }
 
 .cyberpunk-style .remote-pane .pane-toolbar-btn:hover {
@@ -2566,7 +2566,7 @@
 /* File items left vertical neon bar */
 .cyberpunk-style .filesystem-node {
     border-left: 2px solid transparent !important;
-    transition: all 0.1s ease !important;
+    transition: background-color 0.1s ease, border-color 0.1s ease, color 0.1s ease, opacity 0.1s ease, box-shadow 0.1s ease, transform 0.1s ease !important;
     padding-left: 6px !important;
 }
 
@@ -2864,7 +2864,7 @@
 /* ── File/Folder items — cyber left-bar accent ────────────── */
 .cyberpunk-style .filesystem-node {
     border-radius: 4px !important;
-    transition: all 0.12s ease !important;
+    transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease, opacity 0.12s ease, box-shadow 0.12s ease, transform 0.12s ease !important;
     min-height: 30px !important;
 }
 

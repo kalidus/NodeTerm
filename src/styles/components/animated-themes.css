@@ -749,55 +749,55 @@
 .search-input[data-animation="space-station"] {
   border-color: #00bcd4 !important;
   box-shadow: 0 0 10px rgba(0, 188, 212, 0.3) !important;
-  transition: all 0.3s ease !important;
+  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, opacity 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease !important;
 }
 
 .search-input[data-animation="terminal-hacker"] {
   border-color: #00ff00 !important;
   box-shadow: 0 0 10px rgba(0, 255, 0, 0.3) !important;
-  transition: all 0.2s ease !important;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease !important;
 }
 
 .search-input[data-animation="cyberpunk"] {
   border-color: #fcee21 !important;
   box-shadow: 0 0 15px rgba(252, 238, 33, 0.4) !important;
-  transition: all 0.3s ease !important;
+  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, opacity 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease !important;
 }
 
 .search-input[data-animation="matrix"] {
   border-color: #00ff41 !important;
   box-shadow: 0 0 10px rgba(0, 255, 65, 0.3) !important;
-  transition: all 0.2s ease !important;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease !important;
 }
 
 .search-input[data-animation="quantum-flux"] {
   border-color: #8b5cf6 !important;
   box-shadow: 0 0 20px rgba(139, 92, 246, 0.4) !important;
-  transition: all 0.3s ease !important;
+  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, opacity 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease !important;
 }
 
 .search-input[data-animation="holographic"] {
   border-color: #00d4ff !important;
   box-shadow: 0 0 20px rgba(0, 212, 255, 0.4) !important;
-  transition: all 0.3s ease !important;
+  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, opacity 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease !important;
 }
 
 .search-input[data-animation="cyber-grid"] {
   border-color: #00ff88 !important;
   box-shadow: 0 0 15px rgba(0, 255, 136, 0.4) !important;
-  transition: all 0.3s ease !important;
+  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, opacity 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease !important;
 }
 
 .search-input[data-animation="neon-aurora"] {
   border-color: #ff6b9d !important;
   box-shadow: 0 0 20px rgba(255, 107, 157, 0.4) !important;
-  transition: all 0.3s ease !important;
+  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, opacity 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease !important;
 }
 
 .search-input[data-animation="plasma"] {
   border-color: #ff0080 !important;
   box-shadow: 0 0 20px rgba(255, 0, 128, 0.4) !important;
-  transition: all 0.3s ease !important;
+  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, opacity 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease !important;
 }
 
 /* Efectos de hover para el buscador */
@@ -1542,44 +1542,44 @@
 .search-input[data-animation="fire-storm"] {
   border-color: #ff5722 !important;
   box-shadow: 0 0 15px rgba(255, 87, 34, 0.4) !important;
-  transition: all 0.3s ease !important;
+  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, opacity 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease !important;
 }
 
 .search-input[data-animation="emerald-rain"] {
   border-color: #00e676 !important;
   box-shadow: 0 0 15px rgba(0, 230, 118, 0.4) !important;
-  transition: all 0.3s ease !important;
+  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, opacity 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease !important;
 }
 
 .search-input[data-animation="purple-nebula"] {
   border-color: #9c27b0 !important;
   box-shadow: 0 0 20px rgba(156, 39, 176, 0.5) !important;
-  transition: all 0.3s ease !important;
+  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, opacity 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease !important;
 }
 
 .search-input[data-animation="golden-galaxy"] {
   border-color: #ffd700 !important;
   box-shadow: 0 0 20px rgba(255, 215, 0, 0.5) !important;
-  transition: all 0.3s ease !important;
+  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, opacity 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease !important;
 }
 
 
 .search-input[data-animation="crimson-comet"] {
   border-color: #dc143c !important;
   box-shadow: 0 0 20px rgba(220, 20, 60, 0.5) !important;
-  transition: all 0.3s ease !important;
+  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, opacity 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease !important;
 }
 
 .search-input[data-animation="arctic-aurora"] {
   border-color: #00ffff !important;
   box-shadow: 0 0 20px rgba(0, 255, 255, 0.5) !important;
-  transition: all 0.3s ease !important;
+  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, opacity 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease !important;
 }
 
 .search-input[data-animation="cosmic-storm"] {
   border-color: #8a2be2 !important;
   box-shadow: 0 0 20px rgba(138, 43, 226, 0.5) !important;
-  transition: all 0.3s ease !important;
+  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, opacity 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease !important;
   animation: cosmic-glow 3s ease-in-out infinite;
 }
 
@@ -1601,7 +1601,7 @@
 .search-input[data-animation="solar-flare"] {
   border-color: #ff8c00 !important;
   box-shadow: 0 0 20px rgba(255, 140, 0, 0.6) !important;
-  transition: all 0.3s ease !important;
+  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, opacity 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease !important;
 }
 
 /* === 9. WINTER SNOWFALL - Nieve Invernal === */
@@ -1853,7 +1853,7 @@
 .search-input[data-animation="winter-snowfall"] {
   border-color: #bbdefb !important;
   box-shadow: 0 0 20px rgba(187, 222, 251, 0.5) !important;
-  transition: all 0.3s ease !important;
+  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, opacity 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease !important;
 }
 
 /* === 10. THUNDERSTORM - Tormenta con Lluvia y Relámpagos === */
@@ -2172,7 +2172,7 @@
 .search-input[data-animation="thunderstorm"] {
   border-color: #6495ed !important;
   box-shadow: 0 0 15px rgba(100, 149, 237, 0.4) !important;
-  transition: all 0.3s ease !important;
+  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, opacity 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease !important;
 }
 
 /* === 11. DESERT STORM - Tormenta del Desierto === */
@@ -2457,7 +2457,7 @@
 .search-input[data-animation="desert-storm"] {
   border-color: #d2b48c !important;
   box-shadow: 0 0 15px rgba(210, 180, 140, 0.5) !important;
-  transition: all 0.3s ease !important;
+  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, opacity 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease !important;
 }
 /* === 12. FIREFLIES - Luciérnagas brillantes === */
 .title-bar[data-animation="fireflies"] {
@@ -2832,7 +2832,7 @@
 .search-input[data-animation="fireflies"] {
   border-color: #4caf50 !important;
   box-shadow: 0 0 15px rgba(76, 175, 80, 0.4) !important;
-  transition: all 0.3s ease !important;
+  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, opacity 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease !important;
 }
 
 /* === TEMAS DE NATURALEZA - ANIMACIONES === */

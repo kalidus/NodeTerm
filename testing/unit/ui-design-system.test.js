@@ -156,6 +156,7 @@ describe('Salvaguardas del sistema de diseño UI (--nt-*)', () => {
       'layout-theme-selector.css',
       'theme-selector.css',
       'tab-theme-selector.css',
+      'ai-clients-tab.css',
       'main.css'
     ];
 
@@ -204,5 +205,33 @@ describe('Salvaguardas del sistema de diseño UI (--nt-*)', () => {
         `Uso nativo de alert/confirm detectado en ${path.relative(ROOT, file)}: "${match?.[0]?.trim()}"`
       );
     }
+  });
+
+  it('ninguna hoja CSS usa transition: all y el presupuesto global de deuda CSS no retrocede', () => {
+    const cssFiles = walkFiles(path.join(ROOT, 'src/styles'), ['.css']);
+    let totalLines = 0;
+    let totalImportant = 0;
+
+    for (const file of cssFiles) {
+      const raw = fs.readFileSync(file, 'utf8');
+      totalLines += raw.split('\n').length;
+      const stripped = raw.replace(/\/\*[\s\S]*?\*\//g, '');
+      const transitionAllMatch = stripped.match(/transition:\s*all\b/);
+      assert.strictEqual(
+        transitionAllMatch,
+        null,
+        `Uso prohibido de "transition: all" detectado en ${path.relative(ROOT, file)}`
+      );
+      totalImportant += (stripped.match(/!important/g) || []).length;
+    }
+
+    assert.ok(
+      totalLines <= 53000,
+      `El volumen total de src/styles/ (${totalLines} líneas) supera el presupuesto máximo (53000)`
+    );
+    assert.ok(
+      totalImportant <= 4300,
+      `El número total de !important en src/styles/ (${totalImportant}) supera el presupuesto máximo (4300)`
+    );
   });
 });

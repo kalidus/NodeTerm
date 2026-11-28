@@ -12,7 +12,6 @@ import { ProgressBar } from 'primereact/progressbar';
 import AIClientBrandIcon from './AIClientBrandIcon';
 import NodeTermAppIcon from './NodeTermAppIcon';
 import { useTranslation } from '../i18n/hooks/useTranslation';
-import '../styles/components/ai-clients-tab.css';
 import '../styles/components/apps-tab.css';
 
 const AI_CLIENTS_STORAGE_KEY = 'ai_clients_enabled';

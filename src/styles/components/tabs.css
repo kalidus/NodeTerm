@@ -1,52 +1,32 @@
-/* Override: quitar hueco superior en layout VSCode para que las pestañas toquen arriba */
-:root[data-tab-layout="vscode"] .main-tab-view .p-tabview-nav-container {
-  padding-top: 0 !important;
-}
+/* ==========================================================================
+   Tabs & Tab Group Bars (src/styles/components/tabs.css)
+   Soporta los 13 layouts de data-tab-layout + temas dinámicos (tabThemeLoader)
+   ========================================================================== */
 
 :root {
   --tab-bar-height: 34px;
 }
-:root[data-tab-layout="compact"] {
-  --tab-bar-height: 26px;
-}
-:root[data-tab-layout="spacious"] {
-  --tab-bar-height: 36px;
-}
-:root[data-tab-layout="vscode"] {
-  --tab-bar-height: 28px;
-}
-:root[data-tab-layout="browser"] {
-  --tab-bar-height: 34px;
-}
-:root[data-tab-layout="classicBrowser"] {
-  --tab-bar-height: 32px;
-}
-:root[data-tab-layout="retroTerminal"] {
-  --tab-bar-height: 30px;
-}
-:root[data-tab-layout="arcPills"] {
-  --tab-bar-height: 34px;
-}
-:root[data-tab-layout="chrome"] {
-  --tab-bar-height: 36px;
-}
-:root[data-tab-layout="termius"] {
-  --tab-bar-height: 38px;
-}
+:root[data-tab-layout="compact"]        { --tab-bar-height: 26px; }
+:root[data-tab-layout="spacious"]       { --tab-bar-height: 36px; }
+:root[data-tab-layout="vscode"]         { --tab-bar-height: 28px; }
+:root[data-tab-layout="browser"]        { --tab-bar-height: 34px; }
+:root[data-tab-layout="classicBrowser"] { --tab-bar-height: 32px; }
+:root[data-tab-layout="retroTerminal"]  { --tab-bar-height: 30px; }
+:root[data-tab-layout="arcPills"]       { --tab-bar-height: 34px; }
+:root[data-tab-layout="chrome"]         { --tab-bar-height: 36px; }
+:root[data-tab-layout="termius"]        { --tab-bar-height: 38px; }
 
 .main-tab-view {
-  flex-shrink: 0 !important; /* Solución preventiva: Evita que el componente TabView se estire */
+  flex-shrink: 0 !important;
 }
 
-/* Integrar la barra de pestañas principal con el marco / fondo del área superior */
 .main-tab-view.p-tabview .p-tabview-nav {
-  /* Mismo fondo que el contenido, NO el de la sidebar */
   background: var(--ui-tab-bar-bg, var(--ui-content-bg)) !important;
   border-bottom: none !important;
   margin-top: 0 !important;
 }
 
-/* Estilos para la barra de pestañas principal */
+/* --- Barra de pestañas principal --- */
 .p-tabview .p-tabview-nav {
   position: relative;
   max-width: 100%;
@@ -54,50 +34,39 @@
   overflow-y: visible !important;
   flex-wrap: nowrap;
   white-space: nowrap;
-  height: var(--tab-bar-height); /* Altura dinámica según layout */
+  height: var(--tab-bar-height);
   min-height: var(--tab-bar-height);
   margin-bottom: 0;
   padding-bottom: 0;
   padding-left: 4px !important;
-  display: flex !important; /* Asegurar flex para el comportamiento adaptativo */
+  display: flex !important;
   align-items: stretch !important;
   background: var(--ui-tab-bar-bg, var(--ui-content-bg)) !important;
-  border-bottom: 1px solid var(--ui-tab-border, rgba(255, 255, 255, 0.1)) !important;
-  /* Ocultar scrollbar */
-  scrollbar-width: none !important; /* Firefox */
-  -ms-overflow-style: none !important; /* IE/Edge */
+  border-bottom: 1px solid var(--ui-tab-border, var(--nt-color-border)) !important;
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
 }
 
-/* Ocultar scrollbar en navegadores WebKit */
-.p-tabview .p-tabview-nav::-webkit-scrollbar {
+.p-tabview .p-tabview-nav::-webkit-scrollbar,
+.p-tabview .p-tabview-nav::-webkit-scrollbar-track,
+.p-tabview .p-tabview-nav::-webkit-scrollbar-thumb,
+.p-tabview .p-tabview-nav::-webkit-scrollbar-corner {
   display: none !important;
   width: 0 !important;
   height: 0 !important;
 }
 
-.p-tabview .p-tabview-nav::-webkit-scrollbar-track {
-  display: none !important;
-}
-
-.p-tabview .p-tabview-nav::-webkit-scrollbar-thumb {
-  display: none !important;
-}
-
-.p-tabview .p-tabview-nav::-webkit-scrollbar-corner {
-  display: none !important;
-}
-
 .p-tabview .p-tabview-nav li {
-  flex: 1 0 200px !important; /* Crecen con espacio; no encogen para preservar overflow + flechas */
-  min-width: 118px !important; /* Ancho usable con título + cerrar */
-  max-width: 220px !important; /* Máximo profesional */
+  flex: 1 0 200px !important;
+  min-width: 118px !important;
+  max-width: 220px !important;
   margin-bottom: 0;
   padding-bottom: 0;
   margin-right: 1px !important;
-  transition: opacity 0.18s cubic-bezier(0.4, 0, 0.2, 1), transform 0.18s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  transition: opacity 0.18s cubic-bezier(0.4, 0, 0.2, 1), transform 0.18s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* Pestaña de inicio: misma altura/alineación que el resto, plana y sin recuadro pesado */
+/* Pestaña de inicio (Home) */
 .p-tabview .p-tabview-nav li.home-tab {
   margin-right: 2px !important;
   width: 38px !important;
@@ -108,52 +77,13 @@
   align-self: stretch !important;
 }
 
-/* El nav-link del home: misma altura que otras pestañas, contenido centrado */
-.p-tabview .p-tabview-nav li.home-tab .p-tabview-nav-link {
-  height: 100% !important;
-  min-height: 0 !important;
-  width: 100% !important;
-  padding: 0 !important;
-  display: flex !important;
-  justify-content: center !important;
-  align-items: center !important;
-  box-sizing: border-box !important;
-  align-self: stretch !important;
-  border-radius: 6px 6px 0 0 !important;
-  border: 1px solid transparent !important;
-  border-bottom: none !important;
-  border-top: 2px solid transparent !important;
-  margin-bottom: 0 !important;
-  background: transparent !important;
-  color: var(--ui-tab-text, rgba(255, 255, 255, 0.62)) !important;
-  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease !important;
-  outline: none !important;
-  box-shadow: none !important;
-}
-
-.p-tabview .p-tabview-nav li.home-tab.p-highlight .p-tabview-nav-link {
-  border-color: color-mix(in srgb, var(--ui-tab-border, rgba(255, 255, 255, 0.16)) 65%, transparent) !important;
-  border-bottom: none !important;
-  border-top: 2px solid var(--primary-color) !important;
-  background: var(--ui-tab-active-bg, rgba(255, 255, 255, 0.08)) !important;
-  color: var(--ui-tab-active-text, #ffffff) !important;
-  box-shadow: none !important;
-}
-
-.p-tabview .p-tabview-nav li.home-tab:not(.p-highlight) .p-tabview-nav-link:hover {
-  border-color: transparent !important;
-  background: var(--ui-tab-hover-bg, rgba(255, 255, 255, 0.06)) !important;
-  color: var(--ui-tab-text-hover, rgba(255, 255, 255, 0.92)) !important;
-}
-
 .p-tabview .p-tabview-nav li .p-tabview-nav-link {
   padding: 0 0.7rem !important;
-  font-size: 0.8rem !important;
+  font-size: 0.8rem;
   font-weight: 450;
   height: 100%;
   min-height: 0;
   margin-bottom: 0;
-  padding-bottom: 0;
   display: flex;
   align-items: center;
   border-radius: 6px 6px 0 0 !important;
@@ -161,25 +91,47 @@
   border-bottom: none !important;
   border-top: 2px solid transparent !important;
   background: transparent !important;
-  color: var(--ui-tab-text, rgba(255, 255, 255, 0.6)) !important;
+  color: var(--ui-tab-text, var(--nt-color-text-muted)) !important;
   box-shadow: none !important;
-  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease !important;
+  outline: none;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.p-tabview .p-tabview-nav li.home-tab .p-tabview-nav-link {
+  width: 100%;
+  padding: 0 !important;
+  justify-content: center;
+  box-sizing: border-box;
+  align-self: stretch;
 }
 
 /* Hover en pestaña inactiva */
 .p-tabview .p-tabview-nav li:not(.p-highlight) .p-tabview-nav-link:hover {
-  background: var(--ui-tab-hover-bg, rgba(255, 255, 255, 0.05)) !important;
-  color: var(--ui-tab-text-hover, rgba(255, 255, 255, 0.9)) !important;
+  border-color: transparent !important;
+  background: var(--ui-tab-hover-bg, var(--nt-color-hover)) !important;
+  color: var(--ui-tab-text-hover, var(--nt-color-text)) !important;
 }
 
-/* Botón de cierre discreto: oculto en inactivas hasta hover, visible en activa */
+/* Pestaña activa por defecto (plana, nítida) */
+.p-tabview .p-tabview-nav li.p-highlight .p-tabview-nav-link {
+  background: var(--ui-tab-active-bg, var(--nt-color-surface-2)) !important;
+  color: var(--ui-tab-active-text, var(--nt-color-text)) !important;
+  font-weight: 500;
+  border: 1px solid color-mix(in srgb, var(--ui-tab-border, var(--nt-color-border-strong)) 65%, transparent) !important;
+  border-bottom: none !important;
+  border-top: 2px solid var(--primary-color, var(--nt-color-accent)) !important;
+  box-shadow: none !important;
+  position: relative;
+  z-index: 2;
+}
+
+/* Botón de cierre discreto */
 .p-tabview .p-tabview-nav li:not(.p-highlight):not(:hover) .close-tab-btn {
   opacity: 0;
   pointer-events: none;
 }
 
-.p-tabview .p-tabview-nav li:hover .close-tab-btn,
-.p-tabview .p-tabview-nav li.p-highlight .close-tab-btn {
+.p-tabview .p-tabview-nav li:is(:hover, .p-highlight) .close-tab-btn {
   opacity: 0.7;
   pointer-events: auto;
   transition: opacity 0.12s ease, background-color 0.12s ease;
@@ -190,501 +142,11 @@
   background: color-mix(in srgb, currentColor 14%, transparent) !important;
 }
 
-/* Pestaña ACTIVA: plana, nítida y sin neón por defecto */
-.p-tabview .p-tabview-nav li.p-highlight .p-tabview-nav-link {
-  background: var(--ui-tab-active-bg, rgba(255, 255, 255, 0.08)) !important;
-  color: var(--ui-tab-active-text, #fff) !important;
-  font-weight: 500;
-  border: 1px solid color-mix(in srgb, var(--ui-tab-border, rgba(255, 255, 255, 0.15)) 65%, transparent) !important;
-  border-bottom: none !important;
-  border-top: 2px solid var(--primary-color) !important;
-  box-shadow: none !important;
-  position: relative;
-  z-index: 2;
-}
-
-/* === Variantes de layout de pestañas === */
-
-:root[data-tab-layout="compact"] .p-tabview .p-tabview-nav li {
-  min-width: 102px !important;
-  max-width: 180px !important;
-}
-
-:root[data-tab-layout="compact"] .p-tabview .p-tabview-nav li.home-tab {
-  width: 36px !important;
-  min-width: 36px !important;
-  max-width: 36px !important;
-  flex: 0 0 36px !important;
-}
-
-:root[data-tab-layout="compact"] .p-tabview .p-tabview-nav li .p-tabview-nav-link {
-  padding: 0 0.4rem !important;
-  font-size: 0.72rem !important;
-}
-
-
-:root[data-tab-layout="spacious"] .p-tabview .p-tabview-nav li {
-  min-width: 132px !important;
-  max-width: 240px !important;
-  margin-right: 3px !important;
-}
-
-:root[data-tab-layout="spacious"] .p-tabview .p-tabview-nav li.home-tab {
-  width: 48px !important;
-  min-width: 48px !important;
-  max-width: 48px !important;
-  flex: 0 0 48px !important;
-}
-
-:root[data-tab-layout="spacious"] .p-tabview .p-tabview-nav li .p-tabview-nav-link {
-  padding: 0 0.7rem !important;
-  font-size: 0.82rem !important;
-}
-
-:root[data-tab-layout="underline"] .p-tabview .p-tabview-nav li .p-tabview-nav-link {
-  border: none !important;
-  border-bottom: 2px solid transparent !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
-  background: transparent !important;
-}
-
-:root[data-tab-layout="underline"] .p-tabview .p-tabview-nav li .p-tabview-nav-link:hover {
-  background: var(--ui-tab-hover-bg, rgba(255, 255, 255, 0.06)) !important;
-}
-
-:root[data-tab-layout="underline"] .p-tabview .p-tabview-nav li.p-highlight .p-tabview-nav-link {
-  background: transparent !important;
-  border-bottom-color: var(--primary-color) !important;
-}
-
-:root[data-tab-layout="boxed"] .p-tabview .p-tabview-nav li {
-  margin-right: 4px !important;
-}
-
-:root[data-tab-layout="boxed"] .p-tabview .p-tabview-nav li .p-tabview-nav-link {
-  margin: 3px 0 !important;
-  border-radius: 8px !important;
-  border: 1px solid var(--ui-tab-border, rgba(255, 255, 255, 0.22)) !important;
-}
-
-:root[data-tab-layout="minimal"] .p-tabview .p-tabview-nav li .p-tabview-nav-link {
-  border: none !important;
-  box-shadow: none !important;
-  border-radius: 0 !important;
-  background: transparent !important;
-}
-
-:root[data-tab-layout="minimal"] .p-tabview .p-tabview-nav li .p-tabview-nav-link:hover {
-  background: var(--ui-tab-hover-bg, rgba(255, 255, 255, 0.05)) !important;
-}
-
-:root[data-tab-layout="minimal"] .p-tabview .p-tabview-nav li.p-highlight .p-tabview-nav-link {
-  background: var(--ui-tab-active-bg, rgba(255, 255, 255, 0.08)) !important;
-}
-
-/* Contenedor de la barra para layout VSCode: sin margen superior extra */
-:root[data-tab-layout="vscode"] .main-tab-view .p-tabview-nav-container {
-  padding-top: 0 !important;
-}
-
-:root[data-tab-layout="vscode"] .p-tabview .p-tabview-nav {
-  align-items: stretch !important;      /* Las pestañas ocupan toda la altura */
-  margin-bottom: -1px !important;       /* El borde inferior se solapa con el panel */
-}
-
-:root[data-tab-layout="vscode"] .p-tabview .p-tabview-nav li {
-  margin-right: 0 !important;           /* Sin huecos horizontales entre pestañas */
-}
-
-:root[data-tab-layout="vscode"] .p-tabview .p-tabview-nav li .p-tabview-nav-link {
-  border-radius: 0 !important;
-  border: none !important;
-  border-right: 1px solid var(--ui-tab-border, rgba(255, 255, 255, 0.15)) !important;
-  border-top: 2px solid transparent !important;
-  box-shadow: none !important;
-  height: 100% !important;         /* Ocupa toda la altura de la barra */
-  padding-top: 0 !important;
-  padding-bottom: 0 !important;
-  align-items: center !important;  /* Texto centrado verticalmente */
-  margin: 0 !important;            /* Evitar desplazamientos verticales */
-}
-
-/* Home alineado igual que el resto en layout VSCode */
-:root[data-tab-layout="vscode"] .p-tabview .p-tabview-nav li.home-tab {
-  align-self: stretch !important;
-  margin-right: 0 !important;
-}
-
-:root[data-tab-layout="vscode"] .p-tabview .p-tabview-nav li.home-tab .p-tabview-nav-link {
-  height: 100% !important;
-  border-radius: 0 !important;
-  border: none !important;
-  border-right: 1px solid var(--ui-tab-border, rgba(255, 255, 255, 0.15)) !important;
-  border-top: 2px solid transparent !important;
-  margin: 0 !important;
-  padding: 0 0.55rem !important;
-  display: flex !important;
-  align-items: center !important;
-}
-
-:root[data-tab-layout="vscode"] .p-tabview .p-tabview-nav li.p-highlight .p-tabview-nav-link {
-  /* El color de la línea superior toma el color del tema de pestañas */
-  border-top-color: var(--ui-tab-border, var(--primary-color)) !important;
-}
-
-
-:root[data-tab-layout="browser"] .p-tabview .p-tabview-nav li {
-  margin-right: 4px !important;
-}
-
-:root[data-tab-layout="browser"] .p-tabview .p-tabview-nav li .p-tabview-nav-link {
-  margin-top: 3px !important;
-  border-radius: 10px 10px 0 0 !important;
-  border: 1px solid var(--ui-tab-border, rgba(255, 255, 255, 0.22)) !important;
-}
-
-:root[data-tab-layout="browser"] .p-tabview .p-tabview-nav li.home-tab .p-tabview-nav-link {
-  margin-top: 3px !important;
-}
-
-
-:root[data-tab-layout="classicBrowser"] .p-tabview .p-tabview-nav {
-  padding-left: 4px !important;
-  padding-top: 4px !important;
-  padding-bottom: 0 !important;
-  align-items: stretch !important;
-}
-
-:root[data-tab-layout="classicBrowser"] .p-tabview .p-tabview-nav li {
-  margin-right: 0px !important;
-  margin-bottom: -1px !important;
-  height: 100% !important;
-}
-
-:root[data-tab-layout="classicBrowser"] .p-tabview .p-tabview-nav li.home-tab {
-  margin-right: 4px !important;
-  height: 100% !important;
-}
-
-:root[data-tab-layout="classicBrowser"] .p-tabview .p-tabview-nav li .p-tabview-nav-link {
-  border-radius: 6px 6px 0 0 !important;
-  border: 1px solid var(--ui-tab-border, rgba(255, 255, 255, 0.22)) !important;
-  border-bottom: none !important;
-  height: 100% !important;
-  margin-top: 0 !important;
-}
-
-:root[data-tab-layout="classicBrowser"] .p-tabview .p-tabview-nav li.home-tab {
-  height: 100% !important;
-}
-
-:root[data-tab-layout="classicBrowser"] .p-tabview .p-tabview-nav li.home-tab .p-tabview-nav-link {
-  height: 100% !important;
-  margin-top: 0 !important;
-}
-
-
-:root[data-tab-layout="retroTerminal"] .p-tabview .p-tabview-nav li .p-tabview-nav-link {
-  border-radius: 0 !important;
-  border: 1px dashed var(--ui-tab-border, rgba(255, 255, 255, 0.35)) !important;
-  box-shadow: none !important;
-  font-family: "Consolas", "Courier New", monospace !important;
-  letter-spacing: 0.2px !important;
-}
-
-
-:root[data-tab-layout="arcPills"] .p-tabview .p-tabview-nav li {
-  margin-right: 4px !important;
-}
-
-:root[data-tab-layout="arcPills"] .p-tabview .p-tabview-nav li .p-tabview-nav-link {
-  margin: 2px 0 !important;
-  border-radius: 999px !important;
-  border: 1px solid var(--ui-tab-border, rgba(255, 255, 255, 0.22)) !important;
-}
-
-:root[data-tab-layout="arcPills"] .p-tabview .p-tabview-nav li.home-tab .p-tabview-nav-link {
-  margin: 2px 0 !important;
-}
-
-/* ==========================================================================
-   Chrome Tab Layout Styling
-   ========================================================================== */
-
-/* Fondo e integración de la barra de pestañas */
-:root[data-tab-layout="chrome"] .p-tabview .p-tabview-nav {
-  background: var(--ui-tab-bar-bg, #1e1e24) !important;
-  border-bottom: none !important;
-  padding-top: 5px !important;
-  padding-bottom: 0 !important;
-  padding-left: 4px !important;
-  padding-right: 6px !important;
-  box-sizing: border-box !important;
-  overflow: visible !important;
-  align-items: stretch !important;
-}
-
-/* Quitar borde inferior del contenedor en layout Chrome */
-:root[data-tab-layout="chrome"] .terminal-frame.main-content-frame .p-tabview-nav-container {
-  border-bottom: none !important;
-  margin-bottom: 0 !important;
-}
-
-/* Quitar borde superior del panel de contenidos en layout Chrome */
-:root[data-tab-layout="chrome"] .terminal-frame .main-tab-view .p-tabview-panels {
-  border-top: none !important;
-}
-
-/* Dibujar la línea base de las pestañas en el propio ul.p-tabview-nav por debajo de la pestaña activa */
-:root[data-tab-layout="chrome"] .p-tabview .p-tabview-nav::after {
-  content: "" !important;
-  position: absolute !important;
-  bottom: 0 !important;
-  left: 0 !important;
-  right: 0 !important;
-  height: 1px !important;
-  background-color: var(--ui-tab-border, rgba(255, 255, 255, 0.08)) !important;
-  z-index: 1 !important;
-  pointer-events: none !important;
-}
-
-/* Solapamiento y espaciado de pestañas */
-:root[data-tab-layout="chrome"] .p-tabview .p-tabview-nav li {
-  margin-right: -6px !important;
-  margin-left: 0 !important;
-  position: relative !important;
-  border: none !important;
-  background: transparent !important;
-  overflow: visible !important;
-}
-
-/* Pestaña de inicio: mantener separada y redonda sin solapar */
-:root[data-tab-layout="chrome"] .terminal-frame .main-tab-view .p-tabview-nav li.home-tab {
-  margin-right: -6px !important;
-  margin-left: 0 !important;
-  position: relative !important;
-  border: none !important;
-  background: transparent !important;
-  overflow: visible !important;
-  flex: 0 0 50px !important;
-  width: 50px !important;
-  min-width: 50px !important;
-  max-width: 50px !important;
-  align-self: auto !important;
-}
-
-:root[data-tab-layout="chrome"] .terminal-frame .main-tab-view .p-tabview-nav li.home-tab .p-tabview-nav-link {
-  height: 100% !important;
-  min-height: 0 !important;
-  width: 100% !important;
-  border-radius: 8px 8px 0 0 !important;
-  border: none !important;
-  background: transparent !important;
-  padding: 0 !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  position: relative !important;
-  overflow: visible !important;
-  z-index: 1 !important;
-  box-shadow: none !important;
-  margin-top: 0 !important;
-  align-self: auto !important;
-}
-
-/* Hover en Home inactivo */
-:root[data-tab-layout="chrome"] .terminal-frame .main-tab-view .p-tabview-nav li.home-tab:not(.p-highlight) .p-tabview-nav-link:hover {
-  background: rgba(255, 255, 255, 0.08) !important;
-  z-index: 2 !important;
-}
-
-/* Home activo */
-:root[data-tab-layout="chrome"] .terminal-frame .main-tab-view .p-tabview-nav li.home-tab.p-highlight .p-tabview-nav-link {
-  background: var(--ui-tab-active-bg, var(--ui-content-bg, #1e1e1e)) !important;
-  position: relative !important;
-  z-index: 5 !important;
-}
-
-/* Curvas inferiores (ears) para Home activo */
-:root[data-tab-layout="chrome"] .terminal-frame .main-tab-view .p-tabview-nav li.home-tab.p-highlight .p-tabview-nav-link::before {
-  content: "" !important;
-  position: absolute !important;
-  bottom: 0 !important;
-  left: -8px !important;
-  width: 8px !important;
-  height: 8px !important;
-  background: var(--ui-tab-active-bg, var(--ui-content-bg, #1e1e1e)) !important;
-  -webkit-mask-image: radial-gradient(circle at 0 0, transparent 7.5px, #000 8px) !important;
-  mask-image: radial-gradient(circle at 0 0, transparent 7.5px, #000 8px) !important;
-  pointer-events: none !important;
-  z-index: 5 !important;
-}
-
-:root[data-tab-layout="chrome"] .terminal-frame .main-tab-view .p-tabview-nav li.home-tab.p-highlight .p-tabview-nav-link::after {
-  content: "" !important;
-  position: absolute !important;
-  bottom: 0 !important;
-  right: -8px !important;
-  width: 8px !important;
-  height: 8px !important;
-  background: var(--ui-tab-active-bg, var(--ui-content-bg, #1e1e1e)) !important;
-  -webkit-mask-image: radial-gradient(circle at 100% 0, transparent 7.5px, #000 8px) !important;
-  mask-image: radial-gradient(circle at 100% 0, transparent 7.5px, #000 8px) !important;
-  pointer-events: none !important;
-  z-index: 5 !important;
-}
-
-/* Pestaña normal (inactiva) - no aplicar a home-tab */
-:root[data-tab-layout="chrome"] .p-tabview .p-tabview-nav li:not(.home-tab) .p-tabview-nav-link {
-  height: 100% !important;
-  border-radius: 8px 8px 0 0 !important;
-  border: none !important;
-  background: transparent !important;
-  padding: 0 16px !important;
-  color: var(--ui-tab-text, rgba(255, 255, 255, 0.65)) !important;
-  font-size: 0.8rem !important;
-  transition: background 0.15s ease, color 0.15s ease !important;
-  margin-top: 0 !important;
-  position: relative !important;
-  overflow: visible !important;
-  z-index: 1 !important;
-}
-
-/* Hover en pestaña inactiva */
-:root[data-tab-layout="chrome"] .p-tabview .p-tabview-nav li:not(.p-highlight) .p-tabview-nav-link:hover {
-  background: rgba(255, 255, 255, 0.08) !important;
-  color: var(--ui-tab-text-hover, #ffffff) !important;
-  z-index: 2 !important;
-}
-
-/* Pestaña activa (p.highlight) - Excluir Home */
-:root[data-tab-layout="chrome"] .p-tabview .p-tabview-nav li.p-highlight:not(.home-tab) {
-  z-index: 5 !important;
-}
-
-:root[data-tab-layout="chrome"] .p-tabview .p-tabview-nav li.p-highlight:not(.home-tab) .p-tabview-nav-link {
-  background: var(--ui-tab-active-bg, var(--ui-content-bg, #1e1e1e)) !important;
-  color: var(--ui-tab-active-text, #ffffff) !important;
-  border-radius: 8px 8px 0 0 !important;
-  box-shadow: none !important;
-  position: relative !important;
-  bottom: 0 !important;
-  height: 100% !important;
-  z-index: 5 !important;
-  border: none !important;
-  overflow: visible !important;
-}
-
-/* Curvas inferiores (ears) para la pestaña activa - Excluir Home */
-:root[data-tab-layout="chrome"] .p-tabview .p-tabview-nav li.p-highlight:not(.home-tab) .p-tabview-nav-link::before {
-  content: "" !important;
-  position: absolute !important;
-  bottom: 0 !important;
-  left: -8px !important;
-  width: 8px !important;
-  height: 8px !important;
-  background: var(--ui-tab-active-bg, var(--ui-content-bg, #1e1e1e)) !important;
-  -webkit-mask-image: radial-gradient(circle at 0 0, transparent 7.5px, #000 8px) !important;
-  mask-image: radial-gradient(circle at 0 0, transparent 7.5px, #000 8px) !important;
-  pointer-events: none !important;
-  z-index: 5 !important;
-}
-
-:root[data-tab-layout="chrome"] .p-tabview .p-tabview-nav li.p-highlight:not(.home-tab) .p-tabview-nav-link::after {
-  content: "" !important;
-  position: absolute !important;
-  bottom: 0 !important;
-  right: -8px !important;
-  width: 8px !important;
-  height: 8px !important;
-  background: var(--ui-tab-active-bg, var(--ui-content-bg, #1e1e1e)) !important;
-  -webkit-mask-image: radial-gradient(circle at 100% 0, transparent 7.5px, #000 8px) !important;
-  mask-image: radial-gradient(circle at 100% 0, transparent 7.5px, #000 8px) !important;
-  pointer-events: none !important;
-  z-index: 5 !important;
-  border: none !important;
-}
-
-/* Separadores verticales entre pestañas inactivas - Eliminados a petición para evitar líneas extra y solapamiento con el botón (+) */
-/*
-:root[data-tab-layout="chrome"] .p-tabview .p-tabview-nav li:not(.p-highlight):not(.home-tab)::after {
-  content: "" !important;
-  position: absolute !important;
-  right: -3px !important;
-  top: 25% !important;
-  bottom: 25% !important;
-  width: 1px !important;
-  background-color: var(--ui-tab-border, rgba(255, 255, 255, 0.15)) !important;
-  transition: opacity 0.15s ease !important;
-  pointer-events: none !important;
-  z-index: 2 !important;
-}
-
-:root[data-tab-layout="chrome"] .p-tabview .p-tabview-nav li.p-highlight::after,
-:root[data-tab-layout="chrome"] .p-tabview .p-tabview-nav li:not(.p-highlight):hover::after,
-:root[data-tab-layout="chrome"] .p-tabview .p-tabview-nav li:has(+ li.p-highlight)::after,
-:root[data-tab-layout="chrome"] .p-tabview .p-tabview-nav li:has(+ li:hover)::after {
-  opacity: 0 !important;
-}
-*/
-
-/* Ajuste del botón de cerrar pestaña en layout Chrome */
-:root[data-tab-layout="chrome"] .p-tabview .p-tabview-nav li .close-tab-btn {
-  opacity: 0.6 !important;
-  transition: opacity 0.15s, background-color 0.15s !important;
-}
-
-:root[data-tab-layout="chrome"] .p-tabview .p-tabview-nav li:hover .close-tab-btn,
-:root[data-tab-layout="chrome"] .p-tabview .p-tabview-nav li.p-highlight .close-tab-btn {
-  opacity: 1 !important;
-}
-
-/* Botón de nueva pestaña (+) y dropdown terminales en layout Chrome */
-:root[data-tab-layout="chrome"] .local-terminal-buttons {
-  margin-left: 12px !important;
-}
-
-:root[data-tab-layout="chrome"] .local-terminal-buttons .tab-action-button {
-  border-radius: 50% !important;
-  border: none !important;
-  background: transparent !important;
-}
-
-:root[data-tab-layout="chrome"] .local-terminal-buttons .tab-action-button:hover {
-  background: rgba(255, 255, 255, 0.12) !important;
-}
-
-
-/* Barra de tinta para la pestaña activa */
 .p-tabview .p-tabview-nav .p-tabview-ink-bar {
   display: none !important;
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 3px;
-  background-color: var(--primary-color);
-  transition: width 0.2s, left 0.2s;
-  border-radius: 0 0 3px 3px;
 }
 
-.p-tabview .p-tabview-nav li.p-highlight .p-tabview-nav-link {
-  color: var(--primary-color);
-  border-color: transparent;
-  background: var(--surface-100);
-}
-
-/* Botón de cierre en cada pestaña */
-.p-tabview .p-tabview-nav li .p-button {
-  min-width: 12px !important;
-  min-height: 12px !important;
-  width: 12px !important;
-  height: 12px !important;
-  font-size: 0.5rem !important;
-  margin-left: 2px !important;
-}
-
+.p-tabview .p-tabview-nav li .p-button,
 .p-tabview .p-tabview-nav li .p-button.p-button-rounded.p-button-text.p-button-sm {
   min-width: 12px !important;
   min-height: 12px !important;
@@ -693,44 +155,6 @@
   font-size: 0.5rem !important;
   padding: 0 !important;
   margin: 0 0 0 2px !important;
-}
-
-/* Botón para pestañas que no caben en la vista (overflow) */
-.overflow-tab-btn {
-  min-width: 22px !important;
-  min-height: 22px !important;
-  width: 22px !important;
-  height: 22px !important;
-  font-size: 0.75rem !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  position: absolute !important;
-  right: 3px !important;
-  top: 3px !important;
-  z-index: 10 !important;
-  background: var(--surface-0, #ffffff) !important;
-  border: 1px solid var(--surface-400, #dee2e6) !important;
-  border-radius: 3px !important;
-  box-shadow: 0 1px 2px rgba(0,0,0,0.1) !important;
-  color: var(--text-color, #495057) !important;
-  padding: 0 !important;
-}
-
-.overflow-tab-btn:hover {
-  background: var(--surface-100, #f8f9fa) !important;
-  border-color: var(--surface-500, #adb5bd) !important;
-  color: var(--text-color, #212529) !important;
-}
-
-.overflow-tab-btn:focus {
-  box-shadow: 0 0 0 2px var(--primary-200, rgba(0, 123, 255, 0.25)) !important;
-}
-
-.overflow-tab-btn .p-button-icon {
-  font-size: 0.75rem !important;
-  color: inherit !important;
-  margin: 0 !important;
 }
 
 .p-tabview .p-tabview-panels {
@@ -749,29 +173,16 @@
   min-height: 0;
 }
 
-/* --- Drag & Drop para pestañas --- */
+/* --- Drag & Drop --- */
 .p-tabview .p-tabview-nav li[draggable="true"] {
-  transition: opacity 0.2s, border-left 0.2s, transform 0.1s;
+  transition: opacity 0.2s, border-left-color 0.2s, transform 0.1s;
 }
-
 .p-tabview .p-tabview-nav li[draggable="true"]:hover {
   cursor: grab;
 }
-
 .p-tabview .p-tabview-nav li[draggable="true"]:active {
   cursor: grabbing;
   transform: scale(0.98);
-}
-
-.tab-drag-indicator {
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  width: 3px;
-  background-color: var(--primary-color, #007ad9);
-  opacity: 0.8;
-  z-index: 1000;
 }
 
 .tab-dragging {
@@ -780,19 +191,11 @@
 }
 
 .tab-drop-zone {
-  border-left: 3px solid var(--primary-color, #007ad9) !important;
-  background: rgba(0, 122, 217, 0.05);
+  border-left: 3px solid var(--primary-color, var(--nt-color-accent)) !important;
+  background: color-mix(in srgb, var(--nt-color-accent) 8%, transparent);
 }
 
-.p-tabview .p-tabview-nav li {
-  transition: transform 0.2s ease-out;
-}
-
-
-
-
-/* === BARRA DE GRUPOS — Segunda fila estilo TabView === */
-
+/* === Barra de Grupos === */
 .groups-tab-bar,
 .groups-pill-bar {
   box-sizing: border-box;
@@ -804,7 +207,7 @@
   min-height: var(--tab-bar-height, 34px);
   max-height: var(--tab-bar-height, 34px);
   background: var(--ui-tab-bar-bg, var(--ui-sidebar-bg));
-  border-bottom: 1px solid var(--ui-tabgroup-border, var(--ui-tab-border, rgba(255, 255, 255, 0.07)));
+  border-bottom: 1px solid var(--ui-tabgroup-border, var(--ui-tab-border, var(--nt-color-border)));
   flex-shrink: 0;
   overflow: hidden;
 }
@@ -828,7 +231,6 @@
 
 .groups-inline-toggle {
   appearance: none;
-  -webkit-appearance: none;
   flex: 0 0 auto;
   align-self: center;
   display: inline-flex;
@@ -841,14 +243,14 @@
   border: none;
   border-radius: 6px;
   background: transparent;
-  color: var(--ui-tabgroup-text, var(--ui-tab-text, rgba(255, 255, 255, 0.55)));
+  color: var(--ui-tabgroup-text, var(--ui-tab-text, var(--nt-color-text-muted)));
   cursor: pointer;
 }
 
 .groups-inline-toggle:hover,
 .groups-inline-toggle--active {
-  background: rgba(255, 255, 255, 0.1);
-  color: var(--ui-tab-active-text, #fff);
+  background: var(--nt-color-hover);
+  color: var(--ui-tab-active-text, var(--nt-color-text));
 }
 
 .groups-inline-toggle-slot {
@@ -872,14 +274,13 @@
   min-width: 1px;
   height: 16px;
   margin: 0 4px 0 2px;
-  background: rgba(255, 255, 255, 0.14);
+  background: var(--nt-color-border-strong);
   pointer-events: none;
 }
 
 .group-tab-item,
 .group-pill {
   appearance: none;
-  -webkit-appearance: none;
   box-sizing: border-box;
   display: flex;
   align-items: center;
@@ -895,7 +296,7 @@
   border: 1px solid transparent;
   border-bottom: none;
   background: transparent;
-  color: var(--ui-tabgroup-text, var(--ui-tab-text, rgba(255, 255, 255, 0.6)));
+  color: var(--ui-tabgroup-text, var(--ui-tab-text, var(--nt-color-text-muted)));
   font-family: var(--ui-font-family, var(--sidebar-font-family, inherit));
   font-size: var(--sidebar-font-size, 0.82rem);
   font-weight: 500;
@@ -908,21 +309,20 @@
   min-width: 118px;
   max-width: 220px;
   box-shadow: var(--tab-box-shadow, none);
-  transition: var(--tab-transition, all 0.2s ease);
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
   outline: none;
   position: relative;
 }
 
-.group-tab-item:hover,
-.group-pill:hover {
-  background: var(--ui-tabgroup-hover-bg, var(--ui-tab-hover-bg, rgba(255, 255, 255, 0.05)));
-  color: var(--ui-tab-text-hover, var(--ui-tabgroup-text, rgba(255, 255, 255, 0.9)));
+:is(.group-tab-item, .group-pill):hover {
+  background: var(--ui-tabgroup-hover-bg, var(--ui-tab-hover-bg, var(--nt-color-hover)));
+  color: var(--ui-tab-text-hover, var(--ui-tabgroup-text, var(--nt-color-text)));
 }
 
 .group-tab-item--active,
 .group-pill--active {
-  background: var(--ui-tab-active-bg, rgba(255, 255, 255, 0.08)) !important;
-  color: var(--ui-tab-active-text, #fff) !important;
+  background: var(--ui-tab-active-bg, var(--nt-color-surface-2)) !important;
+  color: var(--ui-tab-active-text, var(--nt-color-text)) !important;
   border: none !important;
   box-shadow: none;
   z-index: 2;
@@ -937,33 +337,23 @@
   justify-content: center;
   flex: 0 0 40px;
   border-radius: 6px;
-  border: 1px solid var(--ui-tab-border, rgba(255, 255, 255, 0.22));
-  background: var(--home-tab-theme-bg, var(--ui-tab-bg, rgba(255, 255, 255, 0.04)));
+  border: 1px solid var(--ui-tab-border, var(--nt-color-border-strong));
+  background: var(--home-tab-theme-bg, var(--ui-tab-bg, var(--nt-color-surface-1)));
 }
 
 .group-tab-item--home.group-tab-item--active,
 .group-pill--home.group-pill--active {
-  border-color: var(--ui-home-tab-accent, var(--primary-color, rgba(255, 255, 255, 0.4))) !important;
-  border-top: 2px solid var(--ui-home-tab-accent, var(--primary-color)) !important;
-  background: var(--ui-tab-active-bg, rgba(255, 255, 255, 0.12)) !important;
+  border-color: var(--ui-home-tab-accent, var(--primary-color, var(--nt-color-accent))) !important;
+  border-top: 2px solid var(--ui-home-tab-accent, var(--primary-color, var(--nt-color-accent))) !important;
+  background: var(--ui-tab-active-bg, var(--nt-color-surface-2)) !important;
 }
 
-.group-tab-item--home svg,
-.group-tab-item--home i,
-.group-pill--home svg,
-.group-pill--home i {
+:is(.group-tab-item--home, .group-pill--home) :is(svg, i) {
   opacity: 0.75;
   transition: opacity 0.15s ease;
 }
 
-.group-tab-item--home:hover svg,
-.group-tab-item--home:hover i,
-.group-tab-item--home.group-tab-item--active svg,
-.group-tab-item--home.group-tab-item--active i,
-.group-pill--home:hover svg,
-.group-pill--home:hover i,
-.group-pill--home.group-pill--active svg,
-.group-pill--home.group-pill--active i {
+:is(.group-tab-item--home:hover, .group-tab-item--home.group-tab-item--active, .group-pill--home:hover, .group-pill--home.group-pill--active) :is(svg, i) {
   opacity: 1;
 }
 
@@ -977,8 +367,7 @@
   transition: transform 0.15s ease;
 }
 
-.group-tab-item--active .group-tab-item__dot,
-.group-pill--active .group-pill__dot {
+:is(.group-tab-item--active, .group-pill--active) :is(.group-tab-item__dot, .group-pill__dot) {
   transform: scale(1.2);
 }
 
@@ -1000,8 +389,8 @@
   padding: 0 5px;
   margin-left: 2px;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--primary-color, #6366f1) 30%, transparent);
-  color: var(--ui-tab-active-text, #a5b4fc);
+  background: color-mix(in srgb, var(--primary-color, var(--nt-color-accent)) 28%, transparent);
+  color: var(--ui-tab-active-text, var(--nt-color-text));
   font-size: 0.65rem;
   font-weight: 600;
   line-height: 1;
@@ -1019,62 +408,65 @@
   flex-shrink: 0;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.15s ease, background 0.15s ease;
+  transition: opacity 0.15s ease, background-color 0.15s ease;
   cursor: pointer;
 }
 
-.group-tab-item__close .pi,
-.group-pill__close .pi {
+:is(.group-tab-item__close, .group-pill__close) .pi {
   font-size: 0.55rem;
   line-height: 1;
   color: currentColor;
 }
 
-.group-tab-item:hover .group-tab-item__close,
-.group-pill:hover .group-pill__close {
+:is(.group-tab-item, .group-pill):hover :is(.group-tab-item__close, .group-pill__close) {
   opacity: 0.6;
   pointer-events: auto;
 }
 
-.group-tab-item__close:hover,
-.group-pill__close:hover {
+:is(.group-tab-item__close, .group-pill__close):hover {
   opacity: 1 !important;
-  background: rgba(239, 68, 68, 0.25);
+  background: color-mix(in srgb, var(--nt-color-danger) 25%, transparent);
 }
 
-:root[data-tab-layout="compact"] .group-tab-item,
-:root[data-tab-layout="compact"] .group-pill {
+/* ==========================================================================
+   Variantes de Layout de Pestañas y Grupos (Unificadas)
+   ========================================================================== */
+
+/* --- Compact --- */
+:root[data-tab-layout="compact"] :is(.p-tabview .p-tabview-nav li, .group-tab-item, .group-pill) {
   min-width: 102px !important;
   max-width: 180px !important;
-  font-size: 0.72rem !important;
-  padding: 0 0.4rem !important;
 }
-
-:root[data-tab-layout="compact"] .group-tab-item--home,
-:root[data-tab-layout="compact"] .group-pill--home {
+:root[data-tab-layout="compact"] :is(.p-tabview .p-tabview-nav li .p-tabview-nav-link, .group-tab-item, .group-pill) {
+  padding: 0 0.4rem !important;
+  font-size: 0.72rem !important;
+}
+:root[data-tab-layout="compact"] :is(.p-tabview .p-tabview-nav li.home-tab, .group-tab-item--home, .group-pill--home) {
   width: 36px !important;
   min-width: 36px !important;
   max-width: 36px !important;
   flex: 0 0 36px !important;
   padding: 0 !important;
 }
-
 :root[data-tab-layout="compact"] .group-tab-item__badge {
   min-width: 14px;
   height: 14px;
   font-size: 0.58rem;
 }
 
-:root[data-tab-layout="spacious"] .group-tab-item,
-:root[data-tab-layout="spacious"] .group-pill {
+/* --- Spacious --- */
+:root[data-tab-layout="spacious"] .p-tabview .p-tabview-nav li {
+  margin-right: 3px !important;
+}
+:root[data-tab-layout="spacious"] :is(.p-tabview .p-tabview-nav li, .group-tab-item, .group-pill) {
   min-width: 132px !important;
   max-width: 240px !important;
-  font-size: 0.82rem !important;
-  padding: 0 0.7rem !important;
 }
-
-:root[data-tab-layout="spacious"] .group-tab-item--home,
-:root[data-tab-layout="spacious"] .group-pill--home {
+:root[data-tab-layout="spacious"] :is(.p-tabview .p-tabview-nav li .p-tabview-nav-link, .group-tab-item, .group-pill) {
+  padding: 0 0.7rem !important;
+  font-size: 0.82rem !important;
+}
+:root[data-tab-layout="spacious"] :is(.p-tabview .p-tabview-nav li.home-tab, .group-tab-item--home, .group-pill--home) {
   width: 48px !important;
   min-width: 48px !important;
   max-width: 48px !important;
@@ -1082,52 +474,66 @@
   padding: 0 !important;
 }
 
-:root[data-tab-layout="underline"] .group-tab-item,
-:root[data-tab-layout="underline"] .group-pill,
-:root[data-tab-layout="underline"] .group-tab-item--home,
-:root[data-tab-layout="underline"] .group-pill--home {
+/* --- Underline --- */
+:root[data-tab-layout="underline"] :is(.p-tabview .p-tabview-nav li .p-tabview-nav-link, .group-tab-item, .group-pill, .group-tab-item--home, .group-pill--home) {
   border: none !important;
   border-bottom: 2px solid transparent !important;
   border-radius: 0 !important;
   box-shadow: none !important;
   background: transparent !important;
 }
-
-:root[data-tab-layout="underline"] .group-tab-item--active,
-:root[data-tab-layout="underline"] .group-pill--active {
+:root[data-tab-layout="underline"] .p-tabview .p-tabview-nav li .p-tabview-nav-link:hover {
+  background: var(--ui-tab-hover-bg, var(--nt-color-hover)) !important;
+}
+:root[data-tab-layout="underline"] :is(.p-tabview .p-tabview-nav li.p-highlight .p-tabview-nav-link, .group-tab-item--active, .group-pill--active) {
   background: transparent !important;
   border: none !important;
-  border-bottom: 2px solid var(--primary-color) !important;
+  border-bottom: 2px solid var(--primary-color, var(--nt-color-accent)) !important;
   box-shadow: none !important;
 }
 
-:root[data-tab-layout="boxed"] .group-tab-item,
-:root[data-tab-layout="boxed"] .group-pill {
+/* --- Boxed --- */
+:root[data-tab-layout="boxed"] .p-tabview .p-tabview-nav li {
+  margin-right: 4px !important;
+}
+:root[data-tab-layout="boxed"] :is(.p-tabview .p-tabview-nav li .p-tabview-nav-link, .group-tab-item, .group-pill) {
   margin: 3px 0 !important;
-  height: auto !important;
   border-radius: 8px !important;
-  border: 1px solid var(--ui-tab-border, rgba(255, 255, 255, 0.22)) !important;
+  border: 1px solid var(--ui-tab-border, var(--nt-color-border-strong)) !important;
+}
+:root[data-tab-layout="boxed"] :is(.group-tab-item, .group-pill) {
+  height: auto !important;
 }
 
-:root[data-tab-layout="minimal"] .group-tab-item,
-:root[data-tab-layout="minimal"] .group-pill,
-:root[data-tab-layout="minimal"] .group-tab-item--home,
-:root[data-tab-layout="minimal"] .group-pill--home {
+/* --- Minimal --- */
+:root[data-tab-layout="minimal"] :is(.p-tabview .p-tabview-nav li .p-tabview-nav-link, .group-tab-item, .group-pill, .group-tab-item--home, .group-pill--home) {
   border: none !important;
-  border-radius: 0 !important;
   box-shadow: none !important;
+  border-radius: 0 !important;
   background: transparent !important;
 }
-
-:root[data-tab-layout="minimal"] .group-tab-item--active,
-:root[data-tab-layout="minimal"] .group-pill--active {
-  background: var(--ui-tab-active-bg, rgba(255, 255, 255, 0.08)) !important;
+:root[data-tab-layout="minimal"] .p-tabview .p-tabview-nav li .p-tabview-nav-link:hover {
+  background: var(--ui-tab-hover-bg, var(--nt-color-hover)) !important;
+}
+:root[data-tab-layout="minimal"] :is(.p-tabview .p-tabview-nav li.p-highlight .p-tabview-nav-link, .group-tab-item--active, .group-pill--active) {
+  background: var(--ui-tab-active-bg, var(--nt-color-surface-2)) !important;
   border: none !important;
   box-shadow: none !important;
 }
 
-:root[data-tab-layout="vscode"] .groups-tab-bar,
-:root[data-tab-layout="vscode"] .groups-pill-bar {
+/* --- VSCode --- */
+:root[data-tab-layout="vscode"] .main-tab-view .p-tabview-nav-container {
+  padding-top: 0 !important;
+}
+:root[data-tab-layout="vscode"] .p-tabview .p-tabview-nav {
+  align-items: stretch !important;
+  margin-bottom: -1px !important;
+}
+:root[data-tab-layout="vscode"] .p-tabview .p-tabview-nav :is(li, li.home-tab) {
+  margin-right: 0 !important;
+  align-self: stretch !important;
+}
+:root[data-tab-layout="vscode"] :is(.groups-tab-bar, .groups-pill-bar) {
   align-items: stretch !important;
   height: var(--tab-bar-height, 28px) !important;
   min-height: var(--tab-bar-height, 28px) !important;
@@ -1136,139 +542,249 @@
   padding: 0 !important;
   border-bottom: 0 !important;
 }
-
-:root[data-tab-layout="vscode"] .group-tab-item,
-:root[data-tab-layout="vscode"] .group-pill,
-:root[data-tab-layout="vscode"] .group-tab-item--home,
-:root[data-tab-layout="vscode"] .group-pill--home {
+:root[data-tab-layout="vscode"] :is(.p-tabview .p-tabview-nav li .p-tabview-nav-link, .p-tabview .p-tabview-nav li.home-tab .p-tabview-nav-link, .group-tab-item, .group-pill, .group-tab-item--home, .group-pill--home) {
   height: 100% !important;
   align-self: stretch !important;
   border-radius: 0 !important;
   border: none !important;
-  border-right: 1px solid var(--ui-tab-border, rgba(255, 255, 255, 0.15)) !important;
+  border-right: 1px solid var(--ui-tab-border, var(--nt-color-border-strong)) !important;
   border-top: 2px solid transparent !important;
   box-shadow: none !important;
   margin: 0 !important;
 }
-
-:root[data-tab-layout="vscode"] .group-tab-item--active,
-:root[data-tab-layout="vscode"] .group-pill--active,
-:root[data-tab-layout="vscode"] .group-tab-item--home.group-tab-item--active,
-:root[data-tab-layout="vscode"] .group-pill--home.group-pill--active {
-  border-radius: 0 !important;
-  border: none !important;
-  border-right: 1px solid var(--ui-tab-border, rgba(255, 255, 255, 0.15)) !important;
-  border-top: 2px solid var(--ui-tab-border, var(--primary-color)) !important;
+:root[data-tab-layout="vscode"] .p-tabview .p-tabview-nav li.home-tab .p-tabview-nav-link {
+  padding: 0 0.55rem !important;
+}
+:root[data-tab-layout="vscode"] :is(.p-tabview .p-tabview-nav li.p-highlight .p-tabview-nav-link, .group-tab-item--active, .group-pill--active, .group-tab-item--home.group-tab-item--active, .group-pill--home.group-pill--active) {
+  border-right: 1px solid var(--ui-tab-border, var(--nt-color-border-strong)) !important;
+  border-top: 2px solid var(--ui-tab-border, var(--primary-color, var(--nt-color-accent))) !important;
   box-shadow: none !important;
 }
 
-:root[data-tab-layout="browser"] .group-tab-item,
-:root[data-tab-layout="browser"] .group-pill {
+/* --- Browser --- */
+:root[data-tab-layout="browser"] .p-tabview .p-tabview-nav li {
+  margin-right: 4px !important;
+}
+:root[data-tab-layout="browser"] :is(.p-tabview .p-tabview-nav li .p-tabview-nav-link, .p-tabview .p-tabview-nav li.home-tab .p-tabview-nav-link, .group-tab-item, .group-pill) {
   margin-top: 3px !important;
   border-radius: 10px 10px 0 0 !important;
-  border: 1px solid var(--ui-tab-border, rgba(255, 255, 255, 0.22)) !important;
+  border: 1px solid var(--ui-tab-border, var(--nt-color-border-strong)) !important;
 }
 
-:root[data-tab-layout="classicBrowser"] .group-tab-item,
-:root[data-tab-layout="classicBrowser"] .group-pill {
+/* --- Classic Browser --- */
+:root[data-tab-layout="classicBrowser"] .p-tabview .p-tabview-nav {
+  padding-left: 4px !important;
+  padding-top: 4px !important;
+  padding-bottom: 0 !important;
+  align-items: stretch !important;
+}
+:root[data-tab-layout="classicBrowser"] .p-tabview .p-tabview-nav li {
+  margin-right: 0 !important;
+  margin-bottom: -1px !important;
+  height: 100% !important;
+}
+:root[data-tab-layout="classicBrowser"] .p-tabview .p-tabview-nav li.home-tab {
+  margin-right: 4px !important;
+  height: 100% !important;
+}
+:root[data-tab-layout="classicBrowser"] :is(.p-tabview .p-tabview-nav li .p-tabview-nav-link, .p-tabview .p-tabview-nav li.home-tab .p-tabview-nav-link, .group-tab-item, .group-pill) {
   border-radius: 6px 6px 0 0 !important;
-  border: 1px solid var(--ui-tab-border, rgba(255, 255, 255, 0.22)) !important;
+  border: 1px solid var(--ui-tab-border, var(--nt-color-border-strong)) !important;
   border-bottom: none !important;
+  height: 100% !important;
+  margin-top: 0 !important;
 }
 
-:root[data-tab-layout="retroTerminal"] .group-tab-item,
-:root[data-tab-layout="retroTerminal"] .group-pill {
+/* --- Retro Terminal --- */
+:root[data-tab-layout="retroTerminal"] :is(.p-tabview .p-tabview-nav li .p-tabview-nav-link, .group-tab-item, .group-pill) {
   border-radius: 0 !important;
-  border: 1px dashed var(--ui-tab-border, rgba(255, 255, 255, 0.35)) !important;
+  border: 1px dashed var(--ui-tab-border, var(--nt-color-border-strong)) !important;
   box-shadow: none !important;
-  font-family: "Consolas", "Courier New", monospace !important;
+  font-family: var(--nt-font-mono) !important;
   letter-spacing: 0.2px !important;
 }
 
-:root[data-tab-layout="arcPills"] .group-tab-item,
-:root[data-tab-layout="arcPills"] .group-pill,
-:root[data-tab-layout="arcPills"] .group-tab-item--home,
-:root[data-tab-layout="arcPills"] .group-pill--home {
+/* --- Arc Pills --- */
+:root[data-tab-layout="arcPills"] .p-tabview .p-tabview-nav li {
+  margin-right: 4px !important;
+}
+:root[data-tab-layout="arcPills"] :is(.p-tabview .p-tabview-nav li .p-tabview-nav-link, .p-tabview .p-tabview-nav li.home-tab .p-tabview-nav-link, .group-tab-item, .group-pill, .group-tab-item--home, .group-pill--home) {
   margin: 2px 0 !important;
-  height: auto !important;
   border-radius: 999px !important;
-  border: 1px solid var(--ui-tab-border, rgba(255, 255, 255, 0.22)) !important;
+  border: 1px solid var(--ui-tab-border, var(--nt-color-border-strong)) !important;
+}
+:root[data-tab-layout="arcPills"] :is(.group-tab-item, .group-pill, .group-tab-item--home, .group-pill--home) {
+  height: auto !important;
 }
 
-:root[data-tab-layout="chrome"] .groups-tab-bar,
-:root[data-tab-layout="chrome"] .groups-pill-bar {
+/* --- Chrome --- */
+:root[data-tab-layout="chrome"] .p-tabview .p-tabview-nav {
+  background: var(--ui-tab-bar-bg, var(--nt-color-surface-sidebar)) !important;
+  border-bottom: none !important;
+  padding: 5px 6px 0 4px !important;
+  box-sizing: border-box !important;
+  overflow: visible !important;
+  align-items: stretch !important;
+}
+:root[data-tab-layout="chrome"] .terminal-frame.main-content-frame .p-tabview-nav-container {
+  border-bottom: none !important;
+  margin-bottom: 0 !important;
+}
+:root[data-tab-layout="chrome"] .terminal-frame .main-tab-view .p-tabview-panels {
+  border-top: none !important;
+}
+:root[data-tab-layout="chrome"] .p-tabview .p-tabview-nav::after {
+  content: "" !important;
+  position: absolute !important;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background-color: var(--ui-tab-border, var(--nt-color-border));
+  z-index: 1;
+  pointer-events: none;
+}
+:root[data-tab-layout="chrome"] .p-tabview .p-tabview-nav li {
+  margin-right: -6px !important;
+  margin-left: 0 !important;
+  position: relative;
+  border: none !important;
+  background: transparent !important;
+  overflow: visible !important;
+}
+:root[data-tab-layout="chrome"] .terminal-frame .main-tab-view .p-tabview-nav li.home-tab {
+  flex: 0 0 50px !important;
+  width: 50px !important;
+  min-width: 50px !important;
+  max-width: 50px !important;
+  align-self: auto !important;
+}
+:root[data-tab-layout="chrome"] .p-tabview .p-tabview-nav li .p-tabview-nav-link {
+  height: 100% !important;
+  border-radius: 8px 8px 0 0 !important;
+  border: none !important;
+  background: transparent !important;
+  padding: 0 16px !important;
+  color: var(--ui-tab-text, var(--nt-color-text-muted)) !important;
+  font-size: 0.8rem;
+  margin-top: 0 !important;
+  position: relative;
+  overflow: visible !important;
+  z-index: 1;
+  box-shadow: none !important;
+}
+:root[data-tab-layout="chrome"] .terminal-frame .main-tab-view .p-tabview-nav li.home-tab .p-tabview-nav-link {
+  padding: 0 !important;
+  justify-content: center;
+}
+:root[data-tab-layout="chrome"] .p-tabview .p-tabview-nav li:not(.p-highlight) .p-tabview-nav-link:hover {
+  background: var(--ui-tab-hover-bg, var(--nt-color-hover)) !important;
+  color: var(--ui-tab-text-hover, var(--nt-color-text)) !important;
+  z-index: 2;
+}
+:root[data-tab-layout="chrome"] .p-tabview .p-tabview-nav li.p-highlight {
+  z-index: 5 !important;
+}
+:root[data-tab-layout="chrome"] .p-tabview .p-tabview-nav li.p-highlight .p-tabview-nav-link {
+  background: var(--ui-tab-active-bg, var(--ui-content-bg, var(--nt-color-bg))) !important;
+  color: var(--ui-tab-active-text, var(--nt-color-text)) !important;
+  z-index: 5;
+}
+/* Curvas inferiores (ears) Chrome para pestaña activa (incluyendo Home) */
+:root[data-tab-layout="chrome"] .p-tabview .p-tabview-nav li.p-highlight .p-tabview-nav-link::before,
+:root[data-tab-layout="chrome"] .p-tabview .p-tabview-nav li.p-highlight .p-tabview-nav-link::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  width: 8px;
+  height: 8px;
+  background: var(--ui-tab-active-bg, var(--ui-content-bg, var(--nt-color-bg)));
+  pointer-events: none;
+  z-index: 5;
+  border: none;
+}
+:root[data-tab-layout="chrome"] .p-tabview .p-tabview-nav li.p-highlight .p-tabview-nav-link::before {
+  left: -8px;
+  -webkit-mask-image: radial-gradient(circle at 0 0, transparent 7.5px, #000 8px);
+  mask-image: radial-gradient(circle at 0 0, transparent 7.5px, #000 8px);
+}
+:root[data-tab-layout="chrome"] .p-tabview .p-tabview-nav li.p-highlight .p-tabview-nav-link::after {
+  right: -8px;
+  -webkit-mask-image: radial-gradient(circle at 100% 0, transparent 7.5px, #000 8px);
+  mask-image: radial-gradient(circle at 100% 0, transparent 7.5px, #000 8px);
+}
+:root[data-tab-layout="chrome"] .p-tabview .p-tabview-nav li .close-tab-btn {
+  opacity: 0.6;
+}
+:root[data-tab-layout="chrome"] .p-tabview .p-tabview-nav li:is(:hover, .p-highlight) .close-tab-btn {
+  opacity: 1 !important;
+}
+:root[data-tab-layout="chrome"] .local-terminal-buttons {
+  margin-left: 12px !important;
+}
+:root[data-tab-layout="chrome"] .local-terminal-buttons .tab-action-button {
+  border-radius: 50% !important;
+  border: none !important;
+  background: transparent !important;
+}
+:root[data-tab-layout="chrome"] .local-terminal-buttons .tab-action-button:hover {
+  background: var(--nt-color-hover) !important;
+}
+:root[data-tab-layout="chrome"] :is(.groups-tab-bar, .groups-pill-bar) {
   padding-top: 5px !important;
 }
-
-:root[data-tab-layout="chrome"] .group-tab-item,
-:root[data-tab-layout="chrome"] .group-pill {
+:root[data-tab-layout="chrome"] :is(.group-tab-item, .group-pill) {
   border-radius: 8px 8px 0 0 !important;
 }
 
-/* Pestaña activa en la barra principal */
+/* ==========================================================================
+   Flechas de navegación y botones de acción (+ y ▾)
+   ========================================================================== */
 
-/* Forzar el color correcto de las flechas de navegación */
-.tab-nav-arrow {
+.tab-nav-arrow,
+.tab-nav-arrow.p-button {
   color: var(--ui-tab-text) !important;
   background: transparent !important;
   border: none !important;
   backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-}
-
-.tab-nav-arrow:hover {
-  color: var(--ui-tab-text) !important;
-  background: rgba(0, 0, 0, 0.18) !important;
-}
-
-.tab-nav-arrow:active,
-.tab-nav-arrow:focus {
-  color: var(--ui-tab-text) !important;
-  background: rgba(0, 0, 0, 0.26) !important;
   box-shadow: none !important;
 }
-
 .tab-nav-arrow .p-button-icon {
   color: var(--ui-tab-text) !important;
 }
-
-.tab-nav-arrow.p-button:not(:disabled):hover {
-  color: var(--ui-tab-text) !important;
-  background: rgba(0, 0, 0, 0.18) !important;
-  border-color: transparent !important;
+.tab-nav-arrow:not(:disabled):hover {
+  background: color-mix(in srgb, var(--nt-color-text) 10%, transparent) !important;
+}
+.tab-nav-arrow:not(:disabled):is(:active, :focus) {
+  background: color-mix(in srgb, var(--nt-color-text) 16%, transparent) !important;
 }
 
-.tab-nav-arrow.p-button:not(:disabled):active {
-  color: var(--ui-tab-text) !important;
-  background: rgba(0, 0, 0, 0.26) !important;
-  border-color: transparent !important;
+.local-terminal-buttons {
+  display: flex !important;
+  align-items: center !important;
+  gap: 2px !important;
+  margin: 0 2px !important;
+  flex-shrink: 0 !important;
+  height: 25px !important;
+  align-self: center !important;
+  padding-bottom: 0 !important;
+  box-sizing: border-box !important;
 }
 
-/* === ESTILOS PARA BOTONES DE ACCIÓN DE PESTAÑAS (+ y ▼) === */
-/* Los botones dentro del contenedor de pestañas que no son botones de cerrar */
-.tab-action-button,
-button.tab-action-button,
-.p-button.tab-action-button,
-.main-tab-view .tab-action-button,
-.main-tab-view button.tab-action-button,
-.main-tab-view .p-button.tab-action-button,
-.local-terminal-buttons .tab-action-button {
-  color: var(--ui-tab-text, rgba(255, 255, 255, 0.7)) !important;
+:is(.tab-action-button, .p-button.tab-action-button, .local-terminal-buttons .tab-action-button) {
+  color: var(--ui-tab-text, var(--nt-color-text-muted)) !important;
   background: var(--ui-tab-bg, transparent) !important;
-  border: 1px solid var(--ui-tab-border, rgba(255, 255, 255, 0.2)) !important;
-  transition: all 0.2s ease !important;
-  border-radius: 3px !important;
+  border: 1px solid var(--ui-tab-border, var(--nt-color-border-strong)) !important;
+  border-radius: 5px !important;
   box-shadow: none !important;
   backdrop-filter: none !important;
   clip-path: none !important;
   filter: none !important;
-  transform: none !important;
-  border-style: solid !important;
-  background-size: auto !important;
+  transform: none;
   margin-bottom: 0 !important;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.12s ease;
 }
 
-/* Botones en el contenedor de terminales locales: más pequeños e integrados con la barra */
 .local-terminal-buttons .tab-action-button {
   width: 20px !important;
   min-width: 20px !important;
@@ -1278,63 +794,12 @@ button.tab-action-button,
   max-height: 20px !important;
   padding: 0 !important;
   font-size: 10px !important;
-  border-radius: 5px !important;
   box-sizing: border-box !important;
-  transition: all 0.2s ease !important;
   align-self: center !important;
 }
 
-/* Hover para botones en contenedor de terminales locales - máxima especificidad */
-button.local-terminal-buttons .tab-action-button:hover,
-.local-terminal-buttons button.tab-action-button:hover,
-.local-terminal-buttons .p-button.tab-action-button:hover,
-.local-terminal-buttons button:hover.tab-action-button,
-.local-terminal-buttons .tab-action-button:hover {
-  background: rgba(255, 255, 255, 0.15) !important;
-  background-color: rgba(255, 255, 255, 0.15) !important;
-  border-color: rgba(255, 255, 255, 0.4) !important;
-  border: 1px solid rgba(255, 255, 255, 0.4) !important;
-  color: rgba(255, 255, 255, 1) !important;
-}
-
-.local-terminal-buttons .tab-action-button:hover .p-button-icon,
-.local-terminal-buttons .tab-action-button:hover i,
-.local-terminal-buttons button.tab-action-button:hover .p-button-icon,
-.local-terminal-buttons button.tab-action-button:hover i,
-.local-terminal-buttons .p-button.tab-action-button:hover .p-button-icon,
-.local-terminal-buttons .p-button.tab-action-button:hover i {
-  color: var(--ui-tab-text, rgba(255, 255, 255, 1)) !important;
-}
-
-/* Contenedor de botones de acción: integrado con la barra de pestañas */
-.local-terminal-buttons {
-  display: flex !important;
-  align-items: center !important;
-  gap: 2px !important;
-  margin-left: 2px !important;
-  margin-right: 2px !important;
-  flex-shrink: 0 !important;
-  height: 25px !important;
-  align-self: center !important;
-  padding-bottom: 0 !important;
-  box-sizing: border-box !important;
-}
-
-.tab-action-button .p-button-icon,
-button.tab-action-button .p-button-icon,
-.p-button.tab-action-button .p-button-icon,
-.tab-action-button i,
-button.tab-action-button i,
-.p-button.tab-action-button i,
-.main-tab-view .tab-action-button .p-button-icon,
-.main-tab-view button.tab-action-button .p-button-icon,
-.main-tab-view .p-button.tab-action-button .p-button-icon,
-.main-tab-view .tab-action-button i,
-.main-tab-view button.tab-action-button i,
-.main-tab-view .p-button.tab-action-button i,
-.local-terminal-buttons .tab-action-button .p-button-icon,
-.local-terminal-buttons .tab-action-button i {
-  color: var(--ui-tab-text, rgba(255, 255, 255, 0.7)) !important;
+:is(.tab-action-button, .p-button.tab-action-button) :is(.p-button-icon, i) {
+  color: inherit !important;
   font-size: inherit !important;
   line-height: 1 !important;
   display: flex !important;
@@ -1342,639 +807,499 @@ button.tab-action-button i,
   justify-content: center !important;
 }
 
-.tab-action-button:hover,
-button.tab-action-button:hover,
-.p-button.tab-action-button:hover,
-.local-terminal-buttons .tab-action-button:hover,
-button[aria-label="Nueva pestaña"]:hover,
-button[aria-label="Seleccionar tipo de terminal"]:hover {
-  background: var(--ui-tab-hover-bg, rgba(255, 255, 255, 0.15)) !important;
-  background-color: var(--ui-tab-hover-bg, rgba(255, 255, 255, 0.15)) !important;
-  border-color: var(--ui-tab-border, rgba(255, 255, 255, 0.4)) !important;
-  color: var(--ui-tab-text, rgba(255, 255, 255, 1)) !important;
+:is(.tab-action-button, .p-button.tab-action-button, button[aria-label="Nueva pestaña"], button[aria-label="Seleccionar tipo de terminal"]):hover {
+  background: var(--ui-tab-hover-bg, var(--nt-color-hover)) !important;
+  border-color: var(--ui-tab-border, var(--nt-color-border-strong)) !important;
+  color: var(--ui-tab-text-hover, var(--nt-color-text)) !important;
 }
 
-.tab-action-button:hover .p-button-icon,
-button.tab-action-button:hover .p-button-icon,
-.p-button.tab-action-button:hover .p-button-icon,
-.local-terminal-buttons .tab-action-button:hover .p-button-icon,
-button[aria-label="Nueva pestaña"]:hover .p-button-icon,
-button[aria-label="Seleccionar tipo de terminal"]:hover .p-button-icon,
-.tab-action-button:hover i,
-button.tab-action-button:hover i,
-.p-button.tab-action-button:hover i,
-.local-terminal-buttons .tab-action-button:hover i,
-button[aria-label="Nueva pestaña"]:hover i,
-button[aria-label="Seleccionar tipo de terminal"]:hover i {
-  color: var(--ui-tab-text, rgba(255, 255, 255, 1)) !important;
-}
-
-.tab-action-button:active,
-.tab-action-button:focus,
-button.tab-action-button:active,
-button.tab-action-button:focus,
-.p-button.tab-action-button:active,
-.p-button.tab-action-button:focus,
-.local-terminal-buttons .tab-action-button:active,
-.local-terminal-buttons .tab-action-button:focus,
-button[aria-label="Nueva pestaña"]:active,
-button[aria-label="Nueva pestaña"]:focus,
-button[aria-label="Seleccionar tipo de terminal"]:active,
-button[aria-label="Seleccionar tipo de terminal"]:focus {
-  background: var(--ui-tab-hover-bg, rgba(255, 255, 255, 0.2)) !important;
-  background-color: var(--ui-tab-hover-bg, rgba(255, 255, 255, 0.2)) !important;
-  color: var(--ui-tab-text, rgba(255, 255, 255, 1)) !important;
+:is(.tab-action-button, .p-button.tab-action-button, button[aria-label="Nueva pestaña"], button[aria-label="Seleccionar tipo de terminal"]):is(:active, :focus) {
+  background: var(--ui-tab-hover-bg, var(--nt-color-pressed)) !important;
+  color: var(--ui-tab-active-text, var(--nt-color-text)) !important;
   transform: scale(0.98);
   box-shadow: var(--tab-box-shadow, none) !important;
 }
 
-.tab-action-button:active .p-button-icon,
-.tab-action-button:focus .p-button-icon,
-button.tab-action-button:active .p-button-icon,
-button.tab-action-button:focus .p-button-icon,
-.p-button.tab-action-button:active .p-button-icon,
-.p-button.tab-action-button:focus .p-button-icon,
-.local-terminal-buttons .tab-action-button:active .p-button-icon,
-.local-terminal-buttons .tab-action-button:focus .p-button-icon,
-button[aria-label="Nueva pestaña"]:active .p-button-icon,
-button[aria-label="Nueva pestaña"]:focus .p-button-icon,
-button[aria-label="Seleccionar tipo de terminal"]:active .p-button-icon,
-button[aria-label="Seleccionar tipo de terminal"]:focus .p-button-icon,
-.tab-action-button:active i,
-.tab-action-button:focus i,
-button.tab-action-button:active i,
-button.tab-action-button:focus i,
-.p-button.tab-action-button:active i,
-.p-button.tab-action-button:focus i,
-.local-terminal-buttons .tab-action-button:active i,
-.local-terminal-buttons .tab-action-button:focus i,
-button[aria-label="Nueva pestaña"]:active i,
-button[aria-label="Nueva pestaña"]:focus i,
-button[aria-label="Seleccionar tipo de terminal"]:active i,
-button[aria-label="Seleccionar tipo de terminal"]:focus i {
-  color: var(--ui-tab-text, rgba(255, 255, 255, 1)) !important;
-}
-
-/* Compatibilidad con selectores existentes */
 .hide-scrollbar + div .p-button-text.p-button-sm:hover {
-  background: var(--ui-tab-hover-bg, rgba(255, 255, 255, 0.15)) !important;
-  color: var(--ui-tab-text, rgba(255, 255, 255, 1)) !important;
+  background: var(--ui-tab-hover-bg, var(--nt-color-hover)) !important;
+  color: var(--ui-tab-text-hover, var(--nt-color-text)) !important;
 }
-
 .hide-scrollbar + div .p-button-text.p-button-sm:active {
-  background: var(--ui-tab-hover-bg, rgba(255, 255, 255, 0.2)) !important;
+  background: var(--ui-tab-hover-bg, var(--nt-color-pressed)) !important;
   transform: scale(0.95);
 }
 
-/* --- Cyberpunk Integrated Terminal Tabs --- */
+/* ==========================================================================
+   Integrated Terminal Tabs & Launcher Overlay (TabbedTerminal / History)
+   ========================================================================== */
+
 .cyber-terminal-tabs-container {
-    display: flex;
-    height: 28px;
-    min-height: 28px;
-    background: var(--terminal-tab-bar-bg, rgba(0, 0, 0, 0.2));
-    border-bottom: 1px solid var(--terminal-tab-border, rgba(255, 255, 255, 0.05));
-    padding: 0 4px;
-    backdrop-filter: blur(12px) saturate(180%);
-    -webkit-backdrop-filter: blur(12px) saturate(180%);
-    overflow: hidden;
-    position: relative;
-    z-index: 10;
+  display: flex;
+  height: 28px;
+  min-height: 28px;
+  background: var(--terminal-tab-bar-bg, rgba(0, 0, 0, 0.2));
+  border-bottom: 1px solid var(--terminal-tab-border, rgba(255, 255, 255, 0.05));
+  padding: 0 4px;
+  backdrop-filter: blur(12px) saturate(180%);
+  -webkit-backdrop-filter: blur(12px) saturate(180%);
+  overflow: hidden;
+  position: relative;
+  z-index: 10;
 }
 
 .cyber-tab {
-    display: flex;
-    align-items: center;
-    padding: 0 14px;
-    cursor: pointer;
-    position: relative;
-    flex: 0 1 auto;
-    min-width: 120px;
-    max-width: 240px;
-    height: 100%;
-    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-    color: var(--terminal-tab-text, rgba(255, 255, 255, 0.6));
-    border-right: 1px solid var(--terminal-tab-border, rgba(255, 255, 255, 0.03));
-    user-select: none;
-    font-size: 0.74rem;
-    font-family: 'Fira Code', 'Cascadia Code', monospace;
-    letter-spacing: 0.2px;
+  display: flex;
+  align-items: center;
+  padding: 0 14px;
+  cursor: pointer;
+  position: relative;
+  flex: 0 1 auto;
+  min-width: 120px;
+  max-width: 240px;
+  height: 100%;
+  transition: background-color 0.2s cubic-bezier(0.4, 0, 0.2, 1), color 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  color: var(--terminal-tab-text, rgba(255, 255, 255, 0.6));
+  border-right: 1px solid var(--terminal-tab-border, rgba(255, 255, 255, 0.03));
+  user-select: none;
+  font-size: 0.74rem;
+  font-family: var(--nt-font-mono);
+  letter-spacing: 0.2px;
 }
 
 .cyber-tab:hover {
-    background: rgba(255, 255, 255, 0.04);
-    color: var(--terminal-tab-active-text, #fff);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--terminal-tab-active-text, #fff);
 }
 
 .cyber-tab.active {
-    background: var(--terminal-tab-active-bg, rgba(255, 255, 255, 0.07));
-    color: var(--terminal-tab-active-text, #fff);
-    font-weight: 500;
+  background: var(--terminal-tab-active-bg, rgba(255, 255, 255, 0.07));
+  color: var(--terminal-tab-active-text, #fff);
+  font-weight: 500;
 }
 
-/* Neon accent line for active tab */
 .cyber-tab.active::after {
-    content: '';
-    position: absolute;
-    bottom: 0;
-    left: 4px;
-    right: 4px;
-    height: 2px;
-    background: var(--terminal-tab-accent, #00f2ff);
-    box-shadow: 0 0 10px var(--terminal-tab-accent, #00f2ff), 0 0 2px var(--terminal-tab-accent, #00f2ff);
-    z-index: 2;
-    border-radius: 2px 2px 0 0;
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 4px;
+  right: 4px;
+  height: 2px;
+  background: var(--terminal-tab-accent, var(--nt-color-accent));
+  box-shadow: 0 0 10px var(--terminal-tab-accent, var(--nt-color-accent));
+  z-index: 2;
+  border-radius: 2px 2px 0 0;
 }
 
 .cyber-tab-close {
-    margin-left: 8px;
-    opacity: 0.4;
-    transition: all 0.2s;
-    font-size: 9px !important;
-    padding: 3px !important;
-    border-radius: 50%;
-    color: inherit;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 16px;
-    height: 16px;
-    border: 1px solid transparent;
+  margin-left: 8px;
+  opacity: 0.4;
+  transition: background-color 0.16s ease, color 0.16s ease, opacity 0.16s ease;
+  font-size: 9px !important;
+  padding: 3px !important;
+  border-radius: 50%;
+  color: inherit;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border: 1px solid transparent;
 }
-
-.cyber-tab.active .cyber-tab-close {
-    opacity: 0.8;
-}
-
-.cyber-tab:hover .cyber-tab-close {
-    opacity: 0.7;
-}
-
+.cyber-tab.active .cyber-tab-close { opacity: 0.8; }
+.cyber-tab:hover .cyber-tab-close  { opacity: 0.7; }
 .cyber-tab-close:hover {
-    background: rgba(255, 50, 50, 0.2) !important;
-    color: #ff5f56 !important;
-    opacity: 1 !important;
+  background: color-mix(in srgb, var(--nt-color-danger) 22%, transparent) !important;
+  color: var(--nt-color-danger) !important;
+  opacity: 1 !important;
 }
 
 .cyber-tab-icon {
-    font-size: 11px;
-    margin-right: 8px;
-    flex-shrink: 0;
-    filter: drop-shadow(0 0 3px rgba(0, 0, 0, 0.5));
+  font-size: 11px;
+  margin-right: 8px;
+  flex-shrink: 0;
 }
 
 .cyber-tab-label {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    margin-right: 8px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin-right: 8px;
 }
 
-/* macOS style traffic light indicator for terminal */
 .cyber-terminal-mac-dot {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    margin-left: 10px;
-    margin-right: 12px;
-    flex-shrink: 0;
-    align-self: center;
-    position: relative;
-    box-shadow: 0 0 12px var(--terminal-tab-accent-glow, rgba(0, 242, 255, 0.4));
-    background: var(--terminal-tab-accent, #00f2ff);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-}
-
-.cyber-menu-item:hover {
-    background: rgba(0, 242, 255, 0.15) !important;
-    box-shadow: inset 0 0 10px rgba(0, 242, 255, 0.1);
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin: 0 12px 0 10px;
+  flex-shrink: 0;
+  align-self: center;
+  position: relative;
+  box-shadow: 0 0 12px var(--terminal-tab-accent-glow, rgba(0, 242, 255, 0.4));
+  background: var(--terminal-tab-accent, var(--nt-color-accent));
+  border: 1px solid rgba(255, 255, 255, 0.2);
 }
 
 .cyber-terminal-menu {
-    background: rgba(10, 10, 15, 0.9) !important;
-    backdrop-filter: blur(12px) !important;
-    border: 1px solid rgba(0, 242, 255, 0.3) !important;
-    box-shadow: 0 0 20px rgba(0, 0, 0, 0.5), 0 0 10px rgba(0, 242, 255, 0.1) !important;
-    padding: 0 !important;
-    border-radius: 10px !important;
+  background: var(--ui-dialog-bg, rgba(10, 10, 15, 0.94)) !important;
+  backdrop-filter: blur(12px) !important;
+  border: 1px solid var(--ui-dialog-border, rgba(0, 242, 255, 0.28)) !important;
+  box-shadow: var(--nt-shadow-3) !important;
+  padding: 0 !important;
+  border-radius: 10px !important;
+}
+.cyber-terminal-menu::before,
+.cyber-terminal-menu::after {
+  display: none !important;
 }
 
-.cyber-terminal-menu::before, .cyber-terminal-menu::after {
-    display: none !important;
-}
-
-/* Launcher styles for OverlayPanel */
 .terminal-launcher-container {
-    padding: 14px;
-    background: transparent;
-    width: min(580px, 90vw);
-    max-height: 500px;
-    overflow-y: auto;
+  padding: 14px;
+  background: transparent;
+  width: min(580px, 90vw);
+  max-height: 500px;
+  overflow-y: auto;
 }
 
 .terminal-launcher-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 15px;
 }
 
 .terminal-launcher-title {
-    font-size: 9px;
-    font-weight: 800;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    color: var(--terminal-tab-accent, #00f2ff);
-    opacity: 0.6;
-    display: flex;
-    align-items: center;
-    gap: 8px;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--terminal-tab-accent, var(--nt-color-accent));
+  opacity: 0.7;
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
-
-.terminal-launcher-title i {
-    font-size: 9px;
-}
+.terminal-launcher-title i { font-size: 9px; }
 
 .launcher-default-terminal {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
 }
 
 .launcher-default-terminal-label {
-    font-size: 9px;
-    font-weight: 800;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--terminal-tab-accent, #00f2ff);
-    opacity: 0.7;
-    white-space: nowrap;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--terminal-tab-accent, var(--nt-color-accent));
+  opacity: 0.75;
+  white-space: nowrap;
 }
 
 .launcher-default-terminal-select {
-    max-width: 180px;
-    min-width: 132px;
-    height: 24px;
-    padding: 0 22px 0 8px;
-    font-family: inherit;
-    font-size: 11px;
-    color: var(--ui-context-text, #e2f8ff);
-    background-color: var(--ui-content-bg, rgba(6, 8, 18, 0.97));
-    border: 1px solid var(--ui-context-border, rgba(0, 243, 255, 0.45));
-    border-radius: 4px;
-    outline: none;
-    cursor: pointer;
-    appearance: none;
-    -webkit-appearance: none;
-    background-image: linear-gradient(45deg, transparent 50%, var(--terminal-tab-accent, #00f2ff) 50%),
-        linear-gradient(135deg, var(--terminal-tab-accent, #00f2ff) 50%, transparent 50%);
-    background-position: calc(100% - 11px) 9px, calc(100% - 7px) 9px;
-    background-size: 4px 4px, 4px 4px;
-    background-repeat: no-repeat;
+  max-width: 180px;
+  min-width: 132px;
+  height: 24px;
+  padding: 0 22px 0 8px;
+  font-family: inherit;
+  font-size: 11px;
+  color: var(--ui-context-text, var(--nt-color-text));
+  background-color: var(--ui-content-bg, var(--nt-color-surface-dialog));
+  border: 1px solid var(--ui-context-border, var(--nt-color-border-strong));
+  border-radius: 4px;
+  outline: none;
+  cursor: pointer;
+  appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, var(--terminal-tab-accent, var(--nt-color-accent)) 50%),
+    linear-gradient(135deg, var(--terminal-tab-accent, var(--nt-color-accent)) 50%, transparent 50%);
+  background-position: calc(100% - 11px) 9px, calc(100% - 7px) 9px;
+  background-size: 4px 4px, 4px 4px;
+  background-repeat: no-repeat;
 }
-
 .launcher-default-terminal-select:focus {
-    border-color: var(--terminal-tab-accent, #00f2ff);
+  border-color: var(--terminal-tab-accent, var(--nt-color-accent));
 }
-
 .launcher-default-terminal-select option {
-    color: var(--ui-context-text, #e2f8ff);
-    background: var(--ui-context-bg, #060812);
+  color: var(--ui-context-text, var(--nt-color-text));
+  background: var(--ui-context-bg, var(--nt-color-surface-dialog));
 }
 
-.launcher-section {
-    margin-bottom: 18px;
-}
-
-.launcher-section:last-child {
-    margin-bottom: 4px;
-}
+.launcher-section { margin-bottom: 18px; }
+.launcher-section:last-child { margin-bottom: 4px; }
 
 .launcher-section-title {
-    font-size: 10px;
-    font-weight: 800;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: var(--terminal-tab-accent, #00f2ff);
-    margin-bottom: 10px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    opacity: 0.8;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--terminal-tab-accent, var(--nt-color-accent));
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  opacity: 0.85;
 }
+.launcher-section-title i { font-size: 10px; }
 
-.launcher-section-title i {
-    font-size: 10px;
-}
-
-.launcher-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-    gap: 8px;
+.launcher-grid,
+.launcher-actions-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 8px;
 }
 
 .launcher-card {
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(0, 242, 255, 0.12);
-    padding: 10px 12px;
-    border-radius: 6px;
-    cursor: pointer;
-    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    font-size: 12px;
-    color: #e2f8ff;
-    position: relative;
-    overflow: hidden;
+  background: var(--nt-color-surface-1);
+  border: 1px solid var(--nt-color-border);
+  padding: 10px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+  color: var(--ui-dialog-text, var(--nt-color-text));
+  position: relative;
+  overflow: hidden;
 }
-
 .launcher-card:hover {
-    background: rgba(0, 242, 255, 0.1);
-    border-color: rgba(0, 242, 255, 0.5);
-    transform: translateY(-2px);
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3), 0 0 10px rgba(0, 242, 255, 0.1);
+  background: var(--nt-color-selected);
+  border-color: color-mix(in srgb, var(--terminal-tab-accent, var(--nt-color-accent)) 50%, transparent);
+  transform: translateY(-2px);
+  box-shadow: var(--nt-shadow-2);
 }
-
 .launcher-card i {
-    font-size: 14px;
-    color: var(--terminal-tab-accent, #00f2ff);
-    width: 18px;
-    text-align: center;
-    flex-shrink: 0;
+  font-size: 14px;
+  color: var(--terminal-tab-accent, var(--nt-color-accent));
+  width: 18px;
+  text-align: center;
+  flex-shrink: 0;
 }
-
 .launcher-card span {
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    flex: 1;
-    font-family: var(--ui-font-family, 'Inter', sans-serif);
-    font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: 1;
+  font-family: var(--nt-font-ui);
+  font-weight: 500;
 }
-
 .launcher-card::after {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 2px;
-    height: 100%;
-    background: var(--terminal-tab-accent, #00f2ff);
-    opacity: 0;
-    transition: opacity 0.2s;
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 2px;
+  height: 100%;
+  background: var(--terminal-tab-accent, var(--nt-color-accent));
+  opacity: 0;
+  transition: opacity 0.2s;
 }
-
-.launcher-card:hover::after {
-    opacity: 1;
-}
+.launcher-card:hover::after { opacity: 1; }
 
 .launcher-actions {
-    margin-bottom: 14px;
-    padding-bottom: 10px;
-    border-bottom: 1px solid rgba(0, 242, 255, 0.12);
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--nt-color-border);
 }
 
 .launcher-actions-title {
-    font-size: 10px;
-    font-weight: 800;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: var(--terminal-tab-accent, #00f2ff);
-    margin-bottom: 10px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    opacity: 0.8;
-    cursor: pointer;
-    user-select: none;
-    padding: 2px 2px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--terminal-tab-accent, var(--nt-color-accent));
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  opacity: 0.85;
+  cursor: pointer;
+  user-select: none;
+  padding: 2px;
 }
 
 .launcher-actions-title-left,
 .launcher-actions-title-right {
-    display: flex;
-    align-items: center;
-    gap: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
-
 .launcher-actions-title-left i,
-.launcher-actions-title-right .pi-chevron-up,
-.launcher-actions-title-right .pi-chevron-down {
-    font-size: 10px;
+.launcher-actions-title-right :is(.pi-chevron-up, .pi-chevron-down) {
+  font-size: 10px;
 }
 
 .launcher-actions-add {
-    width: 18px;
-    height: 18px;
-    border: 1px solid rgba(0, 242, 255, 0.28);
-    background: rgba(0, 242, 255, 0.08);
-    color: var(--terminal-tab-accent, #00f2ff);
-    border-radius: 4px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    padding: 0;
+  width: 18px;
+  height: 18px;
+  border: 1px solid color-mix(in srgb, var(--terminal-tab-accent, var(--nt-color-accent)) 32%, transparent);
+  background: color-mix(in srgb, var(--terminal-tab-accent, var(--nt-color-accent)) 10%, transparent);
+  color: var(--terminal-tab-accent, var(--nt-color-accent));
+  border-radius: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
 }
-
-.launcher-actions-add i {
-    font-size: 9px;
-}
-
-.launcher-actions-add:hover,
-.launcher-actions-add.is-open {
-    background: rgba(0, 242, 255, 0.18);
-    border-color: rgba(0, 242, 255, 0.55);
-}
-
-.launcher-actions-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-    gap: 8px;
-}
-
-.launcher-actions--panel .launcher-actions-title {
-    font-size: 9px;
-    letter-spacing: 0.14em;
-    padding: 4px 6px;
-    margin-bottom: 6px;
-}
-
-.launcher-actions--panel .launcher-actions-grid {
-    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-    gap: 6px;
-    padding: 2px 2px 6px;
+.launcher-actions-add i { font-size: 9px; }
+.launcher-actions-add:is(:hover, .is-open) {
+  background: color-mix(in srgb, var(--terminal-tab-accent, var(--nt-color-accent)) 20%, transparent);
+  border-color: color-mix(in srgb, var(--terminal-tab-accent, var(--nt-color-accent)) 55%, transparent);
 }
 
 .launcher-action-card {
-    border: 1px solid rgba(0, 242, 255, 0.18);
-    background: rgba(255, 255, 255, 0.03);
-    color: var(--ui-context-text, #e2f8ff);
-    min-height: 38px;
-    padding: 6px 10px 6px 10px;
-    text-align: left;
-    cursor: pointer;
-    font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
-    position: relative;
-    overflow: hidden;
+  border: 1px solid var(--nt-color-border);
+  background: var(--nt-color-surface-1);
+  color: var(--ui-context-text, var(--nt-color-text));
+  min-height: 38px;
+  padding: 6px 10px;
+  border-radius: 5px;
+  text-align: left;
+  cursor: pointer;
+  font-family: var(--nt-font-mono);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transition: border-color 0.18s ease, background-color 0.18s ease, transform 0.18s ease;
+  position: relative;
+  overflow: hidden;
 }
-
 .launcher-action-card:hover {
-    background: rgba(0, 242, 255, 0.1);
-    border-color: rgba(0, 242, 255, 0.55);
-    transform: translateY(-1px);
+  background: var(--nt-color-selected);
+  border-color: color-mix(in srgb, var(--terminal-tab-accent, var(--nt-color-accent)) 55%, transparent);
+  transform: translateY(-1px);
 }
 
 .launcher-action-icon {
-    width: 26px;
-    height: 26px;
-    min-width: 26px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    background: rgba(0, 243, 255, 0.08);
-    border: 1px solid rgba(0, 243, 255, 0.25);
-    color: var(--action-color, var(--terminal-tab-accent, #00f2ff));
+  width: 26px;
+  height: 26px;
+  min-width: 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--action-color, var(--terminal-tab-accent, var(--nt-color-accent))) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--action-color, var(--terminal-tab-accent, var(--nt-color-accent))) 28%, transparent);
+  color: var(--action-color, var(--terminal-tab-accent, var(--nt-color-accent)));
 }
-
-.launcher-action-icon i {
-    font-size: 13px;
-}
+.launcher-action-icon i { font-size: 13px; }
 
 .launcher-action-label {
-    flex: 1;
-    min-width: 0;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+  flex: 1;
+  min-width: 0;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .launcher-action-arrow {
-    font-size: 12px;
-    opacity: 0.7;
-    flex-shrink: 0;
-    color: var(--terminal-tab-accent, #00f2ff);
+  font-size: 12px;
+  opacity: 0.7;
+  flex-shrink: 0;
+  color: var(--terminal-tab-accent, var(--nt-color-accent));
+  transition: transform 0.15s ease;
 }
-
 .launcher-action-card:hover .launcher-action-arrow {
-    transform: translateX(2px);
+  transform: translateX(2px);
 }
 
 .launcher-actions-empty {
-    font-size: 12px;
-    opacity: 0.6;
-    padding: 8px 4px 10px;
+  font-size: 12px;
+  opacity: 0.6;
+  padding: 8px 4px 10px;
 }
 
 .launcher-actions-picker {
-    margin-top: 8px;
-    padding: 8px;
-    border: 1px solid rgba(0, 242, 255, 0.14);
-    background: rgba(0, 0, 0, 0.18);
+  margin-top: 8px;
+  padding: 8px;
+  border: 1px solid var(--nt-color-border);
+  border-radius: 6px;
+  background: var(--nt-color-surface-1);
 }
 
 .launcher-actions-picker-hint {
-    font-size: 10px;
-    letter-spacing: 0.04em;
-    opacity: 0.65;
-    margin-bottom: 8px;
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  opacity: 0.65;
+  margin-bottom: 8px;
 }
 
 .launcher-actions-picker-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-    gap: 6px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 6px;
 }
 
 .launcher-actions-picker-item {
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    background: rgba(255, 255, 255, 0.03);
-    color: inherit;
-    min-height: 30px;
-    padding: 5px 8px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    cursor: pointer;
-    font-size: 11px;
+  border: 1px solid var(--nt-color-border);
+  background: var(--nt-color-surface-1);
+  color: inherit;
+  min-height: 30px;
+  padding: 5px 8px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-size: 11px;
 }
-
 .launcher-actions-picker-item i:first-child {
-    color: var(--action-color, var(--terminal-tab-accent, #00f2ff));
-    width: 14px;
-    text-align: center;
+  color: var(--action-color, var(--terminal-tab-accent, var(--nt-color-accent)));
+  width: 14px;
+  text-align: center;
 }
-
 .launcher-actions-picker-item span {
-    flex: 1;
-    min-width: 0;
-    text-align: left;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
-
 .launcher-actions-picker-item i:last-child {
-    font-size: 10px;
-    opacity: 0.7;
+  font-size: 10px;
+  opacity: 0.7;
 }
-
 .launcher-actions-picker-item.is-on {
-    border-color: color-mix(in srgb, var(--action-color, #00f2ff) 50%, transparent);
-    background: rgba(0, 242, 255, 0.1);
+  border-color: color-mix(in srgb, var(--action-color, var(--nt-color-accent)) 50%, transparent);
+  background: var(--nt-color-selected);
 }
-
 .launcher-actions-picker-item.is-disabled {
-    opacity: 0.4;
-    cursor: default;
+  opacity: 0.4;
+  cursor: default;
 }
-
 .launcher-actions-picker-item:hover:not(.is-disabled) {
-    background: rgba(0, 242, 255, 0.12);
+  background: var(--nt-color-hover);
 }
 
-/* Sincronización de estilo de letra (fuente), tamaño y color de pestañas con la barra lateral y tema global */
-:root[data-tab-layout] .p-tabview .p-tabview-nav li .p-tabview-nav-link,
-:root .p-tabview .p-tabview-nav li .p-tabview-nav-link,
-:root[data-tab-layout] .group-tab-item,
-:root .group-tab-item,
-:root[data-tab-layout] .group-pill,
-:root .group-pill {
-    font-family: var(--ui-font-family, var(--sidebar-font-family, system-ui, sans-serif)) !important;
-    font-size: var(--sidebar-font-size, 0.82rem) !important;
-    color: var(--ui-sidebar-text, var(--ui-tab-text, rgba(255, 255, 255, 0.6))) !important;
+/* --- Sincronización tipográfica con Sidebar y tema global --- */
+:root :is(.p-tabview .p-tabview-nav li .p-tabview-nav-link, .group-tab-item, .group-pill) {
+  font-family: var(--nt-font-ui) !important;
+  font-size: var(--sidebar-font-size, 0.82rem) !important;
+  color: var(--ui-sidebar-text, var(--ui-tab-text, var(--nt-color-text-muted))) !important;
 }
 
-:root[data-tab-layout] .p-tabview .p-tabview-nav li:not(.home-tab).p-highlight .p-tabview-nav-link,
-:root .p-tabview .p-tabview-nav li:not(.home-tab).p-highlight .p-tabview-nav-link,
-:root[data-tab-layout] .group-tab-item--active,
-:root .group-tab-item--active,
-:root[data-tab-layout] .group-pill--active,
-:root .group-pill--active {
-    color: var(--ui-tab-active-text, var(--ui-sidebar-text, #ffffff)) !important;
+:root :is(.p-tabview .p-tabview-nav li:not(.home-tab).p-highlight .p-tabview-nav-link, .group-tab-item--active, .group-pill--active) {
+  color: var(--ui-tab-active-text, var(--ui-sidebar-text, var(--nt-color-text))) !important;
 }
 
-:root[data-tab-layout] .p-tabview .p-tabview-nav li:not(.home-tab):not(.p-highlight) .p-tabview-nav-link:hover,
 :root .p-tabview .p-tabview-nav li:not(.home-tab):not(.p-highlight) .p-tabview-nav-link:hover {
-    color: var(--ui-sidebar-text, var(--ui-tab-text-hover, rgba(255, 255, 255, 0.9))) !important;
+  color: var(--ui-sidebar-text, var(--ui-tab-text-hover, var(--nt-color-text))) !important;
 }
 
 /* ==========================================================================
-   Termius Tab Layout Styling (Píldoras Flotantes + Grupos Segmentados Inline)
+   Termius Tab Layout (Píldoras Flotantes + Grupos Segmentados Inline)
    ========================================================================== */
 
-/* Contenedor unificado en una sola fila (Grupos a la izquierda | Workspace + Pestañas a la derecha) */
 :root[data-tab-layout="termius"] .tabs-bar-shell {
   display: flex !important;
   flex-direction: row !important;
@@ -1990,22 +1315,21 @@ button[aria-label="Seleccionar tipo de terminal"]:focus i {
 }
 
 :root[data-tab-layout="termius"] .tabs-bar-shell .tabs-main-view-wrapper {
-  flex: 1 1 auto !important;
-  min-width: 0 !important;
-  height: 100% !important;
-  display: flex !important;
-  align-items: center !important;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  align-items: center;
 }
 
 :root[data-tab-layout="termius"] .tabs-bar-shell .main-tab-view {
   flex: 1 1 auto !important;
-  min-width: 0 !important;
-  width: 100% !important;
-  height: 100% !important;
+  min-width: 0;
+  width: 100%;
+  height: 100%;
 }
 
-:root[data-tab-layout="termius"] .terminal-frame.main-content-frame .p-tabview-nav-container,
-:root[data-tab-layout="termius"] .main-tab-view .p-tabview-nav-container {
+:root[data-tab-layout="termius"] :is(.terminal-frame.main-content-frame, .main-tab-view) .p-tabview-nav-container {
   height: var(--tab-bar-height, 38px) !important;
   min-height: var(--tab-bar-height, 38px) !important;
   background: transparent !important;
@@ -2013,7 +1337,6 @@ button[aria-label="Seleccionar tipo de terminal"]:focus i {
   padding: 0 !important;
 }
 
-:root[data-tab-layout="termius"] .terminal-frame.main-content-frame .main-tab-view .p-tabview-nav,
 :root[data-tab-layout="termius"] .p-tabview .p-tabview-nav {
   height: var(--tab-bar-height, 38px) !important;
   min-height: var(--tab-bar-height, 38px) !important;
@@ -2024,11 +1347,7 @@ button[aria-label="Seleccionar tipo de terminal"]:focus i {
   gap: 0 !important;
 }
 
-/* Barra de grupos inline a la izquierda en modo Termius */
-:root[data-tab-layout="termius"] .groups-tab-bar,
-:root[data-tab-layout="termius"] .groups-pill-bar,
-:root[data-tab-layout="termius"] .terminal-frame.main-content-frame .groups-tab-bar,
-:root[data-tab-layout="termius"] .terminal-frame.main-content-frame .groups-pill-bar {
+:root[data-tab-layout="termius"] :is(.groups-tab-bar, .groups-pill-bar) {
   display: inline-flex !important;
   align-items: center !important;
   flex: 0 1 auto !important;
@@ -2042,72 +1361,63 @@ button[aria-label="Seleccionar tipo de terminal"]:focus i {
   border-bottom: none !important;
 }
 
-/* Separador vertical "|" estilo Termius entre segmentos */
-.termius-segment-divider {
-  display: none;
-}
-
+.termius-segment-divider { display: none; }
 :root[data-tab-layout="termius"] .termius-segment-divider {
   display: inline-block !important;
-  width: 1px !important;
-  min-width: 1px !important;
-  height: 16px !important;
-  background: rgba(255, 255, 255, 0.14) !important;
-  margin: 0 4px !important;
-  align-self: center !important;
-  flex-shrink: 0 !important;
-  pointer-events: none !important;
+  width: 1px;
+  min-width: 1px;
+  height: 16px;
+  background: rgba(255, 255, 255, 0.14);
+  margin: 0 4px;
+  align-self: center;
+  flex-shrink: 0;
+  pointer-events: none;
 }
 
-/* Píldoras de grupo en modo Termius (como [Vault] [SFTP] a la izquierda de "|") */
-:root[data-tab-layout="termius"] .group-tab-item,
-:root[data-tab-layout="termius"] .group-pill {
-  flex: 0 0 auto !important;
-  width: auto !important;
-  min-width: auto !important;
-  max-width: 180px !important;
+/* Píldoras base en modo Termius (grupos, Workspace y pestañas) */
+:root[data-tab-layout="termius"] :is(.group-tab-item, .group-pill, .p-tabview .p-tabview-nav li.home-tab .p-tabview-nav-link, .p-tabview .p-tabview-nav li:not(.home-tab) .p-tabview-nav-link) {
   height: 26px !important;
   min-height: 26px !important;
   max-height: 26px !important;
   margin: 0 !important;
   padding: 0 10px !important;
-  gap: 6px !important;
-  align-self: center !important;
   border-radius: 8px !important;
   background: rgba(255, 255, 255, 0.06) !important;
   border: 1px solid rgba(255, 255, 255, 0.06) !important;
   color: #94a3b8 !important;
   font-weight: 500 !important;
   box-shadow: none !important;
-  transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.12s ease !important;
+  align-self: center !important;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
 }
 
-:root[data-tab-layout="termius"] .group-tab-item:hover,
-:root[data-tab-layout="termius"] .group-pill:hover {
+:root[data-tab-layout="termius"] :is(.group-tab-item, .group-pill) {
+  flex: 0 0 auto !important;
+  width: auto !important;
+  min-width: auto !important;
+  max-width: 180px !important;
+  gap: 6px;
+}
+
+:root[data-tab-layout="termius"] :is(.group-tab-item:hover, .group-pill:hover, .p-tabview .p-tabview-nav li:not(.p-highlight) .p-tabview-nav-link:hover) {
   background: rgba(255, 255, 255, 0.1) !important;
-  border-color: rgba(255, 255, 255, 0.12) !important;
+  border-color: rgba(255, 255, 255, 0.13) !important;
   color: #e2e8f0 !important;
 }
 
-:root[data-tab-layout="termius"] .group-tab-item--active,
-:root[data-tab-layout="termius"] .group-pill--active {
+:root[data-tab-layout="termius"] :is(.group-tab-item--active, .group-pill--active) {
   background: color-mix(in srgb, var(--gp-color, #10b981) 18%, rgba(20, 24, 38, 0.92)) !important;
   border: 1px solid color-mix(in srgb, var(--gp-color, #10b981) 42%, transparent) !important;
   color: #f8fafc !important;
-  box-shadow: none !important;
 }
 
-/* Indicador visual al arrastrar una pestaña sobre un grupo */
-.group-tab-item--drop-target,
-:root[data-tab-layout="termius"] .group-tab-item--drop-target {
+.group-tab-item--drop-target {
   outline: 2px dashed var(--gp-color, #10b981) !important;
-  outline-offset: 1px !important;
+  outline-offset: 1px;
   background: color-mix(in srgb, var(--gp-color, #10b981) 24%, rgba(20, 24, 38, 0.95)) !important;
   color: #ffffff !important;
 }
 
-/* Píldora Workspace (Home) en modo Termius: [ ⊞ Workspace ] */
-:root[data-tab-layout="termius"] .terminal-frame .main-tab-view .p-tabview-nav li.home-tab,
 :root[data-tab-layout="termius"] .p-tabview .p-tabview-nav li.home-tab {
   width: auto !important;
   min-width: auto !important;
@@ -2118,44 +1428,18 @@ button[aria-label="Seleccionar tipo de terminal"]:focus i {
   align-self: center !important;
 }
 
-:root[data-tab-layout="termius"] .terminal-frame .main-tab-view .p-tabview-nav li.home-tab .p-tabview-nav-link,
-:root[data-tab-layout="termius"] .p-tabview .p-tabview-nav li.home-tab .p-tabview-nav-link,
-:root[data-tab-layout="termius"] .group-tab-item--home,
-:root[data-tab-layout="termius"] .group-pill--home {
+:root[data-tab-layout="termius"] :is(.p-tabview .p-tabview-nav li.home-tab .p-tabview-nav-link, .group-tab-item--home, .group-pill--home) {
   width: auto !important;
   min-width: auto !important;
   max-width: none !important;
   flex: 0 0 auto !important;
-  height: 26px !important;
-  min-height: 26px !important;
-  max-height: 26px !important;
   padding: 0 11px !important;
-  margin: 0 !important;
-  border-radius: 8px !important;
-  background: rgba(255, 255, 255, 0.06) !important;
-  border: 1px solid rgba(255, 255, 255, 0.06) !important;
-  color: #94a3b8 !important;
-  box-shadow: none !important;
-  align-self: center !important;
 }
 
-:root[data-tab-layout="termius"] .terminal-frame .main-tab-view .p-tabview-nav li.home-tab:not(.p-highlight) .p-tabview-nav-link:hover,
-:root[data-tab-layout="termius"] .p-tabview .p-tabview-nav li.home-tab:not(.p-highlight) .p-tabview-nav-link:hover,
-:root[data-tab-layout="termius"] .group-tab-item--home:hover,
-:root[data-tab-layout="termius"] .group-pill--home:hover {
-  background: rgba(255, 255, 255, 0.1) !important;
-  border-color: rgba(255, 255, 255, 0.14) !important;
-  color: #e2e8f0 !important;
-}
-
-:root[data-tab-layout="termius"] .terminal-frame .main-tab-view .p-tabview-nav li.home-tab.p-highlight .p-tabview-nav-link,
-:root[data-tab-layout="termius"] .p-tabview .p-tabview-nav li.home-tab.p-highlight .p-tabview-nav-link,
-:root[data-tab-layout="termius"] .group-tab-item--home.group-tab-item--active,
-:root[data-tab-layout="termius"] .group-pill--home.group-pill--active {
+:root[data-tab-layout="termius"] :is(.p-tabview .p-tabview-nav li.home-tab.p-highlight .p-tabview-nav-link, .group-tab-item--home.group-tab-item--active, .group-pill--home.group-pill--active, .p-tabview .p-tabview-nav li.termius-utility-tab.p-highlight .p-tabview-nav-link) {
   background: rgba(255, 255, 255, 0.12) !important;
   border: 1px solid rgba(255, 255, 255, 0.18) !important;
   color: #f8fafc !important;
-  box-shadow: none !important;
 }
 
 .termius-home-pill-content {
@@ -2166,33 +1450,29 @@ button[aria-label="Seleccionar tipo de terminal"]:focus i {
   line-height: 1;
   white-space: nowrap;
 }
-
 .termius-workspace-icon {
   flex-shrink: 0;
   opacity: 0.9;
 }
 
-/* Divisor vertical "|" automático entre Workspace/Utilidades y Sesiones de Terminal */
 :root[data-tab-layout="termius"] .p-tabview .p-tabview-nav li.termius-segment-end {
   margin-right: 13px !important;
-  position: relative !important;
+  position: relative;
   overflow: visible !important;
 }
-
 :root[data-tab-layout="termius"] .p-tabview .p-tabview-nav li.termius-segment-end::after {
-  content: "" !important;
-  position: absolute !important;
-  right: -7px !important;
-  top: 50% !important;
-  transform: translateY(-50%) !important;
-  width: 1px !important;
-  height: 16px !important;
-  background: rgba(255, 255, 255, 0.14) !important;
-  pointer-events: none !important;
-  z-index: 2 !important;
+  content: "";
+  position: absolute;
+  right: -7px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 1px;
+  height: 16px;
+  background: rgba(255, 255, 255, 0.14);
+  pointer-events: none;
+  z-index: 2;
 }
 
-/* Pestañas de sesión y utilidades en modo Termius */
 :root[data-tab-layout="termius"] .p-tabview .p-tabview-nav li:not(.home-tab) {
   flex: 0 0 220px !important;
   min-width: 110px !important;
@@ -2201,60 +1481,21 @@ button[aria-label="Seleccionar tipo de terminal"]:focus i {
   margin-right: 6px !important;
   align-self: center !important;
 }
-
 :root[data-tab-layout="termius"] .p-tabview .p-tabview-nav li.termius-utility-tab {
   flex: 0 0 auto !important;
   min-width: 90px !important;
   max-width: 180px !important;
 }
 
-:root[data-tab-layout="termius"] .terminal-frame .main-tab-view .p-tabview-nav li:not(.home-tab) .p-tabview-nav-link,
-:root[data-tab-layout="termius"] .p-tabview .p-tabview-nav li:not(.home-tab) .p-tabview-nav-link {
-  height: 26px !important;
-  min-height: 26px !important;
-  max-height: 26px !important;
-  margin: 0 !important;
-  padding: 0 10px !important;
-  border-radius: 8px !important;
-  background: rgba(255, 255, 255, 0.055) !important;
-  border: 1px solid rgba(255, 255, 255, 0.06) !important;
-  color: #94a3b8 !important;
-  font-weight: 500 !important;
-  box-shadow: none !important;
-  transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease !important;
-}
-
-/* Hover en pestaña inactiva en modo Termius */
-:root[data-tab-layout="termius"] .terminal-frame .main-tab-view .p-tabview-nav li:not(.home-tab):not(.p-highlight):hover .p-tabview-nav-link,
-:root[data-tab-layout="termius"] .p-tabview .p-tabview-nav li:not(.home-tab):not(.p-highlight) .p-tabview-nav-link:hover {
-  background: rgba(255, 255, 255, 0.095) !important;
-  border-color: rgba(255, 255, 255, 0.12) !important;
-  color: #e2e8f0 !important;
-}
-
-/* Pestaña de utilidad activa (SFTP / Vault / Configuración) en modo Termius */
-:root[data-tab-layout="termius"] .terminal-frame .main-tab-view .p-tabview-nav li.termius-utility-tab.p-highlight .p-tabview-nav-link,
-:root[data-tab-layout="termius"] .p-tabview .p-tabview-nav li.termius-utility-tab.p-highlight .p-tabview-nav-link {
-  background: rgba(255, 255, 255, 0.12) !important;
-  border: 1px solid rgba(255, 255, 255, 0.18) !important;
-  color: #f8fafc !important;
-  box-shadow: none !important;
-}
-
-/* Pestaña de SESIÓN ACTIVA en modo Termius: Verde esmeralda característico (o color de su grupo) */
-:root[data-tab-layout="termius"] .terminal-frame .main-tab-view .p-tabview-nav li.termius-session-tab.p-highlight .p-tabview-nav-link,
 :root[data-tab-layout="termius"] .p-tabview .p-tabview-nav li.termius-session-tab.p-highlight .p-tabview-nav-link {
   background: color-mix(in srgb, var(--tab-group-color, #10b981) 16%, rgba(13, 28, 25, 0.88)) !important;
   border: 1px solid color-mix(in srgb, var(--tab-group-color, #10b981) 34%, transparent) !important;
   color: var(--tab-group-color, #10b981) !important;
-  box-shadow: none !important;
 }
 
-/* Orden interno de elementos en pestañas de sesión Termius: [ ×  nombre-host  🐧 ] */
-:root[data-tab-layout="termius"] .p-tabview .p-tabview-nav li.termius-session-tab .close-tab-btn,
-:root[data-tab-layout="termius"] .p-tabview .p-tabview-nav li.termius-session-tab .p-button.close-tab-btn,
-:root[data-tab-layout="termius"] .p-tabview .p-tabview-nav li.termius-session-tab .p-button.p-button-rounded.p-button-text.p-button-sm.close-tab-btn {
-  order: -1 !important;
+/* Orden en pestañas de sesión Termius: [ × nombre-host icono ] */
+:root[data-tab-layout="termius"] .p-tabview .p-tabview-nav li.termius-session-tab .close-tab-btn {
+  order: -1;
   margin: 0 6px 0 0 !important;
   padding: 0 !important;
   width: 16px !important;
@@ -2263,47 +1504,37 @@ button[aria-label="Seleccionar tipo de terminal"]:focus i {
   min-height: 16px !important;
   font-size: 0.65rem !important;
   border-radius: 4px !important;
-  opacity: 0.7 !important;
+  opacity: 0.7;
   color: currentColor !important;
 }
-
-:root[data-tab-layout="termius"] .p-tabview .p-tabview-nav li.termius-session-tab.p-highlight .close-tab-btn,
-:root[data-tab-layout="termius"] .p-tabview .p-tabview-nav li.termius-session-tab.p-highlight .p-button.close-tab-btn {
-  opacity: 0.95 !important;
+:root[data-tab-layout="termius"] .p-tabview .p-tabview-nav li.termius-session-tab.p-highlight .close-tab-btn {
+  opacity: 0.95;
   color: var(--tab-group-color, #10b981) !important;
 }
-
-:root[data-tab-layout="termius"] .p-tabview .p-tabview-nav li.termius-session-tab .close-tab-btn:hover,
-:root[data-tab-layout="termius"] .p-tabview .p-tabview-nav li.termius-session-tab .p-button.close-tab-btn:hover {
+:root[data-tab-layout="termius"] .p-tabview .p-tabview-nav li.termius-session-tab .close-tab-btn:hover {
   opacity: 1 !important;
   background: rgba(255, 255, 255, 0.14) !important;
   color: var(--tab-group-color, #34d399) !important;
 }
-
 :root[data-tab-layout="termius"] .p-tabview .p-tabview-nav li.termius-session-tab .tab-header-label-slot {
-  order: 1 !important;
+  order: 1;
   margin-right: 0 !important;
 }
-
 :root[data-tab-layout="termius"] .p-tabview .p-tabview-nav li.termius-session-tab .tab-header-icon-slot {
-  order: 2 !important;
-  margin-left: 6px !important;
-  margin-right: 0 !important;
+  order: 2;
+  margin: 0 0 0 6px !important;
 }
-
 :root[data-tab-layout="termius"] .p-tabview .p-tabview-nav li.termius-session-tab .tab-header-icon-slot > * {
   margin-right: 0 !important;
 }
 
-/* Botones de acción (+ y ▾) limpios estilo Termius */
-:root[data-tab-layout="termius"] .terminal-frame .main-tab-view .p-tabview-nav-container .local-terminal-buttons,
+:root[data-tab-layout="termius"] :is(.terminal-frame .main-tab-view .p-tabview-nav-container, .main-tab-view) .local-terminal-buttons,
 :root[data-tab-layout="termius"] .local-terminal-buttons {
   margin-left: 2px !important;
   gap: 2px !important;
   align-self: center !important;
 }
-
-:root[data-tab-layout="termius"] .terminal-frame .main-tab-view .p-tabview-nav-container .local-terminal-buttons .tab-action-button,
+:root[data-tab-layout="termius"] :is(.terminal-frame .main-tab-view .p-tabview-nav-container, .main-tab-view) .local-terminal-buttons .tab-action-button,
 :root[data-tab-layout="termius"] .local-terminal-buttons .tab-action-button {
   width: 24px !important;
   min-width: 24px !important;
@@ -2316,15 +1547,17 @@ button[aria-label="Seleccionar tipo de terminal"]:focus i {
   background: transparent !important;
   color: #64748b !important;
 }
-
-:root[data-tab-layout="termius"] .terminal-frame .main-tab-view .p-tabview-nav-container .local-terminal-buttons .tab-action-button:hover,
+:root[data-tab-layout="termius"] :is(.terminal-frame .main-tab-view .p-tabview-nav-container, .main-tab-view) .local-terminal-buttons .tab-action-button:hover,
 :root[data-tab-layout="termius"] .local-terminal-buttons .tab-action-button:hover {
   background: rgba(255, 255, 255, 0.08) !important;
   border: none !important;
   color: #e2e8f0 !important;
 }
 
-/* Grupos en la misma línea que las pestañas (sin cambiar el estilo del layout activo) */
+/* ==========================================================================
+   Grupos Inline (data-groups-inline="1")
+   ========================================================================== */
+
 :root[data-groups-inline="1"]:not([data-tab-layout="termius"]) .tabs-bar-shell {
   display: flex !important;
   flex-direction: row !important;
@@ -2333,9 +1566,9 @@ button[aria-label="Seleccionar tipo de terminal"]:focus i {
   height: var(--tab-bar-height, 34px) !important;
   min-height: var(--tab-bar-height, 34px) !important;
   max-height: var(--tab-bar-height, 34px) !important;
-  background: var(--ui-tab-bar-bg, var(--ui-sidebar-bg, #1a1b26)) !important;
-  border-bottom: 1px solid var(--ui-tabgroup-border, rgba(255, 255, 255, 0.07)) !important;
-  box-sizing: border-box !important;
+  background: var(--ui-tab-bar-bg, var(--ui-sidebar-bg, var(--nt-color-surface-sidebar))) !important;
+  border-bottom: 1px solid var(--ui-tabgroup-border, var(--nt-color-border)) !important;
+  box-sizing: border-box;
 }
 
 :root[data-groups-inline="1"][data-tab-layout="vscode"] .tabs-bar-shell {
@@ -2343,28 +1576,26 @@ button[aria-label="Seleccionar tipo de terminal"]:focus i {
 }
 
 :root[data-groups-inline="1"]:not([data-tab-layout="termius"]) .tabs-bar-shell .tabs-main-view-wrapper {
-  flex: 1 1 auto !important;
-  min-width: 0 !important;
-  height: 100% !important;
-  display: flex !important;
-  align-items: stretch !important;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  align-items: stretch;
 }
 
 :root[data-groups-inline="1"]:not([data-tab-layout="termius"]) .tabs-bar-shell .main-tab-view {
   flex: 1 1 auto !important;
-  flex-shrink: 1 !important;
-  min-width: 0 !important;
-  width: 100% !important;
-  height: 100% !important;
-  min-height: 0 !important;
+  min-width: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
 }
 
 :root[data-groups-inline="1"]:not([data-tab-layout="termius"]) .tabs-bar-shell .p-tabview-panels {
   display: none !important;
 }
 
-:root[data-groups-inline="1"]:not([data-tab-layout="termius"]) .groups-tab-bar,
-:root[data-groups-inline="1"]:not([data-tab-layout="termius"]) .groups-pill-bar {
+:root[data-groups-inline="1"]:not([data-tab-layout="termius"]) :is(.groups-tab-bar, .groups-pill-bar) {
   flex: 0 1 auto !important;
   width: auto !important;
   max-width: 45% !important;
@@ -2375,21 +1606,19 @@ button[aria-label="Seleccionar tipo de terminal"]:focus i {
   padding-bottom: 0 !important;
   border-bottom: none !important;
   background: transparent !important;
-  overflow: hidden !important;
+  overflow: hidden;
 }
 
 :root[data-groups-inline="1"]:not([data-tab-layout="termius"]) .groups-tab-bar__track {
-  align-self: stretch !important;
-  height: 100% !important;
+  align-self: stretch;
+  height: 100%;
 }
 
-:root[data-groups-inline="1"][data-tab-layout="vscode"] .groups-tab-bar,
-:root[data-groups-inline="1"][data-tab-layout="vscode"] .groups-pill-bar {
+:root[data-groups-inline="1"][data-tab-layout="vscode"] :is(.groups-tab-bar, .groups-pill-bar) {
   align-items: stretch !important;
 }
 
-:root[data-groups-inline="1"]:not([data-tab-layout="termius"]):not([data-tab-layout="vscode"]) .group-tab-item,
-:root[data-groups-inline="1"]:not([data-tab-layout="termius"]):not([data-tab-layout="vscode"]) .group-pill {
+:root[data-groups-inline="1"]:not([data-tab-layout="termius"]):not([data-tab-layout="vscode"]) :is(.group-tab-item, .group-pill) {
   flex: 0 0 auto !important;
   align-self: center !important;
   width: auto !important;
@@ -2399,8 +1628,7 @@ button[aria-label="Seleccionar tipo de terminal"]:focus i {
   max-height: var(--group-chip-height, 25px) !important;
 }
 
-:root[data-groups-inline="1"][data-tab-layout="vscode"] .group-tab-item,
-:root[data-groups-inline="1"][data-tab-layout="vscode"] .group-pill {
+:root[data-groups-inline="1"][data-tab-layout="vscode"] :is(.group-tab-item, .group-pill) {
   flex: 0 0 auto !important;
   width: auto !important;
   max-width: 180px !important;
@@ -2409,4 +1637,3 @@ button[aria-label="Seleccionar tipo de terminal"]:focus i {
 :root[data-groups-inline="1"][data-tab-layout="chrome"] .p-tabview .p-tabview-nav::after {
   content: none !important;
 }
-

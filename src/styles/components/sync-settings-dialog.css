@@ -205,7 +205,7 @@
   border: 1px solid rgba(255, 255, 255, 0.06) !important;
   border-radius: 8px !important;
   color: var(--text-color, #fff) !important;
-  transition: all 0.25s ease !important;
+  transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease, opacity 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease !important;
   cursor: pointer;
   text-align: center;
 }

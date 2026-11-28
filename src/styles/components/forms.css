@@ -1,81 +1,45 @@
-/* Estilos para prevenir bloqueos de formularios */
+/* ==========================================================================
+   Forms & Interactive Controls (src/styles/components/forms.css)
+   ========================================================================== */
 
-/* ===== ESTILOS GLOBALES PARA CHECKBOXES - USAR COLOR DEL TEMA ===== */
-/* Asegurar que TODOS los checkboxes usen el color primario del tema */
-/* Reglas con máxima especificidad para sobrescribir estilos de PrimeReact (lara-light-indigo) */
-
-/* Sobrescribir el tema indigo/lila de PrimeReact con el color del tema */
-.p-checkbox .p-checkbox-box.p-highlight,
-.p-checkbox .p-checkbox-box.p-checkbox-checked,
-.p-checkbox.p-checkbox-checked .p-checkbox-box,
-.p-checkbox.p-highlight .p-checkbox-box,
-.p-checkbox[aria-checked="true"] .p-checkbox-box,
-.p-checkbox input[type="checkbox"]:checked + .p-checkbox-box,
-.p-checkbox input[type="checkbox"]:checked ~ .p-checkbox-box {
-  background: var(--primary-color, var(--ui-button-primary)) !important;
-  background-color: var(--primary-color, var(--ui-button-primary)) !important;
-  border-color: var(--primary-color, var(--ui-button-primary)) !important;
+/* --- Checkboxes PrimeReact sincronizados con el color primario del tema --- */
+:is(
+  .p-checkbox .p-checkbox-box.p-highlight,
+  .p-checkbox .p-checkbox-box.p-checkbox-checked,
+  .p-checkbox.p-checkbox-checked .p-checkbox-box,
+  .p-checkbox.p-highlight .p-checkbox-box,
+  .p-checkbox[aria-checked="true"] .p-checkbox-box,
+  .p-checkbox input[type="checkbox"]:checked + .p-checkbox-box,
+  .p-checkbox input[type="checkbox"]:checked ~ .p-checkbox-box,
+  .p-checkbox .p-checkbox-box[style*="background"]
+) {
+  background: var(--primary-color, var(--nt-color-accent)) !important;
+  border-color: var(--primary-color, var(--nt-color-accent)) !important;
 }
 
-/* Sobrescribir específicamente el color indigo del tema de PrimeReact */
-.p-checkbox .p-checkbox-box.p-highlight:not([style*="background"]),
-.p-checkbox .p-checkbox-box.p-checkbox-checked:not([style*="background"]) {
-  background: var(--primary-color, var(--ui-button-primary)) !important;
-  background-color: var(--primary-color, var(--ui-button-primary)) !important;
-  border-color: var(--primary-color, var(--ui-button-primary)) !important;
-}
-
-/* Color del icono de check también debe usar el color del tema */
-.p-checkbox .p-checkbox-box.p-highlight .p-checkbox-icon,
-.p-checkbox .p-checkbox-box.p-checkbox-checked .p-checkbox-icon,
-.p-checkbox .p-checkbox-box.p-highlight .pi,
-.p-checkbox .p-checkbox-box.p-checkbox-checked .pi {
-  color: var(--primary-color-text, var(--ui-button-primary-text)) !important;
+.p-checkbox .p-checkbox-box:is(.p-highlight, .p-checkbox-checked) :is(.p-checkbox-icon, .pi) {
+  color: var(--primary-color-text, var(--nt-color-accent-fg)) !important;
 }
 
 .p-checkbox .p-checkbox-box:hover {
-  border-color: var(--primary-color, var(--ui-button-primary)) !important;
+  border-color: var(--primary-color, var(--nt-color-accent)) !important;
 }
 
-.p-checkbox .p-checkbox-box:focus,
-.p-checkbox .p-checkbox-box:focus-visible {
-  outline-color: var(--primary-color, var(--ui-button-primary)) !important;
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-color, var(--ui-button-primary)) 20%, transparent) !important;
+.p-checkbox .p-checkbox-box:is(:focus, :focus-visible) {
+  outline-color: var(--primary-color, var(--nt-color-accent)) !important;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-color, var(--nt-color-accent)) 20%, transparent) !important;
 }
 
-/* Sobrescribir cualquier color inline o de PrimeReact */
-.p-checkbox .p-checkbox-box[style*="background"] {
-  background: var(--primary-color, var(--ui-button-primary)) !important;
-  background-color: var(--primary-color, var(--ui-button-primary)) !important;
-}
-
-/* Sobrescribir el color indigo específico del tema lara-light-indigo */
-body .p-checkbox .p-checkbox-box.p-highlight,
-body .p-checkbox .p-checkbox-box.p-checkbox-checked {
-  background: var(--primary-color, var(--ui-button-primary)) !important;
-  background-color: var(--primary-color, var(--ui-button-primary)) !important;
-  border-color: var(--primary-color, var(--ui-button-primary)) !important;
-}
-
-/* ===== FIN DE ESTILOS GLOBALES PARA CHECKBOXES ===== */
-
-/* Asegurar que los inputs siempre sean interactivos */
-input, textarea, select, [contenteditable] {
+/* --- Interactividad y foco accesible de controles nativos --- */
+input,
+textarea,
+select,
+[contenteditable] {
   pointer-events: auto !important;
   user-select: auto !important;
   -webkit-user-select: auto !important;
-  -moz-user-select: auto !important;
-  -ms-user-select: auto !important;
 }
 
-/* Prevenir que los inputs se deshabiliten accidentalmente */
-input:not([disabled]), 
-textarea:not([disabled]), 
-select:not([disabled]) {
-  pointer-events: auto !important;
-}
-
-/* Foco accesible por teclado sin provocar doble contorno al hacer clic con ratón */
 input:focus,
 textarea:focus,
 select:focus {
@@ -85,142 +49,47 @@ select:focus {
 input:focus-visible:not(.search-input):not(.terminal-input):not(.nt-side-panel-search-input):not(.nt-catalog-search-input):not(.remote-explorer-path-input),
 textarea:focus-visible:not(.terminal-input),
 select:focus-visible {
-  outline: 2px solid var(--primary-color, var(--nt-color-accent, #3b82f6));
+  outline: 2px solid var(--primary-color, var(--nt-color-accent));
   outline-offset: 1px;
 }
 
-/* Eliminar el outline de foco del buscador principal */
-.search-input:focus,
-.search-input:focus-visible,
-.p-inputtext.search-input:focus,
-.p-inputtext.search-input:focus-visible {
+.search-input:is(:focus, :focus-visible),
+.p-inputtext.search-input:is(:focus, :focus-visible) {
   outline: none !important;
   box-shadow: none !important;
 }
 
-/* Prevenir que los diálogos bloqueen los inputs */
-.p-dialog .p-dialog-content input,
-.p-dialog .p-dialog-content textarea,
-.p-dialog .p-dialog-content select {
-  pointer-events: auto !important;
-  user-select: auto !important;
-}
-
-/* Asegurar que los dropdowns funcionen correctamente */
-.p-dropdown {
-  pointer-events: auto !important;
-}
-
-.p-dropdown .p-dropdown-trigger {
+.p-dialog .p-dialog-content :is(input, textarea, select),
+.p-dropdown,
+.p-dropdown .p-dropdown-trigger,
+.p-checkbox,
+.p-checkbox .p-checkbox-box,
+form,
+.p-dialog-mask,
+.p-dialog-mask .p-dialog,
+.p-overlay :is(.p-dialog, .p-sidebar) {
   pointer-events: auto !important;
 }
 
-/* Prevenir que los checkboxes se bloqueen */
-.p-checkbox {
-  pointer-events: auto !important;
-}
-
-.p-checkbox .p-checkbox-box {
-  pointer-events: auto !important;
-}
-
-/* Prevenir que los overlays bloqueen los inputs */
 .p-overlay {
   pointer-events: none !important;
 }
 
-.p-overlay .p-dialog,
-.p-overlay .p-sidebar {
-  pointer-events: auto !important;
-}
-
-/* Asegurar que los formularios sean siempre interactivos */
-form {
-  pointer-events: auto !important;
-}
-
-/* Prevenir que los contenedores bloqueen los inputs */
-.form-container,
-.form-wrapper {
-  pointer-events: auto !important;
-}
-
-/* Mejorar la respuesta táctil en dispositivos móviles */
-@media (max-width: 768px) {
-  input, textarea, select {
-    min-height: 44px !important;
-    font-size: 16px !important; /* Previene zoom en iOS */
-  }
-}
-
-/* Clase de emergencia para desbloquear formularios */
-.form-unblock {
-  pointer-events: auto !important;
-  user-select: auto !important;
-  opacity: 1 !important;
-  visibility: visible !important;
-}
-
-/* Animación suave para el focus */
-input, textarea, select {
+input,
+textarea,
+select {
   transition: outline-color 0.2s ease-in-out;
 }
 
-/* Prevenir que los modales bloqueen completamente */
-.p-dialog-mask {
-  pointer-events: auto !important;
+/* --- Espaciado base de campos y formularios de diálogos (AppDialog) --- */
+.field {
+  margin-bottom: 12px;
 }
 
-.p-dialog-mask .p-dialog {
-  pointer-events: auto !important;
-} 
-
-/* Estilos para hacer los selectores más compactos */
-.compact-dropdown .p-dropdown {
-  border: 1px solid var(--surface-border);
-  border-radius: 4px;
-  background: var(--surface-card);
-  transition: border-color 0.2s;
+.field-checkbox {
+  margin-bottom: 8px;
 }
 
-.compact-dropdown .p-dropdown:hover {
-  border-color: var(--primary-color);
-}
-
-.compact-dropdown .p-dropdown:focus {
-  border-color: var(--primary-color);
-  box-shadow: 0 0 0 1px var(--primary-color);
-}
-
-.compact-dropdown .p-dropdown-trigger {
-  padding: 0 8px;
-}
-
-.compact-dropdown .p-dropdown-label {
-  padding: 4px 6px;
-  font-size: 14px;
-}
-
-/* Hacer los selectores más pequeños y compactos */
-.compact-dropdown .p-dropdown {
-  min-height: 32px;
-  height: 32px;
-}
-
-/* Reducir el padding interno de los dropdowns */
-.compact-dropdown .p-dropdown-label.p-inputtext {
-  padding: 4px 6px;
-}
-
-/* Estilos para los campos de entrada con mejor legibilidad */
-.compact-input .p-inputtext {
-  padding: 8px 12px;
-  font-size: 14px;
-  min-height: 40px;
-  height: 40px;
-}
-
-/* Opciones con mejor tamaño */
 .field-checkbox .p-checkbox {
   margin-right: 8px;
 }
@@ -230,676 +99,64 @@ input, textarea, select {
   line-height: 1.4;
 }
 
-/* Espaciado adecuado entre elementos */
-.field {
-  margin-bottom: 12px;
+.app-dialog :is(.field, .p-field, .app-form-field),
+.app-form :is(.field, .p-field) {
+  margin-bottom: var(--nt-space-4);
 }
 
-.field-checkbox {
-  margin-bottom: 8px;
-}
-
-/* ===== App form density (shared shell) ===== */
-.app-dialog .field,
-.app-dialog .p-field,
-.app-dialog .app-form-field,
-.app-form .field,
-.app-form .p-field {
-  margin-bottom: var(--ui-space-4, 1rem);
-}
-
-.app-dialog label,
-.app-dialog .field > label,
-.app-dialog .p-field > label,
+.app-dialog :is(label, .field > label, .p-field > label),
 .app-form-label {
   display: block;
-  margin-bottom: var(--ui-space-2, 0.5rem);
+  margin-bottom: var(--nt-space-2);
   font-size: 0.875rem;
   font-weight: 500;
-  color: var(--ui-dialog-text, inherit);
+  color: var(--ui-dialog-text, var(--nt-color-text));
 }
 
-.app-dialog .p-inputtext,
-.app-dialog .p-dropdown,
-.app-dialog .p-password,
-.app-dialog .p-inputnumber,
-.app-dialog .p-inputtextarea {
+.app-dialog :is(.p-inputtext, .p-dropdown, .p-password, .p-inputnumber, .p-inputtextarea) {
   width: 100%;
 }
 
-.app-dialog .p-inputtext,
-.app-dialog .p-dropdown .p-dropdown-label,
-.app-dialog .p-password input {
+.app-dialog :is(.p-inputtext, .p-dropdown .p-dropdown-label, .p-password input) {
   min-height: 2.25rem;
 }
 
-.app-dialog .p-button.p-button-primary,
-.app-dialog .app-dialog-btn-confirm {
-  background: var(--ui-button-primary) !important;
-  border-color: var(--ui-button-primary) !important;
-  color: var(--ui-button-primary-text) !important;
+.app-dialog :is(.p-button.p-button-primary, .app-dialog-btn-confirm) {
+  background: var(--nt-color-accent) !important;
+  border-color: var(--nt-color-accent) !important;
+  color: var(--nt-color-accent-fg) !important;
 }
 
-.app-dialog .p-button.p-button-primary:enabled:hover,
-.app-dialog .app-dialog-btn-confirm:enabled:hover {
-  background: var(--ui-button-hover) !important;
-  border-color: var(--ui-button-hover) !important;
+.app-dialog :is(.p-button.p-button-primary, .app-dialog-btn-confirm):enabled:hover {
+  background: var(--ui-button-hover, var(--nt-color-accent-hover)) !important;
+  border-color: var(--ui-button-hover, var(--nt-color-accent-hover)) !important;
 }
 
-.app-dialog .p-invalid,
-.app-dialog .p-inputtext.p-invalid {
-  border-color: var(--red-500, #ef4444) !important;
+.app-dialog :is(.p-invalid, .p-inputtext.p-invalid) {
+  border-color: var(--nt-color-danger) !important;
 }
 
-.app-form-error {
-  margin-top: var(--ui-space-1, 0.25rem);
-  font-size: 0.8rem;
-  color: var(--red-500, #ef4444);
+/* --- Scrollbar del dropdown del buscador --- */
+.search-dropdown {
+  scrollbar-width: thin !important;
+  scrollbar-color: var(--scrollbar-thumb, var(--ui-sidebar-selected, var(--nt-color-accent))) var(--scrollbar-track, var(--ui-dialog-bg, var(--nt-color-surface-dialog))) !important;
 }
 
-.app-form-help {
-  margin-top: var(--ui-space-1, 0.25rem);
-  font-size: 0.8rem;
-  opacity: 0.7;
-  color: var(--ui-dialog-text, inherit);
-} 
-
-/* === Unified Connection Dialog: form controls con mejor usabilidad === */
-.unified-connection-dialog .p-inputtext {
-  padding: 8px 12px;
-  font-size: 14px;
-  height: 40px;
-  min-height: 40px;
-}
-
-.unified-connection-dialog .p-dropdown {
-  min-height: 40px;
-  height: 40px;
-}
-
-.unified-connection-dialog .p-dropdown .p-dropdown-label.p-inputtext {
-  padding: 8px 12px;
-  font-size: 14px;
-  line-height: 1.5;
-}
-
-.unified-connection-dialog .p-dropdown .p-dropdown-trigger {
-  padding: 0 12px;
-}
-
-.unified-connection-dialog .field-checkbox label {
-  font-size: 14px;
-  line-height: 1.4;
-}
-
-.unified-connection-dialog .p-checkbox .p-checkbox-box {
-  width: 18px;
-  height: 18px;
-}
-
-.unified-connection-dialog .p-checkbox .p-checkbox-box .p-checkbox-icon {
-  font-size: 14px;
-}
-
-/* Mejor alineación vertical entre checkbox y etiqueta */
-.unified-connection-dialog .field-checkbox {
-  display: flex;
-  align-items: center;
-  justify-content: space-between; /* texto a la izquierda, checkbox a la derecha */
-  gap: 12px;
-  margin-bottom: 8px;
-  padding: 8px 16px; /* más padding para mejor clickabilidad */
-  background: transparent !important; /* sin fondo, igual que el resto */
-  border-radius: 6px;
-  min-height: 36px; /* altura mínima para alineación consistente */
-}
-
-.unified-connection-dialog .field-checkbox .p-checkbox {
-  margin: 0 !important;
-  order: 2; /* checkbox al final */
-  display: flex !important;
-  align-items: center !important; /* centra verticalmente el checkbox */
-}
-
-.unified-connection-dialog .field-checkbox label {
-  margin: 0 !important; /* sin margen */
-  white-space: nowrap;
-  order: 1; /* texto al principio */
-  flex: 1;
-  display: flex;
-  align-items: center; /* centra verticalmente el texto */
-  line-height: 1.3;
-}
-
-/* Hacer checkboxes redondos con tamaño adecuado */
-.unified-connection-dialog .field-checkbox .p-checkbox .p-checkbox-box {
-  width: 18px !important;
-  height: 18px !important;
-  border-radius: 50% !important; /* redondo */
-  border: 2px solid var(--surface-border) !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-}
-
-.unified-connection-dialog .field-checkbox .p-checkbox .p-checkbox-box .p-checkbox-icon {
-  font-size: 14px !important;
-}
-
-/* añadir margen a las columnas de checkboxes */
-.unified-connection-dialog .formgrid.grid .field-checkbox.col-6 {
-  padding: 0 8px !important; /* margen reducido para alinear con la "O" de Opciones */
-}
-
-/* Forzar margen en toda la sección de opciones */
-.unified-connection-dialog .formgrid.grid {
-  margin: 0 8px !important; /* margen reducido para alinear con la "O" de Opciones */
-  padding: 0 !important;
-}
-
-/* Margen adicional para el contenedor de opciones */
-.unified-connection-dialog div[style*="borderTop"] {
-  margin: 0 8px !important; /* margen reducido para alinear con la "O" de Opciones */
-  padding-left: 0 !important;
-  padding-right: 0 !important;
-}
-
-/* Advanced options fieldset integrated look - SUPER FORZADO */
-.unified-connection-dialog .advanced-fieldset.p-fieldset,
-.unified-connection-dialog .p-fieldset.advanced-fieldset,
-div[style*="borderTop"] .advanced-fieldset.p-fieldset,
-div[style*="paddingLeft"] .advanced-fieldset.p-fieldset {
-  border: none !important;
-  background: transparent !important;
-  margin: 0 !important; /* sin margen */
-  padding: 0 !important;
-}
-
-/* Forzar alineación del contenedor de opciones avanzadas */
-div[style*="borderTop"][style*="paddingLeft"] {
-  padding-left: 8px !important;
-  padding-right: 8px !important;
-}
-
-/* Contenedor padre de opciones avanzadas */
-.unified-connection-dialog .advanced-fieldset .p-fieldset-content > div {
-  margin: 0 !important; /* sin margen adicional para no duplicar */
-  padding: 0 !important;
-}
-
-/* Legend de opciones avanzadas - FORZADO */
-.unified-connection-dialog .advanced-fieldset .p-fieldset-legend,
-.unified-connection-dialog .p-fieldset.advanced-fieldset .p-fieldset-legend,
-div[style*="borderTop"] .advanced-fieldset .p-fieldset-legend {
-  background: transparent !important;
-  color: var(--ui-dialog-text, var(--text-color)) !important;
-  padding: 0 !important;
-  margin: 0 0 8px 0 !important;
-  border: none !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: space-between !important; /* texto a la izquierda, botón a la derecha */
-  width: 100% !important;
-  gap: 16px !important; /* separación entre texto y botón */
-}
-
-.unified-connection-dialog .advanced-fieldset .p-fieldset-legend-text {
-  font-size: 14px !important;
-  font-weight: 600 !important;
-  order: 1; /* texto primero */
-  flex: 1;
-  padding-left: 8px !important; /* padding izquierdo para alinear con "Opciones" */
-}
-
-.unified-connection-dialog .advanced-fieldset .p-fieldset-toggler {
-  color: var(--primary-color) !important;
-  margin-left: 16px !important; /* margen específico a la izquierda del botón */
-  order: 2; /* botón al final */
-  flex-shrink: 0; /* evita que se comprima */
-}
-
-.unified-connection-dialog .advanced-fieldset .p-fieldset-content {
-  padding: 0 !important;
-}
-
-/* HACK: Forzar alineación absoluta de opciones avanzadas */
-.unified-connection-dialog div[style*="borderTop"] {
-  margin-left: 8px !important;
-  margin-right: 8px !important;
-}
-
-.unified-connection-dialog .p-fieldset {
-  margin: 0 !important;
-}
-
-.unified-connection-dialog .p-fieldset-legend {
-  margin: 0 !important;
-  padding: 0 !important;
-}
-
-/* Alineación específica del contenedor de opciones avanzadas */
-.unified-connection-dialog .advanced-options-container {
-  margin-left: 0px !important; /* alineado exactamente con el ícono de Opciones */
-  margin-right: 8px !important;
-  padding-left: 0 !important;
-  padding-right: 0 !important;
-}
-
-/* ÚLTIMO RECURSO: Especificidad máxima */
-.unified-connection-dialog .advanced-options-container .advanced-fieldset.p-fieldset[style*="margin"] {
-  margin: 0 !important;
-  margin-left: 0 !important;
-}
-
-.unified-connection-dialog .advanced-options-container .p-fieldset-legend[style] {
-  margin: 0 !important;
-  padding: 0 !important;
-}
-
-/* Eliminar el padding del header del fieldset que causa la desalineación */
-.unified-connection-dialog .p-fieldset-legend,
-.unified-connection-dialog [id*="pr_id"][id*="header"] {
-  padding: 0 !important;
-  margin: 0 !important;
-}
-
-/* Específico para el botón de opciones avanzadas */
-.unified-connection-dialog .advanced-fieldset .p-fieldset-legend {
-  padding-left: 0 !important;
-  padding-right: 0 !important;
-  padding-top: 0 !important;
-  padding-bottom: 0 !important;
-  margin-left: -6px !important; /* ajuste fino para alinear exactamente con el ícono ⚙️ */
-}
-
-/* Alinear checkboxes de opciones avanzadas con el mismo estilo */
-.unified-connection-dialog .advanced-fieldset .field-checkbox {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 4px;
-  padding: 4px 12px;
-  background: transparent !important; /* sin fondo, igual que las opciones normales */
-  border-radius: 4px;
-  min-height: 24px;
-}
-
-/* Opciones avanzadas en 2 columnas compactas con secciones */
-.unified-connection-dialog .advanced-fieldset .p-fieldset-content {
-  margin: 0 8px !important;
-  padding: 0 !important;
-}
-
-.unified-connection-dialog .advanced-fieldset .p-fieldset-content > div {
-  display: grid !important;
-  grid-template-columns: 1fr 1fr !important;
-  gap: 4px !important;
-  margin: 0 !important;
-  padding: 0 !important;
-}
-
-/* Responsividad para opciones avanzadas */
-@media (max-width: 900px) {
-  .unified-connection-dialog .advanced-fieldset .p-fieldset-content > div {
-    grid-template-columns: 1fr !important;
-    gap: 2px !important;
-  }
-}
-
-/* Cada sección en las columnas */
-.unified-connection-dialog .advanced-fieldset .p-fieldset-content > div > div {
-  margin: 0 !important;
-  padding: 0 !important;
-  min-width: unset !important;
-  flex: unset !important;
-}
-
-/* Contenedores de opciones pegados */
-.unified-connection-dialog .advanced-fieldset .p-fieldset-content > div > div > div {
-  margin: 0 !important;
-  padding: 0 !important;
-}
-
-/* ELIMINAR TODO PADDING INTERNO de PrimeReact */
-.unified-connection-dialog .advanced-fieldset .p-fieldset-content * {
-  padding-top: 0 !important;
-  padding-bottom: 0 !important;
-  margin-top: 0 !important;
-  margin-bottom: 0 !important;
-}
-
-/* Solo mantener padding horizontal en las opciones */
-.unified-connection-dialog .advanced-fieldset .field-checkbox {
-  padding-left: 12px !important;
-  padding-right: 12px !important;
-  padding-top: 2px !important;
-  padding-bottom: 2px !important;
-}
-
-/* ELIMINAR PADDING de elementos internos específicos */
-.unified-connection-dialog .advanced-fieldset .p-fieldset-content .p-element,
-.unified-connection-dialog .advanced-fieldset .p-fieldset-content .p-component,
-.unified-connection-dialog .advanced-fieldset .p-fieldset-content div {
-  padding-top: 0 !important;
-  padding-bottom: 0 !important;
-}
-
-/* Títulos de sección mejorados sin línea */
-.unified-connection-dialog .advanced-fieldset h4,
-.unified-connection-dialog .advanced-fieldset .p-fieldset-content h4,
-.unified-connection-dialog .p-fieldset-content > div > div h4 {
-  font-size: 13px !important; /* tamaño legible */
-  font-weight: 600 !important;
-  margin: 8px 0 4px 0 !important; /* espaciado adecuado */
-  padding: 0 !important;
-  color: var(--text-color-secondary) !important;
-  border-bottom: none !important; /* sin línea */
-  text-transform: uppercase !important;
-  letter-spacing: 0.5px !important;
-  background: transparent !important;
-  height: auto !important;
-  line-height: 1.3 !important;
-}
-
-/* Contenedor de checkboxes compacto sin espaciado extra */
-.unified-connection-dialog .advanced-fieldset .p-fieldset-content div[style*="flexDirection"] {
-  gap: 0px !important;
-  margin: 0 !important;
-  padding: 0 !important;
-}
-
-/* Todos los checkboxes sin margen para estar pegados */
-.unified-connection-dialog .advanced-fieldset .field-checkbox:first-child,
-.unified-connection-dialog .advanced-fieldset .field-checkbox:not(:first-child) {
-  margin: 0 !important;
-}
-
-/* Checkboxes de opciones avanzadas IGUALES a las opciones normales */
-.unified-connection-dialog .advanced-fieldset .field-checkbox,
-.unified-connection-dialog .advanced-fieldset .p-fieldset-content .field-checkbox,
-.unified-connection-dialog .p-fieldset-content > div > div .field-checkbox {
-  margin: 0 !important; /* sin margen para pegarlas como las opciones normales */
-  padding: 6px 16px !important; /* padding adecuado */
-  min-height: 32px !important; /* altura adecuada */
-  max-height: 32px !important; /* altura máxima fija */
-  background: transparent !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: space-between !important;
-  gap: 12px !important;
-  border-radius: 6px;
-}
-
-.unified-connection-dialog .advanced-fieldset .field-checkbox .p-checkbox {
-  margin: 0 !important;
-  order: 2;
-  display: flex !important;
-  align-items: center !important;
-}
-
-.unified-connection-dialog .advanced-fieldset .field-checkbox label {
-  margin: 0 !important;
-  white-space: nowrap;
-  order: 1;
-  flex: 1;
-  display: flex;
-  align-items: center;
-  line-height: 1.3;
-}
-
-/* Checkboxes (círculos) IGUALES a las opciones normales */
-.unified-connection-dialog .advanced-fieldset .field-checkbox .p-checkbox .p-checkbox-box {
-  width: 18px !important;
-  height: 18px !important;
-  border-radius: 50% !important;
-  border: 2px solid var(--surface-border) !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-}
-
-.unified-connection-dialog .advanced-fieldset .field-checkbox .p-checkbox .p-checkbox-box .p-checkbox-icon {
-  font-size: 14px !important;
-}
-
-/* Labels de opciones avanzadas IGUALES a las opciones normales */
-.unified-connection-dialog .advanced-fieldset .field-checkbox label,
-.unified-connection-dialog .advanced-fieldset .p-fieldset-content .field-checkbox label,
-.unified-connection-dialog .p-fieldset-content > div > div .field-checkbox label {
-  font-size: 14px !important; /* tamaño legible */
-  line-height: 1.4 !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  color: var(--text-color) !important; /* usa la variable del tema */
-  background: transparent !important;
-  font-weight: 400 !important;
-}
-
-/* FORZAR eliminación de fondos azules y estilos de inspector */
-/* TEMPORALMENTE COMENTADO PARA DEBUGGING
-.unified-connection-dialog .advanced-fieldset * {
-  background-color: transparent !important;
-  background: transparent !important;
-}
-
-.unified-connection-dialog .advanced-fieldset .field-checkbox {
-  background: transparent !important;
-  background-color: transparent !important;
-}
-*/
-
-/* ===== HEADERS DEL DIÁLOGO MÁS COMPACTOS ===== */
-
-/* Header principal del diálogo más compacto */
-.unified-connection-dialog .p-dialog-header {
-  padding: 4px 16px !important;
-  min-height: auto !important;
-  margin-bottom: 0 !important;
-}
-
-.unified-connection-dialog .p-dialog-header .p-dialog-title {
-  font-size: 16px !important;
-  font-weight: 500 !important;
-  line-height: 1.2 !important;
-}
-
-/* Pestañas SSH/RDP más compactas */
-.unified-connection-dialog .p-tabview .p-tabview-nav {
-  padding: 2px 12px !important;
-  min-height: auto !important;
-  margin-top: 0 !important;
-}
-
-.unified-connection-dialog .p-tabview .p-tabview-nav .p-tabview-nav-link {
-  padding: 4px 10px !important;
-  font-size: 14px !important;
-  font-weight: 500 !important;
-  min-height: 28px !important;
-}
-
-.unified-connection-dialog .p-tabview .p-tabview-nav .p-tabview-nav-link .p-tabview-left-icon {
-  font-size: 14px !important;
-  margin-right: 6px !important;
-}
-
-/* Headers de las secciones (Conexión, Pantalla) más compactos */
-.unified-connection-dialog .p-card .p-card-header {
-  padding: 6px 12px !important;
-  min-height: auto !important;
-}
-
-.unified-connection-dialog .p-card .p-card-title {
-  font-size: 14px !important;
-  font-weight: 600 !important;
-  line-height: 1.2 !important;
-  margin: 0 !important;
-}
-
-/* Eliminar padding extra de PrimeReact en los headers */
-.unified-connection-dialog .p-dialog-header *,
-.unified-connection-dialog .p-card-header * {
-  padding: 0 !important;
-  margin: 0 !important;
-}
-
-/* Eliminar separación entre header y pestañas */
-.unified-connection-dialog .p-tabview {
-  margin-top: 0 !important;
-  padding-top: 0 !important;
-}
-
-.unified-connection-dialog .p-tabview .p-tabview-nav-container {
-  margin-top: 0 !important;
-  padding-top: 0 !important;
-}
-
-/* Forzar que no haya espacio entre header y tabs */
-.unified-connection-dialog .p-dialog-content {
-  padding-top: 0 !important;
-}
-
-/* ===== RESTAURAR REGLAS BÁSICAS PARA OPCIONES NORMALES ===== */
-
-/* REGLA BÁSICA: Checkboxes normales redondos */
-.unified-connection-dialog .field-checkbox .p-checkbox .p-checkbox-box,
-.unified-connection-dialog .formgrid.grid .field-checkbox .p-checkbox .p-checkbox-box {
-  width: 12px !important;
-  height: 12px !important;
-  border-radius: 50% !important;
-  border: 1.5px solid var(--surface-border) !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  transition: all 0.2s ease-in-out !important;
-}
-
-/* REGLA BÁSICA: Rellenado completo cuando están seleccionados */
-.unified-connection-dialog .field-checkbox .p-checkbox .p-checkbox-box.p-highlight,
-.unified-connection-dialog .formgrid.grid .field-checkbox .p-checkbox .p-checkbox-box.p-highlight,
-.unified-connection-dialog .field-checkbox .p-checkbox .p-checkbox-box.p-checkbox-checked,
-.unified-connection-dialog .formgrid.grid .field-checkbox .p-checkbox .p-checkbox-box.p-checkbox-checked {
-  background: var(--primary-color) !important;
-  background-color: var(--primary-color) !important;
-  border-color: var(--primary-color) !important;
-}
-
-/* REGLA BÁSICA: Ocultar iconos para rellenado sólido en opciones normales */
-.unified-connection-dialog .field-checkbox .p-checkbox .p-checkbox-box.p-highlight .p-checkbox-icon,
-.unified-connection-dialog .formgrid.grid .field-checkbox .p-checkbox .p-checkbox-box.p-highlight .p-checkbox-icon,
-.unified-connection-dialog .field-checkbox .p-checkbox .p-checkbox-box.p-checkbox-checked .p-checkbox-icon,
-.unified-connection-dialog .formgrid.grid .field-checkbox .p-checkbox .p-checkbox-box.p-checkbox-checked .p-checkbox-icon,
-.unified-connection-dialog .field-checkbox .p-checkbox .p-checkbox-box .p-checkbox-icon,
-.unified-connection-dialog .formgrid.grid .field-checkbox .p-checkbox .p-checkbox-box .p-checkbox-icon,
-.unified-connection-dialog .field-checkbox .p-checkbox .p-checkbox-box.p-highlight *,
-.unified-connection-dialog .formgrid.grid .field-checkbox .p-checkbox .p-checkbox-box.p-highlight *,
-.unified-connection-dialog .field-checkbox .p-checkbox .p-checkbox-box.p-checkbox-checked *,
-.unified-connection-dialog .formgrid.grid .field-checkbox .p-checkbox .p-checkbox-box.p-checkbox-checked *,
-.unified-connection-dialog .field-checkbox .p-checkbox .p-checkbox-box .pi,
-.unified-connection-dialog .formgrid.grid .field-checkbox .p-checkbox .p-checkbox-box .pi,
-.unified-connection-dialog .field-checkbox .p-checkbox .p-checkbox-box .pi-check,
-.unified-connection-dialog .formgrid.grid .field-checkbox .p-checkbox .p-checkbox-box .pi-check {
-  display: none !important;
-  opacity: 0 !important;
-  visibility: hidden !important;
-  color: transparent !important;
-  background: transparent !important;
-  background-color: transparent !important;
-  width: 0 !important;
-  height: 0 !important;
-  font-size: 0 !important;
-  content: "" !important;
-  text-indent: -9999px !important;
-}
-
-/* REGLA BÁSICA: Eliminar outline molesto */
-.unified-connection-dialog .field-checkbox .p-checkbox .p-checkbox-box:focus,
-.unified-connection-dialog .formgrid.grid .field-checkbox .p-checkbox .p-checkbox-box:focus,
-.unified-connection-dialog .field-checkbox .p-checkbox .p-checkbox-box:focus-visible,
-.unified-connection-dialog .formgrid.grid .field-checkbox .p-checkbox .p-checkbox-box:focus-visible {
-  outline: none !important;
-  box-shadow: none !important;
-}
-
-/* ===== FIN DE RESTAURAR REGLAS BÁSICAS PARA OPCIONES NORMALES ===== */
-
-/* ===== REGLAS ESPECÍFICAS PARA OPCIONES AVANZADAS (ALTA ESPECIFICIDAD) ===== */
-
-/* REGLA CRÍTICA: Checkboxes de opciones avanzadas - MAYOR ESPECIFICIDAD */
-.unified-connection-dialog .advanced-fieldset .field-checkbox .p-checkbox .p-checkbox-box.p-highlight,
-.unified-connection-dialog .advanced-fieldset .field-checkbox .p-checkbox .p-checkbox-box.p-checkbox-checked {
-  background: var(--primary-color) !important;
-  background-color: var(--primary-color) !important;
-  border-color: var(--primary-color) !important;
-}
-
-/* REGLA CRÍTICA: Ocultar icono completamente para rellenado sólido en opciones avanzadas */
-.unified-connection-dialog .advanced-fieldset .field-checkbox .p-checkbox .p-checkbox-box.p-highlight .p-checkbox-icon,
-.unified-connection-dialog .advanced-fieldset .field-checkbox .p-checkbox .p-checkbox-box.p-checkbox-checked .p-checkbox-icon,
-.unified-connection-dialog .advanced-fieldset .field-checkbox .p-checkbox .p-checkbox-box .p-checkbox-icon,
-.unified-connection-dialog .advanced-fieldset .field-checkbox .p-checkbox .p-checkbox-box.p-highlight *,
-.unified-connection-dialog .advanced-fieldset .field-checkbox .p-checkbox .p-checkbox-box.p-checkbox-checked *,
-.unified-connection-dialog .advanced-fieldset .field-checkbox .p-checkbox .p-checkbox-box .pi,
-.unified-connection-dialog .advanced-fieldset .field-checkbox .p-checkbox .p-checkbox-box .pi-check {
-  display: none !important;
-  opacity: 0 !important;
-  visibility: hidden !important;
-  color: transparent !important;
-  background: transparent !important;
-  background-color: transparent !important;
-  width: 0 !important;
-  height: 0 !important;
-  font-size: 0 !important;
-  content: "" !important;
-  text-indent: -9999px !important;
-}
-
-/* REGLA CRÍTICA: Contenedor de checkbox en opciones avanzadas */
-.unified-connection-dialog .advanced-fieldset .field-checkbox .p-checkbox.p-checkbox-checked .p-checkbox-box {
-  background: var(--primary-color) !important;
-  background-color: var(--primary-color) !important;
-  border-color: var(--primary-color) !important;
-}
-
-/* REGLA CRÍTICA: Input nativo en opciones avanzadas */
-.unified-connection-dialog .advanced-fieldset .field-checkbox .p-checkbox input[type="checkbox"]:checked {
-  background: var(--primary-color) !important;
-  background-color: var(--primary-color) !important;
-  border-color: var(--primary-color) !important;
-}
-
-/* ===== FIN DE REGLAS ESPECÍFICAS PARA OPCIONES AVANZADAS ===== */
-
-/* ===== ESTILOS PARA EL SCROLL DEL BUSCADOR ===== */
-
-/* Scroll personalizado para el dropdown del buscador */
 .search-dropdown::-webkit-scrollbar {
   width: 8px !important;
 }
 
 .search-dropdown::-webkit-scrollbar-track {
-  background: var(--scrollbar-track, var(--ui-dialog-bg, #1a1a1a)) !important;
+  background: var(--scrollbar-track, var(--ui-dialog-bg, var(--nt-color-surface-dialog))) !important;
   border-radius: 4px !important;
 }
 
 .search-dropdown::-webkit-scrollbar-thumb {
-  background: var(--scrollbar-thumb, var(--ui-sidebar-selected, #00bfff)) !important;
+  background: var(--scrollbar-thumb, var(--ui-sidebar-selected, var(--nt-color-accent))) !important;
   border-radius: 4px !important;
-  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border: 1px solid var(--nt-color-border) !important;
 }
 
 .search-dropdown::-webkit-scrollbar-thumb:hover {
-  background: var(--scrollbar-thumb-hover, var(--ui-sidebar-hover, #3cc8ff)) !important;
+  background: var(--scrollbar-thumb-hover, var(--ui-sidebar-hover, var(--nt-color-accent-hover))) !important;
 }
-
-.search-dropdown::-webkit-scrollbar-thumb:active {
-  background: var(--scrollbar-thumb-hover, var(--ui-sidebar-selected, #0099cc)) !important;
-}
-
-/* Para Firefox */
-.search-dropdown {
-  scrollbar-width: thin !important;
-  scrollbar-color: var(--scrollbar-thumb, var(--ui-sidebar-selected, #00bfff)) var(--scrollbar-track, var(--ui-dialog-bg, #1a1a1a)) !important;
-}
-
-/* ===== FIN DE ESTILOS PARA EL SCROLL DEL BUSCADOR ===== */

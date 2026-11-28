@@ -95,7 +95,7 @@
   padding: 0.25rem;
   cursor: pointer;
   border-radius: 4px;
-  transition: all 0.15s ease;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, opacity 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
   flex-shrink: 0;
 }
 
@@ -126,7 +126,7 @@
   cursor: pointer;
   padding: 0.25rem 0.5rem;
   border-radius: 4px;
-  transition: all 0.15s ease;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, opacity 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
   text-decoration: none;
 }
 
@@ -163,7 +163,7 @@
   border: 1px solid var(--theme-border, rgba(0, 0, 0, 0.1));
   border-radius: 5px;
   padding: 0.25rem 0.5rem;
-  transition: all 0.2s ease;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
 }
 
 .breadcrumb-path-input:focus-within {
@@ -209,7 +209,7 @@
   border: none !important;
   color: white !important;
   border-radius: 4px !important;
-  transition: all 0.2s ease !important;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease !important;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -250,7 +250,7 @@
   background: var(--theme-bg, white) !important;
   border: 1px solid var(--theme-border, rgba(0, 0, 0, 0.1)) !important;
   color: var(--theme-primary, #667eea) !important;
-  transition: all 0.2s ease !important;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease !important;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -276,7 +276,7 @@
   color: var(--theme-primary, #667eea) !important;
   font-weight: 600 !important;
   font-size: 0.8rem !important;
-  transition: all 0.2s ease !important;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease !important;
   display: flex;
   align-items: center;
   gap: 0.375rem;
@@ -330,7 +330,7 @@
   border-radius: 8px;
   margin-bottom: 0.5rem;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, opacity 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
 }
 
@@ -409,7 +409,7 @@
   background: var(--theme-secondary, rgba(102, 126, 234, 0.1)) !important;
   border: none !important;
   color: var(--theme-primary, #667eea) !important;
-  transition: all 0.15s ease !important;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, opacity 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease !important;
   display: flex;
   align-items: center;
   justify-content: center;

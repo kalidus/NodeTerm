@@ -12,7 +12,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: background-color 0.22s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.22s cubic-bezier(0.16, 1, 0.3, 1), color 0.22s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s cubic-bezier(0.16, 1, 0.3, 1), transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), margin-top 0.22s cubic-bezier(0.16, 1, 0.3, 1);
   pointer-events: auto;
   overflow: visible;
 }
@@ -121,7 +121,7 @@
   user-select: none;
   flex-shrink: 0;
   line-height: 1;
-  transition: all 0.16s ease-in-out;
+  transition: background-color 0.16s ease-in-out, border-color 0.16s ease-in-out, color 0.16s ease-in-out, opacity 0.16s ease-in-out, box-shadow 0.16s ease-in-out, transform 0.16s ease-in-out;
 }
 
 .ironrdp-badge-resolution.clickable {
@@ -246,7 +246,7 @@
   color: #cbd5e1;
   font-size: 11px;
   cursor: pointer;
-  transition: all 0.14s ease;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease, opacity 0.14s ease, box-shadow 0.14s ease, transform 0.14s ease;
   user-select: none;
 }
 
@@ -319,14 +319,14 @@
   color: #cbd5e1;
   cursor: pointer;
   outline: none;
-  transition: all 0.16s ease-in-out;
+  transition: background-color 0.16s ease-in-out, border-color 0.16s ease-in-out, color 0.16s ease-in-out, opacity 0.16s ease-in-out, box-shadow 0.16s ease-in-out, transform 0.16s ease-in-out;
   user-select: none;
   box-sizing: border-box;
 }
 
 .ironrdp-cyber-btn i {
   font-size: 11px;
-  transition: all 0.16s ease;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, opacity 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
 }
 
 .ironrdp-cyber-btn:hover {
@@ -510,7 +510,7 @@
   color: #00f0ff;
   font-size: 10px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5), 0 0 8px rgba(0, 240, 255, 0.25);
-  transition: all 0.2s ease;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
 }
 
 .ironrdp-cyber-handle:hover {

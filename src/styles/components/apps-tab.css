@@ -291,7 +291,7 @@
   font-size: 0.75rem;
   font-weight: 500;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
 }
 
 .apps-category-pill:hover {
@@ -588,31 +588,67 @@
   animation: appsDetailIn 0.2s ease-out;
 }
 
-/* ── Config avanzada (hereda ai-clients-tab) con tema UI ── */
-.apps-tab .adv-config-inner {
-  background: var(--ui-content-bg, var(--ui-dialog-bg)) !important;
-  border: 1px solid var(--ui-content-border, var(--ui-dialog-border)) !important;
-  color: var(--ui-dialog-text, var(--text-color));
+/* ── Indicadores de estado y campos de configuración (antes en ai-clients-tab.css) ── */
+.ai-clients-tab {
+  padding: 0;
+  height: 100% !important;
+  max-height: 100% !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  box-sizing: border-box !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0;
 }
 
+.ai-status-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.ai-status-dot.running {
+  background: var(--nt-color-success);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--nt-color-success) 25%, transparent);
+}
+.ai-status-dot.installed     { background: var(--nt-color-success); }
+.ai-status-dot.stopped       { background: var(--nt-color-text-subtle); }
+.ai-status-dot.not-installed { background: var(--nt-color-warning); }
+.ai-status-dot.error         { background: var(--nt-color-danger); }
+.ai-status-dot.loading       { background: var(--nt-color-accent); }
+
+.ai-status-label {
+  font-size: 0.62rem;
+  padding: 0.1rem 0.35rem;
+  border-radius: 4px;
+  font-weight: 500;
+}
+.ai-status-label.running,
+.ai-status-label.installed     { background: color-mix(in srgb, var(--nt-color-success) 16%, transparent); color: var(--nt-color-success); }
+.ai-status-label.stopped       { background: var(--nt-color-surface-2); color: var(--nt-color-text-muted); }
+.ai-status-label.error         { background: color-mix(in srgb, var(--nt-color-danger) 16%, transparent); color: var(--nt-color-danger); }
+.ai-status-label.not-installed { background: color-mix(in srgb, var(--nt-color-warning) 16%, transparent); color: var(--nt-color-warning); }
+
+.config-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+.config-field label {
+  font-size: 0.65rem;
+  color: var(--nt-color-text-muted);
+  font-weight: 500;
+}
+
+/* ── Config avanzada con tema UI ── */
 .apps-tab .config-field label {
-  color: color-mix(in srgb, var(--ui-dialog-text, #bbb) 72%, transparent) !important;
+  color: color-mix(in srgb, var(--ui-dialog-text, var(--nt-color-text)) 72%, transparent) !important;
 }
 
 .apps-tab .config-field small {
-  color: color-mix(in srgb, var(--ui-dialog-text, #999) 55%, transparent) !important;
-}
-
-.apps-tab .cli-path {
-  background: var(--ui-dialog-bg) !important;
-  border-color: var(--ui-content-border, var(--ui-dialog-border)) !important;
-  color: var(--ui-dialog-text) !important;
-}
-
-.apps-tab .cli-status-row,
-.apps-tab .cli-status-row strong,
-.apps-tab .cli-status-row span {
-  color: var(--ui-dialog-text, var(--text-color));
+  color: color-mix(in srgb, var(--ui-dialog-text, var(--nt-color-text)) 55%, transparent) !important;
 }
 
 .apps-tab .p-dropdown,
