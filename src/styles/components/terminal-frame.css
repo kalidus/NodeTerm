@@ -374,10 +374,6 @@
     background: rgba(255, 255, 255, 0.05);
 }
 
-.minimal-controls {
-    display: flex;
-}
-
 .terminal-frame-futuristic {
     border: 1px solid #00f2ff !important;
     box-shadow: 0 0 15px rgba(0, 242, 255, 0.3) !important;
@@ -526,49 +522,177 @@
     text-transform: uppercase;
 }
 
-/* --- Hologram Style (Sci-Fi HUD) --- */
-.terminal-frame-hologram,
-.recents-terminal-frame.hologram,
-.top-terminal-frame.hologram {
-    border: 1px solid rgba(0, 229, 255, 0.45) !important;
-    box-shadow: 0 0 20px rgba(0, 229, 255, 0.2), inset 0 0 15px rgba(0, 229, 255, 0.05) !important;
-    background: rgba(4, 16, 28, 0.85) !important;
+/* --- Hologram & Plasma HUD Styles (Shared Custom Properties) --- */
+:is(
+    .terminal-frame-hologram,
+    .terminal-frame-holo-amber,
+    .terminal-frame-holo-emerald,
+    .terminal-frame-holo-crimson,
+    .terminal-frame-holo-violet,
+    .terminal-frame-plasma-cyan,
+    .recents-terminal-frame:is(.hologram, .holo-amber, .holo-emerald, .holo-crimson, .holo-violet, .plasma-cyan),
+    .top-terminal-frame:is(.hologram, .holo-amber, .holo-emerald, .holo-crimson, .holo-violet, .plasma-cyan)
+) {
+    --holo-color: #00e5ff;
+    --holo-corner-tl: #00e5ff;
+    --holo-corner-br: #00e5ff;
+    --holo-border: rgba(0, 229, 255, 0.45);
+    --holo-glow: rgba(0, 229, 255, 0.2);
+    --holo-glow-inset: rgba(0, 229, 255, 0.05);
+    --holo-bg: rgba(4, 16, 28, 0.85);
+    --holo-header-a: rgba(0, 229, 255, 0.12);
+    --holo-header-b: rgba(56, 189, 248, 0.05);
+    --holo-header-line: rgba(0, 229, 255, 0.3);
+    --holo-btn-border: rgba(0, 229, 255, 0.4);
+    --holo-btn-bg: rgba(0, 229, 255, 0.08);
+    --holo-btn-hover-bg: rgba(0, 229, 255, 0.3);
+    border: 1px solid var(--holo-border) !important;
+    box-shadow: 0 0 20px var(--holo-glow), inset 0 0 15px var(--holo-glow-inset) !important;
+    background: var(--holo-bg) !important;
     position: relative;
     border-radius: 4px !important;
 }
 
-.terminal-frame-hologram::before,
-.recents-terminal-frame.hologram::before {
+.terminal-frame-holo-amber,
+.recents-terminal-frame.holo-amber,
+.top-terminal-frame.holo-amber {
+    --holo-color: #ffb000;
+    --holo-corner-tl: #ffb000;
+    --holo-corner-br: #ffb000;
+    --holo-border: rgba(255, 176, 0, 0.45);
+    --holo-glow: rgba(255, 176, 0, 0.25);
+    --holo-glow-inset: rgba(255, 176, 0, 0.05);
+    --holo-bg: rgba(24, 16, 4, 0.88);
+    --holo-header-a: rgba(255, 176, 0, 0.12);
+    --holo-header-b: rgba(245, 158, 11, 0.05);
+    --holo-header-line: rgba(255, 176, 0, 0.3);
+    --holo-btn-border: rgba(255, 176, 0, 0.4);
+    --holo-btn-bg: rgba(255, 176, 0, 0.08);
+    --holo-btn-hover-bg: rgba(255, 176, 0, 0.3);
+}
+
+.terminal-frame-holo-emerald,
+.recents-terminal-frame.holo-emerald,
+.top-terminal-frame.holo-emerald {
+    --holo-color: #00ff88;
+    --holo-corner-tl: #00ff88;
+    --holo-corner-br: #00ff88;
+    --holo-border: rgba(0, 255, 136, 0.45);
+    --holo-glow: rgba(0, 255, 136, 0.22);
+    --holo-glow-inset: rgba(0, 255, 136, 0.05);
+    --holo-bg: rgba(4, 24, 14, 0.88);
+    --holo-header-a: rgba(0, 255, 136, 0.12);
+    --holo-header-b: rgba(16, 185, 129, 0.05);
+    --holo-header-line: rgba(0, 255, 136, 0.3);
+    --holo-btn-border: rgba(0, 255, 136, 0.4);
+    --holo-btn-bg: rgba(0, 255, 136, 0.08);
+    --holo-btn-hover-bg: rgba(0, 255, 136, 0.3);
+}
+
+.terminal-frame-holo-crimson,
+.recents-terminal-frame.holo-crimson,
+.top-terminal-frame.holo-crimson {
+    --holo-color: #ff0055;
+    --holo-corner-tl: #ff0055;
+    --holo-corner-br: #ff0055;
+    --holo-border: rgba(255, 0, 85, 0.45);
+    --holo-glow: rgba(255, 0, 85, 0.25);
+    --holo-glow-inset: rgba(255, 0, 85, 0.05);
+    --holo-bg: rgba(24, 4, 10, 0.88);
+    --holo-header-a: rgba(255, 0, 85, 0.15);
+    --holo-header-b: rgba(239, 68, 68, 0.05);
+    --holo-header-line: rgba(255, 0, 85, 0.3);
+    --holo-btn-border: rgba(255, 0, 85, 0.4);
+    --holo-btn-bg: rgba(255, 0, 85, 0.08);
+    --holo-btn-hover-bg: rgba(255, 0, 85, 0.3);
+}
+
+.terminal-frame-holo-violet,
+.recents-terminal-frame.holo-violet,
+.top-terminal-frame.holo-violet {
+    --holo-color: #a855f7;
+    --holo-corner-tl: #a855f7;
+    --holo-corner-br: #a855f7;
+    --holo-border: rgba(168, 85, 247, 0.45);
+    --holo-glow: rgba(168, 85, 247, 0.25);
+    --holo-glow-inset: rgba(168, 85, 247, 0.05);
+    --holo-bg: rgba(18, 8, 28, 0.88);
+    --holo-header-a: rgba(168, 85, 247, 0.12);
+    --holo-header-b: rgba(192, 132, 252, 0.05);
+    --holo-header-line: rgba(168, 85, 247, 0.3);
+    --holo-btn-border: rgba(168, 85, 247, 0.4);
+    --holo-btn-bg: rgba(168, 85, 247, 0.08);
+    --holo-btn-hover-bg: rgba(168, 85, 247, 0.3);
+}
+
+.terminal-frame-plasma-cyan,
+.recents-terminal-frame.plasma-cyan,
+.top-terminal-frame.plasma-cyan {
+    --holo-color: #00f2ff;
+    --holo-corner-tl: #ffaa00;
+    --holo-corner-br: #00f2ff;
+    --holo-border: rgba(0, 242, 255, 0.45);
+    --holo-glow: rgba(0, 242, 255, 0.25);
+    --holo-glow-inset: rgba(255, 170, 0, 0.08);
+    --holo-bg: rgba(6, 15, 25, 0.9);
+    --holo-header-a: rgba(0, 242, 255, 0.15);
+    --holo-header-b: rgba(255, 170, 0, 0.12);
+    --holo-header-line: rgba(0, 242, 255, 0.35);
+    --holo-btn-border: rgba(0, 242, 255, 0.4);
+    --holo-btn-bg: rgba(0, 242, 255, 0.08);
+    --holo-btn-hover-bg: rgba(0, 242, 255, 0.3);
+}
+
+:is(
+    .terminal-frame-hologram,
+    .terminal-frame-holo-amber,
+    .terminal-frame-holo-emerald,
+    .terminal-frame-holo-crimson,
+    .terminal-frame-holo-violet,
+    .terminal-frame-plasma-cyan,
+    .recents-terminal-frame:is(.hologram, .holo-amber, .holo-emerald, .holo-crimson, .holo-violet, .plasma-cyan)
+)::before {
     content: '';
     position: absolute;
-    top: -1px; left: -1px;
-    width: 10px; height: 10px;
-    border-top: 2px solid #00e5ff;
-    border-left: 2px solid #00e5ff;
+    top: -1px;
+    left: -1px;
+    width: 10px;
+    height: 10px;
+    border-top: 2px solid var(--holo-corner-tl);
+    border-left: 2px solid var(--holo-corner-tl);
     pointer-events: none;
     z-index: 5;
 }
 
-.terminal-frame-hologram::after,
-.recents-terminal-frame.hologram::after {
+:is(
+    .terminal-frame-hologram,
+    .terminal-frame-holo-amber,
+    .terminal-frame-holo-emerald,
+    .terminal-frame-holo-crimson,
+    .terminal-frame-holo-violet,
+    .terminal-frame-plasma-cyan,
+    .recents-terminal-frame:is(.hologram, .holo-amber, .holo-emerald, .holo-crimson, .holo-violet, .plasma-cyan)
+)::after {
     content: '';
     position: absolute;
-    bottom: -1px; right: -1px;
-    width: 10px; height: 10px;
-    border-bottom: 2px solid #00e5ff;
-    border-right: 2px solid #00e5ff;
+    bottom: -1px;
+    right: -1px;
+    width: 10px;
+    height: 10px;
+    border-bottom: 2px solid var(--holo-corner-br);
+    border-right: 2px solid var(--holo-corner-br);
     pointer-events: none;
     z-index: 5;
 }
 
-.terminal-frame-hologram .terminal-frame-header,
-.recents-terminal-frame.hologram .recents-terminal-header,
-.top-terminal-frame.hologram .top-terminal-header {
-    background: linear-gradient(90deg, rgba(0, 229, 255, 0.12) 0%, rgba(56, 189, 248, 0.05) 100%) !important;
-    border-bottom: 1px solid rgba(0, 229, 255, 0.3) !important;
+:is(.terminal-frame-hologram, .terminal-frame-holo-amber, .terminal-frame-holo-emerald, .terminal-frame-holo-crimson, .terminal-frame-holo-violet, .terminal-frame-plasma-cyan) .terminal-frame-header,
+.recents-terminal-frame:is(.hologram, .holo-amber, .holo-emerald, .holo-crimson, .holo-violet, .plasma-cyan) .recents-terminal-header,
+.top-terminal-frame:is(.hologram, .holo-amber, .holo-emerald, .holo-crimson, .holo-violet, .plasma-cyan) .top-terminal-header {
+    background: linear-gradient(90deg, var(--holo-header-a) 0%, var(--holo-header-b) 100%) !important;
+    border-bottom: 1px solid var(--holo-header-line) !important;
 }
 
-.hologram-controls {
+:is(.hologram-controls, .holo-amber-controls, .holo-emerald-controls, .holo-crimson-controls, .holo-violet-controls, .plasma-cyan-controls) {
     display: flex;
     align-items: center;
     gap: 5px;
@@ -578,9 +702,9 @@
     width: 20px;
     height: 20px;
     border-radius: 3px;
-    border: 1px solid rgba(0, 229, 255, 0.4);
-    background: rgba(0, 229, 255, 0.08);
-    color: #00e5ff;
+    border: 1px solid var(--holo-btn-border, rgba(0, 229, 255, 0.4));
+    background: var(--holo-btn-bg, rgba(0, 229, 255, 0.08));
+    color: var(--holo-color, #00e5ff);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -590,10 +714,10 @@
 }
 
 .holo-btn:hover {
-    background: rgba(0, 229, 255, 0.3);
-    box-shadow: 0 0 10px #00e5ff;
+    background: var(--holo-btn-hover-bg, rgba(0, 229, 255, 0.3));
+    box-shadow: 0 0 10px var(--holo-color, #00e5ff);
     color: #fff;
-    border-color: #00e5ff;
+    border-color: var(--holo-color, #00e5ff);
 }
 
 .holo-btn.close:hover {
@@ -603,348 +727,23 @@
     color: #fff;
 }
 
-/* --- Hologram Amber (Deus Ex HUD) --- */
-.terminal-frame-holo-amber,
-.recents-terminal-frame.holo-amber,
-.top-terminal-frame.holo-amber {
-    border: 1px solid rgba(255, 176, 0, 0.45) !important;
-    box-shadow: 0 0 20px rgba(255, 176, 0, 0.25), inset 0 0 15px rgba(255, 176, 0, 0.05) !important;
-    background: rgba(24, 16, 4, 0.88) !important;
-    position: relative;
-    border-radius: 4px !important;
-}
-
-.terminal-frame-holo-amber::before,
-.recents-terminal-frame.holo-amber::before {
-    content: '';
-    position: absolute;
-    top: -1px; left: -1px;
-    width: 10px; height: 10px;
-    border-top: 2px solid #ffb000;
-    border-left: 2px solid #ffb000;
-    pointer-events: none;
-    z-index: 5;
-}
-
-.terminal-frame-holo-amber::after,
-.recents-terminal-frame.holo-amber::after {
-    content: '';
-    position: absolute;
-    bottom: -1px; right: -1px;
-    width: 10px; height: 10px;
-    border-bottom: 2px solid #ffb000;
-    border-right: 2px solid #ffb000;
-    pointer-events: none;
-    z-index: 5;
-}
-
-.terminal-frame-holo-amber .terminal-frame-header,
-.recents-terminal-frame.holo-amber .recents-terminal-header,
-.top-terminal-frame.holo-amber .top-terminal-header {
-    background: linear-gradient(90deg, rgba(255, 176, 0, 0.12) 0%, rgba(245, 158, 11, 0.05) 100%) !important;
-    border-bottom: 1px solid rgba(255, 176, 0, 0.3) !important;
-}
-
-.holo-amber-controls {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-}
-
-.holo-amber-controls .holo-btn {
-    border-color: rgba(255, 176, 0, 0.4);
-    color: #ffb000;
-    background: rgba(255, 176, 0, 0.08);
-}
-
-.holo-amber-controls .holo-btn:hover {
-    background: rgba(255, 176, 0, 0.3);
-    box-shadow: 0 0 10px #ffb000;
-    color: #fff;
-    border-color: #ffb000;
-}
-
-/* --- Hologram Emerald (Radar Táctico) --- */
-.terminal-frame-holo-emerald,
-.recents-terminal-frame.holo-emerald,
-.top-terminal-frame.holo-emerald {
-    border: 1px solid rgba(0, 255, 136, 0.45) !important;
-    box-shadow: 0 0 20px rgba(0, 255, 136, 0.22), inset 0 0 15px rgba(0, 255, 136, 0.05) !important;
-    background: rgba(4, 24, 14, 0.88) !important;
-    position: relative;
-    border-radius: 4px !important;
-}
-
-.terminal-frame-holo-emerald::before,
-.recents-terminal-frame.holo-emerald::before {
-    content: '';
-    position: absolute;
-    top: -1px; left: -1px;
-    width: 10px; height: 10px;
-    border-top: 2px solid #00ff88;
-    border-left: 2px solid #00ff88;
-    pointer-events: none;
-    z-index: 5;
-}
-
-.terminal-frame-holo-emerald::after,
-.recents-terminal-frame.holo-emerald::after {
-    content: '';
-    position: absolute;
-    bottom: -1px; right: -1px;
-    width: 10px; height: 10px;
-    border-bottom: 2px solid #00ff88;
-    border-right: 2px solid #00ff88;
-    pointer-events: none;
-    z-index: 5;
-}
-
-.terminal-frame-holo-emerald .terminal-frame-header,
-.recents-terminal-frame.holo-emerald .recents-terminal-header,
-.top-terminal-frame.holo-emerald .top-terminal-header {
-    background: linear-gradient(90deg, rgba(0, 255, 136, 0.12) 0%, rgba(16, 185, 129, 0.05) 100%) !important;
-    border-bottom: 1px solid rgba(0, 255, 136, 0.3) !important;
-}
-
-.holo-emerald-controls {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-}
-
-.holo-emerald-controls .holo-btn {
-    border-color: rgba(0, 255, 136, 0.4);
-    color: #00ff88;
-    background: rgba(0, 255, 136, 0.08);
-}
-
-.holo-emerald-controls .holo-btn:hover {
-    background: rgba(0, 255, 136, 0.3);
-    box-shadow: 0 0 10px #00ff88;
-    color: #fff;
-    border-color: #00ff88;
-}
-
-/* --- Hologram Crimson (Red Alert HUD) --- */
-.terminal-frame-holo-crimson,
-.recents-terminal-frame.holo-crimson,
-.top-terminal-frame.holo-crimson {
-    border: 1px solid rgba(255, 0, 85, 0.45) !important;
-    box-shadow: 0 0 20px rgba(255, 0, 85, 0.25), inset 0 0 15px rgba(255, 0, 85, 0.05) !important;
-    background: rgba(24, 4, 10, 0.88) !important;
-    position: relative;
-    border-radius: 4px !important;
-}
-
-.terminal-frame-holo-crimson::before,
-.recents-terminal-frame.holo-crimson::before {
-    content: '';
-    position: absolute;
-    top: -1px; left: -1px;
-    width: 10px; height: 10px;
-    border-top: 2px solid #ff0055;
-    border-left: 2px solid #ff0055;
-    pointer-events: none;
-    z-index: 5;
-}
-
-.terminal-frame-holo-crimson::after,
-.recents-terminal-frame.holo-crimson::after {
-    content: '';
-    position: absolute;
-    bottom: -1px; right: -1px;
-    width: 10px; height: 10px;
-    border-bottom: 2px solid #ff0055;
-    border-right: 2px solid #ff0055;
-    pointer-events: none;
-    z-index: 5;
-}
-
-.terminal-frame-holo-crimson .terminal-frame-header,
-.recents-terminal-frame.holo-crimson .recents-terminal-header,
-.top-terminal-frame.holo-crimson .top-terminal-header {
-    background: linear-gradient(90deg, rgba(255, 0, 85, 0.15) 0%, rgba(239, 68, 68, 0.05) 100%) !important;
-    border-bottom: 1px solid rgba(255, 0, 85, 0.3) !important;
-}
-
-.holo-crimson-controls {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-}
-
-.holo-crimson-controls .holo-btn {
-    border-color: rgba(255, 0, 85, 0.4);
-    color: #ff0055;
-    background: rgba(255, 0, 85, 0.08);
-}
-
-.holo-crimson-controls .holo-btn:hover {
-    background: rgba(255, 0, 85, 0.3);
-    box-shadow: 0 0 10px #ff0055;
-    color: #fff;
-    border-color: #ff0055;
-}
-
-/* --- Hologram Violet (Quantum Void HUD) --- */
-.terminal-frame-holo-violet,
-.recents-terminal-frame.holo-violet,
-.top-terminal-frame.holo-violet {
-    border: 1px solid rgba(168, 85, 247, 0.45) !important;
-    box-shadow: 0 0 20px rgba(168, 85, 247, 0.25), inset 0 0 15px rgba(168, 85, 247, 0.05) !important;
-    background: rgba(18, 8, 28, 0.88) !important;
-    position: relative;
-    border-radius: 4px !important;
-}
-
-.terminal-frame-holo-violet::before,
-.recents-terminal-frame.holo-violet::before {
-    content: '';
-    position: absolute;
-    top: -1px; left: -1px;
-    width: 10px; height: 10px;
-    border-top: 2px solid #a855f7;
-    border-left: 2px solid #a855f7;
-    pointer-events: none;
-    z-index: 5;
-}
-
-.terminal-frame-holo-violet::after,
-.recents-terminal-frame.holo-violet::after {
-    content: '';
-    position: absolute;
-    bottom: -1px; right: -1px;
-    width: 10px; height: 10px;
-    border-bottom: 2px solid #a855f7;
-    border-right: 2px solid #a855f7;
-    pointer-events: none;
-    z-index: 5;
-}
-
-.terminal-frame-holo-violet .terminal-frame-header,
-.recents-terminal-frame.holo-violet .recents-terminal-header,
-.top-terminal-frame.holo-violet .top-terminal-header {
-    background: linear-gradient(90deg, rgba(168, 85, 247, 0.12) 0%, rgba(192, 132, 252, 0.05) 100%) !important;
-    border-bottom: 1px solid rgba(168, 85, 247, 0.3) !important;
-}
-
-.holo-violet-controls {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-}
-
-.holo-violet-controls .holo-btn {
-    border-color: rgba(168, 85, 247, 0.4);
-    color: #a855f7;
-    background: rgba(168, 85, 247, 0.08);
-}
-
-.holo-violet-controls .holo-btn:hover {
-    background: rgba(168, 85, 247, 0.3);
-    box-shadow: 0 0 10px #a855f7;
-    color: #fff;
-    border-color: #a855f7;
-}
-
-/* --- Plasma Cyan (Core Fusión HUD) --- */
-.terminal-frame-plasma-cyan,
-.recents-terminal-frame.plasma-cyan,
-.top-terminal-frame.plasma-cyan {
-    border: 1px solid rgba(0, 242, 255, 0.45) !important;
-    box-shadow: 0 0 20px rgba(0, 242, 255, 0.25), inset 0 0 15px rgba(255, 170, 0, 0.08) !important;
-    background: rgba(6, 15, 25, 0.9) !important;
-    position: relative;
-    border-radius: 4px !important;
-}
-
-.terminal-frame-plasma-cyan::before,
-.recents-terminal-frame.plasma-cyan::before {
-    content: '';
-    position: absolute;
-    top: -1px; left: -1px;
-    width: 10px; height: 10px;
-    border-top: 2px solid #ffaa00;
-    border-left: 2px solid #ffaa00;
-    pointer-events: none;
-    z-index: 5;
-}
-
-.terminal-frame-plasma-cyan::after,
-.recents-terminal-frame.plasma-cyan::after {
-    content: '';
-    position: absolute;
-    bottom: -1px; right: -1px;
-    width: 10px; height: 10px;
-    border-bottom: 2px solid #00f2ff;
-    border-right: 2px solid #00f2ff;
-    pointer-events: none;
-    z-index: 5;
-}
-
-.terminal-frame-plasma-cyan .terminal-frame-header,
-.recents-terminal-frame.plasma-cyan .recents-terminal-header,
-.top-terminal-frame.plasma-cyan .top-terminal-header {
-    background: linear-gradient(90deg, rgba(0, 242, 255, 0.15) 0%, rgba(255, 170, 0, 0.12) 100%) !important;
-    border-bottom: 1px solid rgba(0, 242, 255, 0.35) !important;
-}
-
-.plasma-cyan-controls {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-}
-
-.plasma-cyan-controls .holo-btn {
-    border-color: rgba(0, 242, 255, 0.4);
-    color: #00f2ff;
-    background: rgba(0, 242, 255, 0.08);
-}
-
-.plasma-cyan-controls .holo-btn:hover {
-    background: rgba(0, 242, 255, 0.3);
-    box-shadow: 0 0 10px #00f2ff;
-    color: #fff;
-    border-color: #00f2ff;
-}
-
 /* --- Synthwave Style (Neon Outrun 80s) --- */
-.terminal-frame-synthwave,
-.recents-terminal-frame.synthwave,
-.top-terminal-frame.synthwave,
-.terminal-frame-synthwave-sunset,
-.recents-terminal-frame.synthwave-sunset,
-.top-terminal-frame.synthwave-sunset,
-.terminal-frame-synthwave-ocean,
-.recents-terminal-frame.synthwave-ocean,
-.top-terminal-frame.synthwave-ocean,
-.terminal-frame-synthwave-emerald,
-.recents-terminal-frame.synthwave-emerald,
-.top-terminal-frame.synthwave-emerald,
-.terminal-frame-synthwave-crimson,
-.recents-terminal-frame.synthwave-crimson,
-.top-terminal-frame.synthwave-crimson,
-.terminal-frame-synthwave-arctic,
-.recents-terminal-frame.synthwave-arctic,
-.top-terminal-frame.synthwave-arctic,
-.terminal-frame-synthwave-violet,
-.recents-terminal-frame.synthwave-violet,
-.top-terminal-frame.synthwave-violet,
-.terminal-frame-synthwave-toxic,
-.recents-terminal-frame.synthwave-toxic,
-.top-terminal-frame.synthwave-toxic,
-.terminal-frame-synthwave-copper,
-.recents-terminal-frame.synthwave-copper,
-.top-terminal-frame.synthwave-copper,
-.terminal-frame-synthwave-sakura,
-.recents-terminal-frame.synthwave-sakura,
-.top-terminal-frame.synthwave-sakura,
-.terminal-frame-synthwave-lemon,
-.recents-terminal-frame.synthwave-lemon,
-.top-terminal-frame.synthwave-lemon,
-.terminal-frame-synthwave-lagoon,
-.recents-terminal-frame.synthwave-lagoon,
-.top-terminal-frame.synthwave-lagoon {
+:is(
+    .terminal-frame-synthwave,
+    .terminal-frame-synthwave-sunset,
+    .terminal-frame-synthwave-ocean,
+    .terminal-frame-synthwave-emerald,
+    .terminal-frame-synthwave-crimson,
+    .terminal-frame-synthwave-arctic,
+    .terminal-frame-synthwave-violet,
+    .terminal-frame-synthwave-toxic,
+    .terminal-frame-synthwave-copper,
+    .terminal-frame-synthwave-sakura,
+    .terminal-frame-synthwave-lemon,
+    .terminal-frame-synthwave-lagoon,
+    .recents-terminal-frame:is(.synthwave, .synthwave-sunset, .synthwave-ocean, .synthwave-emerald, .synthwave-crimson, .synthwave-arctic, .synthwave-violet, .synthwave-toxic, .synthwave-copper, .synthwave-sakura, .synthwave-lemon, .synthwave-lagoon),
+    .top-terminal-frame:is(.synthwave, .synthwave-sunset, .synthwave-ocean, .synthwave-emerald, .synthwave-crimson, .synthwave-arctic, .synthwave-violet, .synthwave-toxic, .synthwave-copper, .synthwave-sakura, .synthwave-lemon, .synthwave-lagoon)
+) {
     --synth-border: #d946ef;
     --synth-glow: rgba(217, 70, 239, 0.3);
     --synth-glow-2: rgba(236, 72, 153, 0.15);
@@ -1138,42 +937,22 @@
     --synth-dot-close: #0284c7;
 }
 
-.terminal-frame-synthwave .terminal-frame-header,
-.recents-terminal-frame.synthwave .recents-terminal-header,
-.top-terminal-frame.synthwave .top-terminal-header,
-.terminal-frame-synthwave-sunset .terminal-frame-header,
-.recents-terminal-frame.synthwave-sunset .recents-terminal-header,
-.top-terminal-frame.synthwave-sunset .top-terminal-header,
-.terminal-frame-synthwave-ocean .terminal-frame-header,
-.recents-terminal-frame.synthwave-ocean .recents-terminal-header,
-.top-terminal-frame.synthwave-ocean .top-terminal-header,
-.terminal-frame-synthwave-emerald .terminal-frame-header,
-.recents-terminal-frame.synthwave-emerald .recents-terminal-header,
-.top-terminal-frame.synthwave-emerald .top-terminal-header,
-.terminal-frame-synthwave-crimson .terminal-frame-header,
-.recents-terminal-frame.synthwave-crimson .recents-terminal-header,
-.top-terminal-frame.synthwave-crimson .top-terminal-header,
-.terminal-frame-synthwave-arctic .terminal-frame-header,
-.recents-terminal-frame.synthwave-arctic .recents-terminal-header,
-.top-terminal-frame.synthwave-arctic .top-terminal-header,
-.terminal-frame-synthwave-violet .terminal-frame-header,
-.recents-terminal-frame.synthwave-violet .recents-terminal-header,
-.top-terminal-frame.synthwave-violet .top-terminal-header,
-.terminal-frame-synthwave-toxic .terminal-frame-header,
-.recents-terminal-frame.synthwave-toxic .recents-terminal-header,
-.top-terminal-frame.synthwave-toxic .top-terminal-header,
-.terminal-frame-synthwave-copper .terminal-frame-header,
-.recents-terminal-frame.synthwave-copper .recents-terminal-header,
-.top-terminal-frame.synthwave-copper .top-terminal-header,
-.terminal-frame-synthwave-sakura .terminal-frame-header,
-.recents-terminal-frame.synthwave-sakura .recents-terminal-header,
-.top-terminal-frame.synthwave-sakura .top-terminal-header,
-.terminal-frame-synthwave-lemon .terminal-frame-header,
-.recents-terminal-frame.synthwave-lemon .recents-terminal-header,
-.top-terminal-frame.synthwave-lemon .top-terminal-header,
-.terminal-frame-synthwave-lagoon .terminal-frame-header,
-.recents-terminal-frame.synthwave-lagoon .recents-terminal-header,
-.top-terminal-frame.synthwave-lagoon .top-terminal-header {
+:is(
+    .terminal-frame-synthwave,
+    .terminal-frame-synthwave-sunset,
+    .terminal-frame-synthwave-ocean,
+    .terminal-frame-synthwave-emerald,
+    .terminal-frame-synthwave-crimson,
+    .terminal-frame-synthwave-arctic,
+    .terminal-frame-synthwave-violet,
+    .terminal-frame-synthwave-toxic,
+    .terminal-frame-synthwave-copper,
+    .terminal-frame-synthwave-sakura,
+    .terminal-frame-synthwave-lemon,
+    .terminal-frame-synthwave-lagoon
+) .terminal-frame-header,
+.recents-terminal-frame:is(.synthwave, .synthwave-sunset, .synthwave-ocean, .synthwave-emerald, .synthwave-crimson, .synthwave-arctic, .synthwave-violet, .synthwave-toxic, .synthwave-copper, .synthwave-sakura, .synthwave-lemon, .synthwave-lagoon) .recents-terminal-header,
+.top-terminal-frame:is(.synthwave, .synthwave-sunset, .synthwave-ocean, .synthwave-emerald, .synthwave-crimson, .synthwave-arctic, .synthwave-violet, .synthwave-toxic, .synthwave-copper, .synthwave-sakura, .synthwave-lemon, .synthwave-lagoon) .top-terminal-header {
     background: linear-gradient(90deg, var(--synth-header-a) 0%, var(--synth-header-b) 50%, var(--synth-header-c) 100%) !important;
     border-bottom: 1px solid var(--synth-header-line) !important;
 }
@@ -2203,60 +1982,68 @@ body:not(.layout-unified):not(.layout-unified-app-rounded) .title-bar.title-bar-
     box-shadow: 0 0 16px rgba(252, 238, 10, 0.25), inset 0 0 12px rgba(0, 242, 255, 0.08) !important;
 }
 
-body:not(.layout-unified):not(.layout-unified-app-rounded) .title-bar.title-bar-frame-hologram {
+body:not(.layout-unified):not(.layout-unified-app-rounded) .title-bar:is(
+    .title-bar-frame-hologram,
+    .title-bar-frame-holo-amber,
+    .title-bar-frame-holo-emerald,
+    .title-bar-frame-holo-crimson,
+    .title-bar-frame-holo-violet,
+    .title-bar-frame-plasma-cyan
+) {
     --titlebar-frame-corner: #00e5ff;
     --titlebar-frame-corner-end: #00e5ff;
-    border: 1px solid rgba(0, 229, 255, 0.45) !important;
-    box-shadow: 0 0 20px rgba(0, 229, 255, 0.2), inset 0 0 15px rgba(0, 229, 255, 0.05) !important;
+    --titlebar-holo-border: rgba(0, 229, 255, 0.45);
+    --titlebar-holo-glow: rgba(0, 229, 255, 0.2);
+    --titlebar-holo-inset: rgba(0, 229, 255, 0.05);
+    border: 1px solid var(--titlebar-holo-border) !important;
+    box-shadow: 0 0 20px var(--titlebar-holo-glow), inset 0 0 15px var(--titlebar-holo-inset) !important;
     border-radius: 4px !important;
 }
 
 body:not(.layout-unified):not(.layout-unified-app-rounded) .title-bar.title-bar-frame-holo-amber {
     --titlebar-frame-corner: #ffb000;
     --titlebar-frame-corner-end: #ffb000;
-    border: 1px solid rgba(255, 176, 0, 0.45) !important;
-    box-shadow: 0 0 20px rgba(255, 176, 0, 0.25), inset 0 0 15px rgba(255, 176, 0, 0.05) !important;
-    border-radius: 4px !important;
+    --titlebar-holo-border: rgba(255, 176, 0, 0.45);
+    --titlebar-holo-glow: rgba(255, 176, 0, 0.25);
 }
 
 body:not(.layout-unified):not(.layout-unified-app-rounded) .title-bar.title-bar-frame-holo-emerald {
     --titlebar-frame-corner: #00ff88;
     --titlebar-frame-corner-end: #00ff88;
-    border: 1px solid rgba(0, 255, 136, 0.45) !important;
-    box-shadow: 0 0 20px rgba(0, 255, 136, 0.22), inset 0 0 15px rgba(0, 255, 136, 0.05) !important;
-    border-radius: 4px !important;
+    --titlebar-holo-border: rgba(0, 255, 136, 0.45);
+    --titlebar-holo-glow: rgba(0, 255, 136, 0.22);
 }
 
 body:not(.layout-unified):not(.layout-unified-app-rounded) .title-bar.title-bar-frame-holo-crimson {
     --titlebar-frame-corner: #ff0055;
     --titlebar-frame-corner-end: #ff0055;
-    border: 1px solid rgba(255, 0, 85, 0.45) !important;
-    box-shadow: 0 0 20px rgba(255, 0, 85, 0.25), inset 0 0 15px rgba(255, 0, 85, 0.05) !important;
-    border-radius: 4px !important;
+    --titlebar-holo-border: rgba(255, 0, 85, 0.45);
+    --titlebar-holo-glow: rgba(255, 0, 85, 0.25);
 }
 
 body:not(.layout-unified):not(.layout-unified-app-rounded) .title-bar.title-bar-frame-holo-violet {
     --titlebar-frame-corner: #a855f7;
     --titlebar-frame-corner-end: #a855f7;
-    border: 1px solid rgba(168, 85, 247, 0.45) !important;
-    box-shadow: 0 0 20px rgba(168, 85, 247, 0.25), inset 0 0 15px rgba(168, 85, 247, 0.05) !important;
-    border-radius: 4px !important;
+    --titlebar-holo-border: rgba(168, 85, 247, 0.45);
+    --titlebar-holo-glow: rgba(168, 85, 247, 0.25);
 }
 
 body:not(.layout-unified):not(.layout-unified-app-rounded) .title-bar.title-bar-frame-plasma-cyan {
     --titlebar-frame-corner: #ffaa00;
     --titlebar-frame-corner-end: #00f2ff;
-    border: 1px solid rgba(0, 242, 255, 0.45) !important;
-    box-shadow: 0 0 20px rgba(0, 242, 255, 0.25), inset 0 0 15px rgba(255, 170, 0, 0.08) !important;
-    border-radius: 4px !important;
+    --titlebar-holo-border: rgba(0, 242, 255, 0.45);
+    --titlebar-holo-glow: rgba(0, 242, 255, 0.25);
+    --titlebar-holo-inset: rgba(255, 170, 0, 0.08);
 }
 
-body:not(.layout-unified):not(.layout-unified-app-rounded) .title-bar.title-bar-frame-hologram::before,
-body:not(.layout-unified):not(.layout-unified-app-rounded) .title-bar.title-bar-frame-holo-amber::before,
-body:not(.layout-unified):not(.layout-unified-app-rounded) .title-bar.title-bar-frame-holo-emerald::before,
-body:not(.layout-unified):not(.layout-unified-app-rounded) .title-bar.title-bar-frame-holo-crimson::before,
-body:not(.layout-unified):not(.layout-unified-app-rounded) .title-bar.title-bar-frame-holo-violet::before,
-body:not(.layout-unified):not(.layout-unified-app-rounded) .title-bar.title-bar-frame-plasma-cyan::before {
+body:not(.layout-unified):not(.layout-unified-app-rounded) .title-bar:is(
+    .title-bar-frame-hologram,
+    .title-bar-frame-holo-amber,
+    .title-bar-frame-holo-emerald,
+    .title-bar-frame-holo-crimson,
+    .title-bar-frame-holo-violet,
+    .title-bar-frame-plasma-cyan
+)::before {
     content: '';
     position: absolute;
     top: 0;
@@ -2269,12 +2056,14 @@ body:not(.layout-unified):not(.layout-unified-app-rounded) .title-bar.title-bar-
     z-index: 5;
 }
 
-body:not(.layout-unified):not(.layout-unified-app-rounded) .title-bar.title-bar-frame-hologram::after,
-body:not(.layout-unified):not(.layout-unified-app-rounded) .title-bar.title-bar-frame-holo-amber::after,
-body:not(.layout-unified):not(.layout-unified-app-rounded) .title-bar.title-bar-frame-holo-emerald::after,
-body:not(.layout-unified):not(.layout-unified-app-rounded) .title-bar.title-bar-frame-holo-crimson::after,
-body:not(.layout-unified):not(.layout-unified-app-rounded) .title-bar.title-bar-frame-holo-violet::after,
-body:not(.layout-unified):not(.layout-unified-app-rounded) .title-bar.title-bar-frame-plasma-cyan::after {
+body:not(.layout-unified):not(.layout-unified-app-rounded) .title-bar:is(
+    .title-bar-frame-hologram,
+    .title-bar-frame-holo-amber,
+    .title-bar-frame-holo-emerald,
+    .title-bar-frame-holo-crimson,
+    .title-bar-frame-holo-violet,
+    .title-bar-frame-plasma-cyan
+)::after {
     content: '';
     position: absolute;
     right: 0;

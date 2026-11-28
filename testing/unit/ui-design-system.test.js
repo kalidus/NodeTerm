@@ -226,12 +226,12 @@ describe('Salvaguardas del sistema de diseño UI (--nt-*)', () => {
     }
 
     assert.ok(
-      totalLines <= 53000,
-      `El volumen total de src/styles/ (${totalLines} líneas) supera el presupuesto máximo (53000)`
+      totalLines <= 48500,
+      `El volumen total de src/styles/ (${totalLines} líneas) supera el presupuesto máximo (48500)`
     );
     assert.ok(
-      totalImportant <= 4300,
-      `El número total de !important en src/styles/ (${totalImportant}) supera el presupuesto máximo (4300)`
+      totalImportant <= 4150,
+      `El número total de !important en src/styles/ (${totalImportant}) supera el presupuesto máximo (4150)`
     );
   });
 });

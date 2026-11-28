@@ -157,11 +157,6 @@
   background: color-mix(in srgb, var(--ui-dialog-text, #fff) 8%, transparent);
 }
 
-.aqp-search-slot:empty,
-.aqp-footer:empty {
-  display: none;
-}
-
 .aqp-search {
   display: flex;
   align-items: center;
@@ -237,74 +232,19 @@ body:has(.aqp) .p-toast {
   border-radius: 8px;
 }
 
-.aqp-section-label {
-  margin: 8px 2px 8px;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  opacity: 0.5;
-}
-
-.aqp-section-label:first-child {
-  margin-top: 0;
-}
-
-.aqp-theme-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-}
-
-.aqp-theme-card,
-.aqp-gallery-card,
-.aqp-shortcut,
-.aqp-footer-btn {
+.aqp-gallery-card {
   font: inherit;
   color: inherit;
   text-align: left;
   cursor: pointer;
 }
 
-.aqp-theme-card {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 8px;
-  border-radius: 11px;
-  border: 1px solid var(--ui-dialog-border, rgba(255, 255, 255, 0.1));
-  background: color-mix(in srgb, var(--ui-dialog-text, #fff) 4%, transparent);
-}
-
-.aqp-theme-card:hover,
-.aqp-gallery-card:hover,
-.aqp-shortcut:hover {
+.aqp-gallery-card:hover {
   background: color-mix(in srgb, var(--ui-dialog-text, #fff) 8%, transparent);
   border-color: color-mix(in srgb, var(--ui-dialog-text, #fff) 22%, transparent);
 }
 
-.aqp-theme-card-meta {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
-
-.aqp-theme-card-meta .pi {
-  font-size: 0.95rem;
-  opacity: 0.8;
-  flex-shrink: 0;
-}
-
-.aqp-theme-card-copy {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.aqp-theme-card-title,
-.aqp-gallery-name,
-.aqp-shortcut-title {
+.aqp-gallery-name {
   font-size: 12.5px;
   font-weight: 600;
   white-space: nowrap;
@@ -312,9 +252,7 @@ body:has(.aqp) .p-toast {
   text-overflow: ellipsis;
 }
 
-.aqp-theme-card-value,
-.aqp-gallery-desc,
-.aqp-shortcut-desc {
+.aqp-gallery-desc {
   font-size: 11px;
   opacity: 0.62;
   white-space: nowrap;
@@ -481,76 +419,6 @@ body:has(.aqp) .p-toast {
 .aqp-link-card .pi {
   font-size: 1.2rem;
   color: var(--primary-color, #8eb4ff);
-}
-
-.aqp-shortcuts {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.aqp-shortcut {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  padding: 8px 8px;
-  border: 1px solid transparent;
-  border-radius: 10px;
-  background: transparent;
-}
-
-.aqp-shortcut-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  flex-shrink: 0;
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--primary-color, #5b8def) 16%, transparent);
-  color: var(--primary-color, #8eb4ff);
-}
-
-.aqp-shortcut-icon .pi {
-  font-size: 0.85rem;
-}
-
-.aqp-shortcut-text {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  flex: 1;
-}
-
-.aqp-shortcut-chevron {
-  font-size: 0.75rem;
-  opacity: 0.4;
-  flex-shrink: 0;
-}
-
-.aqp-footer {
-  flex-shrink: 0;
-  padding: 8px 12px 12px;
-  border-top: 1px solid var(--ui-dialog-border, rgba(255, 255, 255, 0.1));
-}
-
-.aqp-footer-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  width: 100%;
-  height: 34px;
-  border-radius: 9px;
-  border: 1px solid var(--ui-dialog-border, rgba(255, 255, 255, 0.14));
-  background: color-mix(in srgb, var(--primary-color, #5b8def) 16%, transparent);
-  font-weight: 600;
-  font-size: 12.5px;
-}
-
-.aqp-footer-btn:hover {
-  background: color-mix(in srgb, var(--primary-color, #5b8def) 26%, transparent);
 }
 
 .aqp-gallery--grid {
