@@ -8,7 +8,7 @@ import { Message } from 'primereact/message';
 import NetworkToolHeader from '../common/NetworkToolHeader';
 import CyberTopologyMap from './CyberTopologyMap';
 import { findToolMetadata, getResultBoxStyle } from '../toolRegistry';
-import localStorageSyncService from '../../../services/LocalStorageSyncService';
+import { useSyncedJsonArray } from '../../../hooks/useSyncedJsonArray';
 import { useNetworkToolHistory } from '../../../hooks/useNetworkToolHistory';
 
 const NetworkScannerPanel = ({ isMobile = false }) => {
@@ -32,27 +32,8 @@ const NetworkScannerPanel = ({ isMobile = false }) => {
   // Escaneos guardados
   const [isSavingScan, setIsSavingScan] = useState(false);
   const [saveScanName, setSaveScanName] = useState('');
-  const [savedScans, setSavedScans] = useState(() => {
-    try {
-      const saved = localStorage.getItem('nodeterm_saved_network_scans');
-      return saved ? JSON.parse(saved) : [];
-    } catch (e) {
-      console.error('Error loading saved network scans:', e);
-      return [];
-    }
-  });
+  const [savedScans, setSavedScans] = useSyncedJsonArray('nodeterm_saved_network_scans');
   const [viewingSavedScan, setViewingSavedScan] = useState(null);
-
-  // Sincronización y persistencia de escaneos
-  useEffect(() => {
-    try {
-      const serialized = JSON.stringify(savedScans);
-      localStorage.setItem('nodeterm_saved_network_scans', serialized);
-      localStorageSyncService.debouncedSync({ nodeterm_saved_network_scans: serialized });
-    } catch (e) {
-      console.error('Error saving network scans:', e);
-    }
-  }, [savedScans]);
 
   // Cargar interfaces al inicio si la subred está vacía
   useEffect(() => {

@@ -404,6 +404,8 @@ class ForensicsService {
   }
 
   listCases() { return this.store.listCases(); }
+  exportCasesBundle() { return this.store.exportBundle(); }
+  importCasesBundle(bundle) { return this.store.importBundle(bundle); }
   getCase(caseId) { return this.store.getCase(caseId); }
   verifyCase(caseId) { return this.store.verifyCase(caseId); }
   readAudit(caseId) { return this.store.readAudit(caseId); }

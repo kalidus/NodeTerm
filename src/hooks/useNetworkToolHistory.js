@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import networkToolsHistoryService from '../services/NetworkToolsHistoryService';
 
 export function useNetworkToolHistory(toolId) {
@@ -7,6 +7,18 @@ export function useNetworkToolHistory(toolId) {
   const refresh = useCallback(() => {
     setItems(networkToolsHistoryService.list(toolId));
   }, [toolId]);
+
+  useEffect(() => {
+    const reload = () => refresh();
+    window.addEventListener('tools-storage-updated', reload);
+    window.addEventListener('localstorage-sync-ready', reload);
+    window.addEventListener('settings-updated', reload);
+    return () => {
+      window.removeEventListener('tools-storage-updated', reload);
+      window.removeEventListener('localstorage-sync-ready', reload);
+      window.removeEventListener('settings-updated', reload);
+    };
+  }, [refresh]);
 
   const record = useCallback((entry) => {
     networkToolsHistoryService.record({ ...entry, toolId });

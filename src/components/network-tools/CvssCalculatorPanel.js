@@ -1,4 +1,4 @@
-import React, { useMemo, useState, useCallback, useRef } from 'react';
+import React, { useMemo, useState, useCallback, useRef, useEffect } from 'react';
 import { Button } from 'primereact/button';
 import { Dropdown } from 'primereact/dropdown';
 import { InputText } from 'primereact/inputtext';
@@ -614,6 +614,21 @@ const CvssCalculatorPanel = () => {
   const [templateDesc, setTemplateDesc] = useState('');
   const [templates, setTemplates] = useState(() => cvssStore.getTemplates());
   const [history, setHistory] = useState(() => cvssStore.getHistory());
+
+  useEffect(() => {
+    const reload = () => {
+      setTemplates(cvssStore.getTemplates());
+      setHistory(cvssStore.getHistory());
+    };
+    window.addEventListener('tools-storage-updated', reload);
+    window.addEventListener('localstorage-sync-ready', reload);
+    window.addEventListener('settings-updated', reload);
+    return () => {
+      window.removeEventListener('tools-storage-updated', reload);
+      window.removeEventListener('localstorage-sync-ready', reload);
+      window.removeEventListener('settings-updated', reload);
+    };
+  }, []);
   const [selectedTemplateId, setSelectedTemplateId] = useState(null);
   const [selectedHistoryId, setSelectedHistoryId] = useState(null);
   const [feedback, setFeedback] = useState(null);

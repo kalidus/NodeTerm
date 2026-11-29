@@ -21,9 +21,16 @@ describe('Master Key Security & Cryptographic Verifier Tests (Hallazgo 3.4)', ()
       );
     });
 
-    it('árbol en claro e historial de network tools no van en SYNC_KEYS', () => {
+    it('el árbol en claro no va en SYNC_KEYS', () => {
       assert.strictEqual(SYNC_KEYS.includes('basicapp2_tree_data'), false);
-      assert.strictEqual(SYNC_KEYS.includes('nodeterm_network_tools_history'), false);
+    });
+
+    it('las herramientas guardadas sí se sincronizan', () => {
+      assert.strictEqual(SYNC_KEYS.includes('nodeterm_wol_devices'), true);
+      assert.strictEqual(SYNC_KEYS.includes('nodeterm_saved_network_scans'), true);
+      assert.strictEqual(SYNC_KEYS.includes('nodeterm_network_tools_history'), true);
+      assert.strictEqual(SYNC_KEYS.includes('nodeterm_cvss_templates_v1'), true);
+      assert.strictEqual(SYNC_KEYS.includes('nodeterm_cvss_history_v1'), true);
     });
   });
 

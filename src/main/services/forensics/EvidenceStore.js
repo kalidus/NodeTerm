@@ -374,6 +374,95 @@ class EvidenceStore {
     await fs.promises.rm(dir, { recursive: true, force: true });
     return true;
   }
+
+  /**
+   * Copia de texto de los casos, para backups de NodeTerm y Nextcloud.
+   * Omite binarios y ficheros de más de 8 MB.
+   */
+  async exportBundle() {
+    let names = [];
+    try {
+      names = await fs.promises.readdir(this.baseDir);
+    } catch (_) {
+      return { version: 1, cases: [] };
+    }
+    const cases = [];
+    for (const name of names) {
+      if (!CASE_ID_RE.test(name)) continue;
+      const dir = path.join(this.baseDir, name);
+      const files = {};
+      await this._collectTextFiles(dir, dir, files);
+      if (files['case.json']) cases.push({ caseId: name, files });
+    }
+    return { version: 1, cases };
+  }
+
+  async _collectTextFiles(root, dir, files) {
+    let entries = [];
+    try {
+      entries = await fs.promises.readdir(dir, { withFileTypes: true });
+    } catch (_) {
+      return;
+    }
+    for (const entry of entries) {
+      const abs = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        await this._collectTextFiles(root, abs, files);
+        continue;
+      }
+      if (!entry.isFile()) continue;
+      let stat;
+      try { stat = await fs.promises.stat(abs); } catch (_) { continue; }
+      if (stat.size > 8 * 1024 * 1024) continue;
+      const buf = await fs.promises.readFile(abs);
+      if (buf.includes(0)) continue;
+      const rel = path.relative(root, abs).split(path.sep).join('/');
+      if (!rel || rel.startsWith('..') || rel.includes('../')) continue;
+      files[rel] = buf.toString('utf8');
+    }
+  }
+
+  /**
+   * Restaura casos que no existan en este equipo. No sustituye un caso local.
+   */
+  async importBundle(bundle) {
+    const list = Array.isArray(bundle?.cases) ? bundle.cases : [];
+    let imported = 0;
+    let skipped = 0;
+    for (const entry of list) {
+      const caseId = entry?.caseId;
+      const files = entry?.files;
+      if (!CASE_ID_RE.test(caseId || '') || !files || typeof files !== 'object' || !files['case.json']) {
+        skipped += 1;
+        continue;
+      }
+      const dir = this.getCaseDir(caseId);
+      if (fs.existsSync(path.join(dir, 'case.json'))) {
+        skipped += 1;
+        continue;
+      }
+      let wrote = 0;
+      for (const [rel, content] of Object.entries(files)) {
+        if (typeof rel !== 'string' || typeof content !== 'string') continue;
+        if (!this._isSafeRelativePath(rel)) continue;
+        const dest = path.resolve(dir, ...rel.split('/'));
+        const root = path.resolve(dir);
+        if (dest !== root && !dest.startsWith(root + path.sep)) continue;
+        await fs.promises.mkdir(path.dirname(dest), { recursive: true });
+        await fs.promises.writeFile(dest, content, 'utf8');
+        wrote += 1;
+      }
+      if (wrote > 0 && fs.existsSync(path.join(dir, 'case.json'))) imported += 1;
+      else skipped += 1;
+    }
+    return { imported, skipped };
+  }
+
+  _isSafeRelativePath(rel) {
+    if (!rel || rel.startsWith('/') || rel.startsWith('\\') || /^[A-Za-z]:/.test(rel)) return false;
+    const parts = rel.split(/[/\\]/);
+    return parts.every((part) => part && part !== '.' && part !== '..');
+  }
 }
 
 module.exports = { EvidenceStore, sha256, CASE_ID_RE, DERIVED_FILES };

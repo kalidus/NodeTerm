@@ -14,7 +14,11 @@ function safeReadArray(key) {
 
 function safeWriteArray(key, value) {
   try {
-    localStorage.setItem(key, JSON.stringify(value));
+    const serialized = JSON.stringify(value);
+    localStorage.setItem(key, serialized);
+    import('../services/LocalStorageSyncService.js')
+      .then((mod) => mod.default?.debouncedSync?.({ [key]: serialized }))
+      .catch(() => {});
     return true;
   } catch (error) {
     console.error('[cvssStore] Error guardando datos:', error);

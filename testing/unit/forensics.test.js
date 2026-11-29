@@ -291,6 +291,41 @@ describe('Forense: almacén de evidencias y cadena de custodia', () => {
     assert.throws(() => store.getCaseDir('..\\x'), /no válido/);
   });
 
+  it('exporta e importa casos de texto sin pisar los que ya existen', async () => {
+    const sourceDir = tmpDir('nt-forensics-src-');
+    const destDir = tmpDir('nt-forensics-dst-');
+    try {
+      const source = new EvidenceStore(sourceDir);
+      const { caseId } = await source.createCase({ host: 'kepler', platform: 'linux', targetKind: 'ssh-session' });
+      await source.writeArtifact(caseId, 'linux.test.a', 'hallazgo\n', { category: 'meta', title: 'A', command: 'echo' });
+      const bundle = await source.exportBundle();
+      assert.strictEqual(bundle.cases.length, 1);
+      assert.ok(bundle.cases[0].files['case.json']);
+      assert.ok(bundle.cases[0].files['artifacts/linux.test.a.txt'].includes('hallazgo'));
+
+      const dest = new EvidenceStore(destDir);
+      const first = await dest.importBundle(bundle);
+      assert.strictEqual(first.imported, 1);
+      assert.strictEqual((await dest.listCases()).length, 1);
+      const second = await dest.importBundle(bundle);
+      assert.strictEqual(second.imported, 0);
+      assert.strictEqual(second.skipped, 1);
+
+      const hostile = await dest.importBundle({
+        cases: [{
+          caseId: 'ok-case',
+          files: { 'case.json': '{"caseId":"ok-case"}', '../evil.txt': 'no', 'notes/ok.txt': 'si' }
+        }]
+      });
+      assert.strictEqual(hostile.imported, 1);
+      assert.strictEqual(fs.existsSync(path.join(destDir, 'evil.txt')), false);
+      assert.strictEqual(fs.existsSync(path.join(destDir, 'ok-case', 'notes', 'ok.txt')), true);
+    } finally {
+      fs.rmSync(sourceDir, { recursive: true, force: true });
+      fs.rmSync(destDir, { recursive: true, force: true });
+    }
+  });
+
   it('los artefactos binarios no se leen como texto', async () => {
     const base = tmpDir('nt-forensics-');
     try {

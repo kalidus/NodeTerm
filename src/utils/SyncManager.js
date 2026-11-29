@@ -13,6 +13,7 @@ import {
   uploadExtraVaultsToCloud,
   downloadExtraVaultsFromCloud
 } from './nextcloudExtraVaultSync';
+import { TOOL_BACKUP_KEYS } from '../shared/sync-keys';
 
 /** Claves empaquetadas en JSON en Nextcloud (mismos nombres en localStorage) */
 const NC_BUNDLE_DOCUMENTS = ['documents_encrypted', 'documentManagerNodes', 'documents_expanded_keys'];
@@ -34,6 +35,64 @@ const NC_BUNDLE_PASSWORDS_META = [
 
 const NC_FILE_CONNECTIONS_VAULT = 'nodeterm-connections.enc';
 const NC_FILE_SYNC_MANIFEST = 'nodeterm-sync-manifest.json';
+const NC_FILE_TOOLS = 'nodeterm-tools.json';
+const NC_FILE_FORENSICS = 'nodeterm-forensics.json';
+const NC_BUNDLE_TOOLS = TOOL_BACKUP_KEYS;
+
+function isBlankToolPayload(value) {
+  if (value == null) return true;
+  const text = typeof value === 'string' ? value.trim() : JSON.stringify(value);
+  return text === '' || text === '[]' || text === '{}' || text === 'null';
+}
+
+/** No deja que un backup vacío borre equipos, escaneos o auditorías locales. */
+function applyToolStorageValue(key, incoming) {
+  const val = typeof incoming === 'string' ? incoming : JSON.stringify(incoming);
+  const local = localStorage.getItem(key);
+  if (isBlankToolPayload(val) && !isBlankToolPayload(local)) return false;
+  localStorage.setItem(key, val);
+  return true;
+}
+
+function dispatchToolsStorageUpdated() {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('tools-storage-updated'));
+  }
+}
+
+function dispatchForensicsCasesUpdated() {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('forensics-cases-updated'));
+  }
+}
+
+async function readForensicsBundle() {
+  try {
+    const ipc = typeof window !== 'undefined' ? window.electron?.ipcRenderer : null;
+    if (!ipc?.invoke) return null;
+    const res = await ipc.invoke('forensics:export-bundle');
+    if (!res?.success || !Array.isArray(res.bundle?.cases) || res.bundle.cases.length === 0) {
+      return null;
+    }
+    return res.bundle;
+  } catch (error) {
+    console.warn('[SYNC] No se pudo exportar casos forenses:', error.message);
+    return null;
+  }
+}
+
+async function writeForensicsBundle(bundle) {
+  try {
+    const ipc = typeof window !== 'undefined' ? window.electron?.ipcRenderer : null;
+    if (!ipc?.invoke || !bundle) return null;
+    const res = await ipc.invoke('forensics:import-bundle', { bundle });
+    if (res?.success) dispatchForensicsCasesUpdated();
+    return res;
+  } catch (error) {
+    console.warn('[SYNC] No se pudo importar casos forenses:', error.message);
+    return { success: false, error: error.message };
+  }
+}
 
 /** Campos de node.data que nunca deben subirse en nodeterm-tree.json si hay vault cifrado */
 const SENSITIVE_NODE_DATA_KEYS = [
@@ -384,14 +443,16 @@ class SyncManager {
       'nodeterm_language', 'home_tab_icon', 'statusBarIconTheme', 'statusBarPollingInterval',
       'nodeterm_interactive_icon', 'nodeterm_tab_theme', 'nodeterm_tab_layout', 'nodeterm_groups_inline',
       'nodeterm_sync_config', 'nodeterm_connection_history', 'ai_clients_enabled', 'selectedMcpServers',
-      'nodeterm_default_local_terminal', 'nodeterm_scrollback_lines'
+      'nodeterm_default_local_terminal', 'nodeterm_scrollback_lines',
+      ...NC_BUNDLE_TOOLS
     ];
 
     configKeys.forEach(key => {
       const val = localStorage.getItem(key);
-      if (val !== null) {
-        data[key] = val;
-      }
+      if (val === null) return;
+      // Una lista vacía no debe viajar: un cliente anterior la escribiría encima de datos reales.
+      if (NC_BUNDLE_TOOLS.includes(key) && isBlankToolPayload(val)) return;
+      data[key] = val;
     });
 
     // Agregar temas de pestañas dinámicos (tab_theme_*)
@@ -449,10 +510,18 @@ class SyncManager {
       if (key === 'syncTimestamp' || key === 'version' || key === 'uiTheme' || key === 'ui_theme') return;
       if (data[key] !== null && data[key] !== undefined) {
         const localKey = CLOUD_TO_LOCAL_KEY_MAP[key] || key;
-        localStorage.setItem(localKey, data[key]);
+        if (NC_BUNDLE_TOOLS.includes(localKey)) {
+          if (!applyToolStorageValue(localKey, data[key])) continue;
+        } else {
+          localStorage.setItem(localKey, data[key]);
+        }
         applied.push(localKey);
       }
     });
+
+    if (applied.some((key) => NC_BUNDLE_TOOLS.includes(key))) {
+      dispatchToolsStorageUpdated();
+    }
 
     // Recargar temas después de aplicar los datos
     this.reloadThemesFromStorage();
@@ -718,6 +787,38 @@ class SyncManager {
         passwordsMetaResult = { success: false, error: err.message };
       }
 
+      let toolsResult = null;
+      try {
+        const toolsPayload = {};
+        NC_BUNDLE_TOOLS.forEach((key) => {
+          const value = localStorage.getItem(key);
+          if (value != null && !isBlankToolPayload(value)) toolsPayload[key] = value;
+        });
+        if (Object.keys(toolsPayload).length === 0) {
+          toolsResult = { skipped: true };
+        } else {
+          await this.nextcloudService.uploadFile(NC_FILE_TOOLS, JSON.stringify(toolsPayload, null, 2));
+          toolsResult = { success: true, keys: Object.keys(toolsPayload).length };
+        }
+      } catch (err) {
+        console.warn('[SYNC] Error subiendo nodeterm-tools.json:', err);
+        toolsResult = { success: false, error: err.message };
+      }
+
+      let forensicsResult = null;
+      try {
+        const forensicsBundle = await readForensicsBundle();
+        if (forensicsBundle) {
+          await this.nextcloudService.uploadFile(NC_FILE_FORENSICS, JSON.stringify(forensicsBundle));
+          forensicsResult = { success: true, cases: forensicsBundle.cases.length };
+        } else {
+          forensicsResult = { success: true, skipped: true, cases: 0 };
+        }
+      } catch (err) {
+        console.warn('[SYNC] Error subiendo nodeterm-forensics.json:', err);
+        forensicsResult = { success: false, error: err.message };
+      }
+
       // Binarios de la biblioteca: van aparte porque no caben en el bundle JSON
       let libraryResult = null;
       try {
@@ -774,6 +875,8 @@ class SyncManager {
         documents: documentsResult,
         favorites: favoritesResult,
         passwordsMeta: passwordsMetaResult,
+        tools: toolsResult,
+        forensics: forensicsResult,
         library: libraryResult,
         extraVaults: extraVaultsResult
       };
@@ -809,6 +912,35 @@ class SyncManager {
       
       // Aplicar datos localmente (esto ya incluye la recarga de temas)
       const appliedItems = this.applyRemoteData(remoteData);
+
+      let toolsApplied = false;
+      try {
+        const rawTools = await this.nextcloudService.downloadFile(NC_FILE_TOOLS);
+        if (rawTools) {
+          const toolsData = JSON.parse(rawTools);
+          NC_BUNDLE_TOOLS.forEach((key) => {
+            if (!Object.prototype.hasOwnProperty.call(toolsData, key) || toolsData[key] == null) return;
+            if (applyToolStorageValue(key, toolsData[key])) {
+              toolsApplied = true;
+              appliedItems.push(key);
+            }
+          });
+          if (toolsApplied) dispatchToolsStorageUpdated();
+        }
+      } catch (e) {
+        console.warn('[SYNC] nodeterm-tools.json (descarga):', e.message);
+      }
+
+      let forensicsResult = null;
+      try {
+        const rawForensics = await this.nextcloudService.downloadFile(NC_FILE_FORENSICS);
+        if (rawForensics) {
+          forensicsResult = await writeForensicsBundle(JSON.parse(rawForensics));
+        }
+      } catch (e) {
+        console.warn('[SYNC] nodeterm-forensics.json (descarga):', e.message);
+        forensicsResult = { success: false, error: e.message };
+      }
 
       // Bundles JSON dedicados (documentos, favoritos, metadatos passwords)
       try {
@@ -1066,6 +1198,8 @@ class SyncManager {
         sessions: sessionsResult,
         connections: connectionsResult,
         passwords: passwordsResult,
+        tools: { applied: toolsApplied },
+        forensics: forensicsResult,
         extraVaults: extraVaultsResult,
         security
       };

@@ -121,6 +121,12 @@ const ForensicsTab = ({ tab }) => {
 
   useEffect(() => { refreshCases(); refreshTargets(); }, [refreshCases, refreshTargets]);
 
+  useEffect(() => {
+    const onRestore = () => { refreshCases(); };
+    window.addEventListener('forensics-cases-updated', onRestore);
+    return () => window.removeEventListener('forensics-cases-updated', onRestore);
+  }, [refreshCases]);
+
   // Eventos de progreso
   useEffect(() => {
     const api = ipc();

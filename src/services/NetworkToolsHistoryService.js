@@ -99,10 +99,13 @@ function loadAll() {
   }
 }
 
-/** Solo localStorage — no entra en SYNC_KEYS / app-data. */
 function saveAllLocal(items) {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    const serialized = JSON.stringify(items);
+    localStorage.setItem(STORAGE_KEY, serialized);
+    import('./LocalStorageSyncService.js')
+      .then((mod) => mod.default?.debouncedSync?.({ [STORAGE_KEY]: serialized }))
+      .catch(() => {});
   } catch (err) {
     console.warn('[NetworkToolsHistory] No se pudo guardar:', err);
   }

@@ -412,6 +412,16 @@ class ExportImportService {
           nodeterm_sync_config: this.safeGetItem('nodeterm_sync_config'),
           nodeterm_connection_history: this.redactConnectionList(this.safeGetItem('nodeterm_connection_history'))
         };
+
+        const { TOOL_BACKUP_KEYS } = require('../shared/sync-keys');
+        const isBlankTool = (value) => {
+          const text = typeof value === 'string' ? value.trim() : JSON.stringify(value);
+          return text === '' || text === '[]' || text === '{}' || text === 'null';
+        };
+        TOOL_BACKUP_KEYS.forEach((key) => {
+          const value = this.safeGetItem(key);
+          if (value !== null && !isBlankTool(value)) configData[key] = value;
+        });
         
         console.log('[ExportImportService] Exportando configuraciones:', {
           totalKeys: Object.keys(configData).length,
@@ -430,6 +440,12 @@ class ExportImportService {
         });
         
         exportData.data.config = configData;
+
+        const forensicsBundle = await this.exportForensicsBundle();
+        if (forensicsBundle) {
+          exportData.data.forensics = forensicsBundle;
+          exportData.categories.forensics = forensicsBundle.cases.length;
+        }
       }
 
       // === 5. NOTAS / DOCUMENTOS ===
@@ -781,6 +797,9 @@ class ExportImportService {
       if (categories.includes('config') && dataToImport.config) {
         await this.importConfig(dataToImport.config, { merge, replace });
         importStats.config = Object.keys(dataToImport.config).filter(k => dataToImport.config[k] !== null).length;
+        if (dataToImport.forensics) {
+          importStats.forensics = await this.importForensicsBundle(dataToImport.forensics);
+        }
       }
 
       if (categories.includes('recordings') && dataToImport.recordings) {
@@ -1279,16 +1298,60 @@ class ExportImportService {
    * Importa configuraciones
    */
   async importConfig(configData, options) {
+    const { TOOL_BACKUP_KEYS } = require('../shared/sync-keys');
+    const toolKeys = new Set(TOOL_BACKUP_KEYS);
+    const isBlank = (value) => {
+      const text = String(value ?? '').trim();
+      return text === '' || text === '[]' || text === '{}' || text === 'null';
+    };
+    let toolsTouched = false;
     Object.keys(configData).forEach(key => {
       const value = configData[key];
       if (value !== null && value !== undefined) {
-        if (typeof value === 'object') {
-          localStorage.setItem(key, JSON.stringify(value));
-        } else {
-          localStorage.setItem(key, value);
+        const serialized = typeof value === 'object' ? JSON.stringify(value) : String(value);
+        if (toolKeys.has(key)) {
+          const local = localStorage.getItem(key);
+          if (isBlank(serialized) && !isBlank(local)) return;
+          localStorage.setItem(key, serialized);
+          toolsTouched = true;
+          return;
         }
+        localStorage.setItem(key, serialized);
       }
     });
+    if (toolsTouched && typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('tools-storage-updated'));
+    }
+  }
+
+  async exportForensicsBundle() {
+    try {
+      const ipc = typeof window !== 'undefined' ? window.electron?.ipcRenderer : null;
+      if (!ipc?.invoke) return null;
+      const res = await ipc.invoke('forensics:export-bundle');
+      if (!res?.success || !Array.isArray(res.bundle?.cases) || res.bundle.cases.length === 0) {
+        return null;
+      }
+      return res.bundle;
+    } catch (error) {
+      console.warn('[ExportImportService] No se pudieron exportar los casos forenses:', error.message);
+      return null;
+    }
+  }
+
+  async importForensicsBundle(bundle) {
+    try {
+      const ipc = typeof window !== 'undefined' ? window.electron?.ipcRenderer : null;
+      if (!ipc?.invoke || !bundle) return 0;
+      const res = await ipc.invoke('forensics:import-bundle', { bundle });
+      if (res?.success && typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('forensics-cases-updated'));
+      }
+      return res?.imported || 0;
+    } catch (error) {
+      console.warn('[ExportImportService] No se pudieron importar los casos forenses:', error.message);
+      return 0;
+    }
   }
 
   /**

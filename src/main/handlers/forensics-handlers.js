@@ -113,6 +113,14 @@ function registerForensicsHandlers(dependencies = {}) {
     try { return ok({ cases: await svc().listCases() }); } catch (err) { return fail(err); }
   });
 
+  ipcMain.handle('forensics:export-bundle', async () => {
+    try { return ok({ bundle: await svc().exportCasesBundle() }); } catch (err) { return fail(err); }
+  });
+
+  ipcMain.handle('forensics:import-bundle', async (_e, { bundle } = {}) => {
+    try { return ok(await svc().importCasesBundle(bundle)); } catch (err) { return fail(err); }
+  });
+
   ipcMain.handle('forensics:get-case', async (_e, { caseId } = {}) => {
     try {
       const data = await svc().getCase(caseId);

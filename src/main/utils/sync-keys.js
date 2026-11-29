@@ -147,15 +147,28 @@ const SYNC_KEYS = [
   'documents_expanded_keys',
   'passwords_expanded_keys',
 
-  // Herramientas de red (Wake on LAN y escaneos de red guardados)
+  // Herramientas de red y auditorías guardadas (Wake on LAN, escaneos, historial, CVSS)
   'nodeterm_wol_devices',
   'nodeterm_saved_network_scans',
+  'nodeterm_network_tools_history',
+  'nodeterm_cvss_templates_v1',
+  'nodeterm_cvss_history_v1',
+  'nodeterm_tools_recent',
 
   // Multi-vault (flag + visibles; necesario en instancias secundarias con LS vacío)
   'nodeterm_experimental_multi_vault',
   'nodeterm_visible_connection_vaults',
   'nodeterm_active_connection_vault'
-  // nodeterm_network_tools_history: local-only (resultados grandes; no multi-instancia)
 ];
 
-module.exports = { SYNC_KEYS };
+/** Mismas claves que deben ir en el backup .nodeterm y en Nextcloud (nodeterm-tools.json). */
+const TOOL_BACKUP_KEYS = [
+  'nodeterm_wol_devices',
+  'nodeterm_saved_network_scans',
+  'nodeterm_network_tools_history',
+  'nodeterm_cvss_templates_v1',
+  'nodeterm_cvss_history_v1',
+  'nodeterm_tools_recent'
+];
+
+module.exports = { SYNC_KEYS, TOOL_BACKUP_KEYS };

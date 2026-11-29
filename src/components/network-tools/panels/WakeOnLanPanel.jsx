@@ -8,7 +8,7 @@ import { Button } from 'primereact/button';
 import { Badge } from 'primereact/badge';
 import NetworkToolHeader from '../common/NetworkToolHeader';
 import { findToolMetadata, getResultBoxStyle, getStatItemStyle, hexToRgba } from '../toolRegistry';
-import localStorageSyncService from '../../../services/LocalStorageSyncService';
+import { useSyncedJsonArray } from '../../../hooks/useSyncedJsonArray';
 
 const WakeOnLanPanel = ({ isMobile = false }) => {
   const tool = findToolMetadata('wake-on-lan');
@@ -27,25 +27,7 @@ const WakeOnLanPanel = ({ isMobile = false }) => {
     textPrimary: 'var(--text-color, #ffffff)'
   }), []);
 
-  const [wolDevices, setWolDevices] = useState(() => {
-    try {
-      const saved = localStorage.getItem('nodeterm_wol_devices');
-      return saved ? JSON.parse(saved) : [];
-    } catch (e) {
-      console.error('Error loading WoL devices:', e);
-      return [];
-    }
-  });
-
-  useEffect(() => {
-    try {
-      const serialized = JSON.stringify(wolDevices);
-      localStorage.setItem('nodeterm_wol_devices', serialized);
-      localStorageSyncService.debouncedSync({ nodeterm_wol_devices: serialized });
-    } catch (e) {
-      console.error('Error saving WoL devices:', e);
-    }
-  }, [wolDevices]);
+  const [wolDevices, setWolDevices] = useSyncedJsonArray('nodeterm_wol_devices');
 
   // Handlers para equipos WoL
   const handleSaveDevice = () => {
