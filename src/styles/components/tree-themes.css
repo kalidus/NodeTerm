@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Tree Themes CSS
  * Estilos visuales para los diferentes temas del árbol de sesiones
  */
@@ -894,155 +894,102 @@
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════════
-   TEMA: NEON (Neón Futurista)
-   Líneas brillantes con efecto neón cyan
+   BASE COMPARTIDA: TEMAS CON LÍNEAS LUMINOSAS / GRADIENTE
+   (neon, cyber, matrix, hologram, gradient, aurora, frost)
    ═══════════════════════════════════════════════════════════════════════════════ */
-
-.sidebar-tree.tree-theme-neon {
-  --tree-indent: 20px;
-  --tree-line-color: #00ffff;
-  --tree-line-opacity: 0.8;
-}
-
-.sidebar-tree.tree-theme-neon .tree-connector {
+.sidebar-tree:is(.tree-theme-neon, .tree-theme-cyber, .tree-theme-matrix, .tree-theme-hologram, .tree-theme-gradient, .tree-theme-aurora, .tree-theme-frost) .tree-connector {
   display: none !important;
 }
 
-.sidebar-tree.tree-theme-neon .p-treenode-content {
-  border-radius: 4px;
-  transition: opacity 0.2s ease;
-}
-
-.sidebar-tree.tree-theme-neon .p-treenode-children {
+.sidebar-tree:is(.tree-theme-neon, .tree-theme-cyber, .tree-theme-matrix, .tree-theme-hologram, .tree-theme-gradient, .tree-theme-aurora, .tree-theme-frost) .p-treenode-children {
   position: relative;
-  padding-left: 20px !important;
-  margin-left: 8px;
+  padding-left: var(--tree-indent, 20px) !important;
+  margin-left: var(--tree-margin-left, 8px);
 }
 
-.sidebar-tree.tree-theme-neon .p-treenode-children::before {
+.sidebar-tree:is(.tree-theme-neon, .tree-theme-cyber, .tree-theme-matrix, .tree-theme-hologram, .tree-theme-gradient, .tree-theme-aurora, .tree-theme-frost) .p-treenode-children::before {
   content: '' !important;
   display: block !important;
   position: absolute;
   left: 0;
-  top: 0;
-  bottom: 12px;
-  width: 1px !important;
+  top: var(--tree-vline-top, 0);
+  bottom: var(--tree-vline-bottom, 12px);
+  width: var(--tree-line-w, 1px) !important;
   height: auto !important;
-  background: var(--tree-line-color) !important;
-  opacity: var(--tree-line-opacity);
-  box-shadow: 0 0 4px var(--tree-line-color), 0 0 8px var(--tree-line-color);
+  background: var(--tree-vline-bg, var(--tree-line-color)) !important;
+  opacity: var(--tree-line-opacity, 0.85);
+  box-shadow: var(--tree-vline-shadow, none);
   border: none !important;
+  border-radius: var(--tree-line-radius, 0);
 }
 
-.sidebar-tree.tree-theme-neon .p-treenode-children > .p-treenode > .p-treenode-content {
+.sidebar-tree:is(.tree-theme-neon, .tree-theme-cyber, .tree-theme-matrix, .tree-theme-hologram, .tree-theme-gradient, .tree-theme-aurora, .tree-theme-frost) .p-treenode-children > .p-treenode > .p-treenode-content {
   position: relative;
 }
 
-.sidebar-tree.tree-theme-neon .p-treenode-children > .p-treenode > .p-treenode-content::before {
+.sidebar-tree:is(.tree-theme-neon, .tree-theme-cyber, .tree-theme-matrix, .tree-theme-hologram, .tree-theme-gradient, .tree-theme-aurora, .tree-theme-frost) .p-treenode-children > .p-treenode > .p-treenode-content::before {
   content: '' !important;
   display: block !important;
   position: absolute;
-  left: -20px;
+  left: calc(var(--tree-indent, 20px) * -1);
   top: 50%;
-  width: 12px !important;
-  height: 1px !important;
-  background: var(--tree-line-color) !important;
-  opacity: var(--tree-line-opacity);
-  box-shadow: 0 0 4px var(--tree-line-color), 0 0 8px var(--tree-line-color);
+  width: var(--tree-hline-w, 12px) !important;
+  height: var(--tree-line-w, 1px) !important;
+  background: var(--tree-hline-bg, var(--tree-line-color)) !important;
+  opacity: var(--tree-line-opacity, 0.85);
+  box-shadow: var(--tree-hline-shadow, none);
   border: none !important;
+  border-radius: var(--tree-line-radius, 0);
 }
 
+/* ── TEMA: NEON ── */
+.sidebar-tree.tree-theme-neon {
+  --tree-indent: 20px;
+  --tree-line-color: #00ffff;
+  --tree-line-opacity: 0.8;
+  --tree-vline-shadow: 0 0 4px var(--tree-line-color), 0 0 8px var(--tree-line-color);
+  --tree-hline-shadow: 0 0 4px var(--tree-line-color), 0 0 8px var(--tree-line-color);
+}
+.sidebar-tree.tree-theme-neon .p-treenode-content { border-radius: 4px; transition: opacity 0.2s ease; }
 .sidebar-tree.tree-theme-neon .p-treenode-content:hover {
   background: rgba(0, 255, 255, 0.1) !important;
   box-shadow: 0 0 10px rgba(0, 255, 255, 0.3), inset 0 0 10px rgba(0, 255, 255, 0.05);
 }
-
 .sidebar-tree.tree-theme-neon .p-tree-toggler-icon {
   color: var(--tree-line-color) !important;
   opacity: 0.95;
   filter: drop-shadow(0 0 4px var(--tree-line-color));
   transition: opacity 0.2s ease;
 }
-
 .sidebar-tree.tree-theme-neon .p-tree-toggler:hover .p-tree-toggler-icon {
   opacity: 1;
   filter: drop-shadow(0 0 6px var(--tree-line-color)) drop-shadow(0 0 12px var(--tree-line-color));
 }
 
-/* ═══════════════════════════════════════════════════════════════════════════════
-   TEMA: CYBER (Cyberpunk)
-   Estilo cyberpunk con magenta y efectos duros
-   ═══════════════════════════════════════════════════════════════════════════════ */
-
+/* ── TEMA: CYBER ── */
 .sidebar-tree.tree-theme-cyber {
   --tree-indent: 20px;
   --tree-line-color: #ff00ff;
   --tree-line-secondary: #00ffff;
   --tree-line-opacity: 0.85;
+  --tree-line-w: 2px;
+  --tree-vline-bg: linear-gradient(180deg, var(--tree-line-color) 0%, var(--tree-line-secondary) 100%);
+  --tree-hline-bg: linear-gradient(90deg, var(--tree-line-color), var(--tree-line-secondary));
+  --tree-vline-shadow: 0 0 6px var(--tree-line-color);
+  --tree-hline-shadow: 0 0 4px var(--tree-line-color);
 }
-
-.sidebar-tree.tree-theme-cyber .tree-connector {
-  display: none !important;
-}
-
-.sidebar-tree.tree-theme-cyber .p-treenode-content {
-  border-radius: 0;
-  border-left: 2px solid transparent;
-  transition: opacity 0.15s ease;
-}
-
-.sidebar-tree.tree-theme-cyber .p-treenode-children {
-  position: relative;
-  padding-left: 20px !important;
-  margin-left: 8px;
-}
-
-.sidebar-tree.tree-theme-cyber .p-treenode-children::before {
-  content: '' !important;
-  display: block !important;
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 12px;
-  width: 2px !important;
-  height: auto !important;
-  background: linear-gradient(180deg, var(--tree-line-color) 0%, var(--tree-line-secondary) 100%) !important;
-  opacity: var(--tree-line-opacity);
-  box-shadow: 0 0 6px var(--tree-line-color);
-  border: none !important;
-}
-
-.sidebar-tree.tree-theme-cyber .p-treenode-children > .p-treenode > .p-treenode-content {
-  position: relative;
-}
-
-.sidebar-tree.tree-theme-cyber .p-treenode-children > .p-treenode > .p-treenode-content::before {
-  content: '' !important;
-  display: block !important;
-  position: absolute;
-  left: -20px;
-  top: 50%;
-  width: 12px !important;
-  height: 2px !important;
-  background: linear-gradient(90deg, var(--tree-line-color), var(--tree-line-secondary)) !important;
-  opacity: var(--tree-line-opacity);
-  box-shadow: 0 0 4px var(--tree-line-color);
-  border: none !important;
-}
-
+.sidebar-tree.tree-theme-cyber .p-treenode-content { border-radius: 0; border-left: 2px solid transparent; transition: opacity 0.15s ease; }
 .sidebar-tree.tree-theme-cyber .p-treenode-content:hover {
   background: rgba(255, 0, 255, 0.15) !important;
   border-left: 2px solid var(--tree-line-color);
   box-shadow: 0 0 12px rgba(255, 0, 255, 0.25), inset 0 0 20px rgba(255, 0, 255, 0.05);
 }
-
 .sidebar-tree.tree-theme-cyber .p-tree-toggler-icon {
   color: var(--tree-line-color) !important;
   opacity: 0.9;
   filter: drop-shadow(0 0 5px var(--tree-line-color));
   transition: opacity 0.15s ease;
 }
-
 .sidebar-tree.tree-theme-cyber .p-tree-toggler:hover .p-tree-toggler-icon {
   color: var(--tree-line-secondary) !important;
   opacity: 1;
@@ -1261,25 +1208,18 @@
   box-shadow: inset 2px 0 0 var(--ui-button-primary, #39ff9c);
 }
 
-/* ═══════════════════════════════════════════════════════════════════════════════
-   TEMA: MATRIX (Verde Digital)
-   Estilo Matrix con verde brillante
-   ═══════════════════════════════════════════════════════════════════════════════ */
-
+/* ── TEMA: MATRIX ── */
 .sidebar-tree.tree-theme-matrix {
   --tree-indent: 16px;
+  --tree-margin-left: 6px;
+  --tree-vline-bottom: 10px;
+  --tree-hline-w: 10px;
   --tree-line-color: #00ff00;
   --tree-line-opacity: 0.85;
+  --tree-vline-shadow: 0 0 3px var(--tree-line-color);
+  --tree-hline-shadow: 0 0 3px var(--tree-line-color);
 }
-
-.sidebar-tree.tree-theme-matrix .tree-connector {
-  display: none !important;
-}
-
-.sidebar-tree.tree-theme-matrix .p-treenode {
-  margin-bottom: -1px !important;
-}
-
+.sidebar-tree.tree-theme-matrix .p-treenode { margin-bottom: -1px !important; }
 .sidebar-tree.tree-theme-matrix .p-treenode-content {
   padding: 0.04rem 0.3rem !important;
   min-height: 20px !important;
@@ -1288,205 +1228,62 @@
   font-family: 'Consolas', 'Monaco', monospace;
   transition: opacity 0.15s ease;
 }
-
-.sidebar-tree.tree-theme-matrix .p-treenode-children {
-  position: relative;
-  padding-left: 16px !important;
-  margin-left: 6px;
-}
-
-.sidebar-tree.tree-theme-matrix .p-treenode-children::before {
-  content: '' !important;
-  display: block !important;
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 10px;
-  width: 1px !important;
-  height: auto !important;
-  background: var(--tree-line-color) !important;
-  opacity: var(--tree-line-opacity);
-  box-shadow: 0 0 3px var(--tree-line-color);
-  border: none !important;
-}
-
-.sidebar-tree.tree-theme-matrix .p-treenode-children > .p-treenode > .p-treenode-content {
-  position: relative;
-}
-
-.sidebar-tree.tree-theme-matrix .p-treenode-children > .p-treenode > .p-treenode-content::before {
-  content: '' !important;
-  display: block !important;
-  position: absolute;
-  left: -16px;
-  top: 50%;
-  width: 10px !important;
-  height: 1px !important;
-  background: var(--tree-line-color) !important;
-  opacity: var(--tree-line-opacity);
-  box-shadow: 0 0 3px var(--tree-line-color);
-  border: none !important;
-}
-
 .sidebar-tree.tree-theme-matrix .p-treenode-content:hover {
   background: rgba(0, 255, 0, 0.1) !important;
   text-shadow: 0 0 4px #00ff00;
   box-shadow: inset 0 0 15px rgba(0, 255, 0, 0.05);
 }
-
 .sidebar-tree.tree-theme-matrix .p-tree-toggler-icon {
   color: var(--tree-line-color) !important;
   opacity: 0.95;
   filter: drop-shadow(0 0 4px var(--tree-line-color));
   transition: opacity 0.15s ease;
 }
-
 .sidebar-tree.tree-theme-matrix .p-tree-toggler:hover .p-tree-toggler-icon {
   opacity: 1;
   filter: drop-shadow(0 0 6px var(--tree-line-color)) drop-shadow(0 0 12px var(--tree-line-color));
 }
 
-/* ═══════════════════════════════════════════════════════════════════════════════
-   TEMA: HOLOGRAM (Holograma)
-   Efecto holográfico translúcido con teal
-   ═══════════════════════════════════════════════════════════════════════════════ */
-
+/* ── TEMA: HOLOGRAM ── */
 .sidebar-tree.tree-theme-hologram {
   --tree-indent: 20px;
   --tree-line-color: #64ffda;
   --tree-line-opacity: 0.85;
+  --tree-vline-bg: linear-gradient(180deg, var(--tree-line-color), transparent);
+  --tree-vline-shadow: 0 0 8px var(--tree-line-color);
+  --tree-hline-shadow: 0 0 6px var(--tree-line-color);
 }
-
-.sidebar-tree.tree-theme-hologram .tree-connector {
-  display: none !important;
-}
-
-.sidebar-tree.tree-theme-hologram .p-treenode-content {
-  border-radius: 8px;
-  backdrop-filter: blur(4px);
-  transition: opacity 0.25s ease;
-}
-
-.sidebar-tree.tree-theme-hologram .p-treenode-children {
-  position: relative;
-  padding-left: 20px !important;
-  margin-left: 8px;
-}
-
-.sidebar-tree.tree-theme-hologram .p-treenode-children::before {
-  content: '' !important;
-  display: block !important;
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 12px;
-  width: 1px !important;
-  height: auto !important;
-  background: linear-gradient(180deg, var(--tree-line-color), transparent) !important;
-  opacity: var(--tree-line-opacity);
-  box-shadow: 0 0 8px var(--tree-line-color);
-  border: none !important;
-}
-
-.sidebar-tree.tree-theme-hologram .p-treenode-children > .p-treenode > .p-treenode-content {
-  position: relative;
-}
-
-.sidebar-tree.tree-theme-hologram .p-treenode-children > .p-treenode > .p-treenode-content::before {
-  content: '' !important;
-  display: block !important;
-  position: absolute;
-  left: -20px;
-  top: 50%;
-  width: 12px !important;
-  height: 1px !important;
-  background: var(--tree-line-color) !important;
-  opacity: var(--tree-line-opacity);
-  box-shadow: 0 0 6px var(--tree-line-color);
-  border: none !important;
-}
-
+.sidebar-tree.tree-theme-hologram .p-treenode-content { border-radius: 8px; backdrop-filter: blur(4px); transition: opacity 0.25s ease; }
 .sidebar-tree.tree-theme-hologram .p-treenode-content:hover {
   background: rgba(100, 255, 218, 0.08) !important;
   box-shadow: 0 0 20px rgba(100, 255, 218, 0.15), inset 0 0 30px rgba(100, 255, 218, 0.03);
   border: 1px solid rgba(100, 255, 218, 0.2);
 }
-
 .sidebar-tree.tree-theme-hologram .p-tree-toggler-icon {
   color: var(--tree-line-color) !important;
   opacity: 0.9;
   filter: drop-shadow(0 0 5px var(--tree-line-color));
   transition: opacity 0.25s ease;
 }
-
 .sidebar-tree.tree-theme-hologram .p-tree-toggler:hover .p-tree-toggler-icon {
   opacity: 1;
   filter: drop-shadow(0 0 8px var(--tree-line-color)) drop-shadow(0 0 16px var(--tree-line-color));
 }
 
-/* ═══════════════════════════════════════════════════════════════════════════════
-   TEMA: GRADIENT (Gradiente)
-   Líneas con gradientes púrpura-rosa
-   ═══════════════════════════════════════════════════════════════════════════════ */
-
+/* ── TEMA: GRADIENT ── */
 .sidebar-tree.tree-theme-gradient {
   --tree-indent: 20px;
   --tree-line-opacity: 0.85;
+  --tree-line-w: 2px;
+  --tree-line-radius: 1px;
+  --tree-vline-bg: linear-gradient(180deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+  --tree-hline-bg: linear-gradient(90deg, #667eea, #764ba2);
 }
-
-.sidebar-tree.tree-theme-gradient .tree-connector {
-  display: none !important;
-}
-
-.sidebar-tree.tree-theme-gradient .p-treenode-content {
-  border-radius: 6px;
-  transition: opacity 0.2s ease;
-}
-
-.sidebar-tree.tree-theme-gradient .p-treenode-children {
-  position: relative;
-  padding-left: 20px !important;
-  margin-left: 8px;
-}
-
-.sidebar-tree.tree-theme-gradient .p-treenode-children::before {
-  content: '' !important;
-  display: block !important;
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 12px;
-  width: 2px !important;
-  height: auto !important;
-  background: linear-gradient(180deg, #667eea 0%, #764ba2 50%, #f093fb 100%) !important;
-  opacity: var(--tree-line-opacity);
-  border: none !important;
-  border-radius: 1px;
-}
-
-.sidebar-tree.tree-theme-gradient .p-treenode-children > .p-treenode > .p-treenode-content {
-  position: relative;
-}
-
-.sidebar-tree.tree-theme-gradient .p-treenode-children > .p-treenode > .p-treenode-content::before {
-  content: '' !important;
-  display: block !important;
-  position: absolute;
-  left: -20px;
-  top: 50%;
-  width: 12px !important;
-  height: 2px !important;
-  background: linear-gradient(90deg, #667eea, #764ba2) !important;
-  opacity: var(--tree-line-opacity);
-  border: none !important;
-  border-radius: 1px;
-}
-
+.sidebar-tree.tree-theme-gradient .p-treenode-content { border-radius: 6px; transition: opacity 0.2s ease; }
 .sidebar-tree.tree-theme-gradient .p-treenode-content:hover {
   background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1)) !important;
   box-shadow: 0 0 12px rgba(102, 126, 234, 0.2);
 }
-
 .sidebar-tree.tree-theme-gradient .p-tree-toggler-icon {
   background: linear-gradient(135deg, #667eea, #764ba2);
   -webkit-background-clip: text;
@@ -1495,83 +1292,34 @@
   opacity: 0.9;
   transition: opacity 0.2s ease;
 }
-
 .sidebar-tree.tree-theme-gradient .p-tree-toggler:hover .p-tree-toggler-icon {
   opacity: 1;
   filter: drop-shadow(0 0 4px #667eea);
 }
 
-/* ═══════════════════════════════════════════════════════════════════════════════
-   TEMA: AURORA (Aurora Boreal)
-   Colores de aurora con púrpura vibrante
-   ═══════════════════════════════════════════════════════════════════════════════ */
-
+/* ── TEMA: AURORA ── */
 .sidebar-tree.tree-theme-aurora {
   --tree-indent: 22px;
+  --tree-margin-left: 9px;
+  --tree-vline-top: 4px;
+  --tree-vline-bottom: 14px;
+  --tree-hline-w: 14px;
   --tree-line-color: #7f5af0;
   --tree-line-secondary: #2cb67d;
   --tree-line-opacity: 0.85;
+  --tree-line-w: 2px;
+  --tree-line-radius: 1px;
+  --tree-vline-bg: linear-gradient(180deg, var(--tree-line-color) 0%, var(--tree-line-secondary) 100%);
+  --tree-hline-bg: linear-gradient(90deg, var(--tree-line-color), var(--tree-line-secondary));
+  --tree-vline-shadow: 0 0 10px var(--tree-line-color);
+  --tree-hline-shadow: 0 0 6px var(--tree-line-color);
 }
-
-.sidebar-tree.tree-theme-aurora .tree-connector {
-  display: none !important;
-}
-
-.sidebar-tree.tree-theme-aurora .p-treenode {
-  margin-bottom: 2px !important;
-}
-
-.sidebar-tree.tree-theme-aurora .p-treenode-content {
-  border-radius: 8px;
-  transition: opacity 0.3s ease;
-}
-
-.sidebar-tree.tree-theme-aurora .p-treenode-children {
-  position: relative;
-  padding-left: 22px !important;
-  margin-left: 9px;
-}
-
-.sidebar-tree.tree-theme-aurora .p-treenode-children::before {
-  content: '' !important;
-  display: block !important;
-  position: absolute;
-  left: 0;
-  top: 4px;
-  bottom: 14px;
-  width: 2px !important;
-  height: auto !important;
-  background: linear-gradient(180deg, var(--tree-line-color) 0%, var(--tree-line-secondary) 100%) !important;
-  opacity: var(--tree-line-opacity);
-  box-shadow: 0 0 10px var(--tree-line-color);
-  border: none !important;
-  border-radius: 1px;
-}
-
-.sidebar-tree.tree-theme-aurora .p-treenode-children > .p-treenode > .p-treenode-content {
-  position: relative;
-}
-
-.sidebar-tree.tree-theme-aurora .p-treenode-children > .p-treenode > .p-treenode-content::before {
-  content: '' !important;
-  display: block !important;
-  position: absolute;
-  left: -22px;
-  top: 50%;
-  width: 14px !important;
-  height: 2px !important;
-  background: linear-gradient(90deg, var(--tree-line-color), var(--tree-line-secondary)) !important;
-  opacity: var(--tree-line-opacity);
-  box-shadow: 0 0 6px var(--tree-line-color);
-  border: none !important;
-  border-radius: 1px;
-}
-
+.sidebar-tree.tree-theme-aurora .p-treenode { margin-bottom: 2px !important; }
+.sidebar-tree.tree-theme-aurora .p-treenode-content { border-radius: 8px; transition: opacity 0.3s ease; }
 .sidebar-tree.tree-theme-aurora .p-treenode-content:hover {
   background: linear-gradient(135deg, rgba(127, 90, 240, 0.12), rgba(44, 182, 125, 0.08)) !important;
   box-shadow: 0 0 15px rgba(127, 90, 240, 0.2), 0 0 30px rgba(44, 182, 125, 0.1);
 }
-
 .sidebar-tree.tree-theme-aurora .p-tree-toggler-icon {
   background: linear-gradient(135deg, var(--tree-line-color), var(--tree-line-secondary));
   -webkit-background-clip: text;
@@ -1581,86 +1329,33 @@
   filter: drop-shadow(0 0 5px var(--tree-line-color));
   transition: opacity 0.3s ease;
 }
-
 .sidebar-tree.tree-theme-aurora .p-tree-toggler:hover .p-tree-toggler-icon {
   opacity: 1;
   filter: drop-shadow(0 0 8px var(--tree-line-color)) drop-shadow(0 0 12px var(--tree-line-secondary));
 }
 
-/* ═══════════════════════════════════════════════════════════════════════════════
-   TEMA: FROST (Escarcha)
-   Efecto de hielo frío y cristalino
-   ═══════════════════════════════════════════════════════════════════════════════ */
-
+/* ── TEMA: FROST ── */
 .sidebar-tree.tree-theme-frost {
   --tree-indent: 20px;
   --tree-line-color: #a8dadc;
   --tree-line-secondary: #457b9d;
   --tree-line-opacity: 0.85;
+  --tree-vline-bg: linear-gradient(180deg, var(--tree-line-color), var(--tree-line-secondary));
+  --tree-vline-shadow: 0 0 6px var(--tree-line-color);
+  --tree-hline-shadow: 0 0 4px var(--tree-line-color);
 }
-
-.sidebar-tree.tree-theme-frost .tree-connector {
-  display: none !important;
-}
-
-.sidebar-tree.tree-theme-frost .p-treenode-content {
-  border-radius: 6px;
-  backdrop-filter: blur(2px);
-  transition: opacity 0.25s ease;
-}
-
-.sidebar-tree.tree-theme-frost .p-treenode-children {
-  position: relative;
-  padding-left: 20px !important;
-  margin-left: 8px;
-}
-
-.sidebar-tree.tree-theme-frost .p-treenode-children::before {
-  content: '' !important;
-  display: block !important;
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 12px;
-  width: 1px !important;
-  height: auto !important;
-  background: linear-gradient(180deg, var(--tree-line-color), var(--tree-line-secondary)) !important;
-  opacity: var(--tree-line-opacity);
-  box-shadow: 0 0 6px var(--tree-line-color);
-  border: none !important;
-}
-
-.sidebar-tree.tree-theme-frost .p-treenode-children > .p-treenode > .p-treenode-content {
-  position: relative;
-}
-
-.sidebar-tree.tree-theme-frost .p-treenode-children > .p-treenode > .p-treenode-content::before {
-  content: '' !important;
-  display: block !important;
-  position: absolute;
-  left: -20px;
-  top: 50%;
-  width: 12px !important;
-  height: 1px !important;
-  background: var(--tree-line-color) !important;
-  opacity: var(--tree-line-opacity);
-  box-shadow: 0 0 4px var(--tree-line-color);
-  border: none !important;
-}
-
+.sidebar-tree.tree-theme-frost .p-treenode-content { border-radius: 6px; backdrop-filter: blur(2px); transition: opacity 0.25s ease; }
 .sidebar-tree.tree-theme-frost .p-treenode-content:hover {
   background: rgba(168, 218, 220, 0.1) !important;
   box-shadow: 0 0 15px rgba(168, 218, 220, 0.2), inset 0 0 20px rgba(168, 218, 220, 0.03);
   border: 1px solid rgba(168, 218, 220, 0.15);
 }
-
 .sidebar-tree.tree-theme-frost .p-tree-toggler-icon {
   color: var(--tree-line-color) !important;
   opacity: 0.9;
   filter: drop-shadow(0 0 5px var(--tree-line-color));
   transition: opacity 0.25s ease;
 }
-
 .sidebar-tree.tree-theme-frost .p-tree-toggler:hover .p-tree-toggler-icon {
   opacity: 1;
   filter: drop-shadow(0 0 8px var(--tree-line-color)) drop-shadow(0 0 16px var(--tree-line-secondary));
