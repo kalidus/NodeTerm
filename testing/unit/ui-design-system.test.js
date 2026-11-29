@@ -231,8 +231,8 @@ describe('Salvaguardas del sistema de diseño UI (--nt-*)', () => {
     }
 
     assert.ok(
-      totalLines <= 46500,
-      `El volumen total de src/styles/ (${totalLines} líneas) supera el presupuesto máximo (46500)`
+      totalLines <= 45500,
+      `El volumen total de src/styles/ (${totalLines} líneas) supera el presupuesto máximo (45500)`
     );
     assert.ok(
       totalImportant <= 3900,
