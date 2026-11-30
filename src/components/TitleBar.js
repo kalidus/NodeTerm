@@ -778,10 +778,10 @@ const TitleBar = ({
           </TitleBarIconButton>
 
           <TitleBarIconButton
-            title={mainFrameHeaderCollapsed ? 'Mostrar cabecera de marco' : 'Ocultar cabecera de marco'}
-            active={mainFrameHeaderCollapsed}
+            title={tabBarCollapsed ? 'Mostrar barra de pestañas' : 'Ocultar barra de pestañas'}
+            active={tabBarCollapsed}
             onClick={() => {
-              window.dispatchEvent(new CustomEvent('toggle-main-frame-header'));
+              window.dispatchEvent(new CustomEvent('toggle-tabbar'));
             }}
           >
             <IconFrameHeader />
