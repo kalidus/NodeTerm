@@ -35,7 +35,7 @@ export function adjustColorBrightness(hex, percent) {
   return `#${r.toString(16).padStart(2, '0')}${g.toString(16).padStart(2, '0')}${b.toString(16).padStart(2, '0')}`;
 }
 
-function normalizeHexColor(hex) {
+export function normalizeHexColor(hex) {
   if (!hex || typeof hex !== 'string') return null;
   let c = hex.trim();
   if (!c.startsWith('#')) c = `#${c}`;
@@ -44,6 +44,50 @@ function normalizeHexColor(hex) {
     c = `#${c[1]}${c[1]}${c[2]}${c[2]}${c[3]}${c[3]}`;
   }
   return c.toLowerCase();
+}
+
+const UI_FONT_COLOR_VARS = [
+  '--ui-sidebar-text',
+  '--ui-dialog-text',
+  '--ui-fg',
+  '--ui-fg-muted',
+  '--ui-fg-faint',
+  '--text-color'
+];
+
+/**
+ * Lee el color de texto de interfaz persistido (canónico uiFontColor, legacy sidebarFontColor).
+ */
+export function readPersistedUiFontColor() {
+  if (typeof localStorage === 'undefined') return '';
+  try {
+    return localStorage.getItem('uiFontColor')
+      || localStorage.getItem('sidebarFontColor')
+      || '';
+  } catch {
+    return '';
+  }
+}
+
+/**
+ * Override global del color de letra de la UI (no del terminal).
+ * Vacío = quitar overrides y dejar que el tema controle el color.
+ */
+export function applyUiFontColor(color) {
+  if (typeof document === 'undefined') return null;
+  const root = document.documentElement;
+  const hex = normalizeHexColor(color);
+  if (!hex) {
+    UI_FONT_COLOR_VARS.forEach((prop) => root.style.removeProperty(prop));
+    return null;
+  }
+  root.style.setProperty('--ui-sidebar-text', hex);
+  root.style.setProperty('--ui-dialog-text', hex);
+  root.style.setProperty('--ui-fg', hex);
+  root.style.setProperty('--ui-fg-muted', hexToRgba(hex, 0.62));
+  root.style.setProperty('--ui-fg-faint', hexToRgba(hex, 0.4));
+  root.style.setProperty('--text-color', hex);
+  return hex;
 }
 
 export function isColorLight(hex) {
@@ -176,11 +220,11 @@ export function getThemeTitlebarPalette(themeColors) {
 }
 
 /**
- * Foreground del chrome: color elegido de sidebar, o tokens del tema.
- * Orden: sidebarFontColor → --ui-titlebar-text → sidebarText → contraste.
+ * Foreground del chrome: color elegido de UI, o tokens del tema.
+ * Orden: uiFontColor/sidebarFontColor → --ui-titlebar-text → sidebarText → contraste.
  */
 function resolveTitlebarTextColor(themeColors, accentForContrast) {
-  const sidebarOverride = normalizeHexColor(localStorage.getItem('sidebarFontColor'));
+  const sidebarOverride = normalizeHexColor(readPersistedUiFontColor());
   if (sidebarOverride) return sidebarOverride;
 
   const themeTitlebarText = normalizeHexColor(themeColors['--ui-titlebar-text']);
@@ -351,22 +395,22 @@ class ThemeManager {
     this.applyRootCssVariables(theme.colors);
     this.generateCSS(theme);
 
-    // Sidebar text override handling:
-    // - `sidebarFontColor` may be set by presets (temporary) or by the user (custom).
-    // - Inline `--ui-sidebar-text` has higher priority than the generated CSS variables,
-    //   so we must remove it when it shouldn't persist.
+    // UI text color override handling:
+    // - `uiFontColor` / `sidebarFontColor` may be set by presets (temporary) or by the user (custom).
+    // - Inline text vars have higher priority than the generated CSS variables,
+    //   so we must remove them when they shouldn't persist.
     try {
-      const root = document.documentElement;
-      const color = localStorage.getItem('sidebarFontColor') || '';
+      const color = readPersistedUiFontColor();
       const source = localStorage.getItem('sidebarFontColorSource') || '';
       const preserve = options?.preserveSidebarFontColor === true || options?.source === 'preset';
 
       if (color && (source === 'user' || preserve)) {
-        root.style.setProperty('--ui-sidebar-text', color);
+        applyUiFontColor(color);
       } else {
-        root.style.removeProperty('--ui-sidebar-text');
+        applyUiFontColor('');
         // If the color came from a preset, clear it on manual theme switches.
         if (color && source === 'preset' && !preserve) {
+          localStorage.removeItem('uiFontColor');
           localStorage.removeItem('sidebarFontColor');
           localStorage.removeItem('sidebarFontColorSource');
           if (typeof window !== 'undefined') {

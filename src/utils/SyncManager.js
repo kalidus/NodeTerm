@@ -432,8 +432,8 @@ class SyncManager {
       'localLinuxTerminalTheme', 'localPowerShellTheme', 'localDockerTerminalTheme',
       'basicapp_statusbar_theme', 'basicapp_terminal_theme', 'basicapp_statusbar_icon_theme',
       'basicapp_statusbar_layout', 'basicapp_statusbar_height', 'basicapp_local_powershell_theme',
-      'basicapp_local_linux_terminal_theme', 'uiFont', 'uiFontSize', 'sidebarFont', 'sidebarFontSize', 'sidebarFontColor',
-      'sidebarFontColorSource', 'homeTabFont', 'homeTabFontSize', 'explorerFont', 'explorerFontSize',
+      'basicapp_local_linux_terminal_theme', 'uiFont', 'uiFontSize', 'sidebarFont', 'sidebarFontSize', 'uiFontColor',
+      'sidebarFontColor', 'sidebarFontColorSource', 'homeTabFont', 'homeTabFontSize', 'explorerFont', 'explorerFontSize',
       'explorerColorTheme', 'basicapp_local_terminal_font_family', 'basicapp_local_terminal_font_size',
       'nodeterm_linux_font_size', 'nodeterm_docker_font_family', 'nodeterm_docker_font_size',
       'custom_titlebar_color', 'titlebar_color_mode', 'use_primary_colors_titlebar',
@@ -511,7 +511,7 @@ class SyncManager {
       if (data[key] !== null && data[key] !== undefined) {
         const localKey = CLOUD_TO_LOCAL_KEY_MAP[key] || key;
         if (NC_BUNDLE_TOOLS.includes(localKey)) {
-          if (!applyToolStorageValue(localKey, data[key])) continue;
+          if (!applyToolStorageValue(localKey, data[key])) return;
         } else {
           localStorage.setItem(localKey, data[key]);
         }

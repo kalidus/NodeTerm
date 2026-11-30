@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { themes } from '../themes';
 import { explorerFonts } from '../themes';
-import { themeManager } from '../utils/themeManager';
+import { themeManager, applyUiFontColor, readPersistedUiFontColor } from '../utils/themeManager';
 import { statusBarThemeManager } from '../utils/statusBarThemeManager';
 import { STORAGE_KEYS } from '../utils/constants';
 import { TREE_THEME_STORAGE_KEY } from '../themes/tree-themes';
@@ -326,7 +326,7 @@ export const useThemeManagement = () => {
 
   const [sidebarFontColor, setSidebarFontColorState] = useState(() => {
     try {
-      return localStorage.getItem('sidebarFontColor') || '';
+      return readPersistedUiFontColor();
     } catch {
       return '';
     }
@@ -336,13 +336,19 @@ export const useThemeManagement = () => {
     const value = typeof newColor === 'string' ? newColor : '';
     const source = options.source || 'user';
     try {
-      if (value) localStorage.setItem('sidebarFontColor', value);
-      else localStorage.removeItem('sidebarFontColor');
+      if (value) {
+        localStorage.setItem('uiFontColor', value);
+        localStorage.setItem('sidebarFontColor', value);
+      } else {
+        localStorage.removeItem('uiFontColor');
+        localStorage.removeItem('sidebarFontColor');
+      }
       if (source === 'user' || source === 'preset') {
         if (value) localStorage.setItem('sidebarFontColorSource', source);
         else localStorage.removeItem('sidebarFontColorSource');
       }
     } catch { }
+    applyUiFontColor(value);
     setSidebarFontColorState(value);
     try {
       themeManager.refreshTitlebarForCurrentLayout();
@@ -505,10 +511,13 @@ export const useThemeManagement = () => {
   useEffect(() => {
     try {
       if (sidebarFontColor) {
+        localStorage.setItem('uiFontColor', sidebarFontColor);
         localStorage.setItem('sidebarFontColor', sidebarFontColor);
       } else {
+        localStorage.removeItem('uiFontColor');
         localStorage.removeItem('sidebarFontColor');
       }
+      applyUiFontColor(sidebarFontColor);
       window.dispatchEvent(new Event('settings-updated'));
     } catch { }
   }, [sidebarFontColor]);
@@ -618,7 +627,7 @@ export const useThemeManagement = () => {
     const updatedUiFont = migrateStoredFont(localStorage.getItem('uiFont') || localStorage.getItem('sidebarFont') || explorerFonts[0]);
     const updatedUiFontSize = localStorage.getItem('uiFontSize') || localStorage.getItem('sidebarFontSize') || localStorage.getItem('explorerFontSize');
     const updatedExplorerColorTheme = localStorage.getItem('explorerColorTheme') || 'Light';
-    const updatedSidebarFontColor = localStorage.getItem('sidebarFontColor') || '';
+    const updatedSidebarFontColor = readPersistedUiFontColor();
     const updatedIconTheme = localStorage.getItem('iconTheme') || 'nord';
     const updatedIconThemeSidebar = localStorage.getItem('iconThemeSidebar') || 'nord';
     const updatedTreeTheme = localStorage.getItem(TREE_THEME_STORAGE_KEY) || 'cursorCompact';
@@ -680,11 +689,7 @@ export const useThemeManagement = () => {
         explorerFont: updatedUiFont,
         explorerFontSize: updatedUiFontSize ? parseFloat(updatedUiFontSize) : undefined
       });
-      if (updatedSidebarFontColor) {
-        root.style.setProperty('--ui-sidebar-text', updatedSidebarFontColor);
-      } else {
-        root.style.removeProperty('--ui-sidebar-text');
-      }
+      applyUiFontColor(updatedSidebarFontColor);
 
       // Temas
       statusBarThemeManager.applyTheme(updatedStatusBarTheme);

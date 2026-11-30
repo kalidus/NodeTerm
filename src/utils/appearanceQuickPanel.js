@@ -2,7 +2,12 @@ import React from 'react';
 import { createRoot } from 'react-dom/client';
 import QuickPanelSettingsHost from '../components/settings/QuickPanelSettingsHost';
 import appIcon from '../assets/app-icon.png';
-import { themeManager } from './themeManager';
+import {
+  themeManager,
+  applyUiFontColor,
+  normalizeHexColor,
+  readPersistedUiFontColor
+} from './themeManager';
 import { uiThemes } from '../themes/ui-themes';
 import { presetManager } from './presetManager';
 import { applyTabTheme, getTabThemeList, applyTabLayout, getTabLayoutList } from './tabThemeLoader';
@@ -281,6 +286,8 @@ function norm(value) {
 const UI_FONT_KEYS = ['uiFont', 'sidebarFont', 'explorerFont', 'homeTabFont'];
 const UI_FONT_SIZE_KEYS = ['uiFontSize', 'sidebarFontSize', 'explorerFontSize', 'homeTabFontSize'];
 const UI_ICON_SIZE_KEYS = ['iconSize', 'folderIconSize', 'connectionIconSize', 'sidebarIconSize'];
+const UI_FONT_COLOR_KEYS = ['uiFontColor', 'sidebarFontColor'];
+const UI_FONT_COLOR_FALLBACK = '#e5e7eb';
 const UI_FONT_FALLBACKS = new Set(['-apple-system', 'BlinkMacSystemFont', 'system-ui']);
 const UI_FONT_META = new Map((fontCatalog.fonts || []).map((font) => [font.family, font]));
 const UI_FONT_GROUPS = [
@@ -1183,9 +1190,34 @@ export function openAppearanceQuickPanel(anchorEl, options = {}) {
     return num;
   }
 
+  function readUiFontColor() {
+    if (picked.uiFontColor != null) return picked.uiFontColor;
+    return normalizeHexColor(readPersistedUiFontColor()) || '';
+  }
+
+  function persistUiFontColor(color, { refresh = false } = {}) {
+    const hex = normalizeHexColor(color) || '';
+    picked.uiFontColor = hex;
+    applyUiFontColor(hex);
+    UI_FONT_COLOR_KEYS.forEach((key) => persistSyncedSetting(key, hex || null));
+    if (hex) {
+      persistSyncedSetting('sidebarFontColorSource', 'user');
+    } else {
+      persistSyncedSetting('sidebarFontColorSource', null);
+    }
+    try {
+      themeManager.refreshTitlebarForCurrentLayout();
+    } catch { /* ignore */ }
+    window.dispatchEvent(new CustomEvent('ui-font-color-changed', { detail: { color: hex } }));
+    window.dispatchEvent(new Event('settings-updated'));
+    if (refresh) refreshSelection();
+    return hex;
+  }
+
   function buildUiTypographyCatalog() {
     const currentFont = readUiFontName();
     const currentSize = readUiFontSize();
+    const currentColor = readUiFontColor();
     const stack = buildAppFontStack(currentFont);
     const card = el('div', 'aqp-form-card aqp-type-card');
     card.addEventListener('click', (ev) => ev.stopPropagation());
@@ -1194,6 +1226,7 @@ export function openAppearanceQuickPanel(anchorEl, options = {}) {
     const sample = el('div', 'aqp-type-sample', t('settings.quickPanel.uiTypography.sample'));
     sample.style.fontFamily = stack;
     sample.style.fontSize = `${currentSize}px`;
+    if (currentColor) sample.style.color = currentColor;
     const meta = el('div', 'aqp-type-meta', `${currentFont} · ${formatUiFontSize(currentSize)} px`);
     specimen.append(sample, meta);
 
@@ -1241,7 +1274,49 @@ export function openAppearanceQuickPanel(anchorEl, options = {}) {
       persistUiFontSize(UI_FONT_SIZE_DEFAULT, { refresh: true });
     });
     presets.append(reset);
-    card.append(specimen, sizeRow, slider, presets);
+
+    const colorRow = el('div', 'aqp-form-row aqp-type-color-row');
+    colorRow.append(el('span', 'aqp-form-label', t('settings.quickPanel.uiTypography.color')));
+    const colorControls = el('div', 'aqp-type-color-controls');
+    const colorInput = document.createElement('input');
+    colorInput.type = 'color';
+    colorInput.className = 'aqp-type-color-input';
+    colorInput.value = currentColor || UI_FONT_COLOR_FALLBACK;
+    colorInput.title = t('settings.quickPanel.uiTypography.color');
+    const colorValue = el(
+      'span',
+      'aqp-type-color-value',
+      currentColor || t('settings.quickPanel.uiTypography.colorAutomatic')
+    );
+    const updateColorPreview = (hex) => {
+      if (hex) {
+        sample.style.color = hex;
+        colorValue.textContent = hex;
+        colorInput.value = hex;
+      } else {
+        sample.style.removeProperty('color');
+        colorValue.textContent = t('settings.quickPanel.uiTypography.colorAutomatic');
+        colorInput.value = UI_FONT_COLOR_FALLBACK;
+      }
+    };
+    colorInput.addEventListener('input', () => {
+      const hex = persistUiFontColor(colorInput.value);
+      updateColorPreview(hex);
+    });
+    colorInput.addEventListener('change', () => {
+      persistUiFontColor(colorInput.value, { refresh: true });
+    });
+    colorInput.addEventListener('click', (ev) => ev.stopPropagation());
+    const colorReset = el('button', 'aqp-option-btn', t('settings.quickPanel.uiTypography.reset'));
+    colorReset.type = 'button';
+    colorReset.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      persistUiFontColor('', { refresh: true });
+    });
+    colorControls.append(colorInput, colorValue, colorReset);
+    colorRow.append(colorControls);
+
+    card.append(specimen, sizeRow, slider, presets, colorRow);
 
     const cards = [card];
     let matches = 0;

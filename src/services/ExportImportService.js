@@ -402,6 +402,7 @@ class ExportImportService {
           basicapp_local_linux_terminal_theme: this.safeGetItem('basicapp_local_linux_terminal_theme'),
           
           // Extra styles/UI settings
+          uiFontColor: this.safeGetItem('uiFontColor'),
           sidebarFontColor: this.safeGetItem('sidebarFontColor'),
           sidebarFontColorSource: this.safeGetItem('sidebarFontColorSource'),
           nodeterm_interactive_icon: this.safeGetItem('nodeterm_interactive_icon'),
@@ -882,6 +883,7 @@ class ExportImportService {
       'uiFontSize',
       'sidebarFont',
       'sidebarFontSize',
+      'uiFontColor',
       'sidebarFontColor',
       'sidebarFontColorSource',
       'homeTabFont',

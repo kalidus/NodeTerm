@@ -12,6 +12,7 @@ import { markStartup } from './utils/startup-renderer-profiler';
 import { applyFirstRunHomeTabDefaults, migrateMainFrameHeaderCollapsed } from './utils/homeTabDefaults';
 import { applyUILayoutFromStorage } from './utils/appearanceLayout';
 import { applySidebarTypographyCssVariables, migratePersistedFonts } from './utils/sidebarFontStack';
+import { applyUiFontColor, readPersistedUiFontColor } from './utils/themeManager';
 import { applyLiteEffectsFromStorage } from './utils/uiLiteEffects';
 
 markStartup('index.js evaluado');
@@ -115,6 +116,7 @@ const applyEarlyBootTheme = () => {
         explorerFont: explorerFont || undefined,
         explorerFontSize: explorerFontSize ? parseFloat(explorerFontSize) : undefined
       });
+      applyUiFontColor(readPersistedUiFontColor());
     } catch { /* ignore */ }
   } catch { }
 };

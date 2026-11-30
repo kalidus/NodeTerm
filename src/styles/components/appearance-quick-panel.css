@@ -861,6 +861,38 @@ body:has(.aqp) .p-toast {
   gap: 6px;
 }
 
+.aqp-type-color-row {
+  align-items: center;
+  margin-top: 2px;
+}
+
+.aqp-type-color-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.aqp-type-color-input {
+  width: 36px;
+  height: 28px;
+  padding: 2px;
+  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, var(--ui-dialog-text, #fff) 16%, transparent);
+  background: color-mix(in srgb, var(--ui-dialog-text, #fff) 5%, transparent);
+  cursor: pointer;
+}
+
+.aqp-type-color-value {
+  min-width: 72px;
+  font-size: 11px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  font-family: var(--nt-font-mono, ui-monospace, monospace);
+  opacity: 0.72;
+}
+
 .aqp-type-heading {
   margin-top: 4px;
   padding: 2px 2px 0;

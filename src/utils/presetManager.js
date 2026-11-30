@@ -230,13 +230,16 @@ class PresetManager {
       }
     });
 
-    // Track whether sidebar font color comes from a preset vs user custom.
+    // Track whether UI font color comes from a preset vs user custom.
     // Preset-sourced overrides should NOT stick when the user changes UI theme manually.
     try {
-      const presetSidebarColor = preset.settings['sidebarFontColor'];
+      const presetSidebarColor = preset.settings['uiFontColor'] || preset.settings['sidebarFontColor'];
       if (presetSidebarColor) {
+        localStorage.setItem('uiFontColor', presetSidebarColor);
+        localStorage.setItem('sidebarFontColor', presetSidebarColor);
         localStorage.setItem('sidebarFontColorSource', 'preset');
       } else {
+        localStorage.removeItem('uiFontColor');
         localStorage.removeItem('sidebarFontColorSource');
       }
     } catch { }

@@ -229,6 +229,8 @@
     "uiTypography": {
       "sample": "The quick brown fox",
       "size": "Size",
+      "color": "Color",
+      "colorAutomatic": "Automatic",
       "reset": "Reset",
       "sans": "Sans",
       "mono": "Mono",

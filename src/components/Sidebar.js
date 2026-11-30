@@ -39,7 +39,7 @@ const LazySettingsSidebar = React.lazy(() => import('./SettingsSidebar'));
 import { getFavorites, isFavorite, onUpdate as onFavoritesUpdate, removeFavorite, removeFavoritesForTreeNode } from '../utils/connectionStore';
 import favoriteGroupsStore from '../utils/favoriteGroupsStore';
 import { buildSidebarFontStack } from '../utils/sidebarFontStack';
-import { themeManager } from '../utils/themeManager';
+import { themeManager, applyUiFontColor } from '../utils/themeManager';
 import { setSidebarView } from '../utils/sidebarViewBus';
 import { getHomeTabActive } from '../utils/homeTabActiveBus';
 import { appConfirm } from './ui/AppConfirm';
@@ -783,14 +783,7 @@ const Sidebar = React.memo(({
 
     prevColorRef.current = explorerFontColor;
 
-    // Aplicar la variable CSS al contenedor del sidebar usando el elemento raíz
-    if (explorerFontColor) {
-      const root = document.documentElement;
-      root.style.setProperty('--ui-sidebar-text', explorerFontColor);
-    } else {
-      const root = document.documentElement;
-      root.style.removeProperty('--ui-sidebar-text');
-    }
+    applyUiFontColor(explorerFontColor || '');
     try {
       themeManager.refreshTitlebarForCurrentLayout();
     } catch { /* ignore */ }

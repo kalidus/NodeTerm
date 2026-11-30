@@ -43,6 +43,7 @@ const SYNC_KEYS = [
   'explorerColorTheme',
   'sidebarFont',
   'sidebarFontSize',
+  'uiFontColor',
   'sidebarFontColor',
   'sidebarFontColorSource',
   'iconSize',
