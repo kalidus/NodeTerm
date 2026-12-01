@@ -197,7 +197,7 @@ export default function NotesCyberPanel({
         <span>
           {editing
             ? 'vista vuelve al preview · pestaña abre el editor'
-            : 'abrir edita aquí · doble clic abre pestaña'}
+            : 'abrir edita aquí · pestaña abre el editor'}
         </span>
         <span className="vault-cyber-status" aria-live="polite" />
       </footer>

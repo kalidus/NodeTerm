@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import HomePanelWrapper from '../HomePanelWrapper';
 import { findNodeInTree } from '../../utils/treeDragDrop';
 import { allocHomePanelZ } from '../../utils/homePanelStack';
+import { takePendingHomeNote } from '../../utils/homeNotePanelBus';
 import NotesCyberPanel from './NotesCyberPanel';
 
 const PANEL_BOX = {
@@ -63,10 +64,13 @@ export default function NotesCyberPanels({
 
   useEffect(() => {
     const onOpen = (event) => {
+      takePendingHomeNote();
       const detail = event?.detail || {};
       openByKey(detail.key, detail);
     };
     window.addEventListener('open-home-note-panel', onOpen);
+    const pending = takePendingHomeNote();
+    if (pending) openByKey(pending.key, pending);
     return () => window.removeEventListener('open-home-note-panel', onOpen);
   }, [openByKey]);
 

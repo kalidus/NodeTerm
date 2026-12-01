@@ -4,6 +4,7 @@ import DOMPurify from 'dompurify';
 import { useTranslation } from '../i18n/hooks/useTranslation';
 import TerminalFrame from './TerminalFrame';
 import { isFavorite, toggleFavorite } from '../utils/connectionStore';
+import { requestOpenHomeNotePanel } from '../utils/homeNotePanelBus';
 
 const DocumentDetailsPanel = ({
   selectedNode,
@@ -115,6 +116,16 @@ const DocumentDetailsPanel = ({
     }
   };
 
+  const handleAddToHome = (e) => {
+    e.stopPropagation();
+    if (!selectedNode) return;
+    requestOpenHomeNotePanel({
+      key: selectedNode.key,
+      label: selectedNode.label,
+      data: selectedNode.data
+    });
+  };
+
   // Si no hay nodo seleccionado o es una carpeta, no mostramos el panel
   if (!selectedNode || isFolder) {
     return null;
@@ -210,6 +221,13 @@ const DocumentDetailsPanel = ({
             onClick={handleToggleFav}
             style={{ color: favStatus ? '#ffd700' : undefined }}
             tooltip={favStatus ? "Quitar de favoritos" : "Añadir a favoritos"}
+          />
+          <Button
+            icon="pi pi-home"
+            className="p-button-text p-button-sm panel-toggle-button"
+            onClick={handleAddToHome}
+            tooltip="Añadir a la home"
+            tooltipOptions={{ showDelay: 500, position: 'bottom' }}
           />
           <Button
             icon="pi pi-external-link"

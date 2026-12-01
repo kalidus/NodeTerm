@@ -2516,6 +2516,11 @@ const App = () => {
       setActiveTabIndex(0);
     };
 
+    const onFocusHomeTab = () => {
+      setActiveGroupId(null);
+      setActiveTabIndex(0);
+    };
+
     window.addEventListener('request-unlock-extra-vault', onUnlockRequest);
     window.addEventListener('request-lock-extra-vault', onLockRequest);
     window.addEventListener('request-create-extra-vault', onCreateRequest);
@@ -2523,6 +2528,7 @@ const App = () => {
     window.addEventListener('extra-vaults-reload', onReloadExtras);
     window.addEventListener('focus-vault-unlock', onFocusHomeAuth);
     window.addEventListener('focus-master-key-setup', onFocusHomeAuth);
+    window.addEventListener('focus-home-tab', onFocusHomeTab);
     return () => {
       window.removeEventListener('request-unlock-extra-vault', onUnlockRequest);
       window.removeEventListener('request-lock-extra-vault', onLockRequest);
@@ -2531,6 +2537,7 @@ const App = () => {
       window.removeEventListener('extra-vaults-reload', onReloadExtras);
       window.removeEventListener('focus-vault-unlock', onFocusHomeAuth);
       window.removeEventListener('focus-master-key-setup', onFocusHomeAuth);
+      window.removeEventListener('focus-home-tab', onFocusHomeTab);
     };
   }, [loadNodes, switchActiveVault, toggleVisibleVault, setActiveGroupId, setActiveTabIndex]);
 

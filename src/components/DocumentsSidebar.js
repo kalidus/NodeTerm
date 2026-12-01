@@ -40,6 +40,7 @@ import { setFavoriteSourceTrees } from '../utils/favoritesSidebarTree';
 import DocumentDetailsPanel from './DocumentDetailsPanel';
 import QuickNotesSidePanel from './QuickNotesSidePanel';
 import { getHomeTabActive, subscribeHomeTabActive } from '../utils/homeTabActiveBus';
+import { requestOpenHomeNotePanel } from '../utils/homeNotePanelBus';
 import { FolderIconSelectorModal } from './FolderIconSelector';
 import { getVisibleConnectionVaultIds } from '../utils/activeConnectionVault';
 import {
@@ -703,17 +704,6 @@ const DocumentsSidebar = ({
     if (isLibraryFile(node)) {
       window.dispatchEvent(new CustomEvent('open-library-file-tab', {
         detail: { key: node.key, label: node.label, data: node.data, mode }
-      }));
-      onSessionOpened?.();
-      return;
-    }
-    if (getHomeTabActive() && mode === 'reuse') {
-      window.dispatchEvent(new CustomEvent('open-home-note-panel', {
-        detail: {
-          key: node.key,
-          label: node.label,
-          data: node.data
-        }
       }));
       onSessionOpened?.();
       return;
@@ -1656,6 +1646,18 @@ const DocumentsSidebar = ({
         command: () => handleOpenDocument(node, 'new')
       });
       items.push({
+        label: 'Añadir a la home',
+        icon: 'pi pi-home',
+        command: () => {
+          requestOpenHomeNotePanel({
+            key: node.key,
+            label: node.label,
+            data: node.data
+          });
+          onSessionOpened?.();
+        }
+      });
+      items.push({
         label: isFav ? 'Quitar de favoritos' : 'Añadir a favoritos',
         icon: isFav ? 'pi pi-star-fill' : 'pi pi-star',
         command: () => {
@@ -2247,6 +2249,18 @@ const DocumentsSidebar = ({
         command: () => handleOpenQuickNote(noteNode, 'new')
       },
       {
+        label: 'Añadir a la home',
+        icon: 'pi pi-home',
+        command: () => {
+          requestOpenHomeNotePanel({
+            key: noteNode.key,
+            label: noteNode.label,
+            data: noteNode.data
+          });
+          onSessionOpened?.();
+        }
+      },
+      {
         label: isFav ? 'Quitar de favoritos' : 'Añadir a favoritos',
         icon: isFav ? 'pi pi-star-fill' : 'pi pi-star',
         command: () => {
@@ -2284,6 +2298,7 @@ const DocumentsSidebar = ({
     handleOpenQuickNote,
     handleRenameNoteInPanel,
     handleDeleteNoteInPanel,
+    onSessionOpened,
     showToast
   ]);
 
