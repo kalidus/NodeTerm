@@ -316,7 +316,7 @@ const ToolbarButton = ({ onClick, isActive, disabled, title, children }) => (
 
 const ToolbarSeparator = () => <div className="toolbar-separator" />;
 
-const EditorToolbar = ({ editor }) => {
+const EditorToolbar = ({ editor, formatPainter, onCopyFormat, onCancelFormat }) => {
   const [activeDropdown, setActiveDropdown] = useState(null);
 
   useEffect(() => {
@@ -477,6 +477,27 @@ const EditorToolbar = ({ editor }) => {
             </button>
           </div>
         </div>
+        <ToolbarButton
+          onClick={(e) => {
+            if (e.detail >= 2) {
+              onCopyFormat?.(true);
+              return;
+            }
+            if (formatPainter) {
+              onCancelFormat?.();
+              return;
+            }
+            onCopyFormat?.(false);
+          }}
+          isActive={!!formatPainter}
+          title={formatPainter?.sticky
+            ? 'Copiar formato activo. Pulsa Esc para salir'
+            : 'Copiar formato. Doble clic para usarlo varias veces'}
+        >
+          <svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="currentColor" d="M18.37 3.29a1 1 0 0 0-1.41 0L15.5 4.75l3.75 3.75 1.46-1.46a1 1 0 0 0 0-1.41zM14.09 6.16 4.5 15.75V19.5h3.75l9.59-9.59z" />
+          </svg>
+        </ToolbarButton>
       </div>
 
       <ToolbarSeparator />
@@ -881,6 +902,117 @@ function clearNoteTextColor(editor) {
   return true;
 }
 
+const FORMAT_PAINTER_MARKS = ['bold', 'italic', 'underline', 'strike', 'highlight', 'textStyle'];
+
+function blockPosInList(doc, pos) {
+  const $pos = doc.resolve(pos);
+  for (let depth = $pos.depth; depth > 0; depth -= 1) {
+    const name = $pos.node(depth).type.name;
+    if (name === 'bulletList' || name === 'orderedList' || name === 'taskList' || name === 'listItem' || name === 'taskItem') {
+      return true;
+    }
+  }
+  return false;
+}
+
+function captureNoteFormat(editor, from) {
+  if (!editor || editor.isDestroyed) return null;
+  const doc = editor.state.doc;
+  const max = Math.max(1, doc.content.size);
+  const pos = from == null ? editor.state.selection.from : from;
+  const safe = Math.max(1, Math.min(pos, max));
+  let $pos;
+  try {
+    $pos = doc.resolve(safe);
+  } catch {
+    return null;
+  }
+  const marks = $pos.marks()
+    .filter((mark) => FORMAT_PAINTER_MARKS.includes(mark.type.name))
+    .map((mark) => {
+      const attrs = {};
+      Object.entries(mark.attrs || {}).forEach(([key, value]) => {
+        if (value != null && value !== '') attrs[key] = value;
+      });
+      return { type: mark.type.name, attrs };
+    });
+  const parent = $pos.parent;
+  let block = null;
+  if (parent.type.name === 'heading' || parent.type.name === 'paragraph') {
+    block = {
+      kind: parent.type.name,
+      level: parent.attrs.level || null,
+      textAlign: parent.attrs.textAlign || null
+    };
+  }
+  return { marks, block };
+}
+
+function applyNoteFormat(editor, format, from, to) {
+  if (!editor || editor.isDestroyed || !format) return false;
+  const { state } = editor;
+  const docSize = state.doc.content.size;
+  let start = Math.max(0, Math.min(from, docSize));
+  let end = Math.max(0, Math.min(to, docSize));
+  if (start === end) return false;
+  if (start > end) {
+    const swap = start;
+    start = end;
+    end = swap;
+  }
+
+  const blocks = [];
+  state.doc.nodesBetween(start, end, (node, pos) => {
+    if (!node.isTextblock) return;
+    if (node.type.name === 'paragraph' || node.type.name === 'heading') {
+      blocks.push({ node, pos });
+    }
+  });
+
+  let tr = state.tr;
+  FORMAT_PAINTER_MARKS.forEach((name) => {
+    const markType = state.schema.marks[name];
+    if (markType) tr = tr.removeMark(start, end, markType);
+  });
+  (format.marks || []).forEach((mark) => {
+    const markType = state.schema.marks[mark.type];
+    if (!markType) return;
+    tr = tr.addMark(start, end, markType.create(mark.attrs || {}));
+  });
+
+  if (format.block) {
+    blocks.forEach(({ node, pos }) => {
+      const inList = blockPosInList(state.doc, pos);
+      const textAlign = format.block.textAlign || null;
+      const mapped = tr.mapping.map(pos);
+      if (!inList && format.block.kind === 'heading' && state.schema.nodes.heading) {
+        tr = tr.setNodeMarkup(mapped, state.schema.nodes.heading, {
+          ...node.attrs,
+          level: format.block.level || node.attrs.level || 1,
+          textAlign
+        });
+        return;
+      }
+      if (!inList && format.block.kind === 'paragraph' && node.type.name === 'heading' && state.schema.nodes.paragraph) {
+        const { level, ...rest } = node.attrs;
+        tr = tr.setNodeMarkup(mapped, state.schema.nodes.paragraph, { ...rest, textAlign });
+        return;
+      }
+      if (node.type.name === 'paragraph' || node.type.name === 'heading') {
+        tr = tr.setNodeMarkup(mapped, null, { ...node.attrs, textAlign });
+      }
+    });
+  }
+
+  try {
+    editor.view.dispatch(tr.scrollIntoView());
+    return true;
+  } catch (err) {
+    console.error('[NotesEditor] applyNoteFormat:', err);
+    return false;
+  }
+}
+
 const AP_LINE_RE = /^(AP\s*\d+)\b(?:\s*[^A-Za-z0-9ÁÉÍÓÚÜÑáéíóúüñ]+\s*|\s+)?(.*)$/i;
 const NUMBERED_LINE_RE = /^(\d{1,2})[.)](?:\s*[-–—]\s*|\s+)(.+)$/;
 
@@ -1090,6 +1222,11 @@ const TiptapDocumentEditor = ({ documentKey, documentData, onSave }) => {
     Array.isArray(documentData?.tags) ? [...documentData.tags] : []
   );
   const [isFavorite, setIsFavorite] = useState(false);
+  const [formatPainter, setFormatPainter] = useState(null);
+  const formatPainterRef = useRef(null);
+  formatPainterRef.current = formatPainter;
+  const copyNoteFormatRef = useRef(() => {});
+  const copyFormatToastRef = useRef(null);
   const noteTagsRef = useRef(noteTags);
   noteTagsRef.current = noteTags;
 
@@ -1418,6 +1555,11 @@ const TiptapDocumentEditor = ({ documentKey, documentData, onSave }) => {
           }
         },
         {
+          label: 'Copiar formato',
+          icon: 'pi pi-palette',
+          command: () => copyNoteFormatRef.current?.()
+        },
+        {
           label: 'Enlace',
           icon: 'pi pi-link',
           command: async () => {
@@ -1543,6 +1685,83 @@ const TiptapDocumentEditor = ({ documentKey, documentData, onSave }) => {
   });
 
   editorRef.current = editor;
+
+  copyNoteFormatRef.current = (sticky = false) => {
+    const ed = editorRef.current;
+    if (!ed || ed.isDestroyed) return;
+    const { from, to } = ed.state.selection;
+    const captured = captureNoteFormat(ed, from);
+    if (!captured) return;
+    const previous = formatPainterRef.current;
+    const next = {
+      ...captured,
+      sticky: !!sticky,
+      sourceFrom: from,
+      sourceTo: to
+    };
+    formatPainterRef.current = next;
+    setFormatPainter(next);
+    if (copyFormatToastRef.current) clearTimeout(copyFormatToastRef.current);
+    copyFormatToastRef.current = setTimeout(() => {
+      const current = formatPainterRef.current;
+      if (!current || !window.toast?.current?.show) return;
+      if (previous?.sticky && current.sticky) return;
+      window.toast.current.show({
+        severity: 'info',
+        summary: 'Formato copiado',
+        detail: current.sticky
+          ? 'Se aplicará a cada selección hasta que pulses Esc'
+          : 'Selecciona el texto al que quieres copiar el formato',
+        life: 1800
+      });
+    }, 220);
+  };
+
+  useEffect(() => {
+    if (!editor || editor.isDestroyed || !formatPainter) return undefined;
+    const dom = editor.view?.dom;
+    if (!dom) return undefined;
+
+    const tryApply = () => {
+      const current = formatPainterRef.current;
+      if (!current || editor.isDestroyed) return;
+      const { from, to } = editor.state.selection;
+      if (from === to) return;
+      if (from === current.sourceFrom && to === current.sourceTo) return;
+      applyNoteFormat(editor, current, from, to);
+      if (current.sticky) {
+        const next = { ...current, sourceFrom: from, sourceTo: to };
+        formatPainterRef.current = next;
+        setFormatPainter(next);
+      } else {
+        formatPainterRef.current = null;
+        setFormatPainter(null);
+      }
+    };
+
+    const onPointerUp = (event) => {
+      if (event.button !== 0) return;
+      tryApply();
+    };
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        formatPainterRef.current = null;
+        setFormatPainter(null);
+      }
+    };
+    const onKeyUp = (event) => {
+      if (event.key === 'Shift') tryApply();
+    };
+
+    dom.addEventListener('pointerup', onPointerUp);
+    document.addEventListener('keydown', onKeyDown);
+    document.addEventListener('keyup', onKeyUp);
+    return () => {
+      dom.removeEventListener('pointerup', onPointerUp);
+      document.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('keyup', onKeyUp);
+    };
+  }, [editor, formatPainter]);
 
   useEffect(() => {
     if (editor && !editor.isDestroyed && editor.schema) {
@@ -2371,7 +2590,12 @@ const TiptapDocumentEditor = ({ documentKey, documentData, onSave }) => {
         {/* Barra de Formato Central (Solo en Visual) */}
         {viewMode === 'wysiwyg' && (
           <div className="document-editor-toolbar-center">
-            <EditorToolbar editor={editor} />
+            <EditorToolbar
+              editor={editor}
+              formatPainter={formatPainter}
+              onCopyFormat={(sticky) => copyNoteFormatRef.current?.(sticky)}
+              onCancelFormat={() => setFormatPainter(null)}
+            />
           </div>
         )}
 
@@ -2633,7 +2857,7 @@ const TiptapDocumentEditor = ({ documentKey, documentData, onSave }) => {
       {/* CUERPO DEL EDITOR */}
       <div className="document-editor-body-row">
         {viewMode === 'wysiwyg' ? (
-          <div className="document-editor-content">
+          <div className={`document-editor-content${formatPainter ? ' is-format-painter' : ''}`}>
             {editor && !editor.isDestroyed && (
               <>
                 <NoteBubbleMenu editor={editor} />

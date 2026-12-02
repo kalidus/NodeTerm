@@ -347,6 +347,10 @@
   -webkit-text-fill-color: currentColor !important;
 }
 
+.document-editor-content.is-format-painter .ProseMirror {
+  cursor: copy;
+}
+
 /* Paragraphs */
 .document-editor-content .tiptap p {
   margin: 0.4rem 0;
