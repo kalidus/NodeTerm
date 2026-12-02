@@ -449,7 +449,7 @@ const EditorToolbar = ({ editor }) => {
                 title={c}
                 onMouseDown={(e) => {
                   e.preventDefault();
-                  editor.chain().focus().setColor(c).run();
+                  applyNoteTextColor(editor, c);
                   setActiveDropdown(null);
                 }}
                 style={{
@@ -469,7 +469,7 @@ const EditorToolbar = ({ editor }) => {
               style={{ width: '100%', marginTop: 4 }}
               onMouseDown={(e) => {
                 e.preventDefault();
-                editor.chain().focus().unsetColor().run();
+                clearNoteTextColor(editor);
                 setActiveDropdown(null);
               }}
             >
@@ -635,6 +635,85 @@ const NOTE_HTML_SANITIZE = {
   ADD_ATTR: ['target']
 };
 
+function parseStyleDecls(style) {
+  const out = [];
+  String(style || '').split(';').forEach((part) => {
+    const idx = part.indexOf(':');
+    if (idx === -1) return;
+    const prop = part.slice(0, idx).trim();
+    const value = part.slice(idx + 1).trim();
+    if (prop && value) out.push([prop, value]);
+  });
+  return out;
+}
+
+/** Negro, windowtext y grises casi negros: ilegibles sobre el fondo oscuro del editor. */
+function isDarkColor(value) {
+  if (!value) return false;
+  const raw = String(value).trim().toLowerCase().replace(/!important/gi, '').trim();
+  const compact = raw.replace(/\s+/g, '');
+  if ([
+    'black', 'windowtext', 'canvastext', '#000', '#000000', '#000000ff',
+    'rgb(0,0,0)', 'rgba(0,0,0,1)', 'rgba(0,0,0,1.0)'
+  ].includes(compact)) return true;
+
+  const rgb = raw.match(/rgba?\(\s*(\d+)\s*[, ]\s*(\d+)\s*[, ]\s*(\d+)(?:\s*[,/]\s*([0-9.]+%?))?/);
+  if (rgb) {
+    const alpha = rgb[4];
+    if (alpha != null) {
+      const a = alpha.endsWith('%') ? parseFloat(alpha) / 100 : parseFloat(alpha);
+      if (!Number.isNaN(a) && a === 0) return false;
+    }
+    return Number(rgb[1]) <= 40 && Number(rgb[2]) <= 40 && Number(rgb[3]) <= 40;
+  }
+
+  const hsl = raw.match(/hsla?\(\s*[\d.]+\s*,\s*[\d.]+%\s*,\s*([\d.]+)%/);
+  if (hsl) return Number(hsl[1]) <= 16;
+
+  const hex = compact.match(/^#([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/);
+  if (!hex) return false;
+  let h = hex[1];
+  if (h.length === 8) h = h.slice(0, 6);
+  if (h.length === 3) h = h.split('').map((c) => c + c).join('');
+  const r = parseInt(h.slice(0, 2), 16);
+  const g = parseInt(h.slice(2, 4), 16);
+  const b = parseInt(h.slice(4, 6), 16);
+  return r <= 40 && g <= 40 && b <= 40;
+}
+
+function filterStyleDeclarations(style, mode) {
+  const kept = [];
+  parseStyleDecls(style).forEach(([prop, value]) => {
+    const key = prop.toLowerCase();
+    if (mode === 'paste') {
+      if (key === 'color' || key === 'background-color' || key === '-webkit-text-fill-color') return;
+      if (key === 'background' && !/url\(|gradient\(/i.test(value)) return;
+    } else if ((key === 'color' || key === '-webkit-text-fill-color') && isDarkColor(value)) {
+      return;
+    }
+    kept.push(`${prop}: ${value}`);
+  });
+  return kept.join('; ');
+}
+
+/** Quita colores oscuros ya guardados. Respeta rojo, verde, azul y el resto de la paleta. */
+function stripDarkColorMarkup(html) {
+  if (!html || typeof html !== 'string') return html || '';
+  let next = html;
+  if (/style\s*=/i.test(next)) {
+    next = next.replace(/style\s*=\s*(["'])([\s\S]*?)\1/gi, (full, quote, style) => {
+      const cleaned = filterStyleDeclarations(style, 'dark');
+      if (cleaned === style) return full;
+      if (!cleaned) return '';
+      return `style=${quote}${cleaned}${quote}`;
+    });
+  }
+  next = next.replace(/\scolor\s*=\s*(["'])([^"']+)\1/gi, (full, _quote, value) => (
+    isDarkColor(value) ? '' : full
+  ));
+  return next;
+}
+
 const sanitizeContent = (content) => {
   if (!content || typeof content !== 'string') return content || '';
   // Placeholder neutro (sin borde morado) para recursos Evernote inaccesibles
@@ -645,8 +724,331 @@ const sanitizeContent = (content) => {
     // Sustituye placeholders antiguos con borde índigo / texto Evernote ya incrustados
     .replace(/data:image\/svg\+xml;charset=utf-8,[^"'>\s]*Recurso%20de%20Evernote[^"'>\s]*/gi, evernotePlaceholder)
     .replace(/data:image\/svg\+xml;charset=utf-8,[^"'>\s]*4f46e5[^"'>\s]*/gi, evernotePlaceholder);
-  return DOMPurify.sanitize(replaced, NOTE_HTML_SANITIZE);
+  return stripDarkColorMarkup(DOMPurify.sanitize(replaced, NOTE_HTML_SANITIZE));
 };
+
+function stripPastedPresentation(root) {
+  root.querySelectorAll('*').forEach((el) => {
+    if (el.hasAttribute('color')) el.removeAttribute('color');
+    if (!el.hasAttribute('style')) return;
+    const cleaned = filterStyleDeclarations(el.getAttribute('style'), 'paste');
+    if (cleaned) el.setAttribute('style', cleaned);
+    else el.removeAttribute('style');
+  });
+}
+
+function hasSplittableBr(block) {
+  const brs = block.getElementsByTagName('br');
+  for (let i = 0; i < brs.length; i += 1) {
+    if (brs[i].closest('pre, code, td, th')) continue;
+    return true;
+  }
+  return false;
+}
+
+function pieceHasContent(el) {
+  if (el.querySelector('img, hr, table, pre')) return true;
+  return (el.textContent || '').replace(/\u00a0/g, ' ').trim().length > 0;
+}
+
+/** Parte un bloque en hermanos allá donde hay un <br>, duplicando las etiquetas inline. */
+function splitBlockOnBr(block, replaceNode = true) {
+  if (!block || !hasSplittableBr(block)) return;
+  const doc = block.ownerDocument;
+  const pieces = [];
+  let stack = [];
+  let piece = doc.createElement('div');
+
+  const startPiece = () => {
+    if (pieceHasContent(piece)) pieces.push(piece);
+    piece = doc.createElement('div');
+    let parent = piece;
+    stack = stack.map((el) => {
+      const clone = el.cloneNode(false);
+      parent.appendChild(clone);
+      parent = clone;
+      return clone;
+    });
+  };
+
+  const target = () => (stack.length ? stack[stack.length - 1] : piece);
+
+  const walk = (node) => {
+    if (node.nodeType === 3) {
+      if (node.nodeValue) target().appendChild(doc.createTextNode(node.nodeValue));
+      return;
+    }
+    if (node.nodeType !== 1) return;
+    if (node.tagName === 'BR') {
+      if (node.closest('pre, code, td, th')) {
+        target().appendChild(node.cloneNode(true));
+        return;
+      }
+      startPiece();
+      return;
+    }
+    if (node.tagName === 'PRE' || node.tagName === 'CODE' || node.tagName === 'TABLE') {
+      target().appendChild(node.cloneNode(true));
+      return;
+    }
+    const nestedBr = node.getElementsByTagName('br').length > 0;
+    if (!nestedBr) {
+      target().appendChild(node.cloneNode(true));
+      return;
+    }
+    const clone = node.cloneNode(false);
+    target().appendChild(clone);
+    stack.push(clone);
+    Array.from(node.childNodes).forEach(walk);
+    stack.pop();
+  };
+
+  Array.from(block.childNodes).forEach(walk);
+  if (pieceHasContent(piece)) pieces.push(piece);
+  if (!pieces.length) return;
+
+  const blockTag = block.tagName;
+  const tag = blockTag === 'DIV' || blockTag === 'FONT' || blockTag === 'BODY' ? 'p' : blockTag.toLowerCase();
+  const frag = doc.createDocumentFragment();
+  const style = block.getAttribute('style');
+  const className = block.getAttribute('class');
+  pieces.forEach((inner) => {
+    const el = doc.createElement(tag);
+    if (style) el.setAttribute('style', style);
+    if (className && replaceNode) el.setAttribute('class', className);
+    el.innerHTML = inner.innerHTML;
+    frag.appendChild(el);
+  });
+
+  if (replaceNode) block.replaceWith(frag);
+  else block.replaceChildren(frag);
+}
+
+/** El HTML pegado no conserva el negro del origen y cada <br> pasa a ser un párrafo. */
+function transformPastedNoteHtml(html) {
+  if (!html || typeof html !== 'string') return html || '';
+  try {
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(html, 'text/html');
+    const root = doc.body;
+    if (!root) return html;
+    root.querySelectorAll('style, meta, link, script').forEach((el) => el.remove());
+    stripPastedPresentation(root);
+    const blocks = Array.from(root.querySelectorAll('p, div, li, h1, h2, h3, h4, h5, h6, font')).reverse();
+    blocks.forEach((block) => {
+      if (block.closest('pre, table')) return;
+      splitBlockOnBr(block, true);
+    });
+    if (hasSplittableBr(root)) splitBlockOnBr(root, false);
+    return root.innerHTML;
+  } catch (err) {
+    console.error('[NotesEditor] transformPastedHTML:', err);
+    return html;
+  }
+}
+
+function applyNoteTextColor(editor, color) {
+  if (!editor || editor.isDestroyed) return false;
+  const { empty } = editor.state.selection;
+  let chain = editor.chain().focus();
+  if (empty) chain = chain.extendMarkRange('textStyle');
+  if (color) return chain.setColor(color).run();
+  return chain.unsetColor().run();
+}
+
+function clearNoteTextColor(editor) {
+  if (!editor || editor.isDestroyed) return false;
+  const { empty, from, to } = editor.state.selection;
+  if (!empty && from !== to) {
+    return editor.chain().focus().unsetColor().run();
+  }
+  const markType = editor.state.schema.marks.textStyle;
+  if (!markType) return false;
+  let tr = editor.state.tr;
+  let changed = false;
+  editor.state.doc.descendants((node, pos) => {
+    if (!node.isText) return;
+    node.marks.forEach((mark) => {
+      if (mark.type !== markType || !mark.attrs.color) return;
+      const rest = { ...mark.attrs, color: null };
+      const hasOther = Object.entries(rest).some(([, v]) => v != null && v !== '');
+      tr = tr.removeMark(pos, pos + node.nodeSize, mark);
+      if (hasOther) tr = tr.addMark(pos, pos + node.nodeSize, markType.create(rest));
+      changed = true;
+    });
+  });
+  if (changed) editor.view.dispatch(tr);
+  return true;
+}
+
+const AP_LINE_RE = /^(AP\s*\d+)\b(?:\s*[^A-Za-z0-9ÁÉÍÓÚÜÑáéíóúüñ]+\s*|\s+)?(.*)$/i;
+const NUMBERED_LINE_RE = /^(\d{1,2})[.)](?:\s*[-–—]\s*|\s+)(.+)$/;
+
+function mdInline(text) {
+  return String(text || '').replace(/[ \t]+/g, ' ').replace(/\s*\n\s*/g, ' ').trim();
+}
+
+function polishLine(text) {
+  return mdInline(text)
+    .replace(/creo que|me parece que/gi, 'Se constata que')
+    .replace(/tengo que/gi, 'Se requiere')
+    .replace(/error raro/gi, 'comportamiento anómalo en el entorno');
+}
+
+function firstPhrase(lines) {
+  const text = (lines || []).map(mdInline).filter(Boolean).join(' ');
+  if (!text) return '';
+  const cut = text.split(/(?<=[.!?])\s+/)[0];
+  return (cut || text).trim();
+}
+
+function trimHeading(text) {
+  const clean = mdInline(text);
+  if (clean.length <= 72) return clean;
+  return `${clean.slice(0, 69).trim()}…`;
+}
+
+function linesFromBlockNode(node) {
+  const lines = [];
+  let buf = '';
+  const flush = () => {
+    const t = buf.replace(/\s+/g, ' ').trim();
+    buf = '';
+    if (t) lines.push(t);
+  };
+  node.descendants((child) => {
+    if (child.type?.name === 'hardBreak') {
+      flush();
+      return false;
+    }
+    if (child.isText) buf += child.text || '';
+    return true;
+  });
+  flush();
+  if (!lines.length) {
+    const text = (node.textContent || '').replace(/\s+/g, ' ').trim();
+    if (text) lines.push(text);
+  }
+  return lines;
+}
+
+function collectNoteLines(editor) {
+  const lines = [];
+  if (!editor || editor.isDestroyed) return lines;
+  editor.state.doc.forEach((node) => {
+    const name = node.type.name;
+    if (name === 'heading') {
+      linesFromBlockNode(node).forEach((text) => lines.push({ kind: 'heading', text }));
+      return;
+    }
+    if (name === 'bulletList' || name === 'orderedList' || name === 'taskList') {
+      node.forEach((item) => {
+        linesFromBlockNode(item).forEach((text) => lines.push({ kind: 'line', text }));
+      });
+      return;
+    }
+    if (name === 'paragraph' || name === 'blockquote') {
+      linesFromBlockNode(node).forEach((text) => lines.push({ kind: 'line', text }));
+    }
+  });
+  return lines;
+}
+
+function classifyNoteLine(text) {
+  const ap = text.match(AP_LINE_RE);
+  if (ap) {
+    return {
+      type: 'action',
+      title: ap[1].replace(/\s+/g, '').toUpperCase(),
+      text: (ap[2] || '').trim()
+    };
+  }
+  const numbered = text.match(NUMBERED_LINE_RE);
+  if (numbered) return { type: 'section', title: numbered[2].trim() };
+  return { type: 'body', text };
+}
+
+function buildNoteSections(editor) {
+  const sections = [];
+  let current = null;
+  const push = () => {
+    if (!current) return;
+    const hasBody = current.lines.some(Boolean);
+    if (current.title || hasBody || current.actions.length) sections.push(current);
+    current = null;
+  };
+
+  collectNoteLines(editor).forEach((line) => {
+    const kind = line.kind === 'heading'
+      ? { type: 'section', title: line.text.replace(NUMBERED_LINE_RE, '$2').trim() || line.text }
+      : classifyNoteLine(line.text);
+
+    if (kind.type === 'section') {
+      push();
+      current = { title: kind.title || 'Apartado', lines: [], actions: [] };
+      return;
+    }
+    if (kind.type === 'action') {
+      if (!current) current = { title: 'Inicio', lines: [], actions: [] };
+      current.actions.push({ title: kind.title, text: kind.text });
+      return;
+    }
+    if (!current) current = { title: '', lines: [], actions: [] };
+    current.lines.push(kind.text);
+  });
+  push();
+
+  if (sections.length === 1 && !sections[0].title && sections[0].actions.length === 0) {
+    const sentences = sections[0].lines
+      .join(' ')
+      .split(/(?<=[.!?])\s+/)
+      .map((s) => s.trim())
+      .filter((s) => s.length > 8);
+    if (sentences.length > 1) {
+      return sentences.map((text) => ({ title: '', lines: [text], actions: [] }));
+    }
+  }
+  return sections;
+}
+
+function buildSummaryMarkdown(title, sections) {
+  const name = mdInline(title) || 'Nota';
+  const named = sections.map((s) => s.title).filter(Boolean);
+  let overview = `La nota tiene ${sections.length} apartado${sections.length === 1 ? '' : 's'}.`;
+  if (named.length) overview += ` Incluye: ${named.slice(0, 8).join('; ')}.`;
+  let md = `### Resumen de "${name}"\n\n${overview}\n\n`;
+  sections.forEach((sec, i) => {
+    const phrase = firstPhrase(sec.lines);
+    const actionLead = firstPhrase(sec.actions.map((a) => a.text));
+    const heading = sec.title || trimHeading(phrase || actionLead || `Apartado ${i + 1}`);
+    md += `## ${mdInline(heading)}\n\n`;
+    if (phrase && mdInline(phrase) !== mdInline(heading)) md += `${phrase}\n\n`;
+    sec.actions.forEach((ap) => {
+      md += `### ${ap.title}\n\n`;
+      const bit = firstPhrase([ap.text]);
+      if (bit) md += `${bit}\n\n`;
+    });
+  });
+  md += `---\n*Generado localmente por el motor inteligente de NodeTerm.*`;
+  return md;
+}
+
+function buildPrettyMarkdown(sections) {
+  let md = '';
+  sections.forEach((sec) => {
+    if (sec.title) md += `## ${mdInline(sec.title)}\n\n`;
+    sec.lines.forEach((line) => {
+      const text = polishLine(line);
+      if (text) md += `${text}\n\n`;
+    });
+    sec.actions.forEach((ap) => {
+      md += `### ${ap.title}\n\n`;
+      const text = polishLine(ap.text);
+      if (text) md += `${text}\n\n`;
+    });
+  });
+  return md.trim();
+}
 
 /** Convierte markdown a HTML sanitizado antes de insertar en el editor / persistir. */
 const markedToSafeHtml = (markdown) => {
@@ -801,7 +1203,7 @@ const TiptapDocumentEditor = ({ documentKey, documentData, onSave }) => {
     
     // Simple paragraph counting
     const html = editorInstance.getHTML() || '';
-    const paragraphs = (html.match(/<p>/g) || []).length + (html.match(/<h[1-6]>/g) || []).length;
+    const paragraphs = (html.match(/<p[\s>/]/gi) || []).length + (html.match(/<h[1-6][\s>/]/gi) || []).length;
     
     // Reading time: standard 200 words per minute
     const readTime = Math.ceil(words / 200);
@@ -1105,6 +1507,7 @@ const TiptapDocumentEditor = ({ documentKey, documentData, onSave }) => {
         class: 'tiptap tiptap-note-editor ProseMirror',
         spellcheck: 'false'
       },
+      transformPastedHTML: (html) => transformPastedNoteHtml(html),
       handleDOMEvents: {
         mousedown: (view, event) => {
           if (event.button === 2) {
@@ -1603,7 +2006,6 @@ const TiptapDocumentEditor = ({ documentKey, documentData, onSave }) => {
     setShowAiPanel(true);
 
     const plainText = editor.getText().trim();
-    const htmlContent = editor.getHTML();
     const title = documentData?.label || 'Nota Técnica';
 
     setTimeout(() => {
@@ -1615,27 +2017,15 @@ const TiptapDocumentEditor = ({ documentKey, documentData, onSave }) => {
         return;
       }
 
-      if (actionType === 'summary') {
-        // Parse sentences and headers
-        const sentences = plainText.split(/[.!?]+/).map(s => s.trim()).filter(s => s.length > 8);
-        const headings = [];
-        const parser = new DOMParser();
-        const doc = parser.parseFromString(htmlContent, 'text/html');
-        doc.querySelectorAll('h1, h2, h3, h4').forEach(h => {
-          if (h.textContent.trim()) headings.push(h.textContent.trim());
-        });
-
-        result = `### 📝 Resumen Analítico de: "${title}"\n\n`;
-        result += `* **Estructura Identificada:** Se detectaron ${headings.length} secciones clave en la nota.\n`;
-        
-        if (sentences.length > 0) {
-          result += `* **Idea Central:** ${sentences[0]}.\n`;
-          if (sentences[1]) result += `* **Punto de Desarrollo:** ${sentences[1]}.\n`;
-          if (sentences[2]) result += `* **Conclusión / Cierre:** ${sentences[2]}.\n`;
+      if (actionType === 'summary' || actionType === 'rewrite') {
+        const sections = buildNoteSections(editor);
+        if (!sections.length) {
+          result = '### Sin apartados\n\nNo se ha podido separar la nota en secciones.';
+        } else if (actionType === 'summary') {
+          result = buildSummaryMarkdown(title, sections);
+        } else {
+          result = buildPrettyMarkdown(sections);
         }
-        
-        result += `* **Estadísticas IA:** Documento de dificultad de lectura media-baja. Ideal para bitácora técnica.\n\n`;
-        result += `--- \n*Generado localmente por el motor inteligente de NodeTerm.*`;
       } 
       else if (actionType === 'tasks') {
         const lines = plainText.split('\n').map(l => l.trim()).filter(l => l.length > 0);
@@ -1664,20 +2054,6 @@ const TiptapDocumentEditor = ({ documentKey, documentData, onSave }) => {
           result += `- [ ] Compartir estos apuntes técnicos con el resto de administradores.\n`;
           result += `- [ ] Archivar de forma segura bajo el árbol cifrado de NodeTerm.\n`;
         }
-      } 
-      else if (actionType === 'rewrite') {
-        const paragraphs = plainText.split('\n').map(p => p.trim()).filter(p => p.length > 0);
-        
-        result = `### ✍️ Versión Corporativa / Documental\n\n`;
-        result += `*Texto reformulado en tono formal y profesional de ingeniería:*\n\n`;
-        result += `> **[REPORTE TÉCNICO] - ${title.toUpperCase()}**\n>\n`;
-        
-        paragraphs.forEach(para => {
-          if (para.length > 10) {
-            result += `> ${para.replace(/creo que|me parece que/gi, 'Se constata que').replace(/tengo que/gi, 'Se requiere').replace(/error raro/gi, 'comportamiento anómalo en el entorno')} \n>\n`;
-          }
-        });
-        result += `> *Fin del bloque técnico.*`;
       } 
       else if (actionType === 'translate') {
         const paragraphs = plainText.split('\n').map(p => p.trim()).filter(p => p.length > 0);
@@ -1731,10 +2107,14 @@ const TiptapDocumentEditor = ({ documentKey, documentData, onSave }) => {
   const handleInsertAiResult = () => {
     if (!editor || editor.isDestroyed || !editor.schema || !aiResult) return;
     
-    // Convert markdown response to HTML using marked + DOMPurify
     const formattedHtml = markedToSafeHtml(aiResult);
-    
-    editor.chain().focus().insertContent(`<hr />${formattedHtml}<br />`).run();
+    const replaceNote = aiActionType === 'rewrite';
+
+    if (replaceNote) {
+      editor.commands.setContent(formattedHtml);
+    } else {
+      editor.chain().focus().insertContent(`<hr />${formattedHtml}<br />`).run();
+    }
     updateMetrics(editor);
     setShowAiPanel(false);
 
@@ -1742,7 +2122,9 @@ const TiptapDocumentEditor = ({ documentKey, documentData, onSave }) => {
       window.toast.current.show({
         severity: 'success',
         summary: 'IA Aplicada',
-        detail: 'Análisis IA insertado al final de la nota',
+        detail: replaceNote
+          ? 'Nota reestructurada en apartados'
+          : 'Análisis IA insertado al final de la nota',
         life: 2000
       });
     }
@@ -2343,7 +2725,7 @@ const TiptapDocumentEditor = ({ documentKey, documentData, onSave }) => {
               
               <button onClick={() => handleAiAction('rewrite')} className="ai-action-card">
                 <i className="pi pi-pencil text-purple" />
-                <span>Pugir Estilo</span>
+                <span>Pulir estilo</span>
               </button>
               
               <button onClick={() => handleAiAction('translate')} className="ai-action-card">
@@ -2375,7 +2757,8 @@ const TiptapDocumentEditor = ({ documentKey, documentData, onSave }) => {
                 {aiResult && !aiLoading && (
                   <div className="ai-result-footer">
                     <button onClick={handleInsertAiResult} className="ai-insert-btn">
-                      <i className="pi pi-plus" /> Insertar en la nota
+                      <i className={aiActionType === 'rewrite' ? 'pi pi-check' : 'pi pi-plus'} />
+                      {aiActionType === 'rewrite' ? 'Aplicar a la nota' : 'Insertar en la nota'}
                     </button>
                   </div>
                 )}

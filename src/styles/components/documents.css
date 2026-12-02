@@ -339,6 +339,14 @@
   color: var(--ui-content-text, #e8e8e8);
 }
 
+/* El color inline de la paleta pinta por encima del color del título.
+   currentColor sigue al style="color:…" aunque el origen dejara un fill negro. */
+.document-editor-content .tiptap span[style*="color"],
+.document-editor-content .tiptap-note-editor span[style*="color"],
+.document-editor-content .ProseMirror span[style*="color"] {
+  -webkit-text-fill-color: currentColor !important;
+}
+
 /* Paragraphs */
 .document-editor-content .tiptap p {
   margin: 0.4rem 0;
