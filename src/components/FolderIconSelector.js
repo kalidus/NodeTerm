@@ -4,6 +4,114 @@ import { AppDialogHeader } from './ui/AppDialog';
 import { themeManager } from '../utils/themeManager';
 import { uiThemes } from '../themes/ui-themes';
 
+/** Catálogo corto de iconos de línea para carpetas de conexiones. */
+export const FOLDER_LINE_ICONS = [
+  { id: 'server', pi: 'pi-server', label: 'Servidor' },
+  { id: 'desktop', pi: 'pi-desktop', label: 'Escritorio' },
+  { id: 'database', pi: 'pi-database', label: 'Base de datos' },
+  { id: 'cloud', pi: 'pi-cloud', label: 'Nube' },
+  { id: 'globe', pi: 'pi-globe', label: 'Red' },
+  { id: 'sitemap', pi: 'pi-sitemap', label: 'Topología' },
+  { id: 'shield', pi: 'pi-shield', label: 'Seguridad' },
+  { id: 'lock', pi: 'pi-lock', label: 'Privado' },
+  { id: 'key', pi: 'pi-key', label: 'Clave' },
+  { id: 'cog', pi: 'pi-cog', label: 'Ajustes' },
+  { id: 'code', pi: 'pi-code', label: 'Código' },
+  { id: 'bolt', pi: 'pi-bolt', label: 'Automatización' },
+  { id: 'box', pi: 'pi-box', label: 'Contenedor' },
+  { id: 'sync', pi: 'pi-sync', label: 'Sincronización' },
+  { id: 'chart-bar', pi: 'pi-chart-bar', label: 'Informes' },
+  { id: 'star', pi: 'pi-star', label: 'Favoritos' },
+  { id: 'book', pi: 'pi-book', label: 'Documentación' },
+  { id: 'file', pi: 'pi-file', label: 'Archivos' }
+];
+
+const FOLDER_LINE_ICON_BY_ID = Object.fromEntries(
+  FOLDER_LINE_ICONS.map((icon) => [icon.id, icon])
+);
+
+/** Ids de presets antiguos (emoji) → id del catálogo de línea. */
+const LEGACY_FOLDER_ICON_MAP = {
+  books: 'book',
+  open_book: 'book',
+  notebook_1: 'book',
+  notebook_2: 'book',
+  spiral_pad: 'file',
+  writing: 'file',
+  idea: 'bolt',
+  brain: 'code',
+  pencil: 'file',
+  work: 'desktop',
+  secret: 'lock',
+  rocket: 'bolt',
+  security: 'shield',
+  network: 'globe',
+  analytics: 'chart-bar',
+  settings: 'cog',
+  projects: 'desktop',
+  documents: 'file',
+  design: 'star',
+  media: 'file',
+  favorites: 'star',
+  servers: 'server',
+  connections: 'sitemap',
+  databases_sys: 'database',
+  windows: 'desktop',
+  linux: 'code',
+  scripts: 'code',
+  logs: 'file',
+  monitoring: 'chart-bar',
+  backup: 'box',
+  system_security: 'shield',
+  virtualization: 'cloud',
+  containers: 'box',
+  devops: 'bolt',
+  config_servers: 'cog',
+  terminal: 'code',
+  vmware: 'server',
+  hyperv: 'server',
+  virtualbox: 'box',
+  kvm: 'server',
+  docker: 'box',
+  kubernetes: 'sitemap',
+  mysql: 'database',
+  mariadb: 'database',
+  postgresql: 'database',
+  mongodb: 'database',
+  redis: 'database',
+  elasticsearch: 'database',
+  aws: 'cloud',
+  azure: 'cloud',
+  gcp: 'cloud',
+  prometheus: 'chart-bar',
+  grafana: 'chart-bar',
+  nagios: 'chart-bar',
+  zabbix: 'chart-bar',
+  elk: 'database',
+  jenkins: 'bolt',
+  gitlab: 'code',
+  github_actions: 'bolt',
+  ansible: 'cog',
+  terraform: 'cog',
+  nginx: 'globe',
+  apache: 'globe',
+  puppet: 'cog',
+  chef: 'cog',
+  saltstack: 'cog'
+};
+
+/**
+ * Resuelve un folderIcon guardado al icono de línea.
+ * null / general / desconocido → null (icono del tema).
+ */
+export function resolveFolderLineIcon(iconId) {
+  if (!iconId || iconId === 'general' || iconId === 'tema') return null;
+  const direct = FOLDER_LINE_ICON_BY_ID[iconId];
+  if (direct) return direct;
+  const mappedId = LEGACY_FOLDER_ICON_MAP[iconId];
+  return mappedId ? FOLDER_LINE_ICON_BY_ID[mappedId] || null : null;
+}
+
 // Presets de iconos disponibles
 export const FolderIconPresets = {
   // Sección: Libretas y Notas
@@ -122,7 +230,55 @@ export const IconCategories = {
 };
 
 // Renderiza un icono de carpeta con SVG
-export const FolderIconRenderer = ({ preset, size = 'medium', pixelSize = null }) => {
+const LINE_ICON_TO_PRESET = {
+  server: 'servers',
+  desktop: 'projects',
+  database: 'database',
+  cloud: 'cloud',
+  globe: 'network',
+  sitemap: 'connections',
+  shield: 'security',
+  lock: 'security',
+  key: 'security',
+  cog: 'settings',
+  code: 'terminal',
+  bolt: 'devops',
+  box: 'docker',
+  sync: 'sync',
+  'chart-bar': 'monitoring',
+  star: 'favorites',
+  book: 'documents',
+  file: 'documents'
+};
+
+export const FOLDER_PICKER_PRESET_IDS = [
+  'servers',
+  'database',
+  'network',
+  'security',
+  'cloud',
+  'docker',
+  'terminal',
+  'monitoring',
+  'documents',
+  'settings',
+  'favorites',
+  'projects'
+];
+
+const FOLDER_PRESET_BY_ID = Object.fromEntries(
+  Object.values(FolderIconPresets).map((preset) => [preset.id, preset])
+);
+
+/** Resuelve un id guardado (preset o icono de línea) al preset de carpeta. */
+export function resolveFolderPreset(iconId) {
+  if (!iconId || iconId === 'general' || iconId === 'tema') return null;
+  if (FOLDER_PRESET_BY_ID[iconId] && iconId !== 'general') return FOLDER_PRESET_BY_ID[iconId];
+  const mapped = LINE_ICON_TO_PRESET[iconId];
+  return mapped ? FOLDER_PRESET_BY_ID[mapped] || null : null;
+}
+
+export const FolderIconRenderer = ({ preset, size = 'medium', pixelSize = null, color: colorOverride }) => {
   if (!preset) return null;
 
   // Si se proporciona pixelSize, usarlo directamente; si no, usar los tamaños predefinidos
@@ -144,6 +300,10 @@ export const FolderIconRenderer = ({ preset, size = 'medium', pixelSize = null }
     containerSize = dims.container;
     emojiSize = dims.emoji;
   }
+
+  const color = colorOverride || preset.color || '#2196F3';
+  const showShadow = containerSize > 24;
+  const svgStyle = showShadow ? { filter: 'drop-shadow(0 3px 5px rgba(0,0,0,0.25))' } : undefined;
 
   // Mapa de emojis que se ven más pequeños y necesitan escalado adicional
   // Solo aplicamos escalado a estos emojis específicos para mantener uniformidad
@@ -177,11 +337,10 @@ export const FolderIconRenderer = ({ preset, size = 'medium', pixelSize = null }
 
   // Si el preset es de la categoría 'notes', renderizamos iconos totalmente únicos y diferentes en lugar de carpetas con emojis
   if (preset.category === 'notes') {
-    const color = preset.color || '#2196F3';
     switch (preset.id) {
       case 'books':
         return (
-          <svg width={containerSize} height={containerSize} viewBox="0 0 100 100" style={{ filter: 'drop-shadow(0 3px 5px rgba(0,0,0,0.25))' }}>
+          <svg width={containerSize} height={containerSize} viewBox="0 0 100 100" style={svgStyle}>
             <g transform="translate(0, -2)">
               {/* Libro horizontal inferior */}
               <path d="M 15 68 L 82 68 Q 87 68 87 73 Q 87 78 82 78 L 15 78 Z" fill={color} />
@@ -203,7 +362,7 @@ export const FolderIconRenderer = ({ preset, size = 'medium', pixelSize = null }
 
       case 'open_book':
         return (
-          <svg width={containerSize} height={containerSize} viewBox="0 0 100 100" style={{ filter: 'drop-shadow(0 3px 5px rgba(0,0,0,0.25))' }}>
+          <svg width={containerSize} height={containerSize} viewBox="0 0 100 100" style={svgStyle}>
             <g transform="translate(0, -2)">
               {/* Tapas traseras */}
               <path d="M 8 72 L 48 78 L 48 28 L 8 22 Z" fill="#1e293b" />
@@ -234,7 +393,7 @@ export const FolderIconRenderer = ({ preset, size = 'medium', pixelSize = null }
 
       case 'notebook_1':
         return (
-          <svg width={containerSize} height={containerSize} viewBox="0 0 100 100" style={{ filter: 'drop-shadow(0 3px 5px rgba(0,0,0,0.25))' }}>
+          <svg width={containerSize} height={containerSize} viewBox="0 0 100 100" style={svgStyle}>
             <g transform="translate(0, -2)">
               {/* Cubierta del cuaderno */}
               <rect x="20" y="16" width="60" height="72" rx="6" fill={color} />
@@ -256,7 +415,7 @@ export const FolderIconRenderer = ({ preset, size = 'medium', pixelSize = null }
 
       case 'notebook_2':
         return (
-          <svg width={containerSize} height={containerSize} viewBox="0 0 100 100" style={{ filter: 'drop-shadow(0 3px 5px rgba(0,0,0,0.25))' }}>
+          <svg width={containerSize} height={containerSize} viewBox="0 0 100 100" style={svgStyle}>
             <g transform="translate(0, -2)">
               {/* Cubierta del cuaderno */}
               <rect x="18" y="18" width="64" height="68" rx="8" fill={color} />
@@ -274,7 +433,7 @@ export const FolderIconRenderer = ({ preset, size = 'medium', pixelSize = null }
 
       case 'spiral_pad':
         return (
-          <svg width={containerSize} height={containerSize} viewBox="0 0 100 100" style={{ filter: 'drop-shadow(0 3px 5px rgba(0,0,0,0.25))' }}>
+          <svg width={containerSize} height={containerSize} viewBox="0 0 100 100" style={svgStyle}>
             <g transform="translate(0, -2)">
               {/* Base/Tapa trasera */}
               <rect x="20" y="24" width="60" height="66" rx="4" fill="#334155" />
@@ -306,7 +465,7 @@ export const FolderIconRenderer = ({ preset, size = 'medium', pixelSize = null }
 
       case 'writing':
         return (
-          <svg width={containerSize} height={containerSize} viewBox="0 0 100 100" style={{ filter: 'drop-shadow(0 3px 5px rgba(0,0,0,0.25))' }}>
+          <svg width={containerSize} height={containerSize} viewBox="0 0 100 100" style={svgStyle}>
             <g transform="translate(0, -2)">
               {/* Tabla portapapeles/Clipboard */}
               <rect x="22" y="20" width="56" height="70" rx="6" fill="#78350f" />
@@ -333,7 +492,7 @@ export const FolderIconRenderer = ({ preset, size = 'medium', pixelSize = null }
 
       case 'idea':
         return (
-          <svg width={containerSize} height={containerSize} viewBox="0 0 100 100" style={{ filter: 'drop-shadow(0 3px 6px rgba(250,204,21,0.25))' }}>
+          <svg width={containerSize} height={containerSize} viewBox="0 0 100 100" style={svgStyle}>
             <g transform="translate(0, -2)">
               {/* Rayos de luz de fondo */}
               <circle cx="50" cy="46" r="30" fill="none" stroke="#fef08a" strokeWidth="1" strokeDasharray="4 6" opacity="0.8" />
@@ -353,7 +512,7 @@ export const FolderIconRenderer = ({ preset, size = 'medium', pixelSize = null }
 
       case 'brain':
         return (
-          <svg width={containerSize} height={containerSize} viewBox="0 0 100 100" style={{ filter: 'drop-shadow(0 3px 5px rgba(239,68,68,0.25))' }}>
+          <svg width={containerSize} height={containerSize} viewBox="0 0 100 100" style={svgStyle}>
             <g transform="translate(0, -2)">
               {/* Silueta del cerebro */}
               <path d="M 34 50 C 26 50, 22 40, 30 32 C 28 22, 40 18, 50 24 C 60 18, 72 22, 70 32 C 78 40, 74 50, 66 50 C 66 58, 62 66, 50 66 C 38 66, 34 58, 34 50 Z" fill="rgba(244,63,94,0.15)" stroke="#f43f5e" strokeWidth="3" />
@@ -382,7 +541,7 @@ export const FolderIconRenderer = ({ preset, size = 'medium', pixelSize = null }
 
       case 'pencil':
         return (
-          <svg width={containerSize} height={containerSize} viewBox="0 0 100 100" style={{ filter: 'drop-shadow(0 3px 5px rgba(0,0,0,0.25))' }}>
+          <svg width={containerSize} height={containerSize} viewBox="0 0 100 100" style={svgStyle}>
             <g transform="translate(0, -2)">
               {/* Dibujo de trazo de línea curva debajo del lápiz */}
               <path d="M 20 80 Q 40 82 50 68" fill="none" stroke="#94a3b8" strokeWidth="2.5" strokeDasharray="3 3" />
@@ -407,7 +566,7 @@ export const FolderIconRenderer = ({ preset, size = 'medium', pixelSize = null }
 
       case 'work':
         return (
-          <svg width={containerSize} height={containerSize} viewBox="0 0 100 100" style={{ filter: 'drop-shadow(0 4px 6px rgba(0,0,0,0.25))' }}>
+          <svg width={containerSize} height={containerSize} viewBox="0 0 100 100" style={svgStyle}>
             <g transform="translate(0, -2)">
               {/* Asa/Mango del maletín */}
               <path d="M 38 24 L 38 18 C 38 15, 41 12, 45 12 L 55 12 C 59 12, 62 15, 62 18 L 62 24" fill="none" stroke="#475569" strokeWidth="4.5" />
@@ -425,7 +584,7 @@ export const FolderIconRenderer = ({ preset, size = 'medium', pixelSize = null }
 
       case 'secret':
         return (
-          <svg width={containerSize} height={containerSize} viewBox="0 0 100 100" style={{ filter: 'drop-shadow(0 4px 6px rgba(0,0,0,0.25))' }}>
+          <svg width={containerSize} height={containerSize} viewBox="0 0 100 100" style={svgStyle}>
             <g transform="translate(0, -2)">
               {/* Grillete de candado */}
               <path d="M 30 46 L 30 32 C 30 20, 70 20, 70 32 L 70 46" fill="none" stroke="#cbd5e1" strokeWidth="7" strokeLinecap="round" />
@@ -443,7 +602,7 @@ export const FolderIconRenderer = ({ preset, size = 'medium', pixelSize = null }
 
       case 'rocket':
         return (
-          <svg width={containerSize} height={containerSize} viewBox="0 0 100 100" style={{ filter: 'drop-shadow(0 4px 6px rgba(249,115,22,0.25))' }}>
+          <svg width={containerSize} height={containerSize} viewBox="0 0 100 100" style={svgStyle}>
             <g transform="translate(0, -2)">
               {/* Fuego / Propulsión */}
               <path d="M 40 76 L 50 94 L 60 76 Z" fill="#ef4444" />
@@ -468,18 +627,18 @@ export const FolderIconRenderer = ({ preset, size = 'medium', pixelSize = null }
   }
 
   return (
-    <svg width={containerSize} height={containerSize} viewBox="0 0 100 100" style={{ filter: 'drop-shadow(0 3px 5px rgba(0,0,0,0.25))' }}>
+    <svg width={containerSize} height={containerSize} viewBox="0 0 100 100" style={svgStyle}>
       <defs>
         {/* Degradado para la parte trasera de la carpeta */}
         <linearGradient id={`back-grad-${preset.id}`} x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stopColor={preset.color} stopOpacity="0.85" />
-          <stop offset="100%" stopColor={preset.color} stopOpacity="0.45" />
+          <stop offset="0%" stopColor={color} stopOpacity="0.85" />
+          <stop offset="100%" stopColor={color} stopOpacity="0.45" />
         </linearGradient>
         
         {/* Degradado para la parte delantera (glassmorphic) */}
         <linearGradient id={`front-grad-${preset.id}`} x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor={preset.color} stopOpacity="0.95" />
-          <stop offset="60%" stopColor={preset.color} stopOpacity="0.8" />
+          <stop offset="0%" stopColor={color} stopOpacity="0.95" />
+          <stop offset="60%" stopColor={color} stopOpacity="0.8" />
           <stop offset="100%" stopColor="#ffffff" stopOpacity="0.2" />
         </linearGradient>
 
@@ -506,7 +665,7 @@ export const FolderIconRenderer = ({ preset, size = 'medium', pixelSize = null }
         <path 
           d="M 16 30 C 16 28, 18 26, 20 26 L 80 26 C 82 26, 84 28, 84 30 L 84 65 L 16 65 Z" 
           fill="url(#paper-grad)"
-          filter="url(#shadow)"
+          filter={showShadow ? 'url(#shadow)' : undefined}
         />
         {/* Líneas en el papel que simulan renglones de libreta */}
         <line x1="24" y1="36" x2="76" y2="36" stroke="#cbd5e1" strokeWidth="1.5" opacity="0.8" />
@@ -517,7 +676,7 @@ export const FolderIconRenderer = ({ preset, size = 'medium', pixelSize = null }
         <path 
           d="M 6 42 C 6 38, 9 35, 13 35 L 87 35 C 91 35, 94 38, 94 42 L 94 84 C 94 88, 91 91, 87 91 L 13 91 C 9 91, 6 88, 6 84 Z" 
           fill={`url(#front-grad-${preset.id})`}
-          filter="url(#shadow)"
+          filter={showShadow ? 'url(#shadow)' : undefined}
           stroke="rgba(255,255,255,0.25)"
           strokeWidth="1.2"
         />
@@ -532,7 +691,7 @@ export const FolderIconRenderer = ({ preset, size = 'medium', pixelSize = null }
 
         {/* 4. Círculo frosted-glass para el emoji */}
         <circle cx="72" cy="68" r="19" fill="rgba(15, 23, 42, 0.45)" stroke="rgba(255,255,255,0.2)" strokeWidth="1" />
-        <circle cx="72" cy="68" r="18" fill="none" stroke={preset.color} strokeWidth="1.5" opacity="0.8" />
+        <circle cx="72" cy="68" r="18" fill="none" stroke={color} strokeWidth="1.5" opacity="0.8" />
 
         {/* 5. Emoji */}
         <g transform="translate(72, 68)">
@@ -542,7 +701,7 @@ export const FolderIconRenderer = ({ preset, size = 'medium', pixelSize = null }
             fontSize={emojiFontSizeInViewBox * emojiScale * 0.85} 
             textAnchor="middle" 
             dominantBaseline="central"
-            style={{ userSelect: 'none', pointerEvents: 'none', filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.5))' }}
+            style={{ userSelect: 'none', pointerEvents: 'none', filter: showShadow ? 'drop-shadow(0 2px 4px rgba(0,0,0,0.5))' : undefined }}
           >
             {preset.emoji}
           </text>

@@ -301,6 +301,39 @@ body.theme-transitioning .content-main {
   margin: 0 !important;
   padding: 0 !important;
 }
+.sidebar-tree .sidebar-inline-rename-input.p-inputtext,
+.sidebar-tree .sidebar-inline-rename-input {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  width: auto !important;
+  height: 22px !important;
+  padding: 0 4px !important;
+  font-size: inherit !important;
+  font-family: inherit !important;
+  line-height: 1.2 !important;
+  border-radius: 4px !important;
+  color: inherit !important;
+  background: color-mix(in srgb, var(--ui-sidebar-text, #fff) 8%, transparent) !important;
+  border: 1px solid var(--ui-sidebar-border, color-mix(in srgb, var(--ui-sidebar-text, #fff) 28%, transparent)) !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+/* Anula el outline global morado de forms.css */
+.sidebar-tree .sidebar-inline-rename-input.p-inputtext:focus,
+.sidebar-tree .sidebar-inline-rename-input.p-inputtext:focus-visible,
+.sidebar-tree .sidebar-inline-rename-input:focus,
+.sidebar-tree .sidebar-inline-rename-input:focus-visible {
+  outline: none !important;
+  outline-offset: 0 !important;
+  border-color: var(--ui-sidebar-selected, var(--nt-color-accent, var(--primary-color, #007ad9))) !important;
+  box-shadow: 0 0 0 1px color-mix(
+    in srgb,
+    var(--ui-sidebar-selected, var(--nt-color-accent, var(--primary-color, #007ad9))) 45%,
+    transparent
+  ) !important;
+  background: color-mix(in srgb, var(--ui-sidebar-text, #fff) 10%, transparent) !important;
+}
 .sidebar-tree .p-treenode-content .ml-auto {
   margin-left: auto;
 }

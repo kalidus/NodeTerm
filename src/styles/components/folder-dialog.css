@@ -1,98 +1,117 @@
 /* ==========================================================================
-   Folder Dialog (src/styles/components/folder-dialog.css)
-   Renderizado dentro de AppDialog (.folder-dialog)
+   Folder Dialog — nombre, catálogo original inline y color
    ========================================================================== */
 
-.folder-dialog .p-dialog {
-  border-radius: var(--nt-radius-lg) !important;
-  overflow: hidden;
-  box-shadow: var(--nt-shadow-3);
-}
-
-.folder-dialog-content {
-  padding: 1.25rem 1.5rem;
-  background: var(--ui-dialog-bg, var(--nt-color-surface-dialog));
-}
-
-.folder-dialog .form-section,
-.folder-dialog .form-field {
-  margin-bottom: 1.25rem;
-}
-
-.folder-dialog .field-label {
+.folder-dialog .folder-dialog-body {
   display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-weight: 600;
-  color: var(--ui-dialog-text, var(--nt-color-text));
-  margin-bottom: 0.6rem;
-  font-size: 0.9rem;
+  flex-direction: column;
 }
 
-.folder-dialog .field-label i {
-  color: var(--nt-color-accent);
-  font-size: 0.9rem;
+.folder-dialog .app-form-field {
+  margin-bottom: 0.85rem;
 }
 
-.folder-name-input {
+.folder-dialog .folder-dialog-color-field {
+  margin-bottom: 0.15rem;
+}
+
+.folder-dialog .folder-name-input.p-inputtext,
+.folder-dialog .folder-name-input {
   width: 100%;
-  padding: 0.75rem 0.9rem;
-  border: 1px solid var(--ui-dialog-border, var(--nt-color-border-strong));
-  border-radius: var(--nt-radius-md);
-  font-size: 0.95rem;
-  transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
-  background: var(--nt-color-field-bg);
-  color: var(--ui-dialog-text, var(--nt-color-text));
+  outline: none !important;
+  box-shadow: none !important;
 }
 
-.folder-name-input:focus {
-  border-color: var(--nt-color-accent);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--nt-color-accent) 24%, transparent);
-  background: var(--nt-color-field-bg-focus);
-  outline: none;
+.folder-dialog .folder-name-input.p-inputtext:focus,
+.folder-dialog .folder-name-input.p-inputtext:focus-visible,
+.folder-dialog .folder-name-input:focus,
+.folder-dialog .folder-name-input:focus-visible {
+  outline: none !important;
+  outline-offset: 0 !important;
+  border-color: var(--ui-button-primary, var(--nt-color-accent, #007ad9)) !important;
+  box-shadow: 0 0 0 2px color-mix(
+    in srgb,
+    var(--ui-button-primary, var(--nt-color-accent, #007ad9)) 28%,
+    transparent
+  ) !important;
 }
 
-.folder-preview {
-  background: var(--nt-color-surface-1);
-  border: 1px solid var(--ui-dialog-border, var(--nt-color-border));
-  border-radius: var(--nt-radius-lg);
-  padding: 0.9rem 1rem;
-  margin-top: 0.75rem;
-}
-
-.preview-label {
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: var(--nt-color-text-muted);
-  margin-bottom: 0.6rem;
-  text-transform: uppercase;
-  letter-spacing: var(--nt-tracking-caps);
-}
-
-.preview-folder {
+.folder-dialog .folder-icon-category-tabs {
   display: flex;
+  gap: 0.35rem;
+  margin-bottom: 0.55rem;
+}
+
+.folder-dialog .folder-icon-category-tab {
+  flex: 1;
+  display: inline-flex;
   align-items: center;
-  gap: 0.75rem;
-  padding: 0.65rem 0.9rem;
-  background: var(--ui-dialog-bg, var(--nt-color-surface-dialog));
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 0.4rem 0.5rem;
+  border-radius: var(--nt-radius-md, var(--ui-radius-md));
   border: 1px solid var(--ui-dialog-border, var(--nt-color-border));
-  border-left: 4px solid var(--nt-color-accent);
-  border-radius: var(--nt-radius-md);
-  transition: transform 0.16s ease, box-shadow 0.16s ease;
-}
-
-.preview-folder:hover {
-  transform: translateY(-1px);
-  box-shadow: var(--nt-shadow-1);
-}
-
-.preview-folder i {
-  font-size: 1.25rem;
-  color: var(--nt-color-accent);
-}
-
-.preview-name {
-  font-weight: 500;
+  background: transparent;
   color: var(--ui-dialog-text, var(--nt-color-text));
-  font-size: 0.95rem;
+  font-size: 0.78rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background-color 0.16s ease;
+}
+
+.folder-dialog .folder-icon-category-tab:hover {
+  background: color-mix(in srgb, var(--ui-button-primary, var(--nt-color-accent)) 10%, transparent);
+}
+
+.folder-dialog .folder-icon-category-tab.is-active {
+  border-color: var(--ui-button-primary, var(--nt-color-accent));
+  background: color-mix(in srgb, var(--ui-button-primary, var(--nt-color-accent)) 16%, transparent);
+  font-weight: 600;
+}
+
+.folder-dialog .folder-icon-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.45rem;
+  max-height: 240px;
+  overflow-y: auto;
+  padding: 0.4rem;
+  border: 1px solid var(--ui-dialog-border, var(--nt-color-border));
+  border-radius: var(--nt-radius-md, var(--ui-radius-md));
+  background: color-mix(in srgb, var(--ui-dialog-text, #fff) 3%, transparent);
+  scrollbar-width: thin;
+}
+
+.folder-dialog .folder-icon-cell {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 64px;
+  padding: 0.25rem;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: color-mix(in srgb, var(--ui-dialog-text, #fff) 4%, transparent);
+  cursor: pointer;
+  transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+
+.folder-dialog .folder-icon-cell:hover {
+  border-color: color-mix(in srgb, var(--ui-button-primary, var(--nt-color-accent)) 45%, transparent);
+  background: color-mix(in srgb, var(--ui-button-primary, var(--nt-color-accent)) 10%, transparent);
+}
+
+.folder-dialog .folder-icon-cell.is-selected {
+  border-color: var(--ui-button-primary, var(--nt-color-accent));
+  box-shadow: inset 0 0 0 1px var(--ui-button-primary, var(--nt-color-accent));
+  background: color-mix(in srgb, var(--ui-button-primary, var(--nt-color-accent)) 14%, transparent);
+}
+
+.folder-dialog .folder-icon-cell > * {
+  pointer-events: none;
+}
+
+@media (max-width: 520px) {
+  .folder-dialog .folder-icon-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }

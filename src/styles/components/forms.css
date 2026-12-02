@@ -46,7 +46,7 @@ select:focus {
   outline: none;
 }
 
-input:focus-visible:not(.search-input):not(.terminal-input):not(.nt-side-panel-search-input):not(.nt-catalog-search-input):not(.remote-explorer-path-input),
+input:focus-visible:not(.search-input):not(.terminal-input):not(.nt-side-panel-search-input):not(.nt-catalog-search-input):not(.remote-explorer-path-input):not(.sidebar-inline-rename-input):not(.folder-name-input),
 textarea:focus-visible:not(.terminal-input),
 select:focus-visible {
   outline: 2px solid var(--primary-color, var(--nt-color-accent));

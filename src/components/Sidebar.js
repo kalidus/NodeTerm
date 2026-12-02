@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo, Suspense } from 'react';
 import { Tree } from 'primereact/tree';
+import { InputText } from 'primereact/inputtext';
 import LibraryAddMenu from './library/LibraryAddMenu';
 import SidebarUpdateIndicator from './SidebarUpdateIndicator';
 import SidebarAppearanceMenu from './SidebarAppearanceMenu';
@@ -14,7 +15,7 @@ import {
 } from './connections/connectionsLayoutModes';
 import { findFolderPath, isConnectionFolder } from './connections/connectionsBrowse';
 import { iconThemes, ensureIconTheme, onIconThemeLoaded } from '../themes/icon-themes';
-import { FolderIconRenderer, FolderIconPresets } from './FolderIconSelector';
+import { FolderIconRenderer, FolderIconPresets, resolveFolderPreset } from './FolderIconSelector';
 import { SSHIconRenderer, SSHIconPresets } from './SSHIconSelector';
 import {
   sessionActionIconThemes,
@@ -274,6 +275,8 @@ const Sidebar = React.memo(({
   // Estado para modo de visualización (conexiones, passwords, localExplorer, tools)
   const [viewMode, setViewMode] = useState('connections'); // 'connections' | 'passwords' | 'documents' | 'localExplorer' | 'tools' | 'settings'
   const [showFavoritesView, setShowFavoritesView] = useState(false);
+  const [connectionsLayout, setConnectionsLayout] = useState(readSavedConnectionsLayout);
+  const [connectionsBrowseStack, setConnectionsBrowseStack] = useState([]);
   const [connectionsPane, setConnectionsPane] = useState('tree');
   const explorerDismissedRef = useRef(false);
   const seenSshTabIdsRef = useRef(new Set());
@@ -714,6 +717,11 @@ const Sidebar = React.memo(({
   const [folderIcon, setFolderIcon] = useState(null);
   const [parentNodeKey, setParentNodeKey] = useState(null);
   const [editingNode, setEditingNode] = useState(null); // Para saber si estamos editando un nodo existente
+  const [inlineRenamingKey, setInlineRenamingKey] = useState(null);
+  const [inlineRenameValue, setInlineRenameValue] = useState('');
+  const [inlineRenameFallback, setInlineRenameFallback] = useState('Nueva carpeta');
+  const inlineRenameInputRef = useRef(null);
+  const skipInlineRenameCommitRef = useRef(false);
 
   // Actualizar color por defecto cuando cambie el tema
   useEffect(() => {
@@ -1477,7 +1485,274 @@ const Sidebar = React.memo(({
       window.removeEventListener('storage', onStorage);
     };
   }, []);
-  // Crear nueva carpeta o editar existente
+  const getUniqueSiblingLabel = useCallback((siblings, baseLabel = 'Nueva carpeta') => {
+    const used = new Set(
+      (siblings || [])
+        .map((item) => String(item?.label || item?.name || '').trim().toLowerCase())
+        .filter(Boolean)
+    );
+    if (!used.has(baseLabel.toLowerCase())) return baseLabel;
+    let index = 2;
+    while (used.has(`${baseLabel} ${index}`.toLowerCase())) {
+      index += 1;
+    }
+    return `${baseLabel} ${index}`;
+  }, []);
+
+  const startInlineFolderRename = useCallback((key, label) => {
+    const nextLabel = label || 'Nueva carpeta';
+    skipInlineRenameCommitRef.current = false;
+    setInlineRenamingKey(key);
+    setInlineRenameValue(nextLabel);
+    setInlineRenameFallback(nextLabel);
+  }, []);
+
+  const cancelInlineFolderRename = useCallback(() => {
+    skipInlineRenameCommitRef.current = true;
+    setInlineRenamingKey(null);
+    setInlineRenameValue('');
+    setInlineRenameFallback('Nueva carpeta');
+  }, []);
+
+  const commitInlineFolderRename = useCallback(() => {
+    if (skipInlineRenameCommitRef.current) {
+      skipInlineRenameCommitRef.current = false;
+      return;
+    }
+    if (!inlineRenamingKey) return;
+
+    skipInlineRenameCommitRef.current = true;
+    const nextLabel = inlineRenameValue.trim() || inlineRenameFallback || 'Nueva carpeta';
+    const renameKey = inlineRenamingKey;
+
+    if (isFavoriteGroupFolderKey(renameKey)) {
+      const groupId = getFavoriteGroupIdFromKey(renameKey);
+      try {
+        if (groupId) {
+          favoriteGroupsStore.updateGroup(groupId, { name: nextLabel });
+          bumpFavoritesRevision();
+        }
+      } catch (error) {
+        showToast && showToast({
+          severity: 'error',
+          summary: 'Error',
+          detail: error?.message || 'No se pudo renombrar la carpeta',
+          life: 3000
+        });
+      }
+      cancelInlineFolderRename();
+      return;
+    }
+
+    const renameInTree = (treeNodes, targetKey, label) => treeNodes.map((node) => {
+      if (node.key === targetKey) {
+        return { ...node, label };
+      }
+      if (node.children) {
+        return { ...node, children: renameInTree(node.children, targetKey, label) };
+      }
+      return node;
+    });
+
+    setNodes((prev) => logSetNodes('Sidebar-InlineRename', renameInTree(deepCopy(prev), renameKey, nextLabel)));
+    cancelInlineFolderRename();
+  }, [
+    inlineRenamingKey,
+    inlineRenameValue,
+    inlineRenameFallback,
+    bumpFavoritesRevision,
+    cancelInlineFolderRename,
+    deepCopy,
+    setNodes,
+    showToast
+  ]);
+
+  useEffect(() => {
+    if (!inlineRenamingKey) return undefined;
+    const focusInput = () => {
+      const input = inlineRenameInputRef.current;
+      if (!input) return false;
+      input.focus();
+      input.select();
+      return true;
+    };
+    if (focusInput()) return undefined;
+    const rafId = requestAnimationFrame(() => {
+      if (focusInput()) return;
+      setTimeout(focusInput, 0);
+    });
+    return () => cancelAnimationFrame(rafId);
+  }, [inlineRenamingKey]);
+
+  const getSelectedSidebarKey = useCallback(() => {
+    if (typeof selectedNodeKey === 'string') return selectedNodeKey;
+    if (selectedNodeKey && typeof selectedNodeKey === 'object') {
+      return Object.keys(selectedNodeKey)[0] || null;
+    }
+    return null;
+  }, [selectedNodeKey]);
+
+  const findParentKeyInTree = useCallback((treeNodes, targetKey, currentParent = null) => {
+    for (const node of treeNodes || []) {
+      if (node.key === targetKey) return currentParent;
+      if (node.children?.length) {
+        const found = findParentKeyInTree(node.children, targetKey, node.key);
+        if (found !== undefined) return found;
+      }
+    }
+    return undefined;
+  }, []);
+
+  const resolveParentKeyForNewFolder = useCallback((explicitParentKey) => {
+    if (explicitParentKey !== undefined) return explicitParentKey;
+
+    const inFavorites = showFavoritesView && viewMode === 'connections';
+    if (connectionsLayout !== 'tree' && connectionsBrowseStack.length) {
+      return connectionsBrowseStack[connectionsBrowseStack.length - 1];
+    }
+
+    const selectedKey = getSelectedSidebarKey();
+    if (!selectedKey) {
+      return inFavorites ? FAVORITES_ROOT_KEY : null;
+    }
+
+    if (inFavorites) {
+      if (isFavoritesRootKey(selectedKey) || isFavoriteGroupFolderKey(selectedKey)) {
+        return selectedKey;
+      }
+      const selectedNode = findNodeByKey(favoritesTree, selectedKey);
+      if (isFavoriteGroupFolderNode(selectedNode)) {
+        return selectedNode.key;
+      }
+      const parentKey = findParentKeyInTree(favoritesTree, selectedKey);
+      return parentKey || FAVORITES_ROOT_KEY;
+    }
+
+    const selectedNode = findNodeByKey(nodes, selectedKey);
+    if (!selectedNode) return null;
+    if (isTreeFolderNode(selectedNode) || isVaultRoot(selectedNode) || selectedNode.droppable) {
+      return selectedNode.key;
+    }
+    const parentKey = findParentKeyInTree(nodes, selectedKey);
+    return parentKey ?? null;
+  }, [
+    showFavoritesView,
+    viewMode,
+    connectionsLayout,
+    connectionsBrowseStack,
+    getSelectedSidebarKey,
+    findNodeByKey,
+    favoritesTree,
+    findParentKeyInTree,
+    nodes
+  ]);
+
+  // Crear carpeta al instante en el árbol y editar el nombre en la fila.
+  // Sin parentKey explícito, usa la selección actual de la sidebar.
+  const createFolderInSidebar = useCallback((explicitParentKey) => {
+    const themeKey = (activeTreeAppearance.iconTheme || 'nord').toLowerCase();
+    const themeColor = getThemeDefaultColor(themeKey);
+    const parentKey = resolveParentKeyForNewFolder(explicitParentKey);
+    const inFavorites = showFavoritesView && viewMode === 'connections';
+
+    if (inFavorites || isFavoritesRootKey(parentKey) || isFavoriteGroupFolderKey(parentKey)) {
+      try {
+        if (!showFavoritesView) {
+          setViewMode('connections');
+          setShowFavoritesView(true);
+        }
+        const resolvedParentKey = isFavoritesRootKey(parentKey) || isFavoriteGroupFolderKey(parentKey)
+          ? parentKey
+          : (parentKey || FAVORITES_ROOT_KEY);
+        const parentId = isFavoriteGroupFolderKey(resolvedParentKey)
+          ? getFavoriteGroupIdFromKey(resolvedParentKey)
+          : null;
+        const siblingGroups = (favoriteGroupsStore.getUserGroups?.() || [])
+          .filter((group) => (group.parentId || null) === (parentId || null))
+          .map((group) => ({ name: group.name }));
+        const label = getUniqueSiblingLabel(siblingGroups);
+        const group = favoriteGroupsStore.createGroup({
+          name: label,
+          color: themeColor,
+          icon: 'pi-folder',
+          parentId
+        });
+        bumpFavoritesRevision();
+        const newKey = `__fav_group__${group.id}`;
+        if (resolvedParentKey && !isFavoritesRootKey(resolvedParentKey)) {
+          setExpandedKeys((prev) => ({ ...(prev || {}), [resolvedParentKey]: true }));
+        }
+        setSelectedNodeKey(newKey);
+        startInlineFolderRename(newKey, label);
+      } catch (error) {
+        showToast && showToast({
+          severity: 'error',
+          summary: 'Error',
+          detail: error?.message || 'No se pudo crear la carpeta de favoritos',
+          life: 3000
+        });
+      }
+      return;
+    }
+
+    const nodesCopy = deepCopy(nodes);
+    const siblings = parentKey == null
+      ? nodesCopy
+      : (findNodeByKey(nodesCopy, parentKey)?.children || []);
+    const label = getUniqueSiblingLabel(siblings);
+    const newKey = `node_${Date.now()}_${Math.floor(Math.random() * 1000000)}`;
+    const newFolder = {
+      key: newKey,
+      label,
+      droppable: true,
+      children: [],
+      uid: newKey,
+      createdAt: new Date().toISOString(),
+      isUserCreated: true,
+      color: themeColor,
+      folderIcon: null,
+      leaf: false
+    };
+
+    if (parentKey == null) {
+      nodesCopy.push(newFolder);
+    } else {
+      const parentNode = findNodeByKey(nodesCopy, parentKey);
+      if (!parentNode) {
+        showToast && showToast({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'No se pudo crear la carpeta',
+          life: 3000
+        });
+        return;
+      }
+      parentNode.children = parentNode.children || [];
+      parentNode.children.unshift(newFolder);
+      setExpandedKeys((prev) => ({ ...(prev || {}), [parentKey]: true }));
+    }
+
+    setNodes(() => logSetNodes('Sidebar-CreateFolder', nodesCopy));
+    setSelectedNodeKey(newKey);
+    startInlineFolderRename(newKey, label);
+  }, [
+    activeTreeAppearance.iconTheme,
+    resolveParentKeyForNewFolder,
+    showFavoritesView,
+    viewMode,
+    getUniqueSiblingLabel,
+    bumpFavoritesRevision,
+    setExpandedKeys,
+    setSelectedNodeKey,
+    startInlineFolderRename,
+    deepCopy,
+    nodes,
+    findNodeByKey,
+    setNodes,
+    showToast
+  ]);
+
+  // Editar carpeta existente (diálogo)
   const createNewFolder = () => {
     if (!folderName.trim()) {
       showToast && showToast({ severity: 'error', summary: 'Error', detail: 'El nombre de carpeta no puede estar vacío', life: 3000 });
@@ -1554,7 +1829,7 @@ const Sidebar = React.memo(({
       setNodes(() => logSetNodes('Sidebar', updatedNodes));
       showToast && showToast({ severity: 'success', summary: 'Éxito', detail: `Carpeta "${folderName}" actualizada`, life: 3000 });
     } else {
-      // Modo creación: crear nueva carpeta
+      // Fallback creación vía diálogo (p.ej. rutas legacy)
       const newKey = `node_${Date.now()}_${Math.floor(Math.random() * 1000000)}`;
       const newFolder = {
         key: newKey,
@@ -1566,7 +1841,7 @@ const Sidebar = React.memo(({
         isUserCreated: true,
         color: folderColor,
         folderIcon: folderIcon || 'general',
-        leaf: false // Asegurar que nuevas carpetas acepten drops
+        leaf: false
       };
 
       if (parentNodeKey === null) {
@@ -1588,6 +1863,7 @@ const Sidebar = React.memo(({
     setShowFolderDialog(false);
     setFolderName('');
     setFolderColor(getThemeDefaultColor((activeTreeAppearance.iconTheme || 'nord').toLowerCase()));
+    setFolderIcon(null);
     setParentNodeKey(null);
     setEditingNode(null);
   };
@@ -1736,17 +2012,7 @@ const Sidebar = React.memo(({
       sidebarCallbacksRef.current = {
         ...sidebarCallbacksRef.current,
         createFolder: (parentKey) => {
-          if (isFavoritesRootKey(parentKey) || isFavoriteGroupFolderKey(parentKey)) {
-            setViewMode('connections');
-            setShowFavoritesView(true);
-            setParentNodeKey(parentKey || FAVORITES_ROOT_KEY);
-            setEditingNode(null);
-            setShowFolderDialog(true);
-            return;
-          }
-          setParentNodeKey(parentKey);
-          setEditingNode(null);
-          setShowFolderDialog(true);
+          createFolderInSidebar(parentKey ?? null);
         },
 
         duplicateSSH: (node) => {
@@ -2153,7 +2419,8 @@ const Sidebar = React.memo(({
       };
     }
   }, [nodes, setShowFolderDialog, deepCopy, findNodeByKey, showToast, confirmDialog,
-    setEditingNode, setFolderName, setParentNodeKey, setNodes, openEditSSHDialog, bumpFavoritesRevision]);
+    setEditingNode, setFolderName, setParentNodeKey, setNodes, openEditSSHDialog, bumpFavoritesRevision,
+    createFolderInSidebar]);
 
 
 
@@ -2223,6 +2490,7 @@ const Sidebar = React.memo(({
     const isSSHTunnel = actionNode.data && actionNode.data.type === 'ssh-tunnel';
     // Icono según tema seleccionado para la sidebar
     let icon = null;
+    let folderBadge = false;
     const themeKey = (activeTreeAppearance.iconTheme || 'nord').toLowerCase();
     const themeIcons = iconThemes[themeKey]?.icons || iconThemes['nord'].icons;
 
@@ -2349,16 +2617,16 @@ const Sidebar = React.memo(({
       const isFavoritesTreeView = showFavoritesView && viewMode === 'connections';
       const keepOwnFolderIcon = node.isFavoriteFolderShortcut || node.isFavoriteFolderProjection;
       if (isFavoritesTreeView && !keepOwnFolderIcon) {
+        folderBadge = true;
         const cacheKey = `fav-folder-${folderIconSize}`;
         icon = getCachedIcon(cacheKey, () => <FolderIconRenderer preset={FolderIconPresets.FAVORITES} pixelSize={folderIconSize} />);
-      } else if (node.data?.customIcon && node.data.customIcon !== 'default' && FolderIconPresets[node.data.customIcon.toUpperCase()]) {
-        const preset = FolderIconPresets[node.data.customIcon.toUpperCase()];
-        const cacheKey = `folder-custom-${node.data.customIcon}-${folderIconSize}`;
-        icon = getCachedIcon(cacheKey, () => <FolderIconRenderer preset={preset} pixelSize={folderIconSize} />);
-      } else if (node.folderIcon && node.folderIcon !== 'general' && FolderIconPresets[node.folderIcon.toUpperCase()]) {
-        const preset = FolderIconPresets[node.folderIcon.toUpperCase()];
-        const cacheKey = `folder-custom-${node.folderIcon}-${folderIconSize}`;
-        icon = getCachedIcon(cacheKey, () => <FolderIconRenderer preset={preset} pixelSize={folderIconSize} />);
+      } else if (resolveFolderPreset(node.folderIcon) || resolveFolderPreset(node.data?.customIcon)) {
+        const preset = resolveFolderPreset(node.folderIcon) || resolveFolderPreset(node.data?.customIcon);
+        folderBadge = true;
+        const cacheKey = `folder-badge-${preset.id}-${folderIconSize}`;
+        icon = getCachedIcon(cacheKey, () => (
+          <FolderIconRenderer preset={preset} pixelSize={folderIconSize} />
+        ));
       } else {
         const hasCustomColor = node.color && !isDefaultThemeColor(node.color);
         const folderColor = hasCustomColor ? node.color : getThemeDefaultColor(themeKey);
@@ -2394,10 +2662,9 @@ const Sidebar = React.memo(({
     }
 
     // Detectar si tiene icono personalizado (para ajustar alineación del texto)
-    const hasCustomFolderIcon = isFolder && node.folderIcon && node.folderIcon !== 'general' && FolderIconPresets[node.folderIcon.toUpperCase()];
     const isConnection = !isFolder && (isSSH || isRDP || isVNC || isFileConnection || isSSHTunnel);
     const hasOpenSession = isConnection && openSessionNodeKeys?.has?.(actionNode.key);
-    const iconSlotUsesBadge = hasCustomFolderIcon;
+    const iconSlotUsesBadge = folderBadge;
     const showTunnelActiveDot = isSSHTunnel && node.data?.tunnelStatus === 'active';
     const iconSlotSize = isFolder ? (folderIconSize || 20) : (connectionIconSize || 20);
     const iconSlotClass = [
@@ -2405,8 +2672,10 @@ const Sidebar = React.memo(({
       iconSlotUsesBadge ? 'sidebar-node-icon-slot--badge' : ''
     ].filter(Boolean).join(' ');
 
+    const isInlineRenaming = inlineRenamingKey === node.key;
+
     const handleFolderRowClick = (e) => {
-      if (!isFolder) return;
+      if (!isFolder || isInlineRenaming) return;
       // Evitar conflicto con acciones específicas dentro del nodo (ej: refresh Wallix)
       if (e.target && typeof e.target.closest === 'function' && e.target.closest('.pi-refresh')) return;
       setExpandedKeys((prev) => {
@@ -2565,15 +2834,47 @@ const Sidebar = React.memo(({
           )}
 
         </span>
-        <span className="node-label" style={{
-          flex: 1,
-          marginLeft: (isSSH || isRDP || isVNC) && themeKey === 'nodetermbasic' ? '6px' : '0px',
-          margin: 0,
-          padding: 0,
-          lineHeight: 'normal',
-          fontFamily: sidebarTypographyStyle.fontFamily,
-          fontSize: sidebarTypographyStyle['--sidebar-font-size']
-        }}>{node.label}</span>
+        {isInlineRenaming ? (
+          <InputText
+            ref={inlineRenameInputRef}
+            value={inlineRenameValue}
+            onChange={(e) => setInlineRenameValue(e.target.value)}
+            onClick={(e) => e.stopPropagation()}
+            onKeyDown={(e) => {
+              e.stopPropagation();
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                commitInlineFolderRename();
+                e.currentTarget.blur();
+              } else if (e.key === 'Escape') {
+                e.preventDefault();
+                cancelInlineFolderRename();
+                e.currentTarget.blur();
+              }
+            }}
+            onBlur={commitInlineFolderRename}
+            className="sidebar-inline-rename-input"
+            style={{
+              flex: 1,
+              minWidth: 0,
+              height: 22,
+              padding: '0 4px',
+              fontSize: 'inherit',
+              fontFamily: 'inherit',
+              marginLeft: (isSSH || isRDP || isVNC) && themeKey === 'nodetermbasic' ? '6px' : '0px'
+            }}
+          />
+        ) : (
+          <span className="node-label" style={{
+            flex: 1,
+            marginLeft: (isSSH || isRDP || isVNC) && themeKey === 'nodetermbasic' ? '6px' : '0px',
+            margin: 0,
+            padding: 0,
+            lineHeight: 'normal',
+            fontFamily: sidebarTypographyStyle.fontFamily,
+            fontSize: sidebarTypographyStyle['--sidebar-font-size']
+          }}>{node.label}</span>
+        )}
         {/* Indicador derecho: misma columna que el refresco Wallix */}
         {(hasOpenSession || showTunnelActiveDot) && (
           <span
@@ -2722,8 +3023,6 @@ const Sidebar = React.memo(({
 
   const [documentsTreeAllExpanded, setDocumentsTreeAllExpanded] = useState(true);
   const [documentsNotesLayout, setDocumentsNotesLayout] = useState(readSavedNotesLayout);
-  const [connectionsLayout, setConnectionsLayout] = useState(readSavedConnectionsLayout);
-  const [connectionsBrowseStack, setConnectionsBrowseStack] = useState([]);
   const [passwordsTreeAllExpanded, setPasswordsTreeAllExpanded] = useState(false);
 
   // Solo la sidebar principal persiste; el launcher refleja la misma vista vía LS + evento.
@@ -3020,7 +3319,7 @@ const Sidebar = React.memo(({
           <button
             type="button"
             className="sidebar-panel-toolbar-btn"
-            onClick={() => { setParentNodeKey(null); setEditingNode(null); setShowFolderDialog(true); }}
+            onClick={() => createFolderInSidebar()}
             title={t('tooltips.createFolder')}
             aria-label={t('tooltips.createFolder')}
           >
@@ -3057,7 +3356,7 @@ const Sidebar = React.memo(({
           <button
             type="button"
             className="sidebar-panel-toolbar-btn"
-            onClick={() => { setParentNodeKey(FAVORITES_ROOT_KEY); setEditingNode(null); setShowFolderDialog(true); }}
+            onClick={() => createFolderInSidebar()}
             title={t('tooltips.createFolder')}
             aria-label={t('tooltips.createFolder')}
           >
@@ -3285,11 +3584,7 @@ const Sidebar = React.memo(({
                   }
                 }}
                 secondaryLabel="Nueva carpeta"
-                onSecondaryAction={() => {
-                  setParentNodeKey(null);
-                  setEditingNode(null);
-                  setShowFolderDialog(true);
-                }}
+                onSecondaryAction={() => createFolderInSidebar(null)}
               />
             )
           ) : (
