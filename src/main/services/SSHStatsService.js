@@ -6,6 +6,74 @@
 const { parseDfOutput, parseNetDev, sendToRenderer } = require('../utils');
 const { resolveOutputSender } = require('./TabOutputTarget');
 
+function isIpv4Token(value) {
+  if (!/^(\d{1,3}\.){3}\d{1,3}$/.test(value)) return false;
+  return value.split('.').every((octet) => {
+    const n = Number(octet);
+    return Number.isInteger(n) && n >= 0 && n <= 255;
+  });
+}
+
+function isIpv6Token(value) {
+  if (!value || !value.includes(':')) return false;
+  const colons = value.match(/:/g);
+  return !!colons && colons.length >= 2 && /^[0-9a-f:]+$/i.test(value);
+}
+
+/** Primera IPv4 usable de la línea. IPv6 solo si no hay ninguna IPv4. */
+function pickDisplayIp(tokens) {
+  const list = (tokens || [])
+    .map((token) => String(token || '').replace(/%.*$/, '').replace(/\/\d+$/, ''))
+    .filter(Boolean);
+
+  const v4 = list.filter((token) => (
+    isIpv4Token(token)
+    && token !== '0.0.0.0'
+    && token !== '127.0.0.1'
+    && !token.startsWith('169.254.')
+  ));
+  if (v4.length > 0) return v4[0];
+
+  const v6 = list.filter((token) => {
+    if (!isIpv6Token(token)) return false;
+    const lower = token.toLowerCase();
+    return lower !== '::1' && !lower.startsWith('fe80:');
+  });
+  if (v6.length === 0) return null;
+  return v6.find((token) => !/^[fc][cd]/i.test(token)) || v6[0];
+}
+
+/** Una sola unidad: 1d, 20h, 12m. */
+function formatUptimeParts(days, hours, minutes) {
+  if (days > 0) return `${days}d`;
+  if (hours > 0) return `${hours}h`;
+  return `${minutes}m`;
+}
+
+/**
+ * `uptime` imprime menos de un día como HH:MM (p. ej. "20:09"), igual que un reloj.
+ */
+function formatProcUptime(line) {
+  if (!line || !/\bup\b/i.test(line)) return null;
+  const afterUp = line.split(/\bup\s+/i)[1] || '';
+  const segment = afterUp
+    .split(/\bload average\b/i)[0]
+    .replace(/,?\s+\d+\s+users?\b.*$/i, '')
+    .trim()
+    .replace(/,\s*$/, '');
+  if (!segment) return null;
+
+  const dayMatch = segment.match(/(\d+)\s+(?:days?|d[ií]as?|jours?|tage?)\b/i);
+  const hmMatch = segment.match(/(\d{1,3}):(\d{2})/);
+  const minMatch = segment.match(/(\d+)\s*min\b/i);
+  if (!dayMatch && !hmMatch && !minMatch) return segment;
+
+  const days = dayMatch ? parseInt(dayMatch[1], 10) : 0;
+  const hours = hmMatch ? parseInt(hmMatch[1], 10) : 0;
+  const minutes = hmMatch ? parseInt(hmMatch[2], 10) : (minMatch ? parseInt(minMatch[1], 10) : 0);
+  return formatUptimeParts(days, hours, minutes);
+}
+
 class SSHStatsService {
   constructor() {
     this.activeStatsTabId = null;
@@ -354,14 +422,8 @@ class SSHStatsService {
    * Parsea uptime
    */
   parseUptime(parts) {
-    const uptimeLine = parts.find(line => line.includes(' up '));
-
-    if (!uptimeLine) {
-      return 'N/A';
-    }
-
-    const match = uptimeLine.match(/up (.*?),/);
-    return match && match[1] ? match[1].trim() : 'N/A';
+    const uptimeLine = parts.find(line => line.includes(' up ') || /\bup\s+/i.test(line));
+    return formatProcUptime(uptimeLine) || 'N/A';
   }
 
   /**
@@ -470,18 +532,13 @@ class SSHStatsService {
       return fallbackHost;
     }
 
-    // Buscar desde el final una linea con IP valida para soportar bloques extra al final.
+    // hostname -I lista todas las direcciones; la última suele ser IPv6.
+    // Se prefiere la primera IPv4 usable de esa línea.
     for (let i = parts.length - 1; i >= 0; i--) {
       const line = (parts[i] || '').trim();
-      if (!line) continue;
-      const ipCandidates = line
-        .split(/\s+/)
-        .filter(s => s && s !== '127.0.0.1' && s !== '::1')
-        .filter(s => /^(\d{1,3}\.){3}\d{1,3}$/.test(s) || /^[0-9a-f:]+$/i.test(s));
-
-      if (ipCandidates.length > 0) {
-        return ipCandidates[ipCandidates.length - 1];
-      }
+      if (!line || line.startsWith('---')) continue;
+      const picked = pickDisplayIp(line.split(/\s+/));
+      if (picked) return picked;
     }
 
     return fallbackHost;
@@ -534,10 +591,8 @@ class SSHStatsService {
       const ipLine = parts[hostnameLineIndex + 1]?.trim() || '';
 
       if (ipLine) {
-        const ipCandidates = ipLine.split(/\s+/).filter(s => s && s !== '127.0.0.1' && s !== '::1');
-        if (ipCandidates.length > 0) {
-          return ipCandidates[ipCandidates.length - 1];
-        }
+        const picked = pickDisplayIp(ipLine.split(/\s+/));
+        if (picked) return picked;
       }
     }
 

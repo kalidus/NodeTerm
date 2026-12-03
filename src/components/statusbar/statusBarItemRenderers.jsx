@@ -292,7 +292,7 @@ export function createStatusBarItemRenderers(ctx) {
     uptime: () => {
       if (!uptime) return null;
       return (
-        <div key="uptime" className="status-bar-section">
+        <div key="uptime" className="status-bar-section" title="Tiempo de actividad">
           <span className="status-bar-icon" style={currentIconTheme.colors.uptime ? { color: currentIconTheme.colors.uptime } : undefined}>
             {currentIconTheme.icons.uptime}
           </span>

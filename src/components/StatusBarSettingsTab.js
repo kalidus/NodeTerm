@@ -330,7 +330,7 @@ const StatusBarSettingsTab = ({
         return (
           <div key="uptime" className="nt-statusbar-preview__item">
             <Icon name="Clock" size={11} style={{ color: previewColors.iconColor }} />
-            <span>3d 12h</span>
+            <span>3d</span>
           </div>
         );
       case 'ip':

@@ -187,13 +187,80 @@ function readNetRaw() {
   } catch (_) { return []; }
 }
 
+function isIpv4Family(addr) {
+  return !!addr && (addr.family === 'IPv4' || addr.family === 4);
+}
+
+function isIpv6Family(addr) {
+  return !!addr && (addr.family === 'IPv6' || addr.family === 6);
+}
+
+function ifacePriorityPenalty(name) {
+  const n = String(name || '').toLowerCase();
+  if (n === 'lo' || n === 'loopback') return 100;
+  if (/(docker|veth|virbr|br-|cni|flannel|cali|podman|vbox|vmnet|virtualbox|vmware|hyper-v|vethernet|wsl|tailscale|zerotier|^zt|tun|tap|^wg|ppp|bluetooth)/.test(n)) {
+    return 40;
+  }
+  return 0;
+}
+
+// Interfaz de la ruta por defecto (métrica más baja). Solo Linux, sin subprocesos.
+function readDefaultRouteIface() {
+  if (process.platform !== 'linux') return '';
+  try {
+    const lines = fs.readFileSync('/proc/net/route', 'utf8').split('\n').slice(1);
+    let bestName = '';
+    let bestMetric = Infinity;
+    for (const line of lines) {
+      const cols = line.trim().split(/\s+/);
+      if (cols.length < 7 || cols[1] !== '00000000') continue;
+      const metric = parseInt(cols[6], 10);
+      if (!Number.isFinite(metric) || metric >= bestMetric) continue;
+      bestMetric = metric;
+      bestName = cols[0];
+    }
+    return bestName;
+  } catch (_) {
+    return '';
+  }
+}
+
+function pickPrimaryIp(ifaces, preferredIface) {
+  let bestIp = '';
+  let bestScore = -Infinity;
+  for (const iface of ifaces) {
+    const ip4 = iface.ip4 && iface.ip4 !== '0.0.0.0' && !iface.ip4.startsWith('169.254.') ? iface.ip4 : '';
+    const ip6raw = String(iface.ip6 || '').toLowerCase();
+    const ip6 = iface.ip6 && ip6raw !== '::1' && !ip6raw.startsWith('fe80:') ? iface.ip6 : '';
+    const ip = ip4 || ip6;
+    if (!ip) continue;
+    let score = ip4 ? 100 : 10;
+    if (preferredIface && iface.iface === preferredIface && ip4) score += 50;
+    score -= ifacePriorityPenalty(iface.iface);
+    if (score > bestScore) {
+      bestScore = score;
+      bestIp = ip;
+    }
+  }
+  return bestIp;
+}
+
+function formatUptimeSeconds(totalSeconds) {
+  const s = Math.max(0, Math.floor(Number(totalSeconds) || 0));
+  const days = Math.floor(s / 86400);
+  if (days > 0) return `${days}d`;
+  const hours = Math.floor((s % 86400) / 3600);
+  if (hours > 0) return `${hours}h`;
+  return `${Math.floor((s % 3600) / 60)}m`;
+}
+
 // ── IPs desde os.networkInterfaces() (sin subprocesos) ──
 function readNetIfaces() {
   try {
     return Object.entries(os.networkInterfaces() || {}).reduce((acc, [name, addrs]) => {
       if (!addrs) return acc;
-      const ip4 = addrs.find(a => a.family === 'IPv4' && !a.internal)?.address || '';
-      const ip6 = addrs.find(a => a.family === 'IPv6' && !a.internal)?.address || '';
+      const ip4 = addrs.find(a => isIpv4Family(a) && !a.internal)?.address || '';
+      const ip6 = addrs.find(a => isIpv6Family(a) && !a.internal && !String(a.address || '').toLowerCase().startsWith('fe80:'))?.address || '';
       if (ip4 || ip6) {
         const mac = addrs.find(a => a.mac && a.mac !== '00:00:00:00:00:00')?.mac || '';
         acc.push({ iface: name, ip4, ip6, mac, operstate: 'unknown', rx_speed: 0, tx_speed: 0 });
@@ -207,9 +274,7 @@ async function getSystemStats() {
   // Uptime
   let uptime = '';
   try {
-    const s = os.uptime();
-    const d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60);
-    uptime = d > 0 ? `${d} ${d === 1 ? 'day' : 'days'}, ${h}:${String(m).padStart(2, '0')}` : `${h}:${String(m).padStart(2, '0')}`;
+    uptime = formatUptimeSeconds(os.uptime());
   } catch (_) {}
 
   const stats = {
@@ -301,8 +366,8 @@ async function getSystemStats() {
     }
     lastNetStats = netRaw;
     lastNetTime = now;
-    const primary = ifaceAddrs[0];
-    if (primary?.ip4 || primary?.ip6) stats.ip = primary.ip4 || primary.ip6;
+    const primaryIp = pickPrimaryIp(ifaceAddrs, readDefaultRouteIface());
+    if (primaryIp) stats.ip = primaryIp;
   } catch (_) {}
 
   // ── Temperatura CPU (/sys/class/thermal — sin subprocesos) ──
