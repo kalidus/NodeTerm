@@ -1555,7 +1555,8 @@ const MainContentArea = ({
   const SIDEBAR_WIDTH_KEY = 'nodeterm_sidebar_width_px';
   const SIDEBAR_DEFAULT_PX = 420;
   const SIDEBAR_MIN_PX = 180;
-  const SIDEBAR_MAX_PX = 720;
+  const SIDEBAR_MAX_PX = 2400;
+  const MAIN_CONTENT_MIN_PX = 240;
   const readSidebarWidthPx = () => {
     try {
       const n = Number(localStorage.getItem(SIDEBAR_WIDTH_KEY));
@@ -1564,10 +1565,8 @@ const MainContentArea = ({
     return SIDEBAR_DEFAULT_PX;
   };
   const clampSidebarWidthPx = (px, splitterWidth) => {
-    const maxForWindow = Math.max(
-      SIDEBAR_MIN_PX,
-      Math.min(SIDEBAR_MAX_PX, Math.round((splitterWidth || 1200) * 0.55))
-    );
+    const available = Math.max(SIDEBAR_MIN_PX, (splitterWidth || 1200) - MAIN_CONTENT_MIN_PX);
+    const maxForWindow = Math.min(SIDEBAR_MAX_PX, available);
     return Math.min(maxForWindow, Math.max(SIDEBAR_MIN_PX, Math.round(px)));
   };
   const [sidebarWidthPx, setSidebarWidthPx] = React.useState(readSidebarWidthPx);
