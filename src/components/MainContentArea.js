@@ -2088,7 +2088,9 @@ const MainContentArea = ({
                             tab.type === 'document-folder' ||
                             tab.type === 'library-file' ||
                             tab.type === 'settings' ||
-                            tab.type === TAB_TYPES.SETTINGS;
+                            tab.type === TAB_TYPES.SETTINGS ||
+                            tab.type === 'tools-hub' ||
+                            tab.type === TAB_TYPES.TOOLS_HUB;
                           const nextTab = filteredTabs[idx + 1];
                           const nextIsUtilityOrHome = nextTab && (
                             nextTab.type === TAB_TYPES.HOME ||
@@ -2099,7 +2101,9 @@ const MainContentArea = ({
                             nextTab.type === 'document-folder' ||
                             nextTab.type === 'library-file' ||
                             nextTab.type === 'settings' ||
-                            nextTab.type === TAB_TYPES.SETTINGS
+                            nextTab.type === TAB_TYPES.SETTINGS ||
+                            nextTab.type === 'tools-hub' ||
+                            nextTab.type === TAB_TYPES.TOOLS_HUB
                           );
                           const isSegmentBoundary = Boolean(
                             nextTab && (
@@ -2404,7 +2408,7 @@ const MainContentArea = ({
                             contentVisibility: isActiveTab ? 'visible' : 'hidden',
                             zIndex: isActiveTab ? 1 : 0,
                             pointerEvents: isActiveTab ? 'auto' : 'none',
-                            background: ((tab.type === TAB_TYPES.HOME || tab.type === 'edit-connection' || tab.type === TAB_TYPES.NETWORK_TOOL || tab.type === 'network-tool' || tab.type === TAB_TYPES.FORENSICS || tab.type === 'forensics' || tab.type === TAB_TYPES.SETTINGS || tab.type === 'settings') && isActiveTab) ? 'var(--ui-content-bg, #1a1b26)' : 'transparent'
+                            background: ((tab.type === TAB_TYPES.HOME || tab.type === 'edit-connection' || tab.type === TAB_TYPES.NETWORK_TOOL || tab.type === 'network-tool' || tab.type === TAB_TYPES.TOOLS_HUB || tab.type === 'tools-hub' || tab.type === TAB_TYPES.FORENSICS || tab.type === 'forensics' || tab.type === TAB_TYPES.SETTINGS || tab.type === 'settings') && isActiveTab) ? 'var(--ui-content-bg, #1a1b26)' : 'transparent'
                           }}
                         >
                           <TabContentRenderer

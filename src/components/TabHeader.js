@@ -572,6 +572,10 @@ const TabHeader = React.memo(({
             <i className="pi pi-cog" style={{ fontSize: 'var(--ui-font-size, 14px)', marginRight: '6px', color: primaryColor, flexShrink: 0 }}></i>
           )}
 
+          {(tab.type === 'tools-hub' || tab.type === 'TOOLS_HUB') && (
+            <i className="pi pi-wrench" style={{ fontSize: 'var(--ui-font-size, 14px)', marginRight: '6px', color: primaryColor, flexShrink: 0 }}></i>
+          )}
+
           {/* Icono específico para splits */}
           {tab.type === 'split' && (
             <i className="pi pi-window-maximize" style={{ fontSize: 'var(--ui-font-size, 14px)', marginRight: '6px', color: '#007ad9', flexShrink: 0 }}></i>

@@ -35,7 +35,6 @@ const LazyFolderDialog = React.lazy(() =>
 const LazyPasswordManagerSidebar = React.lazy(() => import('./PasswordManagerSidebar'));
 const LazyDocumentsSidebar = React.lazy(() => import('./DocumentsSidebar'));
 const LazyLocalFileExplorerSidebar = React.lazy(() => import('./LocalFileExplorerSidebar'));
-const LazyToolsSidebar = React.lazy(() => import('./ToolsSidebar'));
 const LazySettingsSidebar = React.lazy(() => import('./SettingsSidebar'));
 import { getFavorites, isFavorite, onUpdate as onFavoritesUpdate, removeFavorite, removeFavoritesForTreeNode } from '../utils/connectionStore';
 import favoriteGroupsStore from '../utils/favoriteGroupsStore';
@@ -332,7 +331,6 @@ const Sidebar = React.memo(({
   const favoritesAppearance = sectionAppearance.resolve('favorites');
   const passwordsAppearance = sectionAppearance.resolve('passwords');
   const documentsAppearance = sectionAppearance.resolve('documents');
-  const toolsAppearance = sectionAppearance.resolve('tools');
   const settingsAppearance = sectionAppearance.resolve('settings');
   const viewingFavoritesTree = showFavoritesView && viewMode === 'connections';
   const activeTreeAppearance = viewingFavoritesTree ? favoritesAppearance : connectionsAppearance;
@@ -525,14 +523,12 @@ const Sidebar = React.memo(({
     const warmSecondarySidebars = () => {
       import('./PasswordManagerSidebar').catch(() => {});
       import('./DocumentsSidebar').catch(() => {});
-      import('./ToolsSidebar').catch(() => {});
       import('./LocalFileExplorerSidebar').catch(() => {});
       import('./SettingsSidebar').catch(() => {});
       setMountedSidebarViews((prev) => {
         const next = new Set(prev);
         next.add('passwords');
         next.add('documents');
-        next.add('tools');
         next.add('localExplorer');
         next.add('settings');
         return next;
@@ -2973,7 +2969,6 @@ const Sidebar = React.memo(({
   // 'connections' | 'favorites' | 'documents' | 'passwords' | 'settings'
   const activeTab = (() => {
     if (viewMode === 'localExplorer') return null; // este modo oculta las pestañas
-    if (viewMode === 'tools') return 'tools';
     if (viewMode === 'documents') return 'documents';
     if (viewMode === 'passwords') return 'passwords';
     if (viewMode === 'settings') return 'settings';
@@ -3050,7 +3045,7 @@ const Sidebar = React.memo(({
     });
   }, [displayNodes]);
   const [passwordsVaultLayout, setPasswordsVaultLayout] = useState(readSavedVaultLayout);
-  const [toolsTreeAllExpanded, setToolsTreeAllExpanded] = useState(true);
+  const [toolsHubActive, setToolsHubActive] = useState(false);
   const [settingsTreeAllExpanded, setSettingsTreeAllExpanded] = useState(true);
 
   useEffect(() => {
@@ -3069,8 +3064,8 @@ const Sidebar = React.memo(({
     const onConnectionsLayoutState = (e) => {
       if (isConnectionsLayout(e.detail?.layout)) setConnectionsLayout(e.detail.layout);
     };
-    const onToolsExpandState = (e) => {
-      if (typeof e.detail?.allExpanded === 'boolean') setToolsTreeAllExpanded(e.detail.allExpanded);
+    const onToolsHubVisibility = (e) => {
+      setToolsHubActive(!!e.detail?.active);
     };
     const onSettingsExpandState = (e) => {
       if (typeof e.detail?.allExpanded === 'boolean') setSettingsTreeAllExpanded(e.detail.allExpanded);
@@ -3080,7 +3075,7 @@ const Sidebar = React.memo(({
     window.addEventListener('passwords-sidebar:expand-state', onPassExpandState);
     window.addEventListener('passwords-sidebar:layout-state', onPassLayoutState);
     window.addEventListener('connections-sidebar:layout-state', onConnectionsLayoutState);
-    window.addEventListener('tools-sidebar:expand-state', onToolsExpandState);
+    window.addEventListener('tools-hub:visibility', onToolsHubVisibility);
     window.addEventListener('settings-sidebar:expand-state', onSettingsExpandState);
     return () => {
       window.removeEventListener('documents-sidebar:expand-state', onDocExpandState);
@@ -3088,7 +3083,7 @@ const Sidebar = React.memo(({
       window.removeEventListener('passwords-sidebar:expand-state', onPassExpandState);
       window.removeEventListener('passwords-sidebar:layout-state', onPassLayoutState);
       window.removeEventListener('connections-sidebar:layout-state', onConnectionsLayoutState);
-      window.removeEventListener('tools-sidebar:expand-state', onToolsExpandState);
+      window.removeEventListener('tools-hub:visibility', onToolsHubVisibility);
       window.removeEventListener('settings-sidebar:expand-state', onSettingsExpandState);
     };
   }, []);
@@ -3097,19 +3092,15 @@ const Sidebar = React.memo(({
     ? documentsTreeAllExpanded
     : activeTab === 'passwords'
       ? passwordsTreeAllExpanded
-      : activeTab === 'tools'
-        ? toolsTreeAllExpanded
-        : activeTab === 'settings'
-          ? settingsTreeAllExpanded
-          : allExpanded;
+      : activeTab === 'settings'
+        ? settingsTreeAllExpanded
+        : allExpanded;
 
   const handleToolbarExpandAll = useCallback(() => {
     if (activeTab === 'documents') {
       window.dispatchEvent(new CustomEvent('documents-sidebar:toggle-expand-all'));
     } else if (activeTab === 'passwords') {
       window.dispatchEvent(new CustomEvent('passwords-sidebar:toggle-expand-all'));
-    } else if (activeTab === 'tools') {
-      window.dispatchEvent(new CustomEvent('tools-sidebar:toggle-expand-all'));
     } else if (activeTab === 'settings') {
       window.dispatchEvent(new CustomEvent('settings-sidebar:toggle-expand-all'));
     } else if (activeTab === 'connections' || activeTab === 'favorites') {
@@ -3249,7 +3240,6 @@ const Sidebar = React.memo(({
     || activeTab === 'favorites'
     || activeTab === 'documents'
     || activeTab === 'passwords'
-    || activeTab === 'tools'
     || activeTab === 'settings';
 
   const createTabGroupBtn = (
@@ -3854,29 +3844,6 @@ const Sidebar = React.memo(({
         </div>
       )}
 
-      {(viewMode === 'tools' || mountedSidebarViews.has('tools')) && (
-        <div style={{ display: viewMode === 'tools' ? 'flex' : 'none', flexDirection: 'column', flex: 1, minHeight: 0 }}>
-        <Suspense fallback={<TabChunkFallback />}>
-          <LazyToolsSidebar
-            onOpenTool={(toolId, toolLabel, mode) => {
-              window.dispatchEvent(new CustomEvent('open-network-tool', {
-                detail: { toolId, toolLabel, mode: mode || 'reuse' }
-              }));
-            }}
-            iconTheme={toolsAppearance.iconTheme}
-            iconSize={iconSize}
-            folderIconSize={folderIconSize}
-            connectionIconSize={connectionIconSize}
-            explorerFont={explorerFont}
-            explorerFontSize={explorerFontSize}
-            treeTheme={toolsAppearance.treeTheme}
-            explorerFontColor={explorerFontColor}
-            onSessionOpened={notifySessionOpened}
-          />
-        </Suspense>
-        </div>
-      )}
-
       {(viewMode === 'settings' || mountedSidebarViews.has('settings')) && (
         <div style={{ display: viewMode === 'settings' ? 'flex' : 'none', flexDirection: 'column', flex: 1, minHeight: 0 }}>
         <Suspense fallback={<TabChunkFallback />}>
@@ -3910,6 +3877,11 @@ const Sidebar = React.memo(({
       return;
     }
 
+    if (sectionId === 'tools') {
+      window.dispatchEvent(new CustomEvent('open-tools-hub'));
+      return;
+    }
+
     if (sectionId === 'connections') {
       if (!sidebarCollapsed && viewMode === 'connections' && !showFavoritesView) {
         if (connectionsPane === 'explorer') {
@@ -3929,7 +3901,6 @@ const Sidebar = React.memo(({
     const sectionToViewMode = {
       passwords: 'passwords',
       documents: 'documents',
-      tools: 'tools',
       settings: 'settings',
     };
     const targetViewMode = sectionToViewMode[sectionId] || 'connections';
@@ -3955,7 +3926,6 @@ const Sidebar = React.memo(({
     if (sidebarCollapsed) return null;
     if (viewMode === 'documents') return 'documents';
     if (viewMode === 'passwords') return 'passwords';
-    if (viewMode === 'tools') return 'tools';
     if (viewMode === 'settings') return 'settings';
     if (showFavoritesView && viewMode === 'connections') return 'favorites';
     if (viewMode === 'connections') return 'connections';
@@ -3987,6 +3957,7 @@ const Sidebar = React.memo(({
       <SidebarIconRail
         orientation={embedded ? 'horizontal' : 'vertical'}
         activeSection={activeIconRailSection}
+        toolsHubActive={toolsHubActive}
         panelOpen={!sidebarCollapsed}
         onSectionClick={handleIconRailSectionClick}
         onSettingsClick={() => setShowSettingsDialog(true)}

@@ -34,6 +34,7 @@ import {
   LazyOpenNotebookTab,
   LazySSHTunnelTab,
   LazyNetworkToolTab,
+  LazyToolsHub,
   LazyForensicsTab,
   LazyTiptapDocumentEditor,
   LazyLibraryFileViewer,
@@ -1805,6 +1806,10 @@ const TabContentRendererInner = React.memo(({
 
   if (tab.type === 'open-notebook') {
     return <LazyOpenNotebookTab />;
+  }
+
+  if (tab.type === 'tools-hub' || tab.type === TAB_TYPES.TOOLS_HUB) {
+    return <LazyToolsHub tab={tab} isActiveTab={isActiveTab} />;
   }
 
   // Herramienta de red (network-tool)

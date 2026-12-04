@@ -743,8 +743,7 @@ export const useTabManagement = (toast, {
       // Cerrar pestañas de la biblioteca: notas y archivos (almacenadas en sshTabs)
       const newSshTabs = sshTabs.filter(t => t.key !== closedTab.key);
       setSshTabs(newSshTabs);
-    } else if (closedTab.type === 'network-tool') {
-      // Cerrar pestañas de herramientas de red (almacenadas en sshTabs)
+    } else if (closedTab.type === 'network-tool' || closedTab.type === 'tools-hub') {
       const newSshTabs = sshTabs.filter(t => t.key !== closedTab.key);
       setSshTabs(newSshTabs);
     } else if (closedTab.type === 'settings') {

@@ -47,6 +47,7 @@ export const LazyOpenClawTab = lazy(() => getChunk('OpenClawTab', () => import('
 export const LazyOpenNotebookTab = lazy(() => getChunk('OpenNotebookTab', () => import('./OpenNotebookTab')));
 export const LazySSHTunnelTab = lazy(() => getChunk('SSHTunnelTab', () => import('./SSHTunnelTab')));
 export const LazyNetworkToolTab = lazy(() => getChunk('NetworkToolTab', () => import('./NetworkToolTab')));
+export const LazyToolsHub = lazy(() => getChunk('ToolsHub', () => import('./tools/ToolsHub')));
 export const LazyForensicsTab = lazy(() => getChunk('ForensicsTab', () => import('./forensics/ForensicsTab')));
 export const LazyTiptapDocumentEditor = lazy(() => getChunk('TiptapDocumentEditor', () => import('./TiptapDocumentEditor')));
 export const LazyLibraryFileViewer = lazy(() => getChunk('LibraryFileViewer', () => import('./library/LibraryFileViewer')));
@@ -86,6 +87,7 @@ const CHUNK_LOADERS = {
   OpenNotebookTab: () => import('./OpenNotebookTab'),
   SSHTunnelTab: () => import('./SSHTunnelTab'),
   NetworkToolTab: () => import('./NetworkToolTab'),
+  ToolsHub: () => import('./tools/ToolsHub'),
   ForensicsTab: () => import('./forensics/ForensicsTab'),
   TiptapDocumentEditor: () => import('./TiptapDocumentEditor'),
   LibraryFileViewer: () => import('./library/LibraryFileViewer'),

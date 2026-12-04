@@ -11,7 +11,6 @@ import { SSHDialog, FolderDialog, GroupDialog, EditSSHConnectionDialog, EditRDPC
 // 🚀 OPTIMIZACIÓN: Carga diferida de diálogos pesados
 const SettingsDialog = React.lazy(() => import('./SettingsDialog'));
 const SyncSettingsDialog = React.lazy(() => import('./SyncSettingsDialog'));
-const NetworkToolsDialog = React.lazy(() => import('./NetworkToolsDialog'));
 const SSHTunnelDialog = React.lazy(() => import('./SSHTunnelDialog').then(m => ({ default: m.SSHTunnelDialog })));
 
 /**
@@ -46,8 +45,6 @@ const DialogsManager = ({
   setShowFileConnectionDialog,
   showProtocolSelectionDialog,
   setShowProtocolSelectionDialog,
-  showNetworkToolsDialog,
-  setShowNetworkToolsDialog,
 
   // Estados SSH Tunnel
   showSSHTunnelDialog,
@@ -864,16 +861,6 @@ const DialogsManager = ({
         iconTheme={iconThemeSidebar || iconTheme}
         initialCategory={protocolSelectionInitialCategory}
       />
-
-      {/* Diálogo de herramientas de red - solo se monta cuando es visible */}
-      {showNetworkToolsDialog && (
-        <React.Suspense fallback={null}>
-          <NetworkToolsDialog
-            visible={showNetworkToolsDialog}
-            onHide={() => setShowNetworkToolsDialog(false)}
-          />
-        </React.Suspense>
-      )}
 
       {/* Diálogo de túnel SSH */}
       {showSSHTunnelDialog && (

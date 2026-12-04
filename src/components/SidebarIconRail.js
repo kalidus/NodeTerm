@@ -26,6 +26,7 @@ const LAUNCHER_SECTION_IDS = new Set(['connections', 'passwords', 'documents', '
 const SidebarIconRail = React.memo(({
   activeSection,
   panelOpen,
+  toolsHubActive = false,
   onSectionClick,
   onSettingsClick,
   onAppMenuClick,
@@ -158,7 +159,9 @@ const SidebarIconRail = React.memo(({
       {/* Main sections */}
       <div className="sidebar-icon-rail-sections">
         {visibleSections.map(section => {
-          const isActive = panelOpen && activeSection === section.id;
+          const isActive = section.id === 'tools'
+            ? toolsHubActive || (panelOpen && activeSection === section.id)
+            : panelOpen && activeSection === section.id;
           const tooltip = section.labelKey ? t(section.labelKey) : section.label;
           const customIcon = railIcons[sessionActionIconTheme]?.[section.id];
           return (

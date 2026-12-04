@@ -57,7 +57,6 @@ export const useGlobalAppEvents = ({
   confirmDeleteNode,
   handleSaveFileConnectionToSidebar,
   openNewUnifiedConnectionDialog,
-  setShowNetworkToolsDialog,
   rdpTabs,
   findNodeByKey,
   toast,
@@ -1317,17 +1316,49 @@ export const useGlobalAppEvents = ({
     };
   }, [openNewUnifiedConnectionDialog, setShowUnifiedConnectionDialog]);
 
-  // 21. Abrir diálogo de herramientas de red
+  // 21. Abrir el hub de herramientas (la llave, el dock y el diálogo antiguo)
   useEffect(() => {
-    const handleOpenNetworkTools = () => {
-      setShowNetworkToolsDialog(true);
+    const openToolsHub = (toolId) => {
+      const allTabs = getAllTabs();
+      const existing = allTabs.find(t => t.type === TAB_TYPES.TOOLS_HUB || t.type === 'tools-hub');
+      if (existing) {
+        if (toolId) {
+          setSshTabs(prev => prev.map(t => t.key === existing.key ? { ...t, toolId } : t));
+        }
+        setOnCreateActivateTabKey(existing.key);
+        return;
+      }
+      const newTab = {
+        key: `tools-hub-${Date.now()}`,
+        label: i18n.t('tooltips.tools') || 'Herramientas',
+        type: TAB_TYPES.TOOLS_HUB,
+        toolId: toolId || null,
+        groupId: null,
+        createdAt: Date.now()
+      };
+      setSshTabs(prev => [newTab, ...prev]);
+      setLastOpenedTabKey(newTab.key);
+      setOnCreateActivateTabKey(newTab.key);
     };
 
-    window.addEventListener('open-network-tools-dialog', handleOpenNetworkTools);
-    return () => {
-      window.removeEventListener('open-network-tools-dialog', handleOpenNetworkTools);
+    const handleOpenToolsHub = (event) => openToolsHub(event.detail?.toolId);
+    const handleSelectTool = (event) => {
+      const toolId = event.detail?.toolId;
+      if (!toolId) return;
+      setSshTabs(prev => prev.map(t => (
+        t.type === TAB_TYPES.TOOLS_HUB || t.type === 'tools-hub' ? { ...t, toolId } : t
+      )));
     };
-  }, [setShowNetworkToolsDialog]);
+
+    window.addEventListener('open-tools-hub', handleOpenToolsHub);
+    window.addEventListener('open-network-tools-dialog', handleOpenToolsHub);
+    window.addEventListener('tools-hub:select', handleSelectTool);
+    return () => {
+      window.removeEventListener('open-tools-hub', handleOpenToolsHub);
+      window.removeEventListener('open-network-tools-dialog', handleOpenToolsHub);
+      window.removeEventListener('tools-hub:select', handleSelectTool);
+    };
+  }, [getAllTabs, setSshTabs, setLastOpenedTabKey, setOnCreateActivateTabKey]);
 
   // 22. Reactivación automática de rdpTabs
   useEffect(() => {
