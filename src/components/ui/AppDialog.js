@@ -55,16 +55,6 @@ export function AppDialogFooter({
     <div className="app-dialog-footer">
       <div className="app-dialog-footer-extra">{extra}</div>
       <div className="app-dialog-footer-actions">
-        {onCancel ? (
-          <Button
-            type="button"
-            label={cancelLabel}
-            icon={cancelIcon}
-            className="p-button-text app-dialog-btn-cancel"
-            onClick={onCancel}
-            disabled={cancelDisabled || loading}
-          />
-        ) : null}
         {onConfirm ? (
           <Button
             type="button"
@@ -74,6 +64,16 @@ export function AppDialogFooter({
             onClick={onConfirm}
             loading={loading}
             disabled={confirmDisabled || loading}
+          />
+        ) : null}
+        {onCancel ? (
+          <Button
+            type="button"
+            label={cancelLabel}
+            icon={cancelIcon}
+            className="p-button-text app-dialog-btn-cancel"
+            onClick={onCancel}
+            disabled={cancelDisabled || loading}
           />
         ) : null}
       </div>

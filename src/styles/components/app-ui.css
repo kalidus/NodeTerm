@@ -517,8 +517,38 @@
   color: var(--ui-dialog-text) !important;
 }
 
+.p-confirm-dialog.app-confirm-dialog .p-dialog-header {
+  border-bottom: 1px solid var(--ui-dialog-border) !important;
+  padding: var(--ui-space-3) var(--ui-space-4) !important;
+}
+
+.p-confirm-dialog.app-confirm-dialog .p-dialog-content {
+  padding: var(--ui-space-3) var(--ui-space-4) !important;
+}
+
+.p-confirm-dialog.app-confirm-dialog .p-dialog-footer {
+  border-top: 1px solid var(--ui-dialog-border) !important;
+  padding: var(--ui-space-2) var(--ui-space-4) !important;
+}
+
+.p-confirm-dialog.app-confirm-dialog .p-dialog-footer .app-dialog-footer {
+  margin-top: 0;
+}
+
+.p-confirm-dialog.app-confirm-dialog .p-dialog-footer button {
+  margin: 0 !important;
+}
+
 .p-confirm-dialog.app-confirm-dialog .p-confirm-dialog-message {
   color: var(--ui-dialog-text) !important;
+}
+
+.app-dialog-confirm-message {
+  margin: 0;
+  opacity: 0.85;
+  line-height: 1.45;
+  font-size: 0.9rem;
+  color: var(--ui-dialog-text);
 }
 
 /* ===== AppMenu surface (Overflow / Tab / Terminal / DOM) ===== */

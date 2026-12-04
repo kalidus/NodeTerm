@@ -4,6 +4,7 @@ import WallixRefreshDialog from '../WallixRefreshDialog';
 import { ConfirmDialog } from 'primereact/confirmdialog';
 import { Toast } from 'primereact/toast';
 import BrowserPopupModal from '../BrowserPopupModal';
+import { AppDialogConfirmHost } from '../ui/AppDialogConfirm';
 import { buildVaultFolderOptions } from '../../utils/importIntoVaultTree';
 
 // Lazy loaded dialogs
@@ -164,8 +165,11 @@ export const AppModals = ({
         />
       </Suspense>
 
-      {/* ConfirmDialog para confirmaciones globales */}
+      {/* ConfirmDialog legacy (por si algún sitio aún llama a confirmDialog de PrimeReact) */}
       <ConfirmDialog className="app-confirm-dialog" />
+
+      {/* Confirmaciones con el shell AppDialog (menú Salir, appConfirm, etc.) */}
+      <AppDialogConfirmHost />
 
       {/* Ventana emergente flotante del navegador para enlaces y previsualización */}
       <BrowserPopupModal />

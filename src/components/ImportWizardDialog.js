@@ -2836,13 +2836,6 @@ const ImportWizardDialog = ({
                 )}
             </div>
             <div className="app-dialog-footer-actions">
-                <Button
-                    label="Cancelar"
-                    icon="pi pi-times"
-                    className="p-button-text app-dialog-btn-cancel"
-                    onClick={handleClose}
-                    disabled={importing}
-                />
                 {currentStep < 2 && (
                     <Button
                         label="Siguiente"
@@ -2870,6 +2863,13 @@ const ImportWizardDialog = ({
                         onClick={handleClose}
                     />
                 )}
+                <Button
+                    label="Cancelar"
+                    icon="pi pi-times"
+                    className="p-button-text app-dialog-btn-cancel"
+                    onClick={handleClose}
+                    disabled={importing}
+                />
             </div>
         </div>
     );

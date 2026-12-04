@@ -828,9 +828,6 @@ export function EnhancedVNCForm({
               ) : null}
             </div>
             <div className="flex gap-2 align-items-center" style={{ flexWrap: 'wrap', marginLeft: 'auto' }}>
-              <button type="button" className="terminal-btn-text app-dialog-btn-cancel" onClick={onHide} disabled={busy}>
-                {tCommon('buttons.cancel').toUpperCase()}
-              </button>
               <button
                 type="submit"
                 className="terminal-btn-outline terminal-btn-submit app-dialog-btn-confirm"
@@ -842,6 +839,9 @@ export function EnhancedVNCForm({
                   : isEditMode
                     ? tCommon('buttons.save').toUpperCase()
                     : tCommon('buttons.connect').toUpperCase()}
+              </button>
+              <button type="button" className="terminal-btn-text app-dialog-btn-cancel" onClick={onHide} disabled={busy}>
+                {tCommon('buttons.cancel').toUpperCase()}
               </button>
             </div>
           </div>
@@ -896,9 +896,6 @@ export function EnhancedVNCForm({
               ) : null}
             </div>
             <div className="flex gap-2 align-items-center" style={{ flexWrap: 'wrap', marginLeft: 'auto' }}>
-              <button type="button" className="terminal-btn-text app-dialog-btn-cancel" onClick={onHide} disabled={busy}>
-                {tCommon('buttons.cancel').toUpperCase()}
-              </button>
               <button
                 type="submit"
                 className="terminal-btn-outline terminal-btn-submit app-dialog-btn-confirm"
@@ -913,6 +910,9 @@ export function EnhancedVNCForm({
                   : isEditMode
                     ? tCommon('buttons.save').toUpperCase()
                     : tCommon('buttons.connect').toUpperCase()}
+              </button>
+              <button type="button" className="terminal-btn-text app-dialog-btn-cancel" onClick={onHide} disabled={busy}>
+                {tCommon('buttons.cancel').toUpperCase()}
               </button>
             </div>
           </div>
@@ -996,9 +996,6 @@ export function EnhancedVNCForm({
             ) : null}
           </div>
           <div className="flex gap-2 align-items-center" style={{ flexWrap: 'wrap', marginLeft: 'auto' }}>
-            <button type="button" className="terminal-btn-text app-dialog-btn-cancel" onClick={onHide} disabled={busy}>
-              {tCommon('buttons.cancel').toUpperCase()}
-            </button>
             <button
               type="submit"
               className="terminal-btn-outline terminal-btn-submit app-dialog-btn-confirm"
@@ -1013,6 +1010,9 @@ export function EnhancedVNCForm({
                 : isEditMode
                   ? tCommon('buttons.save').toUpperCase()
                   : tCommon('buttons.connect').toUpperCase()}
+            </button>
+            <button type="button" className="terminal-btn-text app-dialog-btn-cancel" onClick={onHide} disabled={busy}>
+              {tCommon('buttons.cancel').toUpperCase()}
             </button>
           </div>
         </div>

@@ -1,36 +1,24 @@
 /**
  * AppConfirm - API unica de confirmacion themed (reemplazo de window.confirm).
  *
+ * Usa el shell AppDialog (mismo aspecto que carpeta, renombrar, etc.).
+ *
  * Uso:
  *   const ok = await appConfirm({ message: '...' });
  *   appConfirm({ message: '...', accept: () => {}, severity: 'danger' });
  */
-import { confirmDialog } from 'primereact/confirmdialog';
-
-const SEVERITY_DEFAULTS = {
-  info: {
-    icon: 'pi pi-info-circle',
-    acceptClassName: 'p-button-primary'
-  },
-  warn: {
-    icon: 'pi pi-exclamation-triangle',
-    acceptClassName: 'p-button-warning'
-  },
-  danger: {
-    icon: 'pi pi-exclamation-triangle',
-    acceptClassName: 'p-button-danger'
-  }
-};
+import { appDialogConfirm } from './AppDialogConfirm';
 
 /**
  * @param {object} options
  * @param {string} options.message
  * @param {string} [options.header]
+ * @param {string} [options.title]
  * @param {'info'|'warn'|'danger'} [options.severity]
  * @param {string} [options.icon]
  * @param {string} [options.acceptLabel]
  * @param {string} [options.rejectLabel]
- * @param {string} [options.acceptClassName]
+ * @param {string} [options.confirmIcon]
  * @param {() => void} [options.accept]
  * @param {() => void} [options.reject]
  * @returns {Promise<boolean>}
@@ -38,78 +26,32 @@ const SEVERITY_DEFAULTS = {
 export function appConfirm(options = {}) {
   const {
     message,
-    header = 'Confirmar',
+    header,
+    title,
     severity = 'warn',
     icon,
     acceptLabel,
     rejectLabel,
-    acceptClassName,
+    confirmIcon,
     accept,
-    reject,
-    ...rest
+    reject
   } = options;
 
-  const defaults = SEVERITY_DEFAULTS[severity] || SEVERITY_DEFAULTS.warn;
-
-  return new Promise((resolve) => {
-    let settled = false;
-    const finish = (accepted) => {
-      if (!settled) {
-        settled = true;
-        resolve(accepted);
-      }
-    };
-
-    try {
-      confirmDialog({
-        message,
-        header,
-        icon: icon || defaults.icon,
-        acceptLabel: acceptLabel || 'Aceptar',
-        rejectLabel: rejectLabel || 'Cancelar',
-        acceptClassName: acceptClassName || defaults.acceptClassName,
-        className: 'app-confirm-dialog',
-        accept: () => {
-          try {
-            if (typeof accept === 'function') accept();
-          } finally {
-            finish(true);
-          }
-        },
-        reject: () => {
-          try {
-            if (typeof reject === 'function') reject();
-          } finally {
-            finish(false);
-          }
-        },
-        onHide: (result) => {
-          try {
-            if (result !== 'accept' && result !== 'reject') {
-              if (typeof reject === 'function') reject();
-            }
-          } finally {
-            finish(false);
-          }
-        },
-        ...rest
-      });
-    } catch (err) {
-      console.warn('[AppConfirm] Error al abrir confirmDialog de PrimeReact, recurriendo a window.confirm:', err);
-      try {
-        const text = typeof message === 'string' ? message : (header || 'Confirmar');
-        const ok = window.confirm(text);
-        if (ok) {
-          if (typeof accept === 'function') accept();
-          finish(true);
-        } else {
-          if (typeof reject === 'function') reject();
-          finish(false);
-        }
-      } catch {
-        finish(false);
-      }
+  return appDialogConfirm({
+    title: title || header || 'Confirmar',
+    message,
+    icon,
+    severity,
+    acceptLabel: acceptLabel || 'Aceptar',
+    rejectLabel: rejectLabel || 'Cancelar',
+    confirmIcon
+  }).then((ok) => {
+    if (ok) {
+      if (typeof accept === 'function') accept();
+    } else if (typeof reject === 'function') {
+      reject();
     }
+    return ok;
   });
 }
 

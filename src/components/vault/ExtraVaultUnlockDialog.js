@@ -82,13 +82,13 @@ const ExtraVaultUnlockDialog = ({
       breakpoints={{ '960px': '90vw' }}
       footer={
         <div className="flex justify-content-end gap-2">
-          <Button label="Cancelar" className="p-button-text" onClick={onHide} disabled={loading} />
           <Button
             label={mode === 'create' ? 'Crear y desbloquear' : 'Desbloquear'}
             icon="pi pi-unlock"
             onClick={handleSubmit}
             loading={loading}
           />
+          <Button label="Cancelar" className="p-button-text" onClick={onHide} disabled={loading} />
         </div>
       }
     >

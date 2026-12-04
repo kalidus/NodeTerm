@@ -1,0 +1,364 @@
+/* Exit confirm — HUD moderno; colores/fuente/radio del tema y layout activos */
+
+.app-exit-confirm-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 1000006;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--ui-dialog-shadow, #000) 68%, transparent) 0%,
+      color-mix(in srgb, var(--ui-dialog-shadow, #000) 80%, transparent) 100%
+    );
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  animation: app-exit-confirm-mask-in 0.18s ease-out;
+}
+
+@keyframes app-exit-confirm-mask-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.app-exit-confirm {
+  --exit-accent: var(--ui-button-primary, var(--nt-color-accent, #6366f1));
+  --exit-accent-fg: var(--ui-button-primary-text, var(--nt-color-accent-fg, #fff));
+  --exit-bg: var(--ui-dialog-bg, var(--nt-color-surface-dialog, #12151c));
+  --exit-text: var(--ui-dialog-text, var(--nt-color-text, #e8eaed));
+  --exit-border: color-mix(in srgb, var(--exit-accent) 48%, var(--ui-dialog-border, rgba(255, 255, 255, 0.14)));
+  --exit-radius: var(--layout-border-radius-main, var(--ui-radius-md, 8px));
+  --exit-radius-sm: var(--layout-border-radius-sm, var(--ui-radius-sm, 4px));
+  position: relative;
+  width: min(420px, 100%);
+  background: var(--exit-bg);
+  color: var(--exit-text);
+  border: 1px solid var(--exit-border);
+  border-radius: var(--exit-radius);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--exit-accent) 14%, transparent),
+    0 0 22px color-mix(in srgb, var(--exit-accent) 16%, transparent),
+    var(--ui-shadow-2, 0 18px 42px color-mix(in srgb, var(--ui-dialog-shadow, #000) 50%, transparent));
+  overflow: hidden;
+  font-family: var(--ui-font-family, var(--layout-font-family, system-ui, sans-serif));
+  font-size: var(--ui-font-size, 14px);
+  animation: app-exit-confirm-rise 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes app-exit-confirm-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Esquinas / brackets */
+.app-exit-confirm::before,
+.app-exit-confirm::after {
+  content: '';
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  pointer-events: none;
+  z-index: 2;
+  border-color: var(--exit-accent);
+  border-style: solid;
+  opacity: 0.85;
+}
+
+.app-exit-confirm::before {
+  top: -1px;
+  left: -1px;
+  border-width: 2px 0 0 2px;
+}
+
+.app-exit-confirm::after {
+  top: -1px;
+  right: -1px;
+  border-width: 2px 2px 0 0;
+}
+
+.app-exit-confirm-corners {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+
+.app-exit-confirm-corners::before,
+.app-exit-confirm-corners::after {
+  content: '';
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-color: var(--exit-accent);
+  border-style: solid;
+  opacity: 0.85;
+}
+
+.app-exit-confirm-corners::before {
+  bottom: -1px;
+  left: -1px;
+  border-width: 0 0 2px 2px;
+}
+
+.app-exit-confirm-corners::after {
+  bottom: -1px;
+  right: -1px;
+  border-width: 0 2px 2px 0;
+}
+
+/* Scanline: solo en layout cyberpunk / mux (más “HUD”) */
+.app-exit-confirm-scan {
+  display: none;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.07;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    color-mix(in srgb, var(--exit-text) 35%, transparent) 3px
+  );
+}
+
+.app-exit-confirm-chrome {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px 10px 14px;
+  background: color-mix(in srgb, var(--exit-accent) 10%, var(--exit-bg));
+  border-bottom: 1px solid color-mix(in srgb, var(--exit-accent) 32%, transparent);
+}
+
+.app-exit-confirm-chrome-id {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--exit-text) 78%, transparent);
+}
+
+.app-exit-confirm-chrome-id i {
+  color: var(--exit-accent);
+  font-size: 0.85rem;
+}
+
+.app-exit-confirm-pulse {
+  width: 7px;
+  height: 7px;
+  flex-shrink: 0;
+  border-radius: 1px;
+  background: var(--exit-accent);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--exit-accent) 70%, transparent);
+  animation: app-exit-confirm-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes app-exit-confirm-pulse {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 1; }
+}
+
+.app-exit-confirm-close {
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid color-mix(in srgb, var(--exit-accent) 30%, transparent);
+  border-radius: var(--exit-radius-sm);
+  background: transparent;
+  color: var(--exit-text);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.app-exit-confirm-close:hover {
+  background: color-mix(in srgb, var(--exit-accent) 16%, transparent);
+  border-color: var(--exit-accent);
+  color: var(--exit-accent);
+}
+
+.app-exit-confirm-body {
+  position: relative;
+  z-index: 3;
+  padding: 22px 20px 12px;
+}
+
+.app-exit-confirm-kicker {
+  margin: 0 0 8px;
+  font-size: 0.68rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--exit-accent);
+}
+
+.app-exit-confirm-title {
+  margin: 0 0 12px;
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  line-height: 1.25;
+  color: var(--exit-text);
+}
+
+.app-exit-confirm-message {
+  margin: 0;
+  font-size: 0.95em;
+  line-height: 1.5;
+  letter-spacing: normal;
+  text-transform: none;
+  color: color-mix(in srgb, var(--exit-text) 84%, transparent);
+}
+
+.app-exit-confirm-meta {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px dashed color-mix(in srgb, var(--exit-accent) 28%, transparent);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--exit-text) 55%, transparent);
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.app-exit-confirm-meta strong {
+  color: var(--exit-accent);
+  font-weight: 600;
+}
+
+.app-exit-confirm-actions {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+  padding: 14px 16px 16px;
+  border-top: 1px solid color-mix(in srgb, var(--exit-accent) 20%, transparent);
+  background: color-mix(in srgb, var(--exit-accent) 5%, var(--exit-bg));
+}
+
+.app-exit-confirm-btn {
+  flex: 1;
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: var(--exit-radius-sm);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.app-exit-confirm-btn-accept {
+  border: 1px solid var(--exit-accent);
+  background: var(--exit-accent);
+  color: var(--exit-accent-fg);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--exit-accent) 32%, transparent);
+}
+
+.app-exit-confirm-btn-accept:hover {
+  filter: brightness(1.08);
+  box-shadow: 0 0 20px color-mix(in srgb, var(--exit-accent) 45%, transparent);
+}
+
+.app-exit-confirm-btn-reject {
+  border: 1px solid color-mix(in srgb, var(--exit-text) 18%, var(--ui-dialog-border, transparent));
+  background: transparent;
+  color: color-mix(in srgb, var(--exit-text) 78%, transparent);
+}
+
+.app-exit-confirm-btn-reject:hover {
+  border-color: color-mix(in srgb, var(--exit-text) 35%, transparent);
+  background: color-mix(in srgb, var(--exit-text) 6%, transparent);
+  color: var(--exit-text);
+}
+
+/* Layout cyberpunk / mux: más HUD, esquinas duras, mono */
+body.layout-cyberpunk .app-exit-confirm,
+body.layout-mux .app-exit-confirm {
+  --exit-radius: 0px;
+  --exit-radius-sm: 0px;
+  border-radius: 0;
+  font-family: var(--layout-font-family, var(--ui-font-family, ui-monospace, 'JetBrains Mono', monospace));
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--exit-accent) 22%, transparent),
+    0 0 28px color-mix(in srgb, var(--exit-accent) 28%, transparent),
+    0 22px 48px color-mix(in srgb, var(--ui-dialog-shadow, #000) 55%, transparent);
+}
+
+body.layout-cyberpunk .app-exit-confirm-scan,
+body.layout-mux .app-exit-confirm-scan {
+  display: block;
+}
+
+body.layout-cyberpunk .app-exit-confirm-btn,
+body.layout-mux .app-exit-confirm-btn {
+  border-radius: 0;
+}
+
+body.layout-cyberpunk .app-exit-confirm-btn-accept,
+body.layout-mux .app-exit-confirm-btn-accept {
+  background: color-mix(in srgb, var(--exit-accent) 18%, transparent);
+  color: var(--exit-accent);
+}
+
+body.layout-cyberpunk .app-exit-confirm-btn-accept:hover,
+body.layout-mux .app-exit-confirm-btn-accept:hover {
+  background: color-mix(in srgb, var(--exit-accent) 28%, transparent);
+  filter: none;
+}
+
+/* Dock / islas: radio más suave, brackets más discretos */
+body.layout-dock .app-exit-confirm,
+body.layout-islas .app-exit-confirm {
+  --exit-radius: 16px;
+  --exit-radius-sm: 10px;
+}
+
+body.layout-dock .app-exit-confirm::before,
+body.layout-dock .app-exit-confirm::after,
+body.layout-dock .app-exit-confirm-corners::before,
+body.layout-dock .app-exit-confirm-corners::after,
+body.layout-islas .app-exit-confirm::before,
+body.layout-islas .app-exit-confirm::after,
+body.layout-islas .app-exit-confirm-corners::before,
+body.layout-islas .app-exit-confirm-corners::after {
+  opacity: 0.35;
+}
+
+html[data-ui-reduced-motion='true'] .app-exit-confirm-mask,
+html[data-ui-lite-effects='true'] .app-exit-confirm-mask,
+html[data-ui-reduced-motion='true'] .app-exit-confirm,
+html[data-ui-lite-effects='true'] .app-exit-confirm,
+html[data-ui-reduced-motion='true'] .app-exit-confirm-pulse,
+html[data-ui-lite-effects='true'] .app-exit-confirm-pulse {
+  animation: none !important;
+}
+
+html[data-ui-lite-effects='true'] .app-exit-confirm-scan {
+  display: none !important;
+}

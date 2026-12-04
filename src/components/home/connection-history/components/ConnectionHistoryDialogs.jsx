@@ -97,6 +97,9 @@ export const ConnectionHistoryDialogs = ({
 							</div>
 						</div>
 						<div className="dialog-footer">
+							<button className="btn-create" onClick={() => setShowFilterConfig(false)}>
+								<i className="pi pi-check" /> Listo
+							</button>
 							<button
 								className="btn-cancel"
 								onClick={() => {
@@ -105,9 +108,6 @@ export const ConnectionHistoryDialogs = ({
 								}}
 							>
 								<i className="pi pi-refresh" /> Restaurar
-							</button>
-							<button className="btn-create" onClick={() => setShowFilterConfig(false)}>
-								<i className="pi pi-check" /> Listo
 							</button>
 						</div>
 					</div>
@@ -153,11 +153,11 @@ export const ConnectionHistoryDialogs = ({
 							</div>
 						</div>
 						<div className="dialog-footer">
-							<button className="btn-cancel" onClick={() => setShowCreateGroupDialog(false)}>
-								Cancelar
-							</button>
 							<button className="btn-create" onClick={handleCreateGroup} disabled={!newGroupName.trim()}>
 								<i className="pi pi-check" /> Crear
+							</button>
+							<button className="btn-cancel" onClick={() => setShowCreateGroupDialog(false)}>
+								Cancelar
 							</button>
 						</div>
 					</div>
@@ -229,6 +229,13 @@ export const ConnectionHistoryDialogs = ({
 							)}
 						</div>
 						<div className="dialog-footer">
+							<button className="btn-create" onClick={handleConfirmAddFavorite}>
+								{isFavorite(connectionToFavorite) ? (
+									<><i className="pi pi-save" /> Guardar</>
+								) : (
+									<><i className="pi pi-star-fill" /> Agregar</>
+								)}
+							</button>
 							{isFavorite(connectionToFavorite) ? (
 								<button
 									className="btn-cancel"
@@ -251,14 +258,6 @@ export const ConnectionHistoryDialogs = ({
 									Sin grupos
 								</button>
 							)}
-
-							<button className="btn-create" onClick={handleConfirmAddFavorite}>
-								{isFavorite(connectionToFavorite) ? (
-									<><i className="pi pi-save" /> Guardar</>
-								) : (
-									<><i className="pi pi-star-fill" /> Agregar</>
-								)}
-							</button>
 						</div>
 					</div>
 				</div>,
@@ -305,10 +304,10 @@ export const ConnectionHistoryDialogs = ({
 							</div>
 						</div>
 						<div className="dialog-footer">
-							<button className="btn-cancel" onClick={() => setShowEditFavGroups(false)}>Cancelar</button>
 							<button className="btn-create" onClick={handleSaveEditGroups}>
 								<i className="pi pi-save" /> Guardar Cambios
 							</button>
+							<button className="btn-cancel" onClick={() => setShowEditFavGroups(false)}>Cancelar</button>
 						</div>
 					</div>
 				</div>,

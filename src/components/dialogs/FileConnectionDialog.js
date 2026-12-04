@@ -152,17 +152,17 @@ export function FileConnectionDialog({
           </div>
           <div className="app-dialog-footer-actions">
             <Button
-              label={tCommon('buttons.cancel')}
-              icon="pi pi-times"
-              className="p-button-text app-dialog-btn-cancel"
-              onClick={onHide}
-            />
-            <Button
               label={isEditMode ? t('fileConnection.buttons.saveChanges') : t('fileConnection.buttons.create')}
               icon="pi pi-check"
               className="p-button-primary app-dialog-btn-confirm"
               onClick={handleConfirm}
               loading={fileConnectionLoading}
+            />
+            <Button
+              label={tCommon('buttons.cancel')}
+              icon="pi pi-times"
+              className="p-button-text app-dialog-btn-cancel"
+              onClick={onHide}
             />
           </div>
         </div>

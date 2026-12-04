@@ -4,7 +4,7 @@
  */
 
 import { getVersionInfo } from '../version-info';
-import { appConfirm } from '../components/ui/AppConfirm';
+import { appDialogConfirm } from '../components/ui/AppDialogConfirm';
 
 export const createAppMenu = (onShowImportDialog, onShowExportDialog, onShowImportExportDialog, t, onShowImportWizard) => {
   // Si no se pasa t o la clave no está traducida, usar valores por defecto en español (fallback)
@@ -326,12 +326,12 @@ export const createAppMenu = (onShowImportDialog, onShowExportDialog, onShowImpo
           }
         };
 
-        appConfirm({
+        appDialogConfirm({
+          variant: 'cyber',
+          title: 'Salir de NodeTerm',
           message: getText('appMenu.exitConfirm'),
-          header: 'Confirmar',
-          severity: 'danger',
           acceptLabel: 'Aceptar',
-          rejectLabel: 'Cancelar'
+          rejectLabel: 'Abortar'
         }).then(ok => {
           if (ok) {
             doQuit();
