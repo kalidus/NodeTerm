@@ -21,17 +21,44 @@ describe('TerminalIpcBatcher - Micro-batching de Salida de Terminal', () => {
     const batcher = new TerminalIpcBatcher({ batchDelayMs: 10 });
     const sender = makeMockSender();
 
-    batcher.send(sender, 'ssh:data:tab-1', 'line 1\n');
-    batcher.send(sender, 'ssh:data:tab-1', 'line 2\n');
-    batcher.send(sender, 'ssh:data:tab-1', 'line 3\n');
+    // Canal no-SSH: el fast-path interactivo no aplica
+    batcher.send(sender, 'wsl:data:tab-1', 'line 1\n');
+    batcher.send(sender, 'wsl:data:tab-1', 'line 2\n');
+    batcher.send(sender, 'wsl:data:tab-1', 'line 3\n');
 
     assert.strictEqual(sender.calls.length, 0);
 
     await new Promise((resolve) => setTimeout(resolve, 25));
 
     assert.strictEqual(sender.calls.length, 1);
-    assert.strictEqual(sender.calls[0].eventName, 'ssh:data:tab-1');
+    assert.strictEqual(sender.calls[0].eventName, 'wsl:data:tab-1');
     assert.strictEqual(sender.calls[0].payload, 'line 1\nline 2\nline 3\n');
+  });
+
+  it('SSH: ecos pequeños se envían al instante (sin batchDelayMs)', () => {
+    const batcher = new TerminalIpcBatcher({ batchDelayMs: 50 });
+    const sender = makeMockSender();
+
+    batcher.send(sender, 'ssh:data:tab-echo', 'a');
+    assert.strictEqual(sender.calls.length, 1);
+    assert.strictEqual(sender.calls[0].payload, 'a');
+
+    batcher.send(sender, 'ssh:data:tab-echo', 'bc');
+    assert.strictEqual(sender.calls.length, 2);
+    assert.strictEqual(sender.calls[1].payload, 'bc');
+  });
+
+  it('SSH: ráfagas grandes siguen con timer (no flush por fragmento >64)', async () => {
+    const batcher = new TerminalIpcBatcher({ batchDelayMs: 15 });
+    const sender = makeMockSender();
+    const big = 'x'.repeat(100);
+
+    batcher.send(sender, 'ssh:data:tab-big', big);
+    assert.strictEqual(sender.calls.length, 0);
+
+    await new Promise((resolve) => setTimeout(resolve, 30));
+    assert.strictEqual(sender.calls.length, 1);
+    assert.strictEqual(sender.calls[0].payload, big);
   });
 
   it('hace flush inmediato cuando los datos superan maxBufferSize sin esperar al temporizador', () => {
@@ -80,14 +107,14 @@ describe('TerminalIpcBatcher - Micro-batching de Salida de Terminal', () => {
     const batcher = new TerminalIpcBatcher({ batchDelayMs: 10 });
     const sender = makeMockSender();
 
-    batcher.send(sender, 'ssh:data:tab-A', 'data A');
-    batcher.send(sender, 'ssh:data:tab-B', 'data B');
+    batcher.send(sender, 'wsl:data:tab-A', 'data A');
+    batcher.send(sender, 'wsl:data:tab-B', 'data B');
 
     await new Promise((resolve) => setTimeout(resolve, 25));
 
     assert.strictEqual(sender.calls.length, 2);
-    const callA = sender.calls.find(c => c.eventName === 'ssh:data:tab-A');
-    const callB = sender.calls.find(c => c.eventName === 'ssh:data:tab-B');
+    const callA = sender.calls.find(c => c.eventName === 'wsl:data:tab-A');
+    const callB = sender.calls.find(c => c.eventName === 'wsl:data:tab-B');
 
     assert.ok(callA);
     assert.strictEqual(callA.payload, 'data A');
@@ -190,9 +217,11 @@ describe('TerminalIpcBatcher - Micro-batching de Salida de Terminal', () => {
     batcher.send(sender, 'ssh:data:tab-pool2', pooled.subarray(0, part2.length));
     pooled.fill(0x00);
 
-    batcher.flush('ssh:data:tab-pool2');
-    assert.strictEqual(sender.calls[0].payload, 'línea-ñ-€-中\n');
-    assert.ok(!sender.calls[0].payload.includes('\uFFFD'));
+    // SSH small-echo fast-path: cada send ya flusheó; el decode fue síncrono
+    // antes de mutar el pool.
+    assert.strictEqual(sender.calls.length, 2);
+    assert.strictEqual(sender.calls[0].payload + sender.calls[1].payload, 'línea-ñ-€-中\n');
+    assert.ok(!sender.calls.some((c) => c.payload.includes('\uFFFD')));
   });
 
   it('mantiene línea-ñ-€-中 intacta con chunks de 1 byte y flushes intercalados', () => {

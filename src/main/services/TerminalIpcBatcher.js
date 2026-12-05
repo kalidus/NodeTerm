@@ -143,6 +143,17 @@ class TerminalIpcBatcher {
       return;
     }
 
+    // SSH interactivo (eco de tecla en LAN): no esperar batchDelayMs.
+    // Ráfagas grandes siguen con timer + tope 64 KB.
+    if (
+      sshTabIdFromChannel(channel) &&
+      text.length <= 64 &&
+      entry.pendingBytes <= 256
+    ) {
+      this.flush(channel);
+      return;
+    }
+
     if (!entry.timer) {
       entry.timer = setTimeout(() => {
         this.flush(channel);

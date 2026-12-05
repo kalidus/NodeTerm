@@ -105,6 +105,13 @@ describe('log colorizer TUI / htop', () => {
     const colorizer = createLogColorizer({ enabled: true });
     assert.strictEqual(colorizer.push('a'), 'a');
     assert.strictEqual(colorizer.push('xy'), 'xy');
+    assert.strictEqual(colorizer.push('x'.repeat(64)), 'x'.repeat(64));
+  });
+
+  it('eco con CSI inocuos (?25/?2004) no se difiere 24ms', () => {
+    const colorizer = createLogColorizer({ enabled: true });
+    const echo = `${ESC}[?2004h${ESC}[?25ha`;
+    assert.strictEqual(colorizer.push(echo), echo);
   });
 
   it('sigue coloreando logs tipo journal cuando no hay senal TUI', () => {

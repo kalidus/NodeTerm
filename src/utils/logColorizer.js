@@ -583,12 +583,22 @@ export function createLogColorizer(options = {}) {
         clearTimer();
         return out;
       }
-      // Eco de tecleo / prompt corto sin ESC: no diferir 24ms (se notaba en LAN SSH).
-      if (pending.length <= 16 && pending.indexOf(ESC) === -1) {
+      // Eco de tecleo / prompt corto: no diferir 24ms (LAN SSH).
+      // Tras quitar CSI inocuos (?25/?2004/…) si no queda ESC y cabe en 64 → al instante.
+      if (pending.length <= 64 && pending.indexOf(ESC) === -1) {
         const out = pending;
         pending = '';
         clearTimer();
         return out;
+      }
+      if (pending.length <= 96 && pending.indexOf(ESC) !== -1) {
+        const stripped = pending.replace(RE_HARMLESS_CSI, '');
+        if (stripped.length <= 64 && stripped.indexOf(ESC) === -1) {
+          const out = pending;
+          pending = '';
+          clearTimer();
+          return out;
+        }
       }
       schedulePending();
       return '';
