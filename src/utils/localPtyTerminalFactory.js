@@ -11,6 +11,7 @@ import {
   attachUnicode11,
   attachVisibleTerminalRenderer,
   createStableFitBinding,
+  getTerminalCursorOptions,
   getTerminalScrollback,
   registerScrollbackSync,
   healTerminalViewport,
@@ -350,8 +351,10 @@ export function createLocalPtyTerminal(kind) {
       const { Terminal, FitAddon, WebLinksAddon, Unicode11Addon, WebglAddon, CanvasAddon, SearchAddon, SerializeAddon } = xtermLib;
       ensureTerminalFontsLoaded();
 
+      const cursorOpts = getTerminalCursorOptions();
       term.current = new Terminal({
-        cursorBlink: true,
+        cursorBlink: cursorOpts.cursorBlink,
+        cursorStyle: cursorOpts.cursorStyle,
         fontFamily: resolveTerminalFontFamily(fontFamily),
         fontSize,
         allowProposedApi: true,

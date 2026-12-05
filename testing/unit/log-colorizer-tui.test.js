@@ -93,6 +93,20 @@ describe('log colorizer TUI / htop', () => {
     assert.strictEqual(out, chunk);
   });
 
+  it('CUP/?2026 sin newline sale al instante (no pending 24ms)', () => {
+    const colorizer = createLogColorizer({ enabled: true });
+    const cup = `${ESC}[10;1Hthinking...`;
+    assert.strictEqual(colorizer.push(cup), cup);
+    const sync = `${ESC}[?2026h${ESC}[1;1Hframe${ESC}[?2026l`;
+    assert.strictEqual(colorizer.push(sync), sync);
+  });
+
+  it('eco corto sin ESC no se difiere 24ms', () => {
+    const colorizer = createLogColorizer({ enabled: true });
+    assert.strictEqual(colorizer.push('a'), 'a');
+    assert.strictEqual(colorizer.push('xy'), 'xy');
+  });
+
   it('sigue coloreando logs tipo journal cuando no hay senal TUI', () => {
     const out = colorizeLogLine(JOURNAL_LINE);
     assert.notStrictEqual(out, JOURNAL_LINE);

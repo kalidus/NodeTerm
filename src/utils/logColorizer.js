@@ -572,6 +572,24 @@ export function createLogColorizer(options = {}) {
     }
     const lastNl = pending.lastIndexOf('\n');
     if (lastNl === -1) {
+      // Antigravity/TUI por SSH: CUP/?2026 sin \n. Retener 24ms parte frames →
+      // estrobo del cursor y lag. Passthrough sin tuiMode sticky (CUP no es alt-screen).
+      if (
+        pending.indexOf('\x1b[?2026') !== -1 ||
+        hasHardTuiEscapes(pending)
+      ) {
+        const out = pending;
+        pending = '';
+        clearTimer();
+        return out;
+      }
+      // Eco de tecleo / prompt corto sin ESC: no diferir 24ms (se notaba en LAN SSH).
+      if (pending.length <= 16 && pending.indexOf(ESC) === -1) {
+        const out = pending;
+        pending = '';
+        clearTimer();
+        return out;
+      }
       schedulePending();
       return '';
     }

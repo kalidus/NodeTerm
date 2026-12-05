@@ -166,6 +166,7 @@ const TerminalSettingsTab = ({
   const handleCursorBlinkChange = useCallback((value) => {
     setCursorBlink(value);
     localStorage.setItem(STORAGE_KEYS.CURSOR_BLINK, value.toString());
+    window.dispatchEvent(new CustomEvent('terminal-settings-changed', { detail: { cursorBlink: value } }));
     notifySettingSaved();
   }, []);
 

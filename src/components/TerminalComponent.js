@@ -7,6 +7,7 @@ import { themes } from '../themes';
 import { shouldBlockHumanInput, isSecretEntry, setSecretEntry } from '../services/terminalAgentState';
 import { isPasswordPromptLine } from '../services/passwordPromptGate';
 import { createXtermWriteBuffer } from '../utils/xtermWriteBuffer';
+import { createSshTuiCursorGuard } from '../utils/aiCliCursorGuard';
 import { attachTerminalSearch, isTerminalSearchShortcut, openTerminalSearch } from '../utils/terminalSearch';
 import TerminalSearchBar from './TerminalSearchBar';
 import {
@@ -14,6 +15,7 @@ import {
     attachUnicode11,
     attachVisibleTerminalRenderer,
     createStableTerminalFit,
+    getTerminalCursorOptions,
     getTerminalScrollback,
     healTerminalViewport,
     scheduleTerminalActivatePaint,
@@ -133,11 +135,21 @@ const TerminalComponent = forwardRef(({
     // Escuchar cambios de settings de terminal (echo local SSH, scrollback, etc.)
     useEffect(() => {
         const handleSettingsChange = (e) => {
-            if (e.detail && typeof e.detail.sshLocalEcho === 'boolean') {
+            if (!e.detail) return;
+            if (typeof e.detail.sshLocalEcho === 'boolean') {
                 sshLocalEchoRef.current = e.detail.sshLocalEcho;
             }
-            if (e.detail && typeof e.detail.scrollback === 'number' && term.current) {
+            if (!term.current) return;
+            if (typeof e.detail.scrollback === 'number') {
                 term.current.options.scrollback = e.detail.scrollback;
+            }
+            if (e.detail.cursorStyle === 'bar' || e.detail.cursorStyle === 'block' || e.detail.cursorStyle === 'underline') {
+                term.current.options.cursorStyle = e.detail.cursorStyle;
+            }
+            if (typeof e.detail.cursorBlink === 'boolean') {
+                // En SSH mantenemos blink apagado (Antigravity/TUI).
+                const ssh = sshConfig && (sshConfig.host || sshConfig.bastionHost || sshConfig.username);
+                term.current.options.cursorBlink = ssh ? false : e.detail.cursorBlink;
             }
         };
         window.addEventListener('terminal-settings-changed', handleSettingsChange);
@@ -375,10 +387,16 @@ const TerminalComponent = forwardRef(({
         }
 
         const scrollbackLines = getTerminalScrollback();
+        const cursorOpts = getTerminalCursorOptions();
+
+        // SSH: blink de xterm + TUI que mueve el cursor = estrobo. Solid siempre en SSH;
+        // el estilo (bar/block) sí respeta Settings.
+        const sshSolidCursor = !isLocalTerminal;
 
         // Initialize Terminal
         term.current = new Terminal({
-            cursorBlink: true,
+            cursorBlink: sshSolidCursor ? false : cursorOpts.cursorBlink,
+            cursorStyle: cursorOpts.cursorStyle,
             fontFamily: defaultFont,
             fontSize: defaultFontSize,
             allowProposedApi: true,
@@ -413,7 +431,14 @@ const TerminalComponent = forwardRef(({
             lineHeight: 1.0,
         });
 
+        // No en cada paint (Antigravity/TUI a 60 Hz): translateToString + prompt check
+        // metía trabajo extra solo en SSH y se notaba lag al eco.
+        let secretPromptSyncAt = 0;
+        const SECRET_PROMPT_SYNC_MS = 200;
         const syncSecretEntryFromCursor = () => {
+            const now = Date.now();
+            if (now - secretPromptSyncAt < SECRET_PROMPT_SYNC_MS) return;
+            secretPromptSyncAt = now;
             try {
                 const t = term.current;
                 if (!t || !t.buffer) return;
@@ -708,17 +733,29 @@ const TerminalComponent = forwardRef(({
             // Tras remount de htop/TUI: bypass colorizer hasta alt-screen leave
             let tuiPassthrough = restoredTuiSnapshot;
 
+            // Antigravity pensando: caret block/outline parpadeando = blink DEC +
+            // redibujos. Con salida caliente (CUP/bytes) ocultamos el caret y
+            // matamos ?12; no tocamos term.options → sin lag al teclear.
+            const sshCursorGuard = createSshTuiCursorGuard({
+                idleMs: 600,
+                writeLocal: (chunk) => writeBufferRef.current?.write(chunk)
+            });
+            try {
+                writeBufferRef.current?.write('\x1b[?12l');
+            } catch (_) { /* noop */ }
+
             // Listen for incoming data (60 FPS write batching)
             const dataListener = (data) => {
+                const payload = sshCursorGuard.prepare(data);
                 if (tuiPassthrough) {
-                    if (typeof data === 'string' && /\x1b\[\?(?:1049|1048|1047|47)l/.test(data)) {
+                    if (typeof payload === 'string' && /\x1b\[\?(?:1049|1048|1047|47)l/.test(payload)) {
                         tuiPassthrough = false;
                     }
-                    if (writeBufferRef.current) writeBufferRef.current.write(data);
-                    else term.current?.write(data);
+                    if (writeBufferRef.current) writeBufferRef.current.write(payload);
+                    else term.current?.write(payload);
                     return;
                 }
-                pushColored(data);
+                pushColored(payload);
             };
             const onDataUnsubscribe = window.electron.ipcRenderer.on(`ssh:data:${tabId}`, dataListener);
 
@@ -844,6 +881,7 @@ const TerminalComponent = forwardRef(({
             // Cleanup on component unmount
             cleanup = () => {
                 unregisterScreenStashHook(tabId);
+                sshCursorGuard.dispose();
                 flushPending();
                 writeBufferRef.current?.flushSync();
                 try { focusDisposable?.dispose?.(); } catch (_) { /* noop */ }

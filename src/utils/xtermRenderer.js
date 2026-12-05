@@ -197,8 +197,10 @@ export function createAiCliTerminalOptions({
   selection,
   windowsPty
 }) {
+  const cursorOpts = getTerminalCursorOptions();
   const options = {
-    cursorBlink: true,
+    cursorBlink: cursorOpts.cursorBlink,
+    cursorStyle: cursorOpts.cursorStyle,
     fontFamily,
     fontSize,
     convertEol: false,
@@ -478,6 +480,7 @@ export function useTerminalMemoryGuards(termRef, xtermLib, active, writeBufferRe
 }
 
 export const DEFAULT_SCROLLBACK_LINES = 2000;
+const CURSOR_STYLES = new Set(['bar', 'block', 'underline']);
 
 /**
  * Obtiene el limite de lineas de scrollback configurado en Settings (por defecto 2.000 lineas).
@@ -496,12 +499,37 @@ export function getTerminalScrollback() {
 }
 
 /**
+ * Estilo/blink del cursor desde Settings.
+ * Importante: xterm default es block; Settings default es bar. Si no se aplica,
+ * un TUI (Antigravity) con spinner bajo el cursor block invierte la celda a
+ * cada frame → estrobo. bar/underline no rellenan la celda.
+ */
+export function getTerminalCursorOptions() {
+  let cursorStyle = 'bar';
+  let cursorBlink = true;
+  try {
+    const style = localStorage.getItem('nodeterm_cursor_style');
+    if (CURSOR_STYLES.has(style)) cursorStyle = style;
+    const blink = localStorage.getItem('nodeterm_cursor_blink');
+    if (blink !== null) cursorBlink = blink !== 'false';
+  } catch (_) { /* noop */ }
+  return { cursorStyle, cursorBlink };
+}
+
+/**
  * Sincroniza dinamicamente el scrollback de un terminal cuando el usuario lo modifica en Settings.
  */
 export function registerScrollbackSync(termRef) {
   const handler = (e) => {
-    if (e.detail && typeof e.detail.scrollback === 'number' && termRef.current) {
+    if (!termRef.current || !e.detail) return;
+    if (typeof e.detail.scrollback === 'number') {
       termRef.current.options.scrollback = e.detail.scrollback;
+    }
+    if (CURSOR_STYLES.has(e.detail.cursorStyle)) {
+      termRef.current.options.cursorStyle = e.detail.cursorStyle;
+    }
+    if (typeof e.detail.cursorBlink === 'boolean') {
+      termRef.current.options.cursorBlink = e.detail.cursorBlink;
     }
   };
   window.addEventListener('terminal-settings-changed', handler);

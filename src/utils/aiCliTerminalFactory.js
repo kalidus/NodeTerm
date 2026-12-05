@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useImperativeHandle, forwardRef, useState } f
 import { loadXtermModules, getCachedXtermModules } from './xtermLoader';
 import { shouldBlockHumanInput } from '../services/terminalAgentState';
 import { createXtermWriteBuffer } from './xtermWriteBuffer';
+import { createAiCliBusyCursorController } from './aiCliCursorGuard';
 import { attachTerminalSearch } from './terminalSearch';
 import {
   attachUnicode11,
@@ -12,7 +13,9 @@ import {
   createTimerBag,
   getTerminalScrollback,
   getWindowsConptyOptions,
+  healTerminalViewport,
   registerScrollbackSync,
+  scheduleTerminalActivatePaint,
   useTerminalMemoryGuards
 } from './xtermRenderer';
 import { setupTerminalClipboard, pasteToTerminal } from './terminalClipboard';
@@ -134,25 +137,19 @@ export function createAiCliTerminalComponent(config) {
       const detachSearch = attachTerminalSearch(term.current, tabId, SearchAddon);
       term.current.open(terminalRef.current);
       fitAndSyncSize();
+      // Heal solo al recuperar viewport (pestaña/visibility/scroll catch-up).
+      // No en cada paint: Antigravity redibuja el spinner a alta frecuencia y
+      // clearTextureAtlas+refresh reinicia el blink del cursor → estrobo.
       let healRaf = null;
-      const healViewport = () => {
-        if (!term.current) return;
-        try { rendererRef.current?.addon?.clearTextureAtlas?.(); } catch (_) {}
-        const rows = term.current.rows || 0;
-        if (rows > 0) {
-          try { term.current.refresh(0, rows - 1); } catch (_) {}
-        }
-      };
       const scheduleHeal = () => {
         if (healRaf != null) return;
         healRaf = requestAnimationFrame(() => {
           healRaf = null;
-          healViewport();
+          healTerminalViewport(term.current, rendererRef.current);
         });
       };
       writeBufferRef.current = createXtermWriteBuffer(term, {
         active: !!activeRef.current,
-        onPainted: scheduleHeal,
         dropWithMark: true
       });
       rendererRef.current = attachVisibleTerminalRenderer(term.current, { WebglAddon, CanvasAddon }, !!activeRef.current);
@@ -205,8 +202,18 @@ export function createAiCliTerminalComponent(config) {
         window.electron?.ipcRenderer.send(`${ipcPrefix}:resize:${tabId}`, { cols, rows });
       });
 
+      // Antigravity al pensar: CUP + ?25h/DECSCUSR a alta frecuencia. Solo apagar
+      // options.cursorBlink no basta (decPrivateModes gana). Ocultar cursor en
+      // ráfaga y filtrar secuencias que lo reactivan; restaurar en idle.
+      const busyCursor = createAiCliBusyCursorController(term, {
+        idleMs: 900,
+        preferredBlink: true,
+        writeLocal: (chunk) => writeBufferRef.current?.write(chunk)
+      });
+
       const onDataUnsubscribe = window.electron?.ipcRenderer.on(`${ipcPrefix}:data:${tabId}`, (data) => {
-        writeBufferRef.current?.write(data);
+        busyCursor.noteBurst();
+        writeBufferRef.current?.write(busyCursor.prepare(data));
       });
 
       const scrollDisposable = term.current.onScroll(() => {
@@ -215,7 +222,8 @@ export function createAiCliTerminalComponent(config) {
         const atBottom = buffer.viewportY >= buffer.baseY;
         const wasHeld = writeBufferRef.current?.isHeld?.() === true;
         writeBufferRef.current?.setHold(!atBottom);
-        if (!atBottom || wasHeld) scheduleHeal();
+        // Solo al volver al final tras retener salida (no en cada scroll).
+        if (wasHeld && atBottom) scheduleHeal();
       });
 
       const onReadyUnsubscribe = window.electron?.ipcRenderer.on(`${ipcPrefix}:ready:${tabId}`, () => {
@@ -239,6 +247,7 @@ export function createAiCliTerminalComponent(config) {
       const handleVisibilityChange = () => {
         if (!document.hidden && activeRef.current) {
           debouncedFit();
+          scheduleHeal();
         }
       };
       window.addEventListener('resize', handleWindowResize);
@@ -248,6 +257,7 @@ export function createAiCliTerminalComponent(config) {
         if (cleanupClipboard) cleanupClipboard();
         try { detachSearch?.(); } catch (_) { /* noop */ }
         if (healRaf != null) cancelAnimationFrame(healRaf);
+        busyCursor.dispose();
         scrollDisposable.dispose();
         writeBufferRef.current?.clear();
         resizeObserver.disconnect();
@@ -273,15 +283,26 @@ export function createAiCliTerminalComponent(config) {
 
     useEffect(() => {
       if (!active) return undefined;
-      const id = setTimeout(() => {
-        fitAndSyncSize();
-        const rows = term.current?.rows || 0;
-        if (rows > 0) {
-          try { term.current.refresh(0, rows - 1); } catch (_) {}
+      return scheduleTerminalActivatePaint(
+        () => {
+          const el = terminalRef.current;
+          const sizeMissing = !el || el.offsetWidth <= 0 || el.offsetHeight <= 0;
+          fitAndSyncSize();
+          healTerminalViewport(term.current, rendererRef.current);
+          try { term.current?.focus(); } catch (_) { /* noop */ }
+          return {
+            needsRetry: sizeMissing,
+            cols: term.current?.cols,
+            rows: term.current?.rows
+          };
+        },
+        {
+          getSize: () => (
+            term.current ? { cols: term.current.cols, rows: term.current.rows } : null
+          )
         }
-      }, 50);
-      return () => clearTimeout(id);
-    }, [active]);
+      );
+    }, [active, tabId]);
 
     return (
       <div style={{
