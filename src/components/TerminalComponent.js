@@ -727,14 +727,22 @@ const TerminalComponent = forwardRef(({
             // Tras remount de htop/TUI: bypass colorizer hasta alt-screen leave
             let tuiPassthrough = restoredTuiSnapshot;
 
-            // Solo si Antigravity estroboscópica (?25 h↔l / blink DEC). No por CUP/bytes
-            // (MOTD, prompt fancy, ls ocultaban el caret en SSH normal).
+            // Pensar: suppress si alterna ?25. Tipar: strip ?25 + blink off (sin SHOW
+            // por tecla). ?12h en xterm 6 pisa options.cursorBlink; hay que reafirmar.
             const sshCursorGuard = createSshTuiCursorGuard({
                 idleMs: 700,
-                writeLocal: (chunk) => writeBufferRef.current?.write(chunk)
+                preferredBlink: cursorOpts.cursorBlink,
+                writeLocal: (chunk) => writeBufferRef.current?.write(chunk),
+                setCursorBlink: (value) => {
+                    try {
+                        if (!term.current) return;
+                        term.current.options.cursorBlink = !!value;
+                        // Sync: apagar blink DEC antes del eco local / WebGL restart.
+                        if (!value) term.current.write('\x1b[?12l');
+                    } catch (_) { /* noop */ }
+                }
             });
             try {
-                // Asegurar caret visible al montar (por si un remount dejó ?25l).
                 writeBufferRef.current?.write('\x1b[?25h');
             } catch (_) { /* noop */ }
 
@@ -834,6 +842,14 @@ const TerminalComponent = forwardRef(({
                     { isBroadcastActive: broadcastPropsRef.current.isBroadcastActive, broadcastExcludedTargets: excluded },
                     tabId
                 );
+
+                // Blink off + gracia ANTES del eco local (WebGL reinicia blink al mover caret).
+                // Enter: salir de gracia y ocultar caret — si no, el CUP del redibujado hace flash.
+                try {
+                    if (data === '\r' || data === '\n') sshCursorGuard.noteSubmit();
+                    else sshCursorGuard.noteUserInput();
+                } catch (_) { /* noop */ }
+                try { writeBufferRef.current?.flushSync?.(); } catch (_) { /* noop */ }
 
                 // Local echo SSH: solo caracteres imprimibles de 1 byte (nunca en modo contraseña)
                 const isSSH = sshConfig && (sshConfig.host || sshConfig.bastionHost);

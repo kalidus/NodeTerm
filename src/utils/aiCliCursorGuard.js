@@ -1,10 +1,10 @@
 /**
- * Antigravity por SSH: el caret estroboscópico viene de blink DEC (?12 / DECSCUSR)
- * y de alternar ?25h/?25l. No usar “salida caliente” (CUP/bytes): MOTD, prompt
- * fancy y ls disparaban hide y el cursor desaparecía en SSH normal.
+ * Antigravity por SSH: el caret estroboscópico al pensar viene de alternar ?25h/?25l.
  *
- * createSshTuiCursorGuard: solo suprime si detecta estrobo real; siempre neutraliza
- * blink DEC sin ocultar el caret en uso normal.
+ * Tipado: quitar TODO ?25 (h y l) SIN inyectar SHOW en cada tecla (eso duplicaba);
+ *         sanitize blink DEC (?12/DECSCUSR). En xterm 6, ?12h pisa options.cursorBlink=true
+ *         y WebGL reinicia la fase de blink en cada movimiento → “parpadeo rápido”.
+ * Pensar (sin tipar): suppress con ?25l si hay toggle de visibilidad.
  */
 
 export const CSI_HIDE_CURSOR = '\x1b[?25l';
@@ -12,6 +12,8 @@ export const CSI_SHOW_CURSOR = '\x1b[?25h';
 export const CSI_BLINK_OFF = '\x1b[?12l';
 
 const RE_SHOW_CURSOR = /\x1b\[\?25h/gi;
+const RE_CURSOR_VIS_ANY = /\x1b\[\?25[hl]/gi;
+const RE_PRIVATE_MODE = /\x1b\[\?([0-9;]+)([hl])/gi;
 const RE_BLINK_MODE_ON = /\x1b\[\?12h/gi;
 const RE_PRIVATE_SET = /\x1b\[\?([0-9;]+)h/gi;
 const RE_CURSOR_VIS = /\x1b\[\?25([hl])/gi;
@@ -20,6 +22,24 @@ const RE_BLINKING_DECSCUSR = /\x1b\[0*([135]) ?q/g;
 
 function privateParamsInclude12(params) {
   return /(?:^|;)12(?:;|$)/.test(String(params || ''));
+}
+
+/**
+ * Quita DECTCEM (?25) solo o dentro de listas Pm (?12;25h → ?12h).
+ * @param {string} text
+ * @returns {string}
+ */
+export function stripCursorVisibilityCsi(text) {
+  if (!text) return text;
+  let out = String(text).replace(RE_CURSOR_VIS_ANY, '');
+  out = out.replace(RE_PRIVATE_MODE, (full, params, hl) => {
+    const raw = String(params).split(';');
+    const parts = raw.filter((p) => p !== '' && p !== '25');
+    if (parts.length === raw.filter((p) => p !== '').length) return full;
+    if (parts.length === 0) return '';
+    return `\x1b[?${parts.join(';')}${hl}`;
+  });
+  return out;
 }
 
 /**
@@ -44,30 +64,128 @@ export function sanitizeAiCliCursorWhileBusy(data, opts = {}) {
 }
 
 /**
- * @param {{ writeLocal?: (chunk: string) => void, idleMs?: number }} [opts]
+ * Tipado: sin ?25 + blink DEC apagado (sin stripShowCursor del busy-sanitize).
+ * @param {string|Uint8Array|*} data
+ * @returns {string|*}
+ */
+export function sanitizeAiCliCursorWhileTyping(data) {
+  if (data == null || data === '') return data;
+  const text = typeof data === 'string' ? data : String(data);
+  return sanitizeAiCliCursorWhileBusy(stripCursorVisibilityCsi(text), { stripShowCursor: false });
+}
+
+/**
+ * @param {{
+ *   writeLocal?: (chunk: string) => void,
+ *   idleMs?: number,
+ *   typingGraceMs?: number,
+ *   preferredBlink?: boolean,
+ *   setCursorBlink?: (value: boolean) => void
+ * }} [opts]
  */
 export function createSshTuiCursorGuard(opts = {}) {
   const idleMs = typeof opts.idleMs === 'number' ? opts.idleMs : 700;
+  const typingGraceMs = typeof opts.typingGraceMs === 'number' ? opts.typingGraceMs : 1200;
+  const preferredBlink = opts.preferredBlink !== false;
   const writeLocal = typeof opts.writeLocal === 'function' ? opts.writeLocal : null;
+  const setCursorBlink = typeof opts.setCursorBlink === 'function' ? opts.setCursorBlink : null;
 
   let suppressed = false;
   let idleTimer = null;
+  let typingBlinkTimer = null;
+  let typingBlinkOff = false;
   let windowStart = 0;
   let toggles = 0;
   let lastVis = null;
+  let lastUserInputAt = 0;
+
+  const clearIdleTimer = () => {
+    if (idleTimer != null) {
+      clearTimeout(idleTimer);
+      idleTimer = null;
+    }
+  };
+
+  const clearTypingBlinkTimer = () => {
+    if (typingBlinkTimer != null) {
+      clearTimeout(typingBlinkTimer);
+      typingBlinkTimer = null;
+    }
+  };
+
+  const restoreTypingBlink = () => {
+    clearTypingBlinkTimer();
+    if (!typingBlinkOff) return;
+    typingBlinkOff = false;
+    try {
+      setCursorBlink?.(preferredBlink);
+    } catch (_) { /* noop */ }
+  };
 
   const armIdle = () => {
-    if (idleTimer != null) clearTimeout(idleTimer);
+    clearIdleTimer();
     idleTimer = setTimeout(() => {
       idleTimer = null;
       suppressed = false;
       toggles = 0;
       lastVis = null;
       try {
-        // Restaurar caret visible; no forzar blink off al salir (SSH normal).
         writeLocal?.(CSI_SHOW_CURSOR);
       } catch (_) { /* noop */ }
     }, idleMs);
+  };
+
+  const isTypingRecently = () => (
+    lastUserInputAt > 0 && (Date.now() - lastUserInputAt) < typingGraceMs
+  );
+
+  const exitSuppress = () => {
+    if (!suppressed) return;
+    clearIdleTimer();
+    suppressed = false;
+    toggles = 0;
+    lastVis = null;
+    try {
+      writeLocal?.(CSI_SHOW_CURSOR);
+    } catch (_) { /* noop */ }
+  };
+
+  const forceBlinkOff = () => {
+    try {
+      setCursorBlink?.(false);
+    } catch (_) { /* noop */ }
+    try {
+      writeLocal?.(CSI_BLINK_OFF);
+    } catch (_) { /* noop */ }
+  };
+
+  const noteUserInput = () => {
+    lastUserInputAt = Date.now();
+    exitSuppress();
+    // Cada tecla: ?12h del remoto puede haber vuelto a poner options.cursorBlink=true.
+    if (!typingBlinkOff) {
+      typingBlinkOff = true;
+      // Una sola vez: asegurar caret visible al entrar en tipado (sin repetir SHOW).
+      try {
+        writeLocal?.(CSI_SHOW_CURSOR);
+      } catch (_) { /* noop */ }
+    }
+    forceBlinkOff();
+    clearTypingBlinkTimer();
+    typingBlinkTimer = setTimeout(() => {
+      typingBlinkTimer = null;
+      restoreTypingBlink();
+    }, typingGraceMs);
+  };
+
+  /** Enter/submit: salir de gracia de tipado y ocultar caret durante el redibujado (CUP). */
+  const noteSubmit = () => {
+    lastUserInputAt = 0;
+    clearTypingBlinkTimer();
+    typingBlinkOff = true;
+    forceBlinkOff();
+    enterSuppress();
+    armIdle();
   };
 
   const noteVisibilityToggles = (text) => {
@@ -97,11 +215,20 @@ export function createSshTuiCursorGuard(opts = {}) {
   const prepare = (data) => {
     if (data == null || data === '') return data;
     const text = typeof data === 'string' ? data : String(data);
+
+    // Tipado: sin ?25 (estrobo visibilidad) + blink DEC off. Sin SHOW forzado por chunk.
+    if (isTypingRecently()) {
+      exitSuppress();
+      const out = sanitizeAiCliCursorWhileTyping(text);
+      // ?12h en xterm 6 escribe options.cursorBlink=true; reafirmar off tras el chunk.
+      try {
+        setCursorBlink?.(false);
+      } catch (_) { /* noop */ }
+      return out;
+    }
+
     noteVisibilityToggles(text);
 
-    // Ocultar caret SOLO si alterna ?25h/?25l (estrobo Antigravity).
-    // ?12h / DECSCUSR se neutralizan siempre sin hide (si no, un prompt con
-    // DECSCUSR 1 q dejaba el cursor invisible en SSH normal).
     const shouldSuppress = suppressed || toggles >= 1;
 
     if (!shouldSuppress) {
@@ -114,19 +241,19 @@ export function createSshTuiCursorGuard(opts = {}) {
   };
 
   const dispose = () => {
-    if (idleTimer != null) {
-      clearTimeout(idleTimer);
-      idleTimer = null;
-    }
+    clearIdleTimer();
+    restoreTypingBlink();
     suppressed = false;
   };
 
   return {
     prepare,
+    noteUserInput,
+    noteSubmit,
     dispose,
     isSuppressed: () => suppressed,
     /** @internal tests */
-    _debug: () => ({ suppressed, toggles })
+    _debug: () => ({ suppressed, toggles, lastUserInputAt, typingBlinkOff })
   };
 }
 
