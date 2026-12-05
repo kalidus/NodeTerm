@@ -1,15 +1,16 @@
 /**
  * Antigravity por SSH: el caret estroboscópico al pensar viene de alternar ?25h/?25l.
  *
- * Tipado: quitar TODO ?25 (h y l) SIN inyectar SHOW en cada tecla (eso duplicaba);
- *         sanitize blink DEC (?12/DECSCUSR). En xterm 6, ?12h pisa options.cursorBlink=true
- *         y WebGL reinicia la fase de blink en cada movimiento → “parpadeo rápido”.
- * Pensar (sin tipar): suppress con ?25l si hay toggle de visibilidad.
+ * Pensar sin tipar: suppress (?25l + filtrar show).
+ * Tipar: el stream de posición (?25, CUP) pasa intacto. Solo se apagan ?12h y
+ *   DECSCUSR parpadeante: si no, xterm reinicia el blink en cada movimiento.
  */
 
 export const CSI_HIDE_CURSOR = '\x1b[?25l';
 export const CSI_SHOW_CURSOR = '\x1b[?25h';
 export const CSI_BLINK_OFF = '\x1b[?12l';
+export const CSI_SAVE_CURSOR = '\x1b7';
+export const CSI_RESTORE_CURSOR = '\x1b8';
 
 const RE_SHOW_CURSOR = /\x1b\[\?25h/gi;
 const RE_CURSOR_VIS_ANY = /\x1b\[\?25[hl]/gi;
@@ -150,41 +151,47 @@ export function createSshTuiCursorGuard(opts = {}) {
     } catch (_) { /* noop */ }
   };
 
-  const forceBlinkOff = () => {
+  const blinkOffOption = () => {
+    try {
+      setCursorBlink?.(false);
+    } catch (_) { /* noop */ }
+  };
+
+  const noteUserInput = () => {
+    lastUserInputAt = Date.now();
+    clearTypingBlinkTimer();
+    typingBlinkTimer = setTimeout(() => {
+      typingBlinkTimer = null;
+      restoreTypingBlink();
+    }, typingGraceMs);
+
+    // Si nosotros ocultamos el caret al pensar, un solo SHOW y a partir de ahí
+    // el stream del TUI pasa igual que en cualquier otro cliente.
+    if (suppressed) exitSuppress();
+    if (!typingBlinkOff) {
+      typingBlinkOff = true;
+      blinkOffOption();
+    }
+  };
+
+  /** Enter solo oculta el caret si ya hay ráfaga ?25 (agy). La shell en calma no se toca. */
+  const noteSubmit = () => {
+    lastUserInputAt = 0;
+    clearTypingBlinkTimer();
+    if (!suppressed && toggles < 1) return;
+    typingBlinkOff = true;
     try {
       setCursorBlink?.(false);
     } catch (_) { /* noop */ }
     try {
       writeLocal?.(CSI_BLINK_OFF);
     } catch (_) { /* noop */ }
-  };
-
-  const noteUserInput = () => {
-    lastUserInputAt = Date.now();
-    exitSuppress();
-    // Cada tecla: ?12h del remoto puede haber vuelto a poner options.cursorBlink=true.
-    if (!typingBlinkOff) {
-      typingBlinkOff = true;
-      // Una sola vez: asegurar caret visible al entrar en tipado (sin repetir SHOW).
+    if (!suppressed) enterSuppress();
+    else {
       try {
-        writeLocal?.(CSI_SHOW_CURSOR);
+        writeLocal?.(CSI_HIDE_CURSOR);
       } catch (_) { /* noop */ }
     }
-    forceBlinkOff();
-    clearTypingBlinkTimer();
-    typingBlinkTimer = setTimeout(() => {
-      typingBlinkTimer = null;
-      restoreTypingBlink();
-    }, typingGraceMs);
-  };
-
-  /** Enter/submit: salir de gracia de tipado y ocultar caret durante el redibujado (CUP). */
-  const noteSubmit = () => {
-    lastUserInputAt = 0;
-    clearTypingBlinkTimer();
-    typingBlinkOff = true;
-    forceBlinkOff();
-    enterSuppress();
     armIdle();
   };
 
@@ -216,18 +223,15 @@ export function createSshTuiCursorGuard(opts = {}) {
     if (data == null || data === '') return data;
     const text = typeof data === 'string' ? data : String(data);
 
-    // Tipado: sin ?25 (estrobo visibilidad) + blink DEC off. Sin SHOW forzado por chunk.
-    if (isTypingRecently()) {
-      exitSuppress();
-      const out = sanitizeAiCliCursorWhileTyping(text);
-      // ?12h en xterm 6 escribe options.cursorBlink=true; reafirmar off tras el chunk.
-      try {
-        setCursorBlink?.(false);
-      } catch (_) { /* noop */ }
-      return out;
-    }
-
     noteVisibilityToggles(text);
+
+    // Tipar: posición y ?25 intactos. El blink DEC se apaga en el stream.
+    // No reasignar options.cursorBlink en cada chunk: eso redibuja el caret
+    // a ritmo de frame y se ve como parpadeo rápido.
+    if (isTypingRecently()) {
+      if (suppressed) exitSuppress();
+      return sanitizeAiCliCursorWhileBusy(text, { stripShowCursor: false });
+    }
 
     const shouldSuppress = suppressed || toggles >= 1;
 

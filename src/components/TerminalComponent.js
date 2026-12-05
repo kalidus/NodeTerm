@@ -737,8 +737,6 @@ const TerminalComponent = forwardRef(({
                     try {
                         if (!term.current) return;
                         term.current.options.cursorBlink = !!value;
-                        // Sync: apagar blink DEC antes del eco local / WebGL restart.
-                        if (!value) term.current.write('\x1b[?12l');
                     } catch (_) { /* noop */ }
                 }
             });
@@ -843,13 +841,12 @@ const TerminalComponent = forwardRef(({
                     tabId
                 );
 
-                // Blink off + gracia ANTES del eco local (WebGL reinicia blink al mover caret).
-                // Enter: salir de gracia y ocultar caret — si no, el CUP del redibujado hace flash.
+                // Enter sale de la gracia. No forzar flush: partir el frame pinta
+                // cada ?25 y el caret parpadea mientras se escribe.
                 try {
                     if (data === '\r' || data === '\n') sshCursorGuard.noteSubmit();
                     else sshCursorGuard.noteUserInput();
                 } catch (_) { /* noop */ }
-                try { writeBufferRef.current?.flushSync?.(); } catch (_) { /* noop */ }
 
                 // Local echo SSH: solo caracteres imprimibles de 1 byte (nunca en modo contraseña)
                 const isSSH = sshConfig && (sshConfig.host || sshConfig.bastionHost);

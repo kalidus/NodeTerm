@@ -69,6 +69,14 @@ describe('stripCursorVisibilityCsi / sanitizeAiCliCursorWhileTyping', () => {
     assert.ok(out.includes('x'));
     assert.ok(out.includes('y'));
   });
+
+  it('tipado conserva CUP y cursor-up (readline / historial)', () => {
+    const out = sanitizeAiCliCursorWhileTyping('x\x1b[10;10H\x1b[Ay');
+    assert.ok(out.includes('\x1b[10;10H'));
+    assert.ok(out.includes('\x1b[A'));
+    assert.ok(out.includes('x'));
+    assert.ok(out.includes('y'));
+  });
 });
 
 describe('createSshTuiCursorGuard', () => {
@@ -129,7 +137,7 @@ describe('createSshTuiCursorGuard', () => {
     guard.dispose();
   });
 
-  it('con noteUserInput, ?25 se elimina y no hay suppress', () => {
+  it('con noteUserInput el stream pasa intacto y no hay suppress', () => {
     const written = [];
     const blinkCalls = [];
     const guard = createSshTuiCursorGuard({
@@ -141,19 +149,14 @@ describe('createSshTuiCursorGuard', () => {
     });
     guard.noteUserInput();
     assert.ok(blinkCalls.includes(false));
-    assert.ok(written.some((w) => w.includes(CSI_BLINK_OFF)));
-    assert.ok(written.some((w) => w.includes(CSI_SHOW_CURSOR)));
-    guard.prepare(`a${CSI_HIDE_CURSOR}`);
-    const out = guard.prepare(`b${CSI_SHOW_CURSOR}`);
-    assert.strictEqual(guard.isSuppressed(), false);
     assert.strictEqual(written.some((w) => w.includes(CSI_HIDE_CURSOR)), false);
-    assert.strictEqual(out.includes(CSI_SHOW_CURSOR), false);
-    assert.strictEqual(out.includes(CSI_HIDE_CURSOR), false);
-    assert.ok(out.includes('b'));
+    const input = `a${CSI_HIDE_CURSOR}b${CSI_SHOW_CURSOR}`;
+    assert.strictEqual(guard.prepare(input), input);
+    assert.strictEqual(guard.isSuppressed(), false);
     guard.dispose();
   });
 
-  it('en gracia de tipado, ?25 fuera; ?12h/DECSCUSR se neutralizan', () => {
+  it('en gracia de tipado se apaga el blink y ?25/CUP siguen', () => {
     const blinkCalls = [];
     const guard = createSshTuiCursorGuard({
       idleMs: 50,
@@ -161,14 +164,13 @@ describe('createSshTuiCursorGuard', () => {
       setCursorBlink: (v) => blinkCalls.push(v)
     });
     guard.noteUserInput();
-    const out = guard.prepare(`x\x1b[?12h\x1b[1 q${CSI_HIDE_CURSOR}y`);
-    assert.strictEqual(out.includes(CSI_HIDE_CURSOR), false);
+    const out = guard.prepare(`x\x1b[?12h\x1b[1 q${CSI_HIDE_CURSOR}\x1b[3;3Hy`);
+    assert.ok(out.includes(CSI_HIDE_CURSOR));
+    assert.ok(out.includes('\x1b[3;3H'));
     assert.ok(out.includes(CSI_BLINK_OFF));
     assert.strictEqual(out.includes('\x1b[?12h'), false);
     assert.ok(out.includes('\x1b[2 q'));
     assert.strictEqual(out.includes('\x1b[1 q'), false);
-    assert.ok(out.includes('x'));
-    assert.ok(out.includes('y'));
     assert.ok(blinkCalls.includes(false));
     guard.dispose();
   });
@@ -181,13 +183,14 @@ describe('createSshTuiCursorGuard', () => {
     guard.dispose();
   });
 
-  it('noteUserInput sale de suppress activo, muestra caret y apaga blink DEC', () => {
+  it('noteUserInput durante suppress hace SHOW y no toca CUP', () => {
     const written = [];
     const blinkCalls = [];
     const guard = createSshTuiCursorGuard({
       writeLocal: (c) => written.push(c),
       setCursorBlink: (v) => blinkCalls.push(v),
       idleMs: 500,
+      typingGraceMs: 400,
       preferredBlink: true
     });
     guard.prepare(`a${CSI_HIDE_CURSOR}`);
@@ -196,12 +199,42 @@ describe('createSshTuiCursorGuard', () => {
     guard.noteUserInput();
     assert.strictEqual(guard.isSuppressed(), false);
     assert.ok(written.some((w) => w.includes(CSI_SHOW_CURSOR)));
-    assert.ok(written.some((w) => w.includes(CSI_BLINK_OFF)));
     assert.ok(blinkCalls.includes(false));
+    const out = guard.prepare(`c\x1b[A\x1b[5;5H${CSI_SHOW_CURSOR}d`);
+    assert.strictEqual(out, `c\x1b[A\x1b[5;5H${CSI_SHOW_CURSOR}d`);
     guard.dispose();
   });
 
-  it('noteSubmit sale de gracia de tipado y oculta caret', () => {
+  it('en ráfaga agy, al tipar el frame no se reescribe', () => {
+    const written = [];
+    const guard = createSshTuiCursorGuard({
+      writeLocal: (c) => written.push(c),
+      setCursorBlink: () => {},
+      idleMs: 800,
+      typingGraceMs: 400
+    });
+    guard.prepare(CSI_HIDE_CURSOR);
+    guard.prepare(CSI_SHOW_CURSOR);
+    guard.prepare(CSI_HIDE_CURSOR);
+    guard.noteUserInput();
+    const frame = `Z\x1b[3;3H*`;
+    assert.strictEqual(guard.prepare(frame), frame);
+    assert.strictEqual(guard.prepare('a'), 'a');
+    assert.strictEqual(guard.prepare('x\x1b[Ay'), 'x\x1b[Ay');
+    guard.dispose();
+    assert.ok(written.some((w) => w.includes(CSI_SHOW_CURSOR)));
+  });
+
+  it('tipado en calma no envuelve el historial', () => {
+    const guard = createSshTuiCursorGuard({ idleMs: 50, typingGraceMs: 400 });
+    guard.noteUserInput();
+    const out = guard.prepare('x\x1b[Ay');
+    assert.strictEqual(out.includes('\x1b7'), false);
+    assert.ok(out.includes('\x1b[A'));
+    guard.dispose();
+  });
+
+  it('noteSubmit en shell en calma no oculta el caret', () => {
     const written = [];
     const guard = createSshTuiCursorGuard({
       writeLocal: (c) => written.push(c),
@@ -210,15 +243,30 @@ describe('createSshTuiCursorGuard', () => {
       typingGraceMs: 400
     });
     guard.noteUserInput();
-    assert.strictEqual(
-      guard.prepare(`x${CSI_SHOW_CURSOR}`).includes(CSI_SHOW_CURSOR),
-      false
-    );
+    written.length = 0;
+    guard.noteSubmit();
+    assert.strictEqual(guard.isSuppressed(), false);
+    assert.strictEqual(written.some((w) => w.includes(CSI_HIDE_CURSOR)), false);
+    const redraw = guard.prepare('prev\r\x1b[Knext');
+    assert.strictEqual(redraw, 'prev\r\x1b[Knext');
+    guard.dispose();
+  });
+
+  it('noteSubmit durante ráfaga de cursor oculta el caret', () => {
+    const written = [];
+    const guard = createSshTuiCursorGuard({
+      writeLocal: (c) => written.push(c),
+      setCursorBlink: () => {},
+      idleMs: 500,
+      typingGraceMs: 400
+    });
+    guard.prepare(`a${CSI_HIDE_CURSOR}`);
+    guard.prepare(`b${CSI_SHOW_CURSOR}`);
+    assert.strictEqual(guard.isSuppressed(), true);
     written.length = 0;
     guard.noteSubmit();
     assert.strictEqual(guard.isSuppressed(), true);
     assert.ok(written.some((w) => w.includes(CSI_HIDE_CURSOR)));
-    // Tras submit, ?25h se filtra (modo pensar), no gracia de tipado.
     const out = guard.prepare(`y${CSI_SHOW_CURSOR}`);
     assert.strictEqual(out.includes(CSI_SHOW_CURSOR), false);
     assert.ok(out.includes('y'));
