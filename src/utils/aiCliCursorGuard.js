@@ -1,9 +1,10 @@
 /**
- * Antigravity por SSH: el “parpadeo” es el caret de xterm (block/outline) siendo
- * redibujado o con blink DEC activo. Relleno vs hueco = fases del blink/block.
+ * Antigravity por SSH: el caret estroboscópico viene de blink DEC (?12 / DECSCUSR)
+ * y de alternar ?25h/?25l. No usar “salida caliente” (CUP/bytes): MOTD, prompt
+ * fancy y ls disparaban hide y el cursor desaparecía en SSH normal.
  *
- * createSshTuiCursorGuard: con salida caliente (CUP/bytes) oculta el caret (?25l),
- * filtra ?25h y apaga modo blink (?12). No toca term.options → sin lag al teclear.
+ * createSshTuiCursorGuard: solo suprime si detecta estrobo real; siempre neutraliza
+ * blink DEC sin ocultar el caret en uso normal.
  */
 
 export const CSI_HIDE_CURSOR = '\x1b[?25l';
@@ -13,7 +14,7 @@ export const CSI_BLINK_OFF = '\x1b[?12l';
 const RE_SHOW_CURSOR = /\x1b\[\?25h/gi;
 const RE_BLINK_MODE_ON = /\x1b\[\?12h/gi;
 const RE_PRIVATE_SET = /\x1b\[\?([0-9;]+)h/gi;
-const RE_CUP = /\x1b\[[0-9;]*[Hf]/g;
+const RE_CURSOR_VIS = /\x1b\[\?25([hl])/gi;
 /** DECSCUSR: 1/3/5 blinking → 2/4/6 steady (espacio opcional). */
 const RE_BLINKING_DECSCUSR = /\x1b\[0*([135]) ?q/g;
 
@@ -36,7 +37,6 @@ export function sanitizeAiCliCursorWhileBusy(data, opts = {}) {
   }
   text = text.replace(RE_BLINKING_DECSCUSR, (_, n) => `\x1b[${Number(n) + 1} q`);
   text = text.replace(RE_BLINK_MODE_ON, CSI_BLINK_OFF);
-  // ?12;25h / ?25;12h / etc.: tras el SET, forzar ?12l sin apagar el resto.
   text = text.replace(RE_PRIVATE_SET, (full, params) => (
     privateParamsInclude12(params) ? `${full}${CSI_BLINK_OFF}` : full
   ));
@@ -44,45 +44,45 @@ export function sanitizeAiCliCursorWhileBusy(data, opts = {}) {
 }
 
 /**
- * @param {{ writeLocal?: (chunk: string) => void, idleMs?: number, hotBytes?: number, hotCups?: number }} [opts]
+ * @param {{ writeLocal?: (chunk: string) => void, idleMs?: number }} [opts]
  */
 export function createSshTuiCursorGuard(opts = {}) {
-  const idleMs = typeof opts.idleMs === 'number' ? opts.idleMs : 600;
-  const hotBytes = typeof opts.hotBytes === 'number' ? opts.hotBytes : 280;
-  const hotCups = typeof opts.hotCups === 'number' ? opts.hotCups : 3;
+  const idleMs = typeof opts.idleMs === 'number' ? opts.idleMs : 700;
   const writeLocal = typeof opts.writeLocal === 'function' ? opts.writeLocal : null;
 
   let suppressed = false;
   let idleTimer = null;
   let windowStart = 0;
-  let byteWindow = 0;
-  let cupWindow = 0;
+  let toggles = 0;
+  let lastVis = null;
 
   const armIdle = () => {
     if (idleTimer != null) clearTimeout(idleTimer);
     idleTimer = setTimeout(() => {
       idleTimer = null;
       suppressed = false;
-      byteWindow = 0;
-      cupWindow = 0;
+      toggles = 0;
+      lastVis = null;
       try {
-        writeLocal?.(CSI_BLINK_OFF + CSI_SHOW_CURSOR);
+        // Restaurar caret visible; no forzar blink off al salir (SSH normal).
+        writeLocal?.(CSI_SHOW_CURSOR);
       } catch (_) { /* noop */ }
     }, idleMs);
   };
 
-  const noteHeat = (text) => {
+  const noteVisibilityToggles = (text) => {
     const now = Date.now();
-    if (now - windowStart > 120) {
+    if (now - windowStart > 300) {
       windowStart = now;
-      byteWindow = 0;
-      cupWindow = 0;
+      toggles = 0;
+      lastVis = null;
     }
-    byteWindow += text.length;
-    RE_CUP.lastIndex = 0;
+    RE_CURSOR_VIS.lastIndex = 0;
     let m;
-    while ((m = RE_CUP.exec(text))) {
-      cupWindow += 1;
+    while ((m = RE_CURSOR_VIS.exec(text))) {
+      const v = m[1].toLowerCase();
+      if (lastVis && lastVis !== v) toggles += 1;
+      lastVis = v;
     }
   };
 
@@ -97,10 +97,12 @@ export function createSshTuiCursorGuard(opts = {}) {
   const prepare = (data) => {
     if (data == null || data === '') return data;
     const text = typeof data === 'string' ? data : String(data);
-    noteHeat(text);
+    noteVisibilityToggles(text);
 
-    const hot = byteWindow >= hotBytes || cupWindow >= hotCups;
-    const shouldSuppress = suppressed || hot;
+    // Ocultar caret SOLO si alterna ?25h/?25l (estrobo Antigravity).
+    // ?12h / DECSCUSR se neutralizan siempre sin hide (si no, un prompt con
+    // DECSCUSR 1 q dejaba el cursor invisible en SSH normal).
+    const shouldSuppress = suppressed || toggles >= 1;
 
     if (!shouldSuppress) {
       return sanitizeAiCliCursorWhileBusy(text, { stripShowCursor: false });
@@ -124,7 +126,7 @@ export function createSshTuiCursorGuard(opts = {}) {
     dispose,
     isSuppressed: () => suppressed,
     /** @internal tests */
-    _debug: () => ({ suppressed, byteWindow, cupWindow })
+    _debug: () => ({ suppressed, toggles })
   };
 }
 

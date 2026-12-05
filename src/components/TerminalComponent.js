@@ -147,9 +147,7 @@ const TerminalComponent = forwardRef(({
                 term.current.options.cursorStyle = e.detail.cursorStyle;
             }
             if (typeof e.detail.cursorBlink === 'boolean') {
-                // En SSH mantenemos blink apagado (Antigravity/TUI).
-                const ssh = sshConfig && (sshConfig.host || sshConfig.bastionHost || sshConfig.username);
-                term.current.options.cursorBlink = ssh ? false : e.detail.cursorBlink;
+                term.current.options.cursorBlink = e.detail.cursorBlink;
             }
         };
         window.addEventListener('terminal-settings-changed', handleSettingsChange);
@@ -389,13 +387,9 @@ const TerminalComponent = forwardRef(({
         const scrollbackLines = getTerminalScrollback();
         const cursorOpts = getTerminalCursorOptions();
 
-        // SSH: blink de xterm + TUI que mueve el cursor = estrobo. Solid siempre en SSH;
-        // el estilo (bar/block) sí respeta Settings.
-        const sshSolidCursor = !isLocalTerminal;
-
         // Initialize Terminal
         term.current = new Terminal({
-            cursorBlink: sshSolidCursor ? false : cursorOpts.cursorBlink,
+            cursorBlink: cursorOpts.cursorBlink,
             cursorStyle: cursorOpts.cursorStyle,
             fontFamily: defaultFont,
             fontSize: defaultFontSize,
@@ -733,15 +727,15 @@ const TerminalComponent = forwardRef(({
             // Tras remount de htop/TUI: bypass colorizer hasta alt-screen leave
             let tuiPassthrough = restoredTuiSnapshot;
 
-            // Antigravity pensando: caret block/outline parpadeando = blink DEC +
-            // redibujos. Con salida caliente (CUP/bytes) ocultamos el caret y
-            // matamos ?12; no tocamos term.options → sin lag al teclear.
+            // Solo si Antigravity estroboscópica (?25 h↔l / blink DEC). No por CUP/bytes
+            // (MOTD, prompt fancy, ls ocultaban el caret en SSH normal).
             const sshCursorGuard = createSshTuiCursorGuard({
-                idleMs: 600,
+                idleMs: 700,
                 writeLocal: (chunk) => writeBufferRef.current?.write(chunk)
             });
             try {
-                writeBufferRef.current?.write('\x1b[?12l');
+                // Asegurar caret visible al montar (por si un remount dejó ?25l).
+                writeBufferRef.current?.write('\x1b[?25h');
             } catch (_) { /* noop */ }
 
             // Listen for incoming data (60 FPS write batching)
