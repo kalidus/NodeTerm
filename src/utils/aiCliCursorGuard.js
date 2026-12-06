@@ -1,9 +1,9 @@
 /**
  * Antigravity por SSH: el caret estroboscópico al pensar viene de alternar ?25h/?25l.
  *
- * Pensar sin tipar: suppress (?25l + filtrar show).
- * Tipar: el stream de posición (?25, CUP) pasa intacto. Solo se apagan ?12h y
- *   DECSCUSR parpadeante: si no, xterm reinicia el blink en cada movimiento.
+ * Pensar (con o sin tipar): suppress — caret oculto. Como Kitty/iTerm y el AI CLI
+ *   local: NO forzar SHOW al teclear en ráfaga (WebGL + caret visible = estrobo).
+ * Tipar en calma: passthrough — caret siempre visible (como un terminal normal).
  */
 
 export const CSI_HIDE_CURSOR = '\x1b[?25l';
@@ -165,13 +165,15 @@ export function createSshTuiCursorGuard(opts = {}) {
       restoreTypingBlink();
     }, typingGraceMs);
 
-    // Si nosotros ocultamos el caret al pensar, un solo SHOW y a partir de ahí
-    // el stream del TUI pasa igual que en cualquier otro cliente.
-    if (suppressed) exitSuppress();
-    if (!typingBlinkOff) {
+    // Ráfaga agy: no SHOW. El caret sigue oculto hasta idle (como otros clientes).
+    if (suppressed) {
       typingBlinkOff = true;
       blinkOffOption();
+      armIdle();
+      return;
     }
+
+    // Calma: no apagar blink ni ocultar caret — se ve siempre al tipar.
   };
 
   /** Enter solo oculta el caret si ya hay ráfaga ?25 (agy). La shell en calma no se toca. */
@@ -223,17 +225,30 @@ export function createSshTuiCursorGuard(opts = {}) {
     if (data == null || data === '') return data;
     const text = typeof data === 'string' ? data : String(data);
 
-    noteVisibilityToggles(text);
-
-    // Tipar: posición y ?25 intactos. El blink DEC se apaga en el stream.
-    // No reasignar options.cursorBlink en cada chunk: eso redibuja el caret
-    // a ritmo de frame y se ve como parpadeo rápido.
-    if (isTypingRecently()) {
-      if (suppressed) exitSuppress();
-      return sanitizeAiCliCursorWhileBusy(text, { stripShowCursor: false });
+    // Eco ASCII sin ESC: sin regex. Si hay ráfaga activa, solo refrescar idle.
+    if (text.indexOf('\x1b') === -1) {
+      if (suppressed || toggles >= 1) {
+        enterSuppress();
+        armIdle();
+      }
+      return text;
     }
 
+    noteVisibilityToggles(text);
+
     const shouldSuppress = suppressed || toggles >= 1;
+
+    // Tipar durante ráfaga: seguir en suppress (caret oculto). No exitSuppress.
+    if (isTypingRecently() && shouldSuppress) {
+      enterSuppress();
+      armIdle();
+      return sanitizeAiCliCursorWhileBusy(text, { stripShowCursor: true });
+    }
+
+    // Tipar en calma: passthrough (caret visible; CUP / ?25 del host intactos).
+    if (isTypingRecently()) {
+      return text;
+    }
 
     if (!shouldSuppress) {
       return sanitizeAiCliCursorWhileBusy(text, { stripShowCursor: false });

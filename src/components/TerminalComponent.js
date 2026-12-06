@@ -727,8 +727,9 @@ const TerminalComponent = forwardRef(({
             // Tras remount de htop/TUI: bypass colorizer hasta alt-screen leave
             let tuiPassthrough = restoredTuiSnapshot;
 
-            // Pensar: suppress si alterna ?25. Tipar: strip ?25 + blink off (sin SHOW
-            // por tecla). ?12h en xterm 6 pisa options.cursorBlink; hay que reafirmar.
+            // Pensar: suppress si alterna ?25 (caret oculto, sin SHOW al tipar).
+            // Tipar en calma: caret visible (passthrough). ?12h en xterm 6 pisa
+            // options.cursorBlink; setCursorBlink reafirma al salir de suppress.
             const sshCursorGuard = createSshTuiCursorGuard({
                 idleMs: 700,
                 preferredBlink: cursorOpts.cursorBlink,

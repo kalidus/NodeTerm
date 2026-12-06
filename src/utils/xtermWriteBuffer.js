@@ -262,6 +262,26 @@ export function createXtermWriteBuffer(termRef, options = {}) {
     const dataStr = typeof data === 'string' ? data : String(data);
     const dataLen = dataStr.length;
 
+    // Eco interactivo: sin backlog ni hold → pintar ya (evita ~1 frame de rAF).
+    if (
+      isActive &&
+      !hold &&
+      !rafId &&
+      pendingBytes === 0 &&
+      chunks.length === 0 &&
+      dataLen > 0 &&
+      dataLen <= 256
+    ) {
+      const term = resolveTerm(termRef);
+      if (term) {
+        try {
+          term.write(dataStr, notifyPainted);
+        } catch (_) { /* noop */ }
+        updateFlowControl();
+        return;
+      }
+    }
+
     chunks.push(dataStr);
     pendingBytes += dataLen;
 

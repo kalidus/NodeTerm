@@ -71,6 +71,62 @@ describe('takePaintSlice', () => {
     assert.strictEqual(buf.isHeld(), false);
   });
 
+  it('eco pequeño sin backlog pinta síncrono (sin rAF)', () => {
+    const writes = [];
+    let rafCalls = 0;
+    const src = fs.readFileSync(path.join(__dirname, '../../src/utils/xtermWriteBuffer.js'), 'utf8');
+    const wrapped = src
+      .replace(/export function /g, 'function ')
+      + '\nmodule.exports = { takePaintSlice, createXtermWriteBuffer };';
+    const module = { exports: {} };
+    const fn = new Function('module', 'exports', 'requestAnimationFrame', 'cancelAnimationFrame', wrapped);
+    fn(module, module.exports, (cb) => {
+      rafCalls += 1;
+      return 1;
+    }, () => {});
+    const { createXtermWriteBuffer: createBuf } = module.exports;
+    const term = {
+      write(data, cb) {
+        writes.push(data);
+        if (typeof cb === 'function') cb();
+      }
+    };
+    const buf = createBuf({ current: term }, { active: true });
+    buf.write('a');
+    assert.deepStrictEqual(writes, ['a']);
+    assert.strictEqual(rafCalls, 0);
+    assert.strictEqual(buf.getPendingBytes(), 0);
+  });
+
+  it('chunk grande o hold sigue por rAF / retención', () => {
+    const writes = [];
+    let rafCalls = 0;
+    const src = fs.readFileSync(path.join(__dirname, '../../src/utils/xtermWriteBuffer.js'), 'utf8');
+    const wrapped = src
+      .replace(/export function /g, 'function ')
+      + '\nmodule.exports = { takePaintSlice, createXtermWriteBuffer };';
+    const module = { exports: {} };
+    const fn = new Function('module', 'exports', 'requestAnimationFrame', 'cancelAnimationFrame', wrapped);
+    fn(module, module.exports, (cb) => {
+      rafCalls += 1;
+      queueMicrotask(cb);
+      return rafCalls;
+    }, () => {});
+    const { createXtermWriteBuffer: createBuf } = module.exports;
+    const term = {
+      write(data, cb) {
+        writes.push(data);
+        if (typeof cb === 'function') cb();
+      }
+    };
+    const buf = createBuf({ current: term }, { active: true });
+    const big = 'x'.repeat(300);
+    buf.write(big);
+    assert.deepStrictEqual(writes, []);
+    assert.ok(rafCalls >= 1);
+    assert.strictEqual(buf.getPendingBytes(), 300);
+  });
+
   it('no parte un par subrogado', () => {
     const maxLen = 8;
     const text = 'abcdefg😀z';

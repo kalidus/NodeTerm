@@ -545,7 +545,10 @@ function registerSshConnectSession(deps) {
             getSessionRecorder().recordOutput(tabId, dataStr);
           }
 
-          terminalIpcBatcher.send(event.sender, `ssh:data:${tabId}`, data);
+          // dataStr ya viene de motdDecoder: un solo decode UTF-8 en el hot path.
+          if (dataStr) {
+            terminalIpcBatcher.send(event.sender, `ssh:data:${tabId}`, dataStr);
+          }
         } catch (e) {
           // log o ignora
         }
@@ -553,7 +556,13 @@ function registerSshConnectSession(deps) {
 
       stream.on('close', async () => {
         if (motdTimer) clearTimeout(motdTimer);
-        try { motdDecoder.end(); } catch (_) { /* noop */ }
+        // Residual UTF-8 incompleto del motdDecoder (antes lo absorbía el decoder del batcher).
+        try {
+          const utf8Tail = motdDecoder.end();
+          if (utf8Tail) {
+            terminalIpcBatcher.send(event.sender, `ssh:data:${tabId}`, utf8Tail);
+          }
+        } catch (_) { /* noop */ }
         terminalIpcBatcher.flush(`ssh:data:${tabId}`, { final: true });
         sendToRenderer(event.sender, `ssh:data:${tabId}`, '\r\nConnection closed.\r\n');
         const conn = sshConnections[tabId];
