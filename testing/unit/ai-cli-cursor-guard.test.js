@@ -188,21 +188,44 @@ describe('createSshTuiCursorGuard', () => {
     guard.dispose();
   });
 
-  it('en gracia de tipado en calma: passthrough (?25/CUP intactos, sin blinkOff)', () => {
+  it('en gracia de tipado en calma: strip ?25, CUP intacto, sin blinkOff ni suppress', () => {
+    const written = [];
     const blinkCalls = [];
-    const input = `x\x1b[?12h\x1b[1 q${CSI_HIDE_CURSOR}\x1b[3;3Hy`;
     const guard = createSshTuiCursorGuard({
+      writeLocal: (c) => written.push(c),
       idleMs: 50,
       typingGraceMs: 400,
       setCursorBlink: (v) => blinkCalls.push(v)
     });
     guard.noteUserInput();
-    const out = guard.prepare(input);
-    assert.strictEqual(out, input);
-    assert.ok(out.includes(CSI_HIDE_CURSOR));
+    const out = guard.prepare(`x\x1b[?12h\x1b[1 q${CSI_HIDE_CURSOR}\x1b[3;3Hy`);
+    assert.strictEqual(out.includes(CSI_HIDE_CURSOR), false);
+    assert.strictEqual(out.includes(CSI_SHOW_CURSOR), false);
     assert.ok(out.includes('\x1b[3;3H'));
-    assert.ok(out.includes('\x1b[?12h'));
+    assert.ok(out.includes(CSI_BLINK_OFF));
+    assert.ok(out.includes('\x1b[2 q'));
+    assert.strictEqual(guard.isSuppressed(), false);
+    assert.strictEqual(written.some((w) => w.includes(CSI_HIDE_CURSOR)), false);
     assert.strictEqual(blinkCalls.includes(false), false);
+    guard.dispose();
+  });
+
+  it('tipar en calma no entra en suppress aunque el eco alterne ?25 (agy idle)', () => {
+    const written = [];
+    const guard = createSshTuiCursorGuard({
+      writeLocal: (c) => written.push(c),
+      idleMs: 500,
+      typingGraceMs: 400
+    });
+    guard.noteUserInput();
+    guard.prepare(`a${CSI_HIDE_CURSOR}`);
+    const out = guard.prepare(`b${CSI_SHOW_CURSOR}`);
+    assert.strictEqual(guard.isSuppressed(), false);
+    assert.strictEqual(written.some((w) => w.includes(CSI_HIDE_CURSOR)), false);
+    assert.strictEqual(out.includes(CSI_SHOW_CURSOR), false);
+    assert.strictEqual(out.includes(CSI_HIDE_CURSOR), false);
+    assert.strictEqual(guard.prepare('c'), 'c');
+    assert.strictEqual(guard.isSuppressed(), false);
     guard.dispose();
   });
 
@@ -270,9 +293,9 @@ describe('createSshTuiCursorGuard', () => {
     const guard = createSshTuiCursorGuard({ idleMs: 50, typingGraceMs: 400 });
     guard.noteUserInput();
     const out = guard.prepare('x\x1b[Ay');
-    assert.strictEqual(out, 'x\x1b[Ay');
     assert.strictEqual(out.includes('\x1b7'), false);
     assert.ok(out.includes('\x1b[A'));
+    assert.ok(out.includes('x') && out.includes('y'));
     guard.dispose();
   });
 

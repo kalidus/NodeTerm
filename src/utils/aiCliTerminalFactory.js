@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useImperativeHandle, forwardRef, useState } f
 import { loadXtermModules, getCachedXtermModules } from './xtermLoader';
 import { shouldBlockHumanInput } from '../services/terminalAgentState';
 import { createXtermWriteBuffer } from './xtermWriteBuffer';
-import { createAiCliBusyCursorController } from './aiCliCursorGuard';
+import { createSshTuiCursorGuard } from './aiCliCursorGuard';
 import { attachTerminalSearch } from './terminalSearch';
 import {
   attachUnicode11,
@@ -11,6 +11,7 @@ import {
   createDebouncedFn,
   createStableTerminalFit,
   createTimerBag,
+  getTerminalCursorOptions,
   getTerminalScrollback,
   getWindowsConptyOptions,
   healTerminalViewport,
@@ -193,8 +194,26 @@ export function createAiCliTerminalComponent(config) {
         }
       });
 
+      // Igual que SSH: suppress solo con ráfaga ?25 (pensar). Tipar en calma → caret visible.
+      const cursorOpts = getTerminalCursorOptions();
+      const cursorGuard = createSshTuiCursorGuard({
+        idleMs: 700,
+        preferredBlink: cursorOpts.cursorBlink,
+        writeLocal: (chunk) => writeBufferRef.current?.write(chunk),
+        setCursorBlink: (value) => {
+          try {
+            if (!term.current) return;
+            term.current.options.cursorBlink = !!value;
+          } catch (_) { /* noop */ }
+        }
+      });
+
       const dataHandler = term.current.onData((data) => {
         if (shouldBlockHumanInput(tabId)) return;
+        try {
+          if (data === '\r' || data === '\n') cursorGuard.noteSubmit();
+          else cursorGuard.noteUserInput();
+        } catch (_) { /* noop */ }
         window.electron?.ipcRenderer.send(`${ipcPrefix}:data:${tabId}`, data);
       });
 
@@ -202,18 +221,8 @@ export function createAiCliTerminalComponent(config) {
         window.electron?.ipcRenderer.send(`${ipcPrefix}:resize:${tabId}`, { cols, rows });
       });
 
-      // Antigravity al pensar: CUP + ?25h/DECSCUSR a alta frecuencia. Solo apagar
-      // options.cursorBlink no basta (decPrivateModes gana). Ocultar cursor en
-      // ráfaga y filtrar secuencias que lo reactivan; restaurar en idle.
-      const busyCursor = createAiCliBusyCursorController(term, {
-        idleMs: 900,
-        preferredBlink: true,
-        writeLocal: (chunk) => writeBufferRef.current?.write(chunk)
-      });
-
       const onDataUnsubscribe = window.electron?.ipcRenderer.on(`${ipcPrefix}:data:${tabId}`, (data) => {
-        busyCursor.noteBurst();
-        writeBufferRef.current?.write(busyCursor.prepare(data));
+        writeBufferRef.current?.write(cursorGuard.prepare(data));
       });
 
       const scrollDisposable = term.current.onScroll(() => {
@@ -257,7 +266,7 @@ export function createAiCliTerminalComponent(config) {
         if (cleanupClipboard) cleanupClipboard();
         try { detachSearch?.(); } catch (_) { /* noop */ }
         if (healRaf != null) cancelAnimationFrame(healRaf);
-        busyCursor.dispose();
+        cursorGuard.dispose();
         scrollDisposable.dispose();
         writeBufferRef.current?.clear();
         resizeObserver.disconnect();

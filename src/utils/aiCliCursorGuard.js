@@ -3,7 +3,8 @@
  *
  * Pensar (con o sin tipar): suppress — caret oculto. Como Kitty/iTerm y el AI CLI
  *   local: NO forzar SHOW al teclear en ráfaga (WebGL + caret visible = estrobo).
- * Tipar en calma: passthrough — caret siempre visible (como un terminal normal).
+ * Tipar en calma: no entrar en suppress; strip ?25 del eco (agy idle) para que
+ *   el caret no desaparezca; CUP intacto. Sin blinkOff local.
  */
 
 export const CSI_HIDE_CURSOR = '\x1b[?25l';
@@ -173,7 +174,10 @@ export function createSshTuiCursorGuard(opts = {}) {
       return;
     }
 
-    // Calma: no apagar blink ni ocultar caret — se ve siempre al tipar.
+    // Calma: asegurar caret visible (agy idle puede haber dejado ?25l).
+    try {
+      writeLocal?.(CSI_SHOW_CURSOR);
+    } catch (_) { /* noop */ }
   };
 
   /** Enter solo oculta el caret si ya hay ráfaga ?25 (agy). La shell en calma no se toca. */
@@ -224,10 +228,13 @@ export function createSshTuiCursorGuard(opts = {}) {
   const prepare = (data) => {
     if (data == null || data === '') return data;
     const text = typeof data === 'string' ? data : String(data);
+    const typing = isTypingRecently();
 
-    // Eco ASCII sin ESC: sin regex. Si hay ráfaga activa, solo refrescar idle.
+    // Eco ASCII sin ESC: sin regex. Solo refrescar idle si YA hay suppress (pensar).
     if (text.indexOf('\x1b') === -1) {
-      if (suppressed || toggles >= 1) {
+      if (suppressed) {
+        armIdle();
+      } else if (!typing && toggles >= 1) {
         enterSuppress();
         armIdle();
       }
@@ -236,19 +243,19 @@ export function createSshTuiCursorGuard(opts = {}) {
 
     noteVisibilityToggles(text);
 
-    const shouldSuppress = suppressed || toggles >= 1;
-
-    // Tipar durante ráfaga: seguir en suppress (caret oculto). No exitSuppress.
-    if (isTypingRecently() && shouldSuppress) {
-      enterSuppress();
+    // Tipar con suppress ya activo (agy pensando): caret oculto, sin SHOW.
+    if (typing && suppressed) {
       armIdle();
       return sanitizeAiCliCursorWhileBusy(text, { stripShowCursor: true });
     }
 
-    // Tipar en calma: passthrough (caret visible; CUP / ?25 del host intactos).
-    if (isTypingRecently()) {
-      return text;
+    // Tipar en calma: no enterSuppress (ni HIDE local). Strip ?25 del eco para que
+    // un ?25l de agy idle no apague el caret; CUP / \x1b[A intactos.
+    if (typing) {
+      return sanitizeAiCliCursorWhileTyping(text);
     }
+
+    const shouldSuppress = suppressed || toggles >= 1;
 
     if (!shouldSuppress) {
       return sanitizeAiCliCursorWhileBusy(text, { stripShowCursor: false });
