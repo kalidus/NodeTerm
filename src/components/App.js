@@ -1360,7 +1360,7 @@ const App = () => {
   } = useConnectionManagement({
     activeGroupId, setActiveGroupId, activeTabIndex, setActiveTabIndex,
     setGroupActiveIndices, setLastOpenedTabKey, setOnCreateActivateTabKey,
-    setOpenTabOrder, sshTabs, setSshTabs, rdpTabs, setRdpTabs, toast,
+    setOpenTabOrder, filteredTabs, sshTabs, setSshTabs, rdpTabs, setRdpTabs, toast,
     getConnectionTree: () => connectionTreeRef.current
   });
 
@@ -1590,7 +1590,7 @@ const App = () => {
   } = useSidebarManagement(toast, {
     activeGroupId, setActiveGroupId, activeTabIndex, setActiveTabIndex,
     setGroupActiveIndices, setSshTabs, setLastOpenedTabKey, setOnCreateActivateTabKey,
-    getFilteredTabs, openFileExplorer, openInSplit, onOpenRdpConnection, onOpenVncConnection,
+    setOpenTabOrder, getFilteredTabs, openFileExplorer, openInSplit, onOpenRdpConnection, onOpenVncConnection,
     homeTabs, fileExplorerTabs, sshTabs
   });
 
@@ -2918,6 +2918,7 @@ const App = () => {
     setOpenTabOrder,
     activeGroupId,
     activeTabIndex,
+    filteredTabs,
     localLinuxTerminalTheme,
     setLocalLinuxTerminalTheme,
     localPowerShellTheme,
@@ -2981,7 +2982,7 @@ const App = () => {
     masterKey, secureStorage, needsMasterKeySetup, handleMasterKeySetupSuccess,
     needsUnlock, showCloudRestoreMasterKey, handleUnlockSuccess, handleCloudRestoreMasterKeySuccess,
     handleSaveSshToSidebar, handleSaveRdpToSidebar, handleSaveVncToSidebar,
-    handleSaveFileConnectionToSidebar, handleSaveSSHTunnelToSidebar, handleTabClose
+    handleSaveFileConnectionToSidebar, handleSaveSSHTunnelToSidebar, handleTabClose, filteredTabs
   ]);
 
   // Memoizar props para la pestaña de configuración

@@ -47,6 +47,7 @@ import { recordRecentPassword, isFavorite, toggleFavorite } from '../utils/conne
 import { getNetworkById, CRYPTO_NETWORK_OPTIONS } from '../utils/cryptoNetworks';
 
 import { writeText as clipboardWriteText } from '../utils/clipboard';
+import { appendTab, placeNewTabInOrder } from '../utils/tabOrder';
 import { TabChunkFallback } from './tabLoaders';
 
 const LazyEditConnectionTabContent = React.lazy(() => import('./EditConnectionTabContent'));
@@ -154,6 +155,7 @@ const TabContentRendererInner = React.memo(({
   setOpenTabOrder,
   activeGroupId,
   activeTabIndex,
+  filteredTabs,
   // Tab group props
   activeIds,
   openInSplit,
@@ -1600,19 +1602,14 @@ const TabContentRendererInner = React.memo(({
               }));
             }
 
-            // Crear la pestaña y activarla
-            setSshTabs(prevTabs => [newTab, ...prevTabs]);
-
-            // Activar la nueva pestaña
-            if (setLastOpenedTabKey) setLastOpenedTabKey(tabId);
-            if (setOnCreateActivateTabKey) setOnCreateActivateTabKey(tabId);
-            if (setActiveTabIndex) setActiveTabIndex(1);
-            if (setGroupActiveIndices) {
-              setGroupActiveIndices(prev => ({ ...prev, 'no-group': 1 }));
-            }
-            if (setOpenTabOrder) {
-              setOpenTabOrder(prev => [tabId, ...prev.filter(k => k !== tabId)]);
-            }
+            setSshTabs(prevTabs => appendTab(prevTabs, newTab));
+            placeNewTabInOrder({
+              tabId,
+              activeTab: filteredTabs?.[activeTabIndex],
+              setOpenTabOrder,
+              setLastOpenedTabKey,
+              setOnCreateActivateTabKey
+            });
           }
         }}
       />
@@ -1646,19 +1643,14 @@ const TabContentRendererInner = React.memo(({
               }));
             }
 
-            // Crear la pestaña y activarla
-            setSshTabs(prevTabs => [newTab, ...prevTabs]);
-
-            // Activar la nueva pestaña
-            if (setLastOpenedTabKey) setLastOpenedTabKey(tabId);
-            if (setOnCreateActivateTabKey) setOnCreateActivateTabKey(tabId);
-            if (setActiveTabIndex) setActiveTabIndex(1);
-            if (setGroupActiveIndices) {
-              setGroupActiveIndices(prev => ({ ...prev, 'no-group': 1 }));
-            }
-            if (setOpenTabOrder) {
-              setOpenTabOrder(prev => [tabId, ...prev.filter(k => k !== tabId)]);
-            }
+            setSshTabs(prevTabs => appendTab(prevTabs, newTab));
+            placeNewTabInOrder({
+              tabId,
+              activeTab: filteredTabs?.[activeTabIndex],
+              setOpenTabOrder,
+              setLastOpenedTabKey,
+              setOnCreateActivateTabKey
+            });
           }
         }}
       />

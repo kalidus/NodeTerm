@@ -10,6 +10,7 @@ import { findVaultIdForNode, isVaultRoot } from '../shared/vault-connection-tree
 import { isMultiVaultEnabled } from '../utils/multiVaultFlag';
 import { getActiveConnectionVaultId } from '../utils/activeConnectionVault';
 import { notifyLauncherSessionOpened } from '../utils/launcherSidebarBridge';
+import { appendTab, placeNewTabInOrder } from '../utils/tabOrder';
 
 function normalizeTreeNodes(inputNodes) {
   const seenKeys = new Set();
@@ -529,7 +530,7 @@ export const useSidebarManagement = (toast, tabManagementProps = {}) => {
     const {
       activeGroupId, setActiveGroupId, activeTabIndex, setActiveTabIndex,
       setGroupActiveIndices, setSshTabs, setLastOpenedTabKey, setOnCreateActivateTabKey,
-      getFilteredTabs, openFileExplorer, openInSplit, onOpenRdpConnection, onOpenVncConnection
+      setOpenTabOrder, getFilteredTabs, openFileExplorer, openInSplit, onOpenRdpConnection, onOpenVncConnection
     } = tabManagementProps;
     if (!node) return [];
     const nodeType = (node.data?.type || node.type || '').toLowerCase();
@@ -754,12 +755,15 @@ export const useSidebarManagement = (toast, tabManagementProps = {}) => {
               createdAt: Date.now(),
               groupId: null
             };
-            // Activación inmediata y orden por createdAt
-            setLastOpenedTabKey(tabId);
-            setOnCreateActivateTabKey(tabId);
-            setActiveTabIndex(1);
-            setGroupActiveIndices(prev => ({ ...prev, 'no-group': 1 }));
-            return [newTab, ...prevTabs];
+            const filtered = typeof getFilteredTabs === 'function' ? getFilteredTabs() : [];
+            placeNewTabInOrder({
+              tabId,
+              activeTab: filtered?.[activeTabIndex],
+              setOpenTabOrder,
+              setLastOpenedTabKey,
+              setOnCreateActivateTabKey
+            });
+            return appendTab(prevTabs, newTab);
           });
         }
       });
@@ -808,12 +812,15 @@ export const useSidebarManagement = (toast, tabManagementProps = {}) => {
               groupId: null
             };
 
-            // Activación inmediata
-            setLastOpenedTabKey(tabId);
-            setOnCreateActivateTabKey(tabId);
-            setActiveTabIndex(1);
-            setGroupActiveIndices(prev => ({ ...prev, 'no-group': 1 }));
-            return [newTab, ...prevTabs];
+            const filtered = typeof getFilteredTabs === 'function' ? getFilteredTabs() : [];
+            placeNewTabInOrder({
+              tabId,
+              activeTab: filtered?.[activeTabIndex],
+              setOpenTabOrder,
+              setLastOpenedTabKey,
+              setOnCreateActivateTabKey
+            });
+            return appendTab(prevTabs, newTab);
           });
         }
       });

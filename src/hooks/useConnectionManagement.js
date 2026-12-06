@@ -5,6 +5,7 @@ import { normalizeRdpColorDepth, resolveRdpScreenDimensions } from '../utils/rdp
 import { writeText as clipboardWriteText } from '../utils/clipboard';
 import { findVaultIdForNode, DEFAULT_VAULT_ID } from '../shared/vault-connection-trees';
 import { getActiveConnectionVaultId } from '../utils/activeConnectionVault';
+import { appendTab, placeNewTabInOrder } from '../utils/tabOrder';
 
 const SSH_LIKE_TYPES = ['ssh', 'sftp', 'ftp', 'scp', 'explorer'];
 
@@ -45,6 +46,7 @@ export const useConnectionManagement = ({
   setLastOpenedTabKey,
   setOnCreateActivateTabKey,
   setOpenTabOrder,
+  filteredTabs,
 
   // Estados de pestañas
   sshTabs,
@@ -78,12 +80,14 @@ export const useConnectionManagement = ({
 
   const publishNewTab = useCallback((tabId, embedInHome) => {
     if (embedInHome) return;
-    setLastOpenedTabKey(tabId);
-    setOnCreateActivateTabKey(tabId);
-    setActiveTabIndex(1);
-    setGroupActiveIndices(prev => ({ ...prev, 'no-group': 1 }));
-    setOpenTabOrder(prev => [tabId, ...prev.filter(k => k !== tabId)]);
-  }, [setLastOpenedTabKey, setOnCreateActivateTabKey, setActiveTabIndex, setGroupActiveIndices, setOpenTabOrder]);
+    placeNewTabInOrder({
+      tabId,
+      activeTab: filteredTabs?.[activeTabIndex],
+      setOpenTabOrder,
+      setLastOpenedTabKey,
+      setOnCreateActivateTabKey
+    });
+  }, [filteredTabs, activeTabIndex, setOpenTabOrder, setLastOpenedTabKey, setOnCreateActivateTabKey]);
 
   // === FUNCIÓN PARA ABRIR EXPLORADOR DE ARCHIVOS ===
   const openFileExplorer = useCallback((fileNode) => {
@@ -176,7 +180,7 @@ export const useConnectionManagement = ({
     };
 
     // Insertar y activar como última abierta (embebida: se queda en Home)
-    setSshTabs(prevSshTabs => [newExplorerTab, ...prevSshTabs]);
+    setSshTabs(prevSshTabs => appendTab(prevSshTabs, newExplorerTab));
     publishNewTab(explorerTabId, embedInHome);
   }, [sshTabs, setSshTabs, setActiveTabIndex, publishNewTab, toast]);
 
@@ -346,7 +350,7 @@ export const useConnectionManagement = ({
       ...(embedInHome ? { embedInHome: true } : {})
     };
 
-    setSshTabs(prevSshTabs => [newTunnelTab, ...prevSshTabs]);
+    setSshTabs(prevSshTabs => appendTab(prevSshTabs, newTunnelTab));
     publishNewTab(tunnelTabId, embedInHome);
   }, [setSshTabs, releaseActiveGroup, publishNewTab, toast]);
 
@@ -606,7 +610,7 @@ export const useConnectionManagement = ({
         });
       }
       publishNewTab(tabId, embedInHome);
-      return [newTab, ...prevTabs];
+      return appendTab(prevTabs, newTab);
     });
   }, [setSshTabs, openFileExplorer, releaseActiveGroup, publishNewTab, toast]);
 
@@ -865,7 +869,7 @@ export const useConnectionManagement = ({
           ...(embedInHome ? { embedInHome: true } : {})
         };
         publishNewTab(tabId, embedInHome);
-        return [newTab, ...prevTabs];
+        return appendTab(prevTabs, newTab);
       });
 
       return; // Salir aquí para RDP integrado
@@ -957,15 +961,9 @@ export const useConnectionManagement = ({
         ...(embedInHome ? { embedInHome: true } : {})
       };
 
-      // Agregar la pestaña RDP y marcar para activar/mostrar tras Inicio
-      setRdpTabs(prevTabs => [{ ...newRdpTab, createdAt: Date.now() }, ...prevTabs]);
-      if (!embedInHome) {
-        setLastOpenedTabKey(tabId);
-        setOnCreateActivateTabKey(tabId);
-        // Activar índice 1 (después de Inicio) – el reorden virtual lo moverá visualmente
-        setActiveTabIndex(1);
-        setGroupActiveIndices(prev => ({ ...prev, 'no-group': 1 }));
-      }
+      // Agregar la pestaña RDP e insertarla tras la activa (orden visual)
+      setRdpTabs(prevTabs => appendTab(prevTabs, { ...newRdpTab, createdAt: Date.now() }));
+      publishNewTab(tabId, embedInHome);
     }
 
     // Para mstsc, conectar automáticamente
@@ -1176,7 +1174,7 @@ export const useConnectionManagement = ({
           ...(embedInHome ? { embedInHome: true } : {})
         };
         publishNewTab(tabId, embedInHome);
-        return [newTab, ...prevTabs];
+        return appendTab(prevTabs, newTab);
       });
 
       return;
@@ -1228,7 +1226,7 @@ export const useConnectionManagement = ({
         ...(embedInHome ? { embedInHome: true } : {})
       };
       publishNewTab(tabId, embedInHome);
-      return [newTab, ...prevTabs];
+      return appendTab(prevTabs, newTab);
     });
   }, [releaseActiveGroup, publishNewTab, setRdpTabs, toast]);
 

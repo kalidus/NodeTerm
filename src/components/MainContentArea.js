@@ -43,6 +43,7 @@ import { setLauncherSidebarProps } from '../utils/launcherSidebarBridge';
 import { setTabSurfaceHandlers, setTabSurfaceRuntime } from '../utils/tabSurfaceRuntime';
 import NodeTermAppIcon from './NodeTermAppIcon';
 import { appConfirm } from './ui/AppConfirm';
+import { appendTab, placeNewTabInOrder } from '../utils/tabOrder';
 
 const AI_CLI_CLIENT_LABELS = {
   claude: 'Claude Code',
@@ -1426,15 +1427,13 @@ const MainContentArea = ({
         groupId: null
       };
 
-      // Activar como última abierta (índice 1) y registrar orden de apertura
-      setLastOpenedTabKey(tabId);
-      setOnCreateActivateTabKey(tabId);
-      // Actualizar el orden de pestañas explícito para asegurar que aparezca en el índice 1
-      if (setOpenTabOrder) {
-        setOpenTabOrder(prev => [tabId, ...prev.filter(k => k !== tabId)]);
-      }
-      setActiveTabIndex(1);
-      setGroupActiveIndices(prev => ({ ...prev, 'no-group': 1 }));
+      placeNewTabInOrder({
+        tabId,
+        activeTab: filteredTabs?.[activeTabIndex],
+        setOpenTabOrder,
+        setLastOpenedTabKey,
+        setOnCreateActivateTabKey
+      });
 
       // Actualizar el último tipo de terminal local usado
       let typeToStore;
@@ -1452,7 +1451,7 @@ const MainContentArea = ({
       setLastLocalTerminalType(typeToStore);
       lastLocalTerminalTypeRef.current = typeToStore; // Actualizar la referencia también
 
-      return [newTab, ...prevTabs];
+      return appendTab(prevTabs, newTab);
     });
 
     return tabId;

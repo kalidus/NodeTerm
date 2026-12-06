@@ -7,6 +7,7 @@ import {
   isIntegratedBrowserEnabled,
   openUrlInSystemBrowser
 } from '../utils/browserWebview';
+import { appendTab, insertKeyAfterActive, placeNewTabInOrder } from '../utils/tabOrder';
 import i18n from '../i18n';
 
 const EDITABLE_CONNECTION_TYPES = ['ssh', 'rdp', 'rdp-guacamole', 'vnc', 'vnc-guacamole', 'sftp', 'ftp', 'scp', 'ssh-tunnel'];
@@ -146,7 +147,8 @@ export const useGlobalAppEvents = ({
         setLastOpenedTabKey,
         setOnCreateActivateTabKey,
         setActiveTabIndex,
-        setOpenTabOrder
+        setOpenTabOrder,
+        filteredTabs
       );
     };
 
@@ -164,7 +166,8 @@ export const useGlobalAppEvents = ({
     setLastOpenedTabKey,
     setOnCreateActivateTabKey,
     setActiveTabIndex,
-    setOpenTabOrder
+    setOpenTabOrder,
+    filteredTabs
   ]);
 
   // 6. Debug nodes
@@ -224,27 +227,49 @@ export const useGlobalAppEvents = ({
     }
   }, [homeTabs, activeGroupId]);
 
+  /**
+   * Activa una pestaña. Si el updater crea una key nueva, se inserta después de la
+   * activa (estilo navegador/mRemoteNG). Actualizar/reusar existente no reordena.
+   */
   const promoteAndActivateTab = useCallback((tabKey, optSshTabsUpdater = null) => {
-    setOpenTabOrder(prev => [tabKey, ...prev.filter(k => k !== tabKey)]);
-    setSshTabs(prev => {
-      const base = optSshTabsUpdater ? optSshTabsUpdater(prev) : prev;
-      const idx = base.findIndex(t => t.key === tabKey);
-      if (idx <= 0) return base;
-      const next = [...base];
-      const [moved] = next.splice(idx, 1);
-      return [moved, ...next];
-    });
+    const alreadyExists = getAllTabs().some(t => t.key === tabKey);
+    const isCreating = typeof optSshTabsUpdater === 'function' && !alreadyExists;
+
+    if (typeof optSshTabsUpdater === 'function') {
+      setSshTabs(optSshTabsUpdater);
+    }
+
+    if (isCreating) {
+      const activeTab = filteredTabs?.[activeTabIndex];
+      setOpenTabOrder(prev => insertKeyAfterActive(prev, tabKey, activeTab));
+      setLastOpenedTabKey(tabKey);
+      setOnCreateActivateTabKey(tabKey);
+      return;
+    }
+
     setLastOpenedTabKey(tabKey);
-
-    const targetIdx = getTargetIndexForTab(tabKey);
-    setActiveTabIndex(targetIdx);
-
+    setOnCreateActivateTabKey(tabKey);
+    const fromFiltered = filteredTabs?.findIndex(t => t.key === tabKey);
+    const idx = fromFiltered >= 0 ? fromFiltered : getTargetIndexForTab(tabKey);
+    setActiveTabIndex(idx);
     const currentGroupKey = activeGroupId || 'no-group';
     setGroupActiveIndices(prev => ({
       ...prev,
-      [currentGroupKey]: targetIdx
+      [currentGroupKey]: idx
     }));
-  }, [setOpenTabOrder, setSshTabs, setLastOpenedTabKey, getTargetIndexForTab, setActiveTabIndex, activeGroupId, setGroupActiveIndices]);
+  }, [
+    getAllTabs,
+    filteredTabs,
+    activeTabIndex,
+    setOpenTabOrder,
+    setSshTabs,
+    setLastOpenedTabKey,
+    setOnCreateActivateTabKey,
+    getTargetIndexForTab,
+    setActiveTabIndex,
+    activeGroupId,
+    setGroupActiveIndices
+  ]);
 
   const activateTabSynchronously = useCallback((tabKey) => {
     const allTabs = getAllTabs();
@@ -277,7 +302,7 @@ export const useGlobalAppEvents = ({
       node: node,
       createdAt: Date.now()
     };
-    promoteAndActivateTab(tabKey, (prev) => [newTab, ...prev]);
+    promoteAndActivateTab(tabKey, (prev) => appendTab(prev, newTab));
     setTimeout(() => activateTabSynchronously(tabKey), 50);
   }, [getAllTabs, promoteAndActivateTab, activateTabSynchronously]);
 
@@ -334,7 +359,7 @@ export const useGlobalAppEvents = ({
       node: dummyNode,
       createdAt: Date.now()
     };
-    promoteAndActivateTab(tabKey, (prev) => [newTab, ...prev]);
+    promoteAndActivateTab(tabKey, (prev) => appendTab(prev, newTab));
   }, [promoteAndActivateTab]);
 
   useEffect(() => {
@@ -446,7 +471,7 @@ export const useGlobalAppEvents = ({
           isPreview: true,
           createdAt: Date.now()
         };
-        promoteAndActivateTab(PASSWORD_PREVIEW_TAB_KEY, (prev) => [newTab, ...prev]);
+        promoteAndActivateTab(PASSWORD_PREVIEW_TAB_KEY, (prev) => appendTab(prev, newTab));
         return;
       }
 
@@ -466,7 +491,7 @@ export const useGlobalAppEvents = ({
         passwordData,
         createdAt: Date.now()
       };
-      promoteAndActivateTab(tabId, (prev) => [newTab, ...prev]);
+      promoteAndActivateTab(tabId, (prev) => appendTab(prev, newTab));
     };
     window.addEventListener('open-password-tab', handler);
     return () => window.removeEventListener('open-password-tab', handler);
@@ -512,7 +537,7 @@ export const useGlobalAppEvents = ({
         createdAt: Date.now()
       };
 
-      promoteAndActivateTab(tabId, (prev) => [newTab, ...prev]);
+      promoteAndActivateTab(tabId, (prev) => appendTab(prev, newTab));
     };
 
     window.addEventListener('open-browser-tab', handler);
@@ -571,7 +596,7 @@ export const useGlobalAppEvents = ({
         folderData,
         createdAt: Date.now()
       };
-      promoteAndActivateTab(PASSWORD_FOLDER_TAB_KEY, (prev) => [newTab, ...prev]);
+      promoteAndActivateTab(PASSWORD_FOLDER_TAB_KEY, (prev) => appendTab(prev, newTab));
     };
     window.addEventListener('open-password-folder-tab', handler);
     return () => window.removeEventListener('open-password-folder-tab', handler);
@@ -604,7 +629,7 @@ export const useGlobalAppEvents = ({
           documentData,
           createdAt: Date.now()
         };
-        promoteAndActivateTab(tabId, (prev) => [newTab, ...prev]);
+        promoteAndActivateTab(tabId, (prev) => appendTab(prev, newTab));
       };
 
       if (mode === 'new') {
@@ -690,7 +715,7 @@ export const useGlobalAppEvents = ({
           fileData,
           createdAt: Date.now()
         };
-        promoteAndActivateTab(tabId, (prev) => [newTab, ...prev]);
+        promoteAndActivateTab(tabId, (prev) => appendTab(prev, newTab));
       };
 
       if (mode === 'new') {
@@ -839,12 +864,14 @@ export const useGlobalAppEvents = ({
         createdAt: Date.now(),
         groupId: null
       };
-      setSshTabs(prevTabs => [newAuditTab, ...prevTabs]);
-      setLastOpenedTabKey(tabId);
-      setOnCreateActivateTabKey(tabId);
-      setActiveTabIndex(1);
-      setGroupActiveIndices(prev => ({ ...prev, 'no-group': 1 }));
-      setOpenTabOrder(prev => [tabId, ...prev.filter(k => k !== tabId)]);
+      setSshTabs(prevTabs => appendTab(prevTabs, newAuditTab));
+      placeNewTabInOrder({
+        tabId,
+        activeTab: filteredTabs?.[activeTabIndex],
+        setOpenTabOrder,
+        setLastOpenedTabKey,
+        setOnCreateActivateTabKey
+      });
     };
     window.addEventListener('create-audit-tab', handleCreateAuditTab);
 
@@ -866,12 +893,14 @@ export const useGlobalAppEvents = ({
         }));
         setActiveGroupId(null);
       }
-      setSshTabs(prevTabs => [tab, ...prevTabs]);
-      setLastOpenedTabKey(tab.key);
-      setOnCreateActivateTabKey(tab.key);
-      setActiveTabIndex(1);
-      setGroupActiveIndices(prev => ({ ...prev, 'no-group': 1 }));
-      setOpenTabOrder(prev => [tab.key, ...prev.filter(k => k !== tab.key)]);
+      setSshTabs(prevTabs => appendTab(prevTabs, tab));
+      placeNewTabInOrder({
+        tabId: tab.key,
+        activeTab: filteredTabs?.[activeTabIndex],
+        setOpenTabOrder,
+        setLastOpenedTabKey,
+        setOnCreateActivateTabKey
+      });
     };
 
     const handleCreateAnythingLLMTab = (event) => insertPinnedTab(event.detail?.tab);
@@ -925,6 +954,7 @@ export const useGlobalAppEvents = ({
     setOpenTabOrder,
     activeGroupId,
     activeTabIndex,
+    filteredTabs,
     setActiveGroupId
   ]);
 
@@ -962,7 +992,7 @@ export const useGlobalAppEvents = ({
           groupId: null,
           createdAt: Date.now()
         };
-        promoteAndActivateTab(tabId, (prev) => [newTab, ...prev]);
+        promoteAndActivateTab(tabId, (prev) => appendTab(prev, newTab));
       };
 
       if (mode === 'new') {
@@ -1024,7 +1054,7 @@ export const useGlobalAppEvents = ({
           groupId: null,
           createdAt: Date.now()
         };
-        promoteAndActivateTab(tabId, (prev) => [newTab, ...prev]);
+        promoteAndActivateTab(tabId, (prev) => appendTab(prev, newTab));
       };
 
       if (mode === 'new') {
@@ -1098,9 +1128,14 @@ export const useGlobalAppEvents = ({
           groupId: null,
           createdAt: Date.now()
         };
-        setSshTabs(prev => [newTab, ...prev]);
-        setLastOpenedTabKey(newTab.key);
-        setOnCreateActivateTabKey(newTab.key);
+        setSshTabs(prev => appendTab(prev, newTab));
+        placeNewTabInOrder({
+          tabId: newTab.key,
+          activeTab: filteredTabs?.[activeTabIndex],
+          setOpenTabOrder,
+          setLastOpenedTabKey,
+          setOnCreateActivateTabKey
+        });
       }
     };
 
@@ -1108,7 +1143,7 @@ export const useGlobalAppEvents = ({
     return () => {
       window.removeEventListener('open-settings-tab', handleOpenSettingsTab);
     };
-  }, [getAllTabs, setSshTabs, setLastOpenedTabKey, setOnCreateActivateTabKey]);
+  }, [getAllTabs, setSshTabs, setLastOpenedTabKey, setOnCreateActivateTabKey, setOpenTabOrder, filteredTabs, activeTabIndex]);
 
   // 17. Cerrar pestañas bajo demanda
   useEffect(() => {
@@ -1336,9 +1371,14 @@ export const useGlobalAppEvents = ({
         groupId: null,
         createdAt: Date.now()
       };
-      setSshTabs(prev => [newTab, ...prev]);
-      setLastOpenedTabKey(newTab.key);
-      setOnCreateActivateTabKey(newTab.key);
+      setSshTabs(prev => appendTab(prev, newTab));
+      placeNewTabInOrder({
+        tabId: newTab.key,
+        activeTab: filteredTabs?.[activeTabIndex],
+        setOpenTabOrder,
+        setLastOpenedTabKey,
+        setOnCreateActivateTabKey
+      });
     };
 
     const handleOpenToolsHub = (event) => openToolsHub(event.detail?.toolId);
@@ -1358,7 +1398,7 @@ export const useGlobalAppEvents = ({
       window.removeEventListener('open-network-tools-dialog', handleOpenToolsHub);
       window.removeEventListener('tools-hub:select', handleSelectTool);
     };
-  }, [getAllTabs, setSshTabs, setLastOpenedTabKey, setOnCreateActivateTabKey]);
+  }, [getAllTabs, setSshTabs, setLastOpenedTabKey, setOnCreateActivateTabKey, setOpenTabOrder, filteredTabs, activeTabIndex]);
 
   // 22. Reactivación automática de rdpTabs
   useEffect(() => {

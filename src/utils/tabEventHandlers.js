@@ -1,4 +1,5 @@
 import { unblockAllInputs, detectBlockedInputs } from './formDebugger';
+import { appendTab, placeNewTabInOrder } from './tabOrder';
 
 /**
  * Utility functions para el manejo de eventos de pestañas
@@ -132,7 +133,8 @@ export const handleGuacamoleCreateTab = async (
   setLastOpenedTabKey,
   setOnCreateActivateTabKey,
   setActiveTabIndex,
-  setOpenTabOrder
+  setOpenTabOrder,
+  filteredTabs = []
 ) => {
   const { tabId, config } = data;
   
@@ -155,11 +157,13 @@ export const handleGuacamoleCreateTab = async (
     setActiveGroupId(null);
   }
 
-  // Insertar pestaña Guacamole, activar y registrar orden
-  setGuacamoleTabs(prevTabs => [{ ...newGuacamoleTab, createdAt: Date.now() }, ...prevTabs]);
-  setLastOpenedTabKey(tabId);
-  setOnCreateActivateTabKey(tabId);
-  setActiveTabIndex(1);
-  setGroupActiveIndices(prev => ({ ...prev, 'no-group': 1 }));
-  setOpenTabOrder(prev => [tabId, ...prev.filter(k => k !== tabId)]);
+  // Insertar pestaña Guacamole después de la activa
+  setGuacamoleTabs(prevTabs => appendTab(prevTabs, { ...newGuacamoleTab, createdAt: Date.now() }));
+  placeNewTabInOrder({
+    tabId,
+    activeTab: filteredTabs?.[activeTabIndex],
+    setOpenTabOrder,
+    setLastOpenedTabKey,
+    setOnCreateActivateTabKey
+  });
 };
