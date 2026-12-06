@@ -8,6 +8,7 @@ import { shouldBlockHumanInput, isSecretEntry, setSecretEntry } from '../service
 import { isPasswordPromptLine } from '../services/passwordPromptGate';
 import { createXtermWriteBuffer } from '../utils/xtermWriteBuffer';
 import { createSshTuiCursorGuard } from '../utils/aiCliCursorGuard';
+import { createSshPredictiveEcho } from '../utils/sshPredictiveEcho';
 import { attachTerminalSearch, isTerminalSearchShortcut, openTerminalSearch } from '../utils/terminalSearch';
 import TerminalSearchBar from './TerminalSearchBar';
 import {
@@ -745,10 +746,25 @@ const TerminalComponent = forwardRef(({
                 writeBufferRef.current?.write('\x1b[?25h');
             } catch (_) { /* noop */ }
 
+            // Eco predictivo: tecla → paint local; eco remoto coincidente se elimina.
+            const sshPredictiveEcho = createSshPredictiveEcho({
+                writeLocal: (chunk) => {
+                    if (writeBufferRef.current) writeBufferRef.current.write(chunk);
+                    else term.current?.write(chunk);
+                },
+                isEnabled: () => !!sshLocalEchoRef.current,
+                isBlocked: () => (
+                    isSecretEntry(tabId) ||
+                    tuiPassthrough ||
+                    sshCursorGuard.isSuppressed()
+                )
+            });
+
             // Listen for incoming data (60 FPS write batching)
             const dataListener = (data) => {
-                const payload = sshCursorGuard.prepare(data);
+                let payload = sshCursorGuard.prepare(data);
                 if (tuiPassthrough) {
+                    sshPredictiveEcho.clear();
                     if (typeof payload === 'string' && /\x1b\[\?(?:1049|1048|1047|47)l/.test(payload)) {
                         tuiPassthrough = false;
                     }
@@ -756,6 +772,8 @@ const TerminalComponent = forwardRef(({
                     else term.current?.write(payload);
                     return;
                 }
+                payload = sshPredictiveEcho.reconcile(payload);
+                if (payload == null || payload === '') return;
                 pushColored(payload);
             };
             const onDataUnsubscribe = window.electron.ipcRenderer.on(`ssh:data:${tabId}`, dataListener);
@@ -849,18 +867,12 @@ const TerminalComponent = forwardRef(({
                     else sshCursorGuard.noteUserInput();
                 } catch (_) { /* noop */ }
 
-                // Local echo SSH: solo caracteres imprimibles de 1 byte (nunca en modo contraseña)
+                // Eco predictivo SSH (reconciliación en dataListener). Off en password/TUI/suppress.
                 const isSSH = sshConfig && (sshConfig.host || sshConfig.bastionHost);
-                if (isSSH && sshLocalEchoRef.current && !secretOn) {
-                    const code = data.charCodeAt(0);
-                    const isPrintable =
-                        data.length === 1 &&
-                        code >= 0x20 &&
-                        code !== 0x7f &&
-                        code < 0x80;
-                    if (isPrintable) {
-                        term.current?.write(data);
-                    }
+                if (isSSH && !secretOn) {
+                    try {
+                        sshPredictiveEcho.noteInput(data);
+                    } catch (_) { /* noop */ }
                 }
 
                 sendSshUserInput(
@@ -890,6 +902,7 @@ const TerminalComponent = forwardRef(({
             cleanup = () => {
                 unregisterScreenStashHook(tabId);
                 sshCursorGuard.dispose();
+                try { sshPredictiveEcho.clear(); } catch (_) { /* noop */ }
                 flushPending();
                 writeBufferRef.current?.flushSync();
                 try { focusDisposable?.dispose?.(); } catch (_) { /* noop */ }

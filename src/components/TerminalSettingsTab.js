@@ -508,7 +508,7 @@ const TerminalSettingsTab = ({
         <SettingRow
           icon="Activity"
           label="Eco local en SSH"
-          description="Muestra los caracteres al instante sin esperar al servidor remoto (útil en enlaces WAN con alta latencia)."
+          description="Pinta la tecla al instante y quita el eco remoto coincidente (WAN). Se desactiva solo en contraseña, TUI (vim/htop) y Antigravity pensando."
           modified={sshLocalEcho !== false}
           onReset={() => handleSshLocalEchoChange(false)}
           onRowClick={() => handleSshLocalEchoChange(!sshLocalEcho)}
