@@ -2,10 +2,14 @@ import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react'
 import { InputText } from 'primereact/inputtext';
 import { InputTextarea } from 'primereact/inputtextarea';
 import { Dropdown } from 'primereact/dropdown';
-import { writeText as clipboardWriteText } from '../utils/clipboard';
 import { isFavorite, toggleFavorite } from '../utils/connectionStore';
 import { getNetworkById, CRYPTO_NETWORK_OPTIONS } from '../utils/cryptoNetworks';
 import { loadPasswordTree, savePasswordTree } from '../utils/passwordStore';
+import {
+  copySecretWithAutoClear,
+  generateDicewarePassphrase,
+  renderColoredPassword
+} from '../utils/passwordUtils';
 
 /**
  * Extrae el dominio limpio de una URL para obtener el favicon o mostrar el host.
@@ -175,11 +179,11 @@ const PasswordTabContent = ({ tab, masterKey, secureStorage, setSshTabs }) => {
     window.dispatchEvent(new CustomEvent('connections-updated'));
   };
 
-  // Copiado genérico con feedback
+  // Copiado genérico con feedback y limpieza automática del portapapeles
   const copyValue = async (text, fieldKey, label) => {
     if (!text || text.trim() === '' || text.trim() === '-') return;
     try {
-      await clipboardWriteText(text);
+      await copySecretWithAutoClear(text, { clearAfterMs: 20000 });
       setCopiedField(fieldKey);
       setTimeout(() => setCopiedField(null), 1600);
 
@@ -187,8 +191,8 @@ const PasswordTabContent = ({ tab, masterKey, secureStorage, setSshTabs }) => {
         window.toast.current.show({
           severity: 'success',
           summary: 'Copiado',
-          detail: `${label} copiado al portapapeles`,
-          life: 1400
+          detail: `${label} copiado (se limpiará en 20s)`,
+          life: 1800
         });
       }
     } catch (err) {
@@ -206,6 +210,21 @@ const PasswordTabContent = ({ tab, masterKey, secureStorage, setSshTabs }) => {
         severity: 'info',
         summary: 'Contraseña generada',
         detail: 'Nueva contraseña robusta asignada (18 caracteres)',
+        life: 2000
+      });
+    }
+  };
+
+  // Generar frase de paso Diceware
+  const handleGeneratePassphrase = () => {
+    const newPass = generateDicewarePassphrase({ wordCount: 4, separator: '-', includeNumber: true });
+    setFormData(prev => ({ ...prev, password: newPass }));
+    setShowMasked(prev => ({ ...prev, password: true }));
+    if (window.toast?.current?.show) {
+      window.toast.current.show({
+        severity: 'info',
+        summary: 'Frase de paso generada',
+        detail: 'Nueva passphrase Diceware asignada',
         life: 2000
       });
     }
@@ -298,6 +317,12 @@ const PasswordTabContent = ({ tab, masterKey, secureStorage, setSshTabs }) => {
       const updateNodeInList = (list) => {
         return list.map(node => {
           if (node.key === targetId) {
+            const prevPassword = node.data?.password;
+            const prevHistory = Array.isArray(node.data?.passwordHistory) ? node.data.passwordHistory : [];
+            const nextHistory = (prevPassword && prevPassword !== formData.password)
+              ? [{ value: prevPassword, changedAt: Date.now() }, ...prevHistory].slice(0, 5)
+              : prevHistory;
+
             return {
               ...node,
               label: formData.title.trim(),
@@ -307,6 +332,8 @@ const PasswordTabContent = ({ tab, masterKey, secureStorage, setSshTabs }) => {
                 notes: formData.notes,
                 username: formData.username,
                 password: formData.password,
+                passwordHistory: nextHistory,
+                updatedAt: Date.now(),
                 url: formData.url,
                 group: formData.group,
                 network: formData.network,
@@ -653,6 +680,16 @@ const PasswordTabContent = ({ tab, masterKey, secureStorage, setSshTabs }) => {
                         <i className="pi pi-refresh"></i>
                       </button>
 
+                      {/* Generar frase de paso Diceware */}
+                      <button
+                        type="button"
+                        className="password-inline-btn generator-btn"
+                        onClick={handleGeneratePassphrase}
+                        title="Generar frase de paso (Diceware)"
+                      >
+                        <i className="pi pi-sparkles"></i>
+                      </button>
+
                       {/* Mostrar / Ocultar */}
                       {formData.password && (
                         <button
@@ -679,6 +716,26 @@ const PasswordTabContent = ({ tab, masterKey, secureStorage, setSshTabs }) => {
                     </div>
                   </div>
 
+                  {/* Vista coloreada de caracteres (letras / números / símbolos) */}
+                  {showMasked.password && formData.password && (
+                    <div
+                      className="password-colored-preview"
+                      style={{
+                        marginTop: '6px',
+                        padding: '6px 10px',
+                        borderRadius: '6px',
+                        background: 'rgba(15, 23, 42, 0.45)',
+                        border: '1px solid rgba(148, 163, 184, 0.2)',
+                        fontSize: '0.88rem',
+                        letterSpacing: '0.04em',
+                        wordBreak: 'break-all'
+                      }}
+                      title="Coloreado de caracteres: azul = números, ámbar = símbolos"
+                    >
+                      {renderColoredPassword(formData.password)}
+                    </div>
+                  )}
+
                   {/* Medidor de fortaleza */}
                   {formData.password && (
                     <div className="password-strength-container">
@@ -697,6 +754,43 @@ const PasswordTabContent = ({ tab, masterKey, secureStorage, setSshTabs }) => {
                         </span>
                       </div>
                     </div>
+                  )}
+
+                  {/* Historial de contraseñas anteriores */}
+                  {Array.isArray(p.passwordHistory) && p.passwordHistory.length > 0 && (
+                    <details style={{ marginTop: '8px', fontSize: '0.78rem', opacity: 0.85 }}>
+                      <summary style={{ cursor: 'pointer', color: 'var(--ui-dialog-text)', userSelect: 'none' }}>
+                        Historial de contraseñas ({p.passwordHistory.length})
+                      </summary>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', marginTop: '6px' }}>
+                        {p.passwordHistory.map((entry, idx) => (
+                          <div
+                            key={idx}
+                            style={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'space-between',
+                              padding: '4px 8px',
+                              borderRadius: '4px',
+                              background: 'rgba(15, 23, 42, 0.35)',
+                              border: '1px solid rgba(148, 163, 184, 0.15)'
+                            }}
+                          >
+                            <span style={{ fontFamily: 'monospace' }}>
+                              {entry.changedAt ? new Date(entry.changedAt).toLocaleDateString() : 'Anterior'}
+                            </span>
+                            <button
+                              type="button"
+                              className="password-inline-btn"
+                              onClick={() => copyValue(entry.value, `history_${idx}`, 'Contraseña anterior')}
+                              title="Copiar contraseña anterior"
+                            >
+                              <i className={copiedField === `history_${idx}` ? 'pi pi-check' : 'pi pi-copy'}></i>
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    </details>
                   )}
                 </div>
 

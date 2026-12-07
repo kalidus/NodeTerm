@@ -47,6 +47,7 @@ import { setFavoriteSourceTrees } from '../utils/favoritesSidebarTree';
 import { writeText as clipboardWriteText } from '../utils/clipboard';
 import { getHomeTabActive } from '../utils/homeTabActiveBus';
 import { loadPasswordTree, savePasswordTree } from '../utils/passwordStore';
+import { auditVaultHealth } from '../utils/passwordUtils';
 import {
   getVisibleConnectionVaultIds,
   getActiveConnectionVaultId,
@@ -150,6 +151,7 @@ const PasswordManagerSidebar = ({
     }
   });
   const [selectedNodeKey, setSelectedNodeKey] = useState(null);
+  const [showVaultHealth, setShowVaultHealth] = useState(false);
   const selectedNodeForDetails = useMemo(() => {
     if (!selectedNodeKey) return null;
     const key = typeof selectedNodeKey === 'string'
@@ -2230,6 +2232,69 @@ const PasswordManagerSidebar = ({
             />
           )
         ) : (
+                  <>
+                    {(() => {
+                      const health = auditVaultHealth(passwordNodes);
+                      const issueCount = health.weak.length + health.reused.length + health.old.length;
+                      if (issueCount === 0) return null;
+                      return (
+                        <div style={{ margin: '4px 8px 6px', borderRadius: '6px', background: 'rgba(245, 158, 11, 0.1)', border: '1px solid rgba(245, 158, 11, 0.25)', fontSize: '0.75rem' }}>
+                          <button
+                            type="button"
+                            onClick={() => setShowVaultHealth(v => !v)}
+                            style={{
+                              width: '100%',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'space-between',
+                              padding: '5px 8px',
+                              background: 'transparent',
+                              border: 'none',
+                              color: '#fbbf24',
+                              cursor: 'pointer',
+                              fontWeight: 600
+                            }}
+                          >
+                            <span>
+                              <i className="pi pi-shield" style={{ marginRight: '6px' }} />
+                              Salud: {health.weak.length} débiles · {health.reused.length} reutilizadas
+                            </span>
+                            <i className={`pi ${showVaultHealth ? 'pi-chevron-up' : 'pi-chevron-down'}`} />
+                          </button>
+                          {showVaultHealth && (
+                            <div style={{ padding: '4px 8px 6px', display: 'flex', flexDirection: 'column', gap: '3px', maxHeight: '140px', overflowY: 'auto' }}>
+                              {[
+                                ...health.weak.map(n => ({ node: n, tag: 'Débil', color: '#ef4444' })),
+                                ...health.reused.map(n => ({ node: n, tag: 'Reutilizada', color: '#f59e0b' })),
+                                ...health.old.map(n => ({ node: n, tag: '>1 año', color: '#94a3b8' }))
+                              ].slice(0, 12).map((item, idx) => (
+                                <button
+                                  key={`${item.node.key}-${idx}`}
+                                  type="button"
+                                  onClick={() => dispatchPasswordTab(item.node, 'permanent')}
+                                  style={{
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'space-between',
+                                    padding: '3px 6px',
+                                    borderRadius: '4px',
+                                    background: 'rgba(15, 23, 42, 0.35)',
+                                    border: 'none',
+                                    color: 'var(--ui-sidebar-text)',
+                                    cursor: 'pointer',
+                                    textAlign: 'left',
+                                    fontSize: '0.73rem'
+                                  }}
+                                >
+                                  <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{item.node.label}</span>
+                                  <span style={{ color: item.color, fontWeight: 600, marginLeft: '6px', flexShrink: 0 }}>{item.tag}</span>
+                                </button>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })()}
                   <Tree
                     key={`password-tree-${iconTheme}-${explorerFont}-${explorerFontSize}-${treeTheme}-${explorerFontColor || 'default'}-${folderIconSize}-${iconSize}`}
                     value={processedPasswordNodes}
@@ -2270,6 +2335,7 @@ const PasswordManagerSidebar = ({
                     }}
                     nodeTemplate={(node, options) => nodeTemplate(node, { ...options, onNodeContextMenu })}
                   />
+                  </>
         )}
       </div>
 
