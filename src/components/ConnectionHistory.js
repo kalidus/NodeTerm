@@ -816,7 +816,7 @@ const ConnectionHistory = ({
 		const isInsideFiltersPanel = (target) => {
 			if (!target || !target.closest) return false;
 			return Boolean(
-				target.closest('.home-panel-rnd-filters') ||
+				target.closest('.home-panel-filters') ||
 				target.closest('[data-home-panel="filters"]') ||
 				target.closest('.filters-terminal-frame') ||
 				target.closest('.cyber-sessions-filter-btn') ||
@@ -940,7 +940,7 @@ const ConnectionHistory = ({
 				minWidth={opts.minWidth || 220}
 				minHeight={opts.minHeight || 140}
 				hideHeader={opts.hideHeader != null ? opts.hideHeader : hideNonTerminalHeaders}
-				className={`recents-terminal-frame ${opts.className || ''}`}
+				className={opts.className || ''}
 				frameBackground={opts.frameBackground != null ? opts.frameBackground : panelFrameBg}
 			>
 				{content}
@@ -1042,7 +1042,6 @@ const ConnectionHistory = ({
 							onResizeEnd={onPanelResizeEnd}
 							minWidth={380}
 							minHeight={200}
-							className="recents-terminal-frame"
 							frameBackground={localTerminalBg}
 							headerRight={
 								<>
@@ -1125,7 +1124,6 @@ const ConnectionHistory = ({
 							minWidth={250}
 							minHeight={140}
 							hideHeader={hideNonTerminalHeaders}
-							className="recents-terminal-frame"
 							frameBackground={panelFrameBg}
 						>
 							{renderRecentsPanel()}
@@ -1154,7 +1152,7 @@ const ConnectionHistory = ({
 							minWidth={250}
 							minHeight={140}
 							hideHeader={hideNonTerminalHeaders}
-							className="recents-terminal-frame favorites-terminal-frame"
+							className="favorites-terminal-frame"
 							frameBackground={panelFrameBg}
 						>
 							{renderFavoritesPanel()}
@@ -1194,7 +1192,7 @@ const ConnectionHistory = ({
 							minWidth={180}
 							minHeight={90}
 							hideHeader={hideNonTerminalHeaders}
-							className="recents-terminal-frame sysmon-terminal-frame"
+							className="sysmon-terminal-frame"
 							frameBackground={panelFrameBg}
 						>
 							<HomeTelemetryPanel

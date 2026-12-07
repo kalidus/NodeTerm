@@ -305,7 +305,7 @@ const ConnectionHistoryStyles = ({
 					flex: none !important;
 					box-shadow: none !important;
 				}
-				.home-panels-canvas .home-panel-frame.recents-terminal-frame {
+				.home-panels-canvas .home-panel-frame {
 					min-height: 0 !important;
 					flex: none !important;
 					margin: 0 !important;
@@ -399,6 +399,7 @@ const ConnectionHistoryStyles = ({
 					min-height: 120px;
 					box-sizing: border-box;
 				}
+				.home-panel-header,
 				.recents-terminal-header {
 					height: 30px;
 					box-sizing: border-box;
@@ -412,6 +413,7 @@ const ConnectionHistoryStyles = ({
 					position: relative;
 					gap: 0;
 				}
+				.home-panel-header .traffic-lights,
 				.recents-terminal-header .traffic-lights {
 					display: flex;
 					gap: 6px;
@@ -420,22 +422,31 @@ const ConnectionHistoryStyles = ({
 					min-width: 50px;
 					z-index: 5;
 				}
+				.home-panel-header .traffic-dot,
 				.recents-terminal-header .traffic-dot {
 					width: 12px;
 					height: 12px;
 					border-radius: 50%;
 					flex-shrink: 0;
 				}
+				.home-panel-header .traffic-dot.red,
 				.recents-terminal-header .traffic-dot.red { background: #ff5f56; border: 1px solid #e0443e; cursor: pointer; transition: filter 0.15s; }
+				.home-panel-header .traffic-dot.red:hover,
 				.recents-terminal-header .traffic-dot.red:hover { filter: brightness(1.25); }
+				.home-panel-header .traffic-dot.yellow,
 				.recents-terminal-header .traffic-dot.yellow { background: #ffbd2e; border: 1px solid #dea123; cursor: pointer; transition: filter 0.15s; }
+				.home-panel-header .traffic-dot.yellow:hover,
 				.recents-terminal-header .traffic-dot.yellow:hover { filter: brightness(1.25); }
+				.home-panel-header .traffic-dot.green,
 				.recents-terminal-header .traffic-dot.green { background: #27c93f; border: 1px solid #1aab29; cursor: pointer; transition: filter 0.15s; }
+				.home-panel-header .traffic-dot.green:hover,
 				.recents-terminal-header .traffic-dot.green:hover { filter: brightness(1.25); }
+				.home-panel-header > div:not(.header-path),
 				.recents-terminal-header > div:not(.header-path) {
 					position: relative;
 					z-index: 5;
 				}
+				.home-panel-header .header-path,
 				.recents-terminal-header .header-path {
 					position: absolute;
 					left: 50%;
@@ -455,6 +466,7 @@ const ConnectionHistoryStyles = ({
 					font-weight: 400;
 					letter-spacing: 0.3px;
 				}
+				.home-panel-header .header-path .path-tilde,
 				.recents-terminal-header .header-path .path-tilde { color: ${terminalTheme.green || '#3fb950'}; }
 				
 				/* GNOME Style */
@@ -557,6 +569,7 @@ const ConnectionHistoryStyles = ({
 				.win-dot.close:hover { background: #e81123; color: #fff !important; }
 
 				/* Futuristic Style */
+				.home-panel-frame.futuristic,
 				.recents-terminal-frame.futuristic, .top-terminal-frame.futuristic {
 					border: 1px solid #00f2ff !important;
 					box-shadow: 0 0 15px rgba(0, 242, 255, 0.3) !important;
@@ -577,6 +590,7 @@ const ConnectionHistoryStyles = ({
 				.cyber-dot:hover { background: #00f2ff; color: #000; box-shadow: 0 0 10px #00f2ff; }
 
 				/* Modern Glass Style */
+				.home-panel-frame.modern,
 				.recents-terminal-frame.modern {
 					border: 1px solid rgba(255,255,255,0.2) !important;
 					backdrop-filter: ${backdropFilterGlass} !important;
@@ -598,6 +612,7 @@ const ConnectionHistoryStyles = ({
 				.glass-dot:hover { background: rgba(255,255,255,0.15); transform: translateY(-1px); }
 
 				/* Retro CRT Style */
+				.home-panel-frame.retro,
 				.recents-terminal-frame.retro {
 					border: 10px solid #2c2c2c !important;
 					border-radius: 20px !important;
@@ -619,6 +634,7 @@ const ConnectionHistoryStyles = ({
 				/* Removed WhiteSur, Orchis, Fluent as requested */
 
 				/* Matcha Style */
+				.home-panel-frame.matcha,
 				.recents-terminal-frame.matcha {
 					border-top: 3px solid #2eb398 !important;
 					border-radius: 4px !important;
@@ -685,8 +701,7 @@ const ConnectionHistoryStyles = ({
 					background: var(--home-panel-frame-bg, ${panelSurface}) !important;
 				}
 
-				div.home-panel-frame.recents-terminal-frame,
-				div.home-panel-frame.top-terminal-frame {
+				div.home-panel-frame.home-panel-frame {
 					background-color: var(--home-panel-frame-bg, ${panelSurface}) !important;
 					background: var(--home-panel-frame-bg, ${panelSurface}) !important;
 				}
@@ -1738,6 +1753,8 @@ const ConnectionHistoryStyles = ({
 				.home-panel-frame {
 					margin: 0 !important;
 					border-radius: 12px;
+					box-sizing: border-box;
+					border: 1px solid ${terminalTheme.brightBlack ? terminalTheme.brightBlack + '55' : 'rgba(255,255,255,0.12)'};
 					box-shadow: 0 10px 30px rgba(0,0,0,0.4), 0 0 0 1px rgba(255,255,255,0.05);
 					backdrop-filter: ${backdropFilter};
 					-webkit-backdrop-filter: ${backdropFilter};
@@ -1754,6 +1771,7 @@ const ConnectionHistoryStyles = ({
 					flex: none !important;
 					overflow: hidden !important;
 				}
+				.home-panel-frame.is-minimized .home-panel-header,
 				.home-panel-frame.is-minimized .recents-terminal-header {
 					height: 30px !important;
 					border-bottom: none !important;
@@ -1766,8 +1784,13 @@ const ConnectionHistoryStyles = ({
 					overflow: hidden !important;
 					flex: none !important;
 				}
+				.home-panel-header,
 				.home-panel-drag-handle {
 					user-select: none;
+					cursor: grab;
+				}
+				.home-panel-frame.is-maximized .home-panel-header {
+					border-radius: 0 !important;
 				}
 
 				/* Ocultar barra de scroll en paneles pero mantener el scroll */

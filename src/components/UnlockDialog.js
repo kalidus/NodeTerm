@@ -152,7 +152,7 @@ const UnlockDialog = ({
     if (!visible) return null;
     const busy = loading || wiping;
     return (
-      <div className="home-unlock-panel home-panel-drag-handle">
+      <div className="home-unlock-panel">
         <div className="mk-setup-card mk-setup-card--panel" role="region" aria-labelledby="mk-unlock-title">
           <div className="mk-setup-chip">
             <i className="pi pi-lock" aria-hidden="true" />

@@ -1,4 +1,5 @@
 import React, { useRef, useCallback, useState, useEffect } from 'react';
+import { flushSync } from 'react-dom';
 import { Rnd } from 'react-rnd';
 import { allocHomePanelZ, noteHomePanelZ } from '../utils/homePanelStack';
 
@@ -19,6 +20,16 @@ function panelStateEqual(a, b) {
     && a.isMaximized === b.isMaximized
     && a.isMinimized === b.isMinimized
     && a.visible === b.visible;
+}
+
+function rndElement(rnd) {
+  return rnd?.current?.resizableElement?.current || rnd?.current?.getSelfElement?.() || null;
+}
+
+function setCanvasDragging(el, active) {
+  const canvas = el?.closest?.('.home-panels-canvas');
+  if (!canvas) return;
+  canvas.classList.toggle('is-panel-dragging', active);
 }
 
 function areWrapperPropsEqual(prev, next) {
@@ -96,7 +107,6 @@ const HomePanelWrapper = ({
   const interactingRef = useRef(false);
   const liveBoxRef = useRef({ x: 0, y: 0, width: 400, height: 300 });
   const [internalMinimized, setInternalMinimized] = useState(false);
-  const [localZ, setLocalZ] = useState(null);
 
   const {
     x = 0,
@@ -115,15 +125,14 @@ const HomePanelWrapper = ({
   const isFilterPanel = id === 'filters';
   const persistedZ = stackZ(zIndex, 10);
   noteHomePanelZ(persistedZ);
-  if (localZ != null) noteHomePanelZ(localZ);
-  const displayZ = localZ != null ? stackZ(localZ, persistedZ) : persistedZ;
+  const displayZ = persistedZ;
   const activeShadow = isMaximized
     ? 'none'
     : (isFilterPanel
       ? '0 16px 48px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.08)'
       : `0 10px 28px rgba(0, 0, 0, ${Math.min(0.48, 0.18 + Math.max(0, displayZ - 10) * 0.012)})`);
 
-  const captureLiveBox = useCallback((next) => {
+  const rememberBox = useCallback((next) => {
     liveBoxRef.current = {
       x: Number.isFinite(next.x) ? next.x : 0,
       y: Number.isFinite(next.y) ? next.y : 0,
@@ -135,53 +144,40 @@ const HomePanelWrapper = ({
 
   const beginInteract = useCallback(() => {
     interactingRef.current = true;
-    captureLiveBox({
+    rememberBox({
       x,
       y,
       width,
       height: isMinimized ? minimizedHeight : height
     });
-    setLocalZ(allocHomePanelZ());
-  }, [captureLiveBox, x, y, width, height, isMinimized]);
+    setCanvasDragging(rndElement(rndRef), true);
+  }, [rememberBox, x, y, width, height, isMinimized]);
+
+  const endInteract = useCallback(() => {
+    const fromUser = interactingRef.current;
+    interactingRef.current = false;
+    setCanvasDragging(rndElement(rndRef), false);
+    return fromUser;
+  }, []);
 
   const persistZIndex = useCallback(() => {
     onBringToFront?.(id);
   }, [id, onBringToFront]);
 
-  const lastRaiseTsRef = useRef(0);
-  const raiseToFront = useCallback(() => {
-    const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
-    if (now - lastRaiseTsRef.current < 16) return;
-    lastRaiseTsRef.current = now;
-    setLocalZ(allocHomePanelZ());
-    onBringToFront?.(id);
-  }, [id, onBringToFront]);
+  const raiseLocal = useCallback((event) => {
+    const el = event?.currentTarget;
+    if (!el?.style) return;
+    const next = allocHomePanelZ();
+    el.style.zIndex = String(next);
+  }, []);
 
-  useEffect(() => {
-    if (localZ == null) return undefined;
-    const persisted = stackZ(zIndex, 10);
-    if (persisted >= localZ) {
-      setLocalZ(null);
-    }
-    return undefined;
-  }, [zIndex, localZ]);
+  useEffect(() => () => {
+    if (!interactingRef.current) return;
+    interactingRef.current = false;
+    setCanvasDragging(rndElement(rndRef), false);
+  }, []);
 
-  useEffect(() => {
-    const el = rndRef.current?.resizableElement?.current || rndRef.current?.getSelfElement?.();
-    if (!el) return undefined;
-    el.addEventListener('pointerdown', raiseToFront, true);
-    el.addEventListener('mousedown', raiseToFront, true);
-    return () => {
-      el.removeEventListener('pointerdown', raiseToFront, true);
-      el.removeEventListener('mousedown', raiseToFront, true);
-    };
-  }, [raiseToFront]);
-
-  const handlePointerDownCapture = raiseToFront;
-
-  const handleMouseDown = raiseToFront;
-
-  const handleMouseUp = useCallback(() => {
+  const handlePointerUp = useCallback(() => {
     if (interactingRef.current) return;
     persistZIndex();
   }, [persistZIndex]);
@@ -192,37 +188,41 @@ const HomePanelWrapper = ({
 
   const handleDrag = useCallback((e, d) => {
     if (isMaximized) return;
-    const next = captureLiveBox({
+    const next = rememberBox({
       x: d.x,
       y: d.y,
-      width: rndRef.current?.resizableElement?.current?.offsetWidth || liveBoxRef.current.width || width,
-      height: rndRef.current?.resizableElement?.current?.offsetHeight || liveBoxRef.current.height || (isMinimized ? minimizedHeight : height)
+      width: liveBoxRef.current.width,
+      height: liveBoxRef.current.height
     });
     onDragging?.(id, next);
-  }, [id, isMaximized, isMinimized, onDragging, captureLiveBox, width, height]);
+  }, [id, isMaximized, onDragging, rememberBox]);
 
   const handleDragStop = useCallback((e, d) => {
-    if (isMaximized) return;
-    const fromUser = interactingRef.current;
-    interactingRef.current = false;
+    if (isMaximized) {
+      endInteract();
+      return;
+    }
+    const fromUser = endInteract();
     if (!fromUser) return;
-    const next = captureLiveBox({
+    const next = rememberBox({
       x: d.x,
       y: d.y,
       width: liveBoxRef.current.width || width,
       height: liveBoxRef.current.height || (isMinimized ? minimizedHeight : height)
     });
-    persistZIndex();
-    if (onDragEnd) {
-      onDragEnd(id, next);
-    } else if (onLayoutChange) {
-      onLayoutChange(id, {
-        ...panelState,
-        x: next.x,
-        y: next.y
-      });
-    }
-  }, [id, isMaximized, isMinimized, onDragEnd, onLayoutChange, panelState, persistZIndex, captureLiveBox, width, height]);
+    flushSync(() => {
+      persistZIndex();
+      if (onDragEnd) {
+        onDragEnd(id, next);
+      } else if (onLayoutChange) {
+        onLayoutChange(id, {
+          ...panelState,
+          x: next.x,
+          y: next.y
+        });
+      }
+    });
+  }, [id, isMaximized, isMinimized, onDragEnd, onLayoutChange, panelState, persistZIndex, rememberBox, endInteract, width, height]);
 
   const handleResizeStart = useCallback(() => {
     beginInteract();
@@ -230,40 +230,40 @@ const HomePanelWrapper = ({
 
   const handleResize = useCallback((e, direction, ref, delta, position) => {
     if (isMaximized || isMinimized) return;
-    const next = captureLiveBox({
+    const next = rememberBox({
       x: position.x,
       y: position.y,
-      width: ref.offsetWidth,
-      height: ref.offsetHeight
+      width: liveBoxRef.current.width,
+      height: liveBoxRef.current.height
     });
     onResizing?.(id, next, direction);
-  }, [id, isMaximized, isMinimized, onResizing, captureLiveBox]);
+  }, [id, isMaximized, isMinimized, onResizing, rememberBox]);
 
   const handleResizeStop = useCallback((e, direction, ref, delta, position) => {
-    if (isMaximized || isMinimized) return;
-    const fromUser = interactingRef.current;
-    interactingRef.current = false;
-    if (!fromUser) return;
-    const next = captureLiveBox({
+    const fromUser = endInteract();
+    if (isMaximized || isMinimized || !fromUser) return;
+    const next = rememberBox({
       x: position.x,
       y: position.y,
       width: ref.offsetWidth,
       height: ref.offsetHeight
     });
-    persistZIndex();
-    if (onResizeEnd) {
-      onResizeEnd(id, next, direction);
-    } else if (onLayoutChange) {
-      onLayoutChange(id, {
-        ...panelState,
-        ...next
-      });
-    }
+    flushSync(() => {
+      persistZIndex();
+      if (onResizeEnd) {
+        onResizeEnd(id, next, direction);
+      } else if (onLayoutChange) {
+        onLayoutChange(id, {
+          ...panelState,
+          ...next
+        });
+      }
+    });
 
     setTimeout(() => {
       window.dispatchEvent(new Event('resize'));
     }, 50);
-  }, [id, isMaximized, isMinimized, onResizeEnd, onLayoutChange, panelState, persistZIndex, captureLiveBox]);
+  }, [id, isMaximized, isMinimized, onResizeEnd, onLayoutChange, panelState, persistZIndex, rememberBox, endInteract]);
 
   const handleMin = useCallback((e) => {
     e?.stopPropagation();
@@ -737,12 +737,10 @@ const HomePanelWrapper = ({
   };
 
   const isFramelessNonTerminal = terminalFrameStyle === 'frameless' && id !== 'terminal';
-
-  const liveBox = interactingRef.current ? liveBoxRef.current : null;
-  const posX = liveBox ? liveBox.x : x;
-  const posY = liveBox ? liveBox.y : y;
-  const posW = liveBox ? liveBox.width : width;
-  const posH = liveBox ? liveBox.height : (isMinimized ? minimizedHeight : height);
+  const posX = x;
+  const posY = y;
+  const posW = width;
+  const posH = isMinimized ? minimizedHeight : height;
 
   return (
     <Rnd
@@ -768,7 +766,7 @@ const HomePanelWrapper = ({
       bounds={bounds}
       dragGrid={gridStep}
       resizeGrid={gridStep}
-      dragHandleClassName="home-panel-drag-handle"
+      dragHandleClassName="home-panel-header"
       cancel=".no-drag, input, textarea, button, .p-inputtext, select"
       disableDragging={disableDragging || isMaximized}
       enableResizing={
@@ -807,13 +805,12 @@ const HomePanelWrapper = ({
         zIndex: displayZ,
         isolation: 'isolate'
       }}
-      onPointerDownCapture={handlePointerDownCapture}
-      onMouseDown={handleMouseDown}
-      onMouseUp={handleMouseUp}
-      className={`home-panel-rnd home-panel-rnd-${id}`}
+      onPointerDownCapture={raiseLocal}
+      onPointerUp={handlePointerUp}
+      className={`home-panel home-panel-${id}`}
     >
       <div
-        className={`home-panel-frame recents-terminal-frame ${terminalFrameStyle} ${isFramelessNonTerminal ? 'is-frameless-panel' : ''} ${isMaximized ? 'is-maximized' : ''} ${isMinimized ? 'is-minimized' : ''} ${className}`}
+        className={`home-panel-frame ${terminalFrameStyle} ${isFramelessNonTerminal ? 'is-frameless-panel' : ''} ${isMaximized ? 'is-maximized' : ''} ${isMinimized ? 'is-minimized' : ''} ${className}`}
         style={{
           width: '100%',
           height: '100%',
@@ -828,15 +825,16 @@ const HomePanelWrapper = ({
           ...(frameBackground ? { background: isFramelessNonTerminal ? 'transparent' : frameBackground } : {})
         }}
         data-home-panel={id}
-        onPointerDownCapture={handlePointerDownCapture}
       >
         {!hideHeader && (
           <div
-            className="home-panel-drag-handle recents-terminal-header"
+            className="home-panel-header"
             onDoubleClick={handleHeaderDoubleClick}
             style={{
               cursor: isMaximized ? 'default' : 'grab',
               userSelect: 'none',
+              position: 'relative',
+              zIndex: 6,
               borderRadius: isMaximized ? 0 : (isMinimized ? 12 : undefined),
               flexShrink: 0,
               height: isMinimized ? minimizedHeight : undefined
@@ -914,11 +912,15 @@ const HomePanelWrapper = ({
             ...bodyStyle
           }}
         >
-          {children}
+          <StablePanelBody>{children}</StablePanelBody>
         </div>
       </div>
     </Rnd>
   );
 };
+
+const StablePanelBody = React.memo(function StablePanelBody({ children }) {
+  return children;
+});
 
 export default React.memo(HomePanelWrapper, areWrapperPropsEqual);

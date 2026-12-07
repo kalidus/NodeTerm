@@ -425,7 +425,8 @@
     background: transparent !important;
 }
 
-.home-panel-frame.is-frameless-panel .recents-terminal-header {
+.home-panel-frame.is-frameless-panel .recents-terminal-header,
+.home-panel-frame.is-frameless-panel .home-panel-header{
     background: transparent !important;
     border-bottom: none !important;
     opacity: 0;
@@ -434,11 +435,13 @@
     padding-bottom: 4px;
 }
 
-.home-panel-frame.is-frameless-panel:hover .recents-terminal-header {
+.home-panel-frame.is-frameless-panel:hover .recents-terminal-header,
+.home-panel-frame.is-frameless-panel:hover .home-panel-header{
     opacity: 1;
 }
 
-.home-panel-frame.is-frameless-panel .home-panel-drag-handle {
+.home-panel-frame.is-frameless-panel .home-panel-drag-handle,
+.home-panel-frame.is-frameless-panel .home-panel-header{
     background: rgba(15, 23, 42, 0.75) !important;
     backdrop-filter: var(--home-backdrop-filter, blur(4px));
     -webkit-backdrop-filter: var(--home-backdrop-filter, blur(4px));
@@ -451,7 +454,8 @@
 /* --- Cyberpunk Pro Style (Arasaka HUD) --- */
 .terminal-frame-cyberpunk-pro,
 .recents-terminal-frame.cyberpunk-pro,
-.top-terminal-frame.cyberpunk-pro {
+.top-terminal-frame.cyberpunk-pro,
+.home-panel-frame.cyberpunk-pro{
     border: 1px solid #fcee0a !important;
     box-shadow: 0 0 16px rgba(252, 238, 10, 0.25), inset 0 0 12px rgba(0, 242, 255, 0.08) !important;
     clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px)) !important;
@@ -461,7 +465,8 @@
 
 .terminal-frame-cyberpunk-pro .terminal-frame-header,
 .recents-terminal-frame.cyberpunk-pro .recents-terminal-header,
-.top-terminal-frame.cyberpunk-pro .top-terminal-header {
+.top-terminal-frame.cyberpunk-pro .top-terminal-header,
+.home-panel-frame.cyberpunk-pro .home-panel-header{
     background: linear-gradient(90deg, rgba(252, 238, 10, 0.12) 0%, rgba(0, 242, 255, 0.08) 100%) !important;
     border-bottom: 1px solid rgba(252, 238, 10, 0.35) !important;
     font-family: 'Fira Code', 'Cascadia Code', monospace;
@@ -532,7 +537,17 @@
     .terminal-frame-plasma-cyan,
     .recents-terminal-frame:is(.hologram, .holo-amber, .holo-emerald, .holo-crimson, .holo-violet, .plasma-cyan),
     .top-terminal-frame:is(.hologram, .holo-amber, .holo-emerald, .holo-crimson, .holo-violet, .plasma-cyan)
-) {
+),
+:is(
+    .terminal-frame-hologram,
+    .terminal-frame-holo-amber,
+    .terminal-frame-holo-emerald,
+    .terminal-frame-holo-crimson,
+    .terminal-frame-holo-violet,
+    .terminal-frame-plasma-cyan,
+    .home-panel-frame:is(.hologram, .holo-amber, .holo-emerald, .holo-crimson, .holo-violet, .plasma-cyan),
+    .home-panel-frame:is(.hologram, .holo-amber, .holo-emerald, .holo-crimson, .holo-violet, .plasma-cyan)
+){
     --holo-color: #00e5ff;
     --holo-corner-tl: #00e5ff;
     --holo-corner-br: #00e5ff;
@@ -555,7 +570,8 @@
 
 .terminal-frame-holo-amber,
 .recents-terminal-frame.holo-amber,
-.top-terminal-frame.holo-amber {
+.top-terminal-frame.holo-amber,
+.home-panel-frame.holo-amber{
     --holo-color: #ffb000;
     --holo-corner-tl: #ffb000;
     --holo-corner-br: #ffb000;
@@ -573,7 +589,8 @@
 
 .terminal-frame-holo-emerald,
 .recents-terminal-frame.holo-emerald,
-.top-terminal-frame.holo-emerald {
+.top-terminal-frame.holo-emerald,
+.home-panel-frame.holo-emerald{
     --holo-color: #00ff88;
     --holo-corner-tl: #00ff88;
     --holo-corner-br: #00ff88;
@@ -591,7 +608,8 @@
 
 .terminal-frame-holo-crimson,
 .recents-terminal-frame.holo-crimson,
-.top-terminal-frame.holo-crimson {
+.top-terminal-frame.holo-crimson,
+.home-panel-frame.holo-crimson{
     --holo-color: #ff0055;
     --holo-corner-tl: #ff0055;
     --holo-corner-br: #ff0055;
@@ -609,7 +627,8 @@
 
 .terminal-frame-holo-violet,
 .recents-terminal-frame.holo-violet,
-.top-terminal-frame.holo-violet {
+.top-terminal-frame.holo-violet,
+.home-panel-frame.holo-violet{
     --holo-color: #a855f7;
     --holo-corner-tl: #a855f7;
     --holo-corner-br: #a855f7;
@@ -627,7 +646,8 @@
 
 .terminal-frame-plasma-cyan,
 .recents-terminal-frame.plasma-cyan,
-.top-terminal-frame.plasma-cyan {
+.top-terminal-frame.plasma-cyan,
+.home-panel-frame.plasma-cyan{
     --holo-color: #00f2ff;
     --holo-corner-tl: #ffaa00;
     --holo-corner-br: #00f2ff;
@@ -651,7 +671,16 @@
     .terminal-frame-holo-violet,
     .terminal-frame-plasma-cyan,
     .recents-terminal-frame:is(.hologram, .holo-amber, .holo-emerald, .holo-crimson, .holo-violet, .plasma-cyan)
-)::before {
+)::before,
+:is(
+    .terminal-frame-hologram,
+    .terminal-frame-holo-amber,
+    .terminal-frame-holo-emerald,
+    .terminal-frame-holo-crimson,
+    .terminal-frame-holo-violet,
+    .terminal-frame-plasma-cyan,
+    .home-panel-frame:is(.hologram, .holo-amber, .holo-emerald, .holo-crimson, .holo-violet, .plasma-cyan)
+)::before{
     content: '';
     position: absolute;
     top: -1px;
@@ -672,7 +701,16 @@
     .terminal-frame-holo-violet,
     .terminal-frame-plasma-cyan,
     .recents-terminal-frame:is(.hologram, .holo-amber, .holo-emerald, .holo-crimson, .holo-violet, .plasma-cyan)
-)::after {
+)::after,
+:is(
+    .terminal-frame-hologram,
+    .terminal-frame-holo-amber,
+    .terminal-frame-holo-emerald,
+    .terminal-frame-holo-crimson,
+    .terminal-frame-holo-violet,
+    .terminal-frame-plasma-cyan,
+    .home-panel-frame:is(.hologram, .holo-amber, .holo-emerald, .holo-crimson, .holo-violet, .plasma-cyan)
+)::after{
     content: '';
     position: absolute;
     bottom: -1px;
@@ -687,7 +725,8 @@
 
 :is(.terminal-frame-hologram, .terminal-frame-holo-amber, .terminal-frame-holo-emerald, .terminal-frame-holo-crimson, .terminal-frame-holo-violet, .terminal-frame-plasma-cyan) .terminal-frame-header,
 .recents-terminal-frame:is(.hologram, .holo-amber, .holo-emerald, .holo-crimson, .holo-violet, .plasma-cyan) .recents-terminal-header,
-.top-terminal-frame:is(.hologram, .holo-amber, .holo-emerald, .holo-crimson, .holo-violet, .plasma-cyan) .top-terminal-header {
+.top-terminal-frame:is(.hologram, .holo-amber, .holo-emerald, .holo-crimson, .holo-violet, .plasma-cyan) .top-terminal-header,
+.home-panel-frame:is(.hologram, .holo-amber, .holo-emerald, .holo-crimson, .holo-violet, .plasma-cyan) .home-panel-header{
     background: linear-gradient(90deg, var(--holo-header-a) 0%, var(--holo-header-b) 100%) !important;
     border-bottom: 1px solid var(--holo-header-line) !important;
 }
@@ -743,7 +782,23 @@
     .terminal-frame-synthwave-lagoon,
     .recents-terminal-frame:is(.synthwave, .synthwave-sunset, .synthwave-ocean, .synthwave-emerald, .synthwave-crimson, .synthwave-arctic, .synthwave-violet, .synthwave-toxic, .synthwave-copper, .synthwave-sakura, .synthwave-lemon, .synthwave-lagoon),
     .top-terminal-frame:is(.synthwave, .synthwave-sunset, .synthwave-ocean, .synthwave-emerald, .synthwave-crimson, .synthwave-arctic, .synthwave-violet, .synthwave-toxic, .synthwave-copper, .synthwave-sakura, .synthwave-lemon, .synthwave-lagoon)
-) {
+),
+:is(
+    .terminal-frame-synthwave,
+    .terminal-frame-synthwave-sunset,
+    .terminal-frame-synthwave-ocean,
+    .terminal-frame-synthwave-emerald,
+    .terminal-frame-synthwave-crimson,
+    .terminal-frame-synthwave-arctic,
+    .terminal-frame-synthwave-violet,
+    .terminal-frame-synthwave-toxic,
+    .terminal-frame-synthwave-copper,
+    .terminal-frame-synthwave-sakura,
+    .terminal-frame-synthwave-lemon,
+    .terminal-frame-synthwave-lagoon,
+    .home-panel-frame:is(.synthwave, .synthwave-sunset, .synthwave-ocean, .synthwave-emerald, .synthwave-crimson, .synthwave-arctic, .synthwave-violet, .synthwave-toxic, .synthwave-copper, .synthwave-sakura, .synthwave-lemon, .synthwave-lagoon),
+    .home-panel-frame:is(.synthwave, .synthwave-sunset, .synthwave-ocean, .synthwave-emerald, .synthwave-crimson, .synthwave-arctic, .synthwave-violet, .synthwave-toxic, .synthwave-copper, .synthwave-sakura, .synthwave-lemon, .synthwave-lagoon)
+){
     --synth-border: #d946ef;
     --synth-glow: rgba(217, 70, 239, 0.3);
     --synth-glow-2: rgba(236, 72, 153, 0.15);
@@ -763,7 +818,8 @@
 
 .terminal-frame-synthwave-sunset,
 .recents-terminal-frame.synthwave-sunset,
-.top-terminal-frame.synthwave-sunset {
+.top-terminal-frame.synthwave-sunset,
+.home-panel-frame.synthwave-sunset{
     --synth-border: #fb923c;
     --synth-glow: rgba(251, 146, 60, 0.32);
     --synth-glow-2: rgba(236, 72, 153, 0.16);
@@ -779,7 +835,8 @@
 
 .terminal-frame-synthwave-ocean,
 .recents-terminal-frame.synthwave-ocean,
-.top-terminal-frame.synthwave-ocean {
+.top-terminal-frame.synthwave-ocean,
+.home-panel-frame.synthwave-ocean{
     --synth-border: #38bdf8;
     --synth-glow: rgba(56, 189, 248, 0.32);
     --synth-glow-2: rgba(99, 102, 241, 0.16);
@@ -795,7 +852,8 @@
 
 .terminal-frame-synthwave-emerald,
 .recents-terminal-frame.synthwave-emerald,
-.top-terminal-frame.synthwave-emerald {
+.top-terminal-frame.synthwave-emerald,
+.home-panel-frame.synthwave-emerald{
     --synth-border: #34d399;
     --synth-glow: rgba(52, 211, 153, 0.32);
     --synth-glow-2: rgba(45, 212, 191, 0.15);
@@ -811,7 +869,8 @@
 
 .terminal-frame-synthwave-crimson,
 .recents-terminal-frame.synthwave-crimson,
-.top-terminal-frame.synthwave-crimson {
+.top-terminal-frame.synthwave-crimson,
+.home-panel-frame.synthwave-crimson{
     --synth-border: #f43f5e;
     --synth-glow: rgba(244, 63, 94, 0.32);
     --synth-glow-2: rgba(232, 121, 249, 0.16);
@@ -827,7 +886,8 @@
 
 .terminal-frame-synthwave-arctic,
 .recents-terminal-frame.synthwave-arctic,
-.top-terminal-frame.synthwave-arctic {
+.top-terminal-frame.synthwave-arctic,
+.home-panel-frame.synthwave-arctic{
     --synth-border: #7dd3fc;
     --synth-glow: rgba(125, 211, 252, 0.3);
     --synth-glow-2: rgba(167, 139, 250, 0.16);
@@ -843,7 +903,8 @@
 
 .terminal-frame-synthwave-violet,
 .recents-terminal-frame.synthwave-violet,
-.top-terminal-frame.synthwave-violet {
+.top-terminal-frame.synthwave-violet,
+.home-panel-frame.synthwave-violet{
     --synth-border: #c084fc;
     --synth-glow: rgba(192, 132, 252, 0.34);
     --synth-glow-2: rgba(168, 85, 247, 0.16);
@@ -859,7 +920,8 @@
 
 .terminal-frame-synthwave-toxic,
 .recents-terminal-frame.synthwave-toxic,
-.top-terminal-frame.synthwave-toxic {
+.top-terminal-frame.synthwave-toxic,
+.home-panel-frame.synthwave-toxic{
     --synth-border: #bef264;
     --synth-glow: rgba(190, 242, 100, 0.32);
     --synth-glow-2: rgba(232, 121, 249, 0.16);
@@ -875,7 +937,8 @@
 
 .terminal-frame-synthwave-copper,
 .recents-terminal-frame.synthwave-copper,
-.top-terminal-frame.synthwave-copper {
+.top-terminal-frame.synthwave-copper,
+.home-panel-frame.synthwave-copper{
     --synth-border: #d97706;
     --synth-glow: rgba(217, 119, 6, 0.34);
     --synth-glow-2: rgba(154, 52, 18, 0.18);
@@ -891,7 +954,8 @@
 
 .terminal-frame-synthwave-sakura,
 .recents-terminal-frame.synthwave-sakura,
-.top-terminal-frame.synthwave-sakura {
+.top-terminal-frame.synthwave-sakura,
+.home-panel-frame.synthwave-sakura{
     --synth-border: #f9a8d4;
     --synth-glow: rgba(249, 168, 212, 0.34);
     --synth-glow-2: rgba(192, 132, 252, 0.16);
@@ -907,7 +971,8 @@
 
 .terminal-frame-synthwave-lemon,
 .recents-terminal-frame.synthwave-lemon,
-.top-terminal-frame.synthwave-lemon {
+.top-terminal-frame.synthwave-lemon,
+.home-panel-frame.synthwave-lemon{
     --synth-border: #facc15;
     --synth-glow: rgba(250, 204, 21, 0.32);
     --synth-glow-2: rgba(163, 230, 53, 0.16);
@@ -923,7 +988,8 @@
 
 .terminal-frame-synthwave-lagoon,
 .recents-terminal-frame.synthwave-lagoon,
-.top-terminal-frame.synthwave-lagoon {
+.top-terminal-frame.synthwave-lagoon,
+.home-panel-frame.synthwave-lagoon{
     --synth-border: #2dd4bf;
     --synth-glow: rgba(45, 212, 191, 0.32);
     --synth-glow-2: rgba(2, 132, 199, 0.16);
@@ -952,7 +1018,8 @@
     .terminal-frame-synthwave-lagoon
 ) .terminal-frame-header,
 .recents-terminal-frame:is(.synthwave, .synthwave-sunset, .synthwave-ocean, .synthwave-emerald, .synthwave-crimson, .synthwave-arctic, .synthwave-violet, .synthwave-toxic, .synthwave-copper, .synthwave-sakura, .synthwave-lemon, .synthwave-lagoon) .recents-terminal-header,
-.top-terminal-frame:is(.synthwave, .synthwave-sunset, .synthwave-ocean, .synthwave-emerald, .synthwave-crimson, .synthwave-arctic, .synthwave-violet, .synthwave-toxic, .synthwave-copper, .synthwave-sakura, .synthwave-lemon, .synthwave-lagoon) .top-terminal-header {
+.top-terminal-frame:is(.synthwave, .synthwave-sunset, .synthwave-ocean, .synthwave-emerald, .synthwave-crimson, .synthwave-arctic, .synthwave-violet, .synthwave-toxic, .synthwave-copper, .synthwave-sakura, .synthwave-lemon, .synthwave-lagoon) .top-terminal-header,
+.home-panel-frame:is(.synthwave, .synthwave-sunset, .synthwave-ocean, .synthwave-emerald, .synthwave-crimson, .synthwave-arctic, .synthwave-violet, .synthwave-toxic, .synthwave-copper, .synthwave-sakura, .synthwave-lemon, .synthwave-lagoon) .home-panel-header{
     background: linear-gradient(90deg, var(--synth-header-a) 0%, var(--synth-header-b) 50%, var(--synth-header-c) 100%) !important;
     border-bottom: 1px solid var(--synth-header-line) !important;
 }
@@ -994,7 +1061,8 @@
 /* --- Matrix Style (Digital Rain / Hacker) --- */
 .terminal-frame-matrix,
 .recents-terminal-frame.matrix,
-.top-terminal-frame.matrix {
+.top-terminal-frame.matrix,
+.home-panel-frame.matrix{
     border: 1px solid #00ff66 !important;
     box-shadow: 0 0 16px rgba(0, 255, 102, 0.25), inset 0 0 10px rgba(0, 255, 102, 0.05) !important;
     background: rgba(5, 12, 8, 0.92) !important;
@@ -1003,7 +1071,8 @@
 
 .terminal-frame-matrix .terminal-frame-header,
 .recents-terminal-frame.matrix .recents-terminal-header,
-.top-terminal-frame.matrix .top-terminal-header {
+.top-terminal-frame.matrix .top-terminal-header,
+.home-panel-frame.matrix .home-panel-header{
     background: rgba(0, 255, 102, 0.06) !important;
     border-bottom: 1px solid rgba(0, 255, 102, 0.3) !important;
     font-family: 'Fira Code', 'Courier New', monospace;
@@ -1045,7 +1114,8 @@
 /* --- Aurora Glass Style (Liquid Modern) --- */
 .terminal-frame-aurora-glass,
 .recents-terminal-frame.aurora-glass,
-.top-terminal-frame.aurora-glass {
+.top-terminal-frame.aurora-glass,
+.home-panel-frame.aurora-glass{
     border: 1px solid rgba(147, 197, 253, 0.25) !important;
     backdrop-filter: var(--home-backdrop-filter-glass, blur(4px) saturate(180%)) !important;
     -webkit-backdrop-filter: var(--home-backdrop-filter-glass, blur(4px) saturate(180%)) !important;
@@ -1056,7 +1126,8 @@
 
 .terminal-frame-aurora-glass .terminal-frame-header,
 .recents-terminal-frame.aurora-glass .recents-terminal-header,
-.top-terminal-frame.aurora-glass .top-terminal-header {
+.top-terminal-frame.aurora-glass .top-terminal-header,
+.home-panel-frame.aurora-glass .home-panel-header{
     background: rgba(255, 255, 255, 0.04) !important;
     border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
     border-top-left-radius: 18px;
@@ -1099,7 +1170,8 @@
 /* --- Stealth Ops Style (Matte Military) --- */
 .terminal-frame-stealth,
 .recents-terminal-frame.stealth,
-.top-terminal-frame.stealth {
+.top-terminal-frame.stealth,
+.home-panel-frame.stealth{
     border: 1px solid #232733 !important;
     border-left: 3px solid #ff6b00 !important;
     background: #0b0d12 !important;
@@ -1109,7 +1181,8 @@
 
 .terminal-frame-stealth .terminal-frame-header,
 .recents-terminal-frame.stealth .recents-terminal-header,
-.top-terminal-frame.stealth .top-terminal-header {
+.top-terminal-frame.stealth .top-terminal-header,
+.home-panel-frame.stealth .home-panel-header{
     background: #11141c !important;
     border-bottom: 1px solid #1e222d !important;
     font-family: 'Fira Code', monospace;
@@ -1930,9 +2003,11 @@ body.minimalist-terminal-mode .p-tabview-panels,
 body.minimalist-terminal-mode .p-tabview-panel,
 body.minimalist-terminal-mode .connection-history-root,
 body.minimalist-terminal-mode .home-panels-canvas,
+body.minimalist-terminal-mode .home-panel,
 body.minimalist-terminal-mode .home-panel-rnd,
 body.minimalist-terminal-mode .home-panel-frame,
 body.minimalist-terminal-mode .home-panel-body,
+body.minimalist-terminal-mode .home-panel-header,
 body.minimalist-terminal-mode .home-panel-drag-handle,
 body.minimalist-terminal-mode .recents-terminal-frame,
 body.minimalist-terminal-mode .recents-terminal-header,
