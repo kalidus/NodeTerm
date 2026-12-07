@@ -15,11 +15,14 @@ const LIST_BOX = {
   visible: true
 };
 
+const DETAIL_WIDTH = 420;
+const DETAIL_HEIGHT = 340;
+
 const DETAIL_BOX = {
-  x: 400,
-  y: 56,
-  width: 360,
-  height: 400,
+  x: typeof window !== 'undefined' ? Math.max(40, Math.round((window.innerWidth - DETAIL_WIDTH) / 2)) : 320,
+  y: typeof window !== 'undefined' ? Math.max(40, Math.round((window.innerHeight - DETAIL_HEIGHT) / 2)) : 120,
+  width: DETAIL_WIDTH,
+  height: DETAIL_HEIGHT,
   zIndex: 21,
   isMaximized: false,
   isMinimized: false,
@@ -57,10 +60,21 @@ export default function VaultCyberPanels({
 
   const openDetail = useCallback((entry) => {
     if (!entry) return;
-    setListDismissed(false);
     setDetailEntry(entry);
-    raise('list');
-    raise('detail');
+    const canvas = typeof document !== 'undefined'
+      ? (document.querySelector('.home-panels-canvas') || document.querySelector('.home-tab-container'))
+      : null;
+    if (canvas && canvas.clientWidth > 0 && canvas.clientHeight > 0) {
+      setDetailBox((prev) => ({
+        ...prev,
+        x: Math.max(20, Math.round((canvas.clientWidth - prev.width) / 2)),
+        y: Math.max(20, Math.round((canvas.clientHeight - prev.height) / 2)),
+        zIndex: allocHomePanelZ(),
+        isMinimized: false
+      }));
+    } else {
+      raise('detail');
+    }
   }, [raise]);
 
   const openDetailByKey = useCallback((key) => {
@@ -71,12 +85,7 @@ export default function VaultCyberPanels({
     if (entry) openDetail(entry);
   }, [openDetail]);
 
-  // Abrir la lista al entrar en Contraseñas; al salir no se fuerza el cierre.
-  useEffect(() => {
-    if (!autoShowList) return;
-    setListDismissed(false);
-    raise('list');
-  }, [autoShowList, raise]);
+  // No abrir automáticamente la lista al entrar en Contraseñas.
 
   useEffect(() => {
     const onOpen = (event) => {
