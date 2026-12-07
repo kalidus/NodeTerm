@@ -1555,7 +1555,8 @@ const MainContentArea = ({
   const SIDEBAR_DEFAULT_PX = 420;
   const SIDEBAR_MIN_PX = 180;
   const SIDEBAR_MAX_PX = 2400;
-  const MAIN_CONTENT_MIN_PX = 240;
+  // Reserva mínima del panel derecho: solo lo necesario para que el gutter no salga de pantalla
+  const MAIN_CONTENT_MIN_PX = 64;
   const readSidebarWidthPx = () => {
     try {
       const n = Number(localStorage.getItem(SIDEBAR_WIDTH_KEY));
@@ -1563,9 +1564,12 @@ const MainContentArea = ({
     } catch { /* ignore */ }
     return SIDEBAR_DEFAULT_PX;
   };
-  const clampSidebarWidthPx = (px, splitterWidth) => {
+  const getSidebarMaxForWindow = (splitterWidth) => {
     const available = Math.max(SIDEBAR_MIN_PX, (splitterWidth || 1200) - MAIN_CONTENT_MIN_PX);
-    const maxForWindow = Math.min(SIDEBAR_MAX_PX, available);
+    return Math.min(SIDEBAR_MAX_PX, available);
+  };
+  const clampSidebarWidthPx = (px, splitterWidth) => {
+    const maxForWindow = getSidebarMaxForWindow(splitterWidth);
     return Math.min(maxForWindow, Math.max(SIDEBAR_MIN_PX, Math.round(px)));
   };
   const [sidebarWidthPx, setSidebarWidthPx] = React.useState(readSidebarWidthPx);
@@ -1720,9 +1724,11 @@ const MainContentArea = ({
     if (!splitterElement) return;
     const panels = splitterElement.querySelectorAll(':scope > .p-splitter-panel');
     if (!panels || panels.length < 2) return;
+    const maxForWindow = getSidebarMaxForWindow(splitterElement.offsetWidth);
     const minPx = allowBelowMin ? 0 : SIDEBAR_MIN_PX;
+    // allowBelowMin: bajar hasta 0 (auto-colapso); nunca superar el tope de la ventana
     const width = allowBelowMin
-      ? Math.max(0, Math.min(SIDEBAR_MAX_PX, Math.round(px)))
+      ? Math.max(0, Math.min(maxForWindow, Math.round(px)))
       : clampSidebarWidthPx(px, splitterElement.offsetWidth);
     const leftPanel = panels[0];
     const rightPanel = panels[1];
@@ -1731,7 +1737,7 @@ const MainContentArea = ({
     leftPanel.style.flexBasis = `${width}px`;
     leftPanel.style.width = `${width}px`;
     leftPanel.style.minWidth = `${minPx}px`;
-    leftPanel.style.maxWidth = `${SIDEBAR_MAX_PX}px`;
+    leftPanel.style.maxWidth = `${maxForWindow}px`;
     leftPanel.style.padding = '';
     leftPanel.style.overflow = '';
     rightPanel.style.flex = '1 1 0%';
@@ -1828,7 +1834,38 @@ const MainContentArea = ({
     } catch { }
   }, [sidebarFullyHidden, sidebarCollapsed, sidebarWidthPx, applyExpandedSidebarPx]);
 
-  // Durante el arrastre del gutter, forzar px para que el máximo real sea SIDEBAR_MAX_PX
+  // Al encoger la ventana (p. ej. salir de fullscreen), reclampear para que el gutter no quede fuera
+  React.useEffect(() => {
+    if (sidebarFullyHidden || sidebarCollapsed) return undefined;
+    const splitterElement = document.querySelector('.main-splitter');
+    if (!splitterElement || typeof ResizeObserver === 'undefined') return undefined;
+
+    const reclampToWindow = () => {
+      // No interferir con el drag (auto-colapso visual bajo el mínimo)
+      if (document.body.classList.contains('is-splitter-resizing')) return;
+      const width = splitterElement.offsetWidth;
+      if (!width) return;
+      const current = sidebarWidthPxRef.current;
+      const nextPx = clampSidebarWidthPx(current, width);
+      if (nextPx === current) {
+        applyExpandedSidebarPx(current);
+        return;
+      }
+      sidebarWidthPxRef.current = nextPx;
+      setSidebarWidthPx(nextPx);
+      try { localStorage.setItem(SIDEBAR_WIDTH_KEY, String(nextPx)); } catch { /* ignore */ }
+      applyExpandedSidebarPx(nextPx);
+    };
+
+    const observer = new ResizeObserver(() => {
+      reclampToWindow();
+    });
+    observer.observe(splitterElement);
+    reclampToWindow();
+    return () => observer.disconnect();
+  }, [sidebarFullyHidden, sidebarCollapsed, applyExpandedSidebarPx]);
+
+  // Durante el arrastre del gutter: tope = max de ventana; mínimo 0 para auto-colapsar al soltar
   React.useEffect(() => {
     if (sidebarFullyHidden || sidebarCollapsed) return undefined;
     const splitterElement = document.querySelector('.main-splitter');
