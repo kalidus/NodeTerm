@@ -657,7 +657,7 @@ class ThemeManager {
         --ui-dialog-border: ${colors.dialogBorder};
         --ui-dialog-shadow: ${colors.dialogShadow};
 
-        /* Shared layout tokens (fixed scale; colors stay theme-driven) */
+        /* Shared layout tokens (defaults; body.layout-* overrides via --layout-border-radius-*) */
         --ui-radius-sm: 4px;
         --ui-radius-md: 8px;
         --ui-radius-lg: 12px;
@@ -978,7 +978,7 @@ class ThemeManager {
         background: var(--ui-context-bg) !important;
         border: 1px solid var(--ui-context-border) !important;
         box-shadow: 0 4px 12px var(--ui-context-shadow) !important;
-        border-radius: 6px !important;
+        border-radius: var(--layout-border-radius-lg, var(--ui-radius-lg, 6px)) !important;
         padding: 4px 0 !important;
       }
 
@@ -988,7 +988,7 @@ class ThemeManager {
 
       .p-menu .p-menuitem-link {
         color: var(--ui-context-text) !important;
-        border-radius: 4px !important;
+        border-radius: var(--layout-border-radius-sm, var(--ui-radius-sm, 4px)) !important;
         padding: 0.75rem 1rem !important;
       }
 
@@ -1067,7 +1067,7 @@ class ThemeManager {
         border: 1px solid var(--ui-context-border) !important;
         box-shadow: 0 4px 12px var(--ui-context-shadow) !important;
         color: var(--ui-context-text) !important;
-        border-radius: 6px !important;
+        border-radius: var(--layout-border-radius-lg, var(--ui-radius-lg, 6px)) !important;
       }
 
       .terminal-context-menu .menu-item,

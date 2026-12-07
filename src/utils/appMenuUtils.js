@@ -475,7 +475,7 @@ export const createContextMenu = (event, menuStructure, menuClass = 'app-context
     position: fixed;
     background: var(--ui-context-bg, #1e293b) !important;
     border: 1px solid var(--ui-context-border, rgba(255, 255, 255, 0.15));
-    border-radius: var(--ui-radius-md, 8px);
+    border-radius: var(--layout-border-radius-main, var(--ui-radius-md, 8px));
     box-shadow: 0 8px 24px var(--ui-context-shadow, rgba(0, 0, 0, 0.45));
     z-index: 1000000;
     min-width: 220px;
@@ -574,7 +574,7 @@ export const createContextMenu = (event, menuStructure, menuClass = 'app-context
           position: fixed;
           background: var(--ui-context-bg, #1e293b) !important;
           border: 1px solid var(--ui-context-border, rgba(255, 255, 255, 0.15));
-          border-radius: var(--ui-radius-md, 8px);
+          border-radius: var(--layout-border-radius-main, var(--ui-radius-md, 8px));
           box-shadow: 0 8px 24px var(--ui-context-shadow, rgba(0, 0, 0, 0.45));
           z-index: 1000002;
           min-width: 200px;

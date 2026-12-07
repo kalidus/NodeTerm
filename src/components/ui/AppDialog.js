@@ -158,7 +158,7 @@ export default function AppDialog({
       blockScroll={blockScroll}
       dismissableMask={dismissableMask}
       className={mergedClassName}
-      style={{ ...sizeStyle, borderRadius: 'var(--ui-radius-lg)', ...style }}
+      style={{ ...sizeStyle, borderRadius: 'var(--layout-border-radius-lg, var(--ui-radius-lg))', ...style }}
       contentStyle={{
         padding: 'var(--ui-space-3)',
         background: 'var(--ui-dialog-bg)',

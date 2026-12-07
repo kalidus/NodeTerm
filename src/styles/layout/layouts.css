@@ -533,3 +533,26 @@ html body:is(.layout-unified, .layout-unified-rounded, .layout-unified-app-round
   font-size: var(--sidebar-font-size, 12px) !important;
 }
 
+/* =========================================
+   SYNC UI RADIUS TOKENS WITH ACTIVE LAYOUT
+   Menus/dialogs that use --ui-radius-* inherit
+   each layout's --layout-border-radius-* values.
+   ========================================= */
+body.layout-default,
+body.layout-cyberpunk,
+body.layout-unified,
+body.layout-unified-compact,
+body.layout-unified-rounded,
+body.layout-unified-app-rounded,
+body.layout-modern-custom,
+body.layout-atelier,
+body.layout-mux,
+body.layout-islas,
+body.layout-dock,
+body.layout-tablero,
+body.layout-studio {
+  --ui-radius-sm: var(--layout-border-radius-sm);
+  --ui-radius-md: var(--layout-border-radius-main);
+  --ui-radius-lg: var(--layout-border-radius-lg);
+}
+

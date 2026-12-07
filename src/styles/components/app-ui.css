@@ -15,12 +15,12 @@
   background: var(--ui-dialog-bg);
   color: var(--ui-dialog-text);
   border: 1px solid var(--ui-dialog-border);
-  border-radius: var(--ui-radius-md);
+  border-radius: var(--layout-border-radius-main, var(--ui-radius-md));
   box-shadow: 0 4px 12px var(--ui-dialog-shadow);
 }
 
 .app-surface-lg {
-  border-radius: var(--ui-radius-lg);
+  border-radius: var(--layout-border-radius-lg, var(--ui-radius-lg));
   box-shadow: var(--ui-shadow-2, 0 8px 28px var(--ui-dialog-shadow));
 }
 
@@ -45,7 +45,7 @@
   background: var(--ui-dialog-bg);
   color: var(--ui-dialog-text);
   border: 1px solid var(--ui-dialog-border);
-  border-radius: var(--ui-radius-lg);
+  border-radius: var(--layout-border-radius-lg, var(--ui-radius-lg));
   box-shadow: 0 24px 80px var(--ui-dialog-shadow);
 }
 
@@ -58,7 +58,7 @@
 }
 
 .p-overlaypanel.app-surface-lg {
-  border-radius: var(--ui-radius-lg) !important;
+  border-radius: var(--layout-border-radius-lg, var(--ui-radius-lg)) !important;
   box-shadow: var(--ui-shadow-2, 0 8px 28px var(--ui-dialog-shadow)) !important;
 }
 
@@ -310,7 +310,7 @@
   color: var(--ui-dialog-text) !important;
   border: 1px solid var(--ui-dialog-border) !important;
   box-shadow: var(--ui-shadow-2, 0 8px 28px var(--ui-dialog-shadow)) !important;
-  border-radius: var(--ui-radius-lg) !important;
+  border-radius: var(--layout-border-radius-lg, var(--ui-radius-lg)) !important;
   overflow: hidden;
 }
 
@@ -458,7 +458,7 @@
   background: var(--ui-dialog-bg);
   color: var(--ui-dialog-text);
   border: 1px solid var(--ui-dialog-border);
-  border-radius: var(--ui-radius-lg);
+  border-radius: var(--layout-border-radius-lg, var(--ui-radius-lg));
   box-shadow: var(--ui-shadow-2, 0 8px 28px var(--ui-dialog-shadow));
   overflow: hidden;
   display: flex;
@@ -507,7 +507,7 @@
   color: var(--ui-dialog-text) !important;
   border: 1px solid var(--ui-dialog-border) !important;
   box-shadow: var(--ui-shadow-2, 0 8px 28px var(--ui-dialog-shadow)) !important;
-  border-radius: var(--ui-radius-lg) !important;
+  border-radius: var(--layout-border-radius-lg, var(--ui-radius-lg)) !important;
 }
 
 .p-confirm-dialog.app-confirm-dialog .p-dialog-header,
@@ -640,7 +640,7 @@
   color: var(--ui-context-text) !important;
   border: 1px solid var(--ui-context-border) !important;
   box-shadow: 0 4px 12px var(--ui-context-shadow, rgba(0, 0, 0, 0.15)) !important;
-  border-radius: var(--ui-radius-md) !important;
+  border-radius: var(--layout-border-radius-main, var(--ui-radius-md)) !important;
 }
 
 /* ===== Form density helpers ===== */
