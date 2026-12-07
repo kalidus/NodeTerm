@@ -1118,7 +1118,7 @@ const PasswordManagerSidebar = ({
   };
 
   const dispatchPasswordTab = useCallback((node, mode = 'permanent') => {
-    if (getHomeTabActive()) {
+    if (mode === 'preview' && getHomeTabActive()) {
       window.dispatchEvent(new CustomEvent('open-home-vault-secret', {
         detail: { key: node.key }
       }));
