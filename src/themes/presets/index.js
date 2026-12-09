@@ -185,7 +185,7 @@ const presetSpecs = [
     ui: 'Pro Ocean',
     layout: 'unified',
     tabTheme: 'proOcean',
-    tabLayout: 'spacious',
+    tabLayout: 'minimal',
     terminal: 'Oceanic Next',
     status: 'Tokyo Night',
     uiFont: 'Victor Mono',
