@@ -1,7 +1,13 @@
 import React, { useRef, useCallback, useState, useEffect } from 'react';
 import { flushSync } from 'react-dom';
 import { Rnd } from 'react-rnd';
-import { allocHomePanelZ, noteHomePanelZ } from '../utils/homePanelStack';
+import {
+  allocHomePanelZ,
+  beginHomePanelGesture,
+  endHomePanelGesture,
+  isHomePanelGesturing,
+  noteHomePanelZ
+} from '../utils/homePanelStack';
 
 function stackZ(value, fallback = 10) {
   const n = Number(value);
@@ -26,13 +32,17 @@ function rndElement(rnd) {
   return rnd?.current?.resizableElement?.current || rnd?.current?.getSelfElement?.() || null;
 }
 
-function setCanvasDragging(el, active) {
-  const canvas = el?.closest?.('.home-panels-canvas');
-  if (!canvas) return;
-  canvas.classList.toggle('is-panel-dragging', active);
+function setDraggingClasses(el, active) {
+  if (!el) return;
+  el.classList.toggle('is-panel-dragging', active);
+  const canvas = el.closest?.('.home-panels-canvas');
+  if (canvas) canvas.classList.toggle('is-panel-dragging', active);
 }
 
 function areWrapperPropsEqual(prev, next) {
+  // Mientras hay gesto, no re-renderizar por props del padre (callbacks/children nuevas).
+  // Eso evita que react-draggable resetee el transform controlado a mitad del arrastre.
+  if (isHomePanelGesturing()) return true;
   return prev.id === next.id
     && prev.title === next.title
     && prev.path === next.path
@@ -107,6 +117,8 @@ const HomePanelWrapper = ({
   const interactingRef = useRef(false);
   const liveBoxRef = useRef({ x: 0, y: 0, width: 400, height: 300 });
   const [internalMinimized, setInternalMinimized] = useState(false);
+  // Cuando es true, no pasamos position/size a Rnd: el gesto lo lleva la librería sin pelear con React.
+  const [gesturing, setGesturing] = useState(false);
 
   const {
     x = 0,
@@ -143,21 +155,26 @@ const HomePanelWrapper = ({
   }, [width, height, isMinimized]);
 
   const beginInteract = useCallback(() => {
+    if (interactingRef.current) return;
     interactingRef.current = true;
+    beginHomePanelGesture();
     rememberBox({
       x,
       y,
       width,
       height: isMinimized ? minimizedHeight : height
     });
-    setCanvasDragging(rndElement(rndRef), true);
+    setDraggingClasses(rndElement(rndRef), true);
+    setGesturing(true);
   }, [rememberBox, x, y, width, height, isMinimized]);
 
   const endInteract = useCallback(() => {
     const fromUser = interactingRef.current;
+    if (!fromUser) return false;
     interactingRef.current = false;
-    setCanvasDragging(rndElement(rndRef), false);
-    return fromUser;
+    endHomePanelGesture();
+    setDraggingClasses(rndElement(rndRef), false);
+    return true;
   }, []);
 
   const persistZIndex = useCallback(() => {
@@ -167,14 +184,14 @@ const HomePanelWrapper = ({
   const raiseLocal = useCallback((event) => {
     const el = event?.currentTarget;
     if (!el?.style) return;
-    const next = allocHomePanelZ();
-    el.style.zIndex = String(next);
+    el.style.zIndex = String(allocHomePanelZ());
   }, []);
 
   useEffect(() => () => {
     if (!interactingRef.current) return;
     interactingRef.current = false;
-    setCanvasDragging(rndElement(rndRef), false);
+    endHomePanelGesture();
+    setDraggingClasses(rndElement(rndRef), false);
   }, []);
 
   const handlePointerUp = useCallback(() => {
@@ -186,24 +203,27 @@ const HomePanelWrapper = ({
     beginInteract();
   }, [beginInteract]);
 
-  const handleDrag = useCallback((e, d) => {
+  const handleDrag = useCallback((_e, d) => {
     if (isMaximized) return;
-    const next = rememberBox({
+    rememberBox({
       x: d.x,
       y: d.y,
       width: liveBoxRef.current.width,
       height: liveBoxRef.current.height
     });
-    onDragging?.(id, next);
-  }, [id, isMaximized, onDragging, rememberBox]);
+  }, [isMaximized, rememberBox]);
 
   const handleDragStop = useCallback((e, d) => {
     if (isMaximized) {
       endInteract();
+      setGesturing(false);
       return;
     }
     const fromUser = endInteract();
-    if (!fromUser) return;
+    if (!fromUser) {
+      setGesturing(false);
+      return;
+    }
     const next = rememberBox({
       x: d.x,
       y: d.y,
@@ -221,6 +241,7 @@ const HomePanelWrapper = ({
           y: next.y
         });
       }
+      setGesturing(false);
     });
   }, [id, isMaximized, isMinimized, onDragEnd, onLayoutChange, panelState, persistZIndex, rememberBox, endInteract, width, height]);
 
@@ -228,20 +249,22 @@ const HomePanelWrapper = ({
     beginInteract();
   }, [beginInteract]);
 
-  const handleResize = useCallback((e, direction, ref, delta, position) => {
+  const handleResize = useCallback((_e, _direction, ref, _delta, position) => {
     if (isMaximized || isMinimized) return;
-    const next = rememberBox({
+    rememberBox({
       x: position.x,
       y: position.y,
-      width: liveBoxRef.current.width,
-      height: liveBoxRef.current.height
+      width: ref.offsetWidth,
+      height: ref.offsetHeight
     });
-    onResizing?.(id, next, direction);
-  }, [id, isMaximized, isMinimized, onResizing, rememberBox]);
+  }, [isMaximized, isMinimized, rememberBox]);
 
   const handleResizeStop = useCallback((e, direction, ref, delta, position) => {
     const fromUser = endInteract();
-    if (isMaximized || isMinimized || !fromUser) return;
+    if (isMaximized || isMinimized || !fromUser) {
+      setGesturing(false);
+      return;
+    }
     const next = rememberBox({
       x: position.x,
       y: position.y,
@@ -258,6 +281,7 @@ const HomePanelWrapper = ({
           ...next
         });
       }
+      setGesturing(false);
     });
 
     setTimeout(() => {
@@ -741,20 +765,19 @@ const HomePanelWrapper = ({
   const posY = y;
   const posW = width;
   const posH = isMinimized ? minimizedHeight : height;
+  // Durante el gesto: sin position/size controlados → react-draggable no resetea el transform.
+  const controlledSize = fillParent
+    ? { width: '100%', height: '100%' }
+    : (gesturing ? undefined : { width: posW, height: posH });
+  const controlledPosition = fillParent
+    ? { x: 0, y: 0 }
+    : (gesturing ? undefined : { x: posX, y: posY });
 
   return (
     <Rnd
       ref={rndRef}
-      size={
-        fillParent
-          ? { width: '100%', height: '100%' }
-          : { width: posW, height: posH }
-      }
-      position={
-        fillParent
-          ? { x: 0, y: 0 }
-          : { x: posX, y: posY }
-      }
+      size={controlledSize}
+      position={controlledPosition}
       onDragStart={handleDragStart}
       onDrag={handleDrag}
       onDragStop={handleDragStop}
@@ -769,6 +792,7 @@ const HomePanelWrapper = ({
       dragHandleClassName="home-panel-header"
       cancel=".no-drag, input, textarea, button, .p-inputtext, select"
       disableDragging={disableDragging || isMaximized}
+      enableUserSelectHack
       enableResizing={
         disableResizing || isMaximized || isMinimized
           ? false
@@ -800,14 +824,14 @@ const HomePanelWrapper = ({
         overflow: isMinimized ? 'hidden' : undefined,
         background: 'transparent',
         boxShadow: activeShadow,
-        transition: isMaximized ? 'all 0.2s ease' : 'none',
+        transition: 'none',
         ...style,
         zIndex: displayZ,
         isolation: 'isolate'
       }}
       onPointerDownCapture={raiseLocal}
       onPointerUp={handlePointerUp}
-      className={`home-panel home-panel-${id}`}
+      className={`home-panel home-panel-${id}${gesturing ? ' is-panel-dragging' : ''}`}
     >
       <div
         className={`home-panel-frame ${terminalFrameStyle} ${isFramelessNonTerminal ? 'is-frameless-panel' : ''} ${isMaximized ? 'is-maximized' : ''} ${isMinimized ? 'is-minimized' : ''} ${className}`}
