@@ -113,10 +113,16 @@ export function mapEditNodeDataToRdpFormData(editNodeData) {
     ? data.guacEnableWallpaper 
     : (data.enableWallpaper !== undefined ? data.enableWallpaper : true);
 
+  const isBastion = !!(data.useBastionWallix || data.isBastion);
   return {
     name: editNodeData.label || '',
-    server: data.server || data.hostname || '',
-    username: data.username || '',
+    // En modo bastión la UI edita el host/usuario del proxy PAM
+    server: isBastion
+      ? (data.bastionHost || data.server || data.hostname || '')
+      : (data.server || data.hostname || ''),
+    username: isBastion
+      ? (data.bastionUser || data.username || '')
+      : (data.username || ''),
     password: data.password || '',
     port: data.port || 3389,
     clientType: (!isPlatformWindows() && data.clientType === 'mstsc') ? 'web-rdp' : (data.clientType || 'web-rdp'),
@@ -153,8 +159,12 @@ export function mapEditNodeDataToRdpFormData(editNodeData) {
     guacDisableOffscreenCaching: data.guacDisableOffscreenCaching || false,
     guacDisableBitmapCaching: data.guacDisableBitmapCaching || false,
     guacDisableCopyRect: data.guacDisableCopyRect || false,
-    useBastionWallix: !!(data.useBastionWallix || data.isBastion),
-    isBastion: !!(data.useBastionWallix || data.isBastion)
+    useBastionWallix: isBastion,
+    isBastion: isBastion,
+    bastionHost: data.bastionHost || '',
+    bastionUser: data.bastionUser || '',
+    targetServer: data.targetServer || '',
+    wallixService: data.wallixService || ''
   };
 }
 

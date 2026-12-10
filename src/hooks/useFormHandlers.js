@@ -970,9 +970,17 @@ export const useFormHandlers = ({
           type: 'ssh',
           useBastionWallix: isBastion,
           isBastion: isBastion,
-          bastionHost: isBastion ? (sshData.bastionHost || nodeToEdit.data?.bastionHost || host.trim()) : '',
-          bastionUser: isBastion ? (sshData.bastionUser || nodeToEdit.data?.bastionUser || (userInfo.isWallix ? userInfo.bastionUser : user.trim())) : '',
-          targetServer: isBastion ? (sshData.targetServer || nodeToEdit.data?.targetServer || (userInfo.isWallix ? userInfo.targetServer : '')) : '',
+          // Prioridad: formulario actual (sshData/host/user). No reutilizar bastión stale del nodo.
+          bastionHost: isBastion ? (sshData.bastionHost || host.trim()) : '',
+          bastionUser: isBastion
+            ? (sshData.bastionUser || (userInfo.isWallix ? userInfo.bastionUser : user.trim()))
+            : '',
+          targetServer: isBastion
+            ? (sshData.targetServer || (userInfo.isWallix ? userInfo.targetServer : '') || nodeToEdit.data?.targetServer || '')
+            : '',
+          wallixService: isBastion
+            ? (sshData.wallixService || (userInfo.isWallix ? userInfo.protocol : '') || nodeToEdit.data?.wallixService || '')
+            : (nodeToEdit.data?.wallixService || ''),
           autoCopyPassword,
           x11Forwarding,
           agentForwarding,
@@ -1036,8 +1044,15 @@ export const useFormHandlers = ({
           useBastionWallix: isBastion,
           isBastion: isBastion,
           bastionHost: isBastion ? (sshData.bastionHost || host.trim()) : '',
-          bastionUser: isBastion ? (sshData.bastionUser || (userInfo.isWallix ? userInfo.bastionUser : user.trim())) : '',
-          targetServer: isBastion ? (sshData.targetServer || (userInfo.isWallix ? userInfo.targetServer : '')) : '',
+          bastionUser: isBastion
+            ? (sshData.bastionUser || (userInfo.isWallix ? userInfo.bastionUser : user.trim()))
+            : '',
+          targetServer: isBastion
+            ? (sshData.targetServer || (userInfo.isWallix ? userInfo.targetServer : ''))
+            : '',
+          wallixService: isBastion
+            ? (sshData.wallixService || (userInfo.isWallix ? userInfo.protocol : '') || '')
+            : '',
           autoCopyPassword: autoCopyPassword || false,
           x11Forwarding: x11Forwarding || false,
           agentForwarding: agentForwarding || false,
@@ -1352,6 +1367,11 @@ export const useFormHandlers = ({
         const nodeToEdit = findNodeByKey(nodesCopy, originalNode.key);
         
         if (nodeToEdit) {
+          const isBastion = rdpData.useBastionWallix !== undefined
+            ? !!rdpData.useBastionWallix
+            : !!(nodeToEdit.data?.useBastionWallix || nodeToEdit.data?.isBastion);
+          const wallixInfo = parseWallixUser(String(rdpData.bastionUser || rdpData.username || '').trim());
+
           nodeToEdit.label = rdpData.name || `${rdpData.server}:${rdpData.port}`;
           nodeToEdit.data = {
             ...nodeToEdit.data,
@@ -1397,12 +1417,17 @@ export const useFormHandlers = ({
             guacDisableOffscreenCaching: rdpData.guacDisableOffscreenCaching === true,
             guacDisableBitmapCaching: rdpData.guacDisableBitmapCaching === true,
             guacDisableCopyRect: rdpData.guacDisableCopyRect === true,
-            useBastionWallix: rdpData.useBastionWallix !== undefined ? !!rdpData.useBastionWallix : !!(nodeToEdit.data?.useBastionWallix || nodeToEdit.data?.isBastion),
-            isBastion: rdpData.useBastionWallix !== undefined ? !!rdpData.useBastionWallix : !!(nodeToEdit.data?.useBastionWallix || nodeToEdit.data?.isBastion),
-            bastionHost: rdpData.bastionHost || nodeToEdit.data?.bastionHost || undefined,
-            bastionUser: rdpData.bastionUser || nodeToEdit.data?.bastionUser || undefined,
-            targetServer: rdpData.targetServer || nodeToEdit.data?.targetServer || undefined,
-            wallixService: rdpData.wallixService || nodeToEdit.data?.wallixService || undefined
+            useBastionWallix: isBastion,
+            isBastion: isBastion,
+            // La UI RDP edita server/username: esos valores ganan sobre bastion* stale del form/nodo
+            bastionHost: isBastion ? (rdpData.server || rdpData.bastionHost || '') : '',
+            bastionUser: isBastion ? (rdpData.username || rdpData.bastionUser || '') : '',
+            targetServer: isBastion
+              ? (rdpData.targetServer || (wallixInfo.isWallix ? wallixInfo.targetServer : '') || nodeToEdit.data?.targetServer || '')
+              : '',
+            wallixService: isBastion
+              ? (rdpData.wallixService || (wallixInfo.isWallix ? wallixInfo.protocol : '') || nodeToEdit.data?.wallixService || '')
+              : ''
           };
           
           // Actualizar favoritos si la conexión estaba en favoritos
@@ -1464,10 +1489,18 @@ export const useFormHandlers = ({
           guacDisableCopyRect: rdpData.guacDisableCopyRect === true,
           useBastionWallix: !!(rdpData.useBastionWallix || rdpData.isBastion),
           isBastion: !!(rdpData.useBastionWallix || rdpData.isBastion),
-          bastionHost: rdpData.bastionHost || undefined,
-          bastionUser: rdpData.bastionUser || undefined,
-          targetServer: rdpData.targetServer || undefined,
-          wallixService: rdpData.wallixService || undefined
+          bastionHost: (rdpData.useBastionWallix || rdpData.isBastion)
+            ? (rdpData.server || rdpData.bastionHost || '')
+            : '',
+          bastionUser: (rdpData.useBastionWallix || rdpData.isBastion)
+            ? (rdpData.username || rdpData.bastionUser || '')
+            : '',
+          targetServer: (rdpData.useBastionWallix || rdpData.isBastion)
+            ? (rdpData.targetServer || '')
+            : '',
+          wallixService: (rdpData.useBastionWallix || rdpData.isBastion)
+            ? (rdpData.wallixService || '')
+            : ''
         },
         draggable: true,
         droppable: false,
@@ -1549,7 +1582,7 @@ export const useFormHandlers = ({
     setShowUnifiedConnectionDialog(false); // Cerrar diálogo unificado
     setRdpNodeData(null);
     setEditingRdpNode(null);
-  }, [setNodes, findNodeByKey, setRdpTabs, setShowUnifiedConnectionDialog, setRdpNodeData, setEditingRdpNode, toast]);
+  }, [setNodes, findNodeByKey, setRdpTabs, setShowUnifiedConnectionDialog, setRdpNodeData, setEditingRdpNode, parseWallixUser, toast]);
 
   /**
    * Abrir diálogo de nueva conexión VNC

@@ -212,6 +212,53 @@ export default function EditConnectionTabContent({
 
   const isInitializedRef = useRef(false);
 
+  // Payload SSH: en modo bastión host/user del formulario son bastionHost/bastionUser
+  const buildSshSavePayload = useCallback((overrides = {}) => {
+    const useBastion = !!sshUseBastionWallix;
+    return {
+      name: sshName,
+      host: sshHost,
+      user: sshUser,
+      password: sshPassword,
+      port: sshPort,
+      remoteFolder: sshRemoteFolder,
+      authMethod: sshAuthMethod,
+      privateKey: sshPrivateKey,
+      autoCopyPassword: sshAutoCopyPassword,
+      x11Forwarding: sshX11Forwarding,
+      agentForwarding: sshAgentForwarding,
+      autoRecording: sshAutoRecording,
+      persistSession: !useBastion && !!sshPersistSession,
+      tmuxSessionName: (!useBastion && sshPersistSession && sshTmuxSessionName)
+        ? String(sshTmuxSessionName).trim()
+        : '',
+      proxyJumpEnabled: sshProxyJumpEnabled,
+      jumpHost: sshJumpHost,
+      jumpPort: sshJumpPort,
+      jumpUser: sshJumpUser,
+      jumpAuthMethod: sshJumpAuthMethod,
+      jumpPassword: sshJumpPassword,
+      jumpPrivateKey: sshJumpPrivateKey,
+      hostKeyPolicy: sshHostKeyPolicy,
+      legacyCompatibility: sshLegacyCompatibility,
+      description: sshDescription,
+      customIcon: sshIcon,
+      targetFolder: sshTargetFolder,
+      useBastionWallix: useBastion,
+      isBastion: useBastion,
+      bastionHost: useBastion ? sshHost : '',
+      bastionUser: useBastion ? sshUser : '',
+      // targetServer/wallixService los deriva handleSaveSshToSidebar desde el usuario proxy
+      ...overrides
+    };
+  }, [
+    sshName, sshHost, sshUser, sshPassword, sshPort, sshRemoteFolder, sshAuthMethod, sshPrivateKey,
+    sshAutoCopyPassword, sshX11Forwarding, sshAgentForwarding, sshAutoRecording, sshPersistSession,
+    sshTmuxSessionName, sshProxyJumpEnabled, sshJumpHost, sshJumpPort, sshJumpUser, sshJumpAuthMethod,
+    sshJumpPassword, sshJumpPrivateKey, sshHostKeyPolicy, sshLegacyCompatibility, sshDescription,
+    sshIcon, sshTargetFolder, sshUseBastionWallix
+  ]);
+
   // Cargar datos del nodo al montar o cambiar de nodo
   useEffect(() => {
     if (!node) return;
@@ -309,42 +356,7 @@ export default function EditConnectionTabContent({
 
     const saveTimeout = setTimeout(() => {
       if (connectionType === 'ssh') {
-        const sshData = {
-          name: sshName,
-          host: sshHost,
-          user: sshUser,
-          password: sshPassword,
-          port: sshPort,
-          remoteFolder: sshRemoteFolder,
-          authMethod: sshAuthMethod,
-          privateKey: sshPrivateKey,
-          autoCopyPassword: sshAutoCopyPassword,
-          x11Forwarding: sshX11Forwarding,
-          agentForwarding: sshAgentForwarding,
-          autoRecording: sshAutoRecording,
-          persistSession: !sshUseBastionWallix && !!sshPersistSession,
-          tmuxSessionName: (!sshUseBastionWallix && sshPersistSession && sshTmuxSessionName)
-            ? String(sshTmuxSessionName).trim()
-            : '',
-          proxyJumpEnabled: sshProxyJumpEnabled,
-          jumpHost: sshJumpHost,
-          jumpPort: sshJumpPort,
-          jumpUser: sshJumpUser,
-          jumpAuthMethod: sshJumpAuthMethod,
-          jumpPassword: sshJumpPassword,
-          jumpPrivateKey: sshJumpPrivateKey,
-          hostKeyPolicy: sshHostKeyPolicy,
-          legacyCompatibility: sshLegacyCompatibility,
-          description: sshDescription,
-          customIcon: sshIcon,
-          targetFolder: sshTargetFolder,
-          useBastionWallix: sshUseBastionWallix,
-          isBastion: sshUseBastionWallix,
-          bastionHost: node?.data?.bastionHost || sshHost,
-          bastionUser: node?.data?.bastionUser || sshUser,
-          targetServer: node?.data?.targetServer || ''
-        };
-        handleSaveSshToSidebar(sshData, true, node, true);
+        handleSaveSshToSidebar(buildSshSavePayload(), true, node, true);
       }
       else if (connectionType === 'rdp') {
         handleSaveRdpToSidebar(rdpFormData, true, node, true);
@@ -447,11 +459,11 @@ export default function EditConnectionTabContent({
           authMethod: sshAuthMethod,
           customIcon: sshIcon,
           targetFolder: sshTargetFolder,
-          useBastionWallix: !!(sshUseBastionWallix || node?.data?.useBastionWallix),
-          isBastion: !!(sshUseBastionWallix || node?.data?.isBastion),
-          bastionHost: node?.data?.bastionHost || (sshProxyJumpEnabled ? sshJumpHost : sshHost),
-          bastionUser: node?.data?.bastionUser || (sshProxyJumpEnabled ? sshJumpUser : sshUser),
-          targetServer: node?.data?.targetServer || ''
+          useBastionWallix: !!sshUseBastionWallix,
+          isBastion: !!sshUseBastionWallix,
+          bastionHost: sshUseBastionWallix ? sshHost : (sshProxyJumpEnabled ? sshJumpHost : ''),
+          bastionUser: sshUseBastionWallix ? sshUser : (sshProxyJumpEnabled ? sshJumpUser : ''),
+          targetServer: sshUseBastionWallix ? (node?.data?.targetServer || '') : ''
         });
       } else if (connectionType === 'rdp') {
         return connectionHelpers.toSerializable({
@@ -752,36 +764,7 @@ export default function EditConnectionTabContent({
     }
 
     if (connectionType === 'ssh') {
-      const dupData = {
-        name: `${sshName || 'SSH'} (Copia)`,
-        host: sshHost,
-        user: sshUser,
-        password: sshPassword,
-        port: sshPort,
-        remoteFolder: sshRemoteFolder,
-        authMethod: sshAuthMethod,
-        privateKey: sshPrivateKey,
-        autoCopyPassword: sshAutoCopyPassword,
-        x11Forwarding: sshX11Forwarding,
-        agentForwarding: sshAgentForwarding,
-        autoRecording: sshAutoRecording,
-        persistSession: !sshUseBastionWallix && !!sshPersistSession,
-        tmuxSessionName: (!sshUseBastionWallix && sshPersistSession && sshTmuxSessionName)
-          ? String(sshTmuxSessionName).trim()
-          : '',
-        proxyJumpEnabled: sshProxyJumpEnabled,
-        jumpHost: sshJumpHost,
-        jumpPort: sshJumpPort,
-        jumpUser: sshJumpUser,
-        jumpAuthMethod: sshJumpAuthMethod,
-        jumpPassword: sshJumpPassword,
-        jumpPrivateKey: sshJumpPrivateKey,
-        hostKeyPolicy: sshHostKeyPolicy,
-        legacyCompatibility: sshLegacyCompatibility,
-        description: sshDescription,
-        customIcon: sshIcon,
-        targetFolder: sshTargetFolder
-      };
+      const dupData = buildSshSavePayload({ name: `${sshName || 'SSH'} (Copia)` });
       handleSaveSshToSidebar(dupData, false, null);
       setTimedStatus({ type: 'success', message: '✓ Conexión duplicada en la barra lateral' }, 3000);
     } else if (connectionType === 'rdp') {
@@ -854,36 +837,7 @@ export default function EditConnectionTabContent({
     const isEdit = !isNewConnection;
 
     if (connectionType === 'ssh') {
-      const sshData = {
-        name: sshName,
-        host: sshHost,
-        user: sshUser,
-        password: sshPassword,
-        port: sshPort,
-        remoteFolder: sshRemoteFolder,
-        authMethod: sshAuthMethod,
-        privateKey: sshPrivateKey,
-        autoCopyPassword: sshAutoCopyPassword,
-        x11Forwarding: sshX11Forwarding,
-        agentForwarding: sshAgentForwarding,
-        autoRecording: sshAutoRecording,
-        persistSession: !sshUseBastionWallix && !!sshPersistSession,
-        tmuxSessionName: (!sshUseBastionWallix && sshPersistSession && sshTmuxSessionName)
-          ? String(sshTmuxSessionName).trim()
-          : '',
-        proxyJumpEnabled: sshProxyJumpEnabled,
-        jumpHost: sshJumpHost,
-        jumpPort: sshJumpPort,
-        jumpUser: sshJumpUser,
-        jumpAuthMethod: sshJumpAuthMethod,
-        jumpPassword: sshJumpPassword,
-        jumpPrivateKey: sshJumpPrivateKey,
-        hostKeyPolicy: sshHostKeyPolicy,
-        legacyCompatibility: sshLegacyCompatibility,
-        description: sshDescription,
-        customIcon: sshIcon,
-        targetFolder: sshTargetFolder
-      };
+      const sshData = buildSshSavePayload();
       handleSaveSshToSidebar(sshData, isEdit, node);
 
       const connNode = {
@@ -1015,37 +969,7 @@ export default function EditConnectionTabContent({
     const isEdit = !isNewConnection;
 
     if (connectionType === 'ssh') {
-      const sshData = {
-        name: sshName,
-        host: sshHost,
-        user: sshUser,
-        password: sshPassword,
-        port: sshPort,
-        remoteFolder: sshRemoteFolder,
-        authMethod: sshAuthMethod,
-        privateKey: sshPrivateKey,
-        autoCopyPassword: sshAutoCopyPassword,
-        x11Forwarding: sshX11Forwarding,
-        agentForwarding: sshAgentForwarding,
-        autoRecording: sshAutoRecording,
-        persistSession: !sshUseBastionWallix && !!sshPersistSession,
-        tmuxSessionName: (!sshUseBastionWallix && sshPersistSession && sshTmuxSessionName)
-          ? String(sshTmuxSessionName).trim()
-          : '',
-        proxyJumpEnabled: sshProxyJumpEnabled,
-        jumpHost: sshJumpHost,
-        jumpPort: sshJumpPort,
-        jumpUser: sshJumpUser,
-        jumpAuthMethod: sshJumpAuthMethod,
-        jumpPassword: sshJumpPassword,
-        jumpPrivateKey: sshJumpPrivateKey,
-        hostKeyPolicy: sshHostKeyPolicy,
-        legacyCompatibility: sshLegacyCompatibility,
-        description: sshDescription,
-        customIcon: sshIcon,
-        targetFolder: sshTargetFolder
-      };
-      handleSaveSshToSidebar(sshData, isEdit, node);
+      handleSaveSshToSidebar(buildSshSavePayload(), isEdit, node);
       closeCurrentTab();
     }
     else if (connectionType === 'rdp') {

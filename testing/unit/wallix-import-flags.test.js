@@ -6,7 +6,8 @@ const {
   normalizeWallixConnectionData,
   mergeWallixBastionFromIncoming,
   migrateWallixBastionInTree,
-  isWallixProxyString
+  isWallixProxyString,
+  resolveBastionFieldsForSave
 } = require('../../src/utils/wallixBastion');
 
 const PROXY = 'svc@default@HOST01:SSH:wallixadmin';
@@ -81,6 +82,28 @@ describe('Wallix bastion flags en importacion', () => {
     assert.strictEqual(leaf.useBastionWallix, true);
     assert.strictEqual(leaf.bastionHost, 'old-host-only');
     assert.strictEqual(isWallixProxyString(leaf.bastionUser), true);
+  });
+
+  it('resolveBastionFieldsForSave prioriza el formulario sobre el nodo stale', () => {
+    const existing = {
+      bastionHost: 'old-bastion.example.com',
+      bastionUser: PROXY,
+      targetServer: 'HOST01',
+      wallixService: 'SSH'
+    };
+    const nextProxy = 'svc@default@HOST99:SSH:wallixadmin';
+    const resolved = resolveBastionFieldsForSave({
+      isBastion: true,
+      formHost: 'new-bastion.example.com',
+      formUser: nextProxy,
+      existingData: existing
+    });
+
+    assert.strictEqual(resolved.useBastionWallix, true);
+    assert.strictEqual(resolved.bastionHost, 'new-bastion.example.com');
+    assert.strictEqual(resolved.bastionUser, nextProxy);
+    assert.strictEqual(resolved.targetServer, 'HOST99');
+    assert.strictEqual(resolved.wallixService, 'SSH');
   });
 
   it('mergeWallixBastionFromIncoming actualiza flags en refresco', () => {

@@ -90,6 +90,55 @@ function normalizeWallixConnectionData(data, options = {}) {
   return next;
 }
 
+/**
+ * Resuelve campos bastión al guardar desde un formulario.
+ * Los valores editados (formHost/formUser) tienen prioridad sobre datos previos del nodo.
+ */
+function resolveBastionFieldsForSave({
+  isBastion,
+  formHost = '',
+  formUser = '',
+  formBastionHost,
+  formBastionUser,
+  formTargetServer,
+  formWallixService,
+  existingData = {}
+} = {}) {
+  if (!isBastion) {
+    return {
+      useBastionWallix: false,
+      isBastion: false,
+      bastionHost: '',
+      bastionUser: '',
+      targetServer: '',
+      wallixService: ''
+    };
+  }
+
+  const bastionHost = String(
+    formBastionHost !== undefined ? formBastionHost : formHost
+  ).trim() || existingData.bastionHost || '';
+  const bastionUser = String(
+    formBastionUser !== undefined ? formBastionUser : formUser
+  ).trim() || existingData.bastionUser || '';
+  const parsed = parseWallixProxyString(bastionUser);
+
+  return {
+    useBastionWallix: true,
+    isBastion: true,
+    bastionHost,
+    bastionUser,
+    targetServer: formTargetServer
+      || (parsed.isWallix ? parsed.targetServer : '')
+      || existingData.targetServer
+      || '',
+    wallixService: formWallixService
+      || (parsed.isWallix ? parsed.service : '')
+      || existingData.wallixService
+      || ''
+  };
+}
+
 function mergeWallixBastionFromIncoming(existingData, incomingData) {
   if (!existingData || !incomingData) return existingData;
   const merged = { ...existingData };
@@ -159,6 +208,7 @@ module.exports = {
   hostnameFromWallixUrl,
   applyWallixBastionImportFields,
   normalizeWallixConnectionData,
+  resolveBastionFieldsForSave,
   mergeWallixBastionFromIncoming,
   migrateWallixBastionInTree
 };

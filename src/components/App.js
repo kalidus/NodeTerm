@@ -1161,16 +1161,16 @@ const App = () => {
         
         const normalizeStr = (str) => (str || '').toLowerCase().trim().replace(/^https?:\/\//, '').replace(/\/$/, '');
         
-        // SSH guarda el proxy en 'user', RDP en 'username' - esta función unifica la extracción
+        // Tras editar, el proxy suele vivir en bastionUser; user/username pueden ser el target corto
         const getWallixProxyKey = (nodeData) => {
             if (!nodeData) return null;
-            const proxyStr = nodeData.user || nodeData.username || '';
+            const proxyStr = nodeData.bastionUser || nodeData.user || nodeData.username || '';
             return proxyStr ? normalizeStr(proxyStr) : null;
         };
         
         const traverseAndCollect = (nodeList) => {
             nodeList.forEach(n => {
-                const proxyStr = (n.data?.user || n.data?.username || '');
+                const proxyStr = (n.data?.bastionUser || n.data?.user || n.data?.username || '');
                 const isWallixFormat = proxyStr.includes('@') && proxyStr.includes(':');
                 if (!n.droppable && (n.importedFrom === 'Wallix' || isWallixFormat)) {
                     const key = getWallixProxyKey(n.data);
@@ -1212,7 +1212,7 @@ const App = () => {
                    for (let i = 0; i < list.length; i++) {
                        let n = list[i];
                        const existingKey = getWallixProxyKey(n.data);
-                       const proxyStr = (n.data?.user || n.data?.username || '');
+                       const proxyStr = (n.data?.bastionUser || n.data?.user || n.data?.username || '');
                        const isWallixFormat = proxyStr.includes('@') && proxyStr.includes(':');
                        if (!n.droppable && (n.importedFrom === 'Wallix' || isWallixFormat) && existingKey === incomingKey) {
                            n.label = incomingNode.label;
