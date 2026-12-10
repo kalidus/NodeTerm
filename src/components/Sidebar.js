@@ -14,6 +14,11 @@ import {
   readSavedConnectionsLayout
 } from './connections/connectionsLayoutModes';
 import { findFolderPath, isConnectionFolder } from './connections/connectionsBrowse';
+import {
+  expandNodePath,
+  findNodePath,
+} from './home/connection-history/utils/connectionHistoryHelpers';
+import SidebarQuickSearch from './sidebar/SidebarQuickSearch';
 import { iconThemes, ensureIconTheme, onIconThemeLoaded } from '../themes/icon-themes';
 import { FolderIconRenderer, FolderIconPresets, resolveFolderPreset } from './FolderIconSelector';
 import { SSHIconRenderer, SSHIconPresets } from './SSHIconSelector';
@@ -277,6 +282,9 @@ const Sidebar = React.memo(({
   const [connectionsLayout, setConnectionsLayout] = useState(readSavedConnectionsLayout);
   const [connectionsBrowseStack, setConnectionsBrowseStack] = useState([]);
   const [connectionsPane, setConnectionsPane] = useState('tree');
+  const [quickSearchOpen, setQuickSearchOpen] = useState(false);
+  const quickSearchBtnRef = useRef(null);
+  const pendingRevealKeyRef = useRef(null);
   const explorerDismissedRef = useRef(false);
   const seenSshTabIdsRef = useRef(new Set());
   const remotePathMemoryRef = useRef(new Map());
@@ -3254,6 +3262,62 @@ const Sidebar = React.memo(({
     </button>
   );
 
+  const revealConnectionInTree = useCallback((node) => {
+    const key = node?.key;
+    if (!key) return;
+
+    setViewMode('connections');
+    setShowFavoritesView(false);
+    explorerDismissedRef.current = true;
+    setConnectionsPane('tree');
+    setConnectionsLayout('tree');
+    setQuickSearchOpen(false);
+
+    const path = findNodePath(nodes, { key });
+    if (path?.length) {
+      setExpandedKeys((prev) => expandNodePath(path, prev || {}));
+    }
+    setSelectedNodeKey(key);
+    pendingRevealKeyRef.current = key;
+  }, [nodes, setExpandedKeys, setSelectedNodeKey]);
+
+  useEffect(() => {
+    const key = pendingRevealKeyRef.current;
+    if (!key) return undefined;
+    if (showFavoritesView || connectionsPane === 'explorer' || connectionsLayout !== 'tree') {
+      return undefined;
+    }
+
+    let attempts = 0;
+    let timerId = null;
+    const tryScroll = () => {
+      const el = document.querySelector(`[data-node-key="${CSS.escape(String(key))}"]`);
+      if (el) {
+        pendingRevealKeyRef.current = null;
+        el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        return true;
+      }
+      return false;
+    };
+
+    const tick = () => {
+      if (tryScroll() || attempts++ >= 12) {
+        pendingRevealKeyRef.current = null;
+        return;
+      }
+      timerId = window.setTimeout(tick, 40);
+    };
+
+    const rafId = window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(tick);
+    });
+
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      if (timerId) window.clearTimeout(timerId);
+    };
+  }, [expandedKeys, processedNodes, showFavoritesView, connectionsPane, connectionsLayout]);
+
   // ── Panel Toolbar Header (acciones fijas por sección) ─────────────────
   const newNoteIcon = sessionIcons?.newDocument ?? newDocumentToolbarIcon;
 
@@ -3316,6 +3380,30 @@ const Sidebar = React.memo(({
             <span style={TB_ICON} aria-hidden="true">{sessionIcons?.newFolder}</span>
           </button>
           {createTabGroupBtn}
+          <div className="sidebar-quick-search-anchor">
+            <button
+              ref={quickSearchBtnRef}
+              type="button"
+              className={`sidebar-panel-toolbar-btn${quickSearchOpen ? ' is-active' : ''}`}
+              onClick={() => setQuickSearchOpen((prev) => !prev)}
+              title={t('tooltips.quickSearch')}
+              aria-label={t('tooltips.quickSearch')}
+              aria-expanded={quickSearchOpen}
+              aria-haspopup="dialog"
+            >
+              <i className="pi pi-search" aria-hidden="true" />
+            </button>
+            <SidebarQuickSearch
+              open={quickSearchOpen}
+              onClose={() => setQuickSearchOpen(false)}
+              nodes={nodes}
+              onSelect={revealConnectionInTree}
+              anchorRef={quickSearchBtnRef}
+              placeholder={t('tooltips.quickSearchPlaceholder')}
+              emptyLabel={t('tooltips.quickSearchEmpty')}
+              hintLabel={t('tooltips.quickSearchHint')}
+            />
+          </div>
           {activeSshConnected && (<>
             <span className="sidebar-panel-toolbar-sep" aria-hidden="true" />
             <button
