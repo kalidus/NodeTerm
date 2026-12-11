@@ -801,43 +801,37 @@ const DocumentsSidebar = ({
   const createNewQuickNote = useCallback(() => {
     const newNote = createDocumentNode('Nueva nota rápida');
     setDocumentNodes(prev => {
-      return prev.map(node => {
-        if (node.key === 'quick_note') {
-          return {
-            ...node,
-            children: [newNote, ...(node.children || [])]
-          };
-        }
-        return node;
+      const group = findNodeInTree(prev, 'quick_note');
+      if (!group) return prev;
+      return updateNodeInTree(prev, 'quick_note', {
+        children: [newNote, ...(group.children || [])]
       });
     });
-    // Abrir la nueva nota en el editor principal
-    setTimeout(() => {
-      window.dispatchEvent(new CustomEvent('open-document-tab', {
-        detail: {
-          key: newNote.key,
-          label: newNote.label,
-          data: newNote.data,
-          mode: 'reuse'
-        }
-      }));
-      onSessionOpened?.();
-    }, 50);
+    // Abrir la pestaña primero (sin delay) para que se sienta instantánea
+    window.dispatchEvent(new CustomEvent('open-document-tab', {
+      detail: {
+        key: newNote.key,
+        label: newNote.label,
+        data: newNote.data,
+        mode: 'reuse'
+      }
+    }));
+    onSessionOpened?.();
+    setSelectedNodeKey('quick_note');
+    setQuickNotesPanelOpen(true);
   }, [onSessionOpened]);
 
   // Elimina una nota del contenedor de notas rápidas y la mueve a la papelera
   const deleteQuickNote = useCallback((noteNode) => {
     const performDelete = () => {
       const nodeCopy = JSON.parse(JSON.stringify(noteNode));
-      setDocumentNodes(prev => prev.map(node => {
-        if (node.key === 'quick_note') {
-          return {
-            ...node,
-            children: (node.children || []).filter(c => c.key !== noteNode.key)
-          };
-        }
-        return node;
-      }));
+      setDocumentNodes(prev => {
+        const group = findNodeInTree(prev, 'quick_note');
+        if (!group) return prev;
+        return updateNodeInTree(prev, 'quick_note', {
+          children: (group.children || []).filter(c => c.key !== noteNode.key)
+        });
+      });
       // Mover a papelera
       const trashItem = {
         id: `dtrash_${Date.now()}_${Math.random().toString(36).slice(2)}`,
@@ -1003,15 +997,13 @@ const DocumentsSidebar = ({
     const item = trashedDocuments.find(i => i.id === trashId);
     if (!item || !item.nodeData) return;
     if (item.isQuickNote) {
-      setDocumentNodes(prev => prev.map(node => {
-        if (node.key === 'quick_note') {
-          return {
-            ...node,
-            children: [item.nodeData, ...(node.children || [])]
-          };
-        }
-        return node;
-      }));
+      setDocumentNodes(prev => {
+        const group = findNodeInTree(prev, 'quick_note');
+        if (!group) return prev;
+        return updateNodeInTree(prev, 'quick_note', {
+          children: [item.nodeData, ...(group.children || [])]
+        });
+      });
     } else {
       setDocumentNodes(prev => [item.nodeData, ...prev]);
     }
