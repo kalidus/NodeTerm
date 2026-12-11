@@ -1228,9 +1228,9 @@ export const useGlobalAppEvents = ({
         openEditSSHTunnelDialog(node);
       }
     };
-    sidebarCallbacksRef.current.duplicateSSHTunnel = (node) => {
+    sidebarCallbacksRef.current.duplicateSSHTunnel = (node, options) => {
       if (duplicateSSHTunnel) {
-        duplicateSSHTunnel(node);
+        duplicateSSHTunnel(node, options);
       }
     };
     if (!sidebarCallbacksRef.current.deleteNode) {

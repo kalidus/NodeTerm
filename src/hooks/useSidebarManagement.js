@@ -11,6 +11,33 @@ import { isMultiVaultEnabled } from '../utils/multiVaultFlag';
 import { getActiveConnectionVaultId } from '../utils/activeConnectionVault';
 import { notifyLauncherSessionOpened } from '../utils/launcherSidebarBridge';
 import { appendTab, placeNewTabInOrder } from '../utils/tabOrder';
+import { getTopLevelFoldersForNode } from '../utils/duplicateSidebarConnection';
+
+function buildDuplicateMenuItems(node, treeNodes, duplicateFn) {
+  const topFolders = getTopLevelFoldersForNode(treeNodes, node.key);
+  return {
+    label: 'Duplicar',
+    icon: 'pi pi-copy',
+    items: [
+      {
+        label: 'En esta carpeta',
+        icon: 'pi pi-copy',
+        command: () => duplicateFn(node)
+      },
+      { separator: true },
+      {
+        label: 'Raíz',
+        icon: 'pi pi-home',
+        command: () => duplicateFn(node, { targetParentKey: null })
+      },
+      ...topFolders.map((folder) => ({
+        label: folder.label,
+        icon: 'pi pi-folder',
+        command: () => duplicateFn(node, { targetParentKey: folder.key })
+      }))
+    ]
+  };
+}
 
 function normalizeTreeNodes(inputNodes) {
   const seenKeys = new Set();
@@ -1003,15 +1030,9 @@ export const useSidebarManagement = (toast, tabManagementProps = {}) => {
       }
 
       items.push({ separator: true });
-      items.push({
-        label: 'Duplicar',
-        icon: 'pi pi-copy',
-        command: () => {
-          if (sidebarCallbacksRef.current?.duplicateSSH) {
-            sidebarCallbacksRef.current.duplicateSSH(node);
-          }
-        }
-      });
+      items.push(buildDuplicateMenuItems(node, nodes, (n, opts) => {
+        sidebarCallbacksRef.current?.duplicateSSH?.(n, opts);
+      }));
       items.push({
         label: 'Análisis forense',
         icon: 'pi pi-search',
@@ -1112,15 +1133,9 @@ export const useSidebarManagement = (toast, tabManagementProps = {}) => {
       }
 
       items.push({ separator: true });
-      items.push({
-        label: 'Duplicar',
-        icon: 'pi pi-copy',
-        command: () => {
-          if (sidebarCallbacksRef.current?.duplicateRDP) {
-            sidebarCallbacksRef.current.duplicateRDP(node);
-          }
-        }
-      });
+      items.push(buildDuplicateMenuItems(node, nodes, (n, opts) => {
+        sidebarCallbacksRef.current?.duplicateRDP?.(n, opts);
+      }));
       items.push({
         label: 'Editar',
         icon: 'pi pi-pencil',
@@ -1200,15 +1215,9 @@ export const useSidebarManagement = (toast, tabManagementProps = {}) => {
       }
 
       items.push({ separator: true });
-      items.push({
-        label: 'Duplicar',
-        icon: 'pi pi-copy',
-        command: () => {
-          if (sidebarCallbacksRef.current?.duplicateVNC) {
-            sidebarCallbacksRef.current.duplicateVNC(node);
-          }
-        }
-      });
+      items.push(buildDuplicateMenuItems(node, nodes, (n, opts) => {
+        sidebarCallbacksRef.current?.duplicateVNC?.(n, opts);
+      }));
       items.push({
         label: 'Editar',
         icon: 'pi pi-pencil',
@@ -1404,15 +1413,9 @@ export const useSidebarManagement = (toast, tabManagementProps = {}) => {
       }
 
       items.push({ separator: true });
-      items.push({
-        label: 'Duplicar',
-        icon: 'pi pi-copy',
-        command: () => {
-          if (sidebarCallbacksRef.current?.duplicateSSHTunnel) {
-            sidebarCallbacksRef.current.duplicateSSHTunnel(node);
-          }
-        }
-      });
+      items.push(buildDuplicateMenuItems(node, nodes, (n, opts) => {
+        sidebarCallbacksRef.current?.duplicateSSHTunnel?.(n, opts);
+      }));
       items.push({
         label: 'Editar',
         icon: 'pi pi-pencil',

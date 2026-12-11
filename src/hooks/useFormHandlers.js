@@ -1,6 +1,11 @@
 import { useCallback } from 'react';
 import { iconThemes } from '../themes/icon-themes';
 import { updateFavoriteOnEdit, helpers as connectionHelpers } from '../utils/connectionStore';
+import {
+  createDuplicatedConnectionNode,
+  insertDuplicatedNode,
+  duplicateErrorToastDetail
+} from '../utils/duplicateSidebarConnection';
 
 function getProxyJumpFormState({
   isWallix,
@@ -597,53 +602,36 @@ export const useFormHandlers = ({
   }, [setEditingSSHTunnelNode, setShowSSHTunnelDialog, toast]);
 
   /**
-   * Duplicar túnel SSH
+   * Duplicar túnel SSH (misma carpeta, raíz u otra carpeta principal).
    */
-  const duplicateSSHTunnel = useCallback((node) => {
+  const duplicateSSHTunnel = useCallback((node, options = {}) => {
     if (!node || !node.data) return;
-    
-    const newKey = generateUniqueKey();
-    const duplicatedNode = {
-      key: newKey,
-      label: `${node.label} (copia)`,
-      data: {
-        ...node.data,
+
+    const duplicatedNode = createDuplicatedConnectionNode(node, {
+      keyPrefix: 'ssh-tunnel',
+      labelSuffix: ' (copia)',
+      dataTransform: () => ({
         tunnelStatus: 'stopped',
         activeTunnelId: null
-      },
-      draggable: true,
-      droppable: false,
-      uid: newKey,
-      createdAt: new Date().toISOString(),
-      isUserCreated: true
-    };
-    
+      })
+    });
+    duplicatedNode.draggable = true;
+    duplicatedNode.droppable = false;
+    duplicatedNode.createdAt = new Date().toISOString();
+    duplicatedNode.isUserCreated = true;
+
     const nodesCopy = deepCopy(nodes);
-    
-    // Buscar el nodo original y su padre
-    let parentFound = null;
-    const findParentAndNode = (nodesList, targetKey, parent = null) => {
-      for (const n of nodesList) {
-        if (n.key === targetKey) {
-          return parent;
-        }
-        if (n.children && n.children.length > 0) {
-          const found = findParentAndNode(n.children, targetKey, n);
-          if (found !== undefined) return found;
-        }
-      }
-      return undefined;
-    };
-    
-    parentFound = findParentAndNode(nodesCopy, node.key);
-    
-    if (parentFound && parentFound.droppable) {
-      parentFound.children = parentFound.children || [];
-      parentFound.children.unshift(duplicatedNode);
-    } else {
-      nodesCopy.unshift(duplicatedNode);
+    const result = insertDuplicatedNode(nodesCopy, node, duplicatedNode, options);
+    if (!result.ok) {
+      notify({
+        severity: 'warn',
+        summary: 'No se pudo duplicar',
+        detail: duplicateErrorToastDetail(result.error),
+        life: 3000
+      });
+      return;
     }
-    
+
     setNodes(nodesCopy);
     notify({
       severity: 'success',
@@ -651,7 +639,7 @@ export const useFormHandlers = ({
       detail: `Túnel "${duplicatedNode.label}" duplicado`,
       life: 3000
     });
-  }, [nodes, setNodes, deepCopy, generateUniqueKey, toast]);
+  }, [nodes, setNodes, deepCopy, toast]);
 
   /**
    * Crear nueva entrada de Password
