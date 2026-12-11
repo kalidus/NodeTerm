@@ -30,6 +30,13 @@ body.layout-mux .main-splitter > .p-splitter-panel:last-child {
   padding-left: 3px !important;
 }
 
+body.layout-mux .main-splitter .terminal-frame.sidebar-collapsed {
+  border: 1px solid var(--mux-pane-border) !important;
+  border-radius: var(--layout-border-radius-main, 4px) !important;
+  box-shadow: none !important;
+  background: var(--ui-sidebar-bg) !important;
+}
+
 body.layout-mux .main-splitter > .p-splitter-panel:first-child:has(.sidebar-collapsed) {
   flex: 0 0 62px !important;
   flex-basis: 62px !important;

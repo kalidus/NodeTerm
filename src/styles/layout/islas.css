@@ -62,6 +62,26 @@ body.layout-islas .main-splitter > .p-splitter-panel:first-child {
   padding-right: calc(var(--islas-gap) / 2) !important;
 }
 
+body.layout-islas .main-splitter .terminal-frame.sidebar-collapsed {
+  border-radius: var(--layout-border-radius-main) !important;
+  box-shadow: var(--layout-panel-shadow) !important;
+  border-color: color-mix(in srgb, var(--ui-fg, #fff) 10%, transparent) !important;
+  background: var(--ui-sidebar-bg) !important;
+}
+
+body.layout-islas .sidebar-icon-rail-item {
+  width: 36px;
+  border-radius: 12px;
+}
+
+body.layout-islas .sidebar-icon-rail-item.active {
+  background: color-mix(in srgb, var(--primary-color, #fff) 16%, transparent);
+}
+
+body.layout-islas .sidebar-icon-rail-item.active::before {
+  display: none;
+}
+
 /* Colapsada: gap izq/vertical + rail + bordes frame/root; sin pad derecho */
 body.layout-islas .main-splitter > .p-splitter-panel:first-child:has(.sidebar-collapsed) {
   flex: 0 0 66px !important;

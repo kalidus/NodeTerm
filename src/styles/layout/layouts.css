@@ -97,6 +97,20 @@ body.layout-modern-custom .status-bar {
 /* =========================================
    LAYOUT: CYBERPUNK
    ========================================= */
+body.layout-cyberpunk .main-splitter .terminal-frame.sidebar-collapsed {
+  border: 1px solid var(--primary-color, #00f0ff) !important;
+  border-radius: 0 !important;
+  box-shadow: var(--layout-panel-shadow) !important;
+}
+
+body.layout-cyberpunk .sidebar-icon-rail-item {
+  border-radius: 0;
+}
+
+body.layout-cyberpunk .sidebar-icon-rail-item.active::before {
+  box-shadow: 0 0 8px var(--primary-color, #00f0ff);
+}
+
 body.layout-cyberpunk {
   /* Sharp corners everywhere */
   --layout-border-radius-main: 0px !important;
@@ -471,7 +485,15 @@ body.layout-unified-rounded .main-splitter > .p-splitter-panel:first-child:has(.
 }
 
 body.layout-unified-rounded .main-splitter .terminal-frame.sidebar-collapsed {
+  border-color: transparent !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+}
+
+/* Moderno redondeado: el rail colapsado es la misma tarjeta que el panel */
+body.layout-default .main-splitter .terminal-frame.sidebar-collapsed {
   border-color: var(--ui-sidebar-border, rgba(255, 255, 255, 0.08)) !important;
+  border-radius: var(--layout-border-radius-main, 8px) !important;
   box-shadow: var(--layout-panel-shadow) !important;
 }
 

@@ -44,6 +44,12 @@ body.layout-studio .main-splitter > .p-splitter-panel:first-child {
   padding: 8px 8px 8px 2px !important;
 }
 
+body.layout-studio .sidebar-icon-rail-item.active::before {
+  left: auto;
+  right: 0;
+  border-radius: 2px 0 0 2px;
+}
+
 body.layout-studio .main-splitter > .p-splitter-panel:first-child:has(.sidebar-collapsed) {
   flex: 0 0 60px !important;
   flex-basis: 60px !important;

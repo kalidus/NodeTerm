@@ -88,6 +88,20 @@ body.layout-dock .terminal-frame {
   box-shadow: none !important;
 }
 
+body.layout-dock .sidebar-icon-rail-item {
+  width: 36px;
+  border-radius: 10px;
+}
+
+body.layout-dock .sidebar-icon-rail-item.active {
+  background: color-mix(in srgb, var(--primary-color, #3b82f6) 22%, transparent);
+  color: var(--primary-color, #3b82f6);
+}
+
+body.layout-dock .sidebar-icon-rail-item.active::before {
+  display: none;
+}
+
 body.layout-dock .main-splitter > .p-splitter-panel:first-child:has(.sidebar-collapsed) {
   flex: 0 0 58px !important;
   flex-basis: 58px !important;

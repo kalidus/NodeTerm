@@ -30,7 +30,7 @@
 
 .main-splitter .terminal-frame.sidebar-collapsed {
     background: var(--ui-sidebar-bg, #0a0f1f) !important;
-    border-color: rgba(255, 255, 255, 0.05) !important;
+    border-color: transparent !important;
     box-shadow: none !important;
 }
 

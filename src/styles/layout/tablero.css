@@ -84,6 +84,12 @@ body.layout-tablero .main-splitter .terminal-frame {
   background: var(--ui-content-bg, #1a1c1e) !important;
 }
 
+body.layout-tablero .main-splitter .terminal-frame.sidebar-collapsed {
+  background: var(--ui-sidebar-bg) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
 body.layout-tablero .main-splitter > .p-splitter-panel:first-child:has(.sidebar-collapsed) {
   flex: 0 0 56px !important;
   flex-basis: 56px !important;

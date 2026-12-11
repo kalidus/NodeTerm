@@ -73,6 +73,10 @@ body.layout-atelier .main-splitter .terminal-frame {
   box-shadow: none;
 }
 
+body.layout-atelier .main-splitter .terminal-frame.sidebar-collapsed {
+  border-radius: var(--layout-border-radius-main, 10px) !important;
+}
+
 /* Colapsada: pad + rail 48 + borde 2; sin pad derecho (marco al gutter) */
 body.layout-atelier .main-splitter > .p-splitter-panel:first-child:has(.sidebar-collapsed) {
   flex: 0 0 58px !important;

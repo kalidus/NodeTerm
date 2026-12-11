@@ -3940,7 +3940,6 @@ const Sidebar = React.memo(({
   }, [notifySessionOpened]);
 
   const activeIconRailSection = (() => {
-    if (sidebarCollapsed) return null;
     if (viewMode === 'documents') return 'documents';
     if (viewMode === 'passwords') return 'passwords';
     if (viewMode === 'settings') return 'settings';

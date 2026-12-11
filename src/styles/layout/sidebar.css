@@ -1045,7 +1045,7 @@ body.theme-transitioning .content-main {
   flex-direction: column;
   align-items: center;
   width: 100%;
-  gap: 2px;
+  gap: 4px;
 }
 
 .sidebar-icon-rail-bottom {
@@ -1057,50 +1057,60 @@ body.theme-transitioning .content-main {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
+  width: 100%;
   height: 36px;
   border: none;
   border-radius: 8px;
   background: transparent;
-  color: var(--ui-sidebar-text, rgba(255, 255, 255, 0.5));
+  color: color-mix(in srgb, var(--ui-sidebar-text, #fff) 72%, transparent);
   cursor: pointer;
-  transition: opacity 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: background-color 120ms ease, color 120ms ease;
   padding: 0;
   outline: none;
-  opacity: 0.55;
   flex-shrink: 0;
 }
 
 .sidebar-icon-rail-item:hover {
-  opacity: 1;
-  background: rgba(255, 255, 255, 0.06);
-  transform: scale(1.08);
+  color: var(--ui-sidebar-text, #fff);
+  background: color-mix(in srgb, var(--ui-sidebar-text, #fff) 8%, transparent);
+}
+
+.sidebar-icon-rail-item:focus-visible {
+  outline: 2px solid var(--primary-color, #7c3aed);
+  outline-offset: -2px;
 }
 
 .sidebar-icon-rail-item.active {
-  opacity: 1;
-  color: var(--rail-item-color, var(--ui-sidebar-text));
-  background: rgba(255, 255, 255, 0.08);
+  color: var(--primary-color, var(--ui-sidebar-text));
+  background: transparent;
+}
+
+.sidebar-icon-rail-item.active:hover {
+  background: color-mix(in srgb, var(--ui-sidebar-text, #fff) 8%, transparent);
+}
+
+.sidebar-icon-rail-item--brand,
+.sidebar-icon-rail-item--brand:hover {
+  color: unset;
 }
 
 .sidebar-icon-rail-item.active::before {
   content: '';
   position: absolute;
-  left: -4px;
+  left: 0;
   top: 50%;
   transform: translateY(-50%);
-  width: 3px;
-  height: 20px;
-  border-radius: 0 3px 3px 0;
-  background: var(--rail-item-color, #4fc3f7);
-  box-shadow: 0 0 8px var(--rail-item-color, #4fc3f7);
-  transition: opacity 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  width: 2px;
+  height: 16px;
+  border-radius: 0 2px 2px 0;
+  background: var(--primary-color, #7c3aed);
+  animation: railIndicatorIn 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .sidebar-icon-rail-separator {
   width: 24px;
   height: 1px;
-  background: rgba(255, 255, 255, 0.08);
+  background: color-mix(in srgb, var(--ui-sidebar-text, #fff) 16%, transparent);
   margin: 8px auto;
   border-radius: 1px;
   flex-shrink: 0;
@@ -1147,23 +1157,17 @@ body.theme-transitioning .content-main {
   will-change: auto !important;
 }
 
-/* Subtle border between rail and panel only when panel is open */
+/* Panel abierto: filete entre rail y panel. Colapsado: el rail llena la columna y usa el fondo de la sidebar. */
 .sidebar-icon-rail + .sidebar-panel:not(.sidebar-panel-hidden-layout) {
   border-left: 1px solid var(--ui-sidebar-border, rgba(255, 255, 255, 0.06));
 }
 
-/* Hover glow effect on icon rail items */
-.sidebar-icon-rail-item:hover {
-  box-shadow: 0 0 12px rgba(255, 255, 255, 0.04);
-}
-
-.sidebar-icon-rail-item.active {
-  box-shadow: inset 0 0 12px rgba(255, 255, 255, 0.03);
-}
-
-/* Active indicator animation on mount */
-.sidebar-icon-rail-item.active::before {
-  animation: railIndicatorIn 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+.sidebar-container:has(> .sidebar-panel-hidden-layout) > .sidebar-icon-rail:not(.sidebar-icon-rail--horizontal) {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  flex: 1 1 auto;
+  background: var(--ui-sidebar-bg) !important;
 }
 
 @keyframes railIndicatorIn {
@@ -1172,9 +1176,39 @@ body.theme-transitioning .content-main {
     opacity: 0;
   }
   to {
-    height: 20px;
+    height: 16px;
     opacity: 1;
   }
+}
+
+.sidebar-rail-tooltip {
+  position: fixed;
+  z-index: var(--nt-z-tooltip, 1500);
+  pointer-events: none;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: nowrap;
+  color: var(--ui-sidebar-text, #fff);
+  background: color-mix(in srgb, var(--ui-sidebar-bg, #1e1e1e) 86%, var(--ui-sidebar-text, #fff) 14%);
+  border: 1px solid var(--ui-sidebar-border, rgba(255, 255, 255, 0.12));
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+}
+
+.sidebar-rail-tooltip--right {
+  transform: translateY(-50%);
+}
+
+.sidebar-rail-tooltip--bottom {
+  transform: translateX(-50%);
+}
+
+body.layout-unified-compact .sidebar-icon-rail-sections,
+body.layout-unified-compact .sidebar-icon-rail-ai,
+body.layout-unified-compact .sidebar-icon-rail-bottom {
+  gap: 0;
 }
 
 /* Sin fade de opacity en hijos: evita flash al expandir/colapsar el panel */
@@ -1553,8 +1587,9 @@ body.theme-transitioning .content-main {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 22px;
-  height: 22px;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
 }
 
 .sidebar-rail-svg-wrapper svg {
@@ -1936,10 +1971,9 @@ body.theme-transitioning .content-main {
   height: auto;
   min-height: 100%;
   border-radius: 0;
-  opacity: 0.62;
   background: transparent;
   border-right: 1px solid color-mix(in srgb, var(--ui-sidebar-text, #fff) 12%, transparent);
-  transition: background-color 0.18s ease, opacity 0.18s ease, color 0.18s ease;
+  transition: background-color 120ms ease, color 120ms ease;
 }
 
 .sidebar-icon-rail.sidebar-icon-rail--horizontal .sidebar-icon-rail-item:last-child {
@@ -1947,15 +1981,12 @@ body.theme-transitioning .content-main {
 }
 
 .sidebar-icon-rail.sidebar-icon-rail--horizontal .sidebar-icon-rail-item:hover {
-  opacity: 1;
-  background: color-mix(in srgb, var(--rail-item-color, #fff) 12%, transparent);
-  transform: none;
+  background: color-mix(in srgb, var(--ui-sidebar-text, #fff) 8%, transparent);
 }
 
 .sidebar-icon-rail.sidebar-icon-rail--horizontal .sidebar-icon-rail-item.active {
-  opacity: 1;
-  color: var(--rail-item-color, var(--ui-sidebar-text));
-  background: color-mix(in srgb, var(--rail-item-color, #fff) 16%, transparent);
+  color: var(--primary-color, var(--ui-sidebar-text));
+  background: transparent;
 }
 
 /* Indicador activo abajo (en vertical es a la izquierda) */
@@ -1968,8 +1999,9 @@ body.theme-transitioning .content-main {
   height: 2px;
   transform: none;
   border-radius: 2px 2px 0 0;
-  background: var(--rail-item-color, #4fc3f7);
-  box-shadow: 0 0 10px var(--rail-item-color, #4fc3f7);
+  background: var(--primary-color, #7c3aed);
+  box-shadow: none;
+  animation: none;
 }
 
 .sidebar-icon-rail.sidebar-icon-rail--horizontal .sidebar-icon-rail-item i,

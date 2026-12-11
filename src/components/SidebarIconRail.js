@@ -1,17 +1,45 @@
-import React, { useCallback, useEffect, useId, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import AIClientBrandIcon from './AIClientBrandIcon';
-import {
-  sessionActionIconThemes,
-  ensureSessionActionIconTheme,
-  onSessionActionIconThemeLoaded
-} from '../themes/session-action-icons';
 import { railIcons } from '../themes/rail-icons';
 import { useTranslation } from '../i18n/hooks/useTranslation';
 import { createAppMenu, createContextMenu } from '../utils/appMenuUtils';
 import { isIntegratedBrowserEnabled } from '../utils/browserWebview';
 
-const ICON_SIZE = 22;
 const RAIL_WIDTH = 48;
+const TIP_DELAY_MS = 300;
+
+function GearIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+      />
+      <circle cx="12" cy="12" r="3" stroke="currentColor" strokeWidth="1.5" />
+    </svg>
+  );
+}
+
+function MenuIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function BrowserIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <circle cx="12" cy="12" r="8.25" stroke="currentColor" strokeWidth="1.5" />
+      <path d="M3.8 9.5h16.4M3.8 14.5h16.4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+      <path d="M12 3.75a14.5 14.5 0 0 1 3.6 8.25 14.5 14.5 0 0 1-3.6 8.25 14.5 14.5 0 0 1-3.6-8.25A14.5 14.5 0 0 1 12 3.75z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+    </svg>
+  );
+}
 
 const SECTIONS = [
   { id: 'connections', icon: 'pi pi-server', color: '#4fc3f7', labelKey: 'tooltips.connections' },
@@ -25,15 +53,12 @@ const LAUNCHER_SECTION_IDS = new Set(['connections', 'passwords', 'documents', '
 
 const SidebarIconRail = React.memo(({
   activeSection,
-  panelOpen,
   toolsHubActive = false,
   onSectionClick,
-  onSettingsClick,
   onAppMenuClick,
   sessionActionIconTheme = 'modern',
   aiClientsEnabled = {},
   onOpenAIClient,
-  viewMode,
   onShowImportDialog,
   onShowExportDialog,
   onShowImportExportDialog,
@@ -42,19 +67,40 @@ const SidebarIconRail = React.memo(({
   orientation = 'vertical',
 }) => {
   const { t } = useTranslation('common');
-  const browserGradId = `railBrowserGrad-${useId().replace(/:/g, '')}`;
-  const [actionPackVersion, setActionPackVersion] = useState(0);
+  const [tip, setTip] = useState(null);
+  const tipTimer = useRef(null);
 
-  useEffect(() => {
-    ensureSessionActionIconTheme(sessionActionIconTheme);
-  }, [sessionActionIconTheme]);
-  useEffect(() => {
-    return onSessionActionIconThemeLoaded((id) => {
-      if ((sessionActionIconTheme || 'modern') !== id) return;
-      setActionPackVersion((v) => v + 1);
-    });
-  }, [sessionActionIconTheme]);
-  void actionPackVersion;
+  const hideTip = useCallback(() => {
+    if (tipTimer.current) {
+      clearTimeout(tipTimer.current);
+      tipTimer.current = null;
+    }
+    setTip(null);
+  }, []);
+
+  const showTip = useCallback((event, label, delay = TIP_DELAY_MS) => {
+    if (!label) return;
+    const target = event.currentTarget;
+    if (tipTimer.current) clearTimeout(tipTimer.current);
+    const place = () => {
+      if (!target.isConnected) return;
+      const rect = target.getBoundingClientRect();
+      if (orientation === 'horizontal') {
+        setTip({ label, placement: 'bottom', top: rect.bottom + 8, left: rect.left + rect.width / 2 });
+        return;
+      }
+      setTip({ label, placement: 'right', top: rect.top + rect.height / 2, left: rect.right + 8 });
+    };
+    if (delay <= 0) {
+      place();
+      return;
+    }
+    tipTimer.current = setTimeout(place, delay);
+  }, [orientation]);
+
+  useEffect(() => () => {
+    if (tipTimer.current) clearTimeout(tipTimer.current);
+  }, []);
 
   // Fuente de verdad: evento + localStorage (la prop sola no bastaba para ocultar el icono)
   const [browserAppEnabled, setBrowserAppEnabled] = useState(() => isIntegratedBrowserEnabled());
@@ -81,6 +127,7 @@ const SidebarIconRail = React.memo(({
   const handleAppMenuClick = useCallback((event) => {
     event?.preventDefault?.();
     event?.stopPropagation?.();
+    hideTip();
     if (typeof onAppMenuClick === 'function') {
       onAppMenuClick(event);
       return;
@@ -91,7 +138,7 @@ const SidebarIconRail = React.memo(({
     const wizardCallback = onShowImportWizard || (() => {});
     const menuStructure = createAppMenu(importCallback, exportCallback, importExportCallback, t, wizardCallback);
     createContextMenu(event, menuStructure, 'app-context-menu-sidebar');
-  }, [onAppMenuClick, onShowImportDialog, onShowExportDialog, onShowImportExportDialog, onShowImportWizard, t]);
+  }, [onAppMenuClick, onShowImportDialog, onShowExportDialog, onShowImportExportDialog, onShowImportWizard, t, hideTip]);
 
   const cliClients = ['opencode', 'codexcli', 'antigravitycli', 'hermescli', 'claude'];
   const appClients = ['anythingllm', 'openwebui', 'librechat', 'agentzero', 'openclaw', 'opennotebook'];
@@ -149,20 +196,35 @@ const SidebarIconRail = React.memo(({
     ? SECTIONS.filter((section) => LAUNCHER_SECTION_IDS.has(section.id))
     : SECTIONS;
 
+  const tipProps = (label) => ({
+    'aria-label': label,
+    onMouseEnter: (event) => showTip(event, label),
+    onMouseLeave: hideTip,
+    onFocus: (event) => {
+      const target = event.currentTarget;
+      requestAnimationFrame(() => {
+        if (!target.isConnected || !target.matches(':focus-visible')) return;
+        showTip({ currentTarget: target }, label, 0);
+      });
+    },
+    onBlur: hideTip,
+    onMouseDown: hideTip,
+  });
+
   return (
     <div
       className={`sidebar-icon-rail${isHorizontal ? ' sidebar-icon-rail--horizontal' : ''}`}
       role="navigation"
       aria-label="Secciones principales"
       style={isHorizontal ? undefined : { width: RAIL_WIDTH }}
+      onScroll={hideTip}
     >
-      {/* Main sections */}
       <div className="sidebar-icon-rail-sections">
         {visibleSections.map(section => {
           const isActive = section.id === 'tools'
-            ? toolsHubActive || (panelOpen && activeSection === section.id)
-            : panelOpen && activeSection === section.id;
-          const tooltip = section.labelKey ? t(section.labelKey) : section.label;
+            ? Boolean(toolsHubActive)
+            : activeSection === section.id;
+          const label = section.labelKey ? t(section.labelKey) : section.label;
           const customIcon = railIcons[sessionActionIconTheme]?.[section.id];
           return (
             <button
@@ -170,52 +232,34 @@ const SidebarIconRail = React.memo(({
               type="button"
               className={`sidebar-icon-rail-item${isActive ? ' active' : ''}`}
               onClick={() => onSectionClick(section.id)}
-              title={tooltip}
-              aria-label={tooltip}
               aria-pressed={isActive || undefined}
-              style={{ '--rail-item-color': section.color }}
+              {...tipProps(label)}
             >
               {customIcon ? (
-                <span className="sidebar-rail-svg-wrapper" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }} aria-hidden="true">
+                <span className="sidebar-rail-svg-wrapper" aria-hidden="true">
                   {customIcon}
                 </span>
               ) : (
-                <i className={section.icon} style={{ fontSize: `${Math.round(ICON_SIZE * 0.75)}px` }} aria-hidden="true" />
+                <i className={section.icon} style={{ fontSize: '18px' }} aria-hidden="true" />
               )}
             </button>
           );
         })}
 
-        {/* Navegador Web Integrado (Apps → browser; default ON) — no en launcher */}
         {!isHorizontal && browserAppEnabled && (
           <button
             type="button"
             className="sidebar-icon-rail-item"
             onClick={() => {
               window.dispatchEvent(new CustomEvent('open-browser-tab', {
-                detail: {
-                  url: 'about:blank',
-                  title: 'Navegador'
-                }
+                detail: { url: 'about:blank', title: 'Navegador' }
               }));
               if (typeof onIntegratedBrowserOpen === 'function') onIntegratedBrowserOpen();
             }}
-            title={t('tooltips.webBrowser', 'Navegador Web')}
-            aria-label={t('tooltips.webBrowser', 'Navegador Web')}
-            style={{ '--rail-item-color': '#38bdf8' }}
+            {...tipProps(t('tooltips.webBrowser', 'Navegador Web'))}
           >
-            <span className="sidebar-rail-svg-wrapper" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <defs>
-                  <linearGradient id={browserGradId} x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stopColor="#38bdf8" />
-                    <stop offset="100%" stopColor="#0284c7" />
-                  </linearGradient>
-                </defs>
-                <circle cx="12" cy="12" r="9" stroke={`url(#${browserGradId})`} strokeWidth="1.8" />
-                <path d="M3.6 9h16.8M3.6 15h16.8" stroke={`url(#${browserGradId})`} strokeWidth="1.5" strokeLinecap="round" />
-                <path d="M12 3a15.3 15.3 0 0 1 4 9 15.3 15.3 0 0 1-4 9 15.3 15.3 0 0 1-4-9 15.3 15.3 0 0 1 4-9z" stroke={`url(#${browserGradId})`} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
+            <span className="sidebar-rail-svg-wrapper">
+              <BrowserIcon />
             </span>
           </button>
         )}
@@ -237,12 +281,11 @@ const SidebarIconRail = React.memo(({
                   <button
                     key={clientId}
                     type="button"
-                    className="sidebar-icon-rail-item"
+                    className="sidebar-icon-rail-item sidebar-icon-rail-item--brand"
                     onClick={() => onOpenAIClient(clientId)}
-                    title={tooltip}
-                    aria-label={tooltip}
+                    {...tipProps(tooltip)}
                   >
-                    <AIClientBrandIcon tabType={aiClientTabTypes[clientId]} size={Math.round(ICON_SIZE * 0.85)} />
+                    <AIClientBrandIcon tabType={aiClientTabTypes[clientId]} size={18} />
                   </button>
                 );
               })}
@@ -260,12 +303,11 @@ const SidebarIconRail = React.memo(({
                   <button
                     key={clientId}
                     type="button"
-                    className="sidebar-icon-rail-item"
+                    className="sidebar-icon-rail-item sidebar-icon-rail-item--brand"
                     onClick={() => onOpenAIClient(clientId)}
-                    title={tooltip}
-                    aria-label={tooltip}
+                    {...tipProps(tooltip)}
                   >
-                    <AIClientBrandIcon tabType={aiClientTabTypes[clientId]} size={Math.round(ICON_SIZE * 0.85)} />
+                    <AIClientBrandIcon tabType={aiClientTabTypes[clientId]} size={18} />
                   </button>
                 );
               })}
@@ -279,37 +321,38 @@ const SidebarIconRail = React.memo(({
           <div className="sidebar-icon-rail-bottom">
             <button
               type="button"
-              className={`sidebar-icon-rail-item${panelOpen && activeSection === 'settings' ? ' active' : ''}`}
+              className={`sidebar-icon-rail-item${activeSection === 'settings' ? ' active' : ''}`}
               onClick={() => onSectionClick('settings')}
-              title={t('tooltips.settings')}
-              aria-label={t('tooltips.settings')}
-              aria-pressed={(panelOpen && activeSection === 'settings') || undefined}
-              style={{ '--rail-item-color': '#a78bfa' }}
+              aria-pressed={activeSection === 'settings' || undefined}
+              {...tipProps(t('tooltips.settings'))}
             >
-              <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: ICON_SIZE, height: ICON_SIZE }} aria-hidden="true">
-                {sessionActionIconThemes[sessionActionIconTheme]?.icons.settings || sessionActionIconThemes.modern.icons.settings}
+              <span className="sidebar-rail-svg-wrapper" aria-hidden="true">
+                <GearIcon />
               </span>
             </button>
             <button
               type="button"
               className="sidebar-icon-rail-item"
               onClick={handleAppMenuClick}
-              title={t('tooltips.appMenu')}
-              aria-label={t('tooltips.appMenu')}
-              style={{ '--rail-item-color': 'var(--ui-sidebar-text)' }}
+              {...tipProps(t('tooltips.appMenu'))}
             >
-              <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: ICON_SIZE, height: ICON_SIZE }}>
-                {sessionActionIconThemes[sessionActionIconTheme]?.icons.menu || sessionActionIconThemes.modern?.icons?.menu || (
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
-                    <line x1="3" y1="6" x2="21" y2="6" />
-                    <line x1="3" y1="12" x2="21" y2="12" />
-                    <line x1="3" y1="18" x2="21" y2="18" />
-                  </svg>
-                )}
+              <span className="sidebar-rail-svg-wrapper" aria-hidden="true">
+                <MenuIcon />
               </span>
             </button>
           </div>
         </>
+      )}
+
+      {tip && typeof document !== 'undefined' && createPortal(
+        <div
+          className={`sidebar-rail-tooltip sidebar-rail-tooltip--${tip.placement}`}
+          style={{ top: tip.top, left: tip.left }}
+          role="tooltip"
+        >
+          {tip.label}
+        </div>,
+        document.body
       )}
     </div>
   );
