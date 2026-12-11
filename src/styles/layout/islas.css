@@ -75,7 +75,7 @@ body.layout-islas .sidebar-icon-rail-item {
 }
 
 body.layout-islas .sidebar-icon-rail-item.active {
-  background: color-mix(in srgb, var(--primary-color, #fff) 16%, transparent);
+  background: color-mix(in srgb, var(--ui-button-primary, var(--nt-color-accent, #3b82f6)) 16%, transparent);
 }
 
 body.layout-islas .sidebar-icon-rail-item.active::before {

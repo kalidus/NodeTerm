@@ -94,8 +94,8 @@ body.layout-dock .sidebar-icon-rail-item {
 }
 
 body.layout-dock .sidebar-icon-rail-item.active {
-  background: color-mix(in srgb, var(--primary-color, #3b82f6) 22%, transparent);
-  color: var(--primary-color, #3b82f6);
+  background: color-mix(in srgb, var(--ui-button-primary, var(--nt-color-accent, #3b82f6)) 22%, transparent);
+  color: var(--ui-button-primary, var(--nt-color-accent, #3b82f6));
 }
 
 body.layout-dock .sidebar-icon-rail-item.active::before {
