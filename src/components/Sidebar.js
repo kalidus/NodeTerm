@@ -2879,6 +2879,25 @@ const Sidebar = React.memo(({
             fontSize: sidebarTypographyStyle['--sidebar-font-size']
           }}>{node.label}</span>
         )}
+        {isConnection && !hasOpenSession && !showTunnelActiveDot && typeof options.onConnectNode === 'function' && (
+          <button
+            type="button"
+            className="node-connect-btn"
+            title="Conectar"
+            aria-label="Conectar"
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              options.onConnectNode(node);
+            }}
+            onDoubleClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+            }}
+          >
+            <span className="pi pi-play" aria-hidden="true" />
+          </button>
+        )}
         {/* Indicador derecho: misma columna que el refresco Wallix */}
         {(hasOpenSession || showTunnelActiveDot) && (
           <span
@@ -3764,7 +3783,11 @@ const Sidebar = React.memo(({
                   '--tree-text-color': explorerFontColor
                 } : {})
               }}
-              nodeTemplate={(node, options) => nodeTemplate(node, { ...options, onNodeContextMenu })}
+              nodeTemplate={(node, options) => nodeTemplate(node, {
+                ...options,
+                onNodeContextMenu,
+                onConnectNode: (connectNode) => activateConnectionsItem(connectNode, 'connect')
+              })}
               onContextMenu={(e) => {
                 if (e?.originalEvent) {
                   e.originalEvent.preventDefault();
