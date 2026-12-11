@@ -2,6 +2,7 @@ import React, { useRef, useState, useLayoutEffect } from 'react';
 import { getAgentSession, setHumanInputLocked } from '../../services/terminalAgentState';
 import { openTerminalSearch } from '../../utils/terminalSearch';
 import { isSplittableLocal } from '../../utils/localPtyChannel';
+import { clampFixedMenuPosition } from '../ui/AppMenu';
 
 const TerminalContextMenu = ({
   terminalContextMenu,
@@ -23,32 +24,18 @@ const TerminalContextMenu = ({
   openLocalInSplit
 }) => {
   const menuRef = useRef(null);
-  const [position, setPosition] = useState({ left: -9999, top: -9999 });
+  const [position, setPosition] = useState({ left: -9999, top: -9999, maxHeight: undefined });
 
   useLayoutEffect(() => {
     if (terminalContextMenu && menuRef.current) {
-      const rect = menuRef.current.getBoundingClientRect();
-      const windowWidth = window.innerWidth;
-      const windowHeight = window.innerHeight;
-
-      let left = terminalContextMenu.mouseX;
-      let top = terminalContextMenu.mouseY;
-
-      // Ajustar horizontalmente si se sale por la derecha
-      if (left + rect.width > windowWidth) {
-        left = windowWidth - rect.width - 8;
-      }
-
-      // Ajustar verticalmente si se sale por abajo
-      if (top + rect.height > windowHeight) {
-        top = windowHeight - rect.height - 8;
-      }
-
-      // Asegurar que no se salga por arriba o por la izquierda
-      left = Math.max(8, left);
-      top = Math.max(8, top);
-
-      setPosition({ left, top });
+      const el = menuRef.current;
+      const { left, top, maxHeight } = clampFixedMenuPosition({
+        x: terminalContextMenu.mouseX,
+        y: terminalContextMenu.mouseY,
+        width: el.offsetWidth,
+        height: el.offsetHeight
+      });
+      setPosition({ left, top, maxHeight });
     }
   }, [terminalContextMenu]);
 
@@ -231,7 +218,7 @@ const TerminalContextMenu = ({
           zIndex: 9999,
           minWidth: '200px',
           maxWidth: '300px',
-          maxHeight: 'calc(100vh - 16px)',
+          maxHeight: position.maxHeight ?? 'calc(100vh - 16px)',
           overflowY: 'auto',
           overflowX: 'hidden',
           visibility: position.left === -9999 ? 'hidden' : 'visible'

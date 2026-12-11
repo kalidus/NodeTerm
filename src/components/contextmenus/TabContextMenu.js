@@ -1,5 +1,6 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useRef, useLayoutEffect } from 'react';
 import { findNodeByKey } from '../../utils/favoritesSidebarTree';
+import { applyFixedMenuPosition } from '../ui/AppMenu';
 
 /**
  * Obtiene el nodo de conexión asociado a una pestaña para poder editarlo.
@@ -165,13 +166,26 @@ const TabContextMenu = ({
   onEditConnection,
   nodes = []
 }) => {
-  if (!tabContextMenu) return null;
+  const menuRef = useRef(null);
 
   const allTabs = getAllTabs ? getAllTabs() : [];
-  const currentTab = allTabs.find(t => t.key === tabContextMenu.tabKey);
+  const currentTab = tabContextMenu
+    ? allTabs.find(t => t.key === tabContextMenu.tabKey)
+    : null;
   const connectionNode = useMemo(() => {
     return getConnectionNodeForTab(currentTab, nodes);
   }, [currentTab, nodes]);
+
+  useLayoutEffect(() => {
+    if (tabContextMenu && menuRef.current) {
+      applyFixedMenuPosition(menuRef.current, {
+        x: tabContextMenu.x,
+        y: tabContextMenu.y
+      });
+    }
+  }, [tabContextMenu]);
+
+  if (!tabContextMenu) return null;
 
   const getTabSection = (t) => {
     if (!t) return null;
@@ -265,6 +279,7 @@ const TabContextMenu = ({
   return (
     <>
       <div
+        ref={menuRef}
         className="app-menu-surface tab-context-menu"
         style={{
           position: 'fixed',
@@ -272,7 +287,8 @@ const TabContextMenu = ({
           top: tabContextMenu.y,
           zIndex: 10000,
           minWidth: '180px',
-          overflow: 'hidden'
+          overflowY: 'auto',
+          overflowX: 'hidden'
         }}
       >
         {tabContextMenu.isGroup ? (

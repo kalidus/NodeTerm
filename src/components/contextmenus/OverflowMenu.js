@@ -1,9 +1,10 @@
-import React from 'react';
+import React, { useRef, useLayoutEffect } from 'react';
 import {
   APP_MENU_SURFACE_CLASS,
   APP_MENU_ITEM_CLASS,
   APP_MENU_EMPTY_CLASS,
-  getAppMenuSurfaceStyle
+  getAppMenuSurfaceStyle,
+  applyFixedMenuPosition
 } from '../ui/AppMenu';
 
 const OverflowMenu = ({
@@ -12,11 +13,23 @@ const OverflowMenu = ({
   overflowMenuPosition,
   overflowMenuItems = []
 }) => {
+  const menuRef = useRef(null);
+
+  useLayoutEffect(() => {
+    if (showOverflowMenu && menuRef.current && overflowMenuPosition) {
+      applyFixedMenuPosition(menuRef.current, {
+        x: overflowMenuPosition.x,
+        y: overflowMenuPosition.y
+      });
+    }
+  }, [showOverflowMenu, overflowMenuPosition]);
+
   if (!showOverflowMenu) return null;
 
   return (
     <>
       <div
+        ref={menuRef}
         className={APP_MENU_SURFACE_CLASS}
         style={getAppMenuSurfaceStyle({
           x: overflowMenuPosition.x,

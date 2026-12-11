@@ -68,6 +68,25 @@
   z-index: 1000000 !important;
 }
 
+/* Red de seguridad: evitar recorte inferior si el JS no clampea a tiempo */
+.tree-context-menu:not(.tree-submenu-flyout),
+.terminal-context-menu,
+.tab-context-menu,
+.app-menu-surface,
+.library-add-menu,
+.app-context-menu,
+.app-context-menu-unified {
+  max-height: calc(100vh - 16px);
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.tree-submenu-flyout {
+  max-height: calc(100vh - 16px);
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
 .p-menu.p-menu-overlay {
   z-index: 9999 !important;
   position: fixed !important;

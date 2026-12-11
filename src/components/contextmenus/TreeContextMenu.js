@@ -1,10 +1,13 @@
 import React, { useRef, useState, useLayoutEffect, useEffect, useCallback } from 'react';
 import ReactDOM from 'react-dom';
+import { applyFixedMenuPosition } from '../ui/AppMenu';
 
 const SubMenuItem = ({ item, onClose }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [flyoutLeft, setFlyoutLeft] = useState(true); // true = opens to right, false = opens to left
+  const [flyoutStyle, setFlyoutStyle] = useState({ top: -5 });
   const itemRef = useRef(null);
+  const flyoutRef = useRef(null);
   const timeoutRef = useRef(null);
 
   const handleMouseEnter = () => {
@@ -22,6 +25,40 @@ const SubMenuItem = ({ item, onClose }) => {
       setIsOpen(false);
     }, 150);
   };
+
+  useLayoutEffect(() => {
+    if (!isOpen || !flyoutRef.current || !itemRef.current) return;
+
+    const flyout = flyoutRef.current;
+    const parentRect = itemRef.current.getBoundingClientRect();
+    const margin = 8;
+    const height = flyout.offsetHeight || 0;
+    const maxAvailable = Math.max(0, window.innerHeight - margin * 2);
+
+    let top = -5;
+    const absoluteTop = parentRect.top + top;
+    let maxHeight;
+
+    if (height > maxAvailable) {
+      top = margin - parentRect.top;
+      maxHeight = maxAvailable;
+    } else if (absoluteTop + height > window.innerHeight - margin) {
+      top = window.innerHeight - margin - height - parentRect.top;
+    }
+
+    if (parentRect.top + top < margin) {
+      top = margin - parentRect.top;
+      const spaceBelow = window.innerHeight - margin - (parentRect.top + top);
+      if (height > spaceBelow) {
+        maxHeight = Math.max(0, spaceBelow);
+      }
+    }
+
+    setFlyoutStyle({
+      top: Math.round(top),
+      ...(maxHeight != null ? { maxHeight: Math.round(maxHeight), overflowY: 'auto' } : {})
+    });
+  }, [isOpen, item.items]);
 
   return (
     <div
@@ -52,10 +89,13 @@ const SubMenuItem = ({ item, onClose }) => {
 
       {isOpen && item.items && item.items.length > 0 && (
         <div
+          ref={flyoutRef}
           className="tree-context-menu tree-submenu-flyout"
           style={{
             position: 'absolute',
-            top: -5,
+            top: flyoutStyle.top,
+            maxHeight: flyoutStyle.maxHeight,
+            overflowY: flyoutStyle.overflowY,
             [flyoutLeft ? 'left' : 'right']: 'calc(100% + 2px)',
             zIndex: 1000002
           }}
@@ -204,26 +244,10 @@ const TreeContextMenu = ({
   // Posicionamiento inteligente dentro del viewport sin causar re-render adicional
   useLayoutEffect(() => {
     if (treeContextMenu && menuRef.current) {
-      const rect = menuRef.current.getBoundingClientRect();
-      const windowWidth = window.innerWidth;
-      const windowHeight = window.innerHeight;
-      const margin = 8;
-
-      let left = treeContextMenu.x || 0;
-      let top = treeContextMenu.y || 0;
-
-      if (left + rect.width > windowWidth - margin) {
-        left = windowWidth - rect.width - margin;
-      }
-      if (top + rect.height > windowHeight - margin) {
-        top = windowHeight - rect.height - margin;
-      }
-
-      left = Math.max(margin, left);
-      top = Math.max(margin, top);
-
-      menuRef.current.style.left = `${Math.round(left)}px`;
-      menuRef.current.style.top = `${Math.round(top)}px`;
+      applyFixedMenuPosition(menuRef.current, {
+        x: treeContextMenu.x || 0,
+        y: treeContextMenu.y || 0
+      });
     }
   }, [treeContextMenu?.x, treeContextMenu?.y, effectiveItems]);
 

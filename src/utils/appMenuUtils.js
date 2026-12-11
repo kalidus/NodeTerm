@@ -5,6 +5,7 @@
 
 import { getVersionInfo } from '../version-info';
 import { appDialogConfirm } from '../components/ui/AppDialogConfirm';
+import { clampFixedMenuPosition } from '../components/ui/AppMenu';
 
 export const createAppMenu = (onShowImportDialog, onShowExportDialog, onShowImportExportDialog, t, onShowImportWizard) => {
   // Si no se pasa t o la clave no está traducida, usar valores por defecto en español (fallback)
@@ -600,24 +601,29 @@ export const createContextMenu = (event, menuStructure, menuClass = 'app-context
         setTimeout(() => {
           if (isCleanedUp || !activeSubmenu || !document.body.contains(activeSubmenu)) return;
           const parentItemRect = menuItem.getBoundingClientRect();
-          const submenuRect = activeSubmenu.getBoundingClientRect();
           const margin = 8;
+          const width = activeSubmenu.offsetWidth || 0;
+          const height = activeSubmenu.offsetHeight || 0;
 
           let subLeft = parentItemRect.right - 2;
-          let subTop = parentItemRect.top;
-
-          if (subLeft + submenuRect.width > window.innerWidth - margin) {
-            subLeft = parentItemRect.left - submenuRect.width + 2;
+          if (subLeft + width > window.innerWidth - margin) {
+            subLeft = parentItemRect.left - width + 2;
           }
-          if (subLeft < margin) subLeft = margin;
 
-          if (subTop + submenuRect.height > window.innerHeight - margin) {
-            subTop = window.innerHeight - submenuRect.height - margin;
+          const { left, top, maxHeight } = clampFixedMenuPosition({
+            x: subLeft,
+            y: parentItemRect.top,
+            width,
+            height,
+            margin
+          });
+
+          activeSubmenu.style.left = `${left}px`;
+          activeSubmenu.style.top = `${top}px`;
+          if (maxHeight != null) {
+            activeSubmenu.style.maxHeight = `${maxHeight}px`;
+            activeSubmenu.style.overflowY = 'auto';
           }
-          if (subTop < margin) subTop = margin;
-
-          activeSubmenu.style.left = `${Math.round(subLeft)}px`;
-          activeSubmenu.style.top = `${Math.round(subTop)}px`;
           activeSubmenu.style.opacity = '1';
         }, 10);
       });
@@ -671,51 +677,48 @@ export const createContextMenu = (event, menuStructure, menuClass = 'app-context
   // Posicionar el menú principal de forma inteligente
   const positionMainMenu = () => {
     if (isCleanedUp || !document.body.contains(contextMenu)) return;
-    const menuRect = contextMenu.getBoundingClientRect();
     const margin = 8;
+    const width = contextMenu.offsetWidth || 0;
+    const height = contextMenu.offsetHeight || 0;
 
-    let left = rect.left;
-    let top;
+    let preferredLeft = rect.left;
+    let preferredTop;
 
     // Si el botón está en el riel lateral de iconos (lado izquierdo, no en titlebar)
     const isSidebarRail = (rect.left < 80 && rect.right < 120 && rect.top > 40);
     if (isSidebarRail) {
-      left = rect.right + 6;
+      preferredLeft = rect.right + 6;
     }
 
-    // Ajustar si se sale por la derecha o izquierda
-    if (left + menuRect.width > window.innerWidth - margin) {
-      left = window.innerWidth - menuRect.width - margin;
-    }
-    if (left < margin) {
-      left = margin;
-    }
-
-    // Posición vertical:
+    // Posición vertical preferida:
     if (rect.top >= window.innerHeight / 2) {
       // Mitad inferior de la pantalla (ej. botón inferior de la barra lateral): abrir hacia arriba
-      top = rect.top - menuRect.height - 4;
-      if (top < margin) {
-        top = Math.max(margin, rect.bottom + 4);
+      preferredTop = rect.top - height - 4;
+      if (preferredTop < margin) {
+        preferredTop = Math.max(margin, rect.bottom + 4);
       }
     } else {
       // Mitad superior de la pantalla (ej. TitleBar): abrir hacia abajo
-      top = rect.bottom + 4;
-      if (top + menuRect.height > window.innerHeight - margin) {
-        top = Math.max(margin, rect.top - menuRect.height - 4);
+      preferredTop = rect.bottom + 4;
+      if (preferredTop + height > window.innerHeight - margin) {
+        preferredTop = Math.max(margin, rect.top - height - 4);
       }
     }
 
-    // Clamping final para asegurar visibilidad completa en viewport
-    if (top + menuRect.height > window.innerHeight - margin) {
-      top = Math.max(margin, window.innerHeight - menuRect.height - margin);
-    }
-    if (top < margin) {
-      top = margin;
-    }
+    const { left, top, maxHeight } = clampFixedMenuPosition({
+      x: preferredLeft,
+      y: preferredTop,
+      width,
+      height,
+      margin
+    });
 
-    contextMenu.style.left = `${Math.round(left)}px`;
-    contextMenu.style.top = `${Math.round(top)}px`;
+    contextMenu.style.left = `${left}px`;
+    contextMenu.style.top = `${top}px`;
+    if (maxHeight != null) {
+      contextMenu.style.maxHeight = `${maxHeight}px`;
+      contextMenu.style.overflowY = 'auto';
+    }
     contextMenu.style.opacity = '1';
   };
 
