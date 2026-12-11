@@ -376,22 +376,29 @@ body.theme-transitioning .content-main {
   height: 18px;
   padding: 0;
   border: none;
-  border-radius: 4px;
-  background: transparent;
+  border-radius: 0;
+  background: transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
   color: var(--ui-sidebar-text, #adb5bd);
   cursor: pointer;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.12s ease, background 0.12s ease;
+  transition: opacity 0.12s ease;
 }
 .sidebar-tree .sidebar-tree-node-row:hover .node-connect-btn,
 .sidebar-tree .p-treenode-content.p-highlight .sidebar-tree-node-row .node-connect-btn {
   opacity: 0.9;
   pointer-events: auto;
 }
-.sidebar-tree .sidebar-tree-node-row .node-connect-btn:hover {
+.sidebar-tree .sidebar-tree-node-row .node-connect-btn:hover,
+.sidebar-tree .sidebar-tree-node-row .node-connect-btn:focus,
+.sidebar-tree .sidebar-tree-node-row .node-connect-btn:focus-visible,
+.sidebar-tree .sidebar-tree-node-row .node-connect-btn:active {
   opacity: 1;
-  background: color-mix(in srgb, var(--ui-sidebar-text, #fff) 12%, transparent);
+  background: transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
 }
 .sidebar-tree .sidebar-tree-node-row .node-connect-btn .pi {
   font-size: 0.65rem !important;
