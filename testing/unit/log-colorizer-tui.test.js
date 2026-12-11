@@ -133,6 +133,34 @@ describe('log colorizer TUI / htop', () => {
     assert.notStrictEqual(journal, JOURNAL_LINE);
   });
 
+  it('Tab redraw: backspace + CSI K + ruta se conserva byte a byte', () => {
+    const redraw = `\b\b\b\b\b\b\b\b${ESC}[K/var/log/apt/`;
+    assert.strictEqual(colorizeLogLine(redraw), redraw);
+  });
+
+  it('Tab redraw: CSI nG y CSI nP en medio de ruta se conservan', () => {
+    const col = `left${ESC}[40G/var/log/apache2`;
+    const del = `hello${ESC}[3P/var/log/x`;
+    assert.strictEqual(colorizeLogLine(col), col);
+    assert.strictEqual(colorizeLogLine(del), del);
+  });
+
+  it('Tab redraw partido: CSI D luego CSI K + ruta no pierde el erase', () => {
+    const colorizer = createLogColorizer({ enabled: true, pendingTimeoutMs: 5000 });
+    assert.strictEqual(colorizer.push(`${ESC}[8D`), `${ESC}[8D`);
+    const rest = `${ESC}[K/var/log/apt/`;
+    assert.strictEqual(colorizer.push(rest), rest);
+    assert.strictEqual(colorizer.flush(), '');
+  });
+
+  it('sigue coloreando journal y paths de log sin CSI interactivo', () => {
+    const journal = colorizeLogLine(JOURNAL_LINE);
+    assert.notStrictEqual(journal, JOURNAL_LINE);
+    assert.ok(journal.includes(`${ESC}[`));
+    const pathLine = colorizeLogLine('tailing /var/log/syslog\n');
+    assert.ok(pathLine.includes(`${ESC}[2;36m/var/log/syslog${ESC}[0m`));
+  });
+
   it('looksLikeTuiSnapshot detecta pantallas htop planas (translateToString)', () => {
     const lines = [
       '    0[||||||||||||||||||||||||100.0%]',

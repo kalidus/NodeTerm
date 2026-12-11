@@ -453,11 +453,14 @@ export function colorizeLogLine(line) {
   }
   if (!body || body.length > MAX_LINE_LEN) return line;
   if (hasHardTuiEscapes(body)) return line;
+  // Readline Tab redraw: CSI K/G/P (etc.) must stay; stripping them stacks folder names.
+  if (hasInteractiveEscapes(body)) return line;
   // Passthrough chrome htop / reverse-video (aunque tuiMode falle un frame)
   if (looksLikeTuiChrome(body)) return line;
 
   const peeled = peelWraps(body);
   if (hasHardTuiEscapes(peeled.mid)) return line;
+  if (hasInteractiveEscapes(peeled.mid)) return line;
   if (looksLikeTuiChrome(peeled.mid)) return line;
 
   let visible = peeled.mid;
@@ -564,7 +567,8 @@ export function createLogColorizer(options = {}) {
     }
     const crAt = pending.indexOf('\r');
     const nlAt = pending.indexOf('\n');
-    if (nlAt === -1 && crAt !== -1 && crAt < pending.length - 1) {
+    // CR sin NL = redibujado de la línea (readline/Tab): no retener ni recolorear.
+    if (nlAt === -1 && crAt !== -1) {
       const out = pending;
       pending = '';
       clearTimer();
@@ -574,9 +578,10 @@ export function createLogColorizer(options = {}) {
     if (lastNl === -1) {
       // Antigravity/TUI por SSH: CUP/?2026 sin \n. Retener 24ms parte frames →
       // estrobo del cursor y lag. Passthrough sin tuiMode sticky (CUP no es alt-screen).
+      // También CSI K/G/P (erase/columna) del Tab completion: no strip diferido.
       if (
         pending.indexOf('\x1b[?2026') !== -1 ||
-        hasHardTuiEscapes(pending)
+        hasInteractiveEscapes(pending)
       ) {
         const out = pending;
         pending = '';
@@ -623,6 +628,7 @@ export function createLogColorizer(options = {}) {
     if (text.indexOf('\r') !== -1 && text.indexOf('\n') === -1) {
       return text;
     }
+    if (hasInteractiveEscapes(text)) return text;
     return colorizeLogLine(text);
   };
 
