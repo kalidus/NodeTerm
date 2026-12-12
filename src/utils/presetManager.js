@@ -260,13 +260,12 @@ class PresetManager {
       statusBarThemeManager.applyTheme(statusBarTheme);
     }
 
-    // 5. Apply tab theme and layout
+    // 5. Apply tab theme and layout (también se reaplica al final tras theme-changed)
     const tabTheme = preset.settings['nodeterm_tab_theme'];
+    const tabLayout = preset.settings['nodeterm_tab_layout'];
     if (tabTheme) {
       applyTabTheme(tabTheme);
     }
-
-    const tabLayout = preset.settings['nodeterm_tab_layout'];
     if (tabLayout) {
       applyTabLayout(tabLayout);
     }
@@ -286,7 +285,9 @@ class PresetManager {
     }));
 
     // UI theme change (updates uiTheme state in useThemeManagement)
-    window.dispatchEvent(new Event('theme-changed'));
+    window.dispatchEvent(new CustomEvent('theme-changed', {
+      detail: { source: 'preset', themeName: uiTheme }
+    }));
 
     // Icon theme change
     window.dispatchEvent(new Event('icon-theme-changed'));
@@ -378,7 +379,26 @@ class PresetManager {
 
     this._notifyChange();
 
-    // 7. Force an immediate sync to app-data.json so that any deleted keys
+    // 7. Reaplicar tema/layout de pestañas al final: theme-changed / settings-updated
+    // pueden haber vuelto a inyectar vars del tema UI encima.
+    if (tabTheme) {
+      localStorage.setItem('nodeterm_tab_theme', tabTheme);
+      applyTabTheme(tabTheme);
+      window.dispatchEvent(new CustomEvent('tab-theme-changed', { detail: tabTheme }));
+    }
+    if (tabLayout) {
+      localStorage.setItem('nodeterm_tab_layout', tabLayout);
+      applyTabLayout(tabLayout);
+      window.dispatchEvent(new CustomEvent('tab-layout-changed', { detail: tabLayout }));
+    }
+    if (typeof requestAnimationFrame === 'function') {
+      requestAnimationFrame(() => {
+        if (tabTheme) applyTabTheme(tabTheme);
+        if (tabLayout) applyTabLayout(tabLayout);
+      });
+    }
+
+    // 8. Force an immediate sync to app-data.json so that any deleted keys
     // (e.g. sidebarFontColor cleared when switching presets) are persisted
     // before the user can restart the app. The debounced sync (2s) is too slow.
     // forceSync() resets the change-detection snapshot to guarantee the write.

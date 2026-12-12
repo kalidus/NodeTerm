@@ -111,6 +111,7 @@ function definePreset(spec) {
   const tabLayout = spec.tabLayout;
   const uiSize = spec.uiFontSize || UI_FONT_SIZE;
   const monoSize = spec.monoFontSize || TERMINAL_FONT_SIZE;
+  const terminalLocal = spec.terminalLocal || spec.terminal;
   const settings = {
     ui_theme: spec.ui,
     ui_layout: spec.layout,
@@ -119,9 +120,9 @@ function definePreset(spec) {
     nodeterm_tab_reduced_motion: 'false',
     nodeterm_tab_anim_speed: '1',
     basicapp_terminal_theme: spec.terminal,
-    localPowerShellTheme: spec.terminal,
-    localLinuxTerminalTheme: spec.terminal,
-    localDockerTerminalTheme: spec.terminal,
+    localPowerShellTheme: terminalLocal,
+    localLinuxTerminalTheme: terminalLocal,
+    localDockerTerminalTheme: terminalLocal,
     basicapp_statusbar_theme: spec.status,
     localPowerShellStatusBarTheme: spec.status,
     localLinuxStatusBarTheme: spec.status,
@@ -283,19 +284,21 @@ const presetSpecs = [
   {
     id: 'nord',
     name: 'Nord',
-    description: 'Nord frío con Source Sans 3, pestañas uiNord y árbol frost',
+    description: 'Nord frío con Source Sans 3, pestañas Minimalista, Plasma Core en SSH y árbol default',
     icon: '❄️',
     ui: 'Nord',
     layout: 'unified',
-    tabTheme: 'uiNord',
-    tabLayout: 'underline',
-    terminal: 'Nord',
+    tabTheme: 'minimalist',
+    tabLayout: 'vscode',
+    terminal: 'Plasma Core',
+    terminalLocal: 'Nord',
     status: 'Nord',
     uiFont: 'Source Sans 3',
     monoFont: 'JetBrains Mono',
+    monoFontSize: '15',
     iconTheme: 'nord',
-    tree: 'frost',
-    sessionIcons: 'modern'
+    tree: 'default',
+    sessionIcons: 'rounded'
   },
   {
     id: 'tokyo-night',

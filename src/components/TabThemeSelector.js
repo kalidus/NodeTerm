@@ -2,7 +2,6 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { Dropdown } from 'primereact/dropdown';
 import { uiThemes } from '../themes/ui-themes';
 import { themeManager } from '../utils/themeManager';
-import { generateAdvancedCSS } from '../utils/tabThemeStyles';
 import { applyTabTheme, applyTabLayout, getTabLayoutList } from '../utils/tabThemeLoader';
 import {
   SettingsPage,
@@ -2616,34 +2615,48 @@ const TabThemeSelector = () => {
   }, []);
 
   useEffect(() => {
-    const handleThemeChange = () => {
+    const handleThemeChange = (event) => {
       const currentTheme = themeManager.getCurrentTheme();
-      if (currentTheme) {
-        setCurrentUITheme(currentTheme.name);
-        if (selectedTheme !== 'default') {
-          setSelectedTheme('default');
-          localStorage.setItem(TAB_THEME_STORAGE_KEY, 'default');
-          applyTabThemeWithAnimations('default');
-        } else {
-          applyTabThemeWithAnimations('default');
-        }
+      if (!currentTheme) return;
+
+      setCurrentUITheme(currentTheme.name);
+
+      const source = event?.detail?.source;
+      // Preset/sync ya definen nodeterm_tab_theme: respetarlo y reaplicar.
+      // Solo al cambiar el tema UI a mano (source=user / sin source) se vuelve a default.
+      if (source === 'preset' || source === 'sync') {
+        const savedTheme = localStorage.getItem(TAB_THEME_STORAGE_KEY) || 'default';
+        setSelectedTheme(savedTheme);
+        applyTabThemeWithAnimations(savedTheme);
+        return;
+      }
+
+      if (selectedTheme !== 'default') {
+        setSelectedTheme('default');
+        localStorage.setItem(TAB_THEME_STORAGE_KEY, 'default');
+        applyTabThemeWithAnimations('default');
+      } else {
+        applyTabThemeWithAnimations('default');
       }
     };
     window.addEventListener('theme-changed', handleThemeChange);
     return () => window.removeEventListener('theme-changed', handleThemeChange);
   }, [selectedTheme]);
 
+  useEffect(() => {
+    const handleTabThemeChanged = (event) => {
+      const themeName = typeof event?.detail === 'string' ? event.detail : event?.detail?.theme;
+      if (!themeName) return;
+      setSelectedTheme(themeName);
+      applyTabThemeWithAnimations(themeName);
+    };
+    window.addEventListener('tab-theme-changed', handleTabThemeChanged);
+    return () => window.removeEventListener('tab-theme-changed', handleTabThemeChanged);
+  }, []);
+
   const applyTabThemeWithAnimations = (themeName) => {
+    // applyTabTheme ya incluye generateAdvancedCSS
     applyTabTheme(themeName);
-    if (themeName !== 'default') {
-      const theme = tabThemes[themeName];
-      if (theme) {
-        const tabStyleElement = document.getElementById('tab-theme-styles');
-        if (tabStyleElement) {
-          tabStyleElement.textContent += generateAdvancedCSS(themeName, theme.styles);
-        }
-      }
-    }
   };
 
   const handleThemeSelect = (themeName) => {

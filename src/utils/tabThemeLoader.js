@@ -1,5 +1,7 @@
 // Utilidad para cargar y aplicar el tema de pestañas al iniciar la aplicación
 
+import { generateAdvancedCSS } from './tabThemeStyles.js';
+
 const TAB_THEME_STORAGE_KEY = 'nodeterm_tab_theme';
 const TAB_LAYOUT_STORAGE_KEY = 'nodeterm_tab_layout';
 
@@ -168,18 +170,20 @@ const tabThemes = {
 
   minimalist: {
     name: 'Minimalista',
-    description: 'Líneas limpias y elegantes',
+    description: 'Diseño limpio y simple',
     styles: {
-      '--ui-tab-bg': '#ffffff',
-      '--ui-tab-active-bg': '#f8f9fa',
-      '--ui-tab-hover-bg': '#f1f3f4',
-      '--ui-tab-text': '#495057',
-      '--ui-tab-active-text': '#212529',
-      '--ui-tab-border': '#dee2e6',
-      '--ui-tab-close-hover': '#dc3545',
+      '--ui-tab-bg': 'transparent',
+      '--ui-tab-active-bg': 'transparent',
+      '--ui-tab-hover-bg': 'rgba(255,255,255,0.04)',
+      '--ui-tab-text': 'var(--text-color, #88c0d0)',
+      '--ui-tab-active-text': 'var(--primary-color, #88c0d0)',
+      '--ui-tab-border': 'transparent',
+      '--ui-tab-close-hover': '#bf616a',
       '--tab-border-radius': '0',
       '--tab-box-shadow': 'none',
-      '--tab-transition': 'all 0.2s ease'
+      '--tab-transition': 'all 0.2s ease',
+      '--tab-border-bottom': '2px solid transparent',
+      '--tab-active-border-bottom': '2px solid var(--primary-color, #88c0d0)'
     }
   },
 
@@ -1678,13 +1682,14 @@ export const applyTabTheme = (themeName) => {
   const theme = tabThemes[themeName];
   if (!theme) return;
 
-  // Buscar o crear el elemento de estilo para las pestañas
+  // Buscar o crear el elemento de estilo para las pestañas.
+  // Siempre al final de <head> para ganar a dynamic-theme-styles en las vars :root.
   let tabStyleElement = document.getElementById('tab-theme-styles');
   if (!tabStyleElement) {
     tabStyleElement = document.createElement('style');
     tabStyleElement.id = 'tab-theme-styles';
-    document.head.appendChild(tabStyleElement);
   }
+  document.head.appendChild(tabStyleElement);
 
   let css = '';
 
@@ -1728,6 +1733,7 @@ export const applyTabTheme = (themeName) => {
         box-shadow: var(--tab-box-shadow, none) !important;
         transition: var(--tab-transition, all 0.2s ease) !important;
         backdrop-filter: var(--tab-backdrop-filter, none) !important;
+        -webkit-backdrop-filter: var(--tab-backdrop-filter, none) !important;
         border-bottom: var(--tab-border-bottom, 1px solid var(--ui-tab-border)) !important;
         clip-path: var(--tab-clip-path, none) !important;
         filter: var(--tab-filter, none) !important;
@@ -1768,6 +1774,7 @@ export const applyTabTheme = (themeName) => {
         color: var(--ui-tab-close-hover) !important;
       }
       ${GROUP_PILL_THEME_CSS}
+      ${generateAdvancedCSS(themeName, styles)}
     `;
   }
 

@@ -603,7 +603,7 @@ export const useThemeManagement = () => {
   );
 
   // Función para actualizar temas desde sincronización
-  const updateThemesFromSync = () => {
+  const updateThemesFromSync = (options = {}) => {
     const updatedStatusBarTheme = localStorage.getItem(STATUSBAR_THEME_STORAGE_KEY) || 'Default Dark';
     const updatedLocalFontFamily = migrateStoredFont(localStorage.getItem(LOCAL_FONT_FAMILY_STORAGE_KEY) || '"FiraCode Nerd Font", monospace');
     const updatedLocalFontSize = localStorage.getItem(LOCAL_FONT_SIZE_STORAGE_KEY);
@@ -693,15 +693,19 @@ export const useThemeManagement = () => {
 
       // Temas
       statusBarThemeManager.applyTheme(updatedStatusBarTheme);
+      const themeSource = options.source || 'sync';
       if (themeManager && updatedUiTheme) {
-        themeManager._applyThemeInternal(updatedUiTheme, false, { preserveSidebarFontColor: true });
+        themeManager._applyThemeInternal(updatedUiTheme, false, {
+          preserveSidebarFontColor: true,
+          source: themeSource
+        });
       }
       applyUILayoutFromStorage();
       themeManager?.refreshTitlebarForCurrentLayout?.();
       // Aplicar tema de iconos si cambió
       window.dispatchEvent(new Event('icon-theme-changed'));
 
-      // Aplicar tema de pestañas
+      // Aplicar tema de pestañas DESPUÉS del UI theme para que no lo pise
       const updatedTabTheme = localStorage.getItem('nodeterm_tab_theme');
       if (updatedTabTheme) {
         applyTabTheme(updatedTabTheme);
@@ -720,7 +724,7 @@ export const useThemeManagement = () => {
     clearSidebarSectionAppearance();
     presetManager.applyPreset(preset);
     setActivePresetId(preset.id);
-    updateThemesFromSync();
+    updateThemesFromSync({ source: 'preset' });
   };
 
   /**
@@ -731,8 +735,9 @@ export const useThemeManagement = () => {
 
   // Listener para actualizaciones de configuración desde sincronización
   useEffect(() => {
-    const handleSettingsUpdate = () => {
-      updateThemesFromSync();
+    const handleSettingsUpdate = (event) => {
+      const source = event?.detail?.source || 'sync';
+      updateThemesFromSync({ source });
       const newPresetId = localStorage.getItem(ACTIVE_PRESET_STORAGE_KEY) || null;
       setActivePresetId(newPresetId);
     };

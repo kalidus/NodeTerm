@@ -99,9 +99,12 @@ describe('Presets de apariencia integrados', () => {
         settings.localLinuxTerminalTheme,
         settings.localDockerTerminalTheme
       ];
+      const localTerminalThemes = terminalThemes.slice(1);
       for (const theme of terminalThemes) {
         assert.ok(themes.has(theme), `${preset.id} terminal ${theme}`);
-        assert.strictEqual(theme, terminalThemes[0], `${preset.id} mezcla terminales`);
+      }
+      for (const theme of localTerminalThemes) {
+        assert.strictEqual(theme, localTerminalThemes[0], `${preset.id} mezcla terminales locales`);
       }
 
       const statusThemes = [
@@ -151,7 +154,7 @@ describe('Presets de apariencia integrados', () => {
         assert.strictEqual(font.role, 'mono', `${preset.id} ${settings[key]} no es mono`);
         assert.strictEqual(settings[key], settings.basicapp_terminal_font_family, preset.id);
       }
-      const expectedMonoSize = preset.id === 'pro-ocean' ? '13' : '14';
+      const expectedMonoSize = preset.id === 'pro-ocean' ? '13' : preset.id === 'nord' ? '15' : '14';
       for (const key of ['basicapp_terminal_font_size', 'basicapp_font_size', 'basicapp_local_terminal_font_size', 'nodeterm_linux_font_size', 'nodeterm_docker_font_size']) {
         assert.strictEqual(settings[key], expectedMonoSize, preset.id);
       }

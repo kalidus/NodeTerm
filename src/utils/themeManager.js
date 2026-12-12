@@ -443,7 +443,9 @@ class ThemeManager {
 
     // Emitir evento global para notificar cambio de tema de forma sincrónica
     if (typeof window !== 'undefined') {
-      window.dispatchEvent(new Event('theme-changed'));
+      window.dispatchEvent(new CustomEvent('theme-changed', {
+        detail: { source: options?.source || 'user', themeName }
+      }));
       this.applyTitlebarColorVars(theme.colors);
       this.applyCheckboxStyles();
     }
