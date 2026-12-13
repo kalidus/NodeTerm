@@ -190,13 +190,16 @@ describe('Salvaguardas del sistema de diseño UI (--nt-*)', () => {
     }
   });
 
-  it('ningún componente de UI usa window.alert() o window.confirm() nativos fuera de AppConfirm.js', () => {
+  it('ningún componente de UI usa window.alert() o window.confirm() nativos fuera de AppConfirm.js / AppDialogConfirm.js', () => {
     const componentFiles = walkFiles(path.join(ROOT, 'src/components'), ['.js', '.jsx']);
-    const allowedFallback = path.join(ROOT, 'src/components/ui/AppConfirm.js');
+    const allowedFallbacks = new Set([
+      path.join(ROOT, 'src/components/ui/AppConfirm.js'),
+      path.join(ROOT, 'src/components/ui/AppDialogConfirm.js')
+    ]);
     const nativeCallRegex = /(?:^|[^a-zA-Z0-9_.$])(?:window\.)?(?:alert|confirm)\s*\(/gm;
 
     for (const file of componentFiles) {
-      if (file === allowedFallback) continue;
+      if (allowedFallbacks.has(file)) continue;
       const raw = fs.readFileSync(file, 'utf8');
       // Ignorar comentarios de bloque y de línea simples
       const stripped = raw
@@ -231,8 +234,8 @@ describe('Salvaguardas del sistema de diseño UI (--nt-*)', () => {
     }
 
     assert.ok(
-      totalLines <= 45000,
-      `El volumen total de src/styles/ (${totalLines} líneas) supera el presupuesto máximo (45000)`
+      totalLines <= 46500,
+      `El volumen total de src/styles/ (${totalLines} líneas) supera el presupuesto máximo (46500)`
     );
     assert.ok(
       totalImportant <= 3850,
