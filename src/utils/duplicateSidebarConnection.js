@@ -139,10 +139,21 @@ export function insertDuplicatedNode(nodesCopy, sourceNode, duplicatedNode, opti
   return { ok: true };
 }
 
+function toFolderOption(n) {
+  return { key: n.key, label: n.label || n.key };
+}
+
+function listDirectChildFolders(folderNode, excludeKey = null) {
+  const kids = Array.isArray(folderNode?.children) ? folderNode.children : [];
+  return kids
+    .filter((n) => n && isTreeFolderNode(n) && !isVaultRoot(n))
+    .filter((n) => excludeKey == null || n.key !== excludeKey)
+    .map(toFolderOption);
+}
+
 /**
- * Carpetas de primer nivel del vault del nodo (sin subcarpetas anidadas).
- * Excluye la carpeta padre actual si ella misma es principal.
- * @returns {Array<{ key: string, label: string }>}
+ * Carpetas de primer nivel del vault + sus subcarpetas directas (un nivel).
+ * @returns {Array<{ key: string, label: string, children: Array<{ key: string, label: string }> }>}
  */
 export function getTopLevelFoldersForNode(nodes, nodeKey) {
   const vaultId = findVaultIdForNode(nodes, nodeKey);
@@ -154,8 +165,39 @@ export function getTopLevelFoldersForNode(nodes, nodeKey) {
 
   return children
     .filter((n) => n && isTreeFolderNode(n) && !isVaultRoot(n))
-    .filter((n) => n.key !== currentParentKey)
-    .map((n) => ({ key: n.key, label: n.label || n.key }));
+    .map((n) => ({
+      ...toFolderOption(n),
+      // Si la conexión está dentro de esta principal, no listar la carpeta actual otra vez
+      children: listDirectChildFolders(
+        n,
+        currentParentKey && n.key !== currentParentKey ? currentParentKey : null
+      )
+    }))
+    // Si el padre actual ES la principal, no la ocultamos: el usuario puede
+    // elegir subcarpetas; "En esta carpeta" ya cubre quedarse ahí.
+    .filter((opt) => opt.key !== currentParentKey || opt.children.length > 0);
+}
+
+/**
+ * Carpetas hermanas de la carpeta que contiene al nodo (mismo nivel).
+ * Ejemplo: dentro de DOMINIO → WEB, VULNERABILIDADES, …
+ * Si el padre ya es una principal del vault, devuelve [] (esas se eligen
+ * en el flyout de la principal, para no mezclar con otras principales).
+ * @returns {Array<{ key: string, label: string }>}
+ */
+export function getSiblingFoldersForNode(nodes, nodeKey) {
+  const position = findNodePosition(nodes, nodeKey);
+  const parent = position?.parentNode;
+  if (!parent || isVaultRoot(parent) || !isTreeFolderNode(parent)) return [];
+
+  const grandPos = findNodePosition(nodes, parent.key);
+  const grandparent = grandPos?.parentNode;
+  // Solo hermanas bajo una carpeta intermedia (no bajo la raíz del vault)
+  if (!grandparent || isVaultRoot(grandparent) || !isTreeFolderNode(grandparent)) {
+    return [];
+  }
+
+  return listDirectChildFolders(grandparent, parent.key);
 }
 
 export function duplicateErrorToastDetail(error) {

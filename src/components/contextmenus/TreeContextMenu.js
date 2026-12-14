@@ -4,26 +4,29 @@ import { applyFixedMenuPosition } from '../ui/AppMenu';
 
 const SubMenuItem = ({ item, onClose }) => {
   const [isOpen, setIsOpen] = useState(false);
-  const [flyoutLeft, setFlyoutLeft] = useState(true); // true = opens to right, false = opens to left
-  const [flyoutStyle, setFlyoutStyle] = useState({ top: -5 });
+  // Portal a body + position:fixed: el menú padre usa overflow-x:hidden y recortaba el flyout.
+  const [flyoutStyle, setFlyoutStyle] = useState({ top: 0, left: 0 });
   const itemRef = useRef(null);
   const flyoutRef = useRef(null);
   const timeoutRef = useRef(null);
 
-  const handleMouseEnter = () => {
-    if (timeoutRef.current) clearTimeout(timeoutRef.current);
-    if (itemRef.current) {
-      const rect = itemRef.current.getBoundingClientRect();
-      // If flyout would overflow right edge (approx 220px width), open to the left
-      setFlyoutLeft(rect.right + 220 <= window.innerWidth);
+  const clearCloseTimeout = () => {
+    if (timeoutRef.current) {
+      clearTimeout(timeoutRef.current);
+      timeoutRef.current = null;
     }
+  };
+
+  const handleMouseEnter = () => {
+    clearCloseTimeout();
     setIsOpen(true);
   };
 
   const handleMouseLeave = () => {
+    clearCloseTimeout();
     timeoutRef.current = setTimeout(() => {
       setIsOpen(false);
-    }, 150);
+    }, 180);
   };
 
   useLayoutEffect(() => {
@@ -32,33 +35,111 @@ const SubMenuItem = ({ item, onClose }) => {
     const flyout = flyoutRef.current;
     const parentRect = itemRef.current.getBoundingClientRect();
     const margin = 8;
+    const gap = 2;
+    const width = flyout.offsetWidth || 224;
     const height = flyout.offsetHeight || 0;
-    const maxAvailable = Math.max(0, window.innerHeight - margin * 2);
+    const maxAvailable = Math.max(120, window.innerHeight - margin * 2);
 
-    let top = -5;
-    const absoluteTop = parentRect.top + top;
+    let left = parentRect.right + gap;
+    if (left + width > window.innerWidth - margin) {
+      left = parentRect.left - width - gap;
+    }
+    if (left < margin) left = margin;
+
+    let top = parentRect.top - 5;
     let maxHeight;
 
     if (height > maxAvailable) {
-      top = margin - parentRect.top;
+      top = margin;
       maxHeight = maxAvailable;
-    } else if (absoluteTop + height > window.innerHeight - margin) {
-      top = window.innerHeight - margin - height - parentRect.top;
+    } else if (top + height > window.innerHeight - margin) {
+      top = Math.max(margin, window.innerHeight - margin - height);
     }
-
-    if (parentRect.top + top < margin) {
-      top = margin - parentRect.top;
-      const spaceBelow = window.innerHeight - margin - (parentRect.top + top);
-      if (height > spaceBelow) {
-        maxHeight = Math.max(0, spaceBelow);
-      }
+    if (top < margin) {
+      top = margin;
+      const spaceBelow = window.innerHeight - margin - top;
+      if (height > spaceBelow) maxHeight = Math.max(0, spaceBelow);
     }
 
     setFlyoutStyle({
       top: Math.round(top),
+      left: Math.round(left),
       ...(maxHeight != null ? { maxHeight: Math.round(maxHeight), overflowY: 'auto' } : {})
     });
   }, [isOpen, item.items]);
+
+  useEffect(() => () => clearCloseTimeout(), []);
+
+  const flyout = isOpen && item.items && item.items.length > 0
+    ? ReactDOM.createPortal(
+      <div
+        ref={flyoutRef}
+        className="tree-context-menu tree-submenu-flyout"
+        style={{
+          position: 'fixed',
+          top: flyoutStyle.top,
+          left: flyoutStyle.left,
+          maxHeight: flyoutStyle.maxHeight,
+          overflowY: flyoutStyle.overflowY,
+          zIndex: 1000002
+        }}
+        onMouseEnter={handleMouseEnter}
+        onMouseLeave={handleMouseLeave}
+        onPointerDown={(e) => e.stopPropagation()}
+        onClick={(e) => e.stopPropagation()}
+      >
+        {item.items.map((subItem, idx) => {
+          if (subItem.separator) {
+            return (
+              <div
+                key={`sep-${idx}`}
+                className="menu-separator"
+              />
+            );
+          }
+          if (subItem.items && subItem.items.length > 0) {
+            return <SubMenuItem key={idx} item={subItem} onClose={onClose} />;
+          }
+          const isSubDanger = subItem.className && subItem.className.includes('p-menuitem-danger');
+          return (
+            <div
+              key={idx}
+              className={`tree-menu-item ${subItem.className || ''}`}
+              style={{
+                cursor: subItem.disabled ? 'not-allowed' : 'pointer',
+                opacity: subItem.disabled ? 0.5 : 1,
+                display: 'flex',
+                alignItems: 'center',
+                color: isSubDanger ? 'var(--red-400, #f87171)' : undefined,
+                userSelect: 'none'
+              }}
+              onPointerDown={(e) => e.stopPropagation()}
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                if (subItem.disabled) return;
+                if (typeof onClose === 'function') onClose();
+                if (subItem.command) {
+                  try {
+                    subItem.command({ originalEvent: e, item: subItem });
+                  } catch (err) {
+                    console.error('[TreeContextMenu] Submenu command error:', err);
+                  }
+                }
+              }}
+            >
+              {subItem.icon && <i className={subItem.icon} />}
+              <span>{subItem.label}</span>
+              {subItem.shortcut && (
+                <span className="context-kbd">{subItem.shortcut}</span>
+              )}
+            </div>
+          );
+        })}
+      </div>,
+      document.body
+    )
+    : null;
 
   return (
     <div
@@ -86,72 +167,7 @@ const SubMenuItem = ({ item, onClose }) => {
         <span>{item.label}</span>
       </div>
       <i className="pi pi-angle-right" />
-
-      {isOpen && item.items && item.items.length > 0 && (
-        <div
-          ref={flyoutRef}
-          className="tree-context-menu tree-submenu-flyout"
-          style={{
-            position: 'absolute',
-            top: flyoutStyle.top,
-            maxHeight: flyoutStyle.maxHeight,
-            overflowY: flyoutStyle.overflowY,
-            [flyoutLeft ? 'left' : 'right']: 'calc(100% + 2px)',
-            zIndex: 1000002
-          }}
-          onPointerDown={(e) => e.stopPropagation()}
-          onClick={(e) => e.stopPropagation()}
-        >
-          {item.items.map((subItem, idx) => {
-            if (subItem.separator) {
-              return (
-                <div
-                  key={`sep-${idx}`}
-                  className="menu-separator"
-                />
-              );
-            }
-            if (subItem.items && subItem.items.length > 0) {
-              return <SubMenuItem key={idx} item={subItem} onClose={onClose} />;
-            }
-            const isSubDanger = subItem.className && subItem.className.includes('p-menuitem-danger');
-            return (
-              <div
-                key={idx}
-                className={`tree-menu-item ${subItem.className || ''}`}
-                style={{
-                  cursor: subItem.disabled ? 'not-allowed' : 'pointer',
-                  opacity: subItem.disabled ? 0.5 : 1,
-                  display: 'flex',
-                  alignItems: 'center',
-                  color: isSubDanger ? 'var(--red-400, #f87171)' : undefined,
-                  userSelect: 'none'
-                }}
-                onPointerDown={(e) => e.stopPropagation()}
-                onClick={(e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  if (subItem.disabled) return;
-                  if (typeof onClose === 'function') onClose();
-                  if (subItem.command) {
-                    try {
-                      subItem.command({ originalEvent: e, item: subItem });
-                    } catch (err) {
-                      console.error('[TreeContextMenu] Submenu command error:', err);
-                    }
-                  }
-                }}
-              >
-                {subItem.icon && <i className={subItem.icon} />}
-                <span>{subItem.label}</span>
-                {subItem.shortcut && (
-                  <span className="context-kbd">{subItem.shortcut}</span>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      )}
+      {flyout}
     </div>
   );
 };

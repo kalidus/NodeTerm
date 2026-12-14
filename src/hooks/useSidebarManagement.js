@@ -11,10 +11,75 @@ import { isMultiVaultEnabled } from '../utils/multiVaultFlag';
 import { getActiveConnectionVaultId } from '../utils/activeConnectionVault';
 import { notifyLauncherSessionOpened } from '../utils/launcherSidebarBridge';
 import { appendTab, placeNewTabInOrder } from '../utils/tabOrder';
-import { getTopLevelFoldersForNode } from '../utils/duplicateSidebarConnection';
+import {
+  getTopLevelFoldersForNode,
+  getSiblingFoldersForNode
+} from '../utils/duplicateSidebarConnection';
+
+const DUPLICATE_SIBLING_FLAT_MAX = 20;
 
 function buildDuplicateMenuItems(node, treeNodes, duplicateFn) {
   const topFolders = getTopLevelFoldersForNode(treeNodes, node.key);
+  const siblings = getSiblingFoldersForNode(treeNodes, node.key);
+  const showFlatSiblings = siblings.length > 0 && siblings.length <= DUPLICATE_SIBLING_FLAT_MAX;
+
+  // Si listamos hermanas en plano, la principal que las contiene no debe repetirlas en flyout
+  const siblingKeySet = showFlatSiblings ? new Set(siblings.map((s) => s.key)) : null;
+  const principalWithListedChildren = showFlatSiblings
+    ? topFolders.find((f) => (f.children || []).some((c) => siblingKeySet.has(c.key)))
+    : null;
+
+  const folderItems = [];
+
+  if (showFlatSiblings) {
+    for (const folder of siblings) {
+      folderItems.push({
+        label: folder.label,
+        icon: 'pi pi-folder',
+        command: () => duplicateFn(node, { targetParentKey: folder.key })
+      });
+    }
+    folderItems.push({ separator: true });
+    if (principalWithListedChildren) {
+      folderItems.push({
+        label: `En «${principalWithListedChildren.label}»`,
+        icon: 'pi pi-folder',
+        command: () => duplicateFn(node, { targetParentKey: principalWithListedChildren.key })
+      });
+    }
+  }
+
+  for (const folder of topFolders) {
+    if (principalWithListedChildren && folder.key === principalWithListedChildren.key) {
+      continue;
+    }
+    if (folder.children && folder.children.length > 0) {
+      folderItems.push({
+        label: folder.label,
+        icon: 'pi pi-folder',
+        items: [
+          {
+            label: `En «${folder.label}»`,
+            icon: 'pi pi-folder',
+            command: () => duplicateFn(node, { targetParentKey: folder.key })
+          },
+          { separator: true },
+          ...folder.children.map((child) => ({
+            label: child.label,
+            icon: 'pi pi-folder',
+            command: () => duplicateFn(node, { targetParentKey: child.key })
+          }))
+        ]
+      });
+    } else {
+      folderItems.push({
+        label: folder.label,
+        icon: 'pi pi-folder',
+        command: () => duplicateFn(node, { targetParentKey: folder.key })
+      });
+    }
+  }
+
   return {
     label: 'Duplicar',
     icon: 'pi pi-copy',
@@ -30,11 +95,7 @@ function buildDuplicateMenuItems(node, treeNodes, duplicateFn) {
         icon: 'pi pi-home',
         command: () => duplicateFn(node, { targetParentKey: null })
       },
-      ...topFolders.map((folder) => ({
-        label: folder.label,
-        icon: 'pi pi-folder',
-        command: () => duplicateFn(node, { targetParentKey: folder.key })
-      }))
+      ...(folderItems.length ? [{ separator: true }, ...folderItems] : [])
     ]
   };
 }
