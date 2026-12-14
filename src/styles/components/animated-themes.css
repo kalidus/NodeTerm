@@ -2,10 +2,14 @@
 
 /* Animación para el parpadeo del cursor en el título */
 @keyframes cursorBlink {
-  0%, 50% {
+
+  0%,
+  50% {
     opacity: 1;
   }
-  51%, 100% {
+
+  51%,
+  100% {
     opacity: 0;
   }
 }
@@ -19,9 +23,12 @@
 
 /* Animación Space Station con estrellas cayendo */
 @keyframes spaceStationPulse {
-  0%, 100% {
+
+  0%,
+  100% {
     filter: brightness(1) drop-shadow(0 0 8px rgba(0, 188, 212, 0.3));
   }
+
   50% {
     filter: brightness(1.25) drop-shadow(0 0 16px rgba(0, 188, 212, 0.6));
   }
@@ -32,12 +39,15 @@
     transform: translateY(-100vh) rotate(0deg);
     opacity: 0;
   }
+
   15% {
     opacity: 1;
   }
+
   85% {
     opacity: 1;
   }
+
   100% {
     transform: translateY(100vh) rotate(360deg);
     opacity: 0;
@@ -45,10 +55,13 @@
 }
 
 @keyframes twinklingStars {
-  0%, 100% {
+
+  0%,
+  100% {
     opacity: 0.3;
     transform: scale(1);
   }
+
   50% {
     opacity: 1;
     transform: scale(1.2);
@@ -57,15 +70,20 @@
 
 /* Animación Terminal Hacker con caracteres cayendo */
 @keyframes terminalHackerFlicker {
-  0%, 100% {
+
+  0%,
+  100% {
     filter: brightness(1) drop-shadow(0 0 6px #00ff00);
   }
+
   25% {
     filter: brightness(1.25) drop-shadow(0 0 14px #00ff00);
   }
+
   50% {
     filter: brightness(0.85) drop-shadow(0 0 4px #00ff00);
   }
+
   75% {
     filter: brightness(1.35) drop-shadow(0 0 18px #00ff00);
   }
@@ -76,12 +94,15 @@
     transform: translateY(-100vh);
     opacity: 0;
   }
+
   10% {
     opacity: 1;
   }
+
   90% {
     opacity: 1;
   }
+
   100% {
     transform: translateY(100vh);
     opacity: 0;
@@ -89,22 +110,28 @@
 }
 
 @keyframes glitchEffect {
-  0%, 100% {
+
+  0%,
+  100% {
     transform: translate(0);
     filter: hue-rotate(0deg);
   }
+
   20% {
     transform: translate(-2px, 2px);
     filter: hue-rotate(90deg);
   }
+
   40% {
     transform: translate(-2px, -2px);
     filter: hue-rotate(180deg);
   }
+
   60% {
     transform: translate(2px, 2px);
     filter: hue-rotate(270deg);
   }
+
   80% {
     transform: translate(2px, -2px);
     filter: hue-rotate(360deg);
@@ -113,22 +140,29 @@
 
 /* Animación Cyberpunk 2077 con efectos de neón */
 @keyframes cyberpunkGlow {
-  0%, 100% {
+
+  0%,
+  100% {
     filter: brightness(1) drop-shadow(0 0 10px #fcee21);
   }
+
   33% {
     filter: brightness(1.3) drop-shadow(0 0 20px #ff0080);
   }
+
   66% {
     filter: brightness(1.15) drop-shadow(0 0 15px #7928ca);
   }
 }
 
 @keyframes neonPulse {
-  0%, 100% {
+
+  0%,
+  100% {
     text-shadow: 0 0 5px currentColor, 0 0 10px currentColor, 0 0 15px currentColor;
     filter: brightness(1);
   }
+
   50% {
     text-shadow: 0 0 10px currentColor, 0 0 20px currentColor, 0 0 30px currentColor;
     filter: brightness(1.5);
@@ -139,16 +173,20 @@
   0% {
     background-position: -200% center;
   }
+
   100% {
     background-position: 200% center;
   }
 }
 
 @keyframes particleFloat {
-  0%, 100% {
+
+  0%,
+  100% {
     transform: translateY(0px) rotate(0deg);
     opacity: 0.7;
   }
+
   50% {
     transform: translateY(-10px) rotate(180deg);
     opacity: 1;
@@ -157,15 +195,20 @@
 
 /* Animación Matrix pulso de fondo */
 @keyframes matrixPulse {
-  0%, 100% {
+
+  0%,
+  100% {
     filter: brightness(1) drop-shadow(0 0 6px #00ff41);
   }
+
   25% {
     filter: brightness(1.2) drop-shadow(0 0 12px #00ff41);
   }
+
   50% {
     filter: brightness(0.85) drop-shadow(0 0 4px #00ff41);
   }
+
   75% {
     filter: brightness(1.3) drop-shadow(0 0 16px #00ff41);
   }
@@ -178,22 +221,27 @@
     opacity: 0;
     text-shadow: 0 0 5px #00ff41, 0 0 10px #00ff41, 0 0 15px #00ff41;
   }
+
   5% {
     opacity: 1;
     text-shadow: 0 0 10px #00ff41, 0 0 20px #00ff41, 0 0 30px #00ff41;
   }
+
   15% {
     opacity: 1;
     text-shadow: 0 0 8px #00ff41, 0 0 16px #00ff41, 0 0 24px #00ff41;
   }
+
   85% {
     opacity: 0.8;
     text-shadow: 0 0 6px #00ff41, 0 0 12px #00ff41, 0 0 18px #00ff41;
   }
+
   95% {
     opacity: 0.3;
     text-shadow: 0 0 3px #00ff41, 0 0 6px #00ff41, 0 0 9px #00ff41;
   }
+
   100% {
     transform: translateY(50px);
     opacity: 0;
@@ -207,22 +255,27 @@
     opacity: 0;
     text-shadow: 0 0 8px #0080ff, 0 0 16px #0080ff, 0 0 24px #0080ff, 0 0 32px #0080ff;
   }
+
   5% {
     opacity: 1;
     text-shadow: 0 0 12px #0080ff, 0 0 24px #0080ff, 0 0 36px #0080ff, 0 0 48px #0080ff;
   }
+
   15% {
     opacity: 1;
     text-shadow: 0 0 10px #0080ff, 0 0 20px #0080ff, 0 0 30px #0080ff, 0 0 40px #0080ff;
   }
+
   85% {
     opacity: 0.9;
     text-shadow: 0 0 8px #0080ff, 0 0 16px #0080ff, 0 0 24px #0080ff, 0 0 32px #0080ff;
   }
+
   95% {
     opacity: 0.4;
     text-shadow: 0 0 4px #0080ff, 0 0 8px #0080ff, 0 0 12px #0080ff, 0 0 16px #0080ff;
   }
+
   100% {
     transform: translateY(50px);
     opacity: 0;
@@ -232,15 +285,20 @@
 
 /* Animación Quantum Flux */
 @keyframes quantumFlux {
-  0%, 100% {
+
+  0%,
+  100% {
     filter: brightness(1) drop-shadow(0 0 10px #8b5cf6);
   }
+
   25% {
     filter: brightness(1.3) drop-shadow(0 0 20px #a78bfa);
   }
+
   50% {
     filter: brightness(1.1) drop-shadow(0 0 14px #8b5cf6);
   }
+
   75% {
     filter: brightness(1.35) drop-shadow(0 0 24px #a78bfa);
   }
@@ -248,9 +306,12 @@
 
 /* Animación Holographic */
 @keyframes holographicShimmerPulse {
-  0%, 100% {
+
+  0%,
+  100% {
     filter: brightness(1) drop-shadow(0 0 12px rgba(0, 212, 255, 0.4));
   }
+
   50% {
     filter: brightness(1.3) drop-shadow(0 0 22px rgba(0, 212, 255, 0.6));
   }
@@ -258,9 +319,12 @@
 
 /* Animación Cyber Grid */
 @keyframes cyberGridPulse {
-  0%, 100% {
+
+  0%,
+  100% {
     filter: brightness(1) drop-shadow(0 0 10px #00ff88);
   }
+
   50% {
     filter: brightness(1.3) drop-shadow(0 0 20px #00ff88);
   }
@@ -268,15 +332,20 @@
 
 /* Animación Neon Aurora */
 @keyframes neonAurora {
-  0%, 100% {
+
+  0%,
+  100% {
     filter: brightness(1) drop-shadow(0 0 12px #ff6b9d);
   }
+
   25% {
     filter: brightness(1.3) drop-shadow(0 0 22px #ff8bb3);
   }
+
   50% {
     filter: brightness(1.1) drop-shadow(0 0 16px #ff6b9d);
   }
+
   75% {
     filter: brightness(1.35) drop-shadow(0 0 26px #ff8bb3);
   }
@@ -284,12 +353,16 @@
 
 /* Animación Plasma */
 @keyframes plasmaFlow {
-  0%, 100% {
+
+  0%,
+  100% {
     filter: brightness(1) drop-shadow(0 0 12px #ff0080);
   }
+
   33% {
     filter: brightness(1.35) drop-shadow(0 0 22px #ff3399);
   }
+
   66% {
     filter: brightness(1.2) drop-shadow(0 0 18px #ff0080);
   }
@@ -462,49 +535,90 @@
   z-index: 1000;
 }
 
-/* === METEOR SHOWER ANIMATION === */
-.title-bar[data-animation="meteor-shower"] {
+/* === PARTICLE RAIN / SHOWER ANIMATIONS (Base parametrizada) === */
+.title-bar:is([data-animation="meteor-shower"],
+  [data-animation="fire-storm"],
+  [data-animation="emerald-rain"],
+  [data-animation="purple-nebula"],
+  [data-animation="golden-galaxy"],
+  [data-animation="crimson-comet"],
+  [data-animation="arctic-aurora"],
+  [data-animation="cosmic-storm"],
+  [data-animation="solar-flare"]) {
   position: relative;
   overflow: hidden;
-  background: radial-gradient(circle at 20% 20%, #1a2333 0%, #0b1220 70%) !important;
+  background: var(--pt-bg) !important;
 }
 
-.title-bar[data-animation="meteor-shower"]::before {
+.title-bar:is([data-animation="meteor-shower"],
+  [data-animation="fire-storm"],
+  [data-animation="emerald-rain"],
+  [data-animation="purple-nebula"],
+  [data-animation="golden-galaxy"],
+  [data-animation="crimson-comet"],
+  [data-animation="arctic-aurora"],
+  [data-animation="cosmic-storm"],
+  [data-animation="solar-flare"])::before {
   content: '';
   position: absolute;
   inset: 0;
   background-image:
-    radial-gradient(2px 2px at 10% 10%, rgba(121, 184, 255, 0.7), transparent),
-    radial-gradient(2px 2px at 40% 30%, rgba(200, 220, 255, 0.6), transparent),
-    radial-gradient(1px 1px at 70% 20%, rgba(121, 184, 255, 0.8), transparent),
-    radial-gradient(1px 1px at 30% 60%, rgba(200, 220, 255, 0.5), transparent),
-    linear-gradient(45deg, rgba(121, 184, 255, 0.25) 0%, rgba(121, 184, 255, 0) 60%);
+    radial-gradient(2px 2px at 10% 10%, var(--p1), transparent),
+    radial-gradient(2px 2px at 40% 30%, var(--p2), transparent),
+    radial-gradient(1px 1px at 70% 20%, var(--p3), transparent),
+    radial-gradient(1px 1px at 30% 60%, var(--p4), transparent),
+    linear-gradient(45deg, var(--p-grad) 0%, transparent 60%);
   background-repeat: no-repeat;
   background-size: 2px 2px, 2px 2px, 1px 1px, 1px 1px, 200% 200%;
-  animation: particle-fall 5s linear infinite;
+  animation: particle-fall var(--p-dur, 5s) linear infinite;
   pointer-events: none;
   z-index: 1000;
+  filter: var(--p-filter, none);
 }
 
-.title-bar[data-animation="meteor-shower"]::after {
+.title-bar:is([data-animation="meteor-shower"],
+  [data-animation="fire-storm"],
+  [data-animation="emerald-rain"],
+  [data-animation="purple-nebula"],
+  [data-animation="golden-galaxy"],
+  [data-animation="crimson-comet"],
+  [data-animation="arctic-aurora"],
+  [data-animation="cosmic-storm"],
+  [data-animation="solar-flare"])::after {
   content: '';
   position: absolute;
   inset: 0;
   background-image:
-    radial-gradient(1px 1px at 80% 40%, rgba(121, 184, 255, 0.6), transparent),
-    radial-gradient(2px 2px at 20% 80%, rgba(200, 220, 255, 0.4), transparent),
-    radial-gradient(1px 1px at 60% 10%, rgba(121, 184, 255, 0.7), transparent);
+    radial-gradient(1px 1px at 80% 40%, var(--p5), transparent),
+    radial-gradient(2px 2px at 20% 80%, var(--p6), transparent),
+    radial-gradient(1px 1px at 60% 10%, var(--p7), transparent);
   background-repeat: no-repeat;
   background-size: 1px 1px, 2px 2px, 1px 1px;
-  animation: particle-fall-delayed 7s linear infinite 1s;
+  animation: particle-fall-delayed var(--p-dur2, 7s) linear infinite var(--p-delay, 1s);
   pointer-events: none;
   z-index: 1000;
+}
+
+.title-bar[data-animation="meteor-shower"] {
+  --pt-bg: radial-gradient(circle at 20% 20%, #1a2333 0%, #0b1220 70%);
+  --p1: rgba(121, 184, 255, 0.7);
+  --p2: rgba(200, 220, 255, 0.6);
+  --p3: rgba(121, 184, 255, 0.8);
+  --p4: rgba(200, 220, 255, 0.5);
+  --p-grad: rgba(121, 184, 255, 0.25);
+  --p5: rgba(121, 184, 255, 0.6);
+  --p6: rgba(200, 220, 255, 0.4);
+  --p7: rgba(121, 184, 255, 0.7);
+  --p-dur: 5s;
+  --p-dur2: 7s;
+  --p-delay: 1s;
 }
 
 @keyframes particle-fall {
   0% {
     background-position: 10% 10%, 40% 30%, 70% 20%, 30% 60%, 0% 0%;
   }
+
   100% {
     background-position: 110% 110%, 140% 130%, 170% 120%, 130% 160%, 0% 0%;
   }
@@ -514,6 +628,7 @@
   0% {
     background-position: 80% 40%, 20% 80%, 60% 10%;
   }
+
   100% {
     background-position: 180% 140%, 120% 180%, 160% 110%;
   }
@@ -660,58 +775,57 @@
 }
 
 /* Efectos adicionales para el buscador en temas animados */
+.search-input[data-animation] {
+  border-color: var(--si-border) !important;
+  box-shadow: var(--si-shadow) !important;
+  transition: background-color var(--si-dur, 0.3s) ease, border-color var(--si-dur, 0.3s) ease, color var(--si-dur, 0.3s) ease, opacity var(--si-dur, 0.3s) ease, box-shadow var(--si-dur, 0.3s) ease, transform var(--si-dur, 0.3s) ease !important;
+}
+
 .search-input[data-animation="space-station"] {
-  border-color: #00bcd4 !important;
-  box-shadow: 0 0 10px rgba(0, 188, 212, 0.3) !important;
-  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, opacity 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease !important;
+  --si-border: #00bcd4;
+  --si-shadow: 0 0 10px rgba(0, 188, 212, 0.3);
 }
 
 .search-input[data-animation="terminal-hacker"] {
-  border-color: #00ff00 !important;
-  box-shadow: 0 0 10px rgba(0, 255, 0, 0.3) !important;
-  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease !important;
+  --si-border: #00ff00;
+  --si-shadow: 0 0 10px rgba(0, 255, 0, 0.3);
+  --si-dur: 0.2s;
 }
 
 .search-input[data-animation="cyberpunk"] {
-  border-color: #fcee21 !important;
-  box-shadow: 0 0 15px rgba(252, 238, 33, 0.4) !important;
-  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, opacity 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease !important;
+  --si-border: #fcee21;
+  --si-shadow: 0 0 15px rgba(252, 238, 33, 0.4);
 }
 
 .search-input[data-animation="matrix"] {
-  border-color: #00ff41 !important;
-  box-shadow: 0 0 10px rgba(0, 255, 65, 0.3) !important;
-  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease !important;
+  --si-border: #00ff41;
+  --si-shadow: 0 0 10px rgba(0, 255, 65, 0.3);
+  --si-dur: 0.2s;
 }
 
 .search-input[data-animation="quantum-flux"] {
-  border-color: #8b5cf6 !important;
-  box-shadow: 0 0 20px rgba(139, 92, 246, 0.4) !important;
-  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, opacity 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease !important;
+  --si-border: #8b5cf6;
+  --si-shadow: 0 0 20px rgba(139, 92, 246, 0.4);
 }
 
 .search-input[data-animation="holographic"] {
-  border-color: #00d4ff !important;
-  box-shadow: 0 0 20px rgba(0, 212, 255, 0.4) !important;
-  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, opacity 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease !important;
+  --si-border: #00d4ff;
+  --si-shadow: 0 0 20px rgba(0, 212, 255, 0.4);
 }
 
 .search-input[data-animation="cyber-grid"] {
-  border-color: #00ff88 !important;
-  box-shadow: 0 0 15px rgba(0, 255, 136, 0.4) !important;
-  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, opacity 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease !important;
+  --si-border: #00ff88;
+  --si-shadow: 0 0 15px rgba(0, 255, 136, 0.4);
 }
 
 .search-input[data-animation="neon-aurora"] {
-  border-color: #ff6b9d !important;
-  box-shadow: 0 0 20px rgba(255, 107, 157, 0.4) !important;
-  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, opacity 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease !important;
+  --si-border: #ff6b9d;
+  --si-shadow: 0 0 20px rgba(255, 107, 157, 0.4);
 }
 
 .search-input[data-animation="plasma"] {
-  border-color: #ff0080 !important;
-  box-shadow: 0 0 20px rgba(255, 0, 128, 0.4) !important;
-  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, opacity 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease !important;
+  --si-border: #ff0080;
+  --si-shadow: 0 0 20px rgba(255, 0, 128, 0.4);
 }
 
 /* Efectos de hover para el buscador */
@@ -809,6 +923,7 @@
 
 /* Responsive animations - reducir animaciones en dispositivos con preferencia de movimiento reducido */
 @media (prefers-reduced-motion: reduce) {
+
   [data-animation],
   [data-animation]::before,
   [data-animation]::after,
@@ -838,392 +953,205 @@
    NUEVOS TEMAS BASADOS EN METEOR SHOWER
    ======================================== */
 
-/* === 1. FIRE STORM - Tormenta de Fuego === */
 .title-bar[data-animation="fire-storm"] {
-  position: relative;
-  overflow: hidden;
-  background: radial-gradient(circle at 20% 20%, #2d1410 0%, #0d0604 70%) !important;
+  --pt-bg: radial-gradient(circle at 20% 20%, #2d1410 0%, #0d0604 70%);
+  --p1: rgba(255, 87, 34, 0.9);
+  --p2: rgba(255, 152, 0, 0.8);
+  --p3: rgba(255, 193, 7, 0.9);
+  --p4: rgba(255, 87, 34, 0.7);
+  --p-grad: rgba(255, 87, 34, 0.3);
+  --p5: rgba(255, 193, 7, 0.8);
+  --p6: rgba(255, 152, 0, 0.6);
+  --p7: rgba(255, 87, 34, 0.9);
+  --p-dur: 4s;
+  --p-dur2: 5.5s;
+  --p-delay: 0.8s;
+  --p-filter: blur(0.5px);
 }
 
-.title-bar[data-animation="fire-storm"]::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background-image:
-    radial-gradient(2px 2px at 10% 10%, rgba(255, 87, 34, 0.9), transparent),
-    radial-gradient(2px 2px at 40% 30%, rgba(255, 152, 0, 0.8), transparent),
-    radial-gradient(1px 1px at 70% 20%, rgba(255, 193, 7, 0.9), transparent),
-    radial-gradient(1px 1px at 30% 60%, rgba(255, 87, 34, 0.7), transparent),
-    linear-gradient(45deg, rgba(255, 87, 34, 0.3) 0%, rgba(255, 87, 34, 0) 60%);
-  background-repeat: no-repeat;
-  background-size: 2px 2px, 2px 2px, 1px 1px, 1px 1px, 200% 200%;
-  animation: particle-fall 4s linear infinite;
-  pointer-events: none;
-  z-index: 1000;
-  filter: blur(0.5px);
-}
-
-.title-bar[data-animation="fire-storm"]::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background-image:
-    radial-gradient(1px 1px at 80% 40%, rgba(255, 193, 7, 0.8), transparent),
-    radial-gradient(2px 2px at 20% 80%, rgba(255, 152, 0, 0.6), transparent),
-    radial-gradient(1px 1px at 60% 10%, rgba(255, 87, 34, 0.9), transparent);
-  background-repeat: no-repeat;
-  background-size: 1px 1px, 2px 2px, 1px 1px;
-  animation: particle-fall-delayed 5.5s linear infinite 0.8s;
-  pointer-events: none;
-  z-index: 1000;
-}
-
-/* === 2. EMERALD RAIN - Lluvia Esmeralda === */
 .title-bar[data-animation="emerald-rain"] {
-  position: relative;
-  overflow: hidden;
-  background: radial-gradient(circle at 20% 20%, #0d2d1f 0%, #040d08 70%) !important;
+  --pt-bg: radial-gradient(circle at 20% 20%, #0d2d1f 0%, #040d08 70%);
+  --p1: rgba(0, 230, 118, 0.9);
+  --p2: rgba(29, 233, 182, 0.8);
+  --p3: rgba(0, 200, 83, 0.9);
+  --p4: rgba(102, 255, 179, 0.7);
+  --p-grad: rgba(0, 230, 118, 0.25);
+  --p5: rgba(29, 233, 182, 0.8);
+  --p6: rgba(102, 255, 179, 0.6);
+  --p7: rgba(0, 230, 118, 0.9);
+  --p-dur: 5.5s;
+  --p-dur2: 7.5s;
+  --p-delay: 1.2s;
 }
 
-.title-bar[data-animation="emerald-rain"]::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background-image:
-    radial-gradient(2px 2px at 10% 10%, rgba(0, 230, 118, 0.9), transparent),
-    radial-gradient(2px 2px at 40% 30%, rgba(29, 233, 182, 0.8), transparent),
-    radial-gradient(1px 1px at 70% 20%, rgba(0, 200, 83, 0.9), transparent),
-    radial-gradient(1px 1px at 30% 60%, rgba(102, 255, 179, 0.7), transparent),
-    linear-gradient(45deg, rgba(0, 230, 118, 0.25) 0%, rgba(0, 230, 118, 0) 60%);
-  background-repeat: no-repeat;
-  background-size: 2px 2px, 2px 2px, 1px 1px, 1px 1px, 200% 200%;
-  animation: particle-fall 5.5s linear infinite;
-  pointer-events: none;
-  z-index: 1000;
-}
-
-.title-bar[data-animation="emerald-rain"]::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background-image:
-    radial-gradient(1px 1px at 80% 40%, rgba(29, 233, 182, 0.8), transparent),
-    radial-gradient(2px 2px at 20% 80%, rgba(102, 255, 179, 0.6), transparent),
-    radial-gradient(1px 1px at 60% 10%, rgba(0, 230, 118, 0.9), transparent);
-  background-repeat: no-repeat;
-  background-size: 1px 1px, 2px 2px, 1px 1px;
-  animation: particle-fall-delayed 7.5s linear infinite 1.2s;
-  pointer-events: none;
-  z-index: 1000;
-}
-
-/* === 3. PURPLE NEBULA - Nebulosa Púrpura === */
 .title-bar[data-animation="purple-nebula"] {
-  position: relative;
-  overflow: hidden;
-  background: radial-gradient(circle at 20% 20%, #2d1a33 0%, #0d0612 70%) !important;
+  --pt-bg: radial-gradient(circle at 20% 20%, #2d1a33 0%, #0d0612 70%);
+  --p1: rgba(156, 39, 176, 0.9);
+  --p2: rgba(186, 104, 200, 0.8);
+  --p3: rgba(233, 30, 99, 0.9);
+  --p4: rgba(171, 71, 188, 0.7);
+  --p-grad: rgba(156, 39, 176, 0.3);
+  --p5: rgba(186, 104, 200, 0.8);
+  --p6: rgba(233, 30, 99, 0.6);
+  --p7: rgba(156, 39, 176, 0.9);
+  --p-dur: 6s;
+  --p-dur2: 8s;
+  --p-delay: 1.5s;
+  --p-filter: blur(0.8px);
 }
 
-.title-bar[data-animation="purple-nebula"]::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background-image:
-    radial-gradient(2px 2px at 10% 10%, rgba(156, 39, 176, 0.9), transparent),
-    radial-gradient(2px 2px at 40% 30%, rgba(186, 104, 200, 0.8), transparent),
-    radial-gradient(1px 1px at 70% 20%, rgba(233, 30, 99, 0.9), transparent),
-    radial-gradient(1px 1px at 30% 60%, rgba(171, 71, 188, 0.7), transparent),
-    linear-gradient(45deg, rgba(156, 39, 176, 0.3) 0%, rgba(156, 39, 176, 0) 60%);
-  background-repeat: no-repeat;
-  background-size: 2px 2px, 2px 2px, 1px 1px, 1px 1px, 200% 200%;
-  animation: particle-fall 6s linear infinite;
-  pointer-events: none;
-  z-index: 1000;
-  filter: blur(0.8px);
-}
-
-.title-bar[data-animation="purple-nebula"]::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background-image:
-    radial-gradient(1px 1px at 80% 40%, rgba(186, 104, 200, 0.8), transparent),
-    radial-gradient(2px 2px at 20% 80%, rgba(233, 30, 99, 0.6), transparent),
-    radial-gradient(1px 1px at 60% 10%, rgba(156, 39, 176, 0.9), transparent);
-  background-repeat: no-repeat;
-  background-size: 1px 1px, 2px 2px, 1px 1px;
-  animation: particle-fall-delayed 8s linear infinite 1.5s;
-  pointer-events: none;
-  z-index: 1000;
-}
-
-/* === 4. GOLDEN GALAXY - Galaxia Dorada === */
 .title-bar[data-animation="golden-galaxy"] {
-  position: relative;
-  overflow: hidden;
-  background: radial-gradient(circle at 20% 20%, #2d2410 0%, #0d0a04 70%) !important;
+  --pt-bg: radial-gradient(circle at 20% 20%, #2d2410 0%, #0d0a04 70%);
+  --p1: rgba(255, 215, 0, 0.9);
+  --p2: rgba(255, 193, 7, 0.8);
+  --p3: rgba(255, 235, 59, 0.9);
+  --p4: rgba(255, 202, 40, 0.7);
+  --p-grad: rgba(255, 215, 0, 0.25);
+  --p5: rgba(255, 193, 7, 0.8);
+  --p6: rgba(255, 235, 59, 0.6);
+  --p7: rgba(255, 215, 0, 0.9);
+  --p-dur: 5s;
+  --p-dur2: 7s;
+  --p-delay: 1s;
 }
 
-.title-bar[data-animation="golden-galaxy"]::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background-image:
-    radial-gradient(2px 2px at 10% 10%, rgba(255, 215, 0, 0.9), transparent),
-    radial-gradient(2px 2px at 40% 30%, rgba(255, 193, 7, 0.8), transparent),
-    radial-gradient(1px 1px at 70% 20%, rgba(255, 235, 59, 0.9), transparent),
-    radial-gradient(1px 1px at 30% 60%, rgba(255, 202, 40, 0.7), transparent),
-    linear-gradient(45deg, rgba(255, 215, 0, 0.25) 0%, rgba(255, 215, 0, 0) 60%);
-  background-repeat: no-repeat;
-  background-size: 2px 2px, 2px 2px, 1px 1px, 1px 1px, 200% 200%;
-  animation: particle-fall 5s linear infinite;
-  pointer-events: none;
-  z-index: 1000;
-}
-
-.title-bar[data-animation="golden-galaxy"]::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background-image:
-    radial-gradient(1px 1px at 80% 40%, rgba(255, 193, 7, 0.8), transparent),
-    radial-gradient(2px 2px at 20% 80%, rgba(255, 235, 59, 0.6), transparent),
-    radial-gradient(1px 1px at 60% 10%, rgba(255, 215, 0, 0.9), transparent);
-  background-repeat: no-repeat;
-  background-size: 1px 1px, 2px 2px, 1px 1px;
-  animation: particle-fall-delayed 7s linear infinite 1s;
-  pointer-events: none;
-  z-index: 1000;
-}
-
-/* === 5. CRIMSON COMET - Cometa Carmesí === */
 .title-bar[data-animation="crimson-comet"] {
-  position: relative;
-  overflow: hidden;
-  background: radial-gradient(circle at 20% 20%, #330d1a 0%, #0d0406 70%) !important;
+  --pt-bg: radial-gradient(circle at 20% 20%, #330d1a 0%, #0d0406 70%);
+  --p1: rgba(220, 20, 60, 0.9);
+  --p2: rgba(255, 105, 180, 0.8);
+  --p3: rgba(199, 21, 133, 0.9);
+  --p4: rgba(255, 182, 193, 0.7);
+  --p-grad: rgba(220, 20, 60, 0.3);
+  --p5: rgba(255, 105, 180, 0.8);
+  --p6: rgba(255, 182, 193, 0.6);
+  --p7: rgba(220, 20, 60, 0.9);
+  --p-dur: 4.5s;
+  --p-dur2: 6.5s;
+  --p-delay: 1s;
 }
 
-.title-bar[data-animation="crimson-comet"]::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background-image:
-    radial-gradient(2px 2px at 10% 10%, rgba(220, 20, 60, 0.9), transparent),
-    radial-gradient(2px 2px at 40% 30%, rgba(255, 105, 180, 0.8), transparent),
-    radial-gradient(1px 1px at 70% 20%, rgba(199, 21, 133, 0.9), transparent),
-    radial-gradient(1px 1px at 30% 60%, rgba(255, 182, 193, 0.7), transparent),
-    linear-gradient(45deg, rgba(220, 20, 60, 0.3) 0%, rgba(220, 20, 60, 0) 60%);
-  background-repeat: no-repeat;
-  background-size: 2px 2px, 2px 2px, 1px 1px, 1px 1px, 200% 200%;
-  animation: particle-fall 4.5s linear infinite;
-  pointer-events: none;
-  z-index: 1000;
-}
-
-.title-bar[data-animation="crimson-comet"]::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background-image:
-    radial-gradient(1px 1px at 80% 40%, rgba(255, 105, 180, 0.8), transparent),
-    radial-gradient(2px 2px at 20% 80%, rgba(255, 182, 193, 0.6), transparent),
-    radial-gradient(1px 1px at 60% 10%, rgba(220, 20, 60, 0.9), transparent);
-  background-repeat: no-repeat;
-  background-size: 1px 1px, 2px 2px, 1px 1px;
-  animation: particle-fall-delayed 6.5s linear infinite 1s;
-  pointer-events: none;
-  z-index: 1000;
-}
-
-/* === 6. ARCTIC AURORA - Aurora Ártica === */
 .title-bar[data-animation="arctic-aurora"] {
-  position: relative;
-  overflow: hidden;
-  background: radial-gradient(circle at 20% 20%, #0d1f2d 0%, #040a0d 70%) !important;
+  --pt-bg: radial-gradient(circle at 20% 20%, #0d1f2d 0%, #040a0d 70%);
+  --p1: rgba(0, 255, 255, 0.9);
+  --p2: rgba(127, 255, 212, 0.8);
+  --p3: rgba(64, 224, 208, 0.9);
+  --p4: rgba(175, 238, 238, 0.7);
+  --p-grad: rgba(0, 255, 255, 0.25);
+  --p5: rgba(127, 255, 212, 0.8);
+  --p6: rgba(175, 238, 238, 0.6);
+  --p7: rgba(0, 255, 255, 0.9);
+  --p-dur: 6s;
+  --p-dur2: 8s;
+  --p-delay: 1.3s;
+  --p-filter: blur(0.6px);
 }
 
-.title-bar[data-animation="arctic-aurora"]::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background-image:
-    radial-gradient(2px 2px at 10% 10%, rgba(0, 255, 255, 0.9), transparent),
-    radial-gradient(2px 2px at 40% 30%, rgba(127, 255, 212, 0.8), transparent),
-    radial-gradient(1px 1px at 70% 20%, rgba(64, 224, 208, 0.9), transparent),
-    radial-gradient(1px 1px at 30% 60%, rgba(175, 238, 238, 0.7), transparent),
-    linear-gradient(45deg, rgba(0, 255, 255, 0.25) 0%, rgba(0, 255, 255, 0) 60%);
-  background-repeat: no-repeat;
-  background-size: 2px 2px, 2px 2px, 1px 1px, 1px 1px, 200% 200%;
-  animation: particle-fall 6s linear infinite;
-  pointer-events: none;
-  z-index: 1000;
-  filter: blur(0.6px);
-}
-
-.title-bar[data-animation="arctic-aurora"]::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background-image:
-    radial-gradient(1px 1px at 80% 40%, rgba(127, 255, 212, 0.8), transparent),
-    radial-gradient(2px 2px at 20% 80%, rgba(175, 238, 238, 0.6), transparent),
-    radial-gradient(1px 1px at 60% 10%, rgba(0, 255, 255, 0.9), transparent);
-  background-repeat: no-repeat;
-  background-size: 1px 1px, 2px 2px, 1px 1px;
-  animation: particle-fall-delayed 8s linear infinite 1.3s;
-  pointer-events: none;
-  z-index: 1000;
-}
-
-/* === 7. COSMIC STORM - Tormenta Cósmica === */
 .title-bar[data-animation="cosmic-storm"] {
-  position: relative;
-  overflow: hidden;
-  background: radial-gradient(circle at 20% 20%, #1a1a2e 0%, #06060e 70%) !important;
-}
-
-.title-bar[data-animation="cosmic-storm"]::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background-image:
-    radial-gradient(2px 2px at 10% 10%, rgba(255, 0, 255, 0.9), transparent),
-    radial-gradient(2px 2px at 40% 30%, rgba(0, 255, 255, 0.8), transparent),
-    radial-gradient(1px 1px at 70% 20%, rgba(255, 255, 0, 0.9), transparent),
-    radial-gradient(1px 1px at 30% 60%, rgba(0, 255, 127, 0.7), transparent),
-    linear-gradient(45deg, rgba(138, 43, 226, 0.3) 0%, rgba(138, 43, 226, 0) 60%);
-  background-repeat: no-repeat;
-  background-size: 2px 2px, 2px 2px, 1px 1px, 1px 1px, 200% 200%;
-  animation: particle-fall 3.5s linear infinite;
-  pointer-events: none;
-  z-index: 1000;
-  filter: hue-rotate(0deg);
+  --pt-bg: radial-gradient(circle at 20% 20%, #1a1a2e 0%, #06060e 70%);
+  --p1: rgba(255, 0, 255, 0.9);
+  --p2: rgba(0, 255, 255, 0.8);
+  --p3: rgba(255, 255, 0, 0.9);
+  --p4: rgba(0, 255, 127, 0.7);
+  --p-grad: rgba(138, 43, 226, 0.3);
+  --p5: rgba(255, 69, 0, 0.8);
+  --p6: rgba(0, 191, 255, 0.6);
+  --p7: rgba(50, 205, 50, 0.9);
+  --p-dur: 3.5s;
+  --p-dur2: 5s;
+  --p-delay: 0.7s;
+  --p-filter: hue-rotate(0deg);
 }
 
 .title-bar[data-animation="cosmic-storm"]::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background-image:
-    radial-gradient(1px 1px at 80% 40%, rgba(255, 69, 0, 0.8), transparent),
-    radial-gradient(2px 2px at 20% 80%, rgba(0, 191, 255, 0.6), transparent),
-    radial-gradient(1px 1px at 60% 10%, rgba(50, 205, 50, 0.9), transparent);
-  background-repeat: no-repeat;
-  background-size: 1px 1px, 2px 2px, 1px 1px;
   animation: particle-fall-delayed 5s linear infinite 0.7s, cosmic-rainbow 8s linear infinite;
-  pointer-events: none;
-  z-index: 1000;
 }
 
 @keyframes cosmic-rainbow {
-  0% { filter: hue-rotate(0deg); }
-  100% { filter: hue-rotate(360deg); }
+  0% {
+    filter: hue-rotate(0deg);
+  }
+
+  100% {
+    filter: hue-rotate(360deg);
+  }
 }
 
-/* === 8. SOLAR FLARE - Llamarada Solar === */
 .title-bar[data-animation="solar-flare"] {
-  position: relative;
-  overflow: hidden;
-  background: radial-gradient(circle at 20% 20%, #331a00 0%, #0d0600 70%) !important;
-}
-
-.title-bar[data-animation="solar-flare"]::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background-image:
-    radial-gradient(2px 2px at 10% 10%, rgba(255, 140, 0, 0.95), transparent),
-    radial-gradient(2px 2px at 40% 30%, rgba(255, 165, 0, 0.85), transparent),
-    radial-gradient(1px 1px at 70% 20%, rgba(255, 69, 0, 0.95), transparent),
-    radial-gradient(1px 1px at 30% 60%, rgba(255, 215, 0, 0.75), transparent),
-    linear-gradient(45deg, rgba(255, 140, 0, 0.35) 0%, rgba(255, 140, 0, 0) 60%);
-  background-repeat: no-repeat;
-  background-size: 2px 2px, 2px 2px, 1px 1px, 1px 1px, 200% 200%;
-  animation: particle-fall 3.8s linear infinite;
-  pointer-events: none;
-  z-index: 1000;
-  filter: blur(0.4px);
-}
-
-.title-bar[data-animation="solar-flare"]::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background-image:
-    radial-gradient(1px 1px at 80% 40%, rgba(255, 165, 0, 0.85), transparent),
-    radial-gradient(2px 2px at 20% 80%, rgba(255, 215, 0, 0.65), transparent),
-    radial-gradient(1px 1px at 60% 10%, rgba(255, 69, 0, 0.95), transparent);
-  background-repeat: no-repeat;
-  background-size: 1px 1px, 2px 2px, 1px 1px;
-  animation: particle-fall-delayed 5.2s linear infinite 0.9s;
-  pointer-events: none;
-  z-index: 1000;
+  --pt-bg: radial-gradient(circle at 20% 20%, #331a00 0%, #0d0600 70%);
+  --p1: rgba(255, 140, 0, 0.95);
+  --p2: rgba(255, 165, 0, 0.85);
+  --p3: rgba(255, 69, 0, 0.95);
+  --p4: rgba(255, 215, 0, 0.75);
+  --p-grad: rgba(255, 140, 0, 0.35);
+  --p5: rgba(255, 165, 0, 0.85);
+  --p6: rgba(255, 215, 0, 0.65);
+  --p7: rgba(255, 69, 0, 0.95);
+  --p-dur: 3.8s;
+  --p-dur2: 5.2s;
+  --p-delay: 0.9s;
+  --p-filter: blur(0.4px);
 }
 
 /* Estilos adicionales para los nuevos temas animados */
 .search-input[data-animation="fire-storm"] {
-  border-color: #ff5722 !important;
-  box-shadow: 0 0 15px rgba(255, 87, 34, 0.4) !important;
-  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, opacity 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease !important;
+  --si-border: #ff5722;
+  --si-shadow: 0 0 15px rgba(255, 87, 34, 0.4);
 }
 
 .search-input[data-animation="emerald-rain"] {
-  border-color: #00e676 !important;
-  box-shadow: 0 0 15px rgba(0, 230, 118, 0.4) !important;
-  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, opacity 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease !important;
+  --si-border: #00e676;
+  --si-shadow: 0 0 15px rgba(0, 230, 118, 0.4);
 }
 
 .search-input[data-animation="purple-nebula"] {
-  border-color: #9c27b0 !important;
-  box-shadow: 0 0 20px rgba(156, 39, 176, 0.5) !important;
-  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, opacity 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease !important;
+  --si-border: #9c27b0;
+  --si-shadow: 0 0 20px rgba(156, 39, 176, 0.5);
 }
 
 .search-input[data-animation="golden-galaxy"] {
-  border-color: #ffd700 !important;
-  box-shadow: 0 0 20px rgba(255, 215, 0, 0.5) !important;
-  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, opacity 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease !important;
+  --si-border: #ffd700;
+  --si-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
 }
 
-
 .search-input[data-animation="crimson-comet"] {
-  border-color: #dc143c !important;
-  box-shadow: 0 0 20px rgba(220, 20, 60, 0.5) !important;
-  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, opacity 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease !important;
+  --si-border: #dc143c;
+  --si-shadow: 0 0 20px rgba(220, 20, 60, 0.5);
 }
 
 .search-input[data-animation="arctic-aurora"] {
-  border-color: #00ffff !important;
-  box-shadow: 0 0 20px rgba(0, 255, 255, 0.5) !important;
-  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, opacity 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease !important;
+  --si-border: #00ffff;
+  --si-shadow: 0 0 20px rgba(0, 255, 255, 0.5);
 }
 
 .search-input[data-animation="cosmic-storm"] {
-  border-color: #8a2be2 !important;
-  box-shadow: 0 0 20px rgba(138, 43, 226, 0.5) !important;
-  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, opacity 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease !important;
+  --si-border: #8a2be2;
+  --si-shadow: 0 0 20px rgba(138, 43, 226, 0.5);
   animation: cosmic-glow 3s ease-in-out infinite;
 }
 
 @keyframes cosmic-glow {
-  0%, 100% {
+
+  0%,
+  100% {
     box-shadow: 0 0 20px rgba(138, 43, 226, 0.5) !important;
   }
+
   25% {
     box-shadow: 0 0 20px rgba(255, 0, 255, 0.5) !important;
   }
+
   50% {
     box-shadow: 0 0 20px rgba(0, 255, 255, 0.5) !important;
   }
+
   75% {
     box-shadow: 0 0 20px rgba(255, 255, 0, 0.5) !important;
   }
 }
 
 .search-input[data-animation="solar-flare"] {
-  border-color: #ff8c00 !important;
-  box-shadow: 0 0 20px rgba(255, 140, 0, 0.6) !important;
-  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, opacity 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease !important;
+  --si-border: #ff8c00;
+  --si-shadow: 0 0 20px rgba(255, 140, 0, 0.6);
 }
 
 /* === 9. WINTER SNOWFALL - Nieve Invernal === */
@@ -1242,7 +1170,12 @@
   color: rgba(255, 255, 255, 0.9);
   font-size: 16px;
   text-shadow: 0 0 8px rgba(187, 222, 251, 0.8), 0 0 16px rgba(187, 222, 251, 0.5);
-  animation: snowflake-fall-1 45s linear infinite;
+  --sf-y0: -20px;
+  --sf-x-mid: 0px;
+  --sf-x-end: 0px;
+  --sf-rot-mid: 180deg;
+  --sf-rot-end: 360deg;
+  animation: snowflake-fall 45s linear infinite;
   pointer-events: none;
   z-index: 1000;
 }
@@ -1255,7 +1188,12 @@
   color: rgba(224, 247, 250, 0.85);
   font-size: 14px;
   text-shadow: 0 0 6px rgba(187, 222, 251, 0.7), 0 0 12px rgba(187, 222, 251, 0.4);
-  animation: snowflake-fall-2 55s linear infinite 5s;
+  --sf-y0: -20px;
+  --sf-x-mid: 0px;
+  --sf-x-end: 0px;
+  --sf-rot-mid: -180deg;
+  --sf-rot-end: -360deg;
+  animation: snowflake-fall 55s linear infinite 5s;
   pointer-events: none;
   z-index: 1000;
 }
@@ -1278,196 +1216,90 @@
 .title-bar[data-animation="winter-snowfall"] .snowflake-1 {
   left: 25%;
   font-size: 18px;
-  animation: snowflake-fall-3 50s linear infinite 4s;
+  --sf-x-mid: 10px;
+  --sf-x-end: -5px;
+  --sf-rot-mid: 180deg;
+  --sf-rot-end: 360deg;
+  animation: snowflake-fall 50s linear infinite 4s;
   text-shadow: 0 0 10px rgba(187, 222, 251, 0.9);
 }
 
 .title-bar[data-animation="winter-snowfall"] .snowflake-2 {
   left: 45%;
   font-size: 12px;
-  animation: snowflake-fall-4 60s linear infinite 10s;
+  --sf-x-mid: -8px;
+  --sf-x-end: 8px;
+  --sf-rot-mid: -180deg;
+  --sf-rot-end: -360deg;
+  animation: snowflake-fall 60s linear infinite 10s;
   text-shadow: 0 0 6px rgba(187, 222, 251, 0.7);
 }
 
 .title-bar[data-animation="winter-snowfall"] .snowflake-3 {
   left: 60%;
   font-size: 15px;
-  animation: snowflake-fall-5 48s linear infinite 2s;
+  --sf-x-mid: 12px;
+  --sf-x-end: -10px;
+  --sf-rot-mid: 180deg;
+  --sf-rot-end: 360deg;
+  animation: snowflake-fall 48s linear infinite 2s;
   text-shadow: 0 0 8px rgba(224, 247, 250, 0.8);
 }
 
 .title-bar[data-animation="winter-snowfall"] .snowflake-4 {
   left: 85%;
   font-size: 13px;
-  animation: snowflake-fall-6 58s linear infinite 15s;
+  --sf-x-mid: -6px;
+  --sf-x-end: 6px;
+  --sf-rot-mid: -180deg;
+  --sf-rot-end: -360deg;
+  animation: snowflake-fall 58s linear infinite 15s;
   text-shadow: 0 0 7px rgba(187, 222, 251, 0.75);
 }
 
 .title-bar[data-animation="winter-snowfall"] .snowflake-5 {
   left: 35%;
   font-size: 16px;
-  animation: snowflake-fall-7 52s linear infinite 8s;
+  --sf-x-mid: 15px;
+  --sf-x-end: -12px;
+  --sf-rot-mid: 180deg;
+  --sf-rot-end: 360deg;
+  animation: snowflake-fall 52s linear infinite 8s;
   text-shadow: 0 0 9px rgba(255, 255, 255, 0.85);
 }
 
 .title-bar[data-animation="winter-snowfall"] .snowflake-6 {
   left: 90%;
   font-size: 14px;
-  animation: snowflake-fall-8 62s linear infinite 18s;
+  --sf-x-mid: -10px;
+  --sf-x-end: 10px;
+  --sf-rot-mid: -180deg;
+  --sf-rot-end: -360deg;
+  animation: snowflake-fall 62s linear infinite 18s;
   text-shadow: 0 0 7px rgba(224, 247, 250, 0.8);
 }
 
-/* Animaciones de caída con rotación para cada copo */
-@keyframes snowflake-fall-1 {
+/* Animación unificada de caída con rotación para cada copo */
+@keyframes snowflake-fall {
   0% {
-    transform: translateY(-20px) rotate(0deg);
+    transform: translateY(var(--sf-y0, -30px)) translateX(0) rotate(0deg);
     opacity: 0;
   }
-  10% {
-    opacity: 1;
-  }
-  90% {
-    opacity: 1;
-  }
-  100% {
-    transform: translateY(100vh) rotate(360deg);
-    opacity: 0;
-  }
-}
 
-@keyframes snowflake-fall-2 {
-  0% {
-    transform: translateY(-20px) rotate(0deg);
-    opacity: 0;
-  }
   10% {
     opacity: 1;
   }
-  90% {
-    opacity: 1;
-  }
-  100% {
-    transform: translateY(100vh) rotate(-360deg);
-    opacity: 0;
-  }
-}
 
-@keyframes snowflake-fall-3 {
-  0% {
-    transform: translateY(-30px) translateX(0) rotate(0deg);
-    opacity: 0;
-  }
-  10% {
-    opacity: 1;
-  }
   50% {
-    transform: translateY(50vh) translateX(10px) rotate(180deg);
+    transform: translateY(50vh) translateX(var(--sf-x-mid, 0px)) rotate(var(--sf-rot-mid, 180deg));
   }
-  90% {
-    opacity: 1;
-  }
-  100% {
-    transform: translateY(100vh) translateX(-5px) rotate(360deg);
-    opacity: 0;
-  }
-}
 
-@keyframes snowflake-fall-4 {
-  0% {
-    transform: translateY(-30px) translateX(0) rotate(0deg);
-    opacity: 0;
-  }
-  10% {
-    opacity: 1;
-  }
-  50% {
-    transform: translateY(50vh) translateX(-8px) rotate(-180deg);
-  }
   90% {
     opacity: 1;
   }
-  100% {
-    transform: translateY(100vh) translateX(8px) rotate(-360deg);
-    opacity: 0;
-  }
-}
 
-@keyframes snowflake-fall-5 {
-  0% {
-    transform: translateY(-30px) translateX(0) rotate(0deg);
-    opacity: 0;
-  }
-  10% {
-    opacity: 1;
-  }
-  50% {
-    transform: translateY(50vh) translateX(12px) rotate(180deg);
-  }
-  90% {
-    opacity: 1;
-  }
   100% {
-    transform: translateY(100vh) translateX(-10px) rotate(360deg);
-    opacity: 0;
-  }
-}
-
-@keyframes snowflake-fall-6 {
-  0% {
-    transform: translateY(-30px) translateX(0) rotate(0deg);
-    opacity: 0;
-  }
-  10% {
-    opacity: 1;
-  }
-  50% {
-    transform: translateY(50vh) translateX(-6px) rotate(-180deg);
-  }
-  90% {
-    opacity: 1;
-  }
-  100% {
-    transform: translateY(100vh) translateX(6px) rotate(-360deg);
-    opacity: 0;
-  }
-}
-
-@keyframes snowflake-fall-7 {
-  0% {
-    transform: translateY(-30px) translateX(0) rotate(0deg);
-    opacity: 0;
-  }
-  10% {
-    opacity: 1;
-  }
-  50% {
-    transform: translateY(50vh) translateX(15px) rotate(180deg);
-  }
-  90% {
-    opacity: 1;
-  }
-  100% {
-    transform: translateY(100vh) translateX(-12px) rotate(360deg);
-    opacity: 0;
-  }
-}
-
-@keyframes snowflake-fall-8 {
-  0% {
-    transform: translateY(-30px) translateX(0) rotate(0deg);
-    opacity: 0;
-  }
-  10% {
-    opacity: 1;
-  }
-  50% {
-    transform: translateY(50vh) translateX(-10px) rotate(-180deg);
-  }
-  90% {
-    opacity: 1;
-  }
-  100% {
-    transform: translateY(100vh) translateX(10px) rotate(-360deg);
+    transform: translateY(100vh) translateX(var(--sf-x-end, 0px)) rotate(var(--sf-rot-end, 360deg));
     opacity: 0;
   }
 }
@@ -1507,7 +1339,7 @@
   pointer-events: none;
   z-index: 1001;
   opacity: 0;
-  text-shadow: 
+  text-shadow:
     0 0 8px rgba(100, 180, 255, 1),
     0 0 16px rgba(100, 180, 255, 0.8),
     0 0 24px rgba(150, 200, 255, 0.6),
@@ -1650,12 +1482,15 @@
     transform: translateY(-10px);
     opacity: 0;
   }
+
   10% {
     opacity: 0.7;
   }
+
   90% {
     opacity: 0.7;
   }
+
   100% {
     transform: translateY(50px);
     opacity: 0;
@@ -1667,12 +1502,15 @@
     transform: translateY(-10px) translateX(0);
     opacity: 0;
   }
+
   10% {
     opacity: 0.6;
   }
+
   90% {
     opacity: 0.6;
   }
+
   100% {
     transform: translateY(50px) translateX(-3px);
     opacity: 0;
@@ -1684,12 +1522,15 @@
     transform: translateY(-10px) translateX(0);
     opacity: 0;
   }
+
   10% {
     opacity: 0.6;
   }
+
   90% {
     opacity: 0.6;
   }
+
   100% {
     transform: translateY(50px) translateX(3px);
     opacity: 0;
@@ -1698,38 +1539,56 @@
 
 /* Animación de flash de relámpago de fondo */
 @keyframes lightning-flash {
-  0%, 19%, 21%, 49%, 56%, 58%, 85%, 100% {
+
+  0%,
+  19%,
+  21%,
+  49%,
+  56%,
+  58%,
+  85%,
+  100% {
     opacity: 0;
   }
+
   /* Primer relámpago - flash doble */
   20% {
     opacity: 0.8;
   }
+
   20.2% {
     opacity: 0;
   }
+
   20.4% {
     opacity: 1;
   }
+
   20.8% {
     opacity: 0;
   }
+
   /* Segundo relámpago - flash triple más intenso */
   50% {
     opacity: 0.9;
   }
+
   50.2% {
     opacity: 0;
   }
+
   50.4% {
     opacity: 1;
   }
+
   50.7% {
     opacity: 0;
   }
+
   50.9% {
     opacity: 0.7;
   }
+
   51.2% {
     opacity: 0;
   }
@@ -1737,22 +1596,31 @@
 
 /* Animación de rayo visible 1 */
 @keyframes lightning-bolt-1 {
-  0%, 19%, 21%, 85%, 100% {
+
+  0%,
+  19%,
+  21%,
+  85%,
+  100% {
     opacity: 0;
     transform: scale(1);
   }
+
   20% {
     opacity: 1;
     transform: scale(1.2);
   }
+
   20.2% {
     opacity: 0;
     transform: scale(1);
   }
+
   20.4% {
     opacity: 1;
     transform: scale(1.3);
   }
+
   20.8% {
     opacity: 0;
     transform: scale(1);
@@ -1761,30 +1629,41 @@
 
 /* Animación de rayo visible 2 */
 @keyframes lightning-bolt-2 {
-  0%, 49%, 51.3%, 85%, 100% {
+
+  0%,
+  49%,
+  51.3%,
+  85%,
+  100% {
     opacity: 0;
     transform: scale(1);
   }
+
   50% {
     opacity: 1;
     transform: scale(1.25);
   }
+
   50.2% {
     opacity: 0;
     transform: scale(1);
   }
+
   50.4% {
     opacity: 1;
     transform: scale(1.4);
   }
+
   50.7% {
     opacity: 0;
     transform: scale(1);
   }
+
   50.9% {
     opacity: 0.9;
     transform: scale(1.2);
   }
+
   51.2% {
     opacity: 0;
     transform: scale(1);
@@ -1979,12 +1858,15 @@
     transform: translateX(-10px) translateY(0);
     opacity: 0;
   }
+
   3% {
     opacity: 0.5;
   }
+
   97% {
     opacity: 0.4;
   }
+
   100% {
     transform: translateX(calc(100vw + 20px)) translateY(8px);
     opacity: 0;
@@ -1996,30 +1878,39 @@
     transform: translateX(-10px) translateY(0);
     opacity: 0;
   }
+
   3% {
     opacity: 0.5;
   }
+
   15% {
     transform: translateX(15vw) translateY(-4px);
   }
+
   30% {
     transform: translateX(30vw) translateY(3px);
   }
+
   45% {
     transform: translateX(45vw) translateY(-3px);
   }
+
   60% {
     transform: translateX(60vw) translateY(4px);
   }
+
   75% {
     transform: translateX(75vw) translateY(-2px);
   }
+
   90% {
     transform: translateX(90vw) translateY(3px);
   }
+
   97% {
     opacity: 0.4;
   }
+
   100% {
     transform: translateX(calc(100vw + 20px)) translateY(5px);
     opacity: 0;
@@ -2031,33 +1922,43 @@
     transform: translateX(-10px) translateY(0);
     opacity: 0;
   }
+
   3% {
     opacity: 0.5;
   }
+
   12% {
     transform: translateX(12vw) translateY(3px);
   }
+
   25% {
     transform: translateX(25vw) translateY(-5px);
   }
+
   37% {
     transform: translateX(37vw) translateY(4px);
   }
+
   50% {
     transform: translateX(50vw) translateY(-3px);
   }
+
   62% {
     transform: translateX(62vw) translateY(5px);
   }
+
   75% {
     transform: translateX(75vw) translateY(-4px);
   }
+
   87% {
     transform: translateX(87vw) translateY(3px);
   }
+
   97% {
     opacity: 0.4;
   }
+
   100% {
     transform: translateX(calc(100vw + 20px)) translateY(6px);
     opacity: 0;
@@ -2066,10 +1967,13 @@
 
 /* Animación del resplandor del sol */
 @keyframes desert-sun-glow {
-  0%, 100% {
+
+  0%,
+  100% {
     opacity: 0.4;
     background: radial-gradient(ellipse at 80% 50%, rgba(255, 200, 100, 0.15) 0%, transparent 50%);
   }
+
   50% {
     opacity: 0.7;
     background: radial-gradient(ellipse at 80% 50%, rgba(255, 200, 100, 0.25) 0%, transparent 50%);
@@ -2081,6 +1985,7 @@
   box-shadow: 0 0 15px rgba(210, 180, 140, 0.5) !important;
   transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, opacity 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease !important;
 }
+
 /* === 12. FIREFLIES - Luciérnagas brillantes === */
 .title-bar[data-animation="fireflies"] {
   position: relative;
@@ -2096,7 +2001,7 @@
   left: 10%;
   color: #ffeb3b;
   font-size: 8px;
-  text-shadow: 
+  text-shadow:
     0 0 8px rgba(255, 235, 59, 1),
     0 0 16px rgba(255, 235, 59, 0.8),
     0 0 24px rgba(139, 195, 74, 0.6);
@@ -2113,7 +2018,7 @@
   left: 70%;
   color: #8bc34a;
   font-size: 6px;
-  text-shadow: 
+  text-shadow:
     0 0 6px rgba(139, 195, 74, 1),
     0 0 12px rgba(139, 195, 74, 0.8),
     0 0 18px rgba(76, 175, 80, 0.6);
@@ -2125,22 +2030,28 @@
 
 /* Animaciones de parpadeo para luciérnagas */
 @keyframes firefly-glow-1 {
-  0%, 100% {
+
+  0%,
+  100% {
     opacity: 0.2;
     transform: scale(0.8);
   }
+
   20% {
     opacity: 1;
     transform: scale(1.2);
   }
+
   40% {
     opacity: 0.3;
     transform: scale(0.9);
   }
+
   60% {
     opacity: 1;
     transform: scale(1.3);
   }
+
   80% {
     opacity: 0.4;
     transform: scale(0.85);
@@ -2148,18 +2059,23 @@
 }
 
 @keyframes firefly-glow-2 {
-  0%, 100% {
+
+  0%,
+  100% {
     opacity: 0.3;
     transform: scale(0.7);
   }
+
   25% {
     opacity: 1;
     transform: scale(1.4);
   }
+
   50% {
     opacity: 0.2;
     transform: scale(0.8);
   }
+
   75% {
     opacity: 1;
     transform: scale(1.2);
@@ -2168,30 +2084,40 @@
 
 /* Animaciones de movimiento para luciérnagas */
 @keyframes firefly-move-1 {
-  0%, 100% {
+
+  0%,
+  100% {
     transform: translate(0, 0);
   }
+
   25% {
     transform: translate(20px, -10px);
   }
+
   50% {
     transform: translate(10px, 15px);
   }
+
   75% {
     transform: translate(-15px, -5px);
   }
 }
 
 @keyframes firefly-move-2 {
-  0%, 100% {
+
+  0%,
+  100% {
     transform: translate(0, 0);
   }
+
   25% {
     transform: translate(-15px, 12px);
   }
+
   50% {
     transform: translate(18px, -8px);
   }
+
   75% {
     transform: translate(-10px, 10px);
   }
@@ -2235,19 +2161,57 @@
 }
 
 @keyframes sunset-cloud-drift-1 {
-  0% { transform: translateX(0px) translateY(0px) scale(1); opacity: 0.8; }
-  25% { transform: translateX(30px) translateY(-5px) scale(1.1); opacity: 1; }
-  50% { transform: translateX(60px) translateY(0px) scale(1); opacity: 0.8; }
-  75% { transform: translateX(30px) translateY(5px) scale(0.9); opacity: 0.6; }
-  100% { transform: translateX(0px) translateY(0px) scale(1); opacity: 0.8; }
+  0% {
+    transform: translateX(0px) translateY(0px) scale(1);
+    opacity: 0.8;
+  }
+
+  25% {
+    transform: translateX(30px) translateY(-5px) scale(1.1);
+    opacity: 1;
+  }
+
+  50% {
+    transform: translateX(60px) translateY(0px) scale(1);
+    opacity: 0.8;
+  }
+
+  75% {
+    transform: translateX(30px) translateY(5px) scale(0.9);
+    opacity: 0.6;
+  }
+
+  100% {
+    transform: translateX(0px) translateY(0px) scale(1);
+    opacity: 0.8;
+  }
 }
 
 @keyframes sunset-cloud-drift-2 {
-  0% { transform: translateX(0px) translateY(0px) scale(1); opacity: 0.6; }
-  30% { transform: translateX(-25px) translateY(-3px) scale(1.2); opacity: 0.8; }
-  60% { transform: translateX(-50px) translateY(0px) scale(1); opacity: 0.6; }
-  90% { transform: translateX(-25px) translateY(3px) scale(0.8); opacity: 0.4; }
-  100% { transform: translateX(0px) translateY(0px) scale(1); opacity: 0.6; }
+  0% {
+    transform: translateX(0px) translateY(0px) scale(1);
+    opacity: 0.6;
+  }
+
+  30% {
+    transform: translateX(-25px) translateY(-3px) scale(1.2);
+    opacity: 0.8;
+  }
+
+  60% {
+    transform: translateX(-50px) translateY(0px) scale(1);
+    opacity: 0.6;
+  }
+
+  90% {
+    transform: translateX(-25px) translateY(3px) scale(0.8);
+    opacity: 0.4;
+  }
+
+  100% {
+    transform: translateX(0px) translateY(0px) scale(1);
+    opacity: 0.6;
+  }
 }
 
 /* === 13. AUTUMN LEAVES === */
@@ -2312,31 +2276,83 @@
 
 /* Animaciones de flotación de pétalos mejoradas */
 @keyframes cherry-petal-float-1 {
-  0% { transform: translateY(-10px) translateX(0px) scale(1); opacity: 0; }
-  10% { opacity: 0.9; }
-  90% { opacity: 0.9; }
-  100% { transform: translateY(100vh) translateX(30px) scale(0.8); opacity: 0; }
+  0% {
+    transform: translateY(-10px) translateX(0px) scale(1);
+    opacity: 0;
+  }
+
+  10% {
+    opacity: 0.9;
+  }
+
+  90% {
+    opacity: 0.9;
+  }
+
+  100% {
+    transform: translateY(100vh) translateX(30px) scale(0.8);
+    opacity: 0;
+  }
 }
 
 @keyframes cherry-petal-float-2 {
-  0% { transform: translateY(-15px) translateX(0px) scale(1); opacity: 0; }
-  15% { opacity: 0.7; }
-  85% { opacity: 0.7; }
-  100% { transform: translateY(100vh) translateX(-25px) scale(1.1); opacity: 0; }
+  0% {
+    transform: translateY(-15px) translateX(0px) scale(1);
+    opacity: 0;
+  }
+
+  15% {
+    opacity: 0.7;
+  }
+
+  85% {
+    opacity: 0.7;
+  }
+
+  100% {
+    transform: translateY(100vh) translateX(-25px) scale(1.1);
+    opacity: 0;
+  }
 }
 
 @keyframes cherry-petal-float-3 {
-  0% { transform: translateY(-12px) translateX(0px) scale(1); opacity: 0; }
-  20% { opacity: 0.8; }
-  80% { opacity: 0.8; }
-  100% { transform: translateY(100vh) translateX(20px) scale(0.9); opacity: 0; }
+  0% {
+    transform: translateY(-12px) translateX(0px) scale(1);
+    opacity: 0;
+  }
+
+  20% {
+    opacity: 0.8;
+  }
+
+  80% {
+    opacity: 0.8;
+  }
+
+  100% {
+    transform: translateY(100vh) translateX(20px) scale(0.9);
+    opacity: 0;
+  }
 }
 
 @keyframes cherry-petal-float-4 {
-  0% { transform: translateY(-8px) translateX(0px) scale(1); opacity: 0; }
-  25% { opacity: 0.6; }
-  75% { opacity: 0.6; }
-  100% { transform: translateY(100vh) translateX(-15px) scale(1.2); opacity: 0; }
+  0% {
+    transform: translateY(-8px) translateX(0px) scale(1);
+    opacity: 0;
+  }
+
+  25% {
+    opacity: 0.6;
+  }
+
+  75% {
+    opacity: 0.6;
+  }
+
+  100% {
+    transform: translateY(100vh) translateX(-15px) scale(1.2);
+    opacity: 0;
+  }
 }
 
 /* === 15. OCEAN WAVES - Ondas de mar moviéndose (MEJORADO) === */
@@ -2394,33 +2410,101 @@
 
 /* Animaciones de ondas oceánicas mejoradas */
 @keyframes ocean-wave-flow-1 {
-  0% { transform: translateX(-50px) translateY(0px) scale(1); opacity: 0.8; }
-  25% { transform: translateX(25vw) translateY(-8px) scale(1.1); opacity: 1; }
-  50% { transform: translateX(50vw) translateY(0px) scale(1); opacity: 0.8; }
-  75% { transform: translateX(75vw) translateY(5px) scale(0.9); opacity: 0.6; }
-  100% { transform: translateX(100vw) translateY(0px) scale(1); opacity: 0.4; }
+  0% {
+    transform: translateX(-50px) translateY(0px) scale(1);
+    opacity: 0.8;
+  }
+
+  25% {
+    transform: translateX(25vw) translateY(-8px) scale(1.1);
+    opacity: 1;
+  }
+
+  50% {
+    transform: translateX(50vw) translateY(0px) scale(1);
+    opacity: 0.8;
+  }
+
+  75% {
+    transform: translateX(75vw) translateY(5px) scale(0.9);
+    opacity: 0.6;
+  }
+
+  100% {
+    transform: translateX(100vw) translateY(0px) scale(1);
+    opacity: 0.4;
+  }
 }
 
 @keyframes ocean-wave-flow-2 {
-  0% { transform: translateX(-60px) translateY(0px) scale(1); opacity: 0.6; }
-  30% { transform: translateX(30vw) translateY(6px) scale(1.2); opacity: 0.9; }
-  60% { transform: translateX(60vw) translateY(0px) scale(1); opacity: 0.6; }
-  90% { transform: translateX(90vw) translateY(-4px) scale(0.8); opacity: 0.3; }
-  100% { transform: translateX(110vw) translateY(0px) scale(1); opacity: 0.2; }
+  0% {
+    transform: translateX(-60px) translateY(0px) scale(1);
+    opacity: 0.6;
+  }
+
+  30% {
+    transform: translateX(30vw) translateY(6px) scale(1.2);
+    opacity: 0.9;
+  }
+
+  60% {
+    transform: translateX(60vw) translateY(0px) scale(1);
+    opacity: 0.6;
+  }
+
+  90% {
+    transform: translateX(90vw) translateY(-4px) scale(0.8);
+    opacity: 0.3;
+  }
+
+  100% {
+    transform: translateX(110vw) translateY(0px) scale(1);
+    opacity: 0.2;
+  }
 }
 
 @keyframes ocean-wave-flow-3 {
-  0% { transform: translateX(-70px) translateY(0px) scale(1); opacity: 0.7; }
-  35% { transform: translateX(35vw) translateY(-5px) scale(1.3); opacity: 1; }
-  70% { transform: translateX(70vw) translateY(0px) scale(1); opacity: 0.7; }
-  100% { transform: translateX(105vw) translateY(3px) scale(0.7); opacity: 0.3; }
+  0% {
+    transform: translateX(-70px) translateY(0px) scale(1);
+    opacity: 0.7;
+  }
+
+  35% {
+    transform: translateX(35vw) translateY(-5px) scale(1.3);
+    opacity: 1;
+  }
+
+  70% {
+    transform: translateX(70vw) translateY(0px) scale(1);
+    opacity: 0.7;
+  }
+
+  100% {
+    transform: translateX(105vw) translateY(3px) scale(0.7);
+    opacity: 0.3;
+  }
 }
 
 @keyframes ocean-wave-flow-4 {
-  0% { transform: translateX(-80px) translateY(0px) scale(1); opacity: 0.5; }
-  40% { transform: translateX(40vw) translateY(7px) scale(1.1); opacity: 0.8; }
-  80% { transform: translateX(80vw) translateY(0px) scale(1); opacity: 0.5; }
-  100% { transform: translateX(120vw) translateY(-2px) scale(0.6); opacity: 0.2; }
+  0% {
+    transform: translateX(-80px) translateY(0px) scale(1);
+    opacity: 0.5;
+  }
+
+  40% {
+    transform: translateX(40vw) translateY(7px) scale(1.1);
+    opacity: 0.8;
+  }
+
+  80% {
+    transform: translateX(80vw) translateY(0px) scale(1);
+    opacity: 0.5;
+  }
+
+  100% {
+    transform: translateX(120vw) translateY(-2px) scale(0.6);
+    opacity: 0.2;
+  }
 }
 
 /* === 16. FOREST MIST - Niebla verde flotando (CORREGIDO) === */
@@ -2442,59 +2526,124 @@
 }
 
 .title-bar[data-animation="forest-mist"]::before {
-  top: 20%; left: 10%; width: 200px; height: 60px;
+  top: 20%;
+  left: 10%;
+  width: 200px;
+  height: 60px;
   background: radial-gradient(ellipse, rgba(76, 175, 80, 0.3) 0%, rgba(139, 195, 74, 0.1) 50%, transparent 100%);
   filter: blur(8px);
-  --mist-dur: 25s; --mist-dx: 30px; --mist-dy: -15px; --mist-rot: 5deg;
+  --mist-dur: 25s;
+  --mist-dx: 30px;
+  --mist-dy: -15px;
+  --mist-rot: 5deg;
 }
 
 .title-bar[data-animation="forest-mist"]::after {
-  top: 50%; left: 60%; width: 150px; height: 45px;
+  top: 50%;
+  left: 60%;
+  width: 150px;
+  height: 45px;
   background: radial-gradient(ellipse, rgba(139, 195, 74, 0.2) 0%, rgba(76, 175, 80, 0.05) 50%, transparent 100%);
   filter: blur(12px);
-  --mist-dur: 30s; --mist-delay: 5s; --mist-dx: -20px; --mist-dy: -10px; --mist-rot: 8deg;
+  --mist-dur: 30s;
+  --mist-delay: 5s;
+  --mist-dx: -20px;
+  --mist-dy: -10px;
+  --mist-rot: 8deg;
 }
 
 .title-bar[data-animation="forest-mist"] .mist-1 {
-  top: 30%; left: 40%; width: 120px; height: 35px;
+  top: 30%;
+  left: 40%;
+  width: 120px;
+  height: 35px;
   background: radial-gradient(ellipse, rgba(76, 175, 80, 0.25) 0%, rgba(139, 195, 74, 0.08) 50%, transparent 100%);
   filter: blur(10px);
-  --mist-dur: 28s; --mist-delay: 10s; --mist-dx: 25px; --mist-dy: -8px; --mist-rot: 3deg;
+  --mist-dur: 28s;
+  --mist-delay: 10s;
+  --mist-dx: 25px;
+  --mist-dy: -8px;
+  --mist-rot: 3deg;
 }
 
 .title-bar[data-animation="forest-mist"] .mist-2 {
-  top: 70%; left: 20%; width: 100px; height: 30px;
+  top: 70%;
+  left: 20%;
+  width: 100px;
+  height: 30px;
   background: radial-gradient(ellipse, rgba(139, 195, 74, 0.15) 0%, rgba(76, 175, 80, 0.03) 50%, transparent 100%);
   filter: blur(15px);
-  --mist-dur: 32s; --mist-delay: 15s; --mist-dx: -15px; --mist-dy: -5px; --mist-rot: 6deg;
+  --mist-dur: 32s;
+  --mist-delay: 15s;
+  --mist-dx: -15px;
+  --mist-dy: -5px;
+  --mist-rot: 6deg;
 }
 
 .title-bar[data-animation="forest-mist"] .mist-3 {
-  top: 15%; left: 30%; width: 80px; height: 25px;
+  top: 15%;
+  left: 30%;
+  width: 80px;
+  height: 25px;
   background: radial-gradient(ellipse, rgba(76, 175, 80, 0.2) 0%, rgba(139, 195, 74, 0.06) 50%, transparent 100%);
   filter: blur(6px);
-  --mist-dur: 26s; --mist-delay: 12s; --mist-dx: 20px; --mist-dy: -8px; --mist-rot: 4deg;
+  --mist-dur: 26s;
+  --mist-delay: 12s;
+  --mist-dx: 20px;
+  --mist-dy: -8px;
+  --mist-rot: 4deg;
 }
 
 .title-bar[data-animation="forest-mist"] .mist-4 {
-  top: 60%; left: 80%; width: 90px; height: 28px;
+  top: 60%;
+  left: 80%;
+  width: 90px;
+  height: 28px;
   background: radial-gradient(ellipse, rgba(139, 195, 74, 0.18) 0%, rgba(76, 175, 80, 0.04) 50%, transparent 100%);
   filter: blur(8px);
-  --mist-dur: 29s; --mist-delay: 18s; --mist-dx: -15px; --mist-dy: -6px; --mist-rot: 5deg;
+  --mist-dur: 29s;
+  --mist-delay: 18s;
+  --mist-dx: -15px;
+  --mist-dy: -6px;
+  --mist-rot: 5deg;
 }
 
 .title-bar[data-animation="forest-mist"] .mist-5 {
-  top: 40%; left: 5%; width: 70px; height: 22px;
+  top: 40%;
+  left: 5%;
+  width: 70px;
+  height: 22px;
   background: radial-gradient(ellipse, rgba(76, 175, 80, 0.22) 0%, rgba(139, 195, 74, 0.07) 50%, transparent 100%);
   filter: blur(7px);
-  --mist-dur: 31s; --mist-delay: 22s; --mist-dx: 25px; --mist-dy: -5px; --mist-rot: 3deg;
+  --mist-dur: 31s;
+  --mist-delay: 22s;
+  --mist-dx: 25px;
+  --mist-dy: -5px;
+  --mist-rot: 3deg;
 }
 
 @keyframes forest-mist-drift {
-  0%, 100% { transform: translateX(0px) translateY(0px) scale(1) rotate(0deg); opacity: 0.22; }
-  25% { transform: translateX(var(--mist-dx, 25px)) translateY(var(--mist-dy, -10px)) scale(1.2) rotate(var(--mist-rot, 5deg)); opacity: 0.55; }
-  50% { transform: translateX(calc(var(--mist-dx, 25px) * 2)) translateY(0px) scale(1) rotate(0deg); opacity: 0.35; }
-  75% { transform: translateX(var(--mist-dx, 25px)) translateY(calc(var(--mist-dy, -10px) * -1)) scale(0.8) rotate(calc(var(--mist-rot, 5deg) * -1)); opacity: 0.15; }
+
+  0%,
+  100% {
+    transform: translateX(0px) translateY(0px) scale(1) rotate(0deg);
+    opacity: 0.22;
+  }
+
+  25% {
+    transform: translateX(var(--mist-dx, 25px)) translateY(var(--mist-dy, -10px)) scale(1.2) rotate(var(--mist-rot, 5deg));
+    opacity: 0.55;
+  }
+
+  50% {
+    transform: translateX(calc(var(--mist-dx, 25px) * 2)) translateY(0px) scale(1) rotate(0deg);
+    opacity: 0.35;
+  }
+
+  75% {
+    transform: translateX(var(--mist-dx, 25px)) translateY(calc(var(--mist-dy, -10px) * -1)) scale(0.8) rotate(calc(var(--mist-rot, 5deg) * -1));
+    opacity: 0.15;
+  }
 }
 
 /* === CHERRY BLOSSOMS - Más pétalos distribuidos === */
@@ -2504,17 +2653,75 @@
   z-index: 1000;
   animation: cherry-petal-float var(--petal-dur, 10s) ease-in-out infinite var(--petal-delay, 5s);
 }
-.title-bar[data-animation="cherry-blossoms"] .petal-3 { content: '🌸'; top: -6px; left: 12%; font-size: 8px; --petal-dur: 9s; --petal-delay: 5s; --petal-dx: 25px; }
-.title-bar[data-animation="cherry-blossoms"] .petal-4 { content: '🌺'; top: -4px; left: 28%; font-size: 7px; --petal-dur: 11s; --petal-delay: 6s; --petal-dx: -20px; }
-.title-bar[data-animation="cherry-blossoms"] .petal-5 { content: '🌸'; top: -8px; left: 48%; font-size: 9px; --petal-dur: 10s; --petal-delay: 7s; --petal-dx: 15px; }
-.title-bar[data-animation="cherry-blossoms"] .petal-6 { content: '🌺'; top: -5px; left: 68%; font-size: 6px; --petal-dur: 12s; --petal-delay: 8s; --petal-dx: -10px; }
-.title-bar[data-animation="cherry-blossoms"] .petal-7 { content: '🌸'; top: -7px; left: 88%; font-size: 8px; --petal-dur: 9.5s; --petal-delay: 9s; --petal-dx: 35px; }
+
+.title-bar[data-animation="cherry-blossoms"] .petal-3 {
+  content: '🌸';
+  top: -6px;
+  left: 12%;
+  font-size: 8px;
+  --petal-dur: 9s;
+  --petal-delay: 5s;
+  --petal-dx: 25px;
+}
+
+.title-bar[data-animation="cherry-blossoms"] .petal-4 {
+  content: '🌺';
+  top: -4px;
+  left: 28%;
+  font-size: 7px;
+  --petal-dur: 11s;
+  --petal-delay: 6s;
+  --petal-dx: -20px;
+}
+
+.title-bar[data-animation="cherry-blossoms"] .petal-5 {
+  content: '🌸';
+  top: -8px;
+  left: 48%;
+  font-size: 9px;
+  --petal-dur: 10s;
+  --petal-delay: 7s;
+  --petal-dx: 15px;
+}
+
+.title-bar[data-animation="cherry-blossoms"] .petal-6 {
+  content: '🌺';
+  top: -5px;
+  left: 68%;
+  font-size: 6px;
+  --petal-dur: 12s;
+  --petal-delay: 8s;
+  --petal-dx: -10px;
+}
+
+.title-bar[data-animation="cherry-blossoms"] .petal-7 {
+  content: '🌸';
+  top: -7px;
+  left: 88%;
+  font-size: 8px;
+  --petal-dur: 9.5s;
+  --petal-delay: 9s;
+  --petal-dx: 35px;
+}
 
 @keyframes cherry-petal-float {
-  0% { transform: translateY(-12px) translateX(0px) scale(1); opacity: 0; }
-  15% { opacity: 0.85; }
-  85% { opacity: 0.85; }
-  100% { transform: translateY(100vh) translateX(var(--petal-dx, 20px)) scale(0.9); opacity: 0; }
+  0% {
+    transform: translateY(-12px) translateX(0px) scale(1);
+    opacity: 0;
+  }
+
+  15% {
+    opacity: 0.85;
+  }
+
+  85% {
+    opacity: 0.85;
+  }
+
+  100% {
+    transform: translateY(100vh) translateX(var(--petal-dx, 20px)) scale(0.9);
+    opacity: 0;
+  }
 }
 
 /* === OCEAN WAVES - Más ondas distribuidas === */
@@ -2525,15 +2732,51 @@
   z-index: 1000;
   animation: ocean-wave-flow var(--wave-dur, 5.5s) ease-in-out infinite var(--wave-delay, 4s);
 }
-.title-bar[data-animation="ocean-waves"] .wave-3 { top: 45%; left: -30%; font-size: 15px; --wave-dur: 5.5s; --wave-delay: 4s; }
-.title-bar[data-animation="ocean-waves"] .wave-4 { top: 65%; left: -35%; font-size: 13px; --wave-dur: 6.5s; --wave-delay: 5s; }
-.title-bar[data-animation="ocean-waves"] .wave-5 { top: 35%; left: -40%; font-size: 11px; --wave-dur: 4.5s; --wave-delay: 6s; }
+
+.title-bar[data-animation="ocean-waves"] .wave-3 {
+  top: 45%;
+  left: -30%;
+  font-size: 15px;
+  --wave-dur: 5.5s;
+  --wave-delay: 4s;
+}
+
+.title-bar[data-animation="ocean-waves"] .wave-4 {
+  top: 65%;
+  left: -35%;
+  font-size: 13px;
+  --wave-dur: 6.5s;
+  --wave-delay: 5s;
+}
+
+.title-bar[data-animation="ocean-waves"] .wave-5 {
+  top: 35%;
+  left: -40%;
+  font-size: 11px;
+  --wave-dur: 4.5s;
+  --wave-delay: 6s;
+}
 
 @keyframes ocean-wave-flow {
-  0% { transform: translateX(-60px) translateY(0px) scale(1); opacity: 0.7; }
-  35% { transform: translateX(35vw) translateY(-6px) scale(1.2); opacity: 1; }
-  70% { transform: translateX(70vw) translateY(0px) scale(1); opacity: 0.7; }
-  100% { transform: translateX(115vw) translateY(3px) scale(0.8); opacity: 0.3; }
+  0% {
+    transform: translateX(-60px) translateY(0px) scale(1);
+    opacity: 0.7;
+  }
+
+  35% {
+    transform: translateX(35vw) translateY(-6px) scale(1.2);
+    opacity: 1;
+  }
+
+  70% {
+    transform: translateX(70vw) translateY(0px) scale(1);
+    opacity: 0.7;
+  }
+
+  100% {
+    transform: translateX(115vw) translateY(3px) scale(0.8);
+    opacity: 0.3;
+  }
 }
 
 /* === SUNSET CLOUDS - Más nubes distribuidas === */
@@ -2544,54 +2787,318 @@
   z-index: 1000;
   animation: sunset-cloud-drift var(--cloud-dur, 18s) ease-in-out infinite var(--cloud-delay, 5s);
 }
-.title-bar[data-animation="sunset-clouds"] .cloud-1 { top: 15%; left: 5%; font-size: 12px; --cloud-dur: 16s; --cloud-delay: 5s; --cloud-dx: 25px; }
-.title-bar[data-animation="sunset-clouds"] .cloud-2 { top: 35%; left: 25%; font-size: 10px; --cloud-dur: 19s; --cloud-delay: 8s; --cloud-dx: -20px; }
-.title-bar[data-animation="sunset-clouds"] .cloud-3 { top: 55%; left: 45%; font-size: 11px; --cloud-dur: 17s; --cloud-delay: 11s; --cloud-dx: 30px; }
-.title-bar[data-animation="sunset-clouds"] .cloud-4 { top: 25%; left: 65%; font-size: 9px; --cloud-dur: 20s; --cloud-delay: 14s; --cloud-dx: -25px; }
-.title-bar[data-animation="sunset-clouds"] .cloud-5 { top: 45%; left: 85%; font-size: 13px; --cloud-dur: 18s; --cloud-delay: 17s; --cloud-dx: 35px; }
+
+.title-bar[data-animation="sunset-clouds"] .cloud-1 {
+  top: 15%;
+  left: 5%;
+  font-size: 12px;
+  --cloud-dur: 16s;
+  --cloud-delay: 5s;
+  --cloud-dx: 25px;
+}
+
+.title-bar[data-animation="sunset-clouds"] .cloud-2 {
+  top: 35%;
+  left: 25%;
+  font-size: 10px;
+  --cloud-dur: 19s;
+  --cloud-delay: 8s;
+  --cloud-dx: -20px;
+}
+
+.title-bar[data-animation="sunset-clouds"] .cloud-3 {
+  top: 55%;
+  left: 45%;
+  font-size: 11px;
+  --cloud-dur: 17s;
+  --cloud-delay: 11s;
+  --cloud-dx: 30px;
+}
+
+.title-bar[data-animation="sunset-clouds"] .cloud-4 {
+  top: 25%;
+  left: 65%;
+  font-size: 9px;
+  --cloud-dur: 20s;
+  --cloud-delay: 14s;
+  --cloud-dx: -25px;
+}
+
+.title-bar[data-animation="sunset-clouds"] .cloud-5 {
+  top: 45%;
+  left: 85%;
+  font-size: 13px;
+  --cloud-dur: 18s;
+  --cloud-delay: 17s;
+  --cloud-dx: 35px;
+}
 
 @keyframes sunset-cloud-drift {
-  0%, 100% { transform: translateX(0px) translateY(0px) scale(1); opacity: 0.7; }
-  30% { transform: translateX(var(--cloud-dx, 25px)) translateY(-3px) scale(1.15); opacity: 0.95; }
-  65% { transform: translateX(calc(var(--cloud-dx, 25px) * 1.8)) translateY(2px) scale(0.9); opacity: 0.55; }
+
+  0%,
+  100% {
+    transform: translateX(0px) translateY(0px) scale(1);
+    opacity: 0.7;
+  }
+
+  30% {
+    transform: translateX(var(--cloud-dx, 25px)) translateY(-3px) scale(1.15);
+    opacity: 0.95;
+  }
+
+  65% {
+    transform: translateX(calc(var(--cloud-dx, 25px) * 1.8)) translateY(2px) scale(0.9);
+    opacity: 0.55;
+  }
 }
 
 /* === AUTUMN LEAVES - Animaciones corregidas con velocidad lenta y distribución horizontal === */
 .title-bar[data-animation="autumn-leaves"]::before,
 .title-bar[data-animation="autumn-leaves"]::after,
-.title-bar[data-animation="autumn-leaves"] :is(
-  .leaf-1, .leaf-2, .leaf-3, .leaf-4, .leaf-5, .leaf-6, .leaf-7, .leaf-8, .leaf-9,
-  .leaf-10, .leaf-11, .leaf-12, .leaf-13, .leaf-14, .leaf-15, .leaf-16, .leaf-17, .leaf-18
-) {
+.title-bar[data-animation="autumn-leaves"] :is(.leaf-1, .leaf-2, .leaf-3, .leaf-4, .leaf-5, .leaf-6, .leaf-7, .leaf-8, .leaf-9,
+  .leaf-10, .leaf-11, .leaf-12, .leaf-13, .leaf-14, .leaf-15, .leaf-16, .leaf-17, .leaf-18) {
   position: absolute;
   pointer-events: none;
   z-index: 1000;
   animation: autumn-leaf-fall-slow var(--leaf-dur, 9s) ease-in-out infinite var(--leaf-delay, 0s);
 }
-.title-bar[data-animation="autumn-leaves"]::before { content: '🍂'; top: -10px; left: 10%; font-size: 14px; --leaf-dur: 8s; --leaf-delay: 0s; --leaf-dx: 30px; --leaf-rot: 360deg; }
-.title-bar[data-animation="autumn-leaves"]::after { content: '🍁'; top: -15px; left: 30%; font-size: 12px; --leaf-dur: 10s; --leaf-delay: 2s; --leaf-dx: -20px; --leaf-rot: -360deg; }
-.title-bar[data-animation="autumn-leaves"] .leaf-1 { content: '🍂'; top: -8px; left: 50%; font-size: 10px; --leaf-dur: 9s; --leaf-delay: 4s; --leaf-dx: 25px; --leaf-rot: 180deg; }
-.title-bar[data-animation="autumn-leaves"] .leaf-2 { content: '🍁'; top: -12px; left: 70%; font-size: 11px; --leaf-dur: 11s; --leaf-delay: 6s; --leaf-dx: -15px; --leaf-rot: -180deg; }
-.title-bar[data-animation="autumn-leaves"] .leaf-3 { content: '🍂'; top: -6px; left: 90%; font-size: 9px; --leaf-dur: 7s; --leaf-delay: 8s; --leaf-dx: 35px; --leaf-rot: 270deg; }
-.title-bar[data-animation="autumn-leaves"] .leaf-4 { content: '🍂'; top: -8px; left: 5%; font-size: 11px; --leaf-dur: 12s; --leaf-delay: 10s; --leaf-dx: 20px; --leaf-rot: 90deg; }
-.title-bar[data-animation="autumn-leaves"] .leaf-5 { content: '🍁'; top: -12px; left: 20%; font-size: 9px; --leaf-dur: 8.5s; --leaf-delay: 12s; --leaf-dx: -25px; --leaf-rot: -90deg; }
-.title-bar[data-animation="autumn-leaves"] .leaf-6 { content: '🍂'; top: -6px; left: 40%; font-size: 13px; --leaf-dur: 9.5s; --leaf-delay: 14s; --leaf-dx: 30px; --leaf-rot: 135deg; }
-.title-bar[data-animation="autumn-leaves"] .leaf-7 { content: '🍁'; top: -10px; left: 60%; font-size: 8px; --leaf-dur: 10.5s; --leaf-delay: 16s; --leaf-dx: -20px; --leaf-rot: -135deg; }
-.title-bar[data-animation="autumn-leaves"] .leaf-8 { content: '🍂'; top: -14px; left: 80%; font-size: 10px; --leaf-dur: 11.5s; --leaf-delay: 18s; --leaf-dx: 40px; --leaf-rot: 225deg; }
-.title-bar[data-animation="autumn-leaves"] .leaf-9 { content: '🍁'; top: -9px; left: 15%; font-size: 7px; --leaf-dur: 7.5s; --leaf-delay: 20s; --leaf-dx: 15px; --leaf-rot: 45deg; }
-.title-bar[data-animation="autumn-leaves"] .leaf-10 { content: '🍂'; top: -11px; left: 35%; font-size: 12px; --leaf-dur: 8.8s; --leaf-delay: 22s; --leaf-dx: -30px; --leaf-rot: -45deg; }
-.title-bar[data-animation="autumn-leaves"] .leaf-11 { content: '🍁'; top: -7px; left: 55%; font-size: 9px; --leaf-dur: 9.2s; --leaf-delay: 24s; --leaf-dx: 25px; --leaf-rot: 120deg; }
-.title-bar[data-animation="autumn-leaves"] .leaf-12 { content: '🍂'; top: -13px; left: 75%; font-size: 8px; --leaf-dur: 10.8s; --leaf-delay: 26s; --leaf-dx: -35px; --leaf-rot: -120deg; }
-.title-bar[data-animation="autumn-leaves"] .leaf-13 { content: '🍁'; top: -5px; left: 95%; font-size: 11px; --leaf-dur: 8.2s; --leaf-delay: 28s; --leaf-dx: 20px; --leaf-rot: 200deg; }
-.title-bar[data-animation="autumn-leaves"] .leaf-14 { content: '🍂'; top: -10px; left: 12%; font-size: 9px; --leaf-dur: 9.8s; --leaf-delay: 30s; --leaf-dx: -25px; --leaf-rot: -200deg; }
-.title-bar[data-animation="autumn-leaves"] .leaf-15 { content: '🍁'; top: -8px; left: 25%; font-size: 10px; --leaf-dur: 7.8s; --leaf-delay: 32s; --leaf-dx: 35px; --leaf-rot: 300deg; }
-.title-bar[data-animation="autumn-leaves"] .leaf-16 { content: '🍂'; top: -12px; left: 45%; font-size: 7px; --leaf-dur: 11.2s; --leaf-delay: 34s; --leaf-dx: -30px; --leaf-rot: -300deg; }
-.title-bar[data-animation="autumn-leaves"] .leaf-17 { content: '🍁'; top: -6px; left: 65%; font-size: 13px; --leaf-dur: 8.5s; --leaf-delay: 36s; --leaf-dx: 15px; --leaf-rot: 150deg; }
-.title-bar[data-animation="autumn-leaves"] .leaf-18 { content: '🍂'; top: -9px; left: 85%; font-size: 8px; --leaf-dur: 9.5s; --leaf-delay: 38s; --leaf-dx: -40px; --leaf-rot: -150deg; }
+
+.title-bar[data-animation="autumn-leaves"]::before {
+  content: '🍂';
+  top: -10px;
+  left: 10%;
+  font-size: 14px;
+  --leaf-dur: 8s;
+  --leaf-delay: 0s;
+  --leaf-dx: 30px;
+  --leaf-rot: 360deg;
+}
+
+.title-bar[data-animation="autumn-leaves"]::after {
+  content: '🍁';
+  top: -15px;
+  left: 30%;
+  font-size: 12px;
+  --leaf-dur: 10s;
+  --leaf-delay: 2s;
+  --leaf-dx: -20px;
+  --leaf-rot: -360deg;
+}
+
+.title-bar[data-animation="autumn-leaves"] .leaf-1 {
+  content: '🍂';
+  top: -8px;
+  left: 50%;
+  font-size: 10px;
+  --leaf-dur: 9s;
+  --leaf-delay: 4s;
+  --leaf-dx: 25px;
+  --leaf-rot: 180deg;
+}
+
+.title-bar[data-animation="autumn-leaves"] .leaf-2 {
+  content: '🍁';
+  top: -12px;
+  left: 70%;
+  font-size: 11px;
+  --leaf-dur: 11s;
+  --leaf-delay: 6s;
+  --leaf-dx: -15px;
+  --leaf-rot: -180deg;
+}
+
+.title-bar[data-animation="autumn-leaves"] .leaf-3 {
+  content: '🍂';
+  top: -6px;
+  left: 90%;
+  font-size: 9px;
+  --leaf-dur: 7s;
+  --leaf-delay: 8s;
+  --leaf-dx: 35px;
+  --leaf-rot: 270deg;
+}
+
+.title-bar[data-animation="autumn-leaves"] .leaf-4 {
+  content: '🍂';
+  top: -8px;
+  left: 5%;
+  font-size: 11px;
+  --leaf-dur: 12s;
+  --leaf-delay: 10s;
+  --leaf-dx: 20px;
+  --leaf-rot: 90deg;
+}
+
+.title-bar[data-animation="autumn-leaves"] .leaf-5 {
+  content: '🍁';
+  top: -12px;
+  left: 20%;
+  font-size: 9px;
+  --leaf-dur: 8.5s;
+  --leaf-delay: 12s;
+  --leaf-dx: -25px;
+  --leaf-rot: -90deg;
+}
+
+.title-bar[data-animation="autumn-leaves"] .leaf-6 {
+  content: '🍂';
+  top: -6px;
+  left: 40%;
+  font-size: 13px;
+  --leaf-dur: 9.5s;
+  --leaf-delay: 14s;
+  --leaf-dx: 30px;
+  --leaf-rot: 135deg;
+}
+
+.title-bar[data-animation="autumn-leaves"] .leaf-7 {
+  content: '🍁';
+  top: -10px;
+  left: 60%;
+  font-size: 8px;
+  --leaf-dur: 10.5s;
+  --leaf-delay: 16s;
+  --leaf-dx: -20px;
+  --leaf-rot: -135deg;
+}
+
+.title-bar[data-animation="autumn-leaves"] .leaf-8 {
+  content: '🍂';
+  top: -14px;
+  left: 80%;
+  font-size: 10px;
+  --leaf-dur: 11.5s;
+  --leaf-delay: 18s;
+  --leaf-dx: 40px;
+  --leaf-rot: 225deg;
+}
+
+.title-bar[data-animation="autumn-leaves"] .leaf-9 {
+  content: '🍁';
+  top: -9px;
+  left: 15%;
+  font-size: 7px;
+  --leaf-dur: 7.5s;
+  --leaf-delay: 20s;
+  --leaf-dx: 15px;
+  --leaf-rot: 45deg;
+}
+
+.title-bar[data-animation="autumn-leaves"] .leaf-10 {
+  content: '🍂';
+  top: -11px;
+  left: 35%;
+  font-size: 12px;
+  --leaf-dur: 8.8s;
+  --leaf-delay: 22s;
+  --leaf-dx: -30px;
+  --leaf-rot: -45deg;
+}
+
+.title-bar[data-animation="autumn-leaves"] .leaf-11 {
+  content: '🍁';
+  top: -7px;
+  left: 55%;
+  font-size: 9px;
+  --leaf-dur: 9.2s;
+  --leaf-delay: 24s;
+  --leaf-dx: 25px;
+  --leaf-rot: 120deg;
+}
+
+.title-bar[data-animation="autumn-leaves"] .leaf-12 {
+  content: '🍂';
+  top: -13px;
+  left: 75%;
+  font-size: 8px;
+  --leaf-dur: 10.8s;
+  --leaf-delay: 26s;
+  --leaf-dx: -35px;
+  --leaf-rot: -120deg;
+}
+
+.title-bar[data-animation="autumn-leaves"] .leaf-13 {
+  content: '🍁';
+  top: -5px;
+  left: 95%;
+  font-size: 11px;
+  --leaf-dur: 8.2s;
+  --leaf-delay: 28s;
+  --leaf-dx: 20px;
+  --leaf-rot: 200deg;
+}
+
+.title-bar[data-animation="autumn-leaves"] .leaf-14 {
+  content: '🍂';
+  top: -10px;
+  left: 12%;
+  font-size: 9px;
+  --leaf-dur: 9.8s;
+  --leaf-delay: 30s;
+  --leaf-dx: -25px;
+  --leaf-rot: -200deg;
+}
+
+.title-bar[data-animation="autumn-leaves"] .leaf-15 {
+  content: '🍁';
+  top: -8px;
+  left: 25%;
+  font-size: 10px;
+  --leaf-dur: 7.8s;
+  --leaf-delay: 32s;
+  --leaf-dx: 35px;
+  --leaf-rot: 300deg;
+}
+
+.title-bar[data-animation="autumn-leaves"] .leaf-16 {
+  content: '🍂';
+  top: -12px;
+  left: 45%;
+  font-size: 7px;
+  --leaf-dur: 11.2s;
+  --leaf-delay: 34s;
+  --leaf-dx: -30px;
+  --leaf-rot: -300deg;
+}
+
+.title-bar[data-animation="autumn-leaves"] .leaf-17 {
+  content: '🍁';
+  top: -6px;
+  left: 65%;
+  font-size: 13px;
+  --leaf-dur: 8.5s;
+  --leaf-delay: 36s;
+  --leaf-dx: 15px;
+  --leaf-rot: 150deg;
+}
+
+.title-bar[data-animation="autumn-leaves"] .leaf-18 {
+  content: '🍂';
+  top: -9px;
+  left: 85%;
+  font-size: 8px;
+  --leaf-dur: 9.5s;
+  --leaf-delay: 38s;
+  --leaf-dx: -40px;
+  --leaf-rot: -150deg;
+}
 
 @keyframes autumn-leaf-fall-slow {
-  0% { transform: translateY(-22px) translateX(0px) rotate(0deg); opacity: 0; }
-  14% { opacity: 1; }
-  86% { opacity: 1; }
-  100% { transform: translateY(100vh) translateX(var(--leaf-dx, 30px)) rotate(var(--leaf-rot, 360deg)); opacity: 0; }
+  0% {
+    transform: translateY(-22px) translateX(0px) rotate(0deg);
+    opacity: 0;
+  }
+
+  14% {
+    opacity: 1;
+  }
+
+  86% {
+    opacity: 1;
+  }
+
+  100% {
+    transform: translateY(100vh) translateX(var(--leaf-dx, 30px)) rotate(var(--leaf-rot, 360deg));
+    opacity: 0;
+  }
 }
