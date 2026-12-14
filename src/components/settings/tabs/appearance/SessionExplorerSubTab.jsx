@@ -24,6 +24,7 @@ import {
   notifySettingSaved
 } from '../../../ui/SettingsPage';
 import Icon from '../../../ui/Icon';
+import Toggle from '../../../ui/Toggle';
 
 export const SessionExplorerSubTab = ({
   treeTheme,
@@ -40,6 +41,22 @@ export const SessionExplorerSubTab = ({
   const { t } = useTranslation('settings');
   const [iconPackTick, setIconPackTick] = useState(0);
   const [actionPackTick, setActionPackTick] = useState(0);
+  const [autoSwitchRemoteExplorer, setAutoSwitchRemoteExplorer] = useState(() => {
+    try {
+      return localStorage.getItem('nodeterm_auto_switch_remote_explorer') !== 'false';
+    } catch {
+      return true;
+    }
+  });
+
+  const handleAutoSwitchRemoteExplorerChange = (val) => {
+    setAutoSwitchRemoteExplorer(val);
+    try {
+      localStorage.setItem('nodeterm_auto_switch_remote_explorer', String(val));
+      window.dispatchEvent(new CustomEvent('nodeterm-auto-switch-remote-explorer-changed', { detail: val }));
+    } catch {}
+    notifySettingSaved();
+  };
 
   useEffect(() => {
     ensureIconTheme(iconThemeSidebar);
@@ -278,6 +295,24 @@ export const SessionExplorerSubTab = ({
             </div>
           )}
         </SettingRow>
+      </SettingsSection>
+      <SettingsSection title="Comportamiento">
+        <SettingRow
+          icon="FolderOpen"
+          label="Abrir explorador remoto al conectar por SSH"
+          htmlFor="auto-switch-remote-explorer"
+          description="Cambia automáticamente la barra lateral al directorio remoto al establecer una conexión SSH. Desactívalo para permanecer en el explorador de sesiones."
+          modified={autoSwitchRemoteExplorer !== true}
+          onReset={() => handleAutoSwitchRemoteExplorerChange(true)}
+          onRowClick={() => handleAutoSwitchRemoteExplorerChange(!autoSwitchRemoteExplorer)}
+          control={
+            <Toggle
+              id="auto-switch-remote-explorer"
+              checked={autoSwitchRemoteExplorer}
+              onChange={handleAutoSwitchRemoteExplorerChange}
+            />
+          }
+        />
       </SettingsSection>
     </SettingsPage>
   );

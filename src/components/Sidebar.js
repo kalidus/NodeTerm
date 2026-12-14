@@ -296,6 +296,36 @@ const Sidebar = React.memo(({
   const activeSshTabId = activeSshSession?.tabId ? String(activeSshSession.tabId) : null;
   const activeSshConnected = !!activeSshSession?.connected;
   const activeSshStatus = activeSshSession?.status || null;
+  const [autoSwitchRemoteExplorer, setAutoSwitchRemoteExplorer] = useState(() => {
+    try {
+      return localStorage.getItem('nodeterm_auto_switch_remote_explorer') !== 'false';
+    } catch {
+      return true;
+    }
+  });
+
+  useEffect(() => {
+    const handleSettingChange = (e) => {
+      if (typeof e?.detail === 'boolean') {
+        setAutoSwitchRemoteExplorer(e.detail);
+      } else {
+        try {
+          setAutoSwitchRemoteExplorer(localStorage.getItem('nodeterm_auto_switch_remote_explorer') !== 'false');
+        } catch {}
+      }
+    };
+    const handleStorage = (e) => {
+      if (e.key === 'nodeterm_auto_switch_remote_explorer') {
+        setAutoSwitchRemoteExplorer(e.newValue !== 'false');
+      }
+    };
+    window.addEventListener('nodeterm-auto-switch-remote-explorer-changed', handleSettingChange);
+    window.addEventListener('storage', handleStorage);
+    return () => {
+      window.removeEventListener('nodeterm-auto-switch-remote-explorer-changed', handleSettingChange);
+      window.removeEventListener('storage', handleStorage);
+    };
+  }, []);
 
   useEffect(() => {
     // En el launcher embebido nunca se cambia al explorador remoto
@@ -317,6 +347,11 @@ const Sidebar = React.memo(({
       return;
     }
 
+    if (!autoSwitchRemoteExplorer) {
+      setConnectionsPane('tree');
+      return;
+    }
+
     // Solo al conectar con éxito
     if (!seenSshTabIdsRef.current.has(activeSshTabId)) {
       seenSshTabIdsRef.current.add(activeSshTabId);
@@ -327,7 +362,7 @@ const Sidebar = React.memo(({
     if (!explorerDismissedRef.current) {
       setConnectionsPane('explorer');
     }
-  }, [embedded, activeSshConnected, activeSshStatus, activeSshTabId, showFavoritesView, viewMode]);
+  }, [embedded, activeSshConnected, activeSshStatus, activeSshTabId, showFavoritesView, viewMode, autoSwitchRemoteExplorer]);
 
   const toggleConnectionsPane = useCallback(() => {
     if (!activeSshSession?.connected) return;
