@@ -464,7 +464,8 @@ const Sidebar = React.memo(({
 
   const isDetailsPanelVisible = useMemo(() => {
     if (!selectedNodeForDetails) return false;
-    return !!(selectedNodeForDetails.data || selectedNodeForDetails.droppable);
+    if (selectedNodeForDetails.droppable) return false;
+    return !!selectedNodeForDetails.data;
   }, [selectedNodeForDetails]);
 
   // Función para actualizar un nodo en el árbol
@@ -687,6 +688,10 @@ const Sidebar = React.memo(({
     if (currentKey) {
       const updatedNode = findNodeInTree(nodes, currentKey);
       if (updatedNode) {
+        if (updatedNode.droppable || isTreeFolderNode(updatedNode) || isVaultRoot(updatedNode)) {
+          setSelectedNodeForDetails(null);
+          return;
+        }
         // Solo actualizar si hay cambios reales comparando con el nodo actual
         setSelectedNodeForDetails(prevNode => {
           if (!prevNode || prevNode.key !== currentKey) {
@@ -3667,6 +3672,10 @@ const Sidebar = React.memo(({
                 const resolvedNode = node ? resolveFavoriteShortcutNode(node, nodes) : null;
 
                 if (resolvedNode) {
+                  if (resolvedNode.droppable || isTreeFolderNode(resolvedNode) || isVaultRoot(resolvedNode)) {
+                    setSelectedNodeForDetails(null);
+                    return;
+                  }
                   const connType = String(resolvedNode.data?.type || '').toLowerCase();
                   const isHomeConnection = getHomeTabActive()
                     && !resolvedNode.droppable
