@@ -2054,4 +2054,108 @@ body:has(#terminal-grid-launcher-panel) .p-datepicker {
   z-index: 10040 !important;
 }
 
+/* === Favoritos: Badges, Smart Folders, Contadores y Hover Actions === */
+.sidebar-tree .sidebar-tree-node-row .fav-smart-indicator {
+  font-size: 0.65rem;
+  color: #fbbf24;
+  margin-left: 3px;
+  flex-shrink: 0;
+  opacity: 0.9;
+}
+
+.sidebar-tree .sidebar-tree-node-row .fav-folder-badge {
+  flex-shrink: 0;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 1px 5px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.06);
+  line-height: 1.25;
+  margin-left: 4px;
+}
+
+.sidebar-tree .sidebar-tree-node-row .fav-folder-count {
+  flex-shrink: 0;
+  font-size: 0.62rem;
+  font-weight: 600;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--ui-sidebar-text, #adb5bd);
+  opacity: 0.78;
+  line-height: 1.4;
+  margin-left: 4px;
+}
+
+.sidebar-tree .sidebar-tree-node-row .fav-folder-count.has-active {
+  background: rgba(34, 197, 94, 0.16);
+  color: #4ade80;
+  opacity: 1;
+}
+
+.sidebar-tree .sidebar-tree-node-row .fav-hover-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: auto;
+  flex-shrink: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s ease;
+}
+
+.sidebar-tree .sidebar-tree-node-row:hover .fav-hover-actions,
+.sidebar-tree .p-treenode-content.p-highlight .sidebar-tree-node-row .fav-hover-actions {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.sidebar-tree .sidebar-tree-node-row .fav-hover-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--ui-sidebar-text, #adb5bd);
+  cursor: pointer;
+  opacity: 0.8;
+  transition: opacity 0.12s ease, background 0.12s ease, color 0.12s ease;
+}
+
+.sidebar-tree .sidebar-tree-node-row .fav-hover-action-btn:hover {
+  opacity: 1;
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+}
+
+.sidebar-tree .sidebar-tree-node-row .fav-hover-action-btn--star {
+  color: #fbbf24;
+}
+
+.sidebar-tree .sidebar-tree-node-row .fav-hover-action-btn--star:hover {
+  color: #f59e0b;
+}
+
+.sidebar-tree .sidebar-tree-node-row .fav-hover-action-btn .pi {
+  font-size: 0.65rem !important;
+  line-height: 1 !important;
+}
+
+.sidebar-container.sidebar-width-tiny .sidebar-tree .sidebar-tree-node-row :is(.fav-folder-badge, .fav-folder-count, .fav-hover-actions) {
+  display: none;
+}
+
+.sidebar-icon-rail-item.is-fav-drop-over {
+  background: rgba(255, 193, 7, 0.22) !important;
+  box-shadow: 0 0 0 2px rgba(255, 193, 7, 0.65);
+  transform: scale(1.06);
+}
+
 

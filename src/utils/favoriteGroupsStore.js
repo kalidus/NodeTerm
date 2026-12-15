@@ -90,7 +90,7 @@ function hasSiblingWithName(groups, name, parentId, excludeId = null) {
 }
 
 // Create a new group
-export function createGroup({ name, icon = 'pi-folder', color = '#4fc3f7', parentId = null }) {
+export function createGroup({ name, icon = 'pi-folder', folderIcon = null, color = '#4fc3f7', badge = '', smartFilter = null, parentId = null }) {
     if (!name || !name.trim()) {
         throw new Error('El nombre del grupo es requerido');
     }
@@ -106,11 +106,19 @@ export function createGroup({ name, icon = 'pi-folder', color = '#4fc3f7', paren
         throw new Error('Ya existe un grupo con ese nombre');
     }
 
+    const normalizedBadge = typeof badge === 'string' ? badge.trim().slice(0, 8) : '';
+    const normalizedSmartFilter = smartFilter && typeof smartFilter === 'object' && smartFilter.type
+        ? smartFilter
+        : null;
+
     const newGroup = {
         id: `group_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
         name: name.trim(),
         icon,
+        folderIcon: folderIcon || null,
         color,
+        badge: normalizedBadge,
+        smartFilter: normalizedSmartFilter,
         parentId: safeParentId,
         isDefault: false,
         order: groups.length,
@@ -145,7 +153,19 @@ export function updateGroup(groupId, updates) {
         }
     }
 
-    groups[idx] = { ...groups[idx], ...updates, updatedAt: new Date().toISOString() };
+    const normalizedUpdates = { ...updates };
+    if (Object.prototype.hasOwnProperty.call(normalizedUpdates, 'badge')) {
+        normalizedUpdates.badge = typeof normalizedUpdates.badge === 'string'
+            ? normalizedUpdates.badge.trim().slice(0, 8)
+            : '';
+    }
+    if (Object.prototype.hasOwnProperty.call(normalizedUpdates, 'smartFilter')) {
+        normalizedUpdates.smartFilter = normalizedUpdates.smartFilter && typeof normalizedUpdates.smartFilter === 'object' && normalizedUpdates.smartFilter.type
+            ? normalizedUpdates.smartFilter
+            : null;
+    }
+
+    groups[idx] = { ...groups[idx], ...normalizedUpdates, updatedAt: new Date().toISOString() };
     saveGroups(groups);
     return groups[idx];
 }

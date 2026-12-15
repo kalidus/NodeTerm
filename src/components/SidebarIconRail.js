@@ -55,6 +55,7 @@ const SidebarIconRail = React.memo(({
   activeSection,
   toolsHubActive = false,
   onSectionClick,
+  onDropFavorite,
   onAppMenuClick,
   sessionActionIconTheme = 'modern',
   aiClientsEnabled = {},
@@ -68,6 +69,7 @@ const SidebarIconRail = React.memo(({
 }) => {
   const { t } = useTranslation('common');
   const [tip, setTip] = useState(null);
+  const [favDragOver, setFavDragOver] = useState(false);
   const tipTimer = useRef(null);
 
   const hideTip = useCallback(() => {
@@ -226,12 +228,26 @@ const SidebarIconRail = React.memo(({
             : activeSection === section.id;
           const label = section.labelKey ? t(section.labelKey) : section.label;
           const customIcon = railIcons[sessionActionIconTheme]?.[section.id];
+          const isFavDropTarget = section.id === 'favorites' && typeof onDropFavorite === 'function';
           return (
             <button
               key={section.id}
               type="button"
-              className={`sidebar-icon-rail-item${isActive ? ' active' : ''}`}
+              className={`sidebar-icon-rail-item${isActive ? ' active' : ''}${isFavDropTarget && favDragOver ? ' is-fav-drop-over' : ''}`}
               onClick={() => onSectionClick(section.id)}
+              onDragOver={isFavDropTarget ? (e) => {
+                if (e.dataTransfer?.types?.includes('application/nodeterm-connection') || window.draggedConnectionNodeRef?.current) {
+                  e.preventDefault();
+                  e.dataTransfer.dropEffect = 'copy';
+                  if (!favDragOver) setFavDragOver(true);
+                }
+              } : undefined}
+              onDragLeave={isFavDropTarget ? () => setFavDragOver(false) : undefined}
+              onDrop={isFavDropTarget ? (e) => {
+                e.preventDefault();
+                setFavDragOver(false);
+                onDropFavorite(e);
+              } : undefined}
               aria-pressed={isActive || undefined}
               {...tipProps(label)}
             >

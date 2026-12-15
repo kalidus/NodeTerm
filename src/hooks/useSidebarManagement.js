@@ -639,6 +639,13 @@ export const useSidebarManagement = (toast, tabManagementProps = {}) => {
     if (node.isFavoriteFolderProjection) {
       const parentFavoriteId = node.parentFavoriteId;
       const sourceKey = node.sourceKey;
+      items.push({
+        label: 'Abrir todo el grupo',
+        icon: 'pi pi-play',
+        command: () => {
+          sidebarCallbacksRef.current?.launchFavoriteFolder?.(node);
+        }
+      });
       if (parentFavoriteId && sourceKey != null) {
         items.push({
           label: 'Quitar de favoritos',
@@ -653,6 +660,13 @@ export const useSidebarManagement = (toast, tabManagementProps = {}) => {
 
     if (node.isFavoriteFolderShortcut || node.data?.type === 'sidebar-folder') {
       const favId = node.favoriteId || node.data?.id;
+      items.push({
+        label: 'Abrir todo el grupo',
+        icon: 'pi pi-play',
+        command: () => {
+          sidebarCallbacksRef.current?.launchFavoriteFolder?.(node);
+        }
+      });
       items.push({
         label: 'Quitar de favoritos',
         icon: 'pi pi-star-fill',
@@ -1542,6 +1556,15 @@ export const useSidebarManagement = (toast, tabManagementProps = {}) => {
           }
         }
       });
+      if (node.isFavoriteGroupFolder || node.favoriteGroupId) {
+        items.push({
+          label: 'Abrir todo el grupo',
+          icon: 'pi pi-play',
+          command: () => {
+            sidebarCallbacksRef.current?.launchFavoriteFolder?.(node);
+          }
+        });
+      }
       items.push({
         label: 'Editar Carpeta',
         icon: 'pi pi-pencil',

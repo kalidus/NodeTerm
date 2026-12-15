@@ -18,6 +18,24 @@ const CATEGORY_SHORT_LABELS = {
   notes: 'Notas'
 };
 
+const SMART_FILTER_OPTIONS = [
+  { id: 'manual', label: 'Manual (carpeta normal)' },
+  { id: 'protocol:ssh', label: 'Inteligente: Solo SSH' },
+  { id: 'protocol:rdp', label: 'Inteligente: Solo RDP' },
+  { id: 'protocol:vnc', label: 'Inteligente: Solo VNC' },
+  { id: 'protocol:file', label: 'Inteligente: Solo SFTP / Archivos' },
+  { id: 'active', label: 'Inteligente: Sesiones activas' },
+  { id: 'query', label: 'Inteligente: Por texto / host' }
+];
+
+function encodeSmartFilterOption(smartFilter) {
+  if (!smartFilter || !smartFilter.type) return 'manual';
+  if (smartFilter.type === 'protocol' && smartFilter.value) return `protocol:${smartFilter.value}`;
+  if (smartFilter.type === 'active') return 'active';
+  if (smartFilter.type === 'query') return 'query';
+  return 'manual';
+}
+
 // --- FolderDialog: catálogo original inline (sin segundo modal) ---
 export function FolderDialog({
   visible,
@@ -27,6 +45,11 @@ export function FolderDialog({
   folderColor, setFolderColor,
   folderIcon = null,
   setFolderIcon,
+  isFavoritesContext = false,
+  folderBadge = '',
+  setFolderBadge,
+  smartFilter = null,
+  setSmartFilter,
   onConfirm,
   loading = false,
   iconTheme = 'material'
@@ -198,6 +221,70 @@ export function FolderDialog({
             iconTheme={iconTheme}
           />
         </div>
+
+        {isFavoritesContext && (
+          <>
+            <div className="app-form-field">
+              <label htmlFor="folderBadge" className="app-form-label">
+                Etiqueta / Badge corto (opcional)
+              </label>
+              <InputText
+                id="folderBadge"
+                value={folderBadge || ''}
+                onChange={(e) => setFolderBadge?.(e.target.value.slice(0, 8))}
+                placeholder="Ej: PROD, DEV, AWS"
+                maxLength={8}
+                className="folder-name-input"
+              />
+            </div>
+
+            <div className="app-form-field">
+              <label htmlFor="folderSmartMode" className="app-form-label">
+                Tipo de carpeta
+              </label>
+              <select
+                id="folderSmartMode"
+                className="folder-name-input"
+                style={{
+                  width: '100%',
+                  padding: '0.45rem 0.6rem',
+                  borderRadius: '6px',
+                  background: 'var(--ui-input-bg, rgba(255,255,255,0.06))',
+                  color: 'var(--ui-dialog-text, #e2e8f0)',
+                  border: '1px solid var(--ui-dialog-border, rgba(255,255,255,0.12))'
+                }}
+                value={encodeSmartFilterOption(smartFilter)}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  if (val === 'manual') {
+                    setSmartFilter?.(null);
+                  } else if (val.startsWith('protocol:')) {
+                    setSmartFilter?.({ type: 'protocol', value: val.split(':')[1] });
+                  } else if (val === 'active') {
+                    setSmartFilter?.({ type: 'active' });
+                  } else if (val === 'query') {
+                    setSmartFilter?.({ type: 'query', value: smartFilter?.value || '' });
+                  }
+                }}
+              >
+                {SMART_FILTER_OPTIONS.map((opt) => (
+                  <option key={opt.id} value={opt.id} style={{ background: '#1e1e2e', color: '#e2e8f0' }}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+              {smartFilter?.type === 'query' && (
+                <InputText
+                  value={smartFilter.value || ''}
+                  onChange={(e) => setSmartFilter?.({ type: 'query', value: e.target.value })}
+                  placeholder="Filtrar por nombre, host o usuario (ej: prod, 10.0.)"
+                  className="folder-name-input"
+                  style={{ marginTop: '0.45rem' }}
+                />
+              )}
+            </div>
+          </>
+        )}
       </div>
     </AppDialog>
   );

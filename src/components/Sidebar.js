@@ -41,7 +41,7 @@ const LazyPasswordManagerSidebar = React.lazy(() => import('./PasswordManagerSid
 const LazyDocumentsSidebar = React.lazy(() => import('./DocumentsSidebar'));
 const LazyLocalFileExplorerSidebar = React.lazy(() => import('./LocalFileExplorerSidebar'));
 const LazySettingsSidebar = React.lazy(() => import('./SettingsSidebar'));
-import { getFavorites, isFavorite, onUpdate as onFavoritesUpdate, removeFavorite, removeFavoritesForTreeNode } from '../utils/connectionStore';
+import { getFavorites, helpers as connectionHelpers, isFavorite, onUpdate as onFavoritesUpdate, removeFavorite, removeFavoritesForTreeNode, toggleFavorite } from '../utils/connectionStore';
 import favoriteGroupsStore from '../utils/favoriteGroupsStore';
 import { buildSidebarFontStack } from '../utils/sidebarFontStack';
 import { themeManager, applyUiFontColor } from '../utils/themeManager';
@@ -764,6 +764,8 @@ const Sidebar = React.memo(({
   const [folderName, setFolderName] = useState('');
   const [folderColor, setFolderColor] = useState(() => getThemeDefaultColor((connectionsAppearance.iconTheme || 'nord').toLowerCase()));
   const [folderIcon, setFolderIcon] = useState(null);
+  const [folderBadge, setFolderBadge] = useState('');
+  const [folderSmartFilter, setFolderSmartFilter] = useState(null);
   const [parentNodeKey, setParentNodeKey] = useState(null);
   const [editingNode, setEditingNode] = useState(null); // Para saber si estamos editando un nodo existente
   const [inlineRenamingKey, setInlineRenamingKey] = useState(null);
@@ -1076,9 +1078,10 @@ const Sidebar = React.memo(({
       nodes,
       favorites: getFavorites(),
       groups: favoriteGroupsStore.getGroups(),
-      getFavoriteGroups: favoriteGroupsStore.getFavoriteGroups
+      getFavoriteGroups: favoriteGroupsStore.getFavoriteGroups,
+      openSessionNodeKeys
     });
-  }, [nodes, favoritesRevision, showFavoritesView, viewMode]);
+  }, [nodes, favoritesRevision, showFavoritesView, viewMode, openSessionNodeKeys]);
 
   const filteredFavoritesTree = useMemo(
     () => filterFavoritesTree(favoritesTree, sidebarFilter),
@@ -1814,6 +1817,9 @@ const Sidebar = React.memo(({
           favoriteGroupsStore.updateGroup(editingNode.favoriteGroupId, {
             name: folderName.trim(),
             color: folderColor,
+            folderIcon: folderIcon || 'general',
+            badge: folderBadge,
+            smartFilter: folderSmartFilter,
             icon: 'pi-folder'
           });
           showToast && showToast({
@@ -1829,6 +1835,9 @@ const Sidebar = React.memo(({
           favoriteGroupsStore.createGroup({
             name: folderName.trim(),
             color: folderColor,
+            folderIcon: folderIcon || 'general',
+            badge: folderBadge,
+            smartFilter: folderSmartFilter,
             icon: 'pi-folder',
             parentId
           });
@@ -1854,6 +1863,8 @@ const Sidebar = React.memo(({
       setFolderName('');
       setFolderColor(getThemeDefaultColor((activeTreeAppearance.iconTheme || 'nord').toLowerCase()));
       setFolderIcon(null);
+      setFolderBadge('');
+      setFolderSmartFilter(null);
       setParentNodeKey(null);
       setEditingNode(null);
       return;
@@ -1923,6 +1934,107 @@ const Sidebar = React.memo(({
       bumpFavoritesRevision();
     }
   };
+
+  const collectFolderConnections = useCallback((folderNode, acc = [], seenKeys = new Set()) => {
+    for (const child of folderNode?.children || []) {
+      const resolved = (isFavoriteShortcutNode(child) || isFavoriteProjectionNode(child) || child.isFavoriteSmartItem)
+        ? resolveFavoriteShortcutNode(child, nodes)
+        : child;
+      const type = resolved?.data?.type;
+      const isConnectable = type === 'ssh' || type === 'rdp' || type === 'vnc' || type === 'vnc-guacamole'
+        || type === 'sftp' || type === 'ftp' || type === 'scp' || type === 'ssh-tunnel';
+      if (isConnectable && !child.droppable) {
+        const dedupKey = resolved.key || child.key;
+        if (!seenKeys.has(dedupKey)) {
+          seenKeys.add(dedupKey);
+          acc.push(resolved);
+        }
+      } else if (Array.isArray(child.children) && child.children.length > 0) {
+        collectFolderConnections(child, acc, seenKeys);
+      }
+    }
+    return acc;
+  }, [nodes]);
+
+  const launchFavoriteFolderConnections = useCallback((folderNode) => {
+    const targets = collectFolderConnections(folderNode);
+    if (targets.length === 0) {
+      showToast && showToast({
+        severity: 'info',
+        summary: 'Carpeta vacía',
+        detail: `No hay conexiones ejecutables en "${folderNode?.label || 'Carpeta'}"`,
+        life: 2500
+      });
+      return;
+    }
+
+    const MAX_BATCH = 12;
+    const toLaunch = targets.slice(0, MAX_BATCH);
+    toLaunch.forEach((targetNode, index) => {
+      setTimeout(() => {
+        const type = targetNode?.data?.type;
+        if (type === 'ssh' && onOpenSSHConnection) {
+          onOpenSSHConnection(targetNode, nodes);
+          notifySessionOpened();
+        } else if (type === 'rdp' && sidebarCallbacksRef?.current?.connectRDP) {
+          sidebarCallbacksRef.current.connectRDP(targetNode);
+          notifySessionOpened();
+        } else if ((type === 'vnc' || type === 'vnc-guacamole') && onOpenVncConnection) {
+          onOpenVncConnection(targetNode, nodes);
+          notifySessionOpened();
+        } else if ((type === 'sftp' || type === 'ftp' || type === 'scp') && sidebarCallbacksRef?.current?.openFileConnection) {
+          sidebarCallbacksRef.current.openFileConnection(targetNode, nodes);
+          notifySessionOpened();
+        } else if (type === 'ssh-tunnel' && sidebarCallbacksRef?.current?.openSSHTunnel) {
+          sidebarCallbacksRef.current.openSSHTunnel(targetNode, nodes);
+          notifySessionOpened();
+        }
+      }, index * 90);
+    });
+
+    showToast && showToast({
+      severity: 'success',
+      summary: 'Abriendo grupo',
+      detail: targets.length > MAX_BATCH
+        ? `Abriendo las primeras ${MAX_BATCH} de ${targets.length} conexiones de "${folderNode.label}"`
+        : `Abriendo ${toLaunch.length} ${toLaunch.length === 1 ? 'conexión' : 'conexiones'} de "${folderNode.label}"`,
+      life: 2800
+    });
+  }, [collectFolderConnections, nodes, onOpenSSHConnection, onOpenVncConnection, notifySessionOpened, showToast]);
+
+  const handleDropToFavoritesRail = useCallback((e) => {
+    try {
+      const raw = e?.dataTransfer?.getData('application/nodeterm-connection');
+      let payload = raw ? JSON.parse(raw) : null;
+      if (!payload && window.draggedConnectionNodeRef?.current) {
+        payload = window.draggedConnectionNodeRef.current;
+      }
+      if (!payload?.key) return;
+      const sourceNode = findNodeByKey(nodes, payload.key);
+      if (!sourceNode) return;
+      const conn = connectionHelpers.fromSidebarNode(sourceNode);
+      if (!conn) return;
+      if (isFavorite(conn)) {
+        showToast && showToast({
+          severity: 'info',
+          summary: 'Favoritos',
+          detail: `"${sourceNode.label}" ya está en favoritos`,
+          life: 2200
+        });
+        return;
+      }
+      toggleFavorite(conn);
+      bumpFavoritesRevision();
+      showToast && showToast({
+        severity: 'success',
+        summary: 'Añadido a favoritos',
+        detail: `"${sourceNode.label}" añadido a favoritos`,
+        life: 2400
+      });
+    } catch (err) {
+      console.warn('Error dropping connection to favorites:', err);
+    }
+  }, [nodes, bumpFavoritesRevision, showToast]);
 
   // Drag and drop: solo muta el árbol completo en estado (nunca el value truncado del Tree).
   const onDragDrop = (event) => {
@@ -2060,6 +2172,9 @@ const Sidebar = React.memo(({
       // Preservar callbacks existentes y agregar/actualizar los del sidebar
       sidebarCallbacksRef.current = {
         ...sidebarCallbacksRef.current,
+        launchFavoriteFolder: (folderNode) => {
+          launchFavoriteFolderConnections(folderNode);
+        },
         createFolder: (parentKey) => {
           createFolderInSidebar(parentKey ?? null);
         },
@@ -2193,7 +2308,9 @@ const Sidebar = React.memo(({
             setEditingNode(node);
             setFolderName(node.label);
             setFolderColor(node.color || getThemeDefaultColor((activeTreeAppearance.iconTheme || 'nord').toLowerCase()));
-            setFolderIcon(node.folderIcon || null);
+            setFolderIcon(node.folderIcon && node.folderIcon !== 'favorites' ? node.folderIcon : null);
+            setFolderBadge(node.badge || '');
+            setFolderSmartFilter(node.smartFilter || null);
             setShowFolderDialog(true);
             return;
           }
@@ -2421,13 +2538,13 @@ const Sidebar = React.memo(({
         </div>
       );
     }
-    const actionNode = (isFavoriteShortcutNode(node) || isFavoriteProjectionNode(node))
+    const actionNode = (isFavoriteShortcutNode(node) || isFavoriteProjectionNode(node) || node.isFavoriteSmartItem)
       ? resolveFavoriteShortcutNode(node, nodes)
       : node;
     const hasChildren = Array.isArray(node.children) && node.children.length > 0;
     const isVaultRootNode = isVaultRoot(node);
     // vault-root también es expandible (click en fila); el icono se resuelve antes en isVaultRootNode
-    const isFolder = !!(node.droppable || hasChildren || isVaultRootNode);
+    const isFolder = !!(node.droppable || hasChildren || isVaultRootNode || isFavoriteGroupFolderNode(node) || node.isSmartGroup);
     const isSSH = actionNode.data && actionNode.data.type === 'ssh';
     const isRDP = actionNode.data && actionNode.data.type === 'rdp';
     const isVNC = actionNode.data && (actionNode.data.type === 'vnc' || actionNode.data.type === 'vnc-guacamole');
@@ -2566,17 +2683,17 @@ const Sidebar = React.memo(({
     } else if (isFolder) {
       const isFavoritesTreeView = showFavoritesView && viewMode === 'connections';
       const keepOwnFolderIcon = node.isFavoriteFolderShortcut || node.isFavoriteFolderProjection;
-      if (isFavoritesTreeView && !keepOwnFolderIcon) {
+      const resolvedPreset = resolveFolderPreset(node.folderIcon) || resolveFolderPreset(node.data?.customIcon);
+      if (resolvedPreset) {
+        folderBadge = true;
+        const cacheKey = `folder-badge-${resolvedPreset.id}-${folderIconSize}`;
+        icon = getCachedIcon(cacheKey, () => (
+          <FolderIconRenderer preset={resolvedPreset} pixelSize={folderIconSize} />
+        ));
+      } else if (isFavoritesTreeView && !keepOwnFolderIcon && (!node.folderIcon || node.folderIcon === 'favorites')) {
         folderBadge = true;
         const cacheKey = `fav-folder-${folderIconSize}`;
         icon = getCachedIcon(cacheKey, () => <FolderIconRenderer preset={FolderIconPresets.FAVORITES} pixelSize={folderIconSize} />);
-      } else if (resolveFolderPreset(node.folderIcon) || resolveFolderPreset(node.data?.customIcon)) {
-        const preset = resolveFolderPreset(node.folderIcon) || resolveFolderPreset(node.data?.customIcon);
-        folderBadge = true;
-        const cacheKey = `folder-badge-${preset.id}-${folderIconSize}`;
-        icon = getCachedIcon(cacheKey, () => (
-          <FolderIconRenderer preset={preset} pixelSize={folderIconSize} />
-        ));
       } else {
         const hasCustomColor = node.color && !isDefaultThemeColor(node.color);
         const folderColor = hasCustomColor ? node.color : getThemeDefaultColor(themeKey);
@@ -2624,10 +2741,19 @@ const Sidebar = React.memo(({
 
     const isInlineRenaming = inlineRenamingKey === node.key;
 
+    const isFavoritesTreeNode = showFavoritesView && viewMode === 'connections';
+    const folderLeafConnections = (isFolder && isFavoritesTreeNode) ? collectFolderConnections(node) : [];
+    const folderActiveCount = folderLeafConnections.reduce(
+      (sum, connNode) => sum + (openSessionNodeKeys?.has?.(connNode.key) ? 1 : 0),
+      0
+    );
+    const favHostToCopy = actionNode?.data?.host || actionNode?.data?.hostname || '';
+    const isFavTreeConnection = isFavoritesTreeNode && isConnection;
+
     const handleFolderRowClick = (e) => {
       if (!isFolder || isInlineRenaming) return;
-      // Evitar conflicto con acciones específicas dentro del nodo (ej: refresh Wallix)
-      if (e.target && typeof e.target.closest === 'function' && e.target.closest('.pi-refresh')) return;
+      // Evitar conflicto con acciones específicas dentro del nodo (ej: refresh Wallix o launch)
+      if (e.target && typeof e.target.closest === 'function' && (e.target.closest('.pi-refresh') || e.target.closest('.fav-hover-action-btn'))) return;
       setExpandedKeys((prev) => {
         const current = prev || {};
         const next = { ...current };
@@ -2825,16 +2951,40 @@ const Sidebar = React.memo(({
             fontSize: sidebarTypographyStyle['--sidebar-font-size']
           }}>{node.label}</span>
         )}
-        {isConnection && !hasOpenSession && !showTunnelActiveDot && typeof options.onConnectNode === 'function' && (
+        {isFolder && isFavoritesTreeNode && node.isSmartGroup && (
+          <span
+            className="pi pi-bolt fav-smart-indicator"
+            title="Carpeta inteligente"
+          />
+        )}
+        {isFolder && isFavoritesTreeNode && node.badge && (
+          <span
+            className="fav-folder-badge"
+            style={node.color ? { borderColor: node.color, color: node.color } : undefined}
+          >
+            {node.badge}
+          </span>
+        )}
+        {isFolder && isFavoritesTreeNode && folderLeafConnections.length > 0 && (
+          <span
+            className={`fav-folder-count${folderActiveCount > 0 ? ' has-active' : ''}`}
+            title={folderActiveCount > 0
+              ? `${folderActiveCount} activas de ${folderLeafConnections.length} conexiones`
+              : `${folderLeafConnections.length} conexiones`}
+          >
+            {folderActiveCount > 0 ? `${folderActiveCount}/${folderLeafConnections.length}` : folderLeafConnections.length}
+          </span>
+        )}
+        {isFolder && isFavoritesTreeNode && folderLeafConnections.length > 0 && (
           <button
             type="button"
-            className="node-connect-btn"
-            title="Conectar"
-            aria-label="Conectar"
+            className="node-connect-btn fav-hover-action-btn"
+            title="Abrir todo el grupo"
+            aria-label="Abrir todo el grupo"
             onClick={(e) => {
               e.preventDefault();
               e.stopPropagation();
-              options.onConnectNode(node);
+              launchFavoriteFolderConnections(node);
             }}
             onDoubleClick={(e) => {
               e.preventDefault();
@@ -2843,6 +2993,98 @@ const Sidebar = React.memo(({
           >
             <span className="pi pi-play" aria-hidden="true" />
           </button>
+        )}
+        {isFavTreeConnection ? (
+          <span className="fav-hover-actions">
+            {typeof options.onConnectNode === 'function' && (
+              <button
+                type="button"
+                className="fav-hover-action-btn"
+                title={hasOpenSession ? 'Abrir nueva pestaña' : 'Conectar'}
+                aria-label="Conectar"
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  options.onConnectNode(node);
+                }}
+              >
+                <span className="pi pi-play" aria-hidden="true" />
+              </button>
+            )}
+            {isSSH && sidebarCallbacksRef?.current?.openFileConnection && (
+              <button
+                type="button"
+                className="fav-hover-action-btn"
+                title="Abrir SFTP"
+                aria-label="Abrir SFTP"
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  sidebarCallbacksRef.current.openFileConnection(actionNode, nodes);
+                  notifySessionOpened();
+                }}
+              >
+                <span className="pi pi-folder-open" aria-hidden="true" />
+              </button>
+            )}
+            {favHostToCopy && (
+              <button
+                type="button"
+                className="fav-hover-action-btn"
+                title={`Copiar host (${favHostToCopy})`}
+                aria-label="Copiar host"
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  navigator.clipboard?.writeText?.(favHostToCopy);
+                  showToast && showToast({
+                    severity: 'info',
+                    summary: 'Copiado',
+                    detail: `${favHostToCopy} copiado al portapapeles`,
+                    life: 1800
+                  });
+                }}
+              >
+                <span className="pi pi-copy" aria-hidden="true" />
+              </button>
+            )}
+            {isFavoriteShortcutNode(node) && node.favoriteId && (
+              <button
+                type="button"
+                className="fav-hover-action-btn fav-hover-action-btn--star"
+                title="Quitar de favoritos"
+                aria-label="Quitar de favoritos"
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  removeFavorite(node.favoriteId);
+                  bumpFavoritesRevision();
+                }}
+              >
+                <span className="pi pi-star-fill" aria-hidden="true" />
+              </button>
+            )}
+          </span>
+        ) : (
+          isConnection && !hasOpenSession && !showTunnelActiveDot && typeof options.onConnectNode === 'function' && (
+            <button
+              type="button"
+              className="node-connect-btn"
+              title="Conectar"
+              aria-label="Conectar"
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                options.onConnectNode(node);
+              }}
+              onDoubleClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+              }}
+            >
+              <span className="pi pi-play" aria-hidden="true" />
+            </button>
+          )
         )}
         {/* Indicador derecho: misma columna que el refresco Wallix */}
         {(hasOpenSession || showTunnelActiveDot) && (
@@ -4020,6 +4262,7 @@ const Sidebar = React.memo(({
         toolsHubActive={toolsHubActive}
         panelOpen={!sidebarCollapsed}
         onSectionClick={handleIconRailSectionClick}
+        onDropFavorite={handleDropToFavoritesRail}
         onSettingsClick={() => setShowSettingsDialog(true)}
         onSettingsDialogClick={() => setShowSettingsDialog(true)}
         onAppMenuClick={handleAppMenuClick}
@@ -4108,6 +4351,8 @@ const Sidebar = React.memo(({
               setFolderName('');
               setFolderColor(getThemeDefaultColor((activeTreeAppearance.iconTheme || 'nord').toLowerCase()));
               setFolderIcon(null);
+              setFolderBadge('');
+              setFolderSmartFilter(null);
               setEditingNode(null);
             }}
             mode={editingNode ? 'edit' : 'new'}
@@ -4117,7 +4362,13 @@ const Sidebar = React.memo(({
             setFolderColor={setFolderColor}
             folderIcon={folderIcon}
             setFolderIcon={setFolderIcon}
+            isFavoritesContext={showFavoritesView && viewMode === 'connections'}
+            folderBadge={folderBadge}
+            setFolderBadge={setFolderBadge}
+            smartFilter={folderSmartFilter}
+            setSmartFilter={setFolderSmartFilter}
             onConfirm={createNewFolder}
+            iconTheme={(activeTreeAppearance.iconTheme || 'nord').toLowerCase()}
             themeDefaultColor={getThemeDefaultColor((activeTreeAppearance.iconTheme || 'nord').toLowerCase())}
             themeName={iconThemes[activeTreeAppearance.iconTheme?.toLowerCase()]?.name || 'Material'}
           />

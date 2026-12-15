@@ -219,7 +219,7 @@ export function resolveFavoriteShortcutNode(node, nodes) {
   if (!node) return node;
   // La carpeta marcada conserva su identidad: quitarla de favoritos no es borrar el original.
   if (isFavoriteFolderShortcutNode(node)) return node;
-  if (!isFavoriteShortcutNode(node) && !isFavoriteProjectionNode(node)) return node;
+  if (!isFavoriteShortcutNode(node) && !isFavoriteProjectionNode(node) && !node.isFavoriteSmartItem) return node;
   if (node.sourceKey) {
     const sourceNode = findNodeByKey(nodes, node.sourceKey)
       || findNodeByKey(cachedDocumentNodes, node.sourceKey)
@@ -514,7 +514,85 @@ function isFavoriteVisibleInCurrentVaults(favorite, sourceNode) {
   return false;
 }
 
-export function buildFavoritesSidebarTree({ nodes, favorites, groups, getFavoriteGroups, documentNodes, passwordNodes }) {
+const SMART_CONNECTION_TYPES = new Set([
+  'ssh', 'rdp', 'rdp-guacamole', 'web-rdp',
+  'vnc', 'vnc-guacamole', 'web-vnc',
+  'sftp', 'ftp', 'scp', 'ssh-tunnel'
+]);
+
+function collectAllConnectionLeaves(nodes, acc = [], seenKeys = new Set()) {
+  for (const node of nodes || []) {
+    if (!node || isShowMoreTreeNode(node)) continue;
+    const type = String(node.data?.type || '').toLowerCase();
+    if (type && SMART_CONNECTION_TYPES.has(type) && !node.droppable) {
+      if (!seenKeys.has(node.key)) {
+        seenKeys.add(node.key);
+        acc.push(node);
+      }
+      continue;
+    }
+    if (Array.isArray(node.children) && node.children.length > 0) {
+      collectAllConnectionLeaves(node.children, acc, seenKeys);
+    }
+  }
+  return acc;
+}
+
+function matchesSmartProtocol(nodeType, wanted) {
+  const t = String(nodeType || '').toLowerCase();
+  if (wanted === 'ssh') return t === 'ssh';
+  if (wanted === 'rdp') return t === 'rdp' || t === 'rdp-guacamole' || t === 'web-rdp';
+  if (wanted === 'vnc') return t === 'vnc' || t === 'vnc-guacamole' || t === 'web-vnc';
+  if (wanted === 'file') return t === 'sftp' || t === 'ftp' || t === 'scp';
+  if (wanted === 'ssh-tunnel') return t === 'ssh-tunnel';
+  return false;
+}
+
+function buildSmartGroupChildren(smartFilter, groupId, connectionNodes, openSessionNodeKeys) {
+  if (!smartFilter || !smartFilter.type) return [];
+  const leaves = collectAllConnectionLeaves(connectionNodes);
+  const query = String(smartFilter.value || '').trim().toLowerCase();
+
+  const matched = leaves.filter((node) => {
+    const type = node.data?.type;
+    if (smartFilter.type === 'protocol') {
+      return matchesSmartProtocol(type, smartFilter.value);
+    }
+    if (smartFilter.type === 'active') {
+      return !!(openSessionNodeKeys && openSessionNodeKeys.has && openSessionNodeKeys.has(node.key));
+    }
+    if (smartFilter.type === 'query') {
+      if (!query) return false;
+      const label = String(node.label || '').toLowerCase();
+      const host = String(node.data?.host || node.data?.hostname || '').toLowerCase();
+      const user = String(node.data?.user || node.data?.username || '').toLowerCase();
+      return label.includes(query) || host.includes(query) || user.includes(query);
+    }
+    return false;
+  });
+
+  return matched.map((sourceNode) => ({
+    ...sourceNode,
+    key: `__fav_smart__${groupId}__${sourceNode.key}`,
+    draggable: false,
+    droppable: false,
+    leaf: true,
+    children: undefined,
+    isFavoriteSmartItem: true,
+    smartGroupId: groupId,
+    sourceKey: sourceNode.key
+  }));
+}
+
+export function buildFavoritesSidebarTree({
+  nodes,
+  favorites,
+  groups,
+  getFavoriteGroups,
+  documentNodes,
+  passwordNodes,
+  openSessionNodeKeys
+}) {
   const connectionNodes = nodes || [];
   const docNodes =
     documentNodes || cachedDocumentNodes || loadLocalSourceTree('documentManagerNodes');
@@ -538,19 +616,27 @@ export function buildFavoritesSidebarTree({ nodes, favorites, groups, getFavorit
 
   const memberOrder = favoriteGroupsStore.getFavoriteMemberOrder();
 
-  const groupFolders = userGroups.map((group) => ({
-    key: `${FAVORITE_GROUP_PREFIX}${group.id}`,
-    label: group.name,
-    draggable: true,
-    droppable: true,
-    leaf: false,
-    children: [],
-    uid: `${FAVORITE_GROUP_PREFIX}${group.id}`,
-    color: FAVORITES_VIEW_FOLDER_COLOR,
-    folderIcon: 'favorites',
-    isFavoriteGroupFolder: true,
-    favoriteGroupId: group.id
-  }));
+  const groupFolders = userGroups.map((group) => {
+    const smartFilter = group.smartFilter && group.smartFilter.type ? group.smartFilter : null;
+    return {
+      key: `${FAVORITE_GROUP_PREFIX}${group.id}`,
+      label: group.name,
+      draggable: true,
+      droppable: !smartFilter,
+      leaf: false,
+      children: smartFilter
+        ? buildSmartGroupChildren(smartFilter, group.id, connectionNodes, openSessionNodeKeys)
+        : [],
+      uid: `${FAVORITE_GROUP_PREFIX}${group.id}`,
+      color: group.color || FAVORITES_VIEW_FOLDER_COLOR,
+      folderIcon: group.folderIcon || 'general',
+      badge: group.badge || '',
+      smartFilter,
+      isSmartGroup: !!smartFilter,
+      isFavoriteGroupFolder: true,
+      favoriteGroupId: group.id
+    };
+  });
 
   const groupFolderById = new Map(groupFolders.map((folder) => [folder.favoriteGroupId, folder]));
   const rootShortcuts = [];
@@ -604,6 +690,7 @@ export function buildFavoritesSidebarTree({ nodes, favorites, groups, getFavorit
   }
 
   for (const folder of groupFolders) {
+    if (folder.isSmartGroup) continue;
     const savedChildKeys = memberOrder.groupKeys?.[folder.favoriteGroupId];
     if (Array.isArray(savedChildKeys) && savedChildKeys.length > 0) {
       folder.children = sortNodesBySavedKeys(folder.children, savedChildKeys);
@@ -678,7 +765,7 @@ function filterTreeNodes(nodes, normalizedQuery) {
   const filtered = [];
 
   for (const node of nodes || []) {
-    if (node.droppable) {
+    if (node.droppable || node.isSmartGroup || node.isFavoriteGroupFolder) {
       const children = filterTreeNodes(node.children || [], normalizedQuery);
       if (children.length > 0 || nodeMatchesFilter(node, normalizedQuery)) {
         filtered.push({ ...node, children });
@@ -734,7 +821,7 @@ export function getDefaultFavoritesExpandedKeys(tree) {
   const expanded = { [root.key]: true };
   const walk = (nodes) => {
     for (const child of nodes || []) {
-      if (child.droppable && !isFavoriteProjectionNode(child)) {
+      if ((child.droppable || child.isSmartGroup) && !isFavoriteProjectionNode(child)) {
         expanded[child.key] = true;
       }
       if (child.droppable || child.children?.length) {
@@ -869,7 +956,7 @@ export function applyFavoritesDragDropFromEvent(event) {
   const parentKey = placement?.parentKey || null;
   if (parentKey && parentKey !== FAVORITES_ROOT_KEY) {
     const parent = findNodeByKey(treeValue, parentKey);
-    if (isFavoriteFolderShortcutNode(parent) || isFavoriteProjectionNode(parent)) {
+    if (isFavoriteFolderShortcutNode(parent) || isFavoriteProjectionNode(parent) || parent?.isSmartGroup) {
       return false;
     }
   }
