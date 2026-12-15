@@ -1151,8 +1151,9 @@ const App = () => {
 
 
   // --- REFREZCO INTELIGENTE WALLIX ---
-  const handleRefreshWallixComplete = (result, containerNodeKey) => {
+  const handleRefreshWallixComplete = (result, containerNodeKey, options = {}) => {
     if (!result || !result.structure || !result.structure.flatConnections) return;
+    const { removeDeleted = true } = options;
     
     setNodes(prev => {
         const nodesCopy = JSON.parse(JSON.stringify(prev || []));
@@ -1202,10 +1203,12 @@ const App = () => {
         if (!containerNode.children) containerNode.children = [];
         let inserted = 0;
         let updated = 0;
+        const incomingKeys = new Set();
         
         newConnections.forEach(incomingNode => {
            const incomingKey = getWallixProxyKey(incomingNode.data);
            if (!incomingKey) return; // sin proxy key, saltar
+           incomingKeys.add(incomingKey);
 
            if (existingWallixKeys.has(incomingKey)) {
                const updateLabel = (list) => {
@@ -1266,10 +1269,43 @@ const App = () => {
            inserted++;
         });
 
+        let removed = 0;
+        if (removeDeleted && containerNode.children) {
+            const pruneDeleted = (list) => {
+                return list.filter(n => {
+                    if (n.droppable) {
+                        if (n.children) {
+                            n.children = pruneDeleted(n.children);
+                        }
+                        if (n.importedFrom === 'Wallix' && (!n.children || n.children.length === 0)) {
+                            return false;
+                        }
+                        return true;
+                    }
+                    const proxyStr = (n.data?.bastionUser || n.data?.user || n.data?.username || '');
+                    const isWallixFormat = proxyStr.includes('@') && proxyStr.includes(':');
+                    if (n.importedFrom === 'Wallix' || isWallixFormat) {
+                        const key = getWallixProxyKey(n.data);
+                        if (key && !incomingKeys.has(key)) {
+                            removed++;
+                            return false;
+                        }
+                    }
+                    return true;
+                });
+            };
+            containerNode.children = pruneDeleted(containerNode.children);
+        }
+
+        const detailParts = [`${updated} actualizados`, `${inserted} nuevos añadidos`];
+        if (removed > 0) {
+            detailParts.push(`${removed} eliminados`);
+        }
+
         toast.current?.show({ 
              severity: 'success', 
              summary: 'Refresco Wallix', 
-             detail: `Finalizado: ${updated} actualizados, ${inserted} nuevos añadidos.`, 
+             detail: `Finalizado: ${detailParts.join(', ')}.`, 
              life: 6000 
          });
          return nodesCopy;

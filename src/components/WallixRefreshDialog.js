@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { InputText } from 'primereact/inputtext';
 import { Password } from 'primereact/password';
 import { ProgressSpinner } from 'primereact/progressspinner';
+import { Checkbox } from 'primereact/checkbox';
 import ImportService from '../services/ImportService';
 import AppDialog from './ui/AppDialog';
 import { useTranslation } from '../i18n/hooks/useTranslation';
@@ -15,6 +16,7 @@ const WallixRefreshDialog = ({ visible, onHide, node, onRefreshComplete, toast }
   const [wallixUrl, setWallixUrl] = useState('');
   const [wallixRdpClientType, setWallixRdpClientType] = useState('web-rdp');
   const [password, setPassword] = useState('');
+  const [removeDeleted, setRemoveDeleted] = useState(true);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -44,7 +46,7 @@ const WallixRefreshDialog = ({ visible, onHide, node, onRefreshComplete, toast }
         rdpClientType
       });
       if (result && result.success) {
-        onRefreshComplete(result, node.key);
+        onRefreshComplete(result, node.key, { removeDeleted });
         onHide();
       } else {
         throw new Error(t('dialogs.wallix.emptyResult', 'No se obtuvieron resultados de la API'));
@@ -156,6 +158,16 @@ const WallixRefreshDialog = ({ visible, onHide, node, onRefreshComplete, toast }
               <small style={{ display: 'block', marginTop: '6px', fontSize: '10px', color: 'var(--text-color-secondary)' }}>
                 {tDialogs(`rdp.clientTypes.${wallixRdpClientType}`)}
               </small>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '4px' }}>
+              <Checkbox
+                inputId="wallixRemoveDeleted"
+                checked={removeDeleted}
+                onChange={(e) => setRemoveDeleted(!!e.checked)}
+              />
+              <label htmlFor="wallixRemoveDeleted" style={{ fontSize: '12px', cursor: 'pointer', color: 'var(--text-color)' }}>
+                {t('dialogs.wallix.removeDeleted', 'Eliminar conexiones que ya no existen en Wallix')}
+              </label>
             </div>
           </>
         )}

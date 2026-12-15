@@ -178,6 +178,9 @@ function mergeWallixBastionFromIncoming(existingData, incomingData) {
   if (incomingData.port !== undefined && incomingData.port !== null) {
     merged.port = incomingData.port;
   }
+  if (incomingData.password !== undefined && incomingData.password !== null && incomingData.password !== '') {
+    merged.password = incomingData.password;
+  }
 
   return merged;
 }
