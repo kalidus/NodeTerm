@@ -1225,11 +1225,9 @@ const App = () => {
                                if (!n.importedFrom) n.importedFrom = 'Wallix';
                            }
                            updated++;
-                           return true;
                        }
-                       if (n.children && updateLabel(n.children)) return true;
+                       if (n.children) updateLabel(n.children);
                    }
-                   return false;
                };
                updateLabel(nodesCopy);
                return;
@@ -1270,7 +1268,7 @@ const App = () => {
         });
 
         let removed = 0;
-        if (removeDeleted && containerNode.children) {
+        if (removeDeleted && incomingKeys.size > 0 && containerNode.children) {
             const pruneDeleted = (list) => {
                 return list.filter(n => {
                     if (n.droppable) {

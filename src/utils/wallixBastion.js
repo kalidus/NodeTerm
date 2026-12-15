@@ -181,6 +181,12 @@ function mergeWallixBastionFromIncoming(existingData, incomingData) {
   if (incomingData.password !== undefined && incomingData.password !== null && incomingData.password !== '') {
     merged.password = incomingData.password;
   }
+  if (incomingData.rdpClientType !== undefined && incomingData.rdpClientType !== '') {
+    merged.rdpClientType = incomingData.rdpClientType;
+  }
+  if (incomingData.wallixRdpClientType !== undefined && incomingData.wallixRdpClientType !== '') {
+    merged.wallixRdpClientType = incomingData.wallixRdpClientType;
+  }
 
   return merged;
 }
