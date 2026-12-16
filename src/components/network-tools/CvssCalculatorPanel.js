@@ -41,7 +41,7 @@ function ScoreGauge({ score, severity }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.35rem' }}>
       <svg width="130" height="130" viewBox="0 0 130 130">
-        <circle cx="65" cy="65" r={radius} fill="none" stroke="rgba(255,255,255,0.06)" strokeWidth="10" />
+        <circle cx="65" cy="65" r={radius} fill="none" stroke="var(--nt-color-border)" strokeWidth="10" />
         <circle
           cx="65" cy="65" r={radius}
           fill="none"
@@ -77,7 +77,7 @@ function ScoreBar({ score }) {
 
   return (
     <div style={{ width: '100%' }}>
-      <div style={{ position: 'relative', height: '8px', borderRadius: '99px', background: 'rgba(255,255,255,0.07)', overflow: 'hidden' }}>
+      <div style={{ position: 'relative', height: '8px', borderRadius: '99px', background: 'var(--nt-color-surface-2)', overflow: 'hidden' }}>
         <div style={{
           position: 'absolute', left: 0, top: 0, height: '100%',
           width: `${pct}%`,
@@ -93,7 +93,7 @@ function ScoreBar({ score }) {
           transition: 'left 0.5s ease'
         }} />
       </div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '4px', fontSize: '0.68rem', color: 'var(--text-color-secondary)' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '4px', fontSize: '0.68rem', color: 'var(--nt-color-text-muted)' }}>
         {segments.map(s => (
           <span key={s.label} style={{ color: s.color, fontWeight: 600 }}>{s.label}</span>
         ))}
@@ -156,21 +156,21 @@ function impactIndicators(version, metrics) {
     : [['Confidencialidad', 'C'], ['Integridad', 'I'], ['Disponibilidad', 'A']];
   return keys.map(([name, key]) => {
     const value = metrics?.[key] || 'N';
-    const meta = IMPACT_META[value] || { label: value, width: '28%', color: '#94a3b8' };
+    const meta = IMPACT_META[value] || { label: value, width: '28%', color: 'var(--nt-color-text-subtle)' };
     return { name, level: meta.label, width: meta.width, color: meta.color };
   });
 }
 
 const panelCardStyle = {
-  background: 'rgba(255,255,255,0.03)',
-  border: '1px solid rgba(255,255,255,0.08)',
+  background: 'var(--nt-color-surface-1)',
+  border: '1px solid var(--nt-color-border)',
   borderRadius: '12px',
   padding: '0.9rem 1rem'
 };
 
 function FieldLabel({ children }) {
   return (
-    <label style={{ fontSize: '0.78rem', color: '#e2e8f0', fontWeight: 700, display: 'block', marginBottom: '0.35rem' }}>
+    <label style={{ fontSize: '0.78rem', color: 'var(--nt-color-text)', fontWeight: 700, display: 'block', marginBottom: '0.35rem' }}>
       {children}
     </label>
   );
@@ -178,7 +178,7 @@ function FieldLabel({ children }) {
 
 function NumberedPoints({ items, accent }) {
   if (!items?.length) {
-    return <div style={{ fontSize: '0.8rem', color: '#94a3b8' }}>Sin datos para este vector.</div>;
+    return <div style={{ fontSize: '0.8rem', color: 'var(--nt-color-text-subtle)' }}>Sin datos para este vector.</div>;
   }
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
@@ -191,9 +191,9 @@ function NumberedPoints({ items, accent }) {
               display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
               background: accent, color: '#0f172a', fontSize: '0.68rem', fontWeight: 800
             }}>{index + 1}</span>
-            <div style={{ fontSize: '0.82rem', lineHeight: 1.45, color: '#e2e8f0' }}>
+            <div style={{ fontSize: '0.82rem', lineHeight: 1.45, color: 'var(--nt-color-text)' }}>
               {lead ? <strong style={{ fontWeight: 700 }}>{lead}. </strong> : null}
-              <span style={{ color: '#cbd5e1' }}>{rest}</span>
+              <span style={{ color: 'var(--nt-color-text-muted)' }}>{rest}</span>
             </div>
           </div>
         );
@@ -232,7 +232,7 @@ function LookupBar({
             size="small"
           />
         </div>
-        <div style={{ marginTop: '0.4rem', fontSize: '0.75rem', lineHeight: 1.4, color: cveError ? '#f87171' : '#94a3b8' }}>
+        <div style={{ marginTop: '0.4rem', fontSize: '0.75rem', lineHeight: 1.4, color: cveError ? '#f87171' : 'var(--nt-color-text-subtle)' }}>
           {cveError || 'Formato CVE-AAAA-NNNN. Pulsa Enter o Consultar NVD.'}
         </div>
       </div>
@@ -261,7 +261,7 @@ function LookupBar({
             outlined
           />
         </div>
-        <div style={{ marginTop: '0.4rem', fontSize: '0.75rem', lineHeight: 1.4, color: vectorError ? '#f87171' : '#94a3b8' }}>
+        <div style={{ marginTop: '0.4rem', fontSize: '0.75rem', lineHeight: 1.4, color: vectorError ? '#f87171' : 'var(--nt-color-text-subtle)' }}>
           {vectorError || 'Si el texto incluye CVSS:3.1 o CVSS:4.0, la versión cambia sola. El vector se queda visible.'}
         </div>
       </div>
@@ -283,10 +283,10 @@ function CveCard({ cveData }) {
     <div style={{ ...panelCardStyle, display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', gap: '0.8rem', flexWrap: 'wrap', alignItems: 'flex-start' }}>
         <div>
-          <div style={{ fontSize: '0.68rem', letterSpacing: '0.08em', textTransform: 'uppercase', color: '#94a3b8', fontWeight: 700 }}>
+          <div style={{ fontSize: '0.68rem', letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--nt-color-text-subtle)', fontWeight: 700 }}>
             Ficha NVD
           </div>
-          <div style={{ fontSize: '1.05rem', fontWeight: 700, color: '#f8fafc', marginTop: '0.15rem' }}>{cveData.cveId}</div>
+          <div style={{ fontSize: '1.05rem', fontWeight: 700, color: 'var(--nt-color-text)', marginTop: '0.15rem' }}>{cveData.cveId}</div>
         </div>
         <div style={{ display: 'flex', gap: '0.35rem', flexWrap: 'wrap', alignItems: 'center' }}>
           {cveData.cvss?.version && (
@@ -300,7 +300,7 @@ function CveCard({ cveData }) {
           )}
         </div>
       </div>
-      <div style={{ fontSize: '0.84rem', lineHeight: 1.5, color: '#cbd5e1' }}>
+      <div style={{ fontSize: '0.84rem', lineHeight: 1.5, color: 'var(--nt-color-text-muted)' }}>
         <div style={expanded || !longDescription ? undefined : {
           display: '-webkit-box',
           WebkitLineClamp: 2,
@@ -321,25 +321,25 @@ function CveCard({ cveData }) {
       </div>
       {platforms.length > 0 && (
         <div>
-          <div style={{ fontSize: '0.72rem', fontWeight: 700, color: '#94a3b8', marginBottom: '0.35rem' }}>Plataformas</div>
+          <div style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--nt-color-text-subtle)', marginBottom: '0.35rem' }}>Plataformas</div>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.35rem' }}>
             {platforms.slice(0, 12).map((platform, index) => (
               <span key={`${platform.part}-${platform.name}-${index}`} style={{
-                fontSize: '0.72rem', color: '#e2e8f0', background: 'rgba(255,255,255,0.05)',
-                border: '1px solid rgba(255,255,255,0.08)', borderRadius: '999px', padding: '0.2rem 0.55rem'
+                fontSize: '0.72rem', color: 'var(--nt-color-text)', background: 'var(--nt-color-surface-2)',
+                border: '1px solid var(--nt-color-border)', borderRadius: '999px', padding: '0.2rem 0.55rem'
               }}>
                 {platform.part ? `${platform.part}: ` : ''}{platform.name}
               </span>
             ))}
             {platforms.length > 12 && (
-              <span style={{ fontSize: '0.72rem', color: '#94a3b8', alignSelf: 'center' }}>+{platforms.length - 12}</span>
+              <span style={{ fontSize: '0.72rem', color: 'var(--nt-color-text-subtle)', alignSelf: 'center' }}>+{platforms.length - 12}</span>
             )}
           </div>
         </div>
       )}
       {references.length > 0 && (
         <div>
-          <div style={{ fontSize: '0.72rem', fontWeight: 700, color: '#94a3b8', marginBottom: '0.35rem' }}>Referencias</div>
+          <div style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--nt-color-text-subtle)', marginBottom: '0.35rem' }}>Referencias</div>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem' }}>
             {references.slice(0, 8).map((url) => (
               <a
@@ -383,10 +383,10 @@ function InsightScreens({
   return (
     <div style={panelCardStyle}>
       <div style={{ display: 'flex', justifyContent: 'space-between', gap: '0.6rem', flexWrap: 'wrap', alignItems: 'center', marginBottom: '0.85rem' }}>
-        <div style={{ fontSize: '0.78rem', fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase', color: '#94a3b8' }}>
+        <div style={{ fontSize: '0.78rem', fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase', color: 'var(--nt-color-text-subtle)' }}>
           Lectura del vector
         </div>
-        <div style={{ display: 'flex', gap: '0.25rem', background: 'rgba(255,255,255,0.04)', borderRadius: '9px', padding: '3px', flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', gap: '0.25rem', background: 'var(--nt-color-surface-1)', borderRadius: '9px', padding: '3px', flexWrap: 'wrap' }}>
           {screens.map((item) => {
             const active = screen === item.id;
             return (
@@ -399,7 +399,7 @@ function InsightScreens({
                   border: 'none', cursor: 'pointer', borderRadius: '7px',
                   padding: '0.38rem 0.7rem', fontSize: '0.78rem', fontWeight: 700,
                   background: active ? 'rgba(99,102,241,0.8)' : 'transparent',
-                  color: active ? '#fff' : '#94a3b8'
+                  color: active ? '#fff' : 'var(--nt-color-text-subtle)'
                 }}
               >
                 <i className={item.icon} style={{ fontSize: '0.75rem' }} />
@@ -412,15 +412,15 @@ function InsightScreens({
 
       {screen === 'resumen' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
-          <div style={{ fontSize: '0.95rem', fontWeight: 700, color: '#f8fafc', lineHeight: 1.4 }}>
+          <div style={{ fontSize: '0.95rem', fontWeight: 700, color: 'var(--nt-color-text)', lineHeight: 1.4 }}>
             {insights?.profile || 'Análisis del vector'}
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '0.55rem' }}>
             {indicators.map((item) => (
-              <div key={item.name} style={{ background: 'rgba(0,0,0,0.18)', borderRadius: '10px', padding: '0.65rem 0.75rem', border: '1px solid rgba(255,255,255,0.05)' }}>
-                <div style={{ fontSize: '0.7rem', color: '#94a3b8', fontWeight: 700, marginBottom: '0.25rem' }}>{item.name}</div>
+              <div key={item.name} style={{ background: 'var(--nt-color-surface-2)', borderRadius: '10px', padding: '0.65rem 0.75rem', border: '1px solid var(--nt-color-border)' }}>
+                <div style={{ fontSize: '0.7rem', color: 'var(--nt-color-text-subtle)', fontWeight: 700, marginBottom: '0.25rem' }}>{item.name}</div>
                 <div style={{ fontSize: '0.92rem', fontWeight: 700, color: item.color, marginBottom: '0.4rem' }}>{item.level}</div>
-                <div style={{ height: '5px', borderRadius: '99px', background: 'rgba(255,255,255,0.08)', overflow: 'hidden' }}>
+                <div style={{ height: '5px', borderRadius: '99px', background: 'var(--nt-color-surface-3)', overflow: 'hidden' }}>
                   <div style={{ width: item.width, height: '100%', background: item.color, borderRadius: '99px' }} />
                 </div>
               </div>
@@ -442,7 +442,7 @@ function InsightScreens({
       {screen === 'tecnico' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
           <div>
-            <div style={{ fontSize: '0.72rem', fontWeight: 700, color: '#94a3b8', marginBottom: '0.35rem' }}>Capas</div>
+            <div style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--nt-color-text-subtle)', marginBottom: '0.35rem' }}>Capas</div>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.35rem' }}>
               {(layers.length ? layers : ['Sin capa determinada']).map((layer) => (
                 <Tag key={layer} value={layer} style={{ background: 'rgba(99,102,241,0.16)', color: '#c7d2fe' }} />
@@ -450,48 +450,48 @@ function InsightScreens({
             </div>
           </div>
           <div>
-            <div style={{ fontSize: '0.72rem', fontWeight: 700, color: '#94a3b8', marginBottom: '0.35rem' }}>CWE relacionados</div>
+            <div style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--nt-color-text-subtle)', marginBottom: '0.35rem' }}>CWE relacionados</div>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.35rem' }}>
               {(cwes.length ? cwes : ['N/A']).map((cwe) => (
-                <Tag key={cwe} value={cwe} style={{ background: 'rgba(255,255,255,0.06)', color: '#e2e8f0' }} />
+                <Tag key={cwe} value={cwe} style={{ background: 'var(--nt-color-surface-2)', color: 'var(--nt-color-text)' }} />
               ))}
             </div>
           </div>
           <div>
-            <div style={{ fontSize: '0.72rem', fontWeight: 700, color: '#94a3b8', marginBottom: '0.35rem' }}>Plataformas y entornos</div>
+            <div style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--nt-color-text-subtle)', marginBottom: '0.35rem' }}>Plataformas y entornos</div>
             {platforms.length > 0 ? (
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.35rem' }}>
                 {platforms.slice(0, 12).map((platform, index) => (
                   <span key={`${platform.part}-${platform.name}-${index}`} style={{
-                    fontSize: '0.75rem', color: '#e2e8f0', background: 'rgba(255,255,255,0.05)',
-                    border: '1px solid rgba(255,255,255,0.08)', borderRadius: '999px', padding: '0.22rem 0.55rem'
+                    fontSize: '0.75rem', color: 'var(--nt-color-text)', background: 'var(--nt-color-surface-2)',
+                    border: '1px solid var(--nt-color-border)', borderRadius: '999px', padding: '0.22rem 0.55rem'
                   }}>
                     {platform.name}
                   </span>
                 ))}
                 {platforms.length > 12 && (
-                  <span style={{ fontSize: '0.75rem', color: '#94a3b8', alignSelf: 'center' }}>+{platforms.length - 12}</span>
+                  <span style={{ fontSize: '0.75rem', color: 'var(--nt-color-text-subtle)', alignSelf: 'center' }}>+{platforms.length - 12}</span>
                 )}
               </div>
             ) : (
-              <div style={{ fontSize: '0.82rem', lineHeight: 1.5, color: '#cbd5e1' }}>{insights?.technicalDetails?.affectedOS}</div>
+              <div style={{ fontSize: '0.82rem', lineHeight: 1.5, color: 'var(--nt-color-text-muted)' }}>{insights?.technicalDetails?.affectedOS}</div>
             )}
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '0.7rem' }}>
-            <div style={{ background: 'rgba(0,0,0,0.16)', borderRadius: '10px', padding: '0.75rem' }}>
-              <div style={{ fontSize: '0.72rem', fontWeight: 700, color: '#94a3b8', marginBottom: '0.3rem' }}>Mitigación</div>
-              <div style={{ fontSize: '0.82rem', lineHeight: 1.5, color: '#e2e8f0' }}>{insights?.technicalDetails?.possibleMitigations}</div>
+            <div style={{ background: 'var(--nt-color-surface-2)', borderRadius: '10px', padding: '0.75rem' }}>
+              <div style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--nt-color-text-subtle)', marginBottom: '0.3rem' }}>Mitigación</div>
+              <div style={{ fontSize: '0.82rem', lineHeight: 1.5, color: 'var(--nt-color-text)' }}>{insights?.technicalDetails?.possibleMitigations}</div>
             </div>
-            <div style={{ background: 'rgba(0,0,0,0.16)', borderRadius: '10px', padding: '0.75rem' }}>
-              <div style={{ fontSize: '0.72rem', fontWeight: 700, color: '#94a3b8', marginBottom: '0.3rem' }}>Impacto técnico</div>
-              <div style={{ fontSize: '0.82rem', lineHeight: 1.5, color: '#e2e8f0' }}>
+            <div style={{ background: 'var(--nt-color-surface-2)', borderRadius: '10px', padding: '0.75rem' }}>
+              <div style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--nt-color-text-subtle)', marginBottom: '0.3rem' }}>Impacto técnico</div>
+              <div style={{ fontSize: '0.82rem', lineHeight: 1.5, color: 'var(--nt-color-text)' }}>
                 {insights?.technicalDetails?.technicalImpact}
               </div>
             </div>
           </div>
           {references.length > 0 && (
             <div>
-              <div style={{ fontSize: '0.72rem', fontWeight: 700, color: '#94a3b8', marginBottom: '0.35rem' }}>Referencias oficiales</div>
+              <div style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--nt-color-text-subtle)', marginBottom: '0.35rem' }}>Referencias oficiales</div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
                 {references.slice(0, 6).map((url) => (
                   <a key={url} href={url} target="_blank" rel="noopener noreferrer" title={url} style={{ color: '#a5b4fc', fontSize: '0.8rem', textDecoration: 'none' }}>
@@ -508,16 +508,16 @@ function InsightScreens({
         <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
           {steps.length > 0 ? (
             steps.map((step) => (
-              <div key={step.title} style={{ background: 'rgba(0,0,0,0.18)', border: '1px solid rgba(255,255,255,0.06)', borderRadius: '10px', padding: '0.75rem' }}>
-                <div style={{ fontSize: '0.84rem', fontWeight: 700, color: '#f8fafc' }}>{step.title}</div>
-                <div style={{ fontSize: '0.78rem', color: '#94a3b8', margin: '0.25rem 0 0.55rem', lineHeight: 1.4 }}>{step.desc}</div>
+              <div key={step.title} style={{ background: 'var(--nt-color-surface-2)', border: '1px solid var(--nt-color-border)', borderRadius: '10px', padding: '0.75rem' }}>
+                <div style={{ fontSize: '0.84rem', fontWeight: 700, color: 'var(--nt-color-text)' }}>{step.title}</div>
+                <div style={{ fontSize: '0.78rem', color: 'var(--nt-color-text-subtle)', margin: '0.25rem 0 0.55rem', lineHeight: 1.4 }}>{step.desc}</div>
                 <div style={{ position: 'relative', background: '#090d16', borderRadius: '8px', padding: '0.7rem 2.2rem 0.7rem 0.7rem', fontFamily: 'ui-monospace, monospace', fontSize: '0.76rem', color: '#6ee7b7', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
                   {step.cmd}
                   <button
                     type="button"
                     title="Copiar comando"
                     onClick={() => onCopy(step.cmd, 'Comando copiado.')}
-                    style={{ position: 'absolute', top: '6px', right: '6px', background: 'rgba(255,255,255,0.08)', border: 'none', color: '#e2e8f0', borderRadius: '6px', cursor: 'pointer', padding: '0.25rem 0.4rem' }}
+                    style={{ position: 'absolute', top: '6px', right: '6px', background: 'var(--nt-color-surface-2)', border: 'none', color: 'var(--nt-color-text)', borderRadius: '6px', cursor: 'pointer', padding: '0.25rem 0.4rem' }}
                   >
                     <i className="pi pi-copy" />
                   </button>
@@ -525,13 +525,13 @@ function InsightScreens({
               </div>
             ))
           ) : (
-            <div style={{ fontSize: '0.82rem', color: '#94a3b8' }}>Ajusta las métricas base para obtener comandos de comprobación.</div>
+            <div style={{ fontSize: '0.82rem', color: 'var(--nt-color-text-subtle)' }}>Ajusta las métricas base para obtener comandos de comprobación.</div>
           )}
-          <div style={{ borderTop: '1px solid rgba(255,255,255,0.06)', paddingTop: '0.85rem' }}>
+          <div style={{ borderTop: '1px solid var(--nt-color-border)', paddingTop: '0.85rem' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', gap: '0.6rem', flexWrap: 'wrap', alignItems: 'center', marginBottom: '0.55rem' }}>
               <div>
-                <div style={{ fontSize: '0.84rem', fontWeight: 700, color: '#e2e8f0' }}>Guías y asesorías</div>
-                <div style={{ fontSize: '0.76rem', color: '#94a3b8', marginTop: '0.15rem' }}>
+                <div style={{ fontSize: '0.84rem', fontWeight: 700, color: 'var(--nt-color-text)' }}>Guías y asesorías</div>
+                <div style={{ fontSize: '0.76rem', color: 'var(--nt-color-text-subtle)', marginTop: '0.15rem' }}>
                   {cveReady
                     ? 'Busca comprobaciones y avisos públicos para el CVE de la barra superior.'
                     : 'Escribe un CVE válido arriba, por ejemplo CVE-2021-44228, para buscar guías.'}
@@ -553,10 +553,10 @@ function InsightScreens({
                     href={result.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    style={{ display: 'block', textDecoration: 'none', background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.06)', borderRadius: '10px', padding: '0.7rem 0.8rem' }}
+                    style={{ display: 'block', textDecoration: 'none', background: 'var(--nt-color-surface-1)', border: '1px solid var(--nt-color-border)', borderRadius: '10px', padding: '0.7rem 0.8rem' }}
                   >
                     <div style={{ color: '#e0e7ff', fontWeight: 700, fontSize: '0.82rem' }}>{result.title}</div>
-                    {result.snippet && <div style={{ color: '#94a3b8', fontSize: '0.76rem', lineHeight: 1.4, marginTop: '0.25rem' }}>{result.snippet}</div>}
+                    {result.snippet && <div style={{ color: 'var(--nt-color-text-subtle)', fontSize: '0.76rem', lineHeight: 1.4, marginTop: '0.25rem' }}>{result.snippet}</div>}
                     <div style={{ color: '#818cf8', fontSize: '0.72rem', marginTop: '0.3rem' }}>{hostFromUrl(result.url)}</div>
                   </a>
                 ))}
@@ -576,14 +576,14 @@ function MetricTooltipContent({ metricKey, currentValue, service }) {
   const valueDesc = currentValue ? desc.values?.[currentValue] : null;
   return (
     <div style={{ maxWidth: '320px', padding: '0.5rem 0.2rem' }}>
-      <div style={{ fontWeight: 700, marginBottom: '0.25rem', color: '#f0f0f0' }}>
-        {desc.label} <span style={{ color: '#94a3b8', fontWeight: 400 }}>({desc.labelEs})</span>
+      <div style={{ fontWeight: 700, marginBottom: '0.25rem', color: 'var(--nt-color-text)' }}>
+        {desc.label} <span style={{ color: 'var(--nt-color-text-subtle)', fontWeight: 400 }}>({desc.labelEs})</span>
       </div>
-      <div style={{ fontSize: '0.82rem', color: '#cbd5e1', marginBottom: '0.5rem', lineHeight: '1.45' }}>
+      <div style={{ fontSize: '0.82rem', color: 'var(--nt-color-text-muted)', marginBottom: '0.5rem', lineHeight: '1.45' }}>
         {desc.description}
       </div>
       {valueDesc && (
-        <div style={{ background: 'rgba(255,255,255,0.06)', borderRadius: '6px', padding: '0.4rem 0.5rem', fontSize: '0.79rem', color: '#e2e8f0', lineHeight: '1.5' }}>
+        <div style={{ background: 'var(--nt-color-surface-2)', borderRadius: '6px', padding: '0.4rem 0.5rem', fontSize: '0.79rem', color: 'var(--nt-color-text)', lineHeight: '1.5' }}>
           <strong style={{ color: '#7dd3fc' }}>Valor actual:</strong> {valueDesc}
         </div>
       )}
@@ -984,7 +984,7 @@ const CvssCalculatorPanel = () => {
                   </div>
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr auto', gap: '0.35rem', alignItems: 'center' }}>
                     <div>
-                      <div style={{ fontSize: '0.66rem', color: 'var(--text-color-secondary)', marginBottom: '2px', fontWeight: 600, letterSpacing: '0.02em' }}>
+                      <div style={{ fontSize: '0.66rem', color: 'var(--nt-color-text-muted)', marginBottom: '2px', fontWeight: 600, letterSpacing: '0.02em' }}>
                         {desc?.labelEs || metricKey} <span style={{ color: '#6366f1', opacity: 0.7, fontSize: '0.65rem' }}>({metricKey})</span>
                       </div>
                       <Dropdown
@@ -1032,11 +1032,11 @@ const CvssCalculatorPanel = () => {
         <ScoreGauge score={computed.score || 0} severity={computed.severity || 'None'} />
         <div style={{ flex: 1, minWidth: '200px', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.8rem' }}>
-            <div style={{ fontSize: '0.78rem', color: 'var(--text-color-secondary)', fontWeight: 600, letterSpacing: '0.05em', textTransform: 'uppercase' }}>
+            <div style={{ fontSize: '0.78rem', color: 'var(--nt-color-text-muted)', fontWeight: 600, letterSpacing: '0.05em', textTransform: 'uppercase' }}>
               CVSS {version} · {computed.scoringMode || 'Base'} Score
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
-              <div style={{ display: 'flex', background: 'rgba(255,255,255,0.06)', borderRadius: '6px', padding: '2px', gap: '2px' }}>
+              <div style={{ display: 'flex', background: 'var(--nt-color-surface-2)', borderRadius: '6px', padding: '2px', gap: '2px' }}>
                 {['3.1', '4.0'].map(v => (
                   <button
                     key={v}
@@ -1045,7 +1045,7 @@ const CvssCalculatorPanel = () => {
                       padding: '0.2rem 0.6rem', borderRadius: '4px', border: 'none', cursor: 'pointer',
                       fontSize: '0.75rem', fontWeight: 700, transition: 'all 0.2s',
                       background: version === v ? 'rgba(99,102,241,0.75)' : 'transparent',
-                      color: version === v ? '#fff' : 'var(--text-color-secondary)',
+                      color: version === v ? '#fff' : 'var(--nt-color-text-muted)',
                       boxShadow: version === v ? '0 1px 4px rgba(99,102,241,0.3)' : 'none'
                     }}
                   >
@@ -1053,7 +1053,7 @@ const CvssCalculatorPanel = () => {
                   </button>
                 ))}
               </div>
-              <span style={{ fontSize: '0.7rem', color: 'var(--text-color-secondary)', opacity: 0.8 }}>
+              <span style={{ fontSize: '0.7rem', color: 'var(--nt-color-text-muted)', opacity: 0.8 }}>
                 {version === '3.1'
                   ? 'Base + Temp + Env'
                   : 'Base + Threat + Env + Supp'}
@@ -1062,7 +1062,7 @@ const CvssCalculatorPanel = () => {
           </div>
           <ScoreBar score={computed.score || 0} />
           <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.35rem' }}>
-            <div style={{ fontFamily: 'ui-monospace, monospace', fontSize: '0.75rem', color: 'var(--text-color-secondary)', wordBreak: 'break-all', flex: 1 }}>
+            <div style={{ fontFamily: 'ui-monospace, monospace', fontSize: '0.75rem', color: 'var(--nt-color-text-muted)', wordBreak: 'break-all', flex: 1 }}>
               {computed.error ? <span style={{ color: '#f87171' }}>{computed.error}</span> : computed.vector}
             </div>
             {!computed.error && computed.vector && (
@@ -1080,7 +1080,7 @@ const CvssCalculatorPanel = () => {
       </div>
 
       <div style={panelCardStyle}>
-        <div style={{ fontSize: '0.72rem', fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: '#94a3b8', marginBottom: '0.55rem' }}>
+        <div style={{ fontSize: '0.72rem', fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--nt-color-text-subtle)', marginBottom: '0.55rem' }}>
           Datos del hallazgo
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '0.55rem' }}>
@@ -1115,10 +1115,10 @@ const CvssCalculatorPanel = () => {
       />
 
       {/* Métricas */}
-      <div style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.07)', borderRadius: '10px', padding: '0.9rem' }}>
-        <div style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-color-secondary)', textTransform: 'uppercase', letterSpacing: '0.07em', marginBottom: '0.7rem' }}>
+      <div style={{ background: 'var(--nt-color-surface-1)', border: '1px solid var(--nt-color-border)', borderRadius: '10px', padding: '0.9rem' }}>
+        <div style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--nt-color-text-muted)', textTransform: 'uppercase', letterSpacing: '0.07em', marginBottom: '0.7rem' }}>
           Métricas CVSS Completas — <span style={{ color: '#818cf8' }}>CVSS {version}</span>
-          <span style={{ marginLeft: '0.5rem', fontSize: '0.68rem', fontWeight: 400, color: '#64748b' }}>
+          <span style={{ marginLeft: '0.5rem', fontSize: '0.68rem', fontWeight: 400, color: 'var(--nt-color-text-subtle)' }}>
             Haz clic en <span style={{ color: '#a5b4fc' }}>?</span> para ver la descripción de cada métrica
           </span>
         </div>
@@ -1142,7 +1142,7 @@ const CvssCalculatorPanel = () => {
           ))}
         </Accordion>
         {computed.score === 0 && (
-          <div style={{ marginTop: '0.5rem', fontSize: '0.73rem', color: '#94a3b8' }}>
+          <div style={{ marginTop: '0.5rem', fontSize: '0.73rem', color: 'var(--nt-color-text-subtle)' }}>
             Nota: el score puede ser 0.0 si en Base dejas impactos en <strong>None</strong>. Ajusta métricas Base para obtener una puntuación representativa.
           </div>
         )}
@@ -1163,7 +1163,7 @@ const CvssCalculatorPanel = () => {
   const renderTemplatesTab = () => (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
       {templates.length === 0 ? (
-        <div style={{ textAlign: 'center', padding: '2rem', color: 'var(--text-color-secondary)', fontSize: '0.87rem' }}>
+        <div style={{ textAlign: 'center', padding: '2rem', color: 'var(--nt-color-text-muted)', fontSize: '0.87rem' }}>
           <i className="pi pi-bookmark" style={{ fontSize: '2rem', display: 'block', marginBottom: '0.5rem', opacity: 0.4 }} />
           No hay templates guardados. Configura métricas y haz clic en <strong>"Guardar template"</strong> en la pestaña Calculadora.
         </div>
@@ -1181,7 +1181,7 @@ const CvssCalculatorPanel = () => {
             const tplCfg = getSeverityConfig(tplSev);
             return (
               <div key={tpl.id} style={{
-                background: 'rgba(255,255,255,0.03)', border: `1px solid ${selectedTemplateId === tpl.id ? '#6366f1' : 'rgba(255,255,255,0.08)'}`,
+                background: 'var(--nt-color-surface-1)', border: `1px solid ${selectedTemplateId === tpl.id ? '#6366f1' : 'var(--nt-color-border)'}`,
                 borderRadius: '10px', padding: '0.8rem', cursor: 'pointer',
                 transition: 'border-color 0.2s, box-shadow 0.2s',
                 boxShadow: selectedTemplateId === tpl.id ? '0 0 0 2px rgba(99,102,241,0.35)' : 'none'
@@ -1194,14 +1194,14 @@ const CvssCalculatorPanel = () => {
                   </div>
                 </div>
                 {tpl.description && (
-                  <div style={{ fontSize: '0.78rem', color: 'var(--text-color-secondary)', marginTop: '0.3rem' }}>{tpl.description}</div>
+                  <div style={{ fontSize: '0.78rem', color: 'var(--nt-color-text-muted)', marginTop: '0.3rem' }}>{tpl.description}</div>
                 )}
                 {tplResult && (
                   <div style={{ marginTop: '0.4rem', fontFamily: 'monospace', fontSize: '0.68rem', color: tplCfg.fg, wordBreak: 'break-all' }}>
                     Score: {Number(tplResult.score).toFixed(1)} · {tplResult.vector}
                   </div>
                 )}
-                <div style={{ marginTop: '0.5rem', fontSize: '0.72rem', color: '#64748b' }}>
+                <div style={{ marginTop: '0.5rem', fontSize: '0.72rem', color: 'var(--nt-color-text-subtle)' }}>
                   {new Date(tpl.createdAt || tpl.updatedAt).toLocaleDateString('es-ES')}
                 </div>
                 <div style={{ display: 'flex', gap: '0.35rem', marginTop: '0.55rem' }}>
@@ -1227,7 +1227,7 @@ const CvssCalculatorPanel = () => {
         </div>
       )}
       {history.length === 0 ? (
-        <div style={{ textAlign: 'center', padding: '2rem', color: 'var(--text-color-secondary)', fontSize: '0.87rem' }}>
+        <div style={{ textAlign: 'center', padding: '2rem', color: 'var(--nt-color-text-muted)', fontSize: '0.87rem' }}>
           <i className="pi pi-history" style={{ fontSize: '2rem', display: 'block', marginBottom: '0.5rem', opacity: 0.4 }} />
           No hay registros en el historial. Guarda evaluaciones desde la pestaña Calculadora.
         </div>
@@ -1289,21 +1289,21 @@ const CvssCalculatorPanel = () => {
         </DataTable>
       )}
       {selectedHistory && (
-        <div style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '10px', padding: '0.9rem' }}>
+        <div style={{ background: 'var(--nt-color-surface-1)', border: '1px solid var(--nt-color-border)', borderRadius: '10px', padding: '0.9rem' }}>
           <div style={{ fontWeight: 700, marginBottom: '0.4rem' }}>{selectedHistory.title}</div>
-          <div style={{ fontSize: '0.78rem', color: 'var(--text-color-secondary)', marginBottom: '0.5rem' }}>
+          <div style={{ fontSize: '0.78rem', color: 'var(--nt-color-text-muted)', marginBottom: '0.5rem' }}>
             {new Date(selectedHistory.createdAt).toLocaleString('es-ES')} · CVSS {selectedHistory.version || '4.0'}
           </div>
           <div style={{ fontFamily: 'monospace', fontSize: '0.72rem', color: '#7dd3fc', wordBreak: 'break-all', marginBottom: '0.5rem' }}>
             {selectedHistory.vector}
           </div>
           {selectedHistory.affectedVersions && (
-            <div style={{ fontSize: '0.8rem', color: '#e2e8f0', borderTop: '1px solid rgba(255,255,255,0.06)', paddingTop: '0.4rem', marginBottom: '0.4rem' }}>
+            <div style={{ fontSize: '0.8rem', color: 'var(--nt-color-text)', borderTop: '1px solid var(--nt-color-border)', paddingTop: '0.4rem', marginBottom: '0.4rem' }}>
               <strong>Versiones Afectadas:</strong> {selectedHistory.affectedVersions}
             </div>
           )}
           {selectedHistory.notes && (
-            <div style={{ fontSize: '0.8rem', color: 'var(--text-color-secondary)', borderTop: '1px solid rgba(255,255,255,0.06)', paddingTop: '0.4rem' }}>
+            <div style={{ fontSize: '0.8rem', color: 'var(--nt-color-text-muted)', borderTop: '1px solid var(--nt-color-border)', paddingTop: '0.4rem' }}>
               <strong>Notas:</strong> {selectedHistory.notes}
             </div>
           )}
@@ -1314,41 +1314,85 @@ const CvssCalculatorPanel = () => {
   );
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem', height: '100%', minHeight: 0, overflowY: 'auto', padding: '0.75rem 0.9rem 1rem' }}>
+    <div
+      className="cvss-calculator-panel"
+      style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem', height: '100%', minHeight: 0, overflowY: 'auto', padding: '0.75rem 0.9rem 1rem', color: 'var(--nt-color-text)', background: 'var(--nt-color-bg)' }}
+    >
       <style>{`
+        .cvss-calculator-panel .p-tabview {
+          background: transparent !important;
+        }
+        .cvss-calculator-panel .p-tabview .p-tabview-panels {
+          background: var(--nt-color-bg) !important;
+          color: var(--nt-color-text) !important;
+          padding: 0.85rem 0 0 !important;
+          border: none !important;
+        }
+        .cvss-calculator-panel .p-tabview .p-tabview-panel {
+          background: transparent !important;
+          color: var(--nt-color-text) !important;
+        }
+        .cvss-calculator-panel .p-datatable {
+          background: var(--nt-color-bg) !important;
+          color: var(--nt-color-text) !important;
+        }
+        .cvss-calculator-panel .p-datatable .p-datatable-thead > tr > th {
+          background: var(--nt-color-surface-1) !important;
+          color: var(--nt-color-text-muted) !important;
+          border-color: var(--nt-color-border) !important;
+        }
+        .cvss-calculator-panel .p-datatable .p-datatable-tbody > tr {
+          background: var(--nt-color-bg) !important;
+          color: var(--nt-color-text) !important;
+        }
+        .cvss-calculator-panel .p-datatable .p-datatable-tbody > tr > td {
+          border-color: var(--nt-color-border) !important;
+        }
+        .cvss-calculator-panel .p-datatable .p-datatable-tbody > tr:hover {
+          background: var(--nt-color-hover) !important;
+        }
+        .cvss-calculator-panel .p-datatable .p-datatable-tbody > tr.p-highlight {
+          background: var(--nt-color-selected) !important;
+          color: var(--nt-color-text) !important;
+        }
+        .cvss-calculator-panel .p-paginator {
+          background: var(--nt-color-bg) !important;
+          color: var(--nt-color-text-muted) !important;
+          border-color: var(--nt-color-border) !important;
+        }
         .cvss-accordion.p-accordion .p-accordion-header .p-accordion-header-link {
-          background: rgba(255,255,255,0.04) !important;
-          color: #cbd5e1 !important;
-          border: 1px solid rgba(255,255,255,0.09) !important;
+          background: var(--nt-color-surface-1) !important;
+          color: var(--nt-color-text-muted) !important;
+          border: 1px solid var(--nt-color-border) !important;
           padding: 0.62rem 0.8rem !important;
           border-radius: 8px !important;
           box-shadow: none !important;
         }
         .cvss-accordion.p-accordion .p-accordion-header .p-accordion-header-link .p-accordion-header-text,
         .cvss-accordion.p-accordion .p-accordion-header .p-accordion-header-link span {
-          color: #cbd5e1 !important;
+          color: var(--nt-color-text-muted) !important;
           opacity: 1 !important;
         }
         .cvss-accordion.p-accordion .p-accordion-header .p-accordion-header-link .p-accordion-toggle-icon {
-          color: #94a3b8 !important;
+          color: var(--nt-color-text-subtle) !important;
         }
         .cvss-accordion.p-accordion .p-accordion-header:not(.p-disabled).p-highlight .p-accordion-header-link {
-          background: rgba(99,102,241,0.15) !important;
-          border-color: rgba(99,102,241,0.42) !important;
-          color: #dbeafe !important;
+          background: var(--nt-color-selected) !important;
+          border-color: color-mix(in srgb, var(--nt-color-accent) 42%, transparent) !important;
+          color: var(--nt-color-text) !important;
         }
         .cvss-accordion.p-accordion .p-accordion-header:not(.p-disabled).p-highlight .p-accordion-header-link .p-accordion-header-text,
         .cvss-accordion.p-accordion .p-accordion-header:not(.p-disabled).p-highlight .p-accordion-header-link span {
-          color: #dbeafe !important;
+          color: var(--nt-color-text) !important;
           opacity: 1 !important;
         }
         .cvss-accordion.p-accordion .p-accordion-header:not(.p-disabled) .p-accordion-header-link:focus {
-          box-shadow: 0 0 0 2px rgba(99,102,241,0.28) !important;
+          box-shadow: 0 0 0 2px var(--nt-color-focus-ring) !important;
         }
         .cvss-accordion.p-accordion .p-accordion-content {
-          background: rgba(255,255,255,0.015) !important;
-          color: #d1d5db !important;
-          border: 1px solid rgba(255,255,255,0.06) !important;
+          background: var(--nt-color-surface-1) !important;
+          color: var(--nt-color-text-muted) !important;
+          border: 1px solid var(--nt-color-border) !important;
           border-top: none !important;
           border-radius: 0 0 8px 8px !important;
           padding: 0.7rem 0.75rem 0.6rem !important;
@@ -1419,7 +1463,7 @@ const CvssCalculatorPanel = () => {
             <label style={{ fontSize: '0.78rem', fontWeight: 600, display: 'block', marginBottom: '4px' }}>Descripcion (opcional)</label>
             <InputText value={templateDesc} onChange={e => setTemplateDesc(e.target.value)} placeholder="Para que tipo de vulnerabilidad..." style={{ width: '100%' }} />
           </div>
-          <div style={{ display: 'flex', gap: '0.4rem', fontSize: '0.78rem', color: 'var(--text-color-secondary)' }}>
+          <div style={{ display: 'flex', gap: '0.4rem', fontSize: '0.78rem', color: 'var(--nt-color-text-muted)' }}>
             <Tag value={`CVSS ${version}`} style={{ background: 'rgba(99,102,241,0.2)', color: '#a5b4fc' }} />
             <Tag value={`Score: ${Number(computed.score || 0).toFixed(1)}`} style={{ background: getSeverityConfig(computed.severity || 'None').bg, color: getSeverityConfig(computed.severity || 'None').fg }} />
           </div>
