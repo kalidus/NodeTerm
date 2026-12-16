@@ -196,15 +196,6 @@ function registerRdpHandlers(dependencies) {
     }
   });
 
-  ipcMain.handle('rdp:set-diag-flags', async (_event, patch) => {
-    try {
-      const { writeDiagFlagsPatch } = require('../services/RdpNativeBridgeService');
-      return writeDiagFlagsPatch(patch || {});
-    } catch (error) {
-      return { success: false, error: error?.message || 'Error escribiendo flags' };
-    }
-  });
-
   ipcMain.handle('rdp:create-native-bridge-token', async (event, config) => {
     try {
       const rdpNativeBridgeService = require('../services/RdpNativeBridgeService');

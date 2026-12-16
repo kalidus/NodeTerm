@@ -19,7 +19,6 @@ import {
   setDefaultLocalTerminal as persistDefaultLocalTerminal
 } from '../utils/defaultLocalTerminal';
 import { themeManager } from '../utils/themeManager';
-import { openAppearanceQuickPanel } from '../utils/appearanceQuickPanel';
 import { isLiteEffectsEnabled } from '../utils/uiLiteEffects';
 
 const LAUNCHER_PANEL_WIDTH = 820;
@@ -974,7 +973,9 @@ export function useTabBarChrome({
       }
     });
     const openPanelFromAnchor = (anchorEl) => {
-      openAppearanceQuickPanel(anchorEl);
+      import('../utils/appearanceQuickPanel')
+        .then((m) => m.openAppearanceQuickPanel(anchorEl))
+        .catch((err) => console.warn('[useTabBarChrome] appearanceQuickPanel:', err));
     };
 
     appearanceButton.addEventListener('click', (e) => {

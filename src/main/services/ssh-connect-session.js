@@ -4,7 +4,6 @@
 // ssh-connect-session.js
 //
 // Registra los handlers IPC de conexión SSH activa:
-//   • ssh:check-connection
 //   • ssh:connect  (bloque grande: bastión Wallix + SSH directo + ProxyJump)
 //   • ssh:data     (escritura al shell, keyboard-interactive, manual password)
 //   • ssh:resize
@@ -78,15 +77,6 @@ function registerSshConnectSession(deps) {
     getSSH2Client,
     statsLoop,
   } = deps;
-
-  // ── ssh:check-connection ───────────────────────────────────────────────────
-  // IPC handler to check if an SSH connection already exists
-  ipcMain.handle('ssh:check-connection', async (event, tabId) => {
-    // Verificar si existe una conexión SSH activa para este tabId
-    return sshConnections[tabId] !== undefined &&
-      sshConnections[tabId].stream !== undefined &&
-      !sshConnections[tabId].stream.destroyed;
-  });
 
   // ── ssh:connect ────────────────────────────────────────────────────────────
   // IPC handler to establish an SSH connection

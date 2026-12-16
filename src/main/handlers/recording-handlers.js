@@ -731,31 +731,6 @@ function registerRecordingHandlers() {
     }
   });
 
-  // AUDIT: Abrir carpeta de auditoría
-  ipcMain.handle('audit:open-folder', async () => {
-    try {
-      const recordingsDir = await getRecordingsDirectory();
-      
-      // Crear directorio si no existe
-      await fs.mkdir(recordingsDir, { recursive: true });
-      
-      // Abrir carpeta en el explorador de archivos
-      const { shell } = require('electron');
-      await shell.openPath(recordingsDir);
-      
-      return {
-        success: true,
-        message: 'Carpeta de auditoría abierta'
-      };
-    } catch (error) {
-      console.error('Error abriendo carpeta de auditoría:', error);
-      return {
-        success: false,
-        error: error.message
-      };
-    }
-  });
-
 }
 
 module.exports = {

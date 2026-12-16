@@ -1,8 +1,9 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Toast } from 'primereact/toast';
 import TabContentRenderer from './TabContentRenderer';
-import HomeEmbeddedSessions from './home/HomeEmbeddedSessions';
 import { LazyFileExplorer, LazySSHSystemMonitorPanel, TabChunkFallback } from './tabLoaders';
+
+const LazyHomeEmbeddedSessions = React.lazy(() => import('./home/HomeEmbeddedSessions'));
 import ErrorBoundary from './ErrorBoundary';
 import SecureStorage from '../services/SecureStorage';
 import { cloneForIpc } from '../utils/cloneForIpc';
@@ -225,24 +226,26 @@ export default function TabHostApp({ tabKey }) {
           onToggleBroadcast={bindCaller(tabKey, 'onToggleBroadcast')}
         />
         {model.tab.type === 'home' && (
-          <HomeEmbeddedSessions
-            sshTabs={model.sshTabs}
-            rdpTabs={model.rdpTabs}
-            guacamoleTabs={model.guacamoleTabs}
-            fileExplorerTabs={model.fileExplorerTabs}
-            isHomeTabActive={model.isActive !== false}
-            onCloseTab={bindCaller(tabKey, 'handleTabClose')}
-            memoizedContentRendererProps={content}
-            settingsTabProps={settings}
-            isMinimalMode={!!flags.isMinimalMode}
-            getAllTabs={content.getAllTabs}
-            onStartRecording={bindCaller(tabKey, 'onStartRecording')}
-            onStopRecording={bindCaller(tabKey, 'onStopRecording')}
-            isRecordingTab={(key) => !!flags.isRecording && key === tabKey}
-            onShowSystemMonitor={bindCaller(tabKey, 'onShowSystemMonitor')}
-            onShowFileExplorer={bindCaller(tabKey, 'onShowFileExplorer')}
-            onToggleBroadcast={bindCaller(tabKey, 'onToggleBroadcast')}
-          />
+          <React.Suspense fallback={null}>
+            <LazyHomeEmbeddedSessions
+              sshTabs={model.sshTabs}
+              rdpTabs={model.rdpTabs}
+              guacamoleTabs={model.guacamoleTabs}
+              fileExplorerTabs={model.fileExplorerTabs}
+              isHomeTabActive={model.isActive !== false}
+              onCloseTab={bindCaller(tabKey, 'handleTabClose')}
+              memoizedContentRendererProps={content}
+              settingsTabProps={settings}
+              isMinimalMode={!!flags.isMinimalMode}
+              getAllTabs={content.getAllTabs}
+              onStartRecording={bindCaller(tabKey, 'onStartRecording')}
+              onStopRecording={bindCaller(tabKey, 'onStopRecording')}
+              isRecordingTab={(key) => !!flags.isRecording && key === tabKey}
+              onShowSystemMonitor={bindCaller(tabKey, 'onShowSystemMonitor')}
+              onShowFileExplorer={bindCaller(tabKey, 'onShowFileExplorer')}
+              onToggleBroadcast={bindCaller(tabKey, 'onToggleBroadcast')}
+            />
+          </React.Suspense>
         )}
         {showMonitor && (model.tab.type === 'terminal' || model.tab.type === 'local-terminal') && (
           <React.Suspense fallback={<TabChunkFallback />}>

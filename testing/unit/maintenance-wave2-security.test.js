@@ -53,7 +53,7 @@ describe('Oleada 2 — seguridad subprocess y extracciones', () => {
     assert.ok(src.includes("ipcMain.on('ssh:data'"));
     assert.ok(src.includes("ipcMain.on('ssh:resize'"));
     assert.ok(src.includes("ipcMain.on('ssh:disconnect'"));
-    assert.ok(src.includes("ipcMain.handle('ssh:check-connection'"));
+    assert.ok(!src.includes("ipcMain.handle('ssh:check-connection'"));
     assert.ok(src.includes('module.exports'));
   });
 

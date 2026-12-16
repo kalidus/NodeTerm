@@ -21,18 +21,18 @@ import TerminalFrame from './TerminalFrame';
 import ConnectionSearchBar from './ConnectionSearchBar';
 import TabHeader from './TabHeader';
 import TabContentRenderer from './TabContentRenderer';
-import HomeEmbeddedSessions from './home/HomeEmbeddedSessions';
 import TabContextMenu from './contextmenus/TabContextMenu';
 import TerminalContextMenu from './contextmenus/TerminalContextMenu';
 import OverflowMenu from './contextmenus/OverflowMenu';
 import { LazyFileExplorer, LazySSHSystemMonitorPanel, TabChunkFallback } from './tabLoaders';
+
+const LazyHomeEmbeddedSessions = React.lazy(() => import('./home/HomeEmbeddedSessions'));
 import { TAB_TYPES } from '../utils/constants';
 import { isHomeButtonLocked as readHomeButtonLocked } from '../utils/homeTabDefaults';
 import { themeManager } from '../utils/themeManager';
 import { uiThemes } from '../themes/ui-themes';
 import { presetManager } from '../utils/presetManager';
 import { applyTabTheme, getTabThemeList, applyTabLayout, getTabLayoutList, loadSavedTabLayout } from '../utils/tabThemeLoader';
-import { openAppearanceQuickPanel } from '../utils/appearanceQuickPanel';
 import {
   getHibernationMruExtra,
   shouldKeepTabMounted,
@@ -199,10 +199,12 @@ const MainContentArea = ({
     const onOpenAppearanceQuickPanel = (ev) => {
       const anchor = ev?.detail?.anchor;
       if (!anchor) return;
-      openAppearanceQuickPanel(anchor, {
-        section: ev?.detail?.section,
-        chip: ev?.detail?.chip
-      });
+      import('../utils/appearanceQuickPanel')
+        .then((m) => m.openAppearanceQuickPanel(anchor, {
+          section: ev?.detail?.section,
+          chip: ev?.detail?.chip
+        }))
+        .catch((err) => console.warn('[MainContentArea] appearanceQuickPanel:', err));
     };
     window.addEventListener('open-appearance-quick-panel', onOpenAppearanceQuickPanel);
     return () => window.removeEventListener('open-appearance-quick-panel', onOpenAppearanceQuickPanel);
@@ -2500,24 +2502,26 @@ const MainContentArea = ({
                       );
                     });
                   })()}
-                  <HomeEmbeddedSessions
-                    sshTabs={sshTabs}
-                    rdpTabs={rdpTabs}
-                    guacamoleTabs={guacamoleTabs}
-                    fileExplorerTabs={fileExplorerTabs}
-                    isHomeTabActive={isHomeTabActive}
-                    onCloseTab={tabHandlers?.onTabClose}
-                    memoizedContentRendererProps={memoizedContentRendererProps}
-                    settingsTabProps={settingsTabProps}
-                    isMinimalMode={isMinimalMode}
-                    getAllTabs={getAllTabs}
-                    onStartRecording={handleStartRecording}
-                    onStopRecording={handleStopRecording}
-                    isRecordingTab={isRecordingTab}
-                    onShowSystemMonitor={handleShowSystemMonitor}
-                    onShowFileExplorer={handleShowFileExplorer}
-                    onToggleBroadcast={handleToggleBroadcast}
-                  />
+                  <React.Suspense fallback={null}>
+                    <LazyHomeEmbeddedSessions
+                      sshTabs={sshTabs}
+                      rdpTabs={rdpTabs}
+                      guacamoleTabs={guacamoleTabs}
+                      fileExplorerTabs={fileExplorerTabs}
+                      isHomeTabActive={isHomeTabActive}
+                      onCloseTab={tabHandlers?.onTabClose}
+                      memoizedContentRendererProps={memoizedContentRendererProps}
+                      settingsTabProps={settingsTabProps}
+                      isMinimalMode={isMinimalMode}
+                      getAllTabs={getAllTabs}
+                      onStartRecording={handleStartRecording}
+                      onStopRecording={handleStopRecording}
+                      isRecordingTab={isRecordingTab}
+                      onShowSystemMonitor={handleShowSystemMonitor}
+                      onShowFileExplorer={handleShowFileExplorer}
+                      onToggleBroadcast={handleToggleBroadcast}
+                    />
+                  </React.Suspense>
                 </div>
               </div>
             ) : (

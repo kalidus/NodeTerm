@@ -145,22 +145,21 @@ const LocalFileExplorerSidebar = ({
   }, []);
 
   const loadDirectory = useCallback(async (dirPath, { keepExpanded = false } = {}) => {
-    if (!dirPath || !window.electron?.ipcRenderer) {
+    if (!dirPath || !window.electron?.localFs?.listFiles) {
       return;
     }
     
     setLoading(true);
     try {
-      const result = await window.electron.ipcRenderer.invoke('local:list-files', dirPath);
+      const result = await window.electron.localFs.listFiles(dirPath);
       
       if (result && result.success && Array.isArray(result.files)) {
         // Filtrar archivos ocultos si no se deben mostrar
         const filteredFiles = showHiddenFiles 
           ? result.files 
           : result.files.filter(file => {
-              // Filtrar archivos ocultos
-              // Los archivos ocultos tienen hidden=true o empiezan con punto
-              const isHidden = file.hidden === true || 
+              const isHidden = file.isHidden === true ||
+                             file.hidden === true ||
                              file.name.startsWith('.') ||
                              (file.name && file.name.length > 0 && file.name[0] === '.');
               return !isHidden;

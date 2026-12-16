@@ -831,39 +831,6 @@ function createMainWindow(deps) {
     // 🚀 OPTIMIZACIÓN: Registrar handlers de grabación de forma diferida
     setTimeout(() => ensureRecordingHandlersRegistered(), 200);
 
-    // Handlers simples para auditoría
-    ipcMain.handle('app:get-user-data-path', () => {
-      return app.getPath('userData');
-    });
-
-    ipcMain.handle('fs:mkdir-recursive', async (event, dirPath) => {
-      try {
-        // ✅ VALIDACIÓN CRÍTICA: Validar input antes de procesar
-        if (!dirPath || typeof dirPath !== 'string' || dirPath.trim() === '') {
-          return { success: false, error: 'path inválido o vacío' };
-        }
-        const fsp = require('fs').promises;
-        await fsp.mkdir(dirPath.trim(), { recursive: true });
-        return { success: true };
-      } catch (error) {
-        return { success: false, error: error?.message || 'Error desconocido al crear directorio' };
-      }
-    });
-
-    ipcMain.handle('shell:open-path', async (event, openPath) => {
-      try {
-        // ✅ VALIDACIÓN CRÍTICA: Validar input antes de procesar
-        if (!openPath || typeof openPath !== 'string' || openPath.trim() === '') {
-          return { success: false, error: 'path inválido o vacío' };
-        }
-        const { shell } = require('electron');
-        await shell.openPath(openPath.trim());
-        return { success: true };
-      } catch (error) {
-        return { success: false, error: error?.message || 'Error desconocido al abrir path' };
-      }
-    });
-
     // Preparar dependencias para los handlers (función helper para reutilizar)
     const getHandlerDependencies = () => ({
       mainWindow,

@@ -311,12 +311,7 @@ export const useSessionManagement = (toast, {
   const handleClearTerminal = useCallback((tabKey) => {
     if (terminalRefs.current[tabKey]) {
       const terminal = terminalRefs.current[tabKey];
-      // Limpiar el buffer visual del terminal
       terminal.clear();
-      // También enviar comando clear al servidor SSH para limpiar la sesión
-      if (window.electron && window.electron.ipcRenderer) {
-        window.electron.ipcRenderer.send('ssh:send-command', { tabId: tabKey, command: 'clear\n' });
-      }
       if (toast?.current?.show) {
         toast.current.show({
           severity: 'info',
