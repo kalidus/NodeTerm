@@ -73,12 +73,12 @@ module.exports = (env, argv = {}) => {
           priority: 20,
           chunks: 'all',
         },
-        // Otros vendors
+        // Vendors del grafo inicial. Los de pestañas perezosas se quedan en su chunk.
         vendors: {
           test: /[\\/]node_modules[\\/]/,
           name: 'vendors',
           priority: 10,
-          chunks: 'all',
+          chunks: 'initial',
           reuseExistingChunk: true,
         },
       },

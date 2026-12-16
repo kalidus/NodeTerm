@@ -4,7 +4,12 @@ import { FaWindows, FaUbuntu, FaLinux, FaRedhat, FaCentos, FaFedora } from 'reac
 import { SiDebian, SiDocker } from 'react-icons/si';
 import DistroIcon from './DistroIcon';
 import AIClientBrandIcon from './AIClientBrandIcon';
-import { getHomeTabIcon } from '../themes/home-tab-icons';
+import {
+  DefaultHomeTabIcon,
+  DEFAULT_HOME_TAB_ICON_KEY,
+  getHomeTabIconKey,
+  loadHomeTabIconCatalog
+} from '../themes/homeTabIconSelection';
 import { iconThemes, ensureIconTheme, onIconThemeLoaded } from '../themes/icon-themes';
 import { SSHIconRenderer, SSHIconPresets } from './SSHIconSelector';
 import { themeManager } from '../utils/themeManager';
@@ -75,6 +80,7 @@ const TabHeader = React.memo(({
   const isHomeTab = tab.type === 'home';
   const isPtyTab = tab && (tab.type === 'terminal' || tab.type === 'local-terminal' || tab.type === 'docker');
   const [homeIconVersion, setHomeIconVersion] = useState(0);
+  const [homeIconNode, setHomeIconNode] = useState(() => <DefaultHomeTabIcon size={22} />);
   const [themeVersion, setThemeVersion] = useState(0);
   const [sidebarIconThemeVersion, setSidebarIconThemeVersion] = useState(0);
   const [currentTabLayout, setCurrentTabLayout] = useState(() =>
@@ -113,6 +119,27 @@ const TabHeader = React.memo(({
       window.removeEventListener('tab-layout-changed', handleTabLayoutChange);
     };
   }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    const key = getHomeTabIconKey();
+    if (key === DEFAULT_HOME_TAB_ICON_KEY) {
+      setHomeIconNode(<DefaultHomeTabIcon size={22} />);
+      return undefined;
+    }
+    loadHomeTabIconCatalog()
+      .then(({ homeTabIcons }) => {
+        if (cancelled) return;
+        const iconData = homeTabIcons[key] || homeTabIcons[DEFAULT_HOME_TAB_ICON_KEY];
+        setHomeIconNode(iconData ? iconData.icon(22) : <DefaultHomeTabIcon size={22} />);
+      })
+      .catch(() => {
+        if (!cancelled) setHomeIconNode(<DefaultHomeTabIcon size={22} />);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [homeIconVersion]);
 
   // Candado: modo contraseña en terminal simple o en cualquier hoja de un split
   useEffect(() => {
@@ -539,7 +566,7 @@ const TabHeader = React.memo(({
               filter: isDarkTheme ? 'drop-shadow(0 0 4px rgba(0,0,0,0.85))' : 'none'
             }}
           >
-            {getHomeTabIcon(22)}
+            {homeIconNode}
           </span>
         )
       )}

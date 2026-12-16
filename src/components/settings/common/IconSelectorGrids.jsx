@@ -3,7 +3,7 @@ import { OverlayPanel } from 'primereact/overlaypanel';
 import { TabView, TabPanel } from 'primereact/tabview';
 import { Slider } from 'primereact/slider';
 import { useTranslation } from '../../../i18n/hooks/useTranslation';
-import { homeTabIcons, getHomeTabIconGroups } from '../../../themes/home-tab-icons';
+import { loadHomeTabIconCatalog } from '../../../themes/homeTabIconSelection';
 import { groupTabIcons } from '../../../themes/group-tab-icons';
 
 export const SmoothIconSlider = ({ connectionIconSize, setConnectionIconSize }) => {
@@ -60,10 +60,25 @@ export const SmoothIconSlider = ({ connectionIconSize, setConnectionIconSize }) 
 export const HomeIconSelectorGrid = ({ selected, onSelect }) => {
   const { t } = useTranslation('settings');
   const opRef = useRef(null);
-  const groups = getHomeTabIconGroups();
+  const [groups, setGroups] = useState([]);
+  const [homeTabIcons, setHomeTabIcons] = useState(null);
   const [activeTab, setActiveTab] = useState(0);
   const openPanel = (e) => opRef.current?.toggle(e);
-  const currentIcon = homeTabIcons[selected];
+  const currentIcon = homeTabIcons?.[selected];
+
+  useEffect(() => {
+    let cancelled = false;
+    loadHomeTabIconCatalog()
+      .then((mod) => {
+        if (cancelled) return;
+        setHomeTabIcons(mod.homeTabIcons);
+        setGroups(mod.getHomeTabIconGroups());
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   return (
     <div className="home-icon-selector">

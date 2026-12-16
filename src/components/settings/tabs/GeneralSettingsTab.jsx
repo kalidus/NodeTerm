@@ -13,7 +13,7 @@ import {
   isValidShortcut,
   DEFAULT_CONNECTION_SEARCH_SHORTCUT
 } from '../../../utils/keyboardShortcuts';
-import { setHomeTabIcon } from '../../../themes/home-tab-icons';
+import { setHomeTabIcon } from '../../../themes/homeTabIconSelection';
 import { setGroupTabIcon } from '../../../themes/group-tab-icons';
 import { HomeIconSelectorGrid, GroupIconSelectorGrid } from '../common/IconSelectorGrids';
 import {

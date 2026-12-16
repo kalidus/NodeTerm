@@ -1,4 +1,7 @@
 import React from 'react';
+import { getHomeTabIconKey } from './homeTabIconSelection';
+
+export { setHomeTabIcon } from './homeTabIconSelection';
 
 /**
  * Colección de iconos futuristas de calidad profesional para la pestaña de inicio.
@@ -3006,22 +3009,14 @@ export const homeTabIcons = {
 };
 
 /**
- * Obtiene el icono de inicio desde localStorage o devuelve el predeterminado
+ * Obtiene el icono de inicio desde localStorage o devuelve el predeterminado.
+ * El catálogo solo se carga desde ajustes o cuando el icono guardado no es el de serie.
  */
 export function getHomeTabIcon(size = 22) {
-  const savedIcon = localStorage.getItem('home_tab_icon') || 'modernHouseWindowFilled';
+  const savedIcon = getHomeTabIconKey();
   const iconData = homeTabIcons[savedIcon] || homeTabIcons.modernHouseWindowFilled;
-  
-  return iconData.icon(size);
-}
 
-/**
- * Guarda la preferencia de icono de inicio en localStorage
- */
-export function setHomeTabIcon(iconKey) {
-  localStorage.setItem('home_tab_icon', iconKey);
-  // Disparar evento para que otros componentes se actualicen
-  window.dispatchEvent(new Event('home-icon-changed'));
+  return iconData.icon(size);
 }
 
 // Categorías de iconos para el selector (agrupación para mejor UX)

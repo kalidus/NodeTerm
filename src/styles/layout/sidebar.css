@@ -60,15 +60,6 @@ body.theme-transitioning .content-main {
   display: none !important;
 }
 
-/* Ocultar scrollbar de herramientas (ToolsSidebar) */
-.tools-sidebar-scroll-container {
-  scrollbar-width: none !important;
-  -ms-overflow-style: none !important;
-}
-.tools-sidebar-scroll-container::-webkit-scrollbar {
-  display: none !important;
-}
-
 /* Botones de acción de la sidebar */
 .sidebar-action-button {
   background: var(--ui-sidebar-button-bg, var(--ui-sidebar-bg)) !important;

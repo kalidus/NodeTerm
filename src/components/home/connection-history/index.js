@@ -1,13 +1,9 @@
-export { default as ConnectionRow } from './components/ConnectionRow';
-export { default as ConnectionTable } from './components/ConnectionTable';
 export { default as ConnectionHistoryStyles } from './components/ConnectionHistoryStyles';
 export { default as HomeIntegratedTerminalShell } from './components/HomeIntegratedTerminalShell';
 export { default as HomeSearchPanel } from './components/HomeSearchPanel';
 export { default as HomeRecentsPanel } from './components/HomeRecentsPanel';
 export { default as HomeFavoritesPanel } from './components/HomeFavoritesPanel';
 export { default as HomeFilterPanel } from './components/HomeFilterPanel';
-export { default as HomeFavoriteTiles } from './components/HomeFavoriteTiles';
-export { default as HomeJumpRow } from './components/HomeJumpRow';
 export { default as HomeSessionsPanel } from './components/HomeSessionsPanel';
 export { default as HomeVaultPanel } from './components/HomeVaultPanel';
 export { default as HomeMasterKeySetupPanel } from './components/HomeMasterKeySetupPanel';
