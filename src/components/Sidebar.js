@@ -13,7 +13,7 @@ import {
   isConnectionsLayout,
   readSavedConnectionsLayout
 } from './connections/connectionsLayoutModes';
-import { findFolderPath, isConnectionFolder } from './connections/connectionsBrowse';
+import { findFolderPath, isConnectionFolder, protocolBadge, protocolRowMeta } from './connections/connectionsBrowse';
 import {
   expandNodePath,
   findNodePath,
@@ -2731,18 +2731,48 @@ const Sidebar = React.memo(({
     // Detectar si tiene icono personalizado (para ajustar alineación del texto)
     const isConnection = !isFolder && (isSSH || isRDP || isVNC || isFileConnection || isSSHTunnel);
     const hasOpenSession = isConnection && openSessionNodeKeys?.has?.(actionNode.key);
-    const iconSlotUsesBadge = folderBadge;
     const showTunnelActiveDot = isSSHTunnel && node.data?.tunnelStatus === 'active';
-    const iconSlotSize = isFolder ? (folderIconSize || 20) : (connectionIconSize || 20);
+    const isProtocolTree = activeTreeAppearance.treeTheme === 'protocol';
+    if (isProtocolTree && isFolder && !(isVaultRootNode && node.data?.locked)) {
+      folderBadge = false;
+      icon = options.expanded ? (
+        <svg className="protocol-folder-icon" viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true">
+          <path
+            d="M2 4.5h4.2l1.1 1.2H14V6.2l-1.2 5.3H3.1L2 6.2V4.5z"
+            stroke="currentColor"
+            strokeWidth="1.4"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M2 6.2h11.2"
+            stroke="currentColor"
+            strokeWidth="1.4"
+            strokeLinecap="round"
+          />
+        </svg>
+      ) : (
+        <svg className="protocol-folder-icon" viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true">
+          <path
+            d="M2.2 4.2h4l1.2 1.2H13.8v6.4H2.2V4.2z"
+            stroke="currentColor"
+            strokeWidth="1.4"
+            strokeLinejoin="round"
+          />
+        </svg>
+      );
+    }
+    const iconSlotSize = (isProtocolTree && isFolder) ? 14 : (isFolder ? (folderIconSize || 20) : (connectionIconSize || 20));
     const iconSlotClass = [
       'sidebar-node-icon-slot',
-      iconSlotUsesBadge ? 'sidebar-node-icon-slot--badge' : ''
+      folderBadge ? 'sidebar-node-icon-slot--badge' : ''
     ].filter(Boolean).join(' ');
 
     const isInlineRenaming = inlineRenamingKey === node.key;
 
     const isFavoritesTreeNode = showFavoritesView && viewMode === 'connections';
-    const folderLeafConnections = (isFolder && isFavoritesTreeNode) ? collectFolderConnections(node) : [];
+    const protocolBadgeInfo = isProtocolTree && !isFolder ? protocolBadge(actionNode) : null;
+    const protocolMetaText = protocolBadgeInfo ? protocolRowMeta(actionNode) : '';
+    const folderLeafConnections = (isFolder && (isFavoritesTreeNode || isProtocolTree)) ? collectFolderConnections(node) : [];
     const folderActiveCount = folderLeafConnections.reduce(
       (sum, connNode) => sum + (openSessionNodeKeys?.has?.(connNode.key) ? 1 : 0),
       0
@@ -2843,11 +2873,26 @@ const Sidebar = React.memo(({
         data-node-type={isFolder ? 'folder' : 'connection'}
         data-node-key={node.key}
       >
+        {protocolBadgeInfo ? (
+          <span className={`protocol-badge protocol-badge--${protocolBadgeInfo.tone}`} data-tone={protocolBadgeInfo.tone}>
+            {protocolBadgeInfo.tone === 'bastion' && (
+              <svg className="protocol-badge-shield" viewBox="0 0 12 12" width="10" height="10" fill="none" aria-hidden="true">
+                <path
+                  d="M6 1.4 10 2.8v3.1c0 2.1-1.55 3.55-4 4.5-2.45-.95-4-2.4-4-4.5V2.8L6 1.4z"
+                  stroke="currentColor"
+                  strokeWidth="1.25"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            )}
+            {protocolBadgeInfo.label}
+          </span>
+        ) : (
         <span
           className={iconSlotClass}
           style={{
-            minWidth: iconSlotUsesBadge ? undefined : iconSlotSize,
-            width: iconSlotUsesBadge ? undefined : iconSlotSize,
+            minWidth: folderBadge ? undefined : iconSlotSize,
+            width: folderBadge ? undefined : iconSlotSize,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -2910,6 +2955,7 @@ const Sidebar = React.memo(({
           )}
 
         </span>
+        )}
         {isInlineRenaming ? (
           <InputText
             ref={inlineRenameInputRef}
@@ -2940,6 +2986,22 @@ const Sidebar = React.memo(({
               marginLeft: (isSSH || isRDP || isVNC) && themeKey === 'nodetermbasic' ? '6px' : '0px'
             }}
           />
+        ) : isProtocolTree ? (
+          <span className="protocol-row-text">
+            <span className="node-label" style={{
+              margin: 0,
+              padding: 0,
+              lineHeight: 'normal',
+              fontFamily: sidebarTypographyStyle.fontFamily,
+              fontSize: sidebarTypographyStyle['--sidebar-font-size']
+            }}>{node.label}</span>
+            {isFolder && folderLeafConnections.length > 0 && (
+              <span className="protocol-folder-count">({folderLeafConnections.length})</span>
+            )}
+            {protocolMetaText ? (
+              <span className="protocol-meta">{protocolMetaText}</span>
+            ) : null}
+          </span>
         ) : (
           <span className="node-label" style={{
             flex: 1,
@@ -2965,7 +3027,7 @@ const Sidebar = React.memo(({
             {node.badge}
           </span>
         )}
-        {isFolder && isFavoritesTreeNode && folderLeafConnections.length > 0 && (
+        {isFolder && isFavoritesTreeNode && !isProtocolTree && folderLeafConnections.length > 0 && (
           <span
             className={`fav-folder-count${folderActiveCount > 0 ? ' has-active' : ''}`}
             title={folderActiveCount > 0

@@ -53,6 +53,35 @@ export function protocolLabel(node) {
   return type ? type.toUpperCase() : 'Conexión';
 }
 
+/** Pastilla de protocolo del tema «Protocolos». null si el nodo no es una sesión. */
+export function protocolBadge(node) {
+  if (!node || node.data?.isShowMoreBtn || isConnectionFolder(node)) return null;
+  const data = node.data || {};
+  if (data.useBastionWallix) return { label: 'bastion', tone: 'bastion' };
+  const type = nodeType(node);
+  if (type === 'ssh') return { label: 'ssh', tone: 'ssh' };
+  if (RDP_TYPES.includes(type)) return { label: 'rdp', tone: 'rdp' };
+  if (VNC_TYPES.includes(type)) return { label: 'vnc', tone: 'vnc' };
+  if (FILE_TYPES.includes(type)) {
+    const raw = String(data.protocol || type).toLowerCase();
+    const label = FILE_TYPES.includes(raw) ? raw : 'sftp';
+    return { label, tone: 'sftp' };
+  }
+  if (type === 'ssh-tunnel') return { label: 'tunnel', tone: 'tunnel' };
+  return null;
+}
+
+/** Metadato atenuado: «· SSH · 10.0.1.5». Vacío si no hay badge. */
+export function protocolRowMeta(node) {
+  const badge = protocolBadge(node);
+  if (!badge) return '';
+  const proto = badge.tone === 'bastion' ? 'Bastion' : protocolLabel(node);
+  const host = connectionHost(node)
+    || node?.data?.targetServer
+    || (badge.tone === 'bastion' ? (node?.data?.bastionHost || '') : '');
+  return host ? `· ${proto} · ${host}` : `· ${proto}`;
+}
+
 export function connectionHost(node) {
   return node?.data?.host || node?.data?.ip || node?.data?.hostname || '';
 }

@@ -394,6 +394,21 @@ export const treeThemes = {
     cssClass: 'tree-theme-windowsClassic'
   },
 
+  protocol: {
+    name: 'Protocolos',
+    description: 'Líneas en codo, badge de protocolo, recuento y host',
+    lineStyle: 'solid',
+    lineColor: 'var(--ui-sidebar-text)',
+    lineOpacity: 0.32,
+    lineWidth: 1,
+    nodeSpacing: 'compact',
+    indentSize: 18,
+    borderRadius: 0,
+    hoverStyle: 'subtle',
+    connectorChars: null,
+    cssClass: 'tree-theme-protocol'
+  },
+
 };
 
 // Array para el dropdown del selector
