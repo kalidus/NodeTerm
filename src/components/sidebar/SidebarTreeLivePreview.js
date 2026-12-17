@@ -20,21 +20,21 @@ function cloneIcon(node, size = ICON) {
 
 const ProtocolFolderIcon = ({ open = false }) => (
   open ? (
-    <svg className="protocol-folder-icon" viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true">
+    <svg className="protocol-folder-icon" viewBox="0 0 16 16" width="20" height="20" fill="none" aria-hidden="true">
       <path
         d="M2 4.5h4.2l1.1 1.2H14V6.2l-1.2 5.3H3.1L2 6.2V4.5z"
         stroke="currentColor"
-        strokeWidth="1.4"
+        strokeWidth="1.5"
         strokeLinejoin="round"
       />
-      <path d="M2 6.2h11.2" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+      <path d="M2 6.2h11.2" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
     </svg>
   ) : (
-    <svg className="protocol-folder-icon" viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true">
+    <svg className="protocol-folder-icon" viewBox="0 0 16 16" width="20" height="20" fill="none" aria-hidden="true">
       <path
         d="M2.2 4.2h4l1.2 1.2H13.8v6.4H2.2V4.2z"
         stroke="currentColor"
-        strokeWidth="1.4"
+        strokeWidth="1.5"
         strokeLinejoin="round"
       />
     </svg>
