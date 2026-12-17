@@ -18,6 +18,7 @@ import { getCurrentTerminalFrameStyle } from '../utils/terminalFrameStyle';
 import { STORAGE_KEYS } from '../utils/constants';
 import { getPlatformDefaultTerminalType } from '../utils/defaultLocalTerminal';
 import { presetManager } from '../utils/presetManager';
+import { requestAppExit } from '../utils/appMenuUtils';
 import UiLayoutStyleOption from './UiLayoutStyleOption';
 import PresetStyleOption from './PresetStyleOption';
 import '../styles/components/terminal-frame.css';
@@ -197,6 +198,7 @@ const TitleBar = ({
   onToggleVault,
   onRequestUnlockVault,
   onRequestCreateVault,
+  hasOpenSessions = false,
 }) => {
   // Hook de internacionalización
   const { t } = useTranslation('common');
@@ -555,6 +557,10 @@ const TitleBar = ({
     }
   };
   const handleClose = () => {
+    if (hasOpenSessions) {
+      requestAppExit(t);
+      return;
+    }
     window.electronAPI?.close && window.electronAPI.close();
   };
 

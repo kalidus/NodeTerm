@@ -37,7 +37,8 @@ export const AppHeader = ({
   visibleVaultIds,
   onToggleVault,
   onRequestUnlockVault,
-  onRequestCreateVault
+  onRequestCreateVault,
+  hasOpenSessions = false,
 }) => {
   if (titleBarCollapsed || isMinimalMode) {
     return null;
@@ -152,6 +153,7 @@ export const AppHeader = ({
       onToggleVault={onToggleVault}
       onRequestUnlockVault={onRequestUnlockVault}
       onRequestCreateVault={onRequestCreateVault}
+      hasOpenSessions={hasOpenSessions}
     />
   );
 };

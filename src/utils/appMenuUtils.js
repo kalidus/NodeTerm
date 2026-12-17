@@ -7,6 +7,54 @@ import { getVersionInfo } from '../version-info';
 import { appDialogConfirm } from '../components/ui/AppDialogConfirm';
 import { clampFixedMenuPosition } from '../components/ui/AppMenu';
 
+const EXIT_CONFIRM_FALLBACK = '¿Estás seguro de que quieres salir de NodeTerm?';
+
+/**
+ * Muestra la confirmación cyber de salida y, si se acepta, cierra la app.
+ * Usado por Salir del menú y por Cerrar del marco cuando hay sesiones abiertas.
+ */
+export function requestAppExit(t) {
+  const message = (() => {
+    if (t) {
+      const val = t('appMenu.exitConfirm');
+      if (val && !val.includes('appMenu.') && !val.includes('common.')) return val;
+    }
+    return EXIT_CONFIRM_FALLBACK;
+  })();
+
+  const doQuit = () => {
+    if (window.electronAPI?.quitApp) {
+      window.electronAPI.quitApp();
+    } else if (window.electron?.app?.quit) {
+      window.electron.app.quit();
+    } else if (window.electron?.ipcRenderer?.send) {
+      window.electron.ipcRenderer.send('app-quit');
+    } else {
+      window.close();
+    }
+  };
+
+  return appDialogConfirm({
+    variant: 'cyber',
+    title: 'Salir de NodeTerm',
+    message,
+    acceptLabel: 'Aceptar',
+    rejectLabel: 'Abortar'
+  }).then(ok => {
+    if (ok) {
+      doQuit();
+    }
+    return ok;
+  }).catch(err => {
+    console.warn('[appMenu] Error en confirmación de salida, usando fallback nativo:', err);
+    if (window.confirm(message)) {
+      doQuit();
+      return true;
+    }
+    return false;
+  });
+}
+
 export const createAppMenu = (onShowImportDialog, onShowExportDialog, onShowImportExportDialog, t, onShowImportWizard) => {
   // Si no se pasa t o la clave no está traducida, usar valores por defecto en español (fallback)
   const getText = (key) => {
@@ -36,7 +84,7 @@ export const createAppMenu = (onShowImportDialog, onShowExportDialog, onShowImpo
       'appMenu.version': 'Versión',
       'appMenu.close': 'Cerrar',
       'appMenu.exit': 'Salir',
-      'appMenu.exitConfirm': '¿Estás seguro de que quieres salir de NodeTerm?'
+      'appMenu.exitConfirm': EXIT_CONFIRM_FALLBACK
     };
     return fallbacks[key] || key;
   };
@@ -315,34 +363,7 @@ export const createAppMenu = (onShowImportDialog, onShowExportDialog, onShowImpo
       icon: 'pi pi-sign-out',
       shortcut: 'Ctrl+Q',
       command: () => {
-        const doQuit = () => {
-          if (window.electronAPI?.quitApp) {
-            window.electronAPI.quitApp();
-          } else if (window.electron?.app?.quit) {
-            window.electron.app.quit();
-          } else if (window.electron?.ipcRenderer?.send) {
-            window.electron.ipcRenderer.send('app-quit');
-          } else {
-            window.close();
-          }
-        };
-
-        appDialogConfirm({
-          variant: 'cyber',
-          title: 'Salir de NodeTerm',
-          message: getText('appMenu.exitConfirm'),
-          acceptLabel: 'Aceptar',
-          rejectLabel: 'Abortar'
-        }).then(ok => {
-          if (ok) {
-            doQuit();
-          }
-        }).catch(err => {
-          console.warn('[appMenu] Error en confirmación de salida, usando fallback nativo:', err);
-          if (window.confirm(getText('appMenu.exitConfirm'))) {
-            doQuit();
-          }
-        });
+        requestAppExit(t);
       }
     }
   ];

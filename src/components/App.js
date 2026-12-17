@@ -3177,6 +3177,7 @@ const App = () => {
             setExtraVaultUnlock({ vault, mode: 'unlock' });
           }}
           onRequestCreateVault={() => setShowCreateExtraVault(true)}
+          hasOpenSessions={activeIds.size > 0}
         />
 
         {dialogsManagerArmed && (

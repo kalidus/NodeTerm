@@ -44,6 +44,7 @@ import { setTabSurfaceHandlers, setTabSurfaceRuntime } from '../utils/tabSurface
 import NodeTermAppIcon from './NodeTermAppIcon';
 import { appConfirm } from './ui/AppConfirm';
 import { appendTab, placeNewTabInOrder } from '../utils/tabOrder';
+import { requestAppExit } from '../utils/appMenuUtils';
 
 const AI_CLI_CLIENT_LABELS = {
   claude: 'Claude Code',
@@ -285,6 +286,10 @@ const MainContentArea = ({
 
   const handleWindowClose = useCallback(() => {
     try {
+      if (activeIds?.size > 0) {
+        requestAppExit();
+        return;
+      }
       if (window.electronAPI?.close) {
         window.electronAPI.close();
       } else {
@@ -293,7 +298,7 @@ const MainContentArea = ({
     } catch (e) {
       console.error('Error closing window:', e);
     }
-  }, []);
+  }, [activeIds]);
 
   // Estado para el panel SSH System Monitor
   const [sshSystemMonitorTabId, setSshSystemMonitorTabId] = useState(null);
