@@ -2069,7 +2069,7 @@
      del padre pasa junto al de los hijos sin verse “solapado/doble”. */
   --tree-indent: 22px;
   --tree-margin-left: 12px;
-  --tree-line-color: color-mix(in srgb, var(--ui-sidebar-text, #c5c8ce) 28%, transparent);
+  --tree-line-color: color-mix(in srgb, var(--ui-sidebar-text, #c5c8ce) 26%, var(--ui-sidebar-bg, #182334));
   --tree-line-w: 1px;
   --tree-hline-w: 14px;
   --tree-line-radius: 8px;
@@ -2098,6 +2098,7 @@
   position: relative;
   height: var(--protocol-row-h) !important;
   min-height: var(--protocol-row-h) !important;
+  max-height: var(--protocol-row-h) !important;
   padding: 0 2px !important;
   overflow: visible !important;
 }
@@ -2130,10 +2131,11 @@
   left: calc(var(--tree-indent) * -1);
   top: calc(var(--protocol-row-h) / 2);
   bottom: -2px;
-  width: var(--tree-line-w) !important;
+  width: 0 !important;
   height: auto !important;
-  background: var(--tree-line-color) !important;
+  background: none !important;
   border: none !important;
+  border-left: var(--tree-line-w) solid var(--tree-line-color) !important;
   pointer-events: none;
   z-index: 0;
 }
@@ -2154,7 +2156,7 @@
   left: calc(var(--tree-indent) * -1);
   top: 0;
   width: var(--tree-hline-w) !important;
-  height: 50% !important;
+  height: calc(var(--protocol-row-h) / 2) !important;
   margin: 0 !important;
   padding: 0 !important;
   box-sizing: border-box;
@@ -2434,10 +2436,11 @@
   left: -22px;
   top: 13px;
   bottom: -2px;
-  width: 1px;
+  width: 0;
   height: auto;
-  background: var(--preview-line-color);
+  background: none;
   border: none;
+  border-left: 1px solid var(--preview-line-color);
 }
 
 .tree-preview-container.tree-theme-protocol .tree-preview-children > .tree-preview-child:not(:has(~ .tree-preview-child))::before {
