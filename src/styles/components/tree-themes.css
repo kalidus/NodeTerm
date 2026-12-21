@@ -2067,13 +2067,13 @@
 .sidebar-tree.tree-theme-protocol {
   /* Indent mayor: si una carpeta expandida tiene hermanos debajo, el tronco
      del padre pasa junto al de los hijos sin verse “solapado/doble”. */
-  --tree-indent: 22px;
-  --tree-margin-left: 12px;
+  --tree-indent: 18px;
+  --tree-margin-left: 10px;
   --tree-line-color: color-mix(in srgb, var(--ui-sidebar-text, #c5c8ce) 26%, var(--ui-sidebar-bg, #182334));
   --tree-line-w: 1px;
-  --tree-hline-w: 14px;
-  --tree-line-radius: 8px;
-  --protocol-row-h: 26px;
+  --tree-hline-w: 11px;
+  --tree-line-radius: 6px;
+  --protocol-row-h: 22px;
   --protocol-tone-ssh: #34d399;
   --protocol-tone-rdp: #60a5fa;
   --protocol-tone-vnc: #a78bfa;
@@ -2083,7 +2083,7 @@
 }
 
 .sidebar-tree.tree-theme-protocol .p-tree-container {
-  padding-left: 8px;
+  padding-left: 6px;
 }
 
 .sidebar-tree.tree-theme-protocol .p-treenode {
@@ -2091,7 +2091,7 @@
 }
 
 .sidebar-tree.tree-theme-protocol > .p-tree-container > .p-treenode + .p-treenode {
-  margin-top: 3px !important;
+  margin-top: 2px !important;
 }
 
 .sidebar-tree.tree-theme-protocol .p-treenode-content {
@@ -2185,11 +2185,11 @@
 
 .sidebar-tree.tree-theme-protocol .p-tree-toggler {
   position: relative;
-  width: 12px !important;
-  height: 12px !important;
-  min-width: 12px !important;
-  max-height: 12px !important;
-  margin: 0 4px 0 0 !important;
+  width: 10px !important;
+  height: 10px !important;
+  min-width: 10px !important;
+  max-height: 10px !important;
+  margin: 0 3px 0 0 !important;
   padding: 0 !important;
 }
 
@@ -2203,12 +2203,12 @@
   content: '' !important;
   display: block !important;
   box-sizing: border-box;
-  width: 5px;
-  height: 5px;
+  width: 4.5px;
+  height: 4.5px;
   margin: 0;
   border-style: solid !important;
   border-color: color-mix(in srgb, var(--ui-sidebar-text, #c5c8ce) 55%, transparent) !important;
-  border-width: 0 1.5px 1.5px 0 !important;
+  border-width: 0 1.4px 1.4px 0 !important;
   background: none !important;
   transform: rotate(-45deg) translate(-0.5px, -0.5px);
 }
@@ -2224,8 +2224,8 @@
 .sidebar-tree.tree-theme-protocol .protocol-folder-icon,
 .tree-preview-container.tree-theme-protocol .protocol-folder-icon {
   display: block;
-  width: 20px;
-  height: 20px;
+  width: 16px;
+  height: 16px;
   color: color-mix(in srgb, var(--ui-sidebar-text, #c5c8ce) 72%, transparent);
   flex-shrink: 0;
 }
@@ -2238,18 +2238,18 @@
 .sidebar-tree.tree-theme-protocol .protocol-row-text > .node-label,
 .sidebar-tree.tree-theme-protocol .p-tree .p-treenode-content .protocol-row-text > .node-label {
   font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
-  font-size: 13px !important;
-  line-height: 1.25 !important;
+  font-size: var(--sidebar-font-size, inherit) !important;
+  line-height: 1.2 !important;
 }
 
 .sidebar-tree.tree-theme-protocol .sidebar-tree-node-row {
-  gap: 6px !important;
+  gap: 5px !important;
 }
 
 .sidebar-tree.tree-theme-protocol .protocol-row-text {
   display: flex;
   align-items: baseline;
-  gap: 6px;
+  gap: 5px;
   min-width: 0;
   flex: 1 1 auto;
   overflow: hidden;
@@ -2274,7 +2274,7 @@
   color: var(--ui-sidebar-text, currentColor);
   opacity: 0.7;
   font-weight: 400 !important;
-  font-size: 13px !important;
+  font-size: 0.92em !important;
   font-family: inherit !important;
   white-space: nowrap;
 }
@@ -2290,28 +2290,28 @@
   color: var(--ui-sidebar-text, currentColor);
   opacity: 0.6;
   font-weight: 400 !important;
-  font-size: 13px !important;
+  font-size: 0.92em !important;
   font-family: inherit !important;
-  line-height: 1.25 !important;
+  line-height: 1.2 !important;
 }
 
 /* Badges compactos: escalan con la fuente del árbol y anchos más homogéneos */
 .sidebar-tree.tree-theme-protocol .protocol-badge,
 .tree-preview-container.tree-theme-protocol .protocol-badge {
   --protocol-tone: var(--protocol-tone-ssh);
-  --protocol-badge-h: clamp(15px, calc(var(--sidebar-font-size, 13px) * 1.2), 18px);
-  --protocol-badge-font: clamp(9px, calc(var(--sidebar-font-size, 13px) * 0.77), 10.5px);
-  --protocol-badge-dot: clamp(5px, calc(var(--sidebar-font-size, 13px) * 0.42), 6px);
+  --protocol-badge-h: clamp(13px, 1.18em, 16px);
+  --protocol-badge-font: clamp(8.5px, 0.77em, 10px);
+  --protocol-badge-dot: clamp(4px, 0.4em, 5.5px);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 3.5px;
+  gap: 3px;
   flex: 0 0 auto;
   box-sizing: border-box;
   height: var(--protocol-badge-h);
   min-height: var(--protocol-badge-h);
-  padding: 0 5.5px;
-  border-radius: 4px;
+  padding: 0 4.5px;
+  border-radius: 3.5px;
   border: 1px solid color-mix(in srgb, var(--protocol-tone) 32%, transparent);
   background: color-mix(in srgb, var(--protocol-tone) 16%, transparent);
   font-size: var(--protocol-badge-font) !important;
@@ -2405,15 +2405,15 @@
 
 /* Vista previa del tema */
 .tree-preview-container.tree-theme-protocol {
-  --tree-indent: 22px;
-  --sidebar-font-size: 13px;
-  --preview-line-color: color-mix(in srgb, var(--ui-sidebar-text, #c5c8ce) 28%, transparent);
+  --tree-indent: 18px;
+  --sidebar-font-size: 12px;
+  --preview-line-color: color-mix(in srgb, var(--ui-sidebar-text, #c5c8ce) 26%, var(--ui-sidebar-bg, #182334));
   --tree-line-color: var(--preview-line-color);
-  --tree-hline-w: 14px;
-  --tree-line-radius: 8px;
+  --tree-hline-w: 11px;
+  --tree-line-radius: 6px;
   font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  font-size: 13px;
-  line-height: 1.55;
+  font-size: 12px;
+  line-height: 1.45;
 }
 
 .tree-preview-container.tree-theme-protocol .tree-preview-connector {
@@ -2422,8 +2422,8 @@
 
 .tree-preview-container.tree-theme-protocol .tree-preview-children {
   position: relative;
-  margin-left: 12px;
-  padding-left: 22px;
+  margin-left: 10px;
+  padding-left: 18px;
 }
 
 .tree-preview-container.tree-theme-protocol .tree-preview-child {
@@ -2433,8 +2433,8 @@
 .tree-preview-container.tree-theme-protocol .tree-preview-children > .tree-preview-child:has(~ .tree-preview-child)::before {
   content: '';
   position: absolute;
-  left: -22px;
-  top: 13px;
+  left: -18px;
+  top: 11px;
   bottom: -2px;
   width: 0;
   height: auto;
@@ -2461,7 +2461,7 @@
   content: '';
   display: block;
   position: absolute;
-  left: -22px;
+  left: -18px;
   top: 0;
   width: var(--tree-hline-w);
   height: 50%;
