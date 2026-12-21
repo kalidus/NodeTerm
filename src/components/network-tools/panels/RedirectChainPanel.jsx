@@ -1,99 +1,252 @@
-import React, { useState } from 'react';
-import { InputText } from 'primereact/inputtext';
-import { Button } from 'primereact/button';
-import NetworkToolHeader from '../common/NetworkToolHeader';
-import { findToolMetadata, getResultBoxStyle, getStatItemStyle } from '../toolRegistry';
+import React, { useMemo, useState } from 'react';
+import Badge from '../../ui/Badge';
+import Button from '../../ui/Button';
+import Icon from '../../ui/Icon';
+import { findToolMetadata } from '../toolRegistry';
 import { useNetworkToolHistory } from '../../../hooks/useNetworkToolHistory';
+import {
+  ToolPage,
+  ToolQueryBar,
+  ToolAdvanced,
+  ToolField,
+  ToolInput,
+  ToolNumber,
+  ToolSelect,
+  ToolSwitch,
+  ToolResultHead,
+  ToolStatGrid,
+  ToolSection,
+  ToolCard,
+  ToolKeyValue,
+  ToolAlert,
+  ToolEmpty,
+  CopyButton,
+  useToolRun,
+  useToolOptions,
+  formatDuration
+} from '../kit';
+import UserAgentField, { resolveUserAgent } from './web/UserAgentField';
+import HeadersEditor, { hasHeaders, headersToObject } from './web/HeadersEditor';
+import { badgeVariant, normalizeUrl, statusTone } from './web/webUtils';
+import '../../../styles/components/network-tools-web.css';
 
-const RedirectChainPanel = ({ isMobile = false }) => {
+const DEFAULTS = {
+  maxHops: 10,
+  method: 'GET',
+  timeout: 10,
+  verifyTls: false,
+  uaPreset: 'nodeterm',
+  uaCustom: '',
+  headers: []
+};
+
+/** Solo se envían las opciones que difieren del comportamiento actual. */
+const buildPayload = (url, o) => {
+  const payload = { url };
+  if (o.maxHops && o.maxHops !== DEFAULTS.maxHops) payload.maxHops = o.maxHops;
+  if (o.method && o.method !== DEFAULTS.method) payload.method = o.method;
+  if (o.timeout && o.timeout !== DEFAULTS.timeout) payload.timeout = Math.round(o.timeout * 1000);
+  if (o.verifyTls) payload.verifyTls = true;
+  const ua = resolveUserAgent(o.uaPreset, o.uaCustom);
+  if (ua) payload.userAgent = ua;
+  if (hasHeaders(o.headers)) payload.headers = headersToObject(o.headers);
+  return payload;
+};
+
+const isChainError = (r) => !r || (!r.success && !(r.hops && r.hops.length));
+
+/** El backend informa `time`; versiones anteriores usaban `elapsed`. */
+const hopTime = (hop) => (hop?.time != null ? hop.time : hop?.elapsed);
+
+const RedirectChainPanel = ({ isMobile = false, views = null }) => {
   const tool = findToolMetadata('redirect-chain');
   const history = useNetworkToolHistory('redirect-chain');
+  const run = useToolRun({ tool: 'redirect-chain', channel: 'network-tools:redirect-chain', history });
+  const { options, set, reset, changed } = useToolOptions('redirect-chain', DEFAULTS);
   const [url, setUrl] = useState('');
-  const [loading, setLoading] = useState(false);
-  const [result, setResult] = useState(null);
-  const [error, setError] = useState(null);
-  const resultBoxStyle = getResultBoxStyle(isMobile);
-  const statItemStyle = getStatItemStyle(isMobile);
+  const [urlError, setUrlError] = useState(false);
 
-  const run = async (overrides) => {
-    const value = String(overrides?.url ?? url).trim();
-    if (overrides?.url != null) setUrl(String(overrides.url));
-    if (!value) {
-      setError('Introduce una URL.');
+  const execute = async (overrides) => {
+    const target = normalizeUrl(overrides?.url ?? url);
+    if (!target) {
+      setUrlError(true);
       return;
     }
-    setLoading(true);
-    setError(null);
-    setResult(null);
-    try {
-      const ipc = window?.electron?.ipcRenderer;
-      if (!ipc) throw new Error('IPC no disponible');
-      const response = await ipc.invoke('network-tools:redirect-chain', { url: value });
-      setResult(response);
-      if (!response?.success && !response?.hops?.length) {
-        setError(response?.error || 'No se pudo seguir la cadena');
-      }
-      history.record({
-        target: value,
-        params: { url: value },
-        result: response,
-        summary: response?.hops ? `${response.hops.length} saltos` : 'Error'
-      });
-    } catch (err) {
-      setError(err.message || 'Error al seguir redirecciones');
-    } finally {
-      setLoading(false);
-    }
+    setUrl(target);
+    setUrlError(false);
+    const eff = overrides ? { ...options, ...overrides } : options;
+    await run.execute(buildPayload(target, eff), {
+      target,
+      historyParams: { url: target },
+      summary: (r) => (r?.hops ? `${r.hops.length} saltos` : 'Error'),
+      isError: isChainError
+    });
   };
 
-  return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0 }}>
-      <NetworkToolHeader
-        tool={tool}
-        isMobile={isMobile}
-        history={history}
-        onViewHistory={(entry) => {
-          setUrl(entry.params.url || entry.target);
-          setError(null);
-          setResult(entry.result || null);
-        }}
-        onRerunHistory={(entry) => run(entry.params)}
-        extraActions={result && (
-          <Button icon="pi pi-trash" className="p-button-text p-button-sm p-button-secondary" onClick={() => { setResult(null); setError(null); }} />
-        )}
+  const result = run.result;
+  const hops = useMemo(() => result?.hops || [], [result]);
+  const totalTime = useMemo(() => {
+    if (result?.totalTime != null) return result.totalTime;
+    const times = hops.map(hopTime).filter((t) => typeof t === 'number');
+    return times.length ? times.reduce((a, b) => a + b, 0) : null;
+  }, [result, hops]);
+  const lastHop = hops[hops.length - 1];
+  const redirectCount = hops.filter((h) => h.location && h.statusCode >= 300 && h.statusCode < 400).length;
+
+  const query = (
+    <>
+      {views}
+      <ToolQueryBar
+        onRun={() => execute()}
+        running={run.running}
+        runLabel="Seguir"
+        runningLabel="Siguiendo…"
+        runIcon="Route"
       >
-        <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', flexWrap: 'wrap' }}>
-          <InputText value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://ejemplo.com" style={{ width: isMobile ? '100%' : '320px', height: '30px' }} onKeyDown={(e) => e.key === 'Enter' && run()} />
-          <Button label={loading ? 'Siguiendo...' : 'Seguir'} icon={loading ? 'pi pi-spin pi-spinner' : 'pi pi-directions'} onClick={() => run()} disabled={loading} />
-        </div>
-      </NetworkToolHeader>
-      <div style={{ flex: 1, overflowY: 'auto', padding: '1rem' }}>
-        {error && <div style={{ marginBottom: '1rem', color: '#ef4444' }}>{error}</div>}
-        {!result && !loading && !error && (
-          <div style={{ textAlign: 'center', padding: '3rem', color: 'var(--text-color-secondary)' }}>
-            Muestra cada salto HTTP, con código, destino y tiempo, hasta 10 redirecciones.
-          </div>
-        )}
-        {result?.hops?.length > 0 && (
-          <div style={resultBoxStyle}>
-            {result.hops.map((hop, index) => (
-              <div key={`${hop.url}-${index}`} style={{ ...statItemStyle, alignItems: 'flex-start' }}>
-                <div style={{ minWidth: 0 }}>
-                  <strong>{index + 1}. {hop.statusCode || '—'}</strong>
-                  <div style={{ wordBreak: 'break-all' }}>{hop.url}</div>
-                  {hop.location && <div style={{ color: '#3b82f6', wordBreak: 'break-all' }}>{hop.location}</div>}
-                  {hop.error && <div style={{ color: '#ef4444' }}>{hop.error}</div>}
-                </div>
-                <span>{hop.elapsed != null ? `${hop.elapsed} ms` : ''}</span>
+        <ToolField label="URL" grow>
+          <ToolInput
+            value={url}
+            onChange={(v) => { setUrl(v); setUrlError(false); }}
+            placeholder="https://ejemplo.com"
+            error={urlError}
+            autoFocus
+          />
+        </ToolField>
+      </ToolQueryBar>
+    </>
+  );
+
+  const advanced = (
+    <ToolAdvanced toolId="redirect-chain" changed={changed} onReset={reset}>
+      <ToolField label="Saltos máximos">
+        <ToolNumber value={options.maxHops} onChange={(v) => set('maxHops', v ?? DEFAULTS.maxHops)} min={1} max={30} />
+      </ToolField>
+      <ToolField label="Método">
+        <ToolSelect
+          value={options.method}
+          onChange={(v) => set('method', v)}
+          options={[
+            { label: 'GET', value: 'GET' },
+            { label: 'HEAD', value: 'HEAD' }
+          ]}
+        />
+      </ToolField>
+      <ToolField label="Timeout por salto (s)">
+        <ToolNumber value={options.timeout} onChange={(v) => set('timeout', v ?? DEFAULTS.timeout)} min={1} max={120} />
+      </ToolField>
+      <UserAgentField
+        preset={options.uaPreset}
+        custom={options.uaCustom}
+        onPreset={(v) => set('uaPreset', v)}
+        onCustom={(v) => set('uaCustom', v)}
+      />
+      <ToolSwitch
+        checked={options.verifyTls}
+        onChange={(v) => set('verifyTls', v)}
+        label="Verificar certificado TLS"
+        hint="Falla si el certificado no es confiable"
+      />
+      <HeadersEditor rows={options.headers} onChange={(rows) => set('headers', rows)} />
+    </ToolAdvanced>
+  );
+
+  const actions = result ? (
+    <>
+      <CopyButton text={() => JSON.stringify(result, null, 2)} title="Copiar resultado (JSON)" />
+      <Button variant="ghost" size="sm" iconOnly icon="Trash2" title="Limpiar resultados" onClick={() => run.reset()} />
+    </>
+  ) : null;
+
+  return (
+    <ToolPage
+      tool={tool}
+      isMobile={isMobile}
+      history={history}
+      onViewHistory={(entry) => {
+        setUrl(entry.params?.url || entry.target);
+        run.reset();
+        run.setResult(entry.result || null);
+      }}
+      onRerunHistory={(entry) => execute(entry.params)}
+      actions={actions}
+      query={query}
+      advanced={advanced}
+      run={run}
+      runLabel={url.trim()}
+    >
+      {!result && !run.running && run.status !== 'error' ? (
+        <ToolEmpty
+          icon="Route"
+          title="Sigue la cadena de redirecciones"
+          description="Muestra cada salto HTTP con su código, destino y tiempo. En opciones avanzadas puedes cambiar el máximo de saltos, el método o el User-Agent."
+        />
+      ) : null}
+
+      {result ? (
+        <>
+          <ToolResultHead
+            icon={result.success ? 'CircleCheck' : 'TriangleAlert'}
+            tone={result.success ? 'success' : 'warning'}
+            title={`${hops.length} ${hops.length === 1 ? 'salto' : 'saltos'}`}
+            badges={[
+              { label: result.success ? 'Cadena completa' : 'Incompleta', tone: result.success ? 'success' : 'warning' }
+            ]}
+            meta={totalTime != null ? `Total ${formatDuration(totalTime)}` : null}
+          />
+
+          {!result.success && result.error ? (
+            <ToolAlert tone="warning" title="Cadena interrumpida:">{result.error}</ToolAlert>
+          ) : null}
+
+          <ToolStatGrid
+            items={[
+              { label: 'Saltos', value: hops.length },
+              { label: 'Redirecciones', value: redirectCount, tone: redirectCount > 0 ? 'info' : undefined },
+              { label: 'Tiempo total', value: totalTime != null ? formatDuration(totalTime) : '—', tone: 'accent' },
+              {
+                label: 'Estado final',
+                value: lastHop?.statusCode || '—',
+                tone: lastHop?.statusCode ? statusTone(lastHop.statusCode) : undefined
+              }
+            ]}
+          />
+
+          <ToolSection title="Cadena">
+            <ToolCard>
+              <div className="nt-web-hops">
+                {hops.map((hop, index) => {
+                  const tone = hop.error ? 'danger' : statusTone(hop.statusCode);
+                  const time = hopTime(hop);
+                  return (
+                    <div className={`nt-web-hop nt-web-tone--${tone}`} key={`${hop.url}-${index}`}>
+                      <span className="nt-web-hop__idx">{index + 1}</span>
+                      <div className="nt-web-hop__body">
+                        <div className="nt-web-hop__line">
+                          <Badge variant={badgeVariant(tone)}>{hop.statusCode || 'Error'}</Badge>
+                          <span className="nt-web-hop__url">{hop.url}</span>
+                        </div>
+                        {hop.location ? (
+                          <div className="nt-web-hop__loc">
+                            <Icon name="ArrowRight" size={12} />
+                            <span>{hop.location}</span>
+                          </div>
+                        ) : null}
+                        {hop.error ? <span className="nt-tone--danger">{hop.error}</span> : null}
+                      </div>
+                      <span className="nt-web-hop__time">{time != null ? `${time} ms` : ''}</span>
+                    </div>
+                  );
+                })}
               </div>
-            ))}
-            {result.finalUrl && (
-              <div style={{ marginTop: '0.6rem' }}>Destino final: <strong>{result.finalUrl}</strong></div>
-            )}
-          </div>
-        )}
-      </div>
-    </div>
+            </ToolCard>
+          </ToolSection>
+
+          {result.finalUrl ? (
+            <ToolKeyValue rows={[{ label: 'Destino final', value: result.finalUrl, mono: true, copy: true }]} />
+          ) : null}
+        </>
+      ) : null}
+    </ToolPage>
   );
 };
 

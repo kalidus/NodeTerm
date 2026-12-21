@@ -1,220 +1,234 @@
-import React, { useState } from 'react';
-import { InputText } from 'primereact/inputtext';
-import { Button } from 'primereact/button';
-import NetworkToolHeader from '../common/NetworkToolHeader';
-import { findToolMetadata, getResultBoxStyle, getStatItemStyle } from '../toolRegistry';
+import React, { useMemo, useState } from 'react';
+import { findToolMetadata } from '../toolRegistry';
 import { useNetworkToolHistory } from '../../../hooks/useNetworkToolHistory';
+import {
+  ToolPage,
+  ToolQueryBar,
+  ToolAdvanced,
+  ToolField,
+  ToolInput,
+  ToolSwitch,
+  ToolSegmented,
+  ToolSection,
+  ToolResultHead,
+  ToolStatGrid,
+  ToolKeyValue,
+  ToolCode,
+  ToolEmpty,
+  ToolActions,
+  CopyButton,
+  useToolRun,
+  useToolOptions
+} from '../kit';
+import { ViewsSlot } from '../domain/shared';
+import '../../../styles/components/network-tools-domain.css';
 
-const WhoisPanel = ({ isMobile = false }) => {
+const DEFAULTS = {
+  server: '',
+  followReferral: true
+};
+
+const OUTPUT_VIEWS = [
+  { id: 'parsed', label: 'Parseado', icon: 'ListChecks' },
+  { id: 'raw', label: 'Crudo', icon: 'FileText' }
+];
+
+const FIELD_LABELS = {
+  registrar: 'Registrar',
+  registrantName: 'Titular',
+  registrantOrg: 'Organización titular',
+  creationDate: 'Fecha de creación',
+  expirationDate: 'Fecha de expiración',
+  updatedDate: 'Última actualización',
+  nameServers: 'Name servers',
+  status: 'Estado'
+};
+
+const KNOWN_ORDER = ['registrar', 'registrantName', 'registrantOrg', 'creationDate', 'updatedDate', 'expirationDate', 'nameServers', 'status'];
+
+const daysUntil = (value) => {
+  const time = Date.parse(value);
+  if (Number.isNaN(time)) return null;
+  return Math.round((time - Date.now()) / 86400000);
+};
+
+const expirationInfo = (value) => {
+  const days = daysUntil(value);
+  if (days == null) return { tone: undefined, hint: null };
+  if (days < 0) return { tone: 'danger', hint: `Caducado hace ${Math.abs(days)} días` };
+  if (days <= 30) return { tone: 'warning', hint: `Caduca en ${days} días` };
+  return { tone: 'success', hint: `Quedan ${days} días` };
+};
+
+const WhoisPanel = ({ isMobile = false, views }) => {
   const tool = findToolMetadata('whois');
   const history = useNetworkToolHistory('whois');
-  const [whoisDomain, setWhoisDomain] = useState('');
-  const [loading, setLoading] = useState(false);
-  const [result, setResult] = useState(null);
-  const [error, setError] = useState(null);
+  const run = useToolRun({ tool: 'whois', channel: 'network-tools:whois', history });
+  const { options, set, reset, changed } = useToolOptions('whois', DEFAULTS);
+  const [domain, setDomain] = useState('');
+  const [outputView, setOutputView] = useState('parsed');
+  const [formError, setFormError] = useState(null);
 
-  const executeWhois = async (overrides) => {
-    const trimmed = String(overrides?.domain ?? whoisDomain).trim();
-    if (overrides?.domain != null) setWhoisDomain(String(overrides.domain));
-    if (!trimmed) {
-      setError('Por favor, introduce un dominio o dirección IP.');
+  const execute = async (overrides) => {
+    const target = String(overrides?.domain ?? domain).trim();
+    if (overrides?.domain != null) setDomain(target);
+    if (!target) {
+      setFormError('Por favor, introduce un dominio o dirección IP.');
       return;
     }
+    setFormError(null);
 
-    setLoading(true);
-    setError(null);
-    setResult(null);
+    const fromHistory = overrides && 'server' in overrides;
+    const server = String(fromHistory ? overrides.server : options.server).trim();
+    const followReferral = fromHistory && 'followReferral' in overrides ? !!overrides.followReferral : options.followReferral !== false;
+    const payload = { domain: target, followReferral };
+    if (server) payload.server = server;
 
-    try {
-      const ipc = window?.electron?.ipcRenderer;
-      if (!ipc) throw new Error('IPC no disponible');
+    await run.execute(payload, {
+      target,
+      historyParams: { domain: target, server, followReferral },
+      summary: (r) => r.parsed?.registrar || r.registrar || 'WHOIS'
+    });
+  };
 
-      const response = await ipc.invoke('network-tools:whois', {
-        domain: trimmed
-      });
+  const result = run.result;
+  const parsed = result?.parsed && typeof result.parsed === 'object' ? result.parsed : {};
+  const parsedKeys = useMemo(() => {
+    const keys = Object.keys(parsed).filter((k) => parsed[k] != null && parsed[k] !== '' && !(Array.isArray(parsed[k]) && !parsed[k].length));
+    return [...KNOWN_ORDER.filter((k) => keys.includes(k)), ...keys.filter((k) => !KNOWN_ORDER.includes(k))];
+  }, [parsed]);
+  const hasParsed = parsedKeys.length > 0;
+  const shownView = hasParsed ? outputView : 'raw';
 
-      if (response) {
-        setResult(response);
-        history.record({
-          target: trimmed,
-          params: { domain: trimmed },
-          result: response,
-          summary: response.parsed?.registrar || response.registrar || 'WHOIS'
-        });
-      } else {
-        setError('No se recibieron datos de WHOIS');
+  const query = (
+    <ToolQueryBar onRun={() => execute()} running={run.running} runLabel="Buscar" runningLabel="Consultando…" runIcon="Search">
+      <ViewsSlot views={views} />
+      <ToolField label="Dominio / IP" grow>
+        <ToolInput
+          value={domain}
+          onChange={(v) => { setDomain(v); setFormError(null); }}
+          placeholder="ejemplo.com o 8.8.8.8"
+          error={!!formError}
+          autoFocus
+        />
+      </ToolField>
+    </ToolQueryBar>
+  );
+
+  const advanced = (
+    <ToolAdvanced toolId="whois" changed={changed} onReset={reset}>
+      <ToolField label="Servidor WHOIS" hint="Vacío = selección automática">
+        <ToolInput
+          mono
+          value={options.server}
+          onChange={(v) => set('server', v)}
+          placeholder="whois.verisign-grs.com"
+        />
+      </ToolField>
+      <ToolSwitch
+        checked={options.followReferral}
+        onChange={(v) => set('followReferral', v)}
+        label="Seguir referrals"
+        hint="Consulta también el WHOIS del registrar"
+      />
+    </ToolAdvanced>
+  );
+
+  const renderParsed = () => {
+    const rows = parsedKeys.map((key) => {
+      const value = parsed[key];
+      const label = FIELD_LABELS[key] || key;
+      if (Array.isArray(value)) {
+        return {
+          label,
+          value: (
+            <span className="nt-domain-lines">
+              {value.map((item, i) => <span className="nt-domain-line__text" key={`${item}-${i}`}>{String(item)}</span>)}
+            </span>
+          ),
+          copy: value.join('\n')
+        };
       }
-    } catch (err) {
-      setError(err.message || 'Error al ejecutar WHOIS');
-    } finally {
-      setLoading(false);
-    }
+      return {
+        label,
+        value: typeof value === 'object' ? JSON.stringify(value) : String(value),
+        mono: key.toLowerCase().includes('date'),
+        copy: true
+      };
+    });
+    return <ToolKeyValue rows={rows} />;
   };
 
-  const clearResults = () => {
-    setResult(null);
-    setError(null);
-  };
-
-  const resultBoxStyle = getResultBoxStyle(isMobile);
-  const statItemStyle = getStatItemStyle(isMobile);
-
+  const exp = hasParsed ? expirationInfo(parsed.expirationDate) : { tone: undefined, hint: null };
+  const nameServers = Array.isArray(parsed.nameServers) ? parsed.nameServers : [];
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0 }}>
-      <NetworkToolHeader
-        tool={tool}
-        isMobile={isMobile}
-        history={history}
-        onViewHistory={(entry) => {
-          setWhoisDomain(entry.params.domain || entry.target);
-          setError(null);
-          setResult(entry.result || null);
-        }}
-        onRerunHistory={(entry) => executeWhois(entry.params)}
-        extraActions={
-          result && (
-            <Button
-              icon="pi pi-trash"
-              className="p-button-text p-button-sm p-button-secondary"
-              tooltip="Limpiar resultados"
-              onClick={clearResults}
-              style={{ padding: '0.35rem 0.5rem' }}
+    <ToolPage
+      tool={tool}
+      isMobile={isMobile}
+      history={history}
+      onViewHistory={(entry) => {
+        setDomain(entry.params?.domain || entry.target);
+        setFormError(null);
+        run.reset();
+        run.setResult(entry.result || null);
+      }}
+      onRerunHistory={(entry) => execute(entry.params)}
+      actions={result ? (
+        <ToolActions
+          data={result}
+          onClear={run.reset}
+          extra={result.rawData ? <CopyButton text={result.rawData} title="Copiar salida cruda" /> : null}
+        />
+      ) : null}
+      query={query}
+      advanced={advanced}
+      run={run}
+      runLabel={domain.trim()}
+      error={formError}
+    >
+      {!result && !run.running && run.status !== 'error' ? (
+        <ToolEmpty
+          icon="FileSearch"
+          title="Consulta los datos de registro"
+          description="Introduce un dominio o IP para ver registrar, fechas de creación y expiración, estado y servidores de nombres."
+        />
+      ) : null}
+
+      {result ? (
+        <>
+          <ToolResultHead
+            icon="FileSearch"
+            tone="success"
+            title={result.domain}
+            badges={[
+              parsed.registrar ? { label: parsed.registrar, tone: 'accent' } : null,
+              result.server ? { label: result.server } : null
+            ]}
+          />
+          {hasParsed ? (
+            <ToolStatGrid
+              items={[
+                { label: 'Registrar', value: parsed.registrar },
+                { label: 'Creación', value: parsed.creationDate },
+                { label: 'Expiración', value: parsed.expirationDate, tone: exp.tone, hint: exp.hint },
+                { label: 'Name servers', value: nameServers.length || null }
+              ]}
             />
-          )
-        }
-      >
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '0.5rem',
-            background: 'linear-gradient(135deg, rgba(139, 92, 246, 0.12) 0%, rgba(139, 92, 246, 0.04) 100%)',
-            padding: '0.5rem 0.75rem',
-            borderRadius: '8px',
-            border: '1.5px solid rgba(139, 92, 246, 0.35)',
-            width: 'fit-content',
-            maxWidth: '100%',
-            boxShadow: '0 2px 12px rgba(139, 92, 246, 0.15)',
-            flexWrap: isMobile ? 'wrap' : 'nowrap'
-          }}
-        >
-          <span style={{ color: '#8b5cf6', fontSize: '0.78rem', fontWeight: '600', whiteSpace: 'nowrap' }}>
-            Dominio / IP:
-          </span>
-          <InputText
-            value={whoisDomain}
-            onChange={(e) => setWhoisDomain(e.target.value)}
-            placeholder="ejemplo.com o 8.8.8.8"
-            style={{
-              width: isMobile ? '100%' : '260px',
-              background: 'rgba(255,255,255,0.08)',
-              border: '1px solid rgba(139, 92, 246, 0.3)',
-              borderRadius: '6px',
-              color: 'var(--text-color)',
-              padding: '0.35rem 0.5rem',
-              fontSize: '0.8rem',
-              height: '30px'
-            }}
-            onKeyDown={(e) => e.key === 'Enter' && executeWhois()}
-          />
-          <Button
-            label={loading ? 'Consultando...' : 'Buscar'}
-            icon={loading ? 'pi pi-spin pi-spinner' : 'pi pi-search'}
-            onClick={executeWhois}
-            disabled={loading}
-            style={{
-              background: 'linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%)',
-              border: 'none',
-              borderRadius: '6px',
-              padding: '0.35rem 0.75rem',
-              height: '30px',
-              fontSize: '0.75rem',
-              fontWeight: '600',
-              boxShadow: '0 2px 8px rgba(139, 92, 246, 0.3)'
-            }}
-          />
-        </div>
-      </NetworkToolHeader>
+          ) : null}
 
-      <div style={{ flex: 1, overflowY: 'auto', padding: '1rem', background: 'rgba(0,0,0,0.1)' }}>
-        {error && (
-          <div style={{ marginBottom: '1rem', padding: '0.75rem', background: 'rgba(239, 68, 68, 0.15)', border: '1px solid rgba(239, 68, 68, 0.3)', borderRadius: '6px', color: '#ef4444' }}>
-            <strong>Error:</strong> {error}
-          </div>
-        )}
-
-        {!result && !loading && !error && (
-          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '3rem', color: 'var(--text-color-secondary)' }}>
-            <i className="pi pi-id-card" style={{ fontSize: '2.5rem', marginBottom: '1rem', opacity: 0.4, color: '#8b5cf6' }} />
-            <span>Introduce un dominio o IP para consultar los datos de registro, expiración y servidores de nombres en WHOIS.</span>
-          </div>
-        )}
-
-        {result && (
-          <div style={resultBoxStyle}>
-            <div style={{ marginBottom: '1rem' }}>
-              <strong>WHOIS: {result.domain}</strong>
-            </div>
-
-            {result.parsed && Object.keys(result.parsed).length > 0 && (
-              <div style={{ marginBottom: '1rem' }}>
-                {result.parsed.registrar && (
-                  <div style={statItemStyle}>
-                    <span>Registrar:</span>
-                    <strong>{result.parsed.registrar}</strong>
-                  </div>
-                )}
-                {result.parsed.creationDate && (
-                  <div style={statItemStyle}>
-                    <span>Fecha de creación:</span>
-                    <strong>{result.parsed.creationDate}</strong>
-                  </div>
-                )}
-                {result.parsed.expirationDate && (
-                  <div style={statItemStyle}>
-                    <span>Fecha de expiración:</span>
-                    <strong>{result.parsed.expirationDate}</strong>
-                  </div>
-                )}
-                {result.parsed.nameServers && result.parsed.nameServers.length > 0 && (
-                  <div style={statItemStyle}>
-                    <span>Name Servers:</span>
-                    <div style={{ textAlign: isMobile ? 'left' : 'right' }}>
-                      {result.parsed.nameServers.map((ns, i) => (
-                        <div key={i}><strong>{ns}</strong></div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
-            )}
-
-            {result.rawData && (
-              <details open={!result.parsed || Object.keys(result.parsed).length === 0}>
-                <summary style={{ cursor: 'pointer', color: 'var(--text-color-secondary)', fontSize: '0.82rem', fontWeight: 'bold' }}>
-                  Ver datos completos (Raw WHOIS)
-                </summary>
-                <pre
-                  style={{
-                    marginTop: '0.5rem',
-                    whiteSpace: 'pre-wrap',
-                    fontSize: '0.72rem',
-                    color: 'var(--text-color-secondary)',
-                    background: 'rgba(0,0,0,0.25)',
-                    padding: '0.5rem',
-                    borderRadius: '4px',
-                    overflow: 'auto',
-                    maxHeight: '400px'
-                  }}
-                >
-                  {result.rawData}
-                </pre>
-              </details>
-            )}
-          </div>
-        )}
-      </div>
-    </div>
+          <ToolSection
+            title={shownView === 'raw' ? 'Respuesta WHOIS' : 'Datos parseados'}
+            actions={hasParsed ? <ToolSegmented items={OUTPUT_VIEWS} value={shownView} onChange={setOutputView} /> : null}
+          >
+            {shownView === 'raw' ? (
+              result.rawData
+                ? <ToolCode maxHeight="480px">{result.rawData}</ToolCode>
+                : <ToolEmpty icon="FileText" title="Sin salida cruda" description="El servidor no devolvió datos." />
+            ) : renderParsed()}
+          </ToolSection>
+        </>
+      ) : null}
+    </ToolPage>
   );
 };
 

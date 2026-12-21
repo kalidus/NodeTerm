@@ -168,11 +168,6 @@ body.layout-atelier .file-explorer-card {
   border-color: var(--ui-border-subtle, var(--ui-content-border)) !important;
 }
 
-body.layout-atelier .network-tool-header-container {
-  background: var(--ui-content-bg) !important;
-  border-bottom: 1px solid var(--ui-border-subtle, transparent) !important;
-}
-
 body.layout-atelier .password-tab-header {
   background: color-mix(in srgb, var(--ui-content-bg) 92%, transparent) !important;
 }

@@ -1,0 +1,119 @@
+/* ==========================================================================
+   Network Tools — herramientas de conectividad (traceroute, puertos,
+   descubrimiento de red, huella SSH). Solo tokens --nt-*; todo bajo .nt-tool.
+   ========================================================================== */
+
+/* Texto secundario bajo el valor principal de una celda (p. ej. IP bajo el host). */
+.nt-tool .nt-conn-cell-sub {
+  display: block;
+  font-family: var(--nt-font-mono);
+  font-size: var(--nt-text-xs);
+  color: var(--nt-color-text-subtle);
+}
+
+/* Lista de tiempos (RTT) de un salto. */
+.nt-tool .nt-conn-times {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--nt-space-1);
+}
+
+/* Banner de servicio truncado en tabla. */
+.nt-tool .nt-conn-banner {
+  display: inline-block;
+  max-width: 360px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
+  font-family: var(--nt-font-mono);
+  font-size: var(--nt-text-xs);
+  color: var(--nt-color-text-muted);
+}
+
+.nt-tool--compact .nt-conn-banner {
+  max-width: 180px;
+}
+
+/* Huellas / hashes largos: se parten en lugar de desbordar. */
+.nt-tool .nt-conn-hash {
+  font-family: var(--nt-font-mono);
+  font-size: var(--nt-text-xs);
+  word-break: break-all;
+}
+
+/* Barra de pestañas/filtros sobre una tabla de resultados. */
+.nt-tool .nt-conn-filterbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--nt-space-3);
+}
+
+/* Fila de guardado de escaneo (nombre + acciones). */
+.nt-tool .nt-conn-save {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--nt-space-3);
+}
+
+.nt-tool .nt-conn-save .nt-field {
+  flex: 1 1 220px;
+}
+
+.nt-tool .nt-conn-save__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--nt-space-2);
+}
+
+/* Tarjeta de escaneo guardado. */
+.nt-tool .nt-conn-item-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--nt-space-2);
+}
+
+.nt-tool .nt-conn-item-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: var(--nt-weight-semibold);
+}
+
+.nt-tool .nt-conn-item-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: var(--nt-text-sm);
+  color: var(--nt-color-text-muted);
+}
+
+.nt-tool .nt-conn-item-meta code {
+  font-family: var(--nt-font-mono);
+  color: var(--nt-color-text);
+}
+
+/* Lienzo "cyber": ocupa todo el cuerpo (anula el padding) y conserva su propia estética. */
+.nt-tool .nt-conn-bleed {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 480px;
+  margin: 0 calc(-1 * var(--nt-tool-pad)) calc(-1 * var(--nt-tool-pad));
+}
+
+.nt-tool .nt-conn-bleed > * {
+  flex: 1 1 auto;
+}
+
+/* Campo con etiqueta que envuelve controles no "labelables" (segmentados). */
+.nt-tool .nt-conn-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nt-space-1);
+  min-width: 0;
+}

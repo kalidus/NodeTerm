@@ -18,7 +18,7 @@
 @import './components/unlock-screen.css';
 @import './components/splash-screen.css';
 @import './components/iron-rdp-toolbar.css';
-/* network-tool-header.css: lo carga NetworkToolHeader (lazy tab) — no reinyectar en idle */
+/* network-tools*.css: los cargan los paneles de herramientas (lazy) — no reinyectar en idle */
 
 /* --- Pages --- */
 @import './pages/dashboard.css';

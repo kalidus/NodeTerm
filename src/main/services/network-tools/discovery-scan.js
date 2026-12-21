@@ -14,6 +14,369 @@ const sslCertAnalyzer = require('../ssl/sslCertAnalyzer');
 
 const methods = {};
 
+// ---------------------------------------------------------------------------
+// Helpers compartidos (validación, cancelación, progreso)
+// ---------------------------------------------------------------------------
+
+/** Resultado estándar para operaciones canceladas */
+function cancelledResult(extra = {}) {
+  return { ...extra, success: false, cancelled: true, error: 'Operación cancelada' };
+}
+
+/** Entero acotado; undefined/null/NaN => fallback */
+function clampInt(value, min, max, fallback) {
+  if (value === undefined || value === null || value === '') return fallback;
+  const n = Number(value);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.min(max, Math.max(min, Math.trunc(n)));
+}
+
+/** Número (decimal) acotado; undefined/null/NaN => fallback */
+function clampFloat(value, min, max, fallback) {
+  if (value === undefined || value === null || value === '') return fallback;
+  const n = Number(value);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.min(max, Math.max(min, n));
+}
+
+function toBool(value, fallback) {
+  if (typeof value === 'boolean') return value;
+  if (value === 1 || value === '1' || value === 'true') return true;
+  if (value === 0 || value === '0' || value === 'false') return false;
+  return fallback;
+}
+
+/** Extrae un AbortSignal válido de `options` (o null) */
+function getSignal(options) {
+  const s = options && typeof options === 'object' ? options.signal : null;
+  return s && typeof s.aborted === 'boolean' && typeof s.addEventListener === 'function' ? s : null;
+}
+
+function isAborted(signal) {
+  return !!(signal && signal.aborted);
+}
+
+/**
+ * Registra un handler de abort. Devuelve función de limpieza.
+ * Si la señal ya estaba abortada no ejecuta el handler (el llamador debe comprobarlo antes).
+ */
+function onAbort(signal, handler) {
+  if (!signal || signal.aborted) return () => {};
+  const fn = () => { try { handler(); } catch { /* ignore */ } };
+  signal.addEventListener('abort', fn, { once: true });
+  return () => { try { signal.removeEventListener('abort', fn); } catch { /* ignore */ } };
+}
+
+/** Emite progreso de forma segura (string u objeto {message, percent, stage}) */
+function emitProgress(onProgress, data) {
+  if (typeof onProgress !== 'function') return;
+  try { onProgress(data); } catch { /* ignore */ }
+}
+
+/** Pausa abortable */
+function sleep(ms, signal) {
+  return new Promise((resolve) => {
+    if (isAborted(signal)) return resolve();
+    let off = () => {};
+    const timer = setTimeout(() => { off(); resolve(); }, ms);
+    off = onAbort(signal, () => { clearTimeout(timer); resolve(); });
+  });
+}
+
+/**
+ * Sanitiza un host/IP que se pasará como argumento a un binario (spawn con array).
+ * Mantiene el saneado histórico y además rechaza opciones (-x, /x), espacios y
+ * caracteres de control. Devuelve null si no es válido.
+ */
+function sanitizeHostArg(host) {
+  if (typeof host !== 'string') return null;
+  let cleaned = host.trim().replace(/[;&|`$]/g, '');
+  if (/^\[[^\]]+\]$/.test(cleaned)) cleaned = cleaned.slice(1, -1);
+  if (!cleaned || cleaned.length > 255) return null;
+  if (cleaned.startsWith('-') || cleaned.startsWith('/')) return null;
+  if (/[\s\u0000-\u001f\u007f"'\\<>(){}*?!#]/.test(cleaned)) return null;
+  return cleaned;
+}
+
+/** Hostname válido para pasar como valor de opción (whois server, etc.) */
+function isSafeHostname(value) {
+  return typeof value === 'string'
+    && value.length > 0
+    && value.length <= 253
+    && /^[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?$/.test(value)
+    && !value.startsWith('-');
+}
+
+/**
+ * Parsea una lista de resolvers DNS ("1.1.1.1, 8.8.8.8:53, [2606:4700::1111]:53").
+ * @returns {{servers: string[]}|{error: string}|null} null si no hay valor
+ */
+function parseDnsServers(value) {
+  if (value === undefined || value === null) return null;
+  const text = Array.isArray(value) ? value.join(',') : String(value);
+  const parts = text.split(/[\s,;]+/).map(s => s.trim()).filter(Boolean);
+  if (parts.length === 0) return null;
+  if (parts.length > 8) return { error: 'Demasiados resolvers (máximo 8)' };
+  const servers = [];
+  for (const part of parts) {
+    let ip = part;
+    let port = null;
+    const v6port = part.match(/^\[([^\]]+)\]:(\d{1,5})$/);
+    const v4port = part.match(/^(\d{1,3}(?:\.\d{1,3}){3}):(\d{1,5})$/);
+    if (v6port) { ip = v6port[1]; port = parseInt(v6port[2], 10); }
+    else if (v4port) { ip = v4port[1]; port = parseInt(v4port[2], 10); }
+    if (net.isIP(ip) === 0 || (port !== null && (port < 1 || port > 65535))) {
+      return { error: `Resolver inválido: ${part}` };
+    }
+    servers.push(port === null ? ip : (net.isIPv6(ip) ? `[${ip}]:${port}` : `${ip}:${port}`));
+  }
+  return { servers };
+}
+
+/** Carga de un objeto de headers HTTP controlado por el usuario (saneado) */
+function sanitizeCustomHeaders(headers) {
+  const out = {};
+  if (!headers || typeof headers !== 'object' || Array.isArray(headers)) return out;
+  const blocked = new Set(['host', 'content-length', 'transfer-encoding', 'connection', 'upgrade', 'expect']);
+  let count = 0;
+  for (const [key, value] of Object.entries(headers)) {
+    if (count >= 40) break;
+    const name = String(key).trim();
+    if (!/^[A-Za-z0-9!#$%&'*+.^_`|~-]{1,64}$/.test(name)) continue;
+    if (blocked.has(name.toLowerCase())) continue;
+    const val = String(value === undefined || value === null ? '' : value);
+    if (/[\r\n\u0000]/.test(val) || val.length > 4096) continue;
+    out[name] = val;
+    count++;
+  }
+  return out;
+}
+
+function sanitizeUserAgent(value) {
+  if (typeof value !== 'string') return null;
+  const ua = value.trim();
+  if (!ua || ua.length > 512 || /[\r\n\u0000]/.test(ua)) return null;
+  return ua;
+}
+
+/** a.b.c.d -> entero sin signo (o null si no es IPv4 válida) */
+function ipv4ToInt(ip) {
+  if (net.isIPv4(ip) === false) return null;
+  return ip.split('.').reduce((acc, o) => ((acc << 8) + parseInt(o, 10)) >>> 0, 0) >>> 0;
+}
+
+/**
+ * Parsea una lista de exclusiones: IPs, rangos "a.b.c.d-e" / "a.b.c.d-w.x.y.z" y CIDR.
+ * @returns {{ranges: Array<[number, number]>, error?: string}}
+ */
+function parseIpExclusions(value) {
+  const ranges = [];
+  if (value === undefined || value === null || value === '') return { ranges };
+  const text = Array.isArray(value) ? value.join(',') : String(value);
+  if (text.length > 4096) return { ranges, error: 'Lista de exclusiones demasiado larga' };
+  const tokens = text.split(/[\s,;]+/).filter(Boolean);
+  if (tokens.length > 256) return { ranges, error: 'Demasiadas exclusiones (máximo 256)' };
+
+  for (const token of tokens) {
+    let m;
+    if ((m = token.match(/^(\d+\.\d+\.\d+\.\d+)\/(\d{1,2})$/))) {
+      const base = ipv4ToInt(m[1]);
+      const prefix = parseInt(m[2], 10);
+      if (base === null || prefix > 32) return { ranges, error: `Exclusión inválida: ${token}` };
+      const mask = prefix === 0 ? 0 : (0xFFFFFFFF << (32 - prefix)) >>> 0;
+      const start = (base & mask) >>> 0;
+      ranges.push([start, (start | (~mask >>> 0)) >>> 0]);
+    } else if ((m = token.match(/^(\d+\.\d+\.\d+\.\d+)-(\d+\.\d+\.\d+\.\d+)$/))) {
+      const a = ipv4ToInt(m[1]);
+      const b = ipv4ToInt(m[2]);
+      if (a === null || b === null || a > b) return { ranges, error: `Rango de exclusión inválido: ${token}` };
+      ranges.push([a, b]);
+    } else if ((m = token.match(/^(\d+\.\d+\.\d+)\.(\d+)-(\d+)$/))) {
+      const a = ipv4ToInt(`${m[1]}.${m[2]}`);
+      const lastOctet = parseInt(m[3], 10);
+      if (a === null || lastOctet > 255 || lastOctet < parseInt(m[2], 10)) {
+        return { ranges, error: `Rango de exclusión inválido: ${token}` };
+      }
+      ranges.push([a, ((a & 0xFFFFFF00) | lastOctet) >>> 0]);
+    } else if (net.isIPv4(token)) {
+      const a = ipv4ToInt(token);
+      ranges.push([a, a]);
+    } else {
+      return { ranges, error: `Exclusión inválida: ${token}` };
+    }
+  }
+  return { ranges };
+}
+
+// --- DNS helpers -----------------------------------------------------------
+
+const DOH_ENDPOINTS = {
+  cloudflare: 'https://cloudflare-dns.com/dns-query',
+  google: 'https://dns.google/resolve'
+};
+
+const DNS_TYPE_CODES = {
+  A: 1, NS: 2, CNAME: 5, SOA: 6, PTR: 12, MX: 15, TXT: 16, AAAA: 28, SRV: 33, CAA: 257
+};
+
+function expandIPv6(ip) {
+  let addr = ip.split('%')[0];
+  // IPv4 embebido (::ffff:1.2.3.4)
+  const v4 = addr.match(/^(.*:)(\d+\.\d+\.\d+\.\d+)$/);
+  if (v4) {
+    const o = v4[2].split('.').map(Number);
+    addr = v4[1] + ((o[0] << 8) | o[1]).toString(16) + ':' + ((o[2] << 8) | o[3]).toString(16);
+  }
+  const halves = addr.split('::');
+  const head = halves[0] ? halves[0].split(':') : [];
+  const tail = halves.length > 1 && halves[1] ? halves[1].split(':') : [];
+  const fill = halves.length > 1 ? Math.max(0, 8 - head.length - tail.length) : 0;
+  const groups = [...head, ...new Array(fill).fill('0'), ...tail];
+  return groups.map(g => g.padStart(4, '0')).join('');
+}
+
+/** IP -> nombre in-addr.arpa / ip6.arpa */
+function ipToArpa(ip) {
+  if (net.isIPv4(ip)) {
+    return ip.split('.').reverse().join('.') + '.in-addr.arpa';
+  }
+  return expandIPv6(ip).split('').reverse().join('.') + '.ip6.arpa';
+}
+
+/** Parsea el RDATA textual de un CAA devuelto por DoH ("0 issue \"x\"" o "\\# 15 00 05 ...") */
+function parseCaaData(data) {
+  const text = String(data || '').trim();
+  const m = text.match(/^(\d+)\s+(\w+)\s+"?(.*?)"?$/);
+  if (m) return { flags: parseInt(m[1], 10), tag: m[2], value: m[3] };
+  const hex = text.match(/^\\#\s+\d+\s+([0-9a-fA-F\s]+)$/);
+  if (hex) {
+    const buf = Buffer.from(hex[1].replace(/\s+/g, ''), 'hex');
+    if (buf.length < 2) return null;
+    const tagLen = buf[1];
+    return {
+      flags: buf[0],
+      tag: buf.slice(2, 2 + tagLen).toString('ascii'),
+      value: buf.slice(2 + tagLen).toString('utf8')
+    };
+  }
+  return null;
+}
+
+/**
+ * Prepara el contexto de resolución DNS (sistema / Resolver propio / DoH).
+ * Sin opciones avanzadas usa exactamente `dns.promises` como antes.
+ */
+function buildDnsContext(opts = {}) {
+  const dohRaw = typeof opts.doh === 'string' ? opts.doh.trim().toLowerCase() : '';
+  let doh = null;
+  if (dohRaw && !['none', 'null', 'system', 'false'].includes(dohRaw)) {
+    if (!DOH_ENDPOINTS[dohRaw]) return { error: `Proveedor DoH no soportado: ${opts.doh}` };
+    doh = dohRaw;
+  }
+
+  const parsed = parseDnsServers(opts.resolver);
+  if (parsed && parsed.error) return { error: parsed.error };
+
+  const timeout = clampInt(opts.timeout, 500, 60000, null);
+  const tries = clampInt(opts.tries, 1, 5, null);
+
+  const ctx = {
+    doh,
+    timeout: timeout === null ? 4000 : timeout,
+    impl: dns,
+    label: 'system',
+    custom: false,
+    resolverInstance: null,
+    dispose: () => {},
+    guard: null
+  };
+
+  if (doh) {
+    ctx.label = `doh:${doh}`;
+    ctx.custom = true;
+  } else if (parsed || timeout !== null || tries !== null) {
+    try {
+      const resolver = new dns.Resolver({ timeout: ctx.timeout, tries: tries === null ? 1 : tries });
+      if (parsed) resolver.setServers(parsed.servers);
+      ctx.impl = resolver;
+      ctx.resolverInstance = resolver;
+      ctx.label = parsed ? parsed.servers.join(', ') : 'system';
+      ctx.custom = true;
+    } catch (err) {
+      return { error: `Configuración de resolver inválida: ${err.message}` };
+    }
+  }
+
+  // Devuelve una función que compite cada promesa con la señal de aborto
+  ctx.guard = (signal) => {
+    if (!signal) return (p) => p;
+    let offAbort = () => {};
+    const abortPromise = new Promise((_, reject) => {
+      offAbort = onAbort(signal, () => {
+        if (ctx.resolverInstance) {
+          try { ctx.resolverInstance.cancel(); } catch { /* ignore */ }
+        }
+        reject(Object.assign(new Error('Operación cancelada'), { code: 'ABORT_ERR' }));
+      });
+    });
+    abortPromise.catch(() => {});
+    ctx.dispose = offAbort;
+    return (p) => Promise.race([p, abortPromise]);
+  };
+
+  return ctx;
+}
+
+/** Resuelve un tipo de registro con dns.promises o un dns.promises.Resolver */
+async function resolveSystemRecords(impl, name, type) {
+  switch (type) {
+    case 'A':
+      return (await impl.resolve4(name)).map(ip => ({ type: 'A', value: ip }));
+    case 'AAAA':
+      return (await impl.resolve6(name)).map(ip => ({ type: 'AAAA', value: ip }));
+    case 'MX':
+      return (await impl.resolveMx(name)).map(r => ({ type: 'MX', priority: r.priority, value: r.exchange }));
+    case 'TXT':
+      return (await impl.resolveTxt(name)).map(r => ({ type: 'TXT', value: r.join(' ') }));
+    case 'NS':
+      return (await impl.resolveNs(name)).map(n => ({ type: 'NS', value: n }));
+    case 'SOA': {
+      const soa = await impl.resolveSoa(name);
+      return [{
+        type: 'SOA',
+        nsname: soa.nsname,
+        hostmaster: soa.hostmaster,
+        serial: soa.serial,
+        refresh: soa.refresh,
+        retry: soa.retry,
+        expire: soa.expire,
+        minttl: soa.minttl
+      }];
+    }
+    case 'CNAME':
+      return (await impl.resolveCname(name)).map(c => ({ type: 'CNAME', value: c }));
+    case 'SRV':
+      return (await impl.resolveSrv(name)).map(r => ({
+        type: 'SRV',
+        priority: r.priority,
+        weight: r.weight,
+        port: r.port,
+        value: r.name
+      }));
+    case 'CAA':
+      return (await impl.resolveCaa(name)).map(r => {
+        const tag = Object.keys(r).find(k => k !== 'critical') || '';
+        return { type: 'CAA', flags: r.critical || 0, tag, value: tag ? r[tag] : '' };
+      });
+    case 'PTR': {
+      const ptrs = net.isIP(name) ? await impl.reverse(name) : await impl.resolvePtr(name);
+      return ptrs.map(p => ({ type: 'PTR', value: p }));
+    }
+    default:
+      throw new Error(`Tipo de registro no soportado: ${type}`);
+  }
+}
+
 
   /**
    * Ping a host with statistics
@@ -21,15 +384,33 @@ const methods = {};
    * @param {number} count - Number of pings (default: 4)
    * @param {number} timeout - Timeout in seconds (default: 5)
    * @param {Function} onProgress - Callback para actualizaciones en tiempo real (data: string)
+   * @param {Object} [options] - { signal, size, interval, ttl, ipVersion }
    * @returns {Promise<Object>} Ping results
    */
-methods.ping = async function(host, count = 4, timeout = 5, onProgress = null) {
+methods.ping = async function(host, count = 4, timeout = 5, onProgress = null, options = null) {
+    const opts = options && typeof options === 'object' ? options : {};
+    const signal = getSignal(opts);
+    if (isAborted(signal)) return cancelledResult();
+
     return new Promise(async (resolve) => {
       if (!host || typeof host !== 'string') {
         return resolve({ success: false, error: 'Host inválido' });
       }
 
-      const sanitizedHost = host.trim().replace(/[;&|`$]/g, '');
+      const sanitizedHost = sanitizeHostArg(host);
+      if (!sanitizedHost) {
+        return resolve({ success: false, error: 'Host inválido' });
+      }
+
+      count = clampInt(count, 1, 100, 4);
+      timeout = clampInt(timeout, 1, 60, 5);
+
+      // Opciones avanzadas (todas opcionales)
+      const size = clampInt(opts.size, 1, 65500, null);
+      const interval = clampFloat(opts.interval, 0.2, 60, null);
+      const ttl = clampInt(opts.ttl, 1, 255, null);
+      const ipVersion = Number(opts.ipVersion) === 6 ? 6 : (Number(opts.ipVersion) === 4 ? 4 : null);
+
       let command;
       let args;
 
@@ -44,18 +425,41 @@ methods.ping = async function(host, count = 4, timeout = 5, onProgress = null) {
         });
       }
 
+      if (isAborted(signal)) return resolve(cancelledResult());
+
       if (this.platform === 'win32') {
         command = 'ping';
-        args = ['-n', count.toString(), '-w', (timeout * 1000).toString(), sanitizedHost];
+        args = ['-n', count.toString(), '-w', (timeout * 1000).toString()];
+        if (ipVersion) args.push(ipVersion === 6 ? '-6' : '-4');
+        if (size) args.push('-l', size.toString());
+        if (ttl) args.push('-i', ttl.toString());
+        // Windows no soporta intervalo: se ignora
+        args.push(sanitizedHost);
       } else if (this.platform === 'darwin') {
-        // macOS
-        command = 'ping';
-        args = ['-c', count.toString(), '-W', (timeout * 1000).toString(), sanitizedHost];
+        // macOS (IPv6 usa ping6)
+        command = ipVersion === 6 ? 'ping6' : 'ping';
+        args = ['-c', count.toString()];
+        if (command === 'ping') args.push('-W', (timeout * 1000).toString());
+        if (size) args.push('-s', size.toString());
+        if (interval) args.push('-i', interval.toString());
+        if (ttl) args.push(command === 'ping6' ? '-h' : '-m', ttl.toString());
+        args.push(sanitizedHost);
+        if (command === 'ping6' && !(await this._isCommandAvailable('ping6'))) {
+          return resolve({ success: false, error: `El comando 'ping6' no está disponible en esta plataforma (${this.platform}).` });
+        }
       } else {
         // Linux y otros Unix
         command = 'ping';
-        args = ['-c', count.toString(), '-W', timeout.toString(), sanitizedHost];
+        args = ['-c', count.toString(), '-W', timeout.toString()];
+        if (ipVersion) args.push(ipVersion === 6 ? '-6' : '-4');
+        if (size) args.push('-s', size.toString());
+        if (interval) args.push('-i', interval.toString());
+        if (ttl) args.push('-t', ttl.toString());
+        args.push(sanitizedHost);
       }
+
+      // Con intervalo, la duración total crece: (count-1)*interval + timeout
+      const perPing = interval && this.platform !== 'win32' ? Math.max(timeout, interval) : timeout;
 
       const startTime = Date.now();
       const results = {
@@ -73,9 +477,26 @@ methods.ping = async function(host, count = 4, timeout = 5, onProgress = null) {
         error: null
       };
 
-      const child = spawn(command, args, { timeout: (timeout * count + 5) * 1000 });
+      const child = spawn(command, args, { timeout: (perPing * count + 5) * 1000 });
       let output = '';
       let errorOutput = '';
+      let settled = false;
+      let safetyTimer = null;
+      let offAbort = () => {};
+      const settle = (value) => {
+        if (settled) return;
+        settled = true;
+        if (safetyTimer) clearTimeout(safetyTimer);
+        offAbort();
+        resolve(value);
+      };
+
+      offAbort = onAbort(signal, () => {
+        try { child.kill(); } catch { /* ignore */ }
+        results.rawOutput = output;
+        results.duration = Date.now() - startTime;
+        settle(cancelledResult(results));
+      });
 
       child.stdout.on('data', (data) => {
         const dataStr = data.toString();
@@ -237,7 +658,7 @@ methods.ping = async function(host, count = 4, timeout = 5, onProgress = null) {
           results.error = errorOutput.trim();
         }
 
-        resolve(results);
+        settle(results);
       });
 
       child.on('error', (err) => {
@@ -248,20 +669,20 @@ methods.ping = async function(host, count = 4, timeout = 5, onProgress = null) {
           results.error = err.message || 'Error ejecutando ping';
         }
         results.success = false;
-        resolve(results);
+        settle(results);
       });
 
       // Timeout de seguridad
-      setTimeout(() => {
+      safetyTimer = setTimeout(() => {
         if (child && !child.killed) {
           child.kill();
           if (!results.rawOutput) {
             results.error = 'Timeout: El comando ping excedió el tiempo máximo';
             results.success = false;
-            resolve(results);
+            settle(results);
           }
         }
-      }, (timeout * count + 10) * 1000);
+      }, (perPing * count + 10) * 1000);
     });
   };
 
@@ -273,12 +694,19 @@ methods.ping = async function(host, count = 4, timeout = 5, onProgress = null) {
    * @param {number} timeout - Timeout per port in ms (default: 2000)
    * @returns {Promise<Object>} Scan results
    */
-methods.portScan = async function(host, ports = '1-1024', timeout = 2000, onProgress = null) {
+methods.portScan = async function(host, ports = '1-1024', timeout = 2000, onProgress = null, options = null) {
+    const opts = options && typeof options === 'object' ? options : {};
+    const signal = getSignal(opts);
+    if (isAborted(signal)) return cancelledResult();
+
     if (!host || typeof host !== 'string') {
       return { success: false, error: 'Host inválido' };
     }
 
     const sanitizedHost = host.trim();
+    if (!sanitizedHost) {
+      return { success: false, error: 'Host inválido' };
+    }
     const portList = this._parsePorts(ports);
 
     if (portList.length === 0) {
@@ -288,6 +716,11 @@ methods.portScan = async function(host, ports = '1-1024', timeout = 2000, onProg
     if (portList.length > 65535) {
       return { success: false, error: 'Demasiados puertos (máximo 65535)' };
     }
+
+    timeout = clampInt(timeout, 50, 60000, 2000);
+    const concurrency = clampInt(opts.concurrency, 1, 500, 100); // puertos simultáneos (def 100)
+    const grabBanner = toBool(opts.grabBanner, false);
+    const includeClosed = toBool(opts.includeClosed, false);
 
     const results = {
       success: true,
@@ -300,65 +733,152 @@ methods.portScan = async function(host, ports = '1-1024', timeout = 2000, onProg
     };
 
     const startTime = Date.now();
-    const concurrency = 100; // Scan 100 ports at a time
+    const total = portList.length;
+    const outcomes = new Array(total);
+    let nextIndex = 0;
     let scannedCount = 0;
+    let lastPercent = -1;
 
-    // Split ports into chunks for concurrent scanning
-    for (let i = 0; i < portList.length; i += concurrency) {
-      const chunk = portList.slice(i, i + concurrency);
-      const chunkResults = await Promise.all(
-        chunk.map(port => this._scanPort(sanitizedHost, port, timeout))
-      );
+    // Pool de workers: progreso suave y parada inmediata al abortar
+    const worker = async () => {
+      while (!isAborted(signal)) {
+        const idx = nextIndex++;
+        if (idx >= total) return;
+        const port = portList[idx];
+        const result = await this._scanPort(sanitizedHost, port, timeout, { grabBanner, signal });
+        if (isAborted(signal)) return;
 
-      chunkResults.forEach((result, index) => {
-        const port = chunk[index];
+        outcomes[idx] = result;
         scannedCount++;
-        
-        // Enviar actualización de progreso
-        if (onProgress && typeof onProgress === 'function') {
-          const progressMsg = `Escaneando puerto ${port}/${portList.length} (${scannedCount}/${portList.length})...\n`;
-          onProgress(progressMsg);
-          
-          if (result.status === 'open') {
-            onProgress(`✓ Puerto ${port} (${this._getServiceName(port)}) - ABIERTO\n`);
-          }
-        }
-        
+        const percent = Math.floor((scannedCount / total) * 100);
+
         if (result.status === 'open') {
-          results.openPorts.push({ port, service: this._getServiceName(port) });
-        } else if (result.status === 'closed') {
-          results.closedPorts.push(port);
-        } else {
-          results.filteredPorts.push(port);
+          const bannerLine = result.banner ? ` · ${String(result.banner).split('\n')[0].slice(0, 80)}` : '';
+          emitProgress(onProgress, {
+            message: `✓ Puerto ${port} (${this._getServiceName(port)}) - ABIERTO${bannerLine}\n`,
+            percent,
+            stage: 'scan'
+          });
+          lastPercent = percent;
+        } else if (percent !== lastPercent) {
+          emitProgress(onProgress, {
+            message: `Escaneando puertos... (${scannedCount}/${total})\n`,
+            percent,
+            stage: 'scan'
+          });
+          lastPercent = percent;
         }
-      });
+      }
+    };
+
+    const workers = [];
+    for (let i = 0; i < Math.min(concurrency, total); i++) workers.push(worker());
+    await Promise.all(workers);
+
+    if (isAborted(signal)) {
+      results.scanTime = Date.now() - startTime;
+      return cancelledResult(results);
     }
+
+    const allPorts = [];
+    portList.forEach((port, index) => {
+      const result = outcomes[index] || { status: 'filtered' };
+      const service = this._getServiceName(port);
+      if (result.status === 'open') {
+        const entry = { port, service };
+        if (grabBanner) entry.banner = result.banner || null;
+        results.openPorts.push(entry);
+      } else if (result.status === 'closed') {
+        results.closedPorts.push(port);
+      } else {
+        results.filteredPorts.push(port);
+      }
+      if (includeClosed) allPorts.push({ port, service, state: result.status });
+    });
+
+    results.closedCount = results.closedPorts.length;
+    results.filteredCount = results.filteredPorts.length;
+    results.totalScanned = scannedCount;
+    if (includeClosed) results.allPorts = allPorts;
 
     results.scanTime = Date.now() - startTime;
     
     // Mensaje final
-    if (onProgress && typeof onProgress === 'function') {
-      onProgress(`\nEscaneo completado: ${results.openPorts.length} puertos abiertos de ${portList.length} escaneados (${results.scanTime}ms)\n`);
-    }
+    emitProgress(onProgress, {
+      message: `\nEscaneo completado: ${results.openPorts.length} puertos abiertos de ${portList.length} escaneados (${results.scanTime}ms)\n`,
+      percent: 100,
+      stage: 'done'
+    });
     
     return results;
   };
+
 
 
   /**
    * Scan a single port
    * @private
    */
-methods._scanPort = function(host, port, timeout) {
+methods._scanPort = function(host, port, timeout, extra = null) {
+    const grabBanner = !!(extra && extra.grabBanner);
+    const signal = getSignal(extra);
+    // Puertos que hablan TLS: no tiene sentido sondear con texto plano
+    const tlsPorts = new Set([443, 465, 636, 993, 995, 8443]);
+    const httpPorts = new Set([80, 8000, 8008, 8080, 8888]);
+
     return new Promise((resolve) => {
+      if (isAborted(signal)) return resolve({ status: 'filtered', aborted: true });
+
       const socket = new net.Socket();
       let status = 'filtered';
+      let banner = '';
+      let probeTimer = null;
+      let endTimer = null;
+      let settleTimer = null;
+      let offAbort = () => {};
+
+      const clearTimers = () => {
+        if (probeTimer) clearTimeout(probeTimer);
+        if (endTimer) clearTimeout(endTimer);
+        if (settleTimer) clearTimeout(settleTimer);
+        probeTimer = endTimer = settleTimer = null;
+      };
 
       socket.setTimeout(timeout);
 
       socket.on('connect', () => {
         status = 'open';
-        socket.destroy();
+        if (!grabBanner) {
+          socket.destroy();
+          return;
+        }
+
+        // Modo banner: se desactiva el timeout de conexión y se espera datos del servicio
+        socket.setTimeout(0);
+        endTimer = setTimeout(() => socket.destroy(), 2000);
+
+        if (httpPorts.has(port)) {
+          try { socket.write(`HEAD / HTTP/1.0\r\nHost: ${String(host).replace(/[\r\n]/g, '')}\r\n\r\n`); } catch { /* ignore */ }
+        } else if (!tlsPorts.has(port)) {
+          // Si el servicio no habla primero, un CRLF suele provocar respuesta
+          probeTimer = setTimeout(() => {
+            if (!banner) {
+              try { socket.write('\r\n'); } catch { /* ignore */ }
+            }
+          }, 700);
+        }
+      });
+
+      socket.on('data', (data) => {
+        if (!grabBanner) return;
+        banner += data.toString('utf8');
+        if (banner.length >= 1024) {
+          socket.destroy();
+          return;
+        }
+        if (!settleTimer) {
+          settleTimer = setTimeout(() => socket.destroy(), 150);
+        }
       });
 
       socket.on('timeout', () => {
@@ -367,7 +887,9 @@ methods._scanPort = function(host, port, timeout) {
       });
 
       socket.on('error', (err) => {
-        if (err.code === 'ECONNREFUSED') {
+        if (status === 'open') {
+          // Puerto abierto que cierra/resetea la conexión durante la lectura del banner
+        } else if (err.code === 'ECONNREFUSED') {
           status = 'closed';
         } else {
           status = 'filtered';
@@ -376,12 +898,27 @@ methods._scanPort = function(host, port, timeout) {
       });
 
       socket.on('close', () => {
-        resolve({ status });
+        clearTimers();
+        offAbort();
+        if (!grabBanner) return resolve({ status });
+        const clean = banner
+          .replace(/\r/g, '')
+          .replace(/[^\x20-\x7E\n\t]/g, '.')
+          .trim()
+          .slice(0, 256);
+        resolve({ status, banner: status === 'open' && clean ? clean : null });
       });
 
-      socket.connect(port, host);
+      offAbort = onAbort(signal, () => socket.destroy());
+
+      try {
+        socket.connect(port, host);
+      } catch {
+        socket.destroy();
+      }
     });
   };
+
 
 
   /**
@@ -444,102 +981,65 @@ methods._getServiceName = function(port) {
    * @param {string} type - Record type (A, AAAA, MX, TXT, NS, SOA, CNAME, SRV)
    * @returns {Promise<Object>} DNS results
    */
-methods.dnsLookup = async function(domain, type = 'A') {
+methods.dnsLookup = async function(domain, type = 'A', options = null) {
+    const opts = options && typeof options === 'object' ? options : {};
+    const signal = getSignal(opts);
+    if (isAborted(signal)) return cancelledResult();
+
     if (!domain || typeof domain !== 'string') {
       return { success: false, error: 'Dominio inválido' };
     }
 
     const sanitizedDomain = domain.trim().toLowerCase();
+    const recordType = String(type || 'A').toUpperCase();
     const results = {
       success: false,
       domain: sanitizedDomain,
-      type: type.toUpperCase(),
+      type: recordType,
       records: [],
       ttl: null,
       queryTime: 0
     };
 
+    const supported = ['A', 'AAAA', 'MX', 'TXT', 'NS', 'SOA', 'CNAME', 'SRV', 'CAA', 'PTR', 'ALL'];
+    if (!supported.includes(recordType)) {
+      return { success: false, error: `Tipo de registro no soportado: ${type}` };
+    }
+
+    const ctx = buildDnsContext(opts);
+    if (ctx.error) return { success: false, error: ctx.error };
+    results.resolver = ctx.label;
+
+    const guard = ctx.guard(signal);
     const startTime = Date.now();
 
     try {
-      const recordType = type.toUpperCase();
-      let records;
+      const runType = async (t) => {
+        if (ctx.doh) {
+          return this._dohRecords(ctx.doh, sanitizedDomain, t, ctx.timeout, signal, results);
+        }
+        return resolveSystemRecords(ctx.impl, sanitizedDomain, t);
+      };
 
-      switch (recordType) {
-        case 'A':
-          records = await dns.resolve4(sanitizedDomain);
-          results.records = records.map(ip => ({ type: 'A', value: ip }));
-          break;
-        case 'AAAA':
-          records = await dns.resolve6(sanitizedDomain);
-          results.records = records.map(ip => ({ type: 'AAAA', value: ip }));
-          break;
-        case 'MX':
-          records = await dns.resolveMx(sanitizedDomain);
-          results.records = records.map(r => ({ type: 'MX', priority: r.priority, value: r.exchange }));
-          break;
-        case 'TXT':
-          records = await dns.resolveTxt(sanitizedDomain);
-          results.records = records.map(r => ({ type: 'TXT', value: r.join(' ') }));
-          break;
-        case 'NS':
-          records = await dns.resolveNs(sanitizedDomain);
-          results.records = records.map(ns => ({ type: 'NS', value: ns }));
-          break;
-        case 'SOA':
-          const soa = await dns.resolveSoa(sanitizedDomain);
-          results.records = [{
-            type: 'SOA',
-            nsname: soa.nsname,
-            hostmaster: soa.hostmaster,
-            serial: soa.serial,
-            refresh: soa.refresh,
-            retry: soa.retry,
-            expire: soa.expire,
-            minttl: soa.minttl
-          }];
-          break;
-        case 'CNAME':
-          records = await dns.resolveCname(sanitizedDomain);
-          results.records = records.map(c => ({ type: 'CNAME', value: c }));
-          break;
-        case 'SRV':
-          records = await dns.resolveSrv(sanitizedDomain);
-          results.records = records.map(r => ({
-            type: 'SRV',
-            priority: r.priority,
-            weight: r.weight,
-            port: r.port,
-            value: r.name
-          }));
-          break;
-        case 'ALL':
-          // Get all record types
-          const allRecords = [];
-          try { 
-            const a = await dns.resolve4(sanitizedDomain);
-            allRecords.push(...a.map(ip => ({ type: 'A', value: ip })));
-          } catch {}
-          try { 
-            const aaaa = await dns.resolve6(sanitizedDomain);
-            allRecords.push(...aaaa.map(ip => ({ type: 'AAAA', value: ip })));
-          } catch {}
-          try { 
-            const mx = await dns.resolveMx(sanitizedDomain);
-            allRecords.push(...mx.map(r => ({ type: 'MX', priority: r.priority, value: r.exchange })));
-          } catch {}
-          try { 
-            const ns = await dns.resolveNs(sanitizedDomain);
-            allRecords.push(...ns.map(n => ({ type: 'NS', value: n })));
-          } catch {}
-          try { 
-            const txt = await dns.resolveTxt(sanitizedDomain);
-            allRecords.push(...txt.map(r => ({ type: 'TXT', value: r.join(' ') })));
-          } catch {}
-          results.records = allRecords;
-          break;
-        default:
-          return { success: false, error: `Tipo de registro no soportado: ${type}` };
+      if (recordType === 'ALL') {
+        // Get all record types
+        const allRecords = [];
+        for (const t of ['A', 'AAAA', 'MX', 'NS', 'TXT']) {
+          if (isAborted(signal)) break;
+          try {
+            allRecords.push(...await guard(runType(t)));
+          } catch (e) {
+            if (isAborted(signal)) break;
+          }
+        }
+        results.records = allRecords;
+      } else {
+        results.records = await guard(runType(recordType));
+      }
+
+      if (isAborted(signal)) {
+        ctx.dispose();
+        return cancelledResult(results);
       }
 
       results.success = results.records.length > 0;
@@ -550,20 +1050,185 @@ methods.dnsLookup = async function(domain, type = 'A') {
       }
 
     } catch (err) {
+      if (isAborted(signal)) {
+        ctx.dispose();
+        return cancelledResult(results);
+      }
       results.error = err.message || 'Error en la consulta DNS';
       results.queryTime = Date.now() - startTime;
     }
 
+    ctx.dispose();
     return results;
+  };
+
+
+  /**
+   * Consulta DNS-over-HTTPS (JSON, application/dns-json)
+   * @private
+   */
+methods._dohQuery = function(provider, name, typeName, timeoutMs, signal) {
+    return new Promise((resolve, reject) => {
+      const endpoint = DOH_ENDPOINTS[provider];
+      if (!endpoint) return reject(new Error(`Proveedor DoH no soportado: ${provider}`));
+      if (isAborted(signal)) return reject(Object.assign(new Error('Operación cancelada'), { code: 'ABORT_ERR' }));
+
+      const url = new URL(endpoint);
+      url.searchParams.set('name', name);
+      url.searchParams.set('type', typeName);
+
+      let settled = false;
+      let offAbort = () => {};
+      const done = (fn, value) => {
+        if (settled) return;
+        settled = true;
+        offAbort();
+        fn(value);
+      };
+
+      const req = https.request(url, {
+        method: 'GET',
+        headers: { 'Accept': 'application/dns-json', 'User-Agent': 'NodeTerm-NetworkTools/1.0' },
+        timeout: timeoutMs,
+        agent: false
+      }, (res) => {
+        let body = '';
+        res.setEncoding('utf8');
+        res.on('data', (chunk) => {
+          body += chunk;
+          if (body.length > 1024 * 1024) {
+            req.destroy(new Error('Respuesta DoH demasiado grande'));
+          }
+        });
+        res.on('end', () => {
+          if (res.statusCode !== 200) {
+            return done(reject, new Error(`DoH ${provider}: HTTP ${res.statusCode}`));
+          }
+          try {
+            done(resolve, JSON.parse(body));
+          } catch {
+            done(reject, new Error(`DoH ${provider}: respuesta JSON inválida`));
+          }
+        });
+        res.on('error', (err) => done(reject, err));
+      });
+
+      req.on('timeout', () => req.destroy(Object.assign(new Error(`DoH ${provider}: timeout`), { code: 'ETIMEOUT' })));
+      req.on('error', (err) => done(reject, err));
+      offAbort = onAbort(signal, () => {
+        req.destroy();
+        done(reject, Object.assign(new Error('Operación cancelada'), { code: 'ABORT_ERR' }));
+      });
+      req.end();
+    });
+  };
+
+
+  /**
+   * Resuelve un tipo de registro vía DoH y lo normaliza al formato de dnsLookup
+   * @private
+   */
+methods._dohRecords = async function(provider, name, type, timeoutMs, signal, results) {
+    const code = DNS_TYPE_CODES[type];
+    let queryName = name;
+    if (type === 'PTR' && net.isIP(name)) {
+      queryName = ipToArpa(name);
+    }
+
+    const response = await this._dohQuery(provider, queryName, type, timeoutMs, signal);
+    const status = response && typeof response.Status === 'number' ? response.Status : 0;
+    if (status === 3) {
+      throw Object.assign(new Error(`DoH ${provider}: NXDOMAIN (${name})`), { code: 'ENOTFOUND' });
+    }
+    if (status !== 0) {
+      throw new Error(`DoH ${provider}: error DNS (RCODE ${status})`);
+    }
+
+    const answers = Array.isArray(response.Answer) ? response.Answer.filter(a => a && a.type === code) : [];
+    if (results && results.ttl === null && answers.length > 0 && typeof answers[0].TTL === 'number') {
+      results.ttl = answers[0].TTL;
+    }
+
+    const stripDot = (s) => String(s || '').replace(/\.$/, '');
+    const out = [];
+    for (const answer of answers) {
+      const data = String(answer.data === undefined ? '' : answer.data).trim();
+      switch (type) {
+        case 'A':
+        case 'AAAA':
+          out.push({ type, value: data });
+          break;
+        case 'NS':
+        case 'CNAME':
+        case 'PTR':
+          out.push({ type, value: stripDot(data) });
+          break;
+        case 'MX': {
+          const m = data.match(/^(\d+)\s+(\S+)$/);
+          if (m) out.push({ type: 'MX', priority: parseInt(m[1], 10), value: stripDot(m[2]) });
+          break;
+        }
+        case 'TXT': {
+          const parts = [];
+          const re = /"((?:[^"\\]|\\.)*)"/g;
+          let m;
+          while ((m = re.exec(data)) !== null) parts.push(m[1].replace(/\\(.)/g, '$1'));
+          out.push({ type: 'TXT', value: parts.length > 0 ? parts.join(' ') : data });
+          break;
+        }
+        case 'SOA': {
+          const p = data.split(/\s+/);
+          if (p.length >= 7) {
+            out.push({
+              type: 'SOA',
+              nsname: stripDot(p[0]),
+              hostmaster: stripDot(p[1]),
+              serial: parseInt(p[2], 10),
+              refresh: parseInt(p[3], 10),
+              retry: parseInt(p[4], 10),
+              expire: parseInt(p[5], 10),
+              minttl: parseInt(p[6], 10)
+            });
+          }
+          break;
+        }
+        case 'SRV': {
+          const m = data.match(/^(\d+)\s+(\d+)\s+(\d+)\s+(\S+)$/);
+          if (m) {
+            out.push({
+              type: 'SRV',
+              priority: parseInt(m[1], 10),
+              weight: parseInt(m[2], 10),
+              port: parseInt(m[3], 10),
+              value: stripDot(m[4])
+            });
+          }
+          break;
+        }
+        case 'CAA': {
+          const caa = parseCaaData(data);
+          if (caa) out.push({ type: 'CAA', flags: caa.flags, tag: caa.tag, value: caa.value });
+          break;
+        }
+        default:
+          break;
+      }
+    }
+    return out;
   };
 
 
   /**
    * Reverse DNS lookup
    * @param {string} ip - IP address
+   * @param {Object} [options] - { signal, resolver, timeout }
    * @returns {Promise<Object>} Reverse DNS results
    */
-methods.reverseDns = async function(ip) {
+methods.reverseDns = async function(ip, options = null) {
+    const opts = options && typeof options === 'object' ? options : {};
+    const signal = getSignal(opts);
+    if (isAborted(signal)) return cancelledResult();
+
     if (!ip || typeof ip !== 'string') {
       return { success: false, error: 'IP inválida' };
     }
@@ -576,10 +1241,20 @@ methods.reverseDns = async function(ip) {
       queryTime: 0
     };
 
+    // reverse-dns solo admite resolver y timeout (sin DoH ni tries)
+    const ctx = buildDnsContext({ resolver: opts.resolver, timeout: opts.timeout });
+    if (ctx.error) return { success: false, error: ctx.error };
+    if (ctx.custom) results.resolver = ctx.label;
+
+    const guard = ctx.guard(signal);
     const startTime = Date.now();
 
     try {
-      const hostnames = await dns.reverse(sanitizedIp);
+      const hostnames = await guard(ctx.impl.reverse(sanitizedIp));
+      if (isAborted(signal)) {
+        ctx.dispose();
+        return cancelledResult(results);
+      }
       results.hostnames = hostnames;
       results.success = hostnames.length > 0;
       results.queryTime = Date.now() - startTime;
@@ -588,12 +1263,18 @@ methods.reverseDns = async function(ip) {
         results.error = 'No se encontró nombre de host';
       }
     } catch (err) {
+      if (isAborted(signal)) {
+        ctx.dispose();
+        return cancelledResult(results);
+      }
       results.error = err.message || 'Error en la consulta DNS inversa';
       results.queryTime = Date.now() - startTime;
     }
 
+    ctx.dispose();
     return results;
   };
+
 
 
   /**
@@ -602,14 +1283,48 @@ methods.reverseDns = async function(ip) {
    * @param {number} port - Port (default: 443)
    * @returns {Promise<Object>} SSL certificate info
    */
-methods.sslCheck = async function(host, port = 443) {
+methods.sslCheck = async function(host, port = 443, options = null) {
+    const opts = options && typeof options === 'object' ? options : {};
+    const signal = getSignal(opts);
+    if (isAborted(signal)) return cancelledResult();
+
     if (!host || typeof host !== 'string') {
       return { success: false, error: 'Host inválido' };
     }
 
     const parsedTarget = sslCertAnalyzer.parseSslTarget(host, port);
     const sanitizedHost = parsedTarget.host;
-    const targetPort = parsedTarget.port;
+    let targetPort = parsedTarget.port;
+
+    // Opciones avanzadas
+    const starttlsRaw = typeof opts.starttls === 'string' ? opts.starttls.trim().toLowerCase() : '';
+    const starttls = ['smtp', 'imap', 'ftp', 'pop3'].includes(starttlsRaw) ? starttlsRaw : null;
+    if (starttlsRaw && !starttls && !['none', 'null', 'false'].includes(starttlsRaw)) {
+      return { success: false, error: `Protocolo STARTTLS no soportado: ${opts.starttls}` };
+    }
+    if (starttls && targetPort === 443) {
+      // 443 es el puerto por defecto de TLS directo: usar el puerto estándar del protocolo
+      targetPort = { smtp: 587, imap: 143, ftp: 21, pop3: 110 }[starttls];
+    }
+    if (!Number.isInteger(targetPort) || targetPort < 1 || targetPort > 65535) {
+      return { success: false, error: 'Puerto inválido' };
+    }
+
+    let customServername = null;
+    if (typeof opts.servername === 'string' && opts.servername.trim()) {
+      customServername = opts.servername.trim();
+      if (customServername.length > 253 || !/^[A-Za-z0-9._-]+$/.test(customServername)) {
+        return { success: false, error: 'Servername (SNI) inválido' };
+      }
+    }
+    // Node no admite IPs como SNI
+    const servername = customServername || (net.isIP(sanitizedHost) ? undefined : sanitizedHost);
+    const certHostname = customServername || sanitizedHost;
+    const verify = toBool(opts.verify, false);
+    const customTimeout = clampInt(opts.timeout, 1000, 60000, null);
+    const mainTimeout = customTimeout === null ? 10000 : customTimeout;
+    const protocolTimeout = customTimeout === null ? 5000 : customTimeout;
+
     const results = {
       success: false,
       host: sanitizedHost,
@@ -643,254 +1358,402 @@ methods.sslCheck = async function(host, port = 443) {
       { name: 'TLSv1.3', minVersion: 'TLSv1.3', maxVersion: 'TLSv1.3', deprecated: false, mayNotBeAvailable: false }
     ];
 
-    // Función para probar un protocolo específico
-    const testProtocol = (protocolInfo) => {
-      return new Promise((resolve) => {
-        // Si el protocolo debe ser omitido (como SSLv3), retornar inmediatamente
-        if (protocolInfo.skipTest) {
-          return resolve({
-            supported: false,
-            protocol: protocolInfo.name,
-            cipher: null,
-            authorized: false,
-            error: 'Protocolo no disponible en Node.js (SSLv3 fue removido por seguridad)',
-            protocolUnavailable: true
-          });
-        }
+    // Sockets vivos (para destruirlos al abortar)
+    const liveSockets = new Set();
+    const offAbort = onAbort(signal, () => {
+      for (const s of liveSockets) {
+        try { s.destroy(); } catch { /* ignore */ }
+      }
+      liveSockets.clear();
+    });
 
-        const options = {
-          host: sanitizedHost,
-          port: targetPort,
-          servername: sanitizedHost,
-          rejectUnauthorized: false,
-          timeout: 5000
+    /**
+     * Negocia STARTTLS en un socket TCP plano (smtp | imap | ftp | pop3)
+     */
+    const negotiateStarttls = async (raw, proto, timeoutMs) => {
+      let buffer = '';
+      const waitFor = (isDone) => new Promise((resolve, reject) => {
+        let timer = null;
+        const cleanup = () => {
+          clearTimeout(timer);
+          raw.off('data', onData);
+          raw.off('error', onError);
+          raw.off('close', onClose);
         };
-
-        // Solo agregar minVersion/maxVersion si están definidos
-        if (protocolInfo.minVersion) {
-          options.minVersion = protocolInfo.minVersion;
-        }
-        if (protocolInfo.maxVersion) {
-          options.maxVersion = protocolInfo.maxVersion;
-        }
-
-        const socket = tls.connect(options, () => {
-          try {
-            const cert = socket.getPeerCertificate(true);
-            const protocol = socket.getProtocol();
-            const cipher = socket.getCipher();
-            const cipherInfo = socket.getCipher();
-
-            resolve({
-              supported: true,
-              protocol: protocol,
-              cipher: cipher ? {
-                name: cipher.name,
-                version: cipher.version,
-                standardName: cipherInfo ? cipherInfo.standardName : null
-              } : null,
-              authorized: socket.authorized,
-              error: null
-            });
-          } catch (err) {
-            resolve({
-              supported: true,
-              protocol: socket.getProtocol(),
-              cipher: null,
-              authorized: false,
-              error: err.message
-            });
-          } finally {
-            socket.end();
+        const check = () => {
+          if (isDone(buffer)) {
+            cleanup();
+            const out = buffer;
+            buffer = '';
+            resolve(out);
+            return true;
           }
-        });
+          return false;
+        };
+        const onData = (chunk) => {
+          buffer += chunk.toString('latin1');
+          if (buffer.length > 65536) {
+            cleanup();
+            return reject(new Error('Respuesta STARTTLS demasiado larga'));
+          }
+          check();
+        };
+        const onError = (err) => { cleanup(); reject(err); };
+        const onClose = () => { cleanup(); reject(new Error('Conexión cerrada durante STARTTLS')); };
+        timer = setTimeout(() => {
+          cleanup();
+          reject(Object.assign(new Error('Timeout en negociación STARTTLS'), { isTimeout: true }));
+        }, timeoutMs);
+        raw.on('data', onData);
+        raw.on('error', onError);
+        raw.on('close', onClose);
+      });
 
-        socket.on('error', (err) => {
-          // Error puede significar que el protocolo no está soportado por el servidor,
-          // o que Node.js no soporta ese protocolo (especialmente SSLv3, TLSv1.0, TLSv1.1)
-          const errorMsg = err.message || 'Error desconocido';
-          const isProtocolUnavailable = protocolInfo.mayNotBeAvailable && 
-            (errorMsg.includes('SSL') || errorMsg.includes('protocol') || errorMsg.includes('version'));
-          
-          resolve({
-            supported: false,
-            protocol: protocolInfo.name,
-            cipher: null,
-            authorized: false,
-            error: isProtocolUnavailable ? 'Protocolo no disponible en Node.js/OpenSSL' : errorMsg,
-            protocolUnavailable: isProtocolUnavailable
-          });
-        });
+      const lastLine = (b) => {
+        if (!/\n$/.test(b)) return null;
+        const lines = b.replace(/\r?\n$/, '').split(/\r?\n/);
+        return lines[lines.length - 1];
+      };
+      // Respuesta SMTP/FTP completa: última línea "NNN " (con espacio)
+      const numericReplyDone = (b) => {
+        const l = lastLine(b);
+        return l !== null && /^\d{3}( |$)/.test(l);
+      };
+      const expectCode = (reply, codes, label) => {
+        const l = reply.replace(/\r?\n$/, '').split(/\r?\n/).pop() || '';
+        if (!codes.some(c => l.startsWith(c))) {
+          throw new Error(`STARTTLS ${label} rechazado: ${l.slice(0, 120) || 'sin respuesta'}`);
+        }
+      };
 
-        socket.on('timeout', () => {
-          socket.destroy();
-          resolve({
+      if (proto === 'smtp') {
+        expectCode(await waitFor(numericReplyDone), ['220'], 'SMTP (saludo)');
+        raw.write('EHLO nodeterm.local\r\n');
+        expectCode(await waitFor(numericReplyDone), ['250'], 'SMTP (EHLO)');
+        raw.write('STARTTLS\r\n');
+        expectCode(await waitFor(numericReplyDone), ['220'], 'SMTP');
+      } else if (proto === 'ftp') {
+        expectCode(await waitFor(numericReplyDone), ['220'], 'FTP (saludo)');
+        raw.write('AUTH TLS\r\n');
+        expectCode(await waitFor(numericReplyDone), ['234'], 'FTP');
+      } else if (proto === 'imap') {
+        const greeting = await waitFor((b) => /\n$/.test(b));
+        if (!/^\* (OK|PREAUTH)/i.test(greeting)) throw new Error('Saludo IMAP inesperado');
+        raw.write('a001 STARTTLS\r\n');
+        const reply = await waitFor((b) => /(^|\n)a001 /i.test(b) && /\n$/.test(b));
+        if (!/(^|\n)a001 OK/i.test(reply)) throw new Error('STARTTLS IMAP rechazado');
+      } else if (proto === 'pop3') {
+        const greeting = await waitFor((b) => /\n$/.test(b));
+        if (!/^\+OK/i.test(greeting)) throw new Error('Saludo POP3 inesperado');
+        raw.write('STLS\r\n');
+        const reply = await waitFor((b) => /\n$/.test(b));
+        if (!/^\+OK/i.test(reply)) throw new Error('STARTTLS POP3 rechazado');
+      }
+    };
+
+    /**
+     * Abre una conexión TLS (directa o vía STARTTLS). Resuelve al completar el handshake.
+     */
+    const openTls = ({ rejectUnauthorized, timeout, minVersion, maxVersion }) => new Promise((resolve, reject) => {
+      if (isAborted(signal)) {
+        return reject(Object.assign(new Error('Operación cancelada'), { isAbort: true }));
+      }
+
+      let settled = false;
+      let raw = null;
+      let tlsSocket = null;
+
+      const fail = (err) => {
+        if (settled) return;
+        settled = true;
+        for (const s of [raw, tlsSocket]) {
+          if (s) { try { s.destroy(); } catch { /* ignore */ } liveSockets.delete(s); }
+        }
+        reject(err);
+      };
+
+      const tlsOptions = {
+        rejectUnauthorized,
+        timeout
+      };
+      if (servername) tlsOptions.servername = servername;
+      if (minVersion) tlsOptions.minVersion = minVersion;
+      if (maxVersion) tlsOptions.maxVersion = maxVersion;
+
+      const startTls = (rawSocket) => {
+        const connectOptions = rawSocket
+          ? { ...tlsOptions, socket: rawSocket }
+          : { ...tlsOptions, host: sanitizedHost, port: targetPort };
+
+        tlsSocket = tls.connect(connectOptions, () => {
+          if (settled) return;
+          settled = true;
+          resolve(tlsSocket);
+        });
+        liveSockets.add(tlsSocket);
+        // Error permanente (también tras resolver) para evitar excepciones no capturadas
+        tlsSocket.on('error', (err) => fail(err));
+        tlsSocket.on('timeout', () => {
+          fail(Object.assign(new Error('Timeout'), { isTimeout: true }));
+        });
+        // destroy() (p. ej. por abort) no emite 'error': cerrar antes del handshake = fallo
+        tlsSocket.on('close', () => {
+          liveSockets.delete(tlsSocket);
+          fail(new Error('Conexión cerrada antes de completar el handshake TLS'));
+        });
+      };
+
+      if (!starttls) {
+        startTls(null);
+        return;
+      }
+
+      raw = net.connect({ host: sanitizedHost, port: targetPort });
+      liveSockets.add(raw);
+      raw.setTimeout(timeout);
+      raw.on('timeout', () => fail(Object.assign(new Error('Timeout'), { isTimeout: true })));
+      raw.on('error', (err) => fail(err));
+      raw.on('close', () => {
+        liveSockets.delete(raw);
+        fail(new Error('Conexión cerrada durante STARTTLS'));
+      });
+      raw.once('connect', async () => {
+        try {
+          raw.setTimeout(0);
+          await negotiateStarttls(raw, starttls, timeout);
+          if (settled) return;
+          startTls(raw);
+        } catch (err) {
+          fail(err);
+        }
+      });
+    });
+
+    // Función para probar un protocolo específico
+    const testProtocol = async (protocolInfo) => {
+      // Si el protocolo debe ser omitido (como SSLv3), retornar inmediatamente
+      if (protocolInfo.skipTest) {
+        return {
+          supported: false,
+          protocol: protocolInfo.name,
+          cipher: null,
+          authorized: false,
+          error: 'Protocolo no disponible en Node.js (SSLv3 fue removido por seguridad)',
+          protocolUnavailable: true
+        };
+      }
+
+      let socket;
+      try {
+        socket = await openTls({
+          rejectUnauthorized: false,
+          timeout: protocolTimeout,
+          minVersion: protocolInfo.minVersion,
+          maxVersion: protocolInfo.maxVersion
+        });
+      } catch (err) {
+        if (err && err.isTimeout) {
+          return {
             supported: false,
             protocol: protocolInfo.name,
             cipher: null,
             authorized: false,
             error: 'Timeout'
-          });
-        });
-      });
+          };
+        }
+        // Error puede significar que el protocolo no está soportado por el servidor,
+        // o que Node.js no soporta ese protocolo (especialmente SSLv3, TLSv1.0, TLSv1.1)
+        const errorMsg = (err && err.message) || 'Error desconocido';
+        const isProtocolUnavailable = protocolInfo.mayNotBeAvailable &&
+          (errorMsg.includes('SSL') || errorMsg.includes('protocol') || errorMsg.includes('version'));
+        return {
+          supported: false,
+          protocol: protocolInfo.name,
+          cipher: null,
+          authorized: false,
+          error: isProtocolUnavailable ? 'Protocolo no disponible en Node.js/OpenSSL' : errorMsg,
+          protocolUnavailable: isProtocolUnavailable
+        };
+      }
+
+      try {
+        socket.getPeerCertificate(true);
+        const protocol = socket.getProtocol();
+        const cipher = socket.getCipher();
+        return {
+          supported: true,
+          protocol: protocol,
+          cipher: cipher ? {
+            name: cipher.name,
+            version: cipher.version,
+            standardName: cipher.standardName || null
+          } : null,
+          authorized: socket.authorized,
+          error: null
+        };
+      } catch (err) {
+        return {
+          supported: true,
+          protocol: socket.getProtocol(),
+          cipher: null,
+          authorized: false,
+          error: err.message
+        };
+      } finally {
+        socket.end();
+      }
+    };
+
+    const runProtocolTests = () => Promise.all(protocolsToTest.map(p => testProtocol(p)));
+
+    const finish = (value) => {
+      offAbort();
+      liveSockets.clear();
+      return value;
     };
 
     // Primero, hacer una conexión estándar para obtener información del certificado
-    return new Promise(async (resolve) => {
-      const defaultOptions = {
-        host: sanitizedHost,
-        port: targetPort,
-        servername: sanitizedHost,
-        rejectUnauthorized: false,
-        timeout: 10000
-      };
+    let defaultSocket;
+    try {
+      defaultSocket = await openTls({ rejectUnauthorized: verify, timeout: mainTimeout });
+    } catch (err) {
+      if (isAborted(signal)) return finish(cancelledResult(results));
 
-      const defaultSocket = tls.connect(defaultOptions, async () => {
-        try {
-          const cert = defaultSocket.getPeerCertificate(true);
-          const protocol = defaultSocket.getProtocol();
-          const cipher = defaultSocket.getCipher();
+      if (err && err.isTimeout) {
+        results.error = 'Timeout de conexión';
+        return finish(results);
+      }
 
-          if (cert && cert.subject) {
-            results.success = true;
+      // Si falla la conexión por defecto, intentar al menos probar protocolos
+      results.error = err.message;
 
-            const analyzed = sslCertAnalyzer.analyzeCertificate(defaultSocket, cert, sanitizedHost);
-            results.certificate = analyzed.certificate;
-            results.trust = analyzed.trust;
-            results.chain = sslCertAnalyzer.buildChain(cert);
+      // Probar protocolos de todos modos
+      const protocolResults = await runProtocolTests();
+      if (isAborted(signal)) return finish(cancelledResult(results));
 
-            results.protocols = {
-              version: protocol,
-              cipher: cipher ? cipher.name : null,
-              cipherVersion: cipher ? cipher.version : null
-            };
-          }
+      for (let i = 0; i < protocolResults.length; i++) {
+        const testResult = protocolResults[i];
+        const protocolInfo = protocolsToTest[i];
 
-          defaultSocket.end();
+        results.testedProtocols.push({
+          name: protocolInfo.name,
+          supported: testResult.supported,
+          deprecated: protocolInfo.deprecated,
+          cipher: testResult.cipher,
+          authorized: testResult.authorized,
+          error: testResult.error
+        });
 
-          // Ahora probar todos los protocolos
-          const protocolTests = [];
-          for (const protocolInfo of protocolsToTest) {
-            protocolTests.push(testProtocol(protocolInfo));
-          }
+        if (testResult.supported) {
+          results.supportedProtocols.push({
+            name: protocolInfo.name,
+            deprecated: protocolInfo.deprecated,
+            cipher: testResult.cipher,
+            authorized: testResult.authorized
+          });
+          results.success = true; // Al menos un protocolo funciona
+        }
+      }
 
-          const protocolResults = await Promise.all(protocolTests);
+      return finish(results);
+    }
 
-          // Procesar resultados de protocolos
-          for (let i = 0; i < protocolResults.length; i++) {
-            const testResult = protocolResults[i];
-            const protocolInfo = protocolsToTest[i];
+    try {
+      const cert = defaultSocket.getPeerCertificate(true);
+      const protocol = defaultSocket.getProtocol();
+      const cipher = defaultSocket.getCipher();
 
-            results.testedProtocols.push({
-              name: protocolInfo.name,
-              supported: testResult.supported,
-              deprecated: protocolInfo.deprecated,
-              cipher: testResult.cipher,
-              authorized: testResult.authorized,
-              error: testResult.error,
-              protocolUnavailable: testResult.protocolUnavailable || false
-            });
+      if (cert && cert.subject) {
+        results.success = true;
 
-            if (testResult.supported) {
-              results.supportedProtocols.push({
-                name: protocolInfo.name,
-                deprecated: protocolInfo.deprecated,
-                cipher: testResult.cipher,
-                authorized: testResult.authorized
+        const analyzed = sslCertAnalyzer.analyzeCertificate(defaultSocket, cert, certHostname);
+        results.certificate = analyzed.certificate;
+        results.trust = analyzed.trust;
+        results.chain = sslCertAnalyzer.buildChain(cert);
+
+        results.protocols = {
+          version: protocol,
+          cipher: cipher ? cipher.name : null,
+          cipherVersion: cipher ? cipher.version : null
+        };
+      }
+
+      defaultSocket.end();
+
+      // Ahora probar todos los protocolos
+      const protocolResults = await runProtocolTests();
+      if (isAborted(signal)) return finish(cancelledResult(results));
+
+      // Procesar resultados de protocolos
+      for (let i = 0; i < protocolResults.length; i++) {
+        const testResult = protocolResults[i];
+        const protocolInfo = protocolsToTest[i];
+
+        results.testedProtocols.push({
+          name: protocolInfo.name,
+          supported: testResult.supported,
+          deprecated: protocolInfo.deprecated,
+          cipher: testResult.cipher,
+          authorized: testResult.authorized,
+          error: testResult.error,
+          protocolUnavailable: testResult.protocolUnavailable || false
+        });
+
+        if (testResult.supported) {
+          results.supportedProtocols.push({
+            name: protocolInfo.name,
+            deprecated: protocolInfo.deprecated,
+            cipher: testResult.cipher,
+            authorized: testResult.authorized
+          });
+
+          // Agregar cipher a la lista si no está duplicado
+          if (testResult.cipher && testResult.cipher.name) {
+            const existingCipher = results.ciphers.find(c => c.name === testResult.cipher.name);
+            if (!existingCipher) {
+              results.ciphers.push({
+                name: testResult.cipher.name,
+                version: testResult.cipher.version,
+                protocols: [protocolInfo.name]
               });
-
-              // Agregar cipher a la lista si no está duplicado
-              if (testResult.cipher && testResult.cipher.name) {
-                const existingCipher = results.ciphers.find(c => c.name === testResult.cipher.name);
-                if (!existingCipher) {
-                  results.ciphers.push({
-                    name: testResult.cipher.name,
-                    version: testResult.cipher.version,
-                    protocols: [protocolInfo.name]
-                  });
-                } else {
-                  existingCipher.protocols.push(protocolInfo.name);
-                }
-              }
-
-              // Detectar protocolos débiles
-              if (protocolInfo.deprecated) {
-                results.security.hasWeakProtocols = true;
-              }
+            } else {
+              existingCipher.protocols.push(protocolInfo.name);
             }
           }
 
-          const assessment = sslCertAnalyzer.computeSecurityAssessment({
-            trust: results.trust,
-            daysUntilExpiry: results.certificate ? results.certificate.daysUntilExpiry : 0,
-            supportedProtocols: results.supportedProtocols,
-            certificate: results.certificate,
-            negotiatedCipher: results.protocols && results.protocols.cipher
-          });
-          results.security.score = assessment.score;
-          results.security.grade = assessment.grade;
-          results.security.breakdown = assessment.breakdown;
-          results.security.riskLevel = assessment.riskLevel;
-          results.security.recommendations = sslCertAnalyzer.buildRecommendations({
-            trust: results.trust,
-            certificate: results.certificate,
-            hasWeakProtocols: results.security.hasWeakProtocols,
-            supportedProtocols: results.supportedProtocols
-          });
-
-          resolve(results);
-        } catch (err) {
-          results.error = err.message;
-          defaultSocket.end();
-          resolve(results);
-        }
-      });
-
-      defaultSocket.on('error', async (err) => {
-        // Si falla la conexión por defecto, intentar al menos probar protocolos
-        results.error = err.message;
-
-        // Probar protocolos de todos modos
-        const protocolTests = [];
-        for (const protocolInfo of protocolsToTest) {
-          protocolTests.push(testProtocol(protocolInfo));
-        }
-
-        const protocolResults = await Promise.all(protocolTests);
-        for (let i = 0; i < protocolResults.length; i++) {
-          const testResult = protocolResults[i];
-          const protocolInfo = protocolsToTest[i];
-
-          results.testedProtocols.push({
-            name: protocolInfo.name,
-            supported: testResult.supported,
-            deprecated: protocolInfo.deprecated,
-            cipher: testResult.cipher,
-            authorized: testResult.authorized,
-            error: testResult.error
-          });
-
-          if (testResult.supported) {
-            results.supportedProtocols.push({
-              name: protocolInfo.name,
-              deprecated: protocolInfo.deprecated,
-              cipher: testResult.cipher,
-              authorized: testResult.authorized
-            });
-            results.success = true; // Al menos un protocolo funciona
+          // Detectar protocolos débiles
+          if (protocolInfo.deprecated) {
+            results.security.hasWeakProtocols = true;
           }
         }
+      }
 
-        resolve(results);
+      const assessment = sslCertAnalyzer.computeSecurityAssessment({
+        trust: results.trust,
+        daysUntilExpiry: results.certificate ? results.certificate.daysUntilExpiry : 0,
+        supportedProtocols: results.supportedProtocols,
+        certificate: results.certificate,
+        negotiatedCipher: results.protocols && results.protocols.cipher
+      });
+      results.security.score = assessment.score;
+      results.security.grade = assessment.grade;
+      results.security.breakdown = assessment.breakdown;
+      results.security.riskLevel = assessment.riskLevel;
+      results.security.recommendations = sslCertAnalyzer.buildRecommendations({
+        trust: results.trust,
+        certificate: results.certificate,
+        hasWeakProtocols: results.security.hasWeakProtocols,
+        supportedProtocols: results.supportedProtocols
       });
 
-      defaultSocket.on('timeout', () => {
-        results.error = 'Timeout de conexión';
-        defaultSocket.destroy();
-        resolve(results);
-      });
-    });
+      return finish(results);
+    } catch (err) {
+      results.error = err.message;
+      try { defaultSocket.end(); } catch { /* ignore */ }
+      return finish(isAborted(signal) ? cancelledResult(results) : results);
+    }
   };
+
 
 
   /**
@@ -899,22 +1762,79 @@ methods.sslCheck = async function(host, port = 443) {
    * @param {Function} onProgress - Callback para actualizaciones en tiempo real (data: string)
    * @returns {Promise<Object>} WHOIS results
    */
-methods.whois = async function(domain, onProgress = null) {
+methods.whois = async function(domain, onProgress = null, options = null) {
+    const opts = options && typeof options === 'object' ? options : {};
+    const signal = getSignal(opts);
+    if (isAborted(signal)) return cancelledResult();
+
     if (!domain || typeof domain !== 'string') {
       return { success: false, error: 'Dominio inválido' };
     }
 
     const sanitizedDomain = domain.trim().toLowerCase().replace(/[;&|`$]/g, '');
+    if (
+      !sanitizedDomain ||
+      sanitizedDomain.length > 255 ||
+      sanitizedDomain.startsWith('-') ||
+      sanitizedDomain.startsWith('/') ||
+      /[\s\u0000-\u001f\u007f"'\\<>(){}*?!#]/.test(sanitizedDomain)
+    ) {
+      return { success: false, error: 'Dominio inválido' };
+    }
+
+    // Opciones avanzadas
+    let server = null;
+    if (typeof opts.server === 'string' && opts.server.trim()) {
+      server = opts.server.trim().toLowerCase();
+      if (!isSafeHostname(server)) {
+        return { success: false, error: 'Servidor WHOIS inválido' };
+      }
+    }
+    const followReferral = toBool(opts.followReferral, true);
+
+    const results = {
+      success: false,
+      domain: sanitizedDomain,
+      rawData: '',
+      parsed: {},
+      error: null
+    };
+
+    // Sin seguir referral: consulta directa por TCP/43 al registro (o al servidor indicado)
+    if (!followReferral) {
+      try {
+        let target = server;
+        if (!target) {
+          const tld = sanitizedDomain.split('.').pop();
+          emitProgress(onProgress, `Buscando servidor WHOIS para .${tld} (whois.iana.org)...\n`);
+          const iana = await this._whoisRawQuery('whois.iana.org', tld, 15000, signal);
+          const m = iana.match(/^(?:whois|refer):\s*(\S+)/im);
+          if (!m || !isSafeHostname(m[1].toLowerCase())) {
+            results.error = `No se encontró servidor WHOIS para el TLD .${tld}`;
+            return results;
+          }
+          target = m[1].toLowerCase();
+        }
+        emitProgress(onProgress, `Consultando ${target}...\n`);
+        const query = /verisign-grs\.com$/.test(target) ? `domain ${sanitizedDomain}` : sanitizedDomain;
+        const output = await this._whoisRawQuery(target, query, 20000, signal);
+        if (isAborted(signal)) return cancelledResult(results);
+        emitProgress(onProgress, output);
+        results.rawData = output;
+        if (output.trim()) {
+          results.success = true;
+          results.parsed = this._parseWhois(output);
+        } else {
+          results.error = 'No se pudo obtener información WHOIS';
+        }
+      } catch (err) {
+        if (isAborted(signal)) return cancelledResult(results);
+        results.error = err.message || 'Error consultando WHOIS';
+      }
+      return results;
+    }
 
     return new Promise(async (resolve) => {
-      const results = {
-        success: false,
-        domain: sanitizedDomain,
-        rawData: '',
-        parsed: {},
-        error: null
-      };
-
       // Verificar disponibilidad del comando whois
       const whoisCmd = this._getCommand('whois');
       const isAvailable = await this._isCommandAvailable(whoisCmd);
@@ -929,29 +1849,49 @@ methods.whois = async function(domain, onProgress = null) {
         });
       }
 
+      if (isAborted(signal)) return resolve(cancelledResult(results));
+
       const command = whoisCmd;
-      const args = [sanitizedDomain];
+      let args;
+      if (!server) {
+        args = [sanitizedDomain];
+      } else if (this.platform === 'win32') {
+        // Sysinternals whois: whois [-v] dominio [servidor]
+        args = [sanitizedDomain, server];
+      } else {
+        args = ['-h', server, sanitizedDomain];
+      }
 
       const child = spawn(command, args, { timeout: 30000 });
       let output = '';
       let errorOutput = '';
+      let settled = false;
+      let offAbort = () => {};
+      const settle = (value) => {
+        if (settled) return;
+        settled = true;
+        offAbort();
+        resolve(value);
+      };
+
+      offAbort = onAbort(signal, () => {
+        try { child.kill(); } catch { /* ignore */ }
+        results.rawData = output;
+        settle(cancelledResult(results));
+      });
 
       child.stdout.on('data', (data) => {
         const dataStr = data.toString();
         output += dataStr;
         // Enviar actualización en tiempo real si hay callback
-        if (onProgress && typeof onProgress === 'function') {
-          onProgress(dataStr);
-        }
+        emitProgress(onProgress, dataStr);
       });
 
       child.stderr.on('data', (data) => {
         const dataStr = data.toString();
         errorOutput += dataStr;
         // Enviar actualización en tiempo real si hay callback
-        if (onProgress && typeof onProgress === 'function') {
-          onProgress(dataStr);
-        }
+        emitProgress(onProgress, dataStr);
       });
 
       child.on('close', (code) => {
@@ -967,7 +1907,7 @@ methods.whois = async function(domain, onProgress = null) {
           results.error = 'No se pudo obtener información WHOIS';
         }
 
-        resolve(results);
+        settle(results);
       });
 
       child.on('error', (err) => {
@@ -980,10 +1920,47 @@ methods.whois = async function(domain, onProgress = null) {
         } else {
           results.error = err.message || 'Error ejecutando whois';
         }
-        resolve(results);
+        settle(results);
       });
     });
   };
+
+
+  /**
+   * Consulta WHOIS cruda por TCP/43
+   * @private
+   */
+methods._whoisRawQuery = function(server, query, timeoutMs, signal) {
+    return new Promise((resolve, reject) => {
+      if (!isSafeHostname(server)) return reject(new Error('Servidor WHOIS inválido'));
+      if (isAborted(signal)) return reject(Object.assign(new Error('Operación cancelada'), { code: 'ABORT_ERR' }));
+
+      const socket = net.connect({ host: server, port: 43 });
+      let data = '';
+      let settled = false;
+      let offAbort = () => {};
+      const done = (fn, value) => {
+        if (settled) return;
+        settled = true;
+        offAbort();
+        socket.destroy();
+        fn(value);
+      };
+
+      socket.setTimeout(timeoutMs);
+      socket.on('connect', () => socket.write(`${String(query).replace(/[\r\n]/g, ' ')}\r\n`));
+      socket.on('data', (chunk) => {
+        data += chunk.toString('utf8');
+        if (data.length > 1024 * 1024) done(resolve, data);
+      });
+      socket.on('end', () => done(resolve, data));
+      socket.on('close', () => done(resolve, data));
+      socket.on('timeout', () => done(data ? resolve : reject, data || Object.assign(new Error(`Timeout consultando ${server}`), { code: 'ETIMEDOUT' })));
+      socket.on('error', (err) => done(reject, err));
+      offAbort = onAbort(signal, () => done(reject, Object.assign(new Error('Operación cancelada'), { code: 'ABORT_ERR' })));
+    });
+  };
+
 
 
   /**
@@ -1041,12 +2018,34 @@ methods._parseWhois = function(data) {
    * @param {Function} onProgress - Callback para actualizaciones en tiempo real (data: string)
    * @returns {Promise<Object>} Traceroute results
    */
-methods.traceroute = async function(host, maxHops = 30, onProgress = null) {
+methods.traceroute = async function(host, maxHops = 30, onProgress = null, options = null) {
+    const opts = options && typeof options === 'object' ? options : {};
+    const signal = getSignal(opts);
+    if (isAborted(signal)) return cancelledResult();
+
     if (!host || typeof host !== 'string') {
       return { success: false, error: 'Host inválido' };
     }
 
-    const sanitizedHost = host.trim().replace(/[;&|`$]/g, '');
+    const sanitizedHost = sanitizeHostArg(host);
+    if (!sanitizedHost) {
+      return { success: false, error: 'Host inválido' };
+    }
+
+    maxHops = clampInt(maxHops, 1, 255, 30);
+
+    // Opciones avanzadas
+    const hopTimeout = clampInt(opts.hopTimeout, 1, 30, 3);          // segundos por salto
+    const noDns = toBool(opts.noDns, false);
+    const protoRaw = typeof opts.protocol === 'string' ? opts.protocol.trim().toLowerCase() : '';
+    const protocol = ['icmp', 'udp', 'tcp'].includes(protoRaw) ? protoRaw : null;
+    const probePort = clampInt(opts.port, 1, 65535, null);
+    const queries = clampInt(opts.queries, 1, 10, null);
+    const customized = opts.hopTimeout !== undefined || opts.queries !== undefined || maxHops !== 30;
+    // Presupuesto de tiempo total (def. 120s como antes; crece si el usuario pide más sondas/espera)
+    const totalTimeoutMs = customized
+      ? Math.min(600000, Math.max(120000, maxHops * hopTimeout * (queries || 3) * 1000 + 10000))
+      : 120000;
 
     return new Promise(async (resolve) => {
       const results = {
@@ -1070,48 +2069,96 @@ methods.traceroute = async function(host, maxHops = 30, onProgress = null) {
         });
       }
 
+      if (isAborted(signal)) return resolve(cancelledResult(results));
+
       if (this.platform === 'win32') {
         command = 'tracert';
-        args = ['-h', maxHops.toString(), '-w', '3000', sanitizedHost];
-      } else if (this.platform === 'darwin') {
-        // macOS
-        command = 'traceroute';
-        args = ['-m', maxHops.toString(), '-w', '3', sanitizedHost];
+        args = ['-h', maxHops.toString(), '-w', (hopTimeout * 1000).toString()];
+        if (noDns) args.push('-d');
+        // Windows: sin protocolo/puerto/queries (se ignoran)
+        args.push(sanitizedHost);
       } else {
-        // Linux y otros Unix
+        // macOS, Linux y otros Unix
         command = 'traceroute';
-        args = ['-m', maxHops.toString(), '-w', '3', sanitizedHost];
+        args = ['-m', maxHops.toString(), '-w', hopTimeout.toString()];
+        if (noDns) args.push('-n');
+        if (queries) args.push('-q', queries.toString());
+        if (protocol === 'icmp') {
+          args.push('-I');
+        } else if (protocol === 'tcp' && this.platform !== 'darwin') {
+          // TCP SYN (solo traceroute de Linux)
+          args.push('-T');
+          if (probePort) args.push('-p', probePort.toString());
+        } else if (protocol !== 'tcp' && probePort) {
+          // UDP (por defecto): puerto base de destino
+          args.push('-p', probePort.toString());
+        }
+        args.push(sanitizedHost);
       }
 
-      const child = spawn(command, args, { timeout: 120000 });
+      const child = spawn(command, args, { timeout: totalTimeoutMs });
       let output = '';
+      let lineBuffer = '';
+      let settled = false;
+      let safetyTimer = null;
+      let offAbort = () => {};
+      const settle = (value) => {
+        if (settled) return;
+        settled = true;
+        if (safetyTimer) clearTimeout(safetyTimer);
+        offAbort();
+        resolve(value);
+      };
+
+      offAbort = onAbort(signal, () => {
+        try { child.kill(); } catch { /* ignore */ }
+        results.rawOutput = output;
+        settle(cancelledResult(results));
+      });
+
+      // Progreso por salto: una notificación por línea con número de salto
+      const emitLines = (final = false) => {
+        const parts = lineBuffer.split('\n');
+        lineBuffer = final ? '' : parts.pop();
+        for (const rawLine of (final ? parts.filter(Boolean) : parts)) {
+          const line = rawLine.replace(/\r$/, '');
+          if (!line.trim()) continue;
+          const hopMatch = line.match(/^\s*(\d+)\s+/);
+          if (hopMatch) {
+            const hopNo = parseInt(hopMatch[1], 10);
+            emitProgress(onProgress, {
+              message: line + '\n',
+              percent: Math.min(99, Math.round((hopNo / maxHops) * 100)),
+              stage: 'hop'
+            });
+          } else {
+            emitProgress(onProgress, { message: line + '\n', stage: 'info' });
+          }
+        }
+      };
 
       child.stdout.on('data', (data) => {
         const dataStr = data.toString();
         output += dataStr;
-        // Enviar actualización en tiempo real si hay callback
-        if (onProgress && typeof onProgress === 'function') {
-          onProgress(dataStr);
-        }
+        lineBuffer += dataStr;
+        emitLines();
       });
 
       child.stderr.on('data', (data) => {
         const dataStr = data.toString();
         output += dataStr;
-        // Enviar actualización en tiempo real si hay callback
-        if (onProgress && typeof onProgress === 'function') {
-          onProgress(dataStr);
-        }
+        emitProgress(onProgress, { message: dataStr, stage: 'info' });
       });
 
       child.on('close', (code) => {
+        emitLines(true);
         results.rawOutput = output;
 
         // Si no hay salida, marcar como error
         if (!output || output.trim().length === 0) {
           results.error = 'El comando no produjo ninguna salida. Verifica que el comando esté instalado y funcionando.';
           results.success = false;
-          return resolve(results);
+          return settle(results);
         }
 
         // Parse traceroute output
@@ -1221,7 +2268,7 @@ methods.traceroute = async function(host, maxHops = 30, onProgress = null) {
           }
         }
 
-        resolve(results);
+        settle(results);
       });
 
       child.on('error', (err) => {
@@ -1235,20 +2282,20 @@ methods.traceroute = async function(host, maxHops = 30, onProgress = null) {
           results.error = err.message || 'Error ejecutando traceroute';
         }
         results.rawOutput = output || ''; // Incluir cualquier salida capturada antes del error
-        resolve(results);
+        settle(results);
       });
       
       // Timeout de seguridad adicional
-      setTimeout(() => {
+      safetyTimer = setTimeout(() => {
         if (child && !child.killed) {
           child.kill();
           if (results.hops.length === 0 && !results.error) {
-            results.error = `Timeout: El comando traceroute excedió el tiempo máximo (120s). Salida parcial:\n\n${output.substring(0, 500)}${output.length > 500 ? '...' : ''}`;
+            results.error = `Timeout: El comando traceroute excedió el tiempo máximo (${Math.round(totalTimeoutMs / 1000)}s). Salida parcial:\n\n${output.substring(0, 500)}${output.length > 500 ? '...' : ''}`;
             results.rawOutput = output || '';
-            resolve(results);
+            settle(results);
           }
         }
-      }, 125000); // 125 segundos (5 segundos más que el timeout del proceso)
+      }, totalTimeoutMs + 5000); // 5 segundos más que el timeout del proceso
     });
   };
 
@@ -1258,7 +2305,11 @@ methods.traceroute = async function(host, maxHops = 30, onProgress = null) {
    * @param {string} url - URL to check
    * @returns {Promise<Object>} HTTP headers
    */
-methods.httpHeaders = async function(url) {
+methods.httpHeaders = async function(url, options = null) {
+    const opts = options && typeof options === 'object' ? options : {};
+    const signal = getSignal(opts);
+    if (isAborted(signal)) return cancelledResult();
+
     if (!url || typeof url !== 'string') {
       return { success: false, error: 'URL invalida' };
     }
@@ -1273,12 +2324,26 @@ methods.httpHeaders = async function(url) {
       return { success: false, error: `URL bloqueada: ${urlGuard.error}` };
     }
 
+    // Opciones avanzadas (todas opcionales)
+    const methodOpt = typeof opts.method === 'string' ? opts.method.trim().toUpperCase() : '';
+    const forcedMethod = methodOpt === 'GET' || methodOpt === 'HEAD' ? methodOpt : null;
+    const startMethod = forcedMethod || 'HEAD';
+    const followRedirects = toBool(opts.followRedirects, true);
+    const maxRedirects = clampInt(opts.maxRedirects, 0, 30, 6);
+    const timeout = clampInt(opts.timeout, 1000, 120000, 10000);
+    const requestExtra = {
+      headers: sanitizeCustomHeaders(opts.headers),
+      userAgent: sanitizeUserAgent(opts.userAgent),
+      verifyTls: toBool(opts.verifyTls, false),
+      signal
+    };
+
     const startTime = Date.now();
     const results = {
       success: false,
       url: sanitizedUrl,
       finalUrl: sanitizedUrl,
-      method: 'HEAD',
+      method: startMethod,
       statusCode: null,
       statusMessage: null,
       headers: {},
@@ -1288,15 +2353,21 @@ methods.httpHeaders = async function(url) {
     };
 
     let currentUrl = sanitizedUrl;
-    let method = 'HEAD';
+    let method = startMethod;
     let triedGetFallback = false;
-    const maxHops = 6;
+    let redirectsFollowed = 0;
+    // Tope de seguridad: redirecciones + 1 petición inicial + 1 fallback HEAD->GET por salto
+    const maxRequests = (maxRedirects + 1) * 2 + 1;
 
-    for (let hop = 0; hop < maxHops; hop++) {
-      const response = await this._requestHttpHeaders(currentUrl, method);
+    for (let requestNo = 0; requestNo < maxRequests; requestNo++) {
+      if (isAborted(signal)) return cancelledResult(results);
+
+      const response = await this._requestHttpHeaders(currentUrl, method, timeout, requestExtra);
+
+      if (isAborted(signal) || response.cancelled) return cancelledResult(results);
 
       if (!response.success) {
-        if (method === 'HEAD' && !triedGetFallback) {
+        if (method === 'HEAD' && !triedGetFallback && !forcedMethod) {
           method = 'GET';
           triedGetFallback = true;
           continue;
@@ -1309,7 +2380,7 @@ methods.httpHeaders = async function(url) {
       }
 
       const headerCount = Object.keys(response.headers || {}).length;
-      const shouldFallbackGet = method === 'HEAD' && !triedGetFallback && (
+      const shouldFallbackGet = method === 'HEAD' && !triedGetFallback && !forcedMethod && (
         response.statusCode === 405 ||
         response.statusCode === 501 ||
         headerCount === 0
@@ -1322,7 +2393,7 @@ methods.httpHeaders = async function(url) {
       }
 
       const isRedirect = response.statusCode >= 300 && response.statusCode < 400 && response.location;
-      if (isRedirect && hop < maxHops - 1) {
+      if (isRedirect && followRedirects && redirectsFollowed < maxRedirects) {
         try {
           const nextUrl = new URL(response.location, currentUrl).toString();
           const redirectGuard = this._assertHttpToolUrl(nextUrl);
@@ -1333,8 +2404,9 @@ methods.httpHeaders = async function(url) {
             return results;
           }
           currentUrl = nextUrl;
-          method = 'HEAD';
+          method = startMethod;
           triedGetFallback = false;
+          redirectsFollowed++;
           continue;
         } catch (_) {
           // Si Location no es valida, devolver la respuesta actual
@@ -1358,6 +2430,7 @@ methods.httpHeaders = async function(url) {
     results.timing.responseTime = Date.now() - startTime;
     return results;
   };
+
 
 
   /**
@@ -1419,60 +2492,103 @@ methods._getInsecureHttpsAgent = function() {
    * Single HTTP/HTTPS request used by httpHeaders
    * @private
    */
-methods._requestHttpHeaders = function(url, method, timeout = 10000) {
+methods._requestHttpHeaders = function(url, method, timeout = 10000, extra = null) {
+    const extraOpts = extra && typeof extra === 'object' ? extra : {};
+    const signal = getSignal(extraOpts);
+    const verifyTls = extraOpts.verifyTls === true;
+
     return new Promise((resolve) => {
+      if (isAborted(signal)) {
+        return resolve({ success: false, cancelled: true, error: 'Operación cancelada' });
+      }
+
+      let settled = false;
+      let offAbort = () => {};
+      let req = null;
+      const finish = (value) => {
+        if (settled) return;
+        settled = true;
+        offAbort();
+        resolve(value);
+      };
+
       try {
         const parsedUrl = new URL(url);
         const isHttps = parsedUrl.protocol === 'https:';
         const protocol = isHttps ? https : http;
         const port = parsedUrl.port || (isHttps ? 443 : 80);
+        // URL.hostname devuelve IPv6 entre corchetes; net/tls los necesitan sin ellos
+        const hostname = parsedUrl.hostname.replace(/^\[(.*)\]$/, '$1');
+
+        const requestHeaders = {
+          'User-Agent': 'NodeTerm-NetworkTools/1.0',
+          'Accept': '*/*'
+        };
+        const customHeaders = extraOpts.headers && typeof extraOpts.headers === 'object' ? extraOpts.headers : {};
+        for (const [key, value] of Object.entries(customHeaders)) {
+          for (const existing of Object.keys(requestHeaders)) {
+            if (existing.toLowerCase() === key.toLowerCase()) delete requestHeaders[existing];
+          }
+          requestHeaders[key] = value;
+        }
+        if (extraOpts.userAgent) {
+          for (const existing of Object.keys(requestHeaders)) {
+            if (existing.toLowerCase() === 'user-agent') delete requestHeaders[existing];
+          }
+          requestHeaders['User-Agent'] = extraOpts.userAgent;
+        }
+
         const options = {
           method,
-          hostname: parsedUrl.hostname,
+          hostname,
           port,
           path: (parsedUrl.pathname || '/') + parsedUrl.search,
           timeout,
-          headers: {
-            'User-Agent': 'NodeTerm-NetworkTools/1.0',
-            'Accept': '*/*'
-          },
-          rejectUnauthorized: false,
-          servername: parsedUrl.hostname,
-          checkServerIdentity: () => undefined
+          headers: requestHeaders
         };
 
-        if (isHttps) {
-          options.agent = this._getInsecureHttpsAgent();
-          options.createConnection = (connectOpts, callback) => {
-            const socket = tls.connect({
-              host: parsedUrl.hostname,
-              port: Number(port),
-              servername: parsedUrl.hostname,
-              rejectUnauthorized: false,
-              timeout
-            }, () => {
-              socket.setTimeout(0);
-              if (typeof callback === 'function') {
-                callback(null, socket);
-              }
-            });
-            socket.on('error', (err) => {
-              if (typeof callback === 'function') {
-                callback(err);
-              }
-            });
-            return socket;
-          };
+        if (verifyTls) {
+          // Verificación estricta: agente nuevo, validación de cadena y hostname por defecto
+          options.rejectUnauthorized = true;
+          options.agent = false;
+        } else {
+          options.rejectUnauthorized = false;
+          options.servername = hostname;
+          options.checkServerIdentity = () => undefined;
+
+          if (isHttps) {
+            options.agent = this._getInsecureHttpsAgent();
+            options.createConnection = (connectOpts, callback) => {
+              const socket = tls.connect({
+                host: hostname,
+                port: Number(port),
+                servername: net.isIP(hostname) ? undefined : hostname,
+                rejectUnauthorized: false,
+                timeout
+              }, () => {
+                socket.setTimeout(0);
+                if (typeof callback === 'function') {
+                  callback(null, socket);
+                }
+              });
+              socket.on('error', (err) => {
+                if (typeof callback === 'function') {
+                  callback(err);
+                }
+              });
+              return socket;
+            };
+          }
         }
 
-        const req = protocol.request(options, (res) => {
+        req = protocol.request(options, (res) => {
           const headers = this._flattenHttpHeaders(res.headers);
           const location = res.headers && (res.headers.location || res.headers.Location);
           if (method === 'GET') {
             res.resume();
             res.destroy();
           }
-          resolve({
+          finish({
             success: true,
             statusCode: res.statusCode,
             statusMessage: res.statusMessage,
@@ -1482,20 +2598,26 @@ methods._requestHttpHeaders = function(url, method, timeout = 10000) {
         });
 
         req.on('error', (err) => {
-          resolve({ success: false, error: err.message });
+          finish({ success: false, error: err.message });
         });
 
         req.on('timeout', () => {
           req.destroy();
-          resolve({ success: false, error: 'Timeout de conexion' });
+          finish({ success: false, error: 'Timeout de conexion' });
+        });
+
+        offAbort = onAbort(signal, () => {
+          try { req.destroy(); } catch { /* ignore */ }
+          finish({ success: false, cancelled: true, error: 'Operación cancelada' });
         });
 
         req.end();
       } catch (err) {
-        resolve({ success: false, error: err.message });
+        finish({ success: false, error: err.message });
       }
     });
   };
+
 
 
   /**
@@ -1613,7 +2735,11 @@ methods._isPrivateIp = function(octets) {
    * @param {number} port - Port (default: 9)
    * @returns {Promise<Object>} Result
    */
-methods.wakeOnLan = async function(mac, broadcast = '255.255.255.255', port = 9) {
+methods.wakeOnLan = async function(mac, broadcast = '255.255.255.255', port = 9, options = null) {
+    const opts = options && typeof options === 'object' ? options : {};
+    const signal = getSignal(opts);
+    if (isAborted(signal)) return cancelledResult();
+
     if (!mac || typeof mac !== 'string') {
       return { success: false, error: 'Dirección MAC inválida' };
     }
@@ -1622,6 +2748,29 @@ methods.wakeOnLan = async function(mac, broadcast = '255.255.255.255', port = 9)
     const cleanMac = mac.replace(/[:-]/g, '').toUpperCase();
     if (!/^[0-9A-F]{12}$/.test(cleanMac)) {
       return { success: false, error: 'Formato de MAC inválido. Use XX:XX:XX:XX:XX:XX o XX-XX-XX-XX-XX-XX' };
+    }
+
+    // Validación de parámetros
+    if (broadcast === undefined || broadcast === null || broadcast === '') {
+      broadcast = '255.255.255.255';
+    }
+    if (typeof broadcast !== 'string' || net.isIPv4(broadcast.trim()) === false) {
+      return { success: false, error: 'Dirección de broadcast inválida (se espera IPv4)' };
+    }
+    broadcast = broadcast.trim();
+    const parsedPort = clampInt(port, 1, 65535, null);
+    if (parsedPort === null && port !== undefined && port !== null && port !== '') {
+      return { success: false, error: 'Puerto inválido' };
+    }
+    port = parsedPort === null ? 9 : parsedPort;
+
+    const repeat = clampInt(opts.repeat, 1, 10, 1);
+    let interfaceAddress = null;
+    if (typeof opts.interfaceAddress === 'string' && opts.interfaceAddress.trim()) {
+      interfaceAddress = opts.interfaceAddress.trim();
+      if (!net.isIPv4(interfaceAddress)) {
+        return { success: false, error: 'La dirección de interfaz debe ser una IPv4 local válida' };
+      }
     }
 
     // Create magic packet
@@ -1638,9 +2787,53 @@ methods.wakeOnLan = async function(mac, broadcast = '255.255.255.255', port = 9)
       macBuffer.copy(magicPacket, 6 + i * 6);
     }
 
-    const sendTargets = [];
+    // Broadcast de subred para una interfaz (a partir de cidr/netmask)
+    const calcSubnetBroadcast = (addr) => {
+      let calcBroadcast = '255.255.255.255';
+      if (addr.cidr) {
+        const subnetInfo = this.subnetCalc(addr.cidr);
+        if (subnetInfo && subnetInfo.success && subnetInfo.broadcastAddress) {
+          calcBroadcast = subnetInfo.broadcastAddress;
+        }
+      } else if (addr.netmask) {
+        try {
+          const ipInt = this._ipToInt(addr.address);
+          const maskInt = this._ipToInt(addr.netmask);
+          const broadcastInt = (ipInt & maskInt) | (~maskInt >>> 0);
+          calcBroadcast = this._intToIp(broadcastInt >>> 0);
+        } catch (e) {
+          calcBroadcast = '255.255.255.255';
+        }
+      }
+      return calcBroadcast;
+    };
 
-    if (broadcast && broadcast !== '255.255.255.255') {
+    const sendTargets = [];
+    const userBroadcast = broadcast !== '255.255.255.255';
+
+    if (interfaceAddress) {
+      // Enviar solo desde la interfaz indicada
+      if (userBroadcast) {
+        sendTargets.push({ localIp: interfaceAddress, broadcastIp: broadcast });
+      } else {
+        sendTargets.push({ localIp: interfaceAddress, broadcastIp: '255.255.255.255' });
+        try {
+          const interfaces = os.networkInterfaces();
+          for (const addrs of Object.values(interfaces)) {
+            for (const addr of (addrs || [])) {
+              if (addr.family === 'IPv4' && addr.address === interfaceAddress) {
+                const calc = calcSubnetBroadcast(addr);
+                if (calc && calc !== '255.255.255.255') {
+                  sendTargets.push({ localIp: interfaceAddress, broadcastIp: calc });
+                }
+              }
+            }
+          }
+        } catch (err) {
+          console.error('Error listing interfaces for WoL:', err);
+        }
+      }
+    } else if (userBroadcast) {
       // If user specified a specific broadcast IP, we just use it
       sendTargets.push({ localIp: '0.0.0.0', broadcastIp: broadcast });
     } else {
@@ -1652,23 +2845,7 @@ methods.wakeOnLan = async function(mac, broadcast = '255.255.255.255', port = 9)
           for (const addr of addrs) {
             if (addr.family === 'IPv4' && !addr.internal) {
               const localIp = addr.address;
-              let calcBroadcast = '255.255.255.255';
-              
-              if (addr.cidr) {
-                const subnetInfo = this.subnetCalc(addr.cidr);
-                if (subnetInfo && subnetInfo.success && subnetInfo.broadcastAddress) {
-                  calcBroadcast = subnetInfo.broadcastAddress;
-                }
-              } else if (addr.netmask) {
-                try {
-                  const ipInt = this._ipToInt(localIp);
-                  const maskInt = this._ipToInt(addr.netmask);
-                  const broadcastInt = (ipInt & maskInt) | (~maskInt >>> 0);
-                  calcBroadcast = this._intToIp(broadcastInt);
-                } catch (e) {
-                  calcBroadcast = '255.255.255.255';
-                }
-              }
+              const calcBroadcast = calcSubnetBroadcast(addr);
               
               // Send both to global broadcast and subnet broadcast for this interface
               sendTargets.push({ localIp, broadcastIp: '255.255.255.255' });
@@ -1688,35 +2865,71 @@ methods.wakeOnLan = async function(mac, broadcast = '255.255.255.255', port = 9)
       }
     }
 
-    // Send the packet to all targets
+    const sockets = new Set();
+    const offAbort = onAbort(signal, () => {
+      for (const s of sockets) {
+        try { s.close(); } catch { /* ignore */ }
+      }
+      sockets.clear();
+    });
+
+    // Send the packet to all targets (repetido `repeat` veces con pausa de 100ms)
     const sendPromises = sendTargets.map(({ localIp, broadcastIp }) => {
       return new Promise((resolve) => {
+        let socket;
+        let closed = false;
+        const closeSocket = () => {
+          if (closed) return;
+          closed = true;
+          sockets.delete(socket);
+          try { socket.close(); } catch { /* ignore */ }
+        };
         try {
-          const socket = dgram.createSocket('udp4');
+          socket = dgram.createSocket('udp4');
+          sockets.add(socket);
           socket.on('error', (err) => {
             console.error(`WoL socket error on interface ${localIp}:`, err);
-            socket.close();
+            closeSocket();
             resolve({ success: false, localIp, broadcastIp, error: err.message });
           });
 
-          socket.bind(0, localIp, () => {
-            socket.setBroadcast(true);
-            socket.send(magicPacket, 0, magicPacket.length, port, broadcastIp, (err) => {
-              socket.close();
-              if (err) {
-                resolve({ success: false, localIp, broadcastIp, error: err.message });
+          const sendOnce = () => new Promise((res) => {
+            socket.send(magicPacket, 0, magicPacket.length, port, broadcastIp, (err) => res(err || null));
+          });
+
+          socket.bind(0, localIp, async () => {
+            try {
+              socket.setBroadcast(true);
+              let sendError = null;
+              for (let i = 0; i < repeat; i++) {
+                if (isAborted(signal) || closed) break;
+                sendError = await sendOnce();
+                if (sendError) break;
+                if (i < repeat - 1) await sleep(100, signal);
+              }
+              closeSocket();
+              if (sendError) {
+                resolve({ success: false, localIp, broadcastIp, error: sendError.message });
               } else {
                 resolve({ success: true, localIp, broadcastIp });
               }
-            });
+            } catch (err) {
+              closeSocket();
+              resolve({ success: false, localIp, broadcastIp, error: err.message });
+            }
           });
         } catch (err) {
+          if (socket) closeSocket();
           resolve({ success: false, localIp, broadcastIp, error: err.message });
         }
       });
     });
 
     const results = await Promise.all(sendPromises);
+    offAbort();
+
+    if (isAborted(signal)) return cancelledResult();
+
     const sentCount = results.filter(r => r.success).length;
 
     if (sentCount === 0) {
@@ -1730,9 +2943,11 @@ methods.wakeOnLan = async function(mac, broadcast = '255.255.255.255', port = 9)
       broadcast: broadcast,
       port: port,
       details: results,
-      message: `Paquete mágico enviado correctamente a través de ${sentCount} interfaces/direcciones.`
+      message: `Paquete mágico enviado correctamente a través de ${sentCount} interfaces/direcciones.` +
+        (repeat > 1 ? ` (${repeat} envíos)` : '')
     };
   };
+
 
 
   /**
@@ -1932,12 +3147,13 @@ methods._resolveHostnameNslookup = async function(ip) {
    * Enriquecimiento con nmap (MAC, fabricante, SO, hostname)
    * @private
    */
-methods._nmapEnrichHost = async function(ip) {
+methods._nmapEnrichHost = async function(ip, signal = null) {
     const cleanIp = typeof ip === 'string' ? ip.trim() : '';
     if (!this._isValidIp(cleanIp)) return null;
+    if (isAborted(signal)) return null;
 
     const nmap = await this._getNmapPath();
-    if (!nmap) return null;
+    if (!nmap || isAborted(signal)) return null;
 
     const nmapArgs = [
       '-sn', '-PR', '-Pn', '-n',
@@ -1950,15 +3166,17 @@ methods._nmapEnrichHost = async function(ip) {
       const { stdout } = await execFileAsync(nmap, nmapArgs, {
         timeout: 20000,
         windowsHide: true,
-        maxBuffer: 2 * 1024 * 1024
+        maxBuffer: 2 * 1024 * 1024,
+        ...(signal ? { signal } : {})
       });
       return this._parseNmapHostOutput(stdout, ip);
     } catch {
+      if (isAborted(signal)) return null;
       try {
         const { stdout } = await execFileAsync(
           nmap,
           ['-sn', '-PR', '-Pn', '-n', cleanIp],
-          { timeout: 10000, windowsHide: true }
+          { timeout: 10000, windowsHide: true, ...(signal ? { signal } : {}) }
         );
         return this._parseNmapHostOutput(stdout, ip);
       } catch {
@@ -2011,13 +3229,13 @@ methods._parseNmapHostOutput = function(stdout, ip) {
    * Resuelve MAC (ping + vecinos + nmap)
    * @private
    */
-methods._resolveMacForHost = async function(ip, neighborTable, nmapEnabled = true) {
+methods._resolveMacForHost = async function(ip, neighborTable, nmapEnabled = true, signal = null) {
     let mac = neighborTable[ip] || null;
 
-    if (!mac) {
-      await this._pingHostNative(ip, 1200);
+    if (!mac && !isAborted(signal)) {
+      await this._pingHostNative(ip, 1200, signal);
       mac = await this._getMacFromNetNeighbor(ip);
-      if (!mac) {
+      if (!mac && !isAborted(signal)) {
         const refreshed = await this._readNeighborTable();
         mac = refreshed[ip] || null;
         Object.assign(neighborTable, refreshed);
@@ -2026,8 +3244,8 @@ methods._resolveMacForHost = async function(ip, neighborTable, nmapEnabled = tru
 
     let vendor = mac ? this._lookupMacVendor(mac) : null;
 
-    if (!mac && nmapEnabled) {
-      const nmapData = await this._nmapEnrichHost(ip);
+    if (!mac && nmapEnabled && !isAborted(signal)) {
+      const nmapData = await this._nmapEnrichHost(ip, signal);
       if (nmapData?.mac) {
         mac = nmapData.mac;
         vendor = nmapData.vendor || vendor;
@@ -2226,11 +3444,11 @@ methods._extractTtlFromPingOutput = function(output) {
    * Sonda rápida de puertos comunes para fingerprint
    * @private
    */
-methods._quickProbePorts = async function(ip, ports = [22, 80, 135, 139, 443, 445, 3389, 548, 5357], timeout = 600) {
+methods._quickProbePorts = async function(ip, ports = [22, 80, 135, 139, 443, 445, 3389, 548, 5357], timeout = 600, signal = null) {
     const open = [];
     const results = await Promise.all(
       ports.map(async (port) => {
-        const r = await this._scanPort(ip, port, timeout);
+        const r = await this._scanPort(ip, port, timeout, signal ? { signal } : null);
         return { port, ...r };
       })
     );
@@ -2301,9 +3519,10 @@ methods._getNetbiosInfo = async function(ip) {
    * Obtiene banners ligeros para inferir SO
    * @private
    */
-methods._probeOsBanners = async function(ip, openPorts) {
+methods._probeOsBanners = async function(ip, openPorts, signal = null) {
     const hints = { ssh: null, http: null, smb: null };
     const timeout = 1500;
+    if (isAborted(signal)) return hints;
 
     if (openPorts.includes(22)) {
       const banner = await this._grabBanner(ip, 22, timeout);
@@ -2462,14 +3681,19 @@ methods._enrichDiscoveredHost = async function(host, neighborTable, onProgress, 
       if (!host.hostnames.includes(name)) host.hostnames.push(name);
     };
 
+    const signal = getSignal(options);
+    if (isAborted(signal)) return;
+
     try {
-      const pingResult = await this._pingHostNative(host.ip, 2000);
+      const pingResult = await this._pingHostNative(host.ip, 2000, signal);
       if (pingResult.ttl) host.ttl = pingResult.ttl;
       addSource('ping');
     } catch { /* ignore */ }
 
+    if (isAborted(signal)) return;
+
     try {
-      const { mac, vendor, nmapData } = await this._resolveMacForHost(host.ip, neighborTable, options.nmapEnabled !== false);
+      const { mac, vendor, nmapData } = await this._resolveMacForHost(host.ip, neighborTable, options.nmapEnabled !== false, signal);
       if (mac) {
         host.mac = mac;
         neighborTable[host.ip] = mac;
@@ -2491,9 +3715,11 @@ methods._enrichDiscoveredHost = async function(host, neighborTable, onProgress, 
       }
     } catch { /* ignore */ }
 
+    if (isAborted(signal)) return;
+
     if (!host.os && options.nmapEnabled !== false) {
       try {
-        const nmapOnly = await this._nmapEnrichHost(host.ip);
+        const nmapOnly = await this._nmapEnrichHost(host.ip, signal);
         if (nmapOnly) {
           if (nmapOnly.mac && !host.mac) host.mac = nmapOnly.mac;
           if (nmapOnly.vendor) host.vendor = nmapOnly.vendor;
@@ -2510,13 +3736,17 @@ methods._enrichDiscoveredHost = async function(host, neighborTable, onProgress, 
       } catch { /* ignore */ }
     }
 
+    if (isAborted(signal)) return;
+
     try {
-      const reverseDns = await this.reverseDns(host.ip);
+      const reverseDns = await this.reverseDns(host.ip, { signal });
       if (reverseDns.success && reverseDns.hostnames.length > 0) {
         reverseDns.hostnames.forEach(addHostname);
         addSource('dns-ptr');
       }
     } catch { /* ignore */ }
+
+    if (isAborted(signal)) return;
 
     if (this.platform === 'win32') {
       try {
@@ -2550,15 +3780,19 @@ methods._enrichDiscoveredHost = async function(host, neighborTable, onProgress, 
       host.vendor = host.vendor || this._lookupMacVendor(host.mac);
     }
 
+    if (isAborted(signal)) return;
+
     try {
       const customPorts = options.portsToScan ? this._parsePorts(options.portsToScan) : undefined;
-      host.openPorts = await this._quickProbePorts(host.ip, customPorts);
+      host.openPorts = await this._quickProbePorts(host.ip, customPorts, undefined, signal);
       if (host.openPorts.length > 0) addSource('port-probe');
     } catch { /* ignore */ }
 
+    if (isAborted(signal)) return;
+
     if (!host.os || host.os === 'Desconocido') {
       try {
-        const banners = await this._probeOsBanners(host.ip, host.openPorts);
+        const banners = await this._probeOsBanners(host.ip, host.openPorts, signal);
         const osGuess = this._guessOperatingSystem({
           ttl: host.ttl,
           openPorts: host.openPorts,
@@ -2596,9 +3830,11 @@ methods._enrichDiscoveredHost = async function(host, neighborTable, onProgress, 
    * Enriquecimiento ligero (modo rápido): ARP, DNS inverso y hostname básico.
    * @private
    */
-methods._enrichDiscoveredHostQuick = async function(host, neighborTable, onProgress) {
+methods._enrichDiscoveredHostQuick = async function(host, neighborTable, onProgress, options = {}) {
     host.hostnames = host.hostnames || (host.hostname ? [host.hostname] : []);
     host.openPorts = host.openPorts || [];
+    const signal = getSignal(options);
+    if (isAborted(signal)) return;
 
     const addHostname = (name) => {
       if (!name || name === host.ip) return;
@@ -2612,11 +3848,13 @@ methods._enrichDiscoveredHostQuick = async function(host, neighborTable, onProgr
     }
 
     try {
-      const reverseDns = await this.reverseDns(host.ip);
+      const reverseDns = await this.reverseDns(host.ip, { signal });
       if (reverseDns.success && reverseDns.hostnames.length > 0) {
         reverseDns.hostnames.forEach(addHostname);
       }
     } catch { /* ignore */ }
+
+    if (isAborted(signal)) return;
 
     if (this.platform === 'win32' && !host.hostname) {
       try {
@@ -2651,6 +3889,10 @@ methods._enrichDiscoveredHostQuick = async function(host, neighborTable, onProgr
    * @returns {Promise<Object>} Discovered hosts
    */
 methods.networkScan = async function(subnet, timeout = 1000, onProgress = null, options = {}) {
+    options = options && typeof options === 'object' ? options : {};
+    const signal = getSignal(options);
+    if (isAborted(signal)) return cancelledResult();
+
     const subnetInfo = this.subnetCalc(subnet);
     if (!subnetInfo.success) {
       return subnetInfo;
@@ -2666,7 +3908,21 @@ methods.networkScan = async function(subnet, timeout = 1000, onProgress = null, 
 
     const scanMode = options.mode === 'quick' ? 'quick' : 'full';
     const isQuick = scanMode === 'quick';
-    const pingTimeout = options.pingTimeout || (isQuick ? Math.min(timeout, 450) : timeout);
+    timeout = clampInt(timeout, 100, 30000, 1000);
+    const pingTimeout = options.pingTimeout
+      ? clampInt(options.pingTimeout, 100, 30000, timeout)
+      : (isQuick ? Math.min(timeout, 450) : timeout);
+    const defaultConcurrency = isQuick ? 90 : 50;
+    const concurrency = options.concurrency
+      ? clampInt(options.concurrency, 1, 500, defaultConcurrency)
+      : defaultConcurrency;
+    const icmpOnly = toBool(options.icmpOnly, false);
+
+    // Exclusiones (IPs sueltas, rangos a.b.c.d-e / a.b.c.d-w.x.y.z y CIDR)
+    const exclusions = parseIpExclusions(options.excludeIps);
+    if (exclusions.error) {
+      return { success: false, error: exclusions.error };
+    }
 
     const results = {
       success: true,
@@ -2681,39 +3937,59 @@ methods.networkScan = async function(subnet, timeout = 1000, onProgress = null, 
     const startTime = Date.now();
     const startIp = this._ipToInt(subnetInfo.firstHost);
     const endIp = this._ipToInt(subnetInfo.lastHost);
-    const concurrency = options.concurrency || (isQuick ? 90 : 50);
 
     const ipList = [];
     for (let ip = startIp; ip <= endIp; ip++) {
+      if (exclusions.ranges.length > 0 && exclusions.ranges.some(([a, b]) => ip >= a && ip <= b)) continue;
       ipList.push(this._intToIp(ip));
     }
+    const excludedCount = (endIp - startIp + 1) - ipList.length;
 
-    if (onProgress && typeof onProgress === 'function') {
-      onProgress(`Iniciando escaneo de red (${isQuick ? 'RÁPIDO' : 'COMPLETO'}): ${subnet}\n`);
-      onProgress(`Rango: ${subnetInfo.firstHost} - ${subnetInfo.lastHost} (${ipList.length} hosts)\n`);
-      onProgress(`Timeout: ${pingTimeout}ms · Lotes de ${concurrency}...\n\n`);
+    if (ipList.length === 0) {
+      return { success: false, error: 'Todas las IPs de la subred están excluidas' };
     }
+
+    // Reparto del porcentaje: descubrimiento 0-60, enriquecimiento 60-100
+    const DISCOVERY_SHARE = 60;
+    let currentPercent = 0;
+    const progress = (message, percent, stage) => {
+      if (typeof percent === 'number') currentPercent = Math.max(currentPercent, Math.min(100, Math.round(percent)));
+      emitProgress(onProgress, { ...(message ? { message } : {}), percent: currentPercent, stage });
+    };
+
+    progress(`Iniciando escaneo de red (${isQuick ? 'RÁPIDO' : 'COMPLETO'}): ${subnet}\n`, 0, 'discovery');
+    progress(`Rango: ${subnetInfo.firstHost} - ${subnetInfo.lastHost} (${ipList.length} hosts${excludedCount > 0 ? `, ${excludedCount} excluidos` : ''})\n`, undefined, 'discovery');
+    progress(`Timeout: ${pingTimeout}ms · Lotes de ${concurrency}${icmpOnly ? ' · solo ICMP' : ''}...\n\n`, undefined, 'discovery');
 
     // Scan in batches
     for (let i = 0; i < ipList.length; i += concurrency) {
+      if (isAborted(signal)) {
+        results.scanTime = Date.now() - startTime;
+        return cancelledResult(results);
+      }
+
       const batch = ipList.slice(i, i + concurrency);
       const batchResults = await Promise.all(
-        batch.map(ip => this._quickPing(ip, pingTimeout, { fast: isQuick }))
+        batch.map(ip => this._quickPing(ip, pingTimeout, { fast: isQuick, icmpOnly, signal }))
       );
+
+      if (isAborted(signal)) {
+        results.scanTime = Date.now() - startTime;
+        return cancelledResult(results);
+      }
 
       batchResults.forEach((result, index) => {
         results.scannedCount++;
         const currentIp = batch[index];
-        const progress = ((results.scannedCount / ipList.length) * 100).toFixed(1);
+        const progressPct = ((results.scannedCount / ipList.length) * 100).toFixed(1);
+        const percent = (results.scannedCount / ipList.length) * DISCOVERY_SHARE;
         
         // Enviar actualización de progreso
-        if (onProgress && typeof onProgress === 'function') {
-          if (result.alive) {
-            onProgress(`✓ ${currentIp} - ACTIVO (${result.time}ms) [${results.scannedCount}/${ipList.length}] ${progress}%\n`);
-          } else if (results.scannedCount % 10 === 0 || results.scannedCount === ipList.length) {
-            // Mostrar progreso cada 10 hosts o al final
-            onProgress(`Escaneando... [${results.scannedCount}/${ipList.length}] ${progress}%\n`);
-          }
+        if (result.alive) {
+          progress(`✓ ${currentIp} - ACTIVO (${result.time}ms) [${results.scannedCount}/${ipList.length}] ${progressPct}%\n`, percent, 'discovery');
+        } else if (results.scannedCount % 10 === 0 || results.scannedCount === ipList.length) {
+          // Mostrar progreso cada 10 hosts o al final
+          progress(`Escaneando... [${results.scannedCount}/${ipList.length}] ${progressPct}%\n`, percent, 'discovery');
         }
         
         if (result.alive) {
@@ -2737,49 +4013,69 @@ methods.networkScan = async function(subnet, timeout = 1000, onProgress = null, 
 
     results.scanTime = Date.now() - startTime;
 
-    if (onProgress && typeof onProgress === 'function') {
-      onProgress(`\nDescubrimiento completado: ${results.hosts.length} hosts activos de ${ipList.length} (${(results.scanTime / 1000).toFixed(2)}s)\n`);
-      if (isQuick) {
-        onProgress(`Enriquecimiento rápido (ARP + DNS)...\n`);
-      } else {
-        const nmapPath = await this._getNmapPath();
-        onProgress(`Resolviendo MAC, hostname y SO${nmapPath ? ' (nmap + sistema)' : ' (sistema)'}...\n`);
-      }
+    progress(`\nDescubrimiento completado: ${results.hosts.length} hosts activos de ${ipList.length} (${(results.scanTime / 1000).toFixed(2)}s)\n`, DISCOVERY_SHARE, 'discovery');
+    if (isQuick) {
+      progress(`Enriquecimiento rápido (ARP + DNS)...\n`, undefined, 'enrichment');
+    } else {
+      const nmapPath = await this._getNmapPath();
+      progress(`Resolviendo MAC, hostname y SO${nmapPath ? ' (nmap + sistema)' : ' (sistema)'}...\n`, undefined, 'enrichment');
     }
 
+    if (isAborted(signal)) return cancelledResult(results);
+
     const neighborTable = await this._readNeighborTable();
+
+    // Progreso de enriquecimiento: 60 -> 100 según hosts completados
+    const totalHosts = results.hosts.length;
+    let enrichedCount = 0;
+    const enrichPercent = () => (totalHosts === 0
+      ? 100
+      : DISCOVERY_SHARE + (enrichedCount / totalHosts) * (100 - DISCOVERY_SHARE));
+    const enrichProgress = (data) => {
+      const message = typeof data === 'string' ? data : (data && data.message) || '';
+      progress(message, enrichPercent(), 'enrichment');
+    };
+    const enrichOptions = { ...options, signal };
 
     if (isQuick) {
       const enrichConcurrency = 10;
       for (let i = 0; i < results.hosts.length; i += enrichConcurrency) {
+        if (isAborted(signal)) return cancelledResult(results);
         const batch = results.hosts.slice(i, i + enrichConcurrency);
         await Promise.all(
-          batch.map(host => this._enrichDiscoveredHostQuick(host, neighborTable, onProgress))
+          batch.map(host => this._enrichDiscoveredHostQuick(host, neighborTable, enrichProgress, enrichOptions)
+            .finally(() => { enrichedCount++; }))
         );
+        progress('', enrichPercent(), 'enrichment');
       }
     } else {
       const pingBatch = 8;
       for (let i = 0; i < results.hosts.length; i += pingBatch) {
+        if (isAborted(signal)) return cancelledResult(results);
         await Promise.all(
-          results.hosts.slice(i, i + pingBatch).map(h => this._pingHostNative(h.ip, 1000))
+          results.hosts.slice(i, i + pingBatch).map(h => this._pingHostNative(h.ip, 1000, signal))
         );
       }
 
       const enrichConcurrency = 2;
       for (let i = 0; i < results.hosts.length; i += enrichConcurrency) {
+        if (isAborted(signal)) return cancelledResult(results);
         const batch = results.hosts.slice(i, i + enrichConcurrency);
         await Promise.all(
-          batch.map(host => this._enrichDiscoveredHost(host, neighborTable, onProgress, options))
+          batch.map(host => this._enrichDiscoveredHost(host, neighborTable, enrichProgress, enrichOptions)
+            .finally(() => { enrichedCount++; }))
         );
+        progress('', enrichPercent(), 'enrichment');
       }
     }
 
-    if (onProgress && typeof onProgress === 'function') {
-      onProgress(`\nEscaneo ${isQuick ? 'rápido' : 'completo'} finalizado.\n`);
-    }
+    if (isAborted(signal)) return cancelledResult(results);
+
+    progress(`\nEscaneo ${isQuick ? 'rápido' : 'completo'} finalizado.\n`, 100, 'done');
 
     return results;
   };
+
 
 
   /**
@@ -2790,28 +4086,45 @@ methods.networkScan = async function(subnet, timeout = 1000, onProgress = null, 
    * Ping a host using the OS ping command
    * @private
    */
-methods._pingHostNative = function(ip, timeoutMs) {
+methods._pingHostNative = function(ip, timeoutMs, signal = null) {
     return new Promise((resolve) => {
+      const safeHost = sanitizeHostArg(typeof ip === 'string' ? ip : '');
+      if (!safeHost || isAborted(signal)) {
+        return resolve({ alive: false, time: null });
+      }
+      timeoutMs = clampInt(timeoutMs, 100, 60000, 1000);
+
       let command;
       let args;
 
       if (this.platform === 'win32') {
         command = 'ping';
-        args = ['-n', '1', '-w', timeoutMs.toString(), ip];
+        args = ['-n', '1', '-w', timeoutMs.toString(), safeHost];
       } else if (this.platform === 'darwin') {
         command = 'ping';
-        args = ['-c', '1', '-W', timeoutMs.toString(), ip];
+        args = ['-c', '1', '-W', timeoutMs.toString(), safeHost];
       } else {
         // Linux ping -W takes seconds, so convert timeoutMs to seconds
         const timeoutSeconds = Math.max(1, Math.round(timeoutMs / 1000));
         command = 'ping';
-        args = ['-c', '1', '-W', timeoutSeconds.toString(), ip];
+        args = ['-c', '1', '-W', timeoutSeconds.toString(), safeHost];
       }
 
       const startTime = Date.now();
       const child = spawn(command, args);
       
       let output = '';
+      let settled = false;
+      let killTimer = null;
+      let offAbort = () => {};
+      const settle = (value) => {
+        if (settled) return;
+        settled = true;
+        if (killTimer) clearTimeout(killTimer);
+        offAbort();
+        resolve(value);
+      };
+
       child.stdout.on('data', (data) => { output += data.toString(); });
       child.stderr.on('data', () => {});
 
@@ -2821,19 +4134,24 @@ methods._pingHostNative = function(ip, timeoutMs) {
         if (code === 0) {
           const isAlive = /TTL=/i.test(output) || /ttl=/i.test(output) || /time=/i.test(output) || /tiempo=/i.test(output);
           if (isAlive) {
-            resolve({ alive: true, time: duration, ttl });
+            settle({ alive: true, time: duration, ttl });
             return;
           }
         }
-        resolve({ alive: false, time: null, ttl: null });
+        settle({ alive: false, time: null, ttl: null });
       });
 
       child.on('error', () => {
-        resolve({ alive: false, time: null });
+        settle({ alive: false, time: null });
+      });
+
+      offAbort = onAbort(signal, () => {
+        try { child.kill(); } catch (e) {}
+        settle({ alive: false, time: null, ttl: null });
       });
 
       // Security timeout
-      setTimeout(() => {
+      killTimer = setTimeout(() => {
         if (!child.killed) {
           try {
             child.kill();
@@ -2844,40 +4162,62 @@ methods._pingHostNative = function(ip, timeoutMs) {
   };
 
 
+
   /**
    * Quick check on a TCP port
    * @private
    */
-methods._checkTcpPort = function(ip, port, timeoutMs) {
+methods._checkTcpPort = function(ip, port, timeoutMs, signal = null) {
     return new Promise((resolve) => {
+      if (isAborted(signal)) return resolve({ alive: false, time: null });
+
       const startTime = Date.now();
       const socket = new net.Socket();
+      let settled = false;
+      let offAbort = () => {};
+      const settle = (value) => {
+        if (settled) return;
+        settled = true;
+        offAbort();
+        resolve(value);
+      };
 
       socket.setTimeout(timeoutMs);
 
       socket.on('connect', () => {
         const time = Date.now() - startTime;
         socket.destroy();
-        resolve({ alive: true, time });
+        settle({ alive: true, time });
       });
 
       socket.on('error', (err) => {
         socket.destroy();
         if (err.code === 'ECONNREFUSED') {
-          resolve({ alive: true, time: Date.now() - startTime });
+          settle({ alive: true, time: Date.now() - startTime });
         } else {
-          resolve({ alive: false, time: null });
+          settle({ alive: false, time: null });
         }
       });
 
       socket.on('timeout', () => {
         socket.destroy();
-        resolve({ alive: false, time: null });
+        settle({ alive: false, time: null });
       });
 
-      socket.connect(port, ip);
+      offAbort = onAbort(signal, () => {
+        socket.destroy();
+        settle({ alive: false, time: null });
+      });
+
+      try {
+        socket.connect(port, ip);
+      } catch {
+        socket.destroy();
+        settle({ alive: false, time: null });
+      }
     });
   };
+
 
 
   /**
@@ -2885,25 +4225,50 @@ methods._checkTcpPort = function(ip, port, timeoutMs) {
    * @private
    */
 methods._quickPing = function(ip, timeout, options = {}) {
+    const signal = getSignal(options);
+    const icmpOnly = !!(options && options.icmpOnly);
+
+    if (isAborted(signal)) {
+      return Promise.resolve({ alive: false, time: null });
+    }
+
+    // Solo ICMP: sin sondas TCP
+    if (icmpOnly) {
+      return this._pingHostNative(ip, timeout, signal).then(res => (
+        res && res.alive ? res : { alive: false, time: null }
+      ));
+    }
+
     if (options.fast) {
       return new Promise((resolve) => {
         let settled = false;
+        let offAbort = () => {};
         const finishAlive = (result) => {
           if (settled || !result?.alive) return;
           settled = true;
           clearTimeout(timer);
+          offAbort();
           resolve(result);
         };
         const timer = setTimeout(() => {
           if (!settled) {
             settled = true;
+            offAbort();
             resolve({ alive: false, time: null });
           }
         }, timeout);
 
-        this._pingHostNative(ip, timeout).then(finishAlive);
+        offAbort = onAbort(signal, () => {
+          if (!settled) {
+            settled = true;
+            clearTimeout(timer);
+            resolve({ alive: false, time: null });
+          }
+        });
+
+        this._pingHostNative(ip, timeout, signal).then(finishAlive);
         [80, 443, 445, 135].forEach((port) => {
-          this._checkTcpPort(ip, port, Math.min(timeout, 320)).then(finishAlive);
+          this._checkTcpPort(ip, port, Math.min(timeout, 320), signal).then(finishAlive);
         });
       });
     }
@@ -2918,14 +4283,14 @@ methods._quickPing = function(ip, timeout, options = {}) {
         }
       };
 
-      const icmpPromise = this._pingHostNative(ip, timeout).then(res => {
+      const icmpPromise = this._pingHostNative(ip, timeout, signal).then(res => {
         done(res);
         return res;
       });
 
       const commonPorts = [80, 443, 22, 135, 445, 5357];
       const tcpPromises = commonPorts.map(port => {
-        return this._checkTcpPort(ip, port, timeout).then(res => {
+        return this._checkTcpPort(ip, port, timeout, signal).then(res => {
           done(res);
           return res;
         });

@@ -1,0 +1,386 @@
+/* ==========================================================================
+   Network Tools — Web / TLS (SSL, cabeceras HTTP, redirecciones, auditoría)
+   Solo consume tokens --nt-*. Todo cuelga de .nt-tool .nt-web-*.
+   El tono semántico se fija con .nt-web-tone--{success|warning|danger|info|accent|muted}
+   y se lee como var(--nt-web-tone) (bordes, medidores, anillos).
+   ========================================================================== */
+
+.nt-tool .nt-web-tone--success { --nt-web-tone: var(--nt-color-success); }
+.nt-tool .nt-web-tone--warning { --nt-web-tone: var(--nt-color-warning); }
+.nt-tool .nt-web-tone--danger { --nt-web-tone: var(--nt-color-danger); }
+.nt-tool .nt-web-tone--info { --nt-web-tone: var(--nt-color-info); }
+.nt-tool .nt-web-tone--accent { --nt-web-tone: var(--nt-color-accent); }
+.nt-tool .nt-web-tone--muted { --nt-web-tone: var(--nt-color-text-subtle); }
+
+/* --- Rejillas de composición -------------------------------------------- */
+.nt-tool .nt-web-split {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: var(--nt-space-4);
+}
+
+.nt-tool .nt-web-split > * {
+  min-width: 0;
+}
+
+.nt-tool .nt-web-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nt-space-3);
+  min-width: 0;
+}
+
+.nt-tool .nt-web-card--tone {
+  border-left: 3px solid var(--nt-web-tone, var(--nt-color-border-strong));
+}
+
+.nt-tool .nt-web-subhead {
+  margin: 0 0 var(--nt-space-2);
+  font-size: var(--nt-text-xs);
+  font-weight: var(--nt-weight-semibold);
+  letter-spacing: var(--nt-tracking-caps);
+  text-transform: uppercase;
+  color: var(--nt-color-text-subtle);
+}
+
+.nt-tool .nt-web-muted {
+  color: var(--nt-color-text-subtle);
+  font-size: var(--nt-text-sm);
+}
+
+/* --- Gauge circular (SVG, sin degradados) ------------------------------- */
+.nt-tool .nt-web-gauge {
+  display: flex;
+  align-items: center;
+  gap: var(--nt-space-4);
+  color: var(--nt-web-tone, var(--nt-color-accent));
+}
+
+.nt-tool .nt-web-ring {
+  position: relative;
+  flex: none;
+  width: 72px;
+  height: 72px;
+  color: var(--nt-web-tone, var(--nt-color-accent));
+}
+
+.nt-tool .nt-web-ring svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.nt-tool .nt-web-ring__track {
+  fill: none;
+  stroke: var(--nt-color-border);
+  stroke-width: 6;
+}
+
+.nt-tool .nt-web-ring__value {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 6;
+  stroke-linecap: round;
+  transition: stroke-dashoffset var(--nt-duration-slow) var(--nt-ease-standard);
+}
+
+.nt-tool .nt-web-ring__num {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: var(--nt-text-lg);
+  font-weight: var(--nt-weight-semibold);
+}
+
+.nt-tool .nt-web-grade {
+  font-size: var(--nt-text-2xl);
+  font-weight: var(--nt-weight-semibold);
+  line-height: var(--nt-leading-tight);
+  cursor: help;
+}
+
+.nt-tool .nt-web-grade--sm {
+  font-size: var(--nt-text-lg);
+}
+
+.nt-tool .nt-web-gauge__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.nt-tool .nt-web-gauge__sub {
+  font-size: var(--nt-text-xs);
+  color: var(--nt-color-text-subtle);
+}
+
+/* --- Medidor lineal ------------------------------------------------------ */
+.nt-tool .nt-web-bd {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nt-space-2);
+}
+
+.nt-tool .nt-web-bd__row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.nt-tool .nt-web-bd__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--nt-space-2);
+  font-size: var(--nt-text-xs);
+  font-weight: var(--nt-weight-semibold);
+}
+
+.nt-tool .nt-web-bd__head span:first-child {
+  cursor: help;
+}
+
+.nt-tool .nt-web-bd__hint {
+  font-size: var(--nt-text-xs);
+  color: var(--nt-color-text-subtle);
+}
+
+.nt-tool .nt-web-meter {
+  height: 4px;
+  overflow: hidden;
+  border-radius: var(--nt-radius-full);
+  background: var(--nt-color-border);
+  color: var(--nt-web-tone, var(--nt-color-accent));
+}
+
+.nt-tool .nt-web-meter > span {
+  display: block;
+  height: 100%;
+  background: currentColor;
+}
+
+/* --- Elementos de lista con tono ---------------------------------------- */
+.nt-tool .nt-web-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nt-space-2);
+  min-width: 0;
+}
+
+.nt-tool .nt-web-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--nt-space-2);
+}
+
+.nt-tool .nt-web-item {
+  min-width: 0;
+  padding: var(--nt-space-2) var(--nt-space-3);
+  border: 1px solid var(--nt-color-border);
+  border-left: 3px solid var(--nt-web-tone, var(--nt-color-border-strong));
+  border-radius: var(--nt-radius-md);
+  background: color-mix(in srgb, var(--nt-web-tone, transparent) 7%, var(--nt-color-surface-1));
+}
+
+.nt-tool .nt-web-item__head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--nt-space-2);
+}
+
+.nt-tool .nt-web-item__title {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--nt-text-sm);
+  font-weight: var(--nt-weight-semibold);
+  word-break: break-word;
+}
+
+.nt-tool .nt-web-item__title--mono {
+  font-family: var(--nt-font-mono);
+}
+
+.nt-tool .nt-web-item__text {
+  margin-top: 2px;
+  font-size: var(--nt-text-sm);
+  color: var(--nt-color-text-muted);
+  line-height: var(--nt-leading-normal);
+  word-break: break-word;
+}
+
+.nt-tool .nt-web-item__hint {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--nt-space-1-5);
+  margin-top: var(--nt-space-1);
+  font-size: var(--nt-text-xs);
+  font-style: italic;
+}
+
+.nt-tool .nt-web-item__hint > svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+.nt-tool .nt-web-value {
+  font-family: var(--nt-font-mono);
+  font-size: var(--nt-text-xs);
+  color: var(--nt-color-text-muted);
+  word-break: break-all;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.nt-tool .nt-web-flags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--nt-space-1-5);
+  margin-top: var(--nt-space-1-5);
+}
+
+.nt-tool .nt-web-sub-label {
+  margin: var(--nt-space-3) 0 var(--nt-space-1-5);
+  font-size: var(--nt-text-sm);
+  font-weight: var(--nt-weight-semibold);
+}
+
+.nt-tool .nt-web-chip-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--nt-space-1);
+}
+
+.nt-tool .nt-web-chip-label small {
+  font-size: var(--nt-text-xs);
+  font-weight: var(--nt-weight-semibold);
+  opacity: 0.85;
+}
+
+/* --- Cadena de redirecciones -------------------------------------------- */
+.nt-tool .nt-web-hops {
+  display: flex;
+  flex-direction: column;
+}
+
+.nt-tool .nt-web-hop {
+  position: relative;
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  gap: var(--nt-space-3);
+  padding-bottom: var(--nt-space-4);
+}
+
+.nt-tool .nt-web-hop::before {
+  content: '';
+  position: absolute;
+  left: 11px;
+  top: 28px;
+  bottom: var(--nt-space-1);
+  width: 1px;
+  background: var(--nt-color-border-strong);
+}
+
+.nt-tool .nt-web-hop:last-child {
+  padding-bottom: 0;
+}
+
+.nt-tool .nt-web-hop:last-child::before {
+  display: none;
+}
+
+.nt-tool .nt-web-hop__idx {
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--nt-web-tone, var(--nt-color-border-strong));
+  border-radius: var(--nt-radius-full);
+  background: color-mix(in srgb, var(--nt-web-tone, transparent) 14%, var(--nt-color-surface-1));
+  color: var(--nt-web-tone, var(--nt-color-text-muted));
+  font-size: var(--nt-text-xs);
+  font-weight: var(--nt-weight-semibold);
+}
+
+.nt-tool .nt-web-hop__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nt-space-1);
+  min-width: 0;
+}
+
+.nt-tool .nt-web-hop__line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--nt-space-2);
+}
+
+.nt-tool .nt-web-hop__url {
+  font-family: var(--nt-font-mono);
+  font-size: var(--nt-text-sm);
+  word-break: break-all;
+}
+
+.nt-tool .nt-web-hop__loc {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--nt-space-1-5);
+  font-family: var(--nt-font-mono);
+  font-size: var(--nt-text-xs);
+  color: var(--nt-color-accent);
+  word-break: break-all;
+}
+
+.nt-tool .nt-web-hop__loc > svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+.nt-tool .nt-web-hop__time {
+  font-family: var(--nt-font-mono);
+  font-size: var(--nt-text-sm);
+  color: var(--nt-color-text-muted);
+  white-space: nowrap;
+}
+
+/* --- Editor clave / valor ----------------------------------------------- */
+.nt-tool .nt-web-kvedit {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nt-space-2);
+}
+
+.nt-tool .nt-web-kvedit__row {
+  display: grid;
+  grid-template-columns: minmax(120px, 1fr) minmax(160px, 2fr) auto;
+  gap: var(--nt-space-2);
+  align-items: center;
+}
+
+.nt-tool.nt-tool--compact .nt-web-kvedit__row {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.nt-tool.nt-tool--compact .nt-web-kvedit__row > :nth-child(2) {
+  grid-column: 1;
+}
+
+.nt-tool .nt-web-kvedit__foot {
+  display: flex;
+  align-items: center;
+  gap: var(--nt-space-3);
+}
+
+/* --- Selector de User-Agent --------------------------------------------- */
+.nt-tool .nt-web-ua-preview {
+  font-family: var(--nt-font-mono);
+  font-size: var(--nt-text-xs);
+  color: var(--nt-color-text-subtle);
+  word-break: break-all;
+}

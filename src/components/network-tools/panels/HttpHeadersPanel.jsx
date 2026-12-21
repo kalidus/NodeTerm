@@ -1,524 +1,321 @@
-import React, { useState } from 'react';
-import { InputText } from 'primereact/inputtext';
-import { Button } from 'primereact/button';
-import { Badge } from 'primereact/badge';
-import NetworkToolHeader from '../common/NetworkToolHeader';
-import { findToolMetadata, getResultBoxStyle } from '../toolRegistry';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import Button from '../../ui/Button';
+import Badge from '../../ui/Badge';
+import { findToolMetadata } from '../toolRegistry';
 import { httpHeadersReportService } from '../../../services/reports/HttpHeadersReportService';
 import { useNetworkToolHistory } from '../../../hooks/useNetworkToolHistory';
+import {
+  ToolPage,
+  ToolQueryBar,
+  ToolAdvanced,
+  ToolField,
+  ToolInput,
+  ToolNumber,
+  ToolSelect,
+  ToolSwitch,
+  ToolResultHead,
+  ToolSection,
+  ToolKeyValue,
+  ToolTable,
+  ToolAlert,
+  ToolEmpty,
+  CopyButton,
+  useToolRun,
+  useToolOptions
+} from '../kit';
+import UserAgentField, { resolveUserAgent } from './web/UserAgentField';
+import HeadersEditor, { hasHeaders, headersToObject } from './web/HeadersEditor';
+import {
+  badgeVariant,
+  exportPdfReport,
+  hostFromUrl,
+  normalizeUrl,
+  ratioTone,
+  safeName,
+  statusTone,
+  todayStamp,
+  useNotice
+} from './web/webUtils';
+import '../../../styles/components/network-tools-web.css';
 
-async function copyText(value) {
-  if (!value) return false;
-  try {
-    if (window?.electron?.clipboard?.writeText) {
-      await window.electron.clipboard.writeText(value);
-      return true;
-    }
-  } catch (_) {
-    /* fallback */
+const DEFAULTS = {
+  method: 'HEAD',
+  followRedirects: true,
+  maxRedirects: 6,
+  timeout: 10,
+  verifyTls: false,
+  uaPreset: 'nodeterm',
+  uaCustom: '',
+  headers: []
+};
+
+/** Solo se envían las opciones que difieren del comportamiento actual. */
+const buildPayload = (url, o) => {
+  const payload = { url };
+  if (o.method && o.method !== DEFAULTS.method) payload.method = o.method;
+  if (o.followRedirects === false) payload.followRedirects = false;
+  if (o.followRedirects !== false && o.maxRedirects != null && o.maxRedirects !== DEFAULTS.maxRedirects) {
+    payload.maxRedirects = o.maxRedirects;
   }
-  try {
-    if (navigator?.clipboard?.writeText) {
-      await navigator.clipboard.writeText(value);
-      return true;
-    }
-  } catch (_) {
-    return false;
-  }
-  return false;
-}
+  if (o.timeout && o.timeout !== DEFAULTS.timeout) payload.timeout = Math.round(o.timeout * 1000);
+  if (o.verifyTls) payload.verifyTls = true;
+  const ua = resolveUserAgent(o.uaPreset, o.uaCustom);
+  if (ua) payload.userAgent = ua;
+  if (hasHeaders(o.headers)) payload.headers = headersToObject(o.headers);
+  return payload;
+};
 
-function hostFromUrl(url) {
-  try {
-    return new URL(url).hostname || 'host';
-  } catch {
-    return String(url || 'host').replace(/[^a-z0-9.-]+/gi, '-');
-  }
-}
+const isHeadersError = (r) => !r || (r.success === false && !r.statusCode);
 
-function scoreColor(present, total) {
-  if (!total) return '#94a3b8';
-  const ratio = present / total;
-  if (ratio >= 0.85) return '#22c55e';
-  if (ratio >= 0.6) return '#f59e0b';
-  return '#ef4444';
-}
-
-const StatusChip = ({ present }) => (
-  <span
-    style={{
-      display: 'inline-block',
-      flexShrink: 0,
-      fontSize: '0.62rem',
-      fontWeight: 700,
-      letterSpacing: '0.03em',
-      padding: '0.08rem 0.4rem',
-      borderRadius: '999px',
-      background: present ? 'rgba(34, 197, 94, 0.18)' : 'rgba(245, 158, 11, 0.18)',
-      color: present ? '#86efac' : '#fbbf24',
-      border: present
-        ? '1px solid rgba(34, 197, 94, 0.35)'
-        : '1px solid rgba(245, 158, 11, 0.35)',
-      whiteSpace: 'nowrap'
-    }}
-  >
-    {present ? 'Presente' : 'Ausente'}
-  </span>
-);
-
-const HttpHeadersPanel = ({ isMobile = false }) => {
+const HttpHeadersPanel = ({ isMobile = false, views = null }) => {
   const tool = findToolMetadata('http-headers');
   const history = useNetworkToolHistory('http-headers');
-  const [httpHeadersUrl, setHttpHeadersUrl] = useState('');
-  const [loading, setLoading] = useState(false);
+  const run = useToolRun({ tool: 'http-headers', channel: 'network-tools:http-headers', history });
+  const { options, set, reset, changed } = useToolOptions('http-headers', DEFAULTS);
+  const { notice, notify, clear: clearNotice } = useNotice();
+  const [url, setUrl] = useState('');
+  const [urlError, setUrlError] = useState(false);
   const [exportingPdf, setExportingPdf] = useState(false);
-  const [result, setResult] = useState(null);
-  const [error, setError] = useState(null);
-  const [actionMessage, setActionMessage] = useState(null);
-  const [actionOk, setActionOk] = useState(true);
 
-  const notify = (ok, okText, failText) => {
-    setActionOk(Boolean(ok));
-    setActionMessage(ok ? okText : (failText || 'No se pudo completar la accion'));
-    setTimeout(() => setActionMessage(null), 2200);
-  };
+  const mountedRef = useRef(true);
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => { mountedRef.current = false; };
+  }, []);
 
-  const executeHttpHeaders = async (overrides) => {
-    let url = String(overrides?.url ?? httpHeadersUrl).trim();
-    if (!url) {
-      setError('Por favor, introduce una URL.');
+  const execute = async (overrides) => {
+    const target = normalizeUrl(overrides?.url ?? url);
+    if (!target) {
+      setUrlError(true);
       return;
     }
-    if (!/^https?:\/\//i.test(url)) {
-      url = `https://${url}`;
-    }
-    setHttpHeadersUrl(url);
-
-    setLoading(true);
-    setError(null);
-    setResult(null);
-    setActionMessage(null);
-
-    try {
-      const ipc = window?.electron?.ipcRenderer;
-      if (!ipc) throw new Error('IPC no disponible');
-
-      const response = await ipc.invoke('network-tools:http-headers', {
-        url
-      });
-
-      if (!response) {
-        setError('No se recibieron cabeceras HTTP de la URL.');
-        return;
-      }
-
-      const failedWithoutStatus = response.success === false && !response.statusCode;
-      if (failedWithoutStatus) {
-        setError(response.error || 'No se pudieron obtener las cabeceras HTTP.');
-        setResult(null);
-        history.record({
-          target: url,
-          params: { url },
-          result: response,
-          summary: 'Error'
-        });
-        return;
-      }
-
-      setResult(response);
-      history.record({
-        target: url,
-        params: { url },
-        result: response,
-        summary: response.statusCode ? `HTTP ${response.statusCode}` : 'Headers'
-      });
-    } catch (err) {
-      setError(err.message || 'Error al analizar cabeceras HTTP');
-    } finally {
-      setLoading(false);
-    }
+    setUrl(target);
+    setUrlError(false);
+    clearNotice();
+    const eff = overrides ? { ...options, ...overrides } : options;
+    await run.execute(buildPayload(target, eff), {
+      target,
+      historyParams: { url: target },
+      summary: (r) => (r.statusCode ? `HTTP ${r.statusCode}` : 'Headers'),
+      isError: isHeadersError
+    });
   };
 
-  const clearResults = () => {
-    setResult(null);
-    setError(null);
-    setActionMessage(null);
-  };
-
-  const handleCopyJson = async () => {
-    const ok = await copyText(JSON.stringify(result, null, 2));
-    notify(ok, 'Informe JSON copiado', 'No se pudo copiar el JSON');
-  };
+  const result = run.result;
 
   const handleExportPdf = async () => {
     if (!result) return;
     setExportingPdf(true);
-    try {
-      const html = httpHeadersReportService.createHtml({
-        ...result,
-        generatedAt: new Date().toISOString()
-      });
-      const safeHost = hostFromUrl(result.finalUrl || result.url).replace(/[^a-z0-9.-]+/gi, '-');
-      const name = `http-headers-${safeHost}-${new Date().toISOString().slice(0, 10)}.pdf`;
-      const ipc = window?.electron?.ipcRenderer;
-      if (!ipc) throw new Error('IPC no disponible');
-      const res = await ipc.invoke('network-tools:save-report-pdf', {
-        html,
-        suggestedName: name,
-        title: 'Guardar informe HTTP Headers (PDF)'
-      });
-      if (res?.success) notify(true, 'Informe PDF exportado');
-      else if (res?.error && res.error !== 'Operacion cancelada.' && res.error !== 'Operación cancelada.') {
-        notify(false, null, res.error);
-      }
-    } catch (err) {
-      notify(false, null, err.message || 'No se pudo exportar PDF');
-    } finally {
+    const html = httpHeadersReportService.createHtml({ ...result, generatedAt: new Date().toISOString() });
+    const res = await exportPdfReport({
+      html,
+      suggestedName: `http-headers-${safeName(hostFromUrl(result.finalUrl || result.url))}-${todayStamp()}.pdf`,
+      title: 'Guardar informe HTTP Headers (PDF)'
+    });
+    if (mountedRef.current) {
       setExportingPdf(false);
+      if (res.ok) notify(true, 'Informe PDF exportado');
+      else if (!res.cancelled) notify(false, null, res.error);
     }
   };
 
-  const resultBoxStyle = getResultBoxStyle(isMobile);
-  const securityEntries = Object.entries(result?.securityHeaders || {});
-  const headerEntries = Object.entries(result?.headers || {});
+  const securityEntries = useMemo(() => Object.entries(result?.securityHeaders || {}), [result]);
+  const headerRows = useMemo(
+    () => Object.entries(result?.headers || {}).map(([name, value]) => ({ name, value: String(value) })),
+    [result]
+  );
   const presentCount = securityEntries.filter(([, value]) => Boolean(value)).length;
   const totalCount = securityEntries.length;
-  const securityScoreColor = scoreColor(presentCount, totalCount);
+
+  const headerColumns = useMemo(() => [
+    {
+      field: 'name',
+      header: 'Cabecera',
+      sortable: true,
+      width: '220px',
+      body: (r) => <span className="nt-tone--accent" style={{ wordBreak: 'break-all' }}>{r.name}</span>
+    },
+    {
+      field: 'value',
+      header: 'Valor',
+      mono: true,
+      style: { wordBreak: 'break-word', overflowWrap: 'anywhere' }
+    }
+  ], []);
+
+  const query = (
+    <>
+      {views}
+      <ToolQueryBar
+        onRun={() => execute()}
+        running={run.running}
+        runLabel="Analizar"
+        runningLabel="Analizando…"
+        runIcon="FileSearch"
+      >
+        <ToolField label="URL" grow>
+          <ToolInput
+            value={url}
+            onChange={(v) => { setUrl(v); setUrlError(false); }}
+            placeholder="https://ejemplo.com"
+            error={urlError}
+            autoFocus
+          />
+        </ToolField>
+        <ToolField label="Método" width="120px">
+          <ToolSelect
+            value={options.method}
+            onChange={(v) => set('method', v)}
+            options={[
+              { label: 'HEAD', value: 'HEAD' },
+              { label: 'GET', value: 'GET' }
+            ]}
+          />
+        </ToolField>
+      </ToolQueryBar>
+    </>
+  );
+
+  const advanced = (
+    <ToolAdvanced toolId="http-headers" changed={changed} onReset={reset}>
+      <ToolField label="Timeout (s)">
+        <ToolNumber value={options.timeout} onChange={(v) => set('timeout', v ?? DEFAULTS.timeout)} min={1} max={120} />
+      </ToolField>
+      <ToolField label="Máx. redirecciones" hint="Solo si se siguen redirecciones">
+        <ToolNumber
+          value={options.maxRedirects}
+          onChange={(v) => set('maxRedirects', v ?? DEFAULTS.maxRedirects)}
+          min={0}
+          max={20}
+          disabled={!options.followRedirects}
+        />
+      </ToolField>
+      <UserAgentField
+        preset={options.uaPreset}
+        custom={options.uaCustom}
+        onPreset={(v) => set('uaPreset', v)}
+        onCustom={(v) => set('uaCustom', v)}
+      />
+      <ToolSwitch
+        checked={options.followRedirects}
+        onChange={(v) => set('followRedirects', v)}
+        label="Seguir redirecciones"
+        hint="Analiza la respuesta final de la cadena"
+      />
+      <ToolSwitch
+        checked={options.verifyTls}
+        onChange={(v) => set('verifyTls', v)}
+        label="Verificar certificado TLS"
+        hint="Falla si el certificado no es confiable"
+      />
+      <HeadersEditor rows={options.headers} onChange={(rows) => set('headers', rows)} />
+    </ToolAdvanced>
+  );
+
+  const actions = result ? (
+    <>
+      <CopyButton text={() => JSON.stringify(result, null, 2)} title="Copiar informe JSON" />
+      <Button variant="ghost" size="sm" iconOnly icon="FileDown" title="Exportar PDF" onClick={handleExportPdf} loading={exportingPdf} />
+      <Button variant="ghost" size="sm" iconOnly icon="Trash2" title="Limpiar resultados" onClick={() => { run.reset(); clearNotice(); }} />
+    </>
+  ) : null;
+
+  const statusOk = result?.statusCode != null && result.statusCode < 400;
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0 }}>
-      <NetworkToolHeader
-        tool={tool}
-        isMobile={isMobile}
-        history={history}
-        onViewHistory={(entry) => {
-          setHttpHeadersUrl(entry.params.url || entry.target);
-          setError(null);
-          setResult(entry.result || null);
-          setActionMessage(null);
-        }}
-        onRerunHistory={(entry) => executeHttpHeaders(entry.params)}
-        extraActions={
-          result && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
-              <Button
-                icon="pi pi-copy"
-                className="p-button-text p-button-sm p-button-secondary"
-                tooltip="Copiar JSON"
-                onClick={handleCopyJson}
-                style={{ padding: '0.35rem 0.5rem' }}
-              />
-              <Button
-                icon={exportingPdf ? 'pi pi-spin pi-spinner' : 'pi pi-file-pdf'}
-                className="p-button-text p-button-sm p-button-secondary"
-                tooltip="Exportar PDF"
-                onClick={handleExportPdf}
-                disabled={exportingPdf}
-                style={{ padding: '0.35rem 0.5rem' }}
-              />
-              <Button
-                icon="pi pi-trash"
-                className="p-button-text p-button-sm p-button-secondary"
-                tooltip="Limpiar resultados"
-                onClick={clearResults}
-                style={{ padding: '0.35rem 0.5rem' }}
-              />
-            </div>
-          )
-        }
-      >
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '0.5rem',
-            background: 'linear-gradient(135deg, rgba(239, 68, 68, 0.12) 0%, rgba(239, 68, 68, 0.04) 100%)',
-            padding: '0.5rem 0.75rem',
-            borderRadius: '8px',
-            border: '1.5px solid rgba(239, 68, 68, 0.35)',
-            width: 'fit-content',
-            maxWidth: '100%',
-            boxShadow: '0 2px 12px rgba(239, 68, 68, 0.15)',
-            flexWrap: isMobile ? 'wrap' : 'nowrap'
-          }}
-        >
-          <span style={{ color: '#ef4444', fontSize: '0.78rem', fontWeight: '600', whiteSpace: 'nowrap' }}>
-            URL:
-          </span>
-          <InputText
-            value={httpHeadersUrl}
-            onChange={(e) => setHttpHeadersUrl(e.target.value)}
-            placeholder="https://ejemplo.com"
-            style={{
-              width: isMobile ? '100%' : '280px',
-              background: 'rgba(255,255,255,0.08)',
-              border: '1px solid rgba(239, 68, 68, 0.3)',
-              borderRadius: '6px',
-              color: 'var(--text-color)',
-              padding: '0.35rem 0.5rem',
-              fontSize: '0.8rem',
-              height: '30px'
-            }}
-            onKeyDown={(e) => e.key === 'Enter' && executeHttpHeaders()}
+    <ToolPage
+      tool={tool}
+      isMobile={isMobile}
+      history={history}
+      onViewHistory={(entry) => {
+        setUrl(entry.params?.url || entry.target);
+        clearNotice();
+        run.reset();
+        run.setResult(entry.result || null);
+      }}
+      onRerunHistory={(entry) => execute(entry.params)}
+      actions={actions}
+      query={query}
+      advanced={advanced}
+      run={run}
+      runLabel={url.trim()}
+    >
+      {notice ? <ToolAlert tone={notice.tone} onClose={clearNotice}>{notice.text}</ToolAlert> : null}
+
+      {!result && !run.running && run.status !== 'error' ? (
+        <ToolEmpty
+          icon="FileText"
+          title="Inspecciona las cabeceras de respuesta"
+          description="Introduce una URL HTTP/HTTPS para ver sus cabeceras y evaluar las de seguridad. En opciones avanzadas puedes cambiar el método, el User-Agent o añadir cabeceras."
+        />
+      ) : null}
+
+      {result ? (
+        <>
+          <ToolResultHead
+            icon={statusOk ? 'CircleCheck' : 'CircleX'}
+            tone={statusOk ? 'success' : 'danger'}
+            title={result.statusCode != null ? `HTTP ${result.statusCode}` : 'HTTP'}
+            badges={[
+              result.statusCode != null
+                ? { label: result.statusMessage || (statusOk ? 'OK' : 'Error'), tone: badgeVariant(statusTone(result.statusCode)) }
+                : null,
+              result.method ? { label: result.method, tone: 'neutral' } : null,
+              totalCount > 0
+                ? { label: `${presentCount}/${totalCount} seguridad`, tone: badgeVariant(ratioTone(presentCount, totalCount)) }
+                : null
+            ]}
+            meta={result.timing?.responseTime != null ? `${result.timing.responseTime} ms` : null}
           />
-          <Button
-            label={loading ? 'Analizando...' : 'Analizar'}
-            icon={loading ? 'pi pi-spin pi-spinner' : 'pi pi-file'}
-            onClick={executeHttpHeaders}
-            disabled={loading}
-            style={{
-              background: 'linear-gradient(135deg, #ef4444 0%, #dc2626 100%)',
-              border: 'none',
-              borderRadius: '6px',
-              padding: '0.35rem 0.75rem',
-              height: '30px',
-              fontSize: '0.75rem',
-              fontWeight: '600',
-              boxShadow: '0 2px 8px rgba(239, 68, 68, 0.3)'
-            }}
-          />
-        </div>
-      </NetworkToolHeader>
 
-      <div style={{ flex: 1, overflowY: 'auto', padding: '1rem', background: 'rgba(0,0,0,0.1)' }}>
-        {error && (
-          <div style={{ marginBottom: '1rem', padding: '0.75rem', background: 'rgba(239, 68, 68, 0.15)', border: '1px solid rgba(239, 68, 68, 0.3)', borderRadius: '6px', color: '#ef4444' }}>
-            <strong>Error:</strong> {error}
-          </div>
-        )}
+          {result.error ? <ToolAlert tone="danger" title="Error:">{result.error}</ToolAlert> : null}
 
-        {!result && !loading && !error && (
-          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '3rem', color: 'var(--text-color-secondary)' }}>
-            <i className="pi pi-file" style={{ fontSize: '2.5rem', marginBottom: '1rem', opacity: 0.4, color: '#ef4444' }} />
-            <span>Introduce una URL HTTP/HTTPS para inspeccionar sus cabeceras de respuesta y evaluar las directivas de seguridad.</span>
-          </div>
-        )}
+          {result.finalUrl && result.finalUrl !== result.url ? (
+            <ToolKeyValue
+              rows={[
+                { label: 'URL solicitada', value: result.url, mono: true, copy: true },
+                { label: 'URL final', value: result.finalUrl, mono: true, copy: true }
+              ]}
+            />
+          ) : null}
 
-        {result && (
-          <div style={{ ...resultBoxStyle, fontFamily: 'inherit' }}>
-            {actionMessage && (
-              <div style={{
-                marginBottom: '0.65rem',
-                padding: '0.4rem 0.65rem',
-                borderRadius: '6px',
-                background: actionOk ? 'rgba(34, 197, 94, 0.15)' : 'rgba(239, 68, 68, 0.15)',
-                border: actionOk ? '1px solid rgba(34, 197, 94, 0.35)' : '1px solid rgba(239, 68, 68, 0.35)',
-                color: actionOk ? '#86efac' : '#fca5a5',
-                fontSize: '0.78rem'
-              }}>
-                {actionMessage}
-              </div>
-            )}
-
-            <div style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: '0.6rem',
-              flexWrap: 'wrap',
-              marginBottom: '0.75rem'
-            }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap', minWidth: 0 }}>
-                <strong style={{ fontSize: '0.9rem' }}>
-                  {result.statusCode != null ? `HTTP ${result.statusCode}` : 'HTTP'}
-                </strong>
-                {result.statusCode != null && (
-                  <Badge
-                    value={result.statusMessage || (result.statusCode < 400 ? 'OK' : 'Error')}
-                    severity={result.statusCode < 400 ? 'success' : 'danger'}
-                  />
-                )}
-                {result.method && (
-                  <span style={{
-                    fontSize: '0.7rem',
-                    fontWeight: 600,
-                    color: 'var(--text-color-secondary)',
-                    background: 'rgba(255,255,255,0.06)',
-                    border: '1px solid rgba(255,255,255,0.08)',
-                    borderRadius: '999px',
-                    padding: '0.08rem 0.45rem'
-                  }}>
-                    {result.method}
-                  </span>
-                )}
-                {result.timing?.responseTime != null && (
-                  <span style={{ color: 'var(--text-color-secondary)', fontSize: '0.75rem' }}>
-                    {result.timing.responseTime}ms
-                  </span>
-                )}
-              </div>
-              {totalCount > 0 && (
-                <span style={{
-                  fontSize: '0.78rem',
-                  fontWeight: 700,
-                  color: securityScoreColor,
-                  background: `${securityScoreColor}18`,
-                  border: `1px solid ${securityScoreColor}55`,
-                  borderRadius: '999px',
-                  padding: '0.12rem 0.55rem',
-                  whiteSpace: 'nowrap'
-                }}>
-                  {presentCount}/{totalCount} seguridad
-                </span>
-              )}
-            </div>
-
-            {result.finalUrl && result.finalUrl !== result.url && (
-              <div style={{
-                fontSize: '0.72rem',
-                color: 'var(--text-color-secondary)',
-                marginBottom: '0.65rem',
-                wordBreak: 'break-all'
-              }}>
-                URL final: {result.finalUrl}
-              </div>
-            )}
-
-            {result.error && (
-              <div style={{
-                marginBottom: '0.75rem',
-                padding: '0.5rem 0.65rem',
-                background: 'rgba(239, 68, 68, 0.1)',
-                borderRadius: '6px',
-                color: '#ef4444',
-                fontSize: '0.78rem'
-              }}>
-                <strong>Error:</strong> {result.error}
-              </div>
-            )}
-
-            <div style={{
-              marginBottom: '0.4rem',
-              fontWeight: 700,
-              fontSize: '0.78rem',
-              color: 'rgba(255,255,255,0.88)'
-            }}>
-              Cabeceras de seguridad
-            </div>
+          <ToolSection title="Cabeceras de seguridad">
             {securityEntries.length === 0 ? (
-              <div style={{ color: 'var(--text-color-secondary)', fontSize: '0.75rem', marginBottom: '0.65rem' }}>
-                No hay cabeceras de seguridad para mostrar.
-              </div>
+              <span className="nt-web-muted">No hay cabeceras de seguridad para mostrar.</span>
             ) : (
-              <div style={{
-                display: 'grid',
-                gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr',
-                gap: '0.4rem',
-                marginBottom: '0.85rem'
-              }}>
+              <div className="nt-web-grid">
                 {securityEntries.map(([key, value]) => {
                   const present = Boolean(value);
                   return (
                     <div
                       key={key}
+                      className={`nt-web-item nt-web-tone--${present ? 'success' : 'warning'}`}
                       title={present ? String(value) : `${key} ausente`}
-                      style={{
-                        padding: '0.4rem 0.5rem',
-                        borderRadius: '6px',
-                        background: 'rgba(255,255,255,0.035)',
-                        border: '1px solid rgba(255,255,255,0.08)',
-                        borderLeft: `3px solid ${present ? '#22c55e' : '#f59e0b'}`,
-                        minWidth: 0
-                      }}
                     >
-                      <div style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        gap: '0.4rem',
-                        marginBottom: present ? '0.2rem' : 0
-                      }}>
-                        <span style={{
-                          fontSize: '0.74rem',
-                          fontWeight: 600,
-                          color: 'rgba(255,255,255,0.92)',
-                          overflow: 'hidden',
-                          textOverflow: 'ellipsis',
-                          whiteSpace: 'nowrap'
-                        }}>
-                          {key}
-                        </span>
-                        <StatusChip present={present} />
+                      <div className="nt-web-item__head">
+                        <span className="nt-web-item__title">{key}</span>
+                        <Badge variant={present ? 'success' : 'warning'}>{present ? 'Presente' : 'Ausente'}</Badge>
                       </div>
-                      {present && (
-                        <div style={{
-                          fontSize: '0.68rem',
-                          color: 'var(--text-color-secondary)',
-                          lineHeight: 1.35,
-                          overflow: 'hidden',
-                          display: '-webkit-box',
-                          WebkitLineClamp: 2,
-                          WebkitBoxOrient: 'vertical',
-                          wordBreak: 'break-all'
-                        }}>
-                          {String(value)}
-                        </div>
-                      )}
+                      {present ? <div className="nt-web-value">{String(value)}</div> : null}
                     </div>
                   );
                 })}
               </div>
             )}
+          </ToolSection>
 
-            <div style={{
-              marginBottom: '0.4rem',
-              fontWeight: 700,
-              fontSize: '0.78rem',
-              color: 'rgba(255,255,255,0.88)'
-            }}>
-              Todas las cabeceras HTTP
-            </div>
-            {headerEntries.length === 0 ? (
-              <div style={{ color: 'var(--text-color-secondary)', fontSize: '0.75rem' }}>
-                No se recibieron cabeceras HTTP.
-              </div>
-            ) : (
-              <div style={{
-                border: '1px solid rgba(255,255,255,0.08)',
-                borderRadius: '6px',
-                overflow: 'hidden'
-              }}>
-                {headerEntries.map(([key, value], index) => (
-                  <div
-                    key={key}
-                    style={{
-                      display: 'grid',
-                      gridTemplateColumns: isMobile ? '1fr' : '180px 1fr',
-                      gap: isMobile ? '0.1rem' : '0.6rem',
-                      padding: '0.32rem 0.5rem',
-                      background: index % 2 === 0 ? 'rgba(255,255,255,0.03)' : 'transparent',
-                      fontSize: '0.75rem',
-                      alignItems: 'start'
-                    }}
-                  >
-                    <span style={{
-                      color: '#3b82f6',
-                      fontWeight: 600,
-                      wordBreak: 'break-all'
-                    }}>
-                      {key}
-                    </span>
-                    <span
-                      title={String(value)}
-                      style={{
-                        color: 'rgba(255,255,255,0.88)',
-                        wordBreak: 'break-word',
-                        overflowWrap: 'anywhere',
-                        fontFamily: 'Consolas, Courier New, monospace',
-                        fontSize: '0.7rem',
-                        lineHeight: 1.4
-                      }}
-                    >
-                      {String(value)}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
-      </div>
-    </div>
+          <ToolSection title="Todas las cabeceras HTTP">
+            <ToolTable
+              value={headerRows}
+              columns={headerColumns}
+              filter
+              exportName="nodeterm-http-headers"
+              emptyText="No se recibieron cabeceras HTTP."
+            />
+          </ToolSection>
+        </>
+      ) : null}
+    </ToolPage>
   );
 };
 

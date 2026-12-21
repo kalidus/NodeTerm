@@ -1,0 +1,1195 @@
+/* ==========================================================================
+   Network Tools — Vulnerabilidades (escáner de CVEs, calculadora CVSS, CVEs recientes)
+   Solo consume tokens --nt-*. Los tonos de severidad se derivan de los colores
+   semánticos (success / info / warning / danger) con color-mix.
+   Selectores acotados a .nt-tool (y a .nt-vuln-dialog para diálogos en portal).
+   ========================================================================== */
+
+/* --- Tonos de severidad (solo definen --nt-vuln-sev) ---------------------- */
+.nt-vuln-sev--none,
+.nt-vuln-sev--info { --nt-vuln-sev: var(--nt-color-text-subtle); }
+.nt-vuln-sev--ok { --nt-vuln-sev: var(--nt-color-success); }
+.nt-vuln-sev--low { --nt-vuln-sev: var(--nt-color-info); }
+.nt-vuln-sev--medium { --nt-vuln-sev: var(--nt-color-warning); }
+.nt-vuln-sev--high { --nt-vuln-sev: color-mix(in srgb, var(--nt-color-warning) 48%, var(--nt-color-danger)); }
+.nt-vuln-sev--critical { --nt-vuln-sev: var(--nt-color-danger); }
+
+/* Texto con contraste suficiente también en tema claro. */
+:is(.nt-tool, .nt-vuln-dialog) .nt-vuln-sev-text {
+  color: color-mix(in srgb, var(--nt-vuln-sev, var(--nt-color-text-muted)) 72%, var(--nt-color-text));
+}
+
+/* --- Píldora de severidad -------------------------------------------------- */
+:is(.nt-tool, .nt-vuln-dialog) .nt-vuln-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--nt-space-1);
+  height: 20px;
+  padding: 0 var(--nt-space-2);
+  border-radius: var(--nt-radius-sm);
+  border: 1px solid color-mix(in srgb, var(--nt-vuln-sev, var(--nt-color-text-subtle)) 42%, transparent);
+  background: color-mix(in srgb, var(--nt-vuln-sev, var(--nt-color-text-subtle)) 15%, transparent);
+  color: color-mix(in srgb, var(--nt-vuln-sev, var(--nt-color-text-subtle)) 72%, var(--nt-color-text));
+  font-size: var(--nt-text-xs);
+  font-weight: var(--nt-weight-semibold);
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+
+:is(.nt-tool, .nt-vuln-dialog) .nt-vuln-pill--lg {
+  height: 24px;
+  font-size: var(--nt-text-sm);
+}
+
+:is(.nt-tool, .nt-vuln-dialog) .nt-vuln-pill--accent {
+  --nt-vuln-sev: var(--nt-color-accent);
+}
+
+.nt-tool .nt-vuln-mono {
+  font-family: var(--nt-font-mono);
+}
+
+.nt-tool .nt-vuln-spacer {
+  margin-left: auto;
+}
+
+.nt-tool .nt-vuln-muted {
+  color: var(--nt-color-text-subtle);
+  font-size: var(--nt-text-sm);
+}
+
+/* --- Dashboard de riesgo (escáner de host) -------------------------------- */
+.nt-tool .nt-vuln-risk {
+  display: flex;
+  align-items: center;
+  gap: var(--nt-space-5);
+  flex-wrap: wrap;
+  padding: var(--nt-space-4) var(--nt-space-5);
+  border-radius: var(--nt-radius-lg);
+  border: 1px solid color-mix(in srgb, var(--nt-vuln-sev) 38%, transparent);
+  background: color-mix(in srgb, var(--nt-vuln-sev) 8%, var(--nt-color-surface-1));
+}
+
+.nt-tool .nt-vuln-risk__score {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 96px;
+}
+
+.nt-tool .nt-vuln-risk__caption {
+  font-size: var(--nt-text-xs);
+  letter-spacing: var(--nt-tracking-caps);
+  text-transform: uppercase;
+  color: var(--nt-color-text-subtle);
+}
+
+.nt-tool .nt-vuln-risk__value {
+  font-size: 44px;
+  font-weight: var(--nt-weight-semibold);
+  line-height: 1;
+  color: color-mix(in srgb, var(--nt-vuln-sev) 78%, var(--nt-color-text));
+}
+
+.nt-tool .nt-vuln-risk__max {
+  font-size: var(--nt-text-xs);
+  color: var(--nt-color-text-subtle);
+}
+
+.nt-tool .nt-vuln-risk__body {
+  flex: 1 1 260px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--nt-space-2);
+}
+
+.nt-tool .nt-vuln-risk__label {
+  font-size: var(--nt-text-md);
+  color: var(--nt-color-text-muted);
+}
+
+.nt-tool .nt-vuln-risk__label strong {
+  color: color-mix(in srgb, var(--nt-vuln-sev) 78%, var(--nt-color-text));
+}
+
+/* Escala segmentada (cada tramo lleva su propio tono) */
+.nt-tool .nt-vuln-scale {
+  display: grid;
+  grid-template-columns: repeat(var(--nt-vuln-scale-cols, 4), 1fr);
+  gap: 3px;
+}
+
+.nt-tool .nt-vuln-scale__seg {
+  position: relative;
+  height: 8px;
+  overflow: hidden;
+  border-radius: var(--nt-radius-full);
+  background: color-mix(in srgb, var(--nt-vuln-sev) 18%, var(--nt-color-surface-3));
+}
+
+.nt-tool .nt-vuln-scale__fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--nt-vuln-sev);
+  border-radius: inherit;
+  transition: width var(--nt-duration-slow) var(--nt-ease-standard);
+}
+
+.nt-tool .nt-vuln-scale__labels {
+  display: grid;
+  grid-template-columns: repeat(var(--nt-vuln-scale-cols, 4), 1fr);
+  gap: 3px;
+  font-size: var(--nt-text-xs);
+  font-weight: var(--nt-weight-semibold);
+}
+
+.nt-tool .nt-vuln-scale__labels span {
+  color: color-mix(in srgb, var(--nt-vuln-sev) 72%, var(--nt-color-text));
+}
+
+.nt-tool .nt-vuln-scale__marker {
+  position: absolute;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  transform: translate(-50%, -50%);
+  border-radius: var(--nt-radius-full);
+  background: var(--nt-color-text);
+  border: 2px solid var(--nt-color-bg);
+  box-shadow: var(--nt-shadow-1);
+  transition: left var(--nt-duration-slow) var(--nt-ease-standard);
+}
+
+.nt-tool .nt-vuln-scale-wrap {
+  position: relative;
+}
+
+/* --- Celdas de severidad --------------------------------------------------- */
+.nt-tool .nt-vuln-sevgrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: var(--nt-space-3);
+}
+
+.nt-tool .nt-vuln-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--nt-space-3) var(--nt-space-4);
+  border-radius: var(--nt-radius-lg);
+  border: 1px solid var(--nt-color-border);
+  background: var(--nt-color-surface-1);
+}
+
+.nt-tool .nt-vuln-cell.is-active {
+  border-color: color-mix(in srgb, var(--nt-vuln-sev) 45%, transparent);
+  background: color-mix(in srgb, var(--nt-vuln-sev) 11%, var(--nt-color-surface-1));
+}
+
+.nt-tool .nt-vuln-cell__label {
+  display: flex;
+  align-items: center;
+  gap: var(--nt-space-1-5);
+  font-size: var(--nt-text-xs);
+  letter-spacing: var(--nt-tracking-caps);
+  text-transform: uppercase;
+  color: var(--nt-color-text-subtle);
+}
+
+.nt-tool .nt-vuln-cell__label::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: var(--nt-radius-full);
+  background: var(--nt-vuln-sev);
+}
+
+.nt-tool .nt-vuln-cell__value {
+  font-size: var(--nt-text-2xl);
+  font-weight: var(--nt-weight-semibold);
+  line-height: var(--nt-leading-tight);
+  color: var(--nt-color-text-subtle);
+}
+
+.nt-tool .nt-vuln-cell.is-active .nt-vuln-cell__value {
+  color: color-mix(in srgb, var(--nt-vuln-sev) 78%, var(--nt-color-text));
+}
+
+/* --- Recomendaciones ------------------------------------------------------- */
+.nt-tool .nt-vuln-recs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nt-space-2);
+}
+
+.nt-tool .nt-vuln-rec {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--nt-space-3);
+  padding: var(--nt-space-2) var(--nt-space-3);
+  border-radius: var(--nt-radius-md);
+  border: 1px solid color-mix(in srgb, var(--nt-vuln-sev) 32%, transparent);
+  background: color-mix(in srgb, var(--nt-vuln-sev) 8%, transparent);
+  font-size: var(--nt-text-base);
+}
+
+/* --- Servicios y CVEs ------------------------------------------------------ */
+.nt-tool .nt-vuln-port {
+  border: 1px solid var(--nt-color-border);
+  border-radius: var(--nt-radius-md);
+  background: var(--nt-color-surface-1);
+}
+
+.nt-tool .nt-vuln-port + .nt-vuln-port {
+  margin-top: var(--nt-space-2);
+}
+
+.nt-tool .nt-vuln-port > summary {
+  display: flex;
+  align-items: center;
+  gap: var(--nt-space-3);
+  padding: var(--nt-space-2) var(--nt-space-3);
+  cursor: pointer;
+  list-style: none;
+  font-size: var(--nt-text-base);
+  user-select: none;
+}
+
+.nt-tool .nt-vuln-port > summary::-webkit-details-marker {
+  display: none;
+}
+
+.nt-tool .nt-vuln-port > summary:hover {
+  background: var(--nt-color-hover);
+}
+
+.nt-tool .nt-vuln-port[open] > summary {
+  border-bottom: 1px solid var(--nt-color-border);
+}
+
+.nt-tool .nt-vuln-port__num {
+  min-width: 52px;
+  text-align: center;
+  font-family: var(--nt-font-mono);
+  font-weight: var(--nt-weight-semibold);
+  padding: 2px var(--nt-space-2);
+  border-radius: var(--nt-radius-sm);
+  background: var(--nt-color-selected);
+  color: var(--nt-color-accent);
+}
+
+.nt-tool .nt-vuln-port__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nt-space-2);
+  padding: var(--nt-space-3);
+}
+
+.nt-tool .nt-vuln-banner {
+  margin: 0;
+  padding: var(--nt-space-2) var(--nt-space-3);
+  border-radius: var(--nt-radius-md);
+  background: var(--nt-color-surface-2);
+  color: var(--nt-color-text-muted);
+  font-family: var(--nt-font-mono);
+  font-size: var(--nt-text-xs);
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.nt-tool .nt-vuln-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nt-space-1);
+  padding: var(--nt-space-2) var(--nt-space-3);
+  border-radius: var(--nt-radius-md);
+  border: 1px solid color-mix(in srgb, var(--nt-vuln-sev) 26%, transparent);
+  border-left: 3px solid var(--nt-vuln-sev);
+  background: color-mix(in srgb, var(--nt-vuln-sev) 8%, transparent);
+  font-size: var(--nt-text-sm);
+}
+
+.nt-tool .nt-vuln-item__head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--nt-space-2);
+}
+
+.nt-tool .nt-vuln-item__desc {
+  color: var(--nt-color-text-muted);
+  line-height: var(--nt-leading-normal);
+}
+
+.nt-tool .nt-vuln-cve {
+  font-family: var(--nt-font-mono);
+  font-weight: var(--nt-weight-semibold);
+  color: var(--nt-color-accent);
+}
+
+.nt-tool .nt-vuln-cve--link {
+  cursor: pointer;
+  background: none;
+  border: 0;
+  padding: 0;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.nt-tool .nt-vuln-cve--link:hover {
+  color: var(--nt-color-accent-hover);
+}
+
+.nt-tool .nt-vuln-score {
+  font-family: var(--nt-font-mono);
+  font-weight: var(--nt-weight-semibold);
+  color: color-mix(in srgb, var(--nt-vuln-sev) 72%, var(--nt-color-text));
+}
+
+.nt-tool .nt-vuln-ok {
+  display: flex;
+  align-items: center;
+  gap: var(--nt-space-2);
+  font-size: var(--nt-text-sm);
+  color: color-mix(in srgb, var(--nt-color-success) 70%, var(--nt-color-text));
+}
+
+.nt-tool .nt-vuln-desc-cell {
+  white-space: normal;
+  min-width: 280px;
+  line-height: var(--nt-leading-normal);
+  color: var(--nt-color-text-muted);
+}
+
+/* --- Filtros (chips de severidad) ------------------------------------------ */
+.nt-tool .nt-vuln-filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--nt-space-2);
+}
+
+.nt-tool .nt-vuln-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--nt-space-1-5);
+  height: 28px;
+  padding: 0 var(--nt-space-3);
+  border-radius: var(--nt-radius-full);
+  border: 1px solid var(--nt-color-border-strong);
+  background: transparent;
+  color: var(--nt-color-text-muted);
+  font: inherit;
+  font-size: var(--nt-text-sm);
+  font-weight: var(--nt-weight-medium);
+  cursor: pointer;
+}
+
+.nt-tool .nt-vuln-chip:hover {
+  background: var(--nt-color-hover);
+  color: var(--nt-color-text);
+}
+
+.nt-tool .nt-vuln-chip.is-active {
+  border-color: color-mix(in srgb, var(--nt-vuln-sev) 55%, transparent);
+  background: color-mix(in srgb, var(--nt-vuln-sev) 16%, transparent);
+  color: color-mix(in srgb, var(--nt-vuln-sev) 72%, var(--nt-color-text));
+}
+
+.nt-tool .nt-vuln-chip__count {
+  font-family: var(--nt-font-mono);
+  font-size: var(--nt-text-xs);
+  color: var(--nt-color-text-subtle);
+}
+
+/* --- Tabla de CVEs recientes ---------------------------------------------- */
+.nt-tool .nt-vuln-card-stat {
+  display: flex;
+  align-items: center;
+  gap: var(--nt-space-3);
+}
+
+/* --- Detalle de CVE (diálogo en portal) ------------------------------------ */
+.nt-vuln-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nt-space-4);
+  font-family: var(--nt-font-ui);
+  font-size: var(--nt-text-base);
+  color: var(--nt-color-text);
+}
+
+.nt-vuln-dialog .nt-vuln-dialog__score {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--nt-space-3);
+  padding: var(--nt-space-3) var(--nt-space-4);
+  border-radius: var(--nt-radius-md);
+  border: 1px solid color-mix(in srgb, var(--nt-vuln-sev) 38%, transparent);
+  background: color-mix(in srgb, var(--nt-vuln-sev) 9%, transparent);
+}
+
+.nt-vuln-dialog .nt-vuln-dialog__label {
+  display: block;
+  font-size: var(--nt-text-xs);
+  letter-spacing: var(--nt-tracking-caps);
+  text-transform: uppercase;
+  color: var(--nt-color-text-subtle);
+}
+
+.nt-vuln-dialog .nt-vuln-dialog__big {
+  font-size: var(--nt-text-2xl);
+  font-weight: var(--nt-weight-semibold);
+  color: color-mix(in srgb, var(--nt-vuln-sev) 78%, var(--nt-color-text));
+}
+
+.nt-vuln-dialog .nt-vuln-dialog__title {
+  margin: 0 0 var(--nt-space-2);
+  font-size: var(--nt-text-xs);
+  font-weight: var(--nt-weight-semibold);
+  letter-spacing: var(--nt-tracking-caps);
+  text-transform: uppercase;
+  color: var(--nt-color-accent);
+}
+
+.nt-vuln-dialog .nt-vuln-dialog__text {
+  margin: 0;
+  padding: var(--nt-space-3);
+  border-radius: var(--nt-radius-md);
+  border: 1px solid var(--nt-color-border);
+  background: var(--nt-color-surface-1);
+  line-height: var(--nt-leading-normal);
+}
+
+.nt-vuln-dialog .nt-vuln-dialog__links {
+  margin: 0;
+  padding-left: var(--nt-space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--nt-space-1);
+  font-size: var(--nt-text-sm);
+}
+
+.nt-vuln-dialog .nt-vuln-dialog__links a {
+  color: var(--nt-color-accent);
+  text-decoration: none;
+  word-break: break-all;
+  cursor: pointer;
+}
+
+.nt-vuln-dialog .nt-vuln-dialog__links a:hover {
+  text-decoration: underline;
+}
+
+/* ==========================================================================
+   Calculadora CVSS
+   ========================================================================== */
+.nt-tool .nt-vuln-cvss-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nt-space-4);
+  min-width: 0;
+}
+
+.nt-tool .nt-vuln-card {
+  background: var(--nt-color-surface-1);
+  border: 1px solid var(--nt-color-border);
+  border-radius: var(--nt-radius-lg);
+  padding: var(--nt-space-3) var(--nt-space-4);
+  min-width: 0;
+}
+
+.nt-tool .nt-vuln-card__title {
+  margin: 0 0 var(--nt-space-2);
+  font-size: var(--nt-text-xs);
+  font-weight: var(--nt-weight-semibold);
+  letter-spacing: var(--nt-tracking-caps);
+  text-transform: uppercase;
+  color: var(--nt-color-text-subtle);
+}
+
+.nt-tool .nt-vuln-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: var(--nt-space-3);
+}
+
+.nt-tool .nt-vuln-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--nt-space-3);
+}
+
+:is(.nt-tool, .nt-vuln-dialog) .nt-vuln-inline {
+  display: flex;
+  gap: var(--nt-space-2);
+  align-items: center;
+}
+
+.nt-tool .nt-vuln-inline > .nt-input {
+  flex: 1;
+}
+
+.nt-tool .nt-vuln-hint {
+  margin-top: var(--nt-space-1-5);
+  font-size: var(--nt-text-xs);
+  line-height: var(--nt-leading-normal);
+  color: var(--nt-color-text-subtle);
+}
+
+.nt-tool .nt-vuln-hint.is-error {
+  color: var(--nt-color-danger);
+}
+
+.nt-tool .nt-vuln-label {
+  display: block;
+  margin-bottom: var(--nt-space-1);
+  font-size: var(--nt-text-sm);
+  font-weight: var(--nt-weight-semibold);
+  color: var(--nt-color-text);
+}
+
+/* Cabecera de score */
+.nt-tool .nt-vuln-scorehead {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--nt-space-5);
+  padding: var(--nt-space-3) var(--nt-space-4);
+  border-radius: var(--nt-radius-lg);
+  border: 1px solid color-mix(in srgb, var(--nt-vuln-sev) 45%, transparent);
+  background: color-mix(in srgb, var(--nt-vuln-sev) 9%, var(--nt-color-surface-1));
+}
+
+.nt-tool .nt-vuln-scorehead__main {
+  flex: 1;
+  min-width: 220px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--nt-space-2);
+}
+
+.nt-tool .nt-vuln-scorehead__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--nt-space-3);
+}
+
+.nt-tool .nt-vuln-scorehead__title {
+  font-size: var(--nt-text-sm);
+  font-weight: var(--nt-weight-semibold);
+  letter-spacing: var(--nt-tracking-caps);
+  text-transform: uppercase;
+  color: var(--nt-color-text-muted);
+}
+
+.nt-tool .nt-vuln-vector {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--nt-space-1);
+  font-family: var(--nt-font-mono);
+  font-size: var(--nt-text-sm);
+  color: var(--nt-color-text-muted);
+  word-break: break-all;
+}
+
+.nt-tool .nt-vuln-vector__text {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Gauge circular */
+.nt-tool .nt-vuln-gauge {
+  flex: none;
+}
+
+.nt-tool .nt-vuln-gauge__track {
+  fill: none;
+  stroke: var(--nt-color-border-strong);
+  stroke-width: 10;
+}
+
+.nt-tool .nt-vuln-gauge__arc {
+  fill: none;
+  stroke: var(--nt-vuln-sev);
+  stroke-width: 10;
+  stroke-linecap: round;
+  transition: stroke-dashoffset var(--nt-duration-slow) var(--nt-ease-standard);
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--nt-vuln-sev) 45%, transparent));
+}
+
+.nt-tool .nt-vuln-gauge__score {
+  fill: color-mix(in srgb, var(--nt-vuln-sev) 80%, var(--nt-color-text));
+  font-size: 26px;
+  font-weight: var(--nt-weight-semibold);
+  font-family: var(--nt-font-ui);
+}
+
+.nt-tool .nt-vuln-gauge__label {
+  fill: var(--nt-color-text-muted);
+  font-size: 11px;
+  font-family: var(--nt-font-ui);
+}
+
+/* Ficha NVD / chips informativos */
+.nt-tool .nt-vuln-cvecard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nt-space-3);
+}
+
+.nt-tool .nt-vuln-cvecard__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: var(--nt-space-3);
+}
+
+.nt-tool .nt-vuln-cvecard__id {
+  margin-top: 2px;
+  font-size: var(--nt-text-lg);
+  font-weight: var(--nt-weight-semibold);
+}
+
+.nt-tool .nt-vuln-text {
+  font-size: var(--nt-text-base);
+  line-height: var(--nt-leading-normal);
+  color: var(--nt-color-text-muted);
+}
+
+.nt-tool .nt-vuln-clamp {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.nt-tool .nt-vuln-linkbtn {
+  margin-top: var(--nt-space-1);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--nt-color-accent);
+  font: inherit;
+  font-size: var(--nt-text-sm);
+  font-weight: var(--nt-weight-semibold);
+  cursor: pointer;
+}
+
+.nt-tool .nt-vuln-linkbtn:hover {
+  text-decoration: underline;
+}
+
+.nt-tool .nt-vuln-sub {
+  margin-bottom: var(--nt-space-1-5);
+  font-size: var(--nt-text-xs);
+  font-weight: var(--nt-weight-semibold);
+  color: var(--nt-color-text-subtle);
+}
+
+.nt-tool .nt-vuln-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--nt-space-1-5);
+  align-items: center;
+}
+
+.nt-tool .nt-vuln-tag {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 var(--nt-space-2);
+  border-radius: var(--nt-radius-full);
+  border: 1px solid var(--nt-color-border);
+  background: var(--nt-color-surface-2);
+  color: var(--nt-color-text);
+  font-size: var(--nt-text-xs);
+}
+
+.nt-tool .nt-vuln-tag--accent {
+  border-color: color-mix(in srgb, var(--nt-color-accent) 35%, transparent);
+  background: var(--nt-color-selected);
+  color: var(--nt-color-accent);
+}
+
+.nt-tool .nt-vuln-ref {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--nt-space-1) var(--nt-space-2);
+  border-radius: var(--nt-radius-md);
+  border: 1px solid color-mix(in srgb, var(--nt-color-accent) 30%, transparent);
+  background: var(--nt-color-selected);
+  color: var(--nt-color-accent);
+  font-size: var(--nt-text-sm);
+  text-decoration: none;
+}
+
+.nt-tool .nt-vuln-ref:hover {
+  background: var(--nt-color-selected-strong);
+}
+
+/* Lectura del vector */
+.nt-tool .nt-vuln-insight__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--nt-space-3);
+  margin-bottom: var(--nt-space-3);
+}
+
+.nt-tool .nt-vuln-insight__profile {
+  font-size: var(--nt-text-md);
+  font-weight: var(--nt-weight-semibold);
+  line-height: var(--nt-leading-normal);
+}
+
+.nt-tool .nt-vuln-impacts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--nt-space-2);
+}
+
+.nt-tool .nt-vuln-impact {
+  padding: var(--nt-space-2) var(--nt-space-3);
+  border-radius: var(--nt-radius-md);
+  border: 1px solid var(--nt-color-border);
+  background: var(--nt-color-surface-2);
+}
+
+.nt-tool .nt-vuln-impact__name {
+  font-size: var(--nt-text-xs);
+  font-weight: var(--nt-weight-semibold);
+  color: var(--nt-color-text-subtle);
+}
+
+.nt-tool .nt-vuln-impact__level {
+  margin: 2px 0 var(--nt-space-1-5);
+  font-size: var(--nt-text-md);
+  font-weight: var(--nt-weight-semibold);
+  color: color-mix(in srgb, var(--nt-vuln-sev) 72%, var(--nt-color-text));
+}
+
+.nt-tool .nt-vuln-impact__bar {
+  height: 5px;
+  border-radius: var(--nt-radius-full);
+  background: var(--nt-color-surface-3);
+  overflow: hidden;
+}
+
+.nt-tool .nt-vuln-impact__bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--nt-vuln-sev);
+}
+
+.nt-tool .nt-vuln-panels {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: var(--nt-space-3);
+}
+
+.nt-tool .nt-vuln-panel {
+  padding: var(--nt-space-3);
+  border-radius: var(--nt-radius-md);
+  border: 1px solid color-mix(in srgb, var(--nt-vuln-sev, var(--nt-color-text-subtle)) 28%, transparent);
+  background: color-mix(in srgb, var(--nt-vuln-sev, var(--nt-color-text-subtle)) 7%, transparent);
+}
+
+.nt-tool .nt-vuln-panel--plain {
+  background: var(--nt-color-surface-2);
+  border-color: var(--nt-color-border);
+}
+
+.nt-tool .nt-vuln-panel__title {
+  margin-bottom: var(--nt-space-2);
+  font-size: var(--nt-text-sm);
+  font-weight: var(--nt-weight-semibold);
+  color: color-mix(in srgb, var(--nt-vuln-sev, var(--nt-color-text)) 72%, var(--nt-color-text));
+}
+
+.nt-tool .nt-vuln-points {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nt-space-2);
+}
+
+.nt-tool .nt-vuln-point {
+  display: grid;
+  grid-template-columns: 22px 1fr;
+  gap: var(--nt-space-2);
+  align-items: flex-start;
+  font-size: var(--nt-text-base);
+  line-height: var(--nt-leading-normal);
+}
+
+.nt-tool .nt-vuln-point__n {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--nt-radius-full);
+  background: var(--nt-vuln-sev);
+  color: var(--nt-color-bg);
+  font-size: var(--nt-text-xs);
+  font-weight: var(--nt-weight-semibold);
+}
+
+.nt-tool .nt-vuln-point__rest {
+  color: var(--nt-color-text-muted);
+}
+
+.nt-tool .nt-vuln-step {
+  padding: var(--nt-space-3);
+  border-radius: var(--nt-radius-md);
+  border: 1px solid var(--nt-color-border);
+  background: var(--nt-color-surface-2);
+}
+
+.nt-tool .nt-vuln-step__title {
+  font-size: var(--nt-text-base);
+  font-weight: var(--nt-weight-semibold);
+}
+
+.nt-tool .nt-vuln-step__desc {
+  margin: 2px 0 var(--nt-space-2);
+  font-size: var(--nt-text-sm);
+  color: var(--nt-color-text-subtle);
+}
+
+.nt-tool .nt-vuln-guide {
+  display: block;
+  padding: var(--nt-space-2) var(--nt-space-3);
+  border-radius: var(--nt-radius-md);
+  border: 1px solid var(--nt-color-border);
+  background: var(--nt-color-surface-1);
+  text-decoration: none;
+}
+
+.nt-tool .nt-vuln-guide:hover {
+  border-color: color-mix(in srgb, var(--nt-color-accent) 45%, transparent);
+  background: var(--nt-color-hover);
+}
+
+.nt-tool .nt-vuln-guide__title {
+  color: var(--nt-color-text);
+  font-weight: var(--nt-weight-semibold);
+  font-size: var(--nt-text-base);
+}
+
+.nt-tool .nt-vuln-guide__snippet {
+  margin-top: 2px;
+  color: var(--nt-color-text-subtle);
+  font-size: var(--nt-text-sm);
+  line-height: var(--nt-leading-normal);
+}
+
+.nt-tool .nt-vuln-guide__host {
+  margin-top: var(--nt-space-1);
+  color: var(--nt-color-accent);
+  font-size: var(--nt-text-xs);
+}
+
+/* Métricas */
+.nt-tool .nt-vuln-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: var(--nt-space-3);
+}
+
+.nt-tool .nt-vuln-metrics__col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nt-space-2);
+}
+
+.nt-tool .nt-vuln-metric {
+  display: grid;
+  grid-template-columns: 24px 1fr;
+  gap: var(--nt-space-2);
+  align-items: center;
+}
+
+.nt-tool .nt-vuln-metric__help {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: var(--nt-radius-full);
+  border: 1px solid color-mix(in srgb, var(--nt-color-accent) 40%, transparent);
+  background: var(--nt-color-selected);
+  color: var(--nt-color-accent);
+  font-size: 10px;
+  font-weight: var(--nt-weight-semibold);
+  cursor: help;
+}
+
+.nt-tool .nt-vuln-metric__name {
+  margin-bottom: 2px;
+  font-size: var(--nt-text-xs);
+  font-weight: var(--nt-weight-semibold);
+  color: var(--nt-color-text-muted);
+}
+
+.nt-tool .nt-vuln-metric__name em {
+  font-style: normal;
+  font-weight: var(--nt-weight-regular);
+  color: var(--nt-color-accent);
+}
+
+.nt-tool .nt-vuln-metric .p-dropdown {
+  width: 100%;
+}
+
+.nt-tool .nt-vuln-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--nt-space-2);
+}
+
+.nt-tool .nt-vuln-empty {
+  text-align: center;
+  padding: var(--nt-space-8) var(--nt-space-4);
+  color: var(--nt-color-text-muted);
+  font-size: var(--nt-text-base);
+}
+
+.nt-tool .nt-vuln-empty > svg {
+  display: block;
+  margin: 0 auto var(--nt-space-2);
+  opacity: 0.45;
+}
+
+/* Plantillas */
+.nt-tool .nt-vuln-tpls {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--nt-space-3);
+}
+
+.nt-tool .nt-vuln-tpl {
+  cursor: pointer;
+}
+
+.nt-tool .nt-vuln-tpl.is-selected {
+  border-color: var(--nt-color-accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--nt-color-accent) 30%, transparent);
+}
+
+.nt-tool .nt-vuln-tpl__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--nt-space-2);
+}
+
+.nt-tool .nt-vuln-tpl__name {
+  font-weight: var(--nt-weight-semibold);
+  font-size: var(--nt-text-md);
+}
+
+.nt-tool .nt-vuln-tpl__vec {
+  font-family: var(--nt-font-mono);
+  font-size: var(--nt-text-xs);
+  word-break: break-all;
+  color: color-mix(in srgb, var(--nt-vuln-sev) 70%, var(--nt-color-text));
+}
+
+.nt-tool .nt-vuln-tpl__foot {
+  display: flex;
+  gap: var(--nt-space-2);
+}
+
+.nt-tool .nt-vuln-tpl__foot .nt-btn:first-child {
+  flex: 1;
+}
+
+/* Historial */
+.nt-tool .nt-vuln-histrow-title {
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: var(--nt-weight-semibold);
+}
+
+/* PrimeReact dentro de la calculadora ------------------------------------- */
+.nt-tool .nt-vuln-tabs.p-tabview .p-tabview-nav {
+  border: 0;
+  border-bottom: 1px solid var(--nt-color-border);
+}
+
+.nt-tool .nt-vuln-tabs.p-tabview .p-tabview-nav li .p-tabview-nav-link {
+  background: transparent;
+  color: var(--nt-color-text-muted);
+  border: 0;
+  border-bottom: 2px solid transparent;
+  margin: 0;
+  padding: var(--nt-space-2) var(--nt-space-4);
+  font-size: var(--nt-text-base);
+  font-weight: var(--nt-weight-medium);
+  box-shadow: none;
+}
+
+.nt-tool .nt-vuln-tabs.p-tabview .p-tabview-nav li:not(.p-highlight):not(.p-disabled):hover .p-tabview-nav-link {
+  background: var(--nt-color-hover);
+  color: var(--nt-color-text);
+}
+
+.nt-tool .nt-vuln-tabs.p-tabview .p-tabview-nav li.p-highlight .p-tabview-nav-link {
+  background: transparent;
+  color: var(--nt-color-accent);
+  border-bottom-color: var(--nt-color-accent);
+}
+
+.nt-tool .nt-vuln-tabs.p-tabview .p-tabview-nav-link:focus-visible {
+  box-shadow: 0 0 0 2px var(--nt-color-focus-ring);
+}
+
+.nt-tool .nt-vuln-tabs.p-tabview .p-tabview-panels {
+  padding: var(--nt-space-4) 0 0;
+  border: 0;
+  background: transparent;
+}
+
+.nt-tool .nt-vuln-tabs__label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--nt-space-2);
+}
+
+.nt-tool .nt-vuln-accordion.p-accordion .p-accordion-header .p-accordion-header-link {
+  background: var(--nt-color-surface-1);
+  color: var(--nt-color-text-muted);
+  border: 1px solid var(--nt-color-border);
+  border-radius: var(--nt-radius-md);
+  padding: var(--nt-space-2) var(--nt-space-3);
+  box-shadow: none;
+}
+
+.nt-tool .nt-vuln-accordion.p-accordion .p-accordion-header .p-accordion-header-link .p-accordion-header-text,
+.nt-tool .nt-vuln-accordion.p-accordion .p-accordion-header .p-accordion-header-link span {
+  color: inherit;
+}
+
+.nt-tool .nt-vuln-accordion.p-accordion .p-accordion-header:not(.p-disabled) .p-accordion-header-link:hover {
+  background: var(--nt-color-hover);
+  color: var(--nt-color-text);
+}
+
+.nt-tool .nt-vuln-accordion.p-accordion .p-accordion-header:not(.p-disabled).p-highlight .p-accordion-header-link {
+  background: var(--nt-color-selected);
+  border-color: color-mix(in srgb, var(--nt-color-accent) 42%, transparent);
+  color: var(--nt-color-text);
+}
+
+.nt-tool .nt-vuln-accordion.p-accordion .p-accordion-header:not(.p-disabled) .p-accordion-header-link:focus {
+  box-shadow: 0 0 0 2px var(--nt-color-focus-ring);
+}
+
+.nt-tool .nt-vuln-accordion.p-accordion .p-accordion-tab {
+  margin-bottom: var(--nt-space-2);
+}
+
+.nt-tool .nt-vuln-accordion.p-accordion .p-accordion-content {
+  background: var(--nt-color-surface-1);
+  color: var(--nt-color-text-muted);
+  border: 1px solid var(--nt-color-border);
+  border-top: 0;
+  border-radius: 0 0 var(--nt-radius-md) var(--nt-radius-md);
+  padding: var(--nt-space-3);
+}
+
+.nt-tool .nt-vuln-metric .p-dropdown {
+  height: 32px;
+  align-items: center;
+}
+
+.nt-tool .nt-vuln-metric .p-dropdown .p-dropdown-label {
+  padding: 0 var(--nt-space-3);
+  line-height: 30px;
+  font-size: var(--nt-text-base);
+}
+
+/* Paneles de Dropdown y Tooltip (se montan en un portal fuera de .nt-tool) */
+.p-dropdown-panel.nt-vuln-dd-panel {
+  background: var(--nt-color-surface-dialog);
+  color: var(--nt-color-text);
+  border: 1px solid var(--nt-color-border-strong);
+  border-radius: var(--nt-radius-md);
+  box-shadow: var(--nt-shadow-3);
+}
+
+.p-dropdown-panel.nt-vuln-dd-panel .p-dropdown-items .p-dropdown-item {
+  color: var(--nt-color-text);
+  font-size: var(--nt-text-base);
+  padding: var(--nt-space-2) var(--nt-space-3);
+}
+
+.p-dropdown-panel.nt-vuln-dd-panel .p-dropdown-items .p-dropdown-item.p-highlight {
+  background: var(--nt-color-selected-strong);
+  color: var(--nt-color-accent);
+}
+
+.p-dropdown-panel.nt-vuln-dd-panel .p-dropdown-items .p-dropdown-item:not(.p-highlight):not(.p-disabled):hover {
+  background: var(--nt-color-hover);
+  color: var(--nt-color-text);
+}
+
+.p-tooltip.nt-vuln-tooltip {
+  max-width: 340px;
+}
+
+.p-tooltip.nt-vuln-tooltip .p-tooltip-text {
+  background: var(--nt-color-surface-dialog);
+  color: var(--nt-color-text);
+  border: 1px solid var(--nt-color-border-strong);
+  border-radius: var(--nt-radius-md);
+  box-shadow: var(--nt-shadow-3);
+  padding: var(--nt-space-2) var(--nt-space-3);
+}
+
+.p-tooltip.nt-vuln-tooltip.p-tooltip-right .p-tooltip-arrow {
+  border-right-color: var(--nt-color-border-strong);
+}
+
+.p-tooltip.nt-vuln-tooltip.p-tooltip-top .p-tooltip-arrow {
+  border-top-color: var(--nt-color-border-strong);
+}
+
+.nt-vuln-tip__title {
+  font-weight: var(--nt-weight-semibold);
+  margin-bottom: var(--nt-space-1);
+}
+
+.nt-vuln-tip__title span {
+  color: var(--nt-color-text-subtle);
+  font-weight: var(--nt-weight-regular);
+}
+
+.nt-vuln-tip__desc {
+  font-size: var(--nt-text-sm);
+  line-height: var(--nt-leading-normal);
+  color: var(--nt-color-text-muted);
+  margin-bottom: var(--nt-space-2);
+}
+
+.nt-vuln-tip__value {
+  padding: var(--nt-space-1-5) var(--nt-space-2);
+  border-radius: var(--nt-radius-sm);
+  background: var(--nt-color-surface-2);
+  font-size: var(--nt-text-sm);
+  line-height: var(--nt-leading-normal);
+}
+
+.nt-vuln-tip__value strong {
+  color: var(--nt-color-info);
+}

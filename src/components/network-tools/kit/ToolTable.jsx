@@ -1,0 +1,112 @@
+import React, { useMemo, useState } from 'react';
+import { DataTable } from 'primereact/datatable';
+import { Column } from 'primereact/column';
+import Button from '../../ui/Button';
+import Icon from '../../ui/Icon';
+import { downloadText, toCsv } from './ToolResults';
+
+/**
+ * Tabla unificada (DataTable con overrides .nt-tool).
+ * columns = [{ field, header, body?, sortable?, mono?, width?, exportValue? }]
+ * Props opcionales: filter (buscador), exportName (botón CSV), pageSize, scrollHeight, onRowClick.
+ */
+const ToolTable = ({
+  value = [],
+  columns,
+  filter = false,
+  exportName,
+  pageSize = 0,
+  scrollHeight,
+  emptyText = 'Sin resultados.',
+  dataKey,
+  rowClassName,
+  onRowClick,
+  toolbar,
+  header
+}) => {
+  const [query, setQuery] = useState('');
+  const rows = useMemo(() => (Array.isArray(value) ? value : []), [value]);
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return rows;
+    return rows.filter((row) => columns.some((c) => {
+      const raw = c.exportValue ? c.exportValue(row) : row[c.field];
+      return raw != null && String(raw).toLowerCase().includes(q);
+    }));
+  }, [rows, query, columns]);
+
+  const showBar = filter || exportName || toolbar || header;
+
+  return (
+    <div className="nt-card nt-card--flush">
+      {showBar ? (
+        <div className="nt-table-bar">
+          {header ? <strong style={{ fontSize: 'var(--nt-text-sm)' }}>{header}</strong> : null}
+          {filter ? (
+            <input
+              className="nt-input"
+              placeholder="Filtrar…"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              aria-label="Filtrar tabla"
+            />
+          ) : null}
+          {toolbar}
+          <span className="nt-table-bar__count">
+            {filtered.length === rows.length ? `${rows.length} filas` : `${filtered.length} de ${rows.length}`}
+          </span>
+          {exportName ? (
+            <Button
+              variant="ghost"
+              size="sm"
+              icon="Download"
+              title="Exportar CSV"
+              onClick={() => downloadText(`${exportName}.csv`, toCsv(filtered, columns), 'text/csv;charset=utf-8')}
+            >
+              CSV
+            </Button>
+          ) : null}
+        </div>
+      ) : null}
+      <DataTable
+        value={filtered}
+        size="small"
+        stripedRows
+        scrollable={!!scrollHeight}
+        scrollHeight={scrollHeight}
+        paginator={pageSize > 0 && filtered.length > pageSize}
+        rows={pageSize || undefined}
+        dataKey={dataKey}
+        rowClassName={rowClassName}
+        onRowClick={onRowClick ? (e) => onRowClick(e.data) : undefined}
+        emptyMessage={emptyText}
+        removableSort
+      >
+        {columns.map((c) => (
+          <Column
+            key={c.field || c.header}
+            field={c.field}
+            header={c.header}
+            body={c.body}
+            sortable={c.sortable}
+            style={{
+              ...(c.width ? { width: c.width } : null),
+              ...(c.mono ? { fontFamily: 'var(--nt-font-mono)' } : null),
+              ...c.style
+            }}
+          />
+        ))}
+      </DataTable>
+    </div>
+  );
+};
+
+export const TableLoading = ({ text = 'Cargando…' }) => (
+  <div className="nt-card" style={{ display: 'flex', alignItems: 'center', gap: 'var(--nt-space-2)', color: 'var(--nt-color-text-muted)' }}>
+    <Icon name="LoaderCircle" size={16} className="nt-spin" />
+    {text}
+  </div>
+);
+
+export default ToolTable;

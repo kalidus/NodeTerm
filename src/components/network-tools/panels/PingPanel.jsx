@@ -1,261 +1,289 @@
-import React, { useState } from 'react';
-import { InputText } from 'primereact/inputtext';
-import { Button } from 'primereact/button';
-import { Badge } from 'primereact/badge';
-import NetworkToolHeader from '../common/NetworkToolHeader';
-import { findToolMetadata, getResultBoxStyle, getStatItemStyle } from '../toolRegistry';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import Button from '../../ui/Button';
+import { findToolMetadata } from '../toolRegistry';
 import { useNetworkToolHistory } from '../../../hooks/useNetworkToolHistory';
+import {
+  ToolPage,
+  ToolQueryBar,
+  ToolAdvanced,
+  ToolField,
+  ToolInput,
+  ToolNumber,
+  ToolSelect,
+  ToolSwitch,
+  ToolResultHead,
+  ToolStatGrid,
+  ToolKeyValue,
+  ToolSection,
+  ToolCard,
+  ToolSparkline,
+  ToolCode,
+  ToolDetails,
+  ToolEmpty,
+  ToolActions,
+  useToolRun,
+  useToolOptions,
+  formatDuration
+} from '../kit';
+
+const DEFAULTS = {
+  count: 4,
+  timeout: 5,
+  size: null,
+  interval: null,
+  ttl: null,
+  ipVersion: 'auto',
+  continuous: false
+};
+
+const fmt = (v) => (v == null || Number.isNaN(Number(v)) ? '—' : `${Number(v).toFixed(2)} ms`);
+
+/** Quita opciones vacías del payload para que el backend use sus valores por defecto. */
+const buildPayload = (host, o) => {
+  const payload = { host, count: o.count || 4, timeout: o.timeout || 5 };
+  if (o.size) payload.size = o.size;
+  if (o.interval) payload.interval = o.interval;
+  if (o.ttl) payload.ttl = o.ttl;
+  if (o.ipVersion && o.ipVersion !== 'auto') payload.ipVersion = Number(o.ipVersion);
+  return payload;
+};
 
 const PingPanel = ({ isMobile = false }) => {
   const tool = findToolMetadata('ping');
   const history = useNetworkToolHistory('ping');
-  const [pingHost, setPingHost] = useState('');
-  const [pingCount, setPingCount] = useState(4);
-  const [loading, setLoading] = useState(false);
-  const [result, setResult] = useState(null);
-  const [error, setError] = useState(null);
+  const run = useToolRun({ tool: 'ping', channel: 'network-tools:ping', history });
+  const { options, set, reset, changed } = useToolOptions('ping', DEFAULTS);
+  const [host, setHost] = useState('');
+  const [hostError, setHostError] = useState(false);
 
-  const executePing = async (overrides) => {
-    const trimmed = String(overrides?.host ?? pingHost).trim();
-    const count = overrides?.count ?? pingCount;
-    if (overrides?.host != null) setPingHost(String(overrides.host));
-    if (!trimmed) {
-      setError('Por favor, introduce un host o dirección IP.');
+  // Modo continuo: una sonda cada intervalo hasta pulsar Detener.
+  const [live, setLive] = useState(null);
+  const liveRef = useRef(false);
+  const stopLive = useCallback(() => {
+    liveRef.current = false;
+    setLive((prev) => (prev ? { ...prev, active: false } : prev));
+  }, []);
+  useEffect(() => () => { liveRef.current = false; }, []);
+
+  const execute = async (overrides) => {
+    const target = String(overrides?.host ?? host).trim();
+    if (overrides?.host != null) setHost(target);
+    if (!target) {
+      setHostError(true);
       return;
     }
+    setHostError(false);
+    setLive(null);
+    const opts = overrides ? { ...options, ...overrides } : options;
 
-    setLoading(true);
-    setError(null);
-    setResult(null);
+    await run.execute(buildPayload(target, opts), {
+      target,
+      historyParams: { host: target, count: opts.count, timeout: opts.timeout },
+      summary: (r) => (r.success ? `Activo · ${r.received || 0}/${r.sent || 0}` : 'Inactivo'),
+      isError: (r) => !r || (r.success === false && r.sent == null)
+    });
+  };
 
-    try {
-      const ipc = window?.electron?.ipcRenderer;
-      if (!ipc) throw new Error('IPC de Electron no disponible');
-
-      const response = await ipc.invoke('network-tools:ping', {
-        host: trimmed,
-        count,
-        timeout: 5
-      });
-
-      if (response && response.success !== undefined) {
-        setResult(response);
-        history.record({
-          target: trimmed,
-          params: { host: trimmed, count },
-          result: response,
-          summary: response.success ? `Activo · ${response.received || 0}/${response.sent || 0}` : 'Inactivo'
-        });
-      } else {
-        setError(response?.error || 'Error inesperado al ejecutar ping');
-      }
-    } catch (err) {
-      setError(err.message || 'Error al ejecutar ping');
-    } finally {
-      setLoading(false);
+  const startContinuous = async () => {
+    const target = host.trim();
+    if (!target) {
+      setHostError(true);
+      return;
+    }
+    setHostError(false);
+    run.reset();
+    liveRef.current = true;
+    setLive({ active: true, host: target, samples: [], sent: 0, received: 0 });
+    const ipc = window.electron.ipcRenderer;
+    const pause = Math.max(0.2, options.interval || 1) * 1000;
+    while (liveRef.current) {
+      let sample = null;
+      try {
+        const r = await ipc.invoke('network-tools:ping', { ...buildPayload(target, options), count: 1 });
+        sample = r?.success ? (r.avg ?? r.times?.[0] ?? null) : null;
+      } catch { /* sonda perdida */ }
+      if (!liveRef.current) break;
+      setLive((prev) => prev && ({
+        ...prev,
+        samples: [...prev.samples, sample].slice(-120),
+        sent: prev.sent + 1,
+        received: prev.received + (sample != null ? 1 : 0)
+      }));
+      await new Promise((resolve) => setTimeout(resolve, pause));
     }
   };
 
-  const clearResults = () => {
-    setResult(null);
-    setError(null);
-  };
+  const result = run.result;
+  const clear = () => { run.reset(); setLive(null); };
 
-  const resultBoxStyle = getResultBoxStyle(isMobile);
-  const statItemStyle = getStatItemStyle(isMobile);
+  const liveStats = (() => {
+    if (!live) return null;
+    const nums = live.samples.filter((v) => typeof v === 'number');
+    const avg = nums.length ? nums.reduce((a, b) => a + b, 0) / nums.length : null;
+    // Jitter: media de la diferencia absoluta entre sondas consecutivas
+    let jitter = null;
+    if (nums.length > 1) {
+      let acc = 0;
+      for (let i = 1; i < nums.length; i += 1) acc += Math.abs(nums[i] - nums[i - 1]);
+      jitter = acc / (nums.length - 1);
+    }
+    const lossPct = live.sent ? ((live.sent - live.received) / live.sent) * 100 : 0;
+    return { avg, jitter, lossPct, min: nums.length ? Math.min(...nums) : null, max: nums.length ? Math.max(...nums) : null };
+  })();
+
+  const query = (
+    <ToolQueryBar
+      onRun={options.continuous ? startContinuous : () => execute()}
+      running={run.running || !!live?.active}
+      runLabel={options.continuous ? 'Iniciar' : 'Ejecutar'}
+      runningLabel={live?.active ? 'En curso…' : 'Ejecutando…'}
+      extra={live?.active ? (
+        <Button variant="danger" icon="Square" onClick={stopLive}>Detener</Button>
+      ) : null}
+    >
+      <ToolField label="Host o IP" grow>
+        <ToolInput
+          value={host}
+          onChange={(v) => { setHost(v); setHostError(false); }}
+          placeholder="ejemplo.com o 192.168.1.1"
+          error={hostError}
+          autoFocus
+        />
+      </ToolField>
+      {!options.continuous ? (
+        <ToolField label="Paquetes" width="96px">
+          <ToolNumber value={options.count} onChange={(v) => set('count', v)} min={1} max={100} />
+        </ToolField>
+      ) : null}
+    </ToolQueryBar>
+  );
+
+  const advanced = (
+    <ToolAdvanced toolId="ping" changed={changed} onReset={reset}>
+      <ToolField label="Timeout por paquete (s)">
+        <ToolNumber value={options.timeout} onChange={(v) => set('timeout', v)} min={1} max={60} />
+      </ToolField>
+      <ToolField label="Tamaño (bytes)" hint="Vacío = por defecto del sistema">
+        <ToolNumber value={options.size} onChange={(v) => set('size', v)} min={1} max={65500} placeholder="56" />
+      </ToolField>
+      <ToolField label="Intervalo (s)" hint="Entre paquetes / sondas">
+        <ToolNumber value={options.interval} onChange={(v) => set('interval', v)} min={0.2} max={60} step={0.1} placeholder="1" />
+      </ToolField>
+      <ToolField label="TTL">
+        <ToolNumber value={options.ttl} onChange={(v) => set('ttl', v)} min={1} max={255} placeholder="64" />
+      </ToolField>
+      <ToolField label="Protocolo IP">
+        <ToolSelect
+          value={options.ipVersion}
+          onChange={(v) => set('ipVersion', v)}
+          options={[
+            { label: 'Automático', value: 'auto' },
+            { label: 'Solo IPv4', value: '4' },
+            { label: 'Solo IPv6', value: '6' }
+          ]}
+        />
+      </ToolField>
+      <ToolSwitch
+        checked={options.continuous}
+        onChange={(v) => { stopLive(); set('continuous', v); }}
+        label="Modo continuo"
+        hint="Una sonda cada intervalo hasta detener"
+      />
+    </ToolAdvanced>
+  );
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0 }}>
-      <NetworkToolHeader
-        tool={tool}
-        isMobile={isMobile}
-        history={history}
-        onViewHistory={(entry) => {
-          setPingHost(entry.params.host || entry.target);
-          if (entry.params.count != null) setPingCount(entry.params.count);
-          setError(null);
-          setResult(entry.result || null);
-        }}
-        onRerunHistory={(entry) => executePing(entry.params)}
-        extraActions={
-          result && (
-            <Button
-              icon="pi pi-trash"
-              className="p-button-text p-button-sm p-button-secondary"
-              tooltip="Limpiar resultados"
-              onClick={clearResults}
-              style={{ padding: '0.35rem 0.5rem' }}
-            />
-          )
-        }
-      >
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '0.5rem',
-            background: 'linear-gradient(135deg, rgba(34, 197, 94, 0.12) 0%, rgba(34, 197, 94, 0.04) 100%)',
-            padding: '0.5rem 0.75rem',
-            borderRadius: '8px',
-            border: '1.5px solid rgba(34, 197, 94, 0.35)',
-            width: 'fit-content',
-            maxWidth: '100%',
-            boxShadow: '0 2px 12px rgba(34, 197, 94, 0.15)',
-            flexWrap: isMobile ? 'wrap' : 'nowrap'
-          }}
-        >
-          <span style={{ color: '#22c55e', fontSize: '0.78rem', fontWeight: '600', whiteSpace: 'nowrap' }}>
-            Host:
-          </span>
-          <InputText
-            value={pingHost}
-            onChange={(e) => setPingHost(e.target.value)}
-            placeholder="ejemplo.com o 192.168.1.1"
-            style={{
-              width: isMobile ? '100%' : '260px',
-              background: 'rgba(255,255,255,0.08)',
-              border: '1px solid rgba(34, 197, 94, 0.3)',
-              borderRadius: '6px',
-              color: 'var(--text-color)',
-              padding: '0.35rem 0.5rem',
-              fontSize: '0.8rem',
-              height: '30px'
-            }}
-            onKeyDown={(e) => e.key === 'Enter' && executePing()}
+    <ToolPage
+      tool={tool}
+      isMobile={isMobile}
+      history={history}
+      onViewHistory={(entry) => {
+        setHost(entry.params.host || entry.target);
+        setLive(null);
+        run.reset();
+        run.setResult(entry.result || null);
+      }}
+      onRerunHistory={(entry) => execute(entry.params)}
+      actions={(result || live) ? <ToolActions data={result} onClear={clear} /> : null}
+      query={query}
+      advanced={advanced}
+      run={run}
+      runLabel={host.trim()}
+    >
+      {!result && !live && !run.running && run.status !== 'error' ? (
+        <ToolEmpty
+          icon="Clock"
+          title="Mide latencia y pérdida de paquetes"
+          description='Introduce un host o IP y pulsa "Ejecutar". En opciones avanzadas puedes cambiar tamaño, TTL, IPv4/IPv6 o activar el modo continuo.'
+        />
+      ) : null}
+
+      {live ? (
+        <>
+          <ToolResultHead
+            icon="Activity"
+            tone={live.active ? 'accent' : undefined}
+            title={live.host}
+            badges={[{ label: live.active ? 'En vivo' : 'Detenido', tone: live.active ? 'accent' : 'neutral', dot: live.active }]}
+            meta={`${live.sent} sondas`}
           />
-          <Button
-            label={loading ? 'Ejecutando...' : 'Ejecutar'}
-            icon={loading ? 'pi pi-spin pi-spinner' : 'pi pi-play'}
-            onClick={executePing}
-            disabled={loading}
-            style={{
-              background: 'linear-gradient(135deg, #22c55e 0%, #16a34a 100%)',
-              border: 'none',
-              borderRadius: '6px',
-              padding: '0.35rem 0.75rem',
-              height: '30px',
-              fontSize: '0.75rem',
-              fontWeight: '600',
-              boxShadow: '0 2px 8px rgba(34, 197, 94, 0.3)'
-            }}
+          <ToolStatGrid
+            items={[
+              { label: 'Enviados', value: live.sent },
+              { label: 'Recibidos', value: live.received, tone: 'success' },
+              { label: 'Pérdida', value: `${liveStats.lossPct.toFixed(1)}%`, tone: liveStats.lossPct > 0 ? 'danger' : 'success' },
+              { label: 'Media', value: fmt(liveStats.avg), tone: 'accent' },
+              { label: 'Jitter', value: fmt(liveStats.jitter) },
+              { label: 'Mín / Máx', value: `${liveStats.min != null ? liveStats.min.toFixed(1) : '—'} / ${liveStats.max != null ? liveStats.max.toFixed(1) : '—'}` }
+            ]}
           />
-        </div>
-      </NetworkToolHeader>
+          <ToolSection title="Latencia (últimas 120 sondas)">
+            <ToolCard><ToolSparkline values={live.samples} height={80} /></ToolCard>
+          </ToolSection>
+        </>
+      ) : null}
 
-      <div style={{ flex: 1, overflowY: 'auto', padding: '1rem', background: 'rgba(0,0,0,0.1)' }}>
-        {error && (
-          <div style={{ marginBottom: '1rem', padding: '0.75rem', background: 'rgba(239, 68, 68, 0.15)', border: '1px solid rgba(239, 68, 68, 0.3)', borderRadius: '6px', color: '#ef4444' }}>
-            <strong>Error:</strong> {error}
-          </div>
-        )}
-
-        {!result && !loading && !error && (
-          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '3rem', color: 'var(--text-color-secondary)' }}>
-            <i className="pi pi-clock" style={{ fontSize: '2.5rem', marginBottom: '1rem', opacity: 0.4, color: '#22c55e' }} />
-            <span>Introduce un host o IP y pulsa "Ejecutar" para medir la latencia y pérdida de paquetes.</span>
-          </div>
-        )}
-
-        {result && (
-          <div style={resultBoxStyle}>
-            <div style={{ marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
-              <i
-                className={`pi ${result.success ? 'pi-check-circle' : 'pi-times-circle'}`}
-                style={{ color: result.success ? '#22c55e' : '#ef4444', fontSize: '1.2rem' }}
+      {result && !live ? (
+        <>
+          <ToolResultHead
+            icon={result.success ? 'CircleCheck' : 'CircleX'}
+            tone={result.success ? 'success' : 'danger'}
+            title={result.host}
+            badges={[{ label: result.success ? 'Activo' : 'Inactivo', tone: result.success ? 'success' : 'danger' }]}
+            meta={result.duration ? formatDuration(result.duration) : null}
+          />
+          <ToolStatGrid
+            items={[
+              { label: 'Enviados', value: result.sent || 0 },
+              { label: 'Recibidos', value: result.received || 0, tone: 'success' },
+              { label: 'Perdidos', value: `${result.lost || 0} (${result.lossPercent || 0}%)`, tone: (result.lost || 0) > 0 ? 'danger' : 'success' },
+              { label: 'Media', value: fmt(result.avg), tone: 'accent' }
+            ]}
+          />
+          {result.times?.length > 1 ? (
+            <ToolSection title="Tiempos de respuesta">
+              <ToolCard><ToolSparkline values={result.times} height={64} /></ToolCard>
+            </ToolSection>
+          ) : null}
+          {result.min != null ? (
+            <ToolSection title="Estadísticas">
+              <ToolKeyValue
+                rows={[
+                  { label: 'Tiempo mínimo', value: fmt(result.min) },
+                  { label: 'Tiempo medio', value: fmt(result.avg), tone: 'accent' },
+                  { label: 'Tiempo máximo', value: fmt(result.max) }
+                ]}
               />
-              <strong style={{ fontSize: '1rem' }}>{result.host}</strong>
-              <Badge value={result.success ? 'Activo' : 'Inactivo'} severity={result.success ? 'success' : 'danger'} />
-              {result.duration && (
-                <span style={{ color: 'var(--text-color-secondary)', fontSize: '0.8rem' }}>
-                  ({(result.duration / 1000).toFixed(2)}s)
-                </span>
-              )}
-            </div>
-
-            <div style={statItemStyle}>
-              <span>Paquetes enviados:</span>
-              <strong>{result.sent || 0}</strong>
-            </div>
-            <div style={statItemStyle}>
-              <span>Paquetes recibidos:</span>
-              <strong style={{ color: '#22c55e' }}>{result.received || 0}</strong>
-            </div>
-            <div style={statItemStyle}>
-              <span>Paquetes perdidos:</span>
-              <strong style={{ color: (result.lost || 0) > 0 ? '#ef4444' : '#22c55e' }}>
-                {result.lost || 0} ({result.lossPercent || 0}%)
-              </strong>
-            </div>
-
-            {result.times && result.times.length > 0 && (
-              <>
-                <div style={{ marginTop: '1rem', marginBottom: '0.5rem', fontWeight: 'bold', fontSize: '0.85rem' }}>
-                  Tiempos de respuesta:
-                </div>
-                <div style={{ marginBottom: '1rem', display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
-                  {result.times.map((time, idx) => (
-                    <Badge
-                      key={idx}
-                      value={`${time.toFixed ? time.toFixed(2) : time}ms`}
-                      severity="info"
-                    />
-                  ))}
-                </div>
-              </>
-            )}
-
-            {result.min !== null && result.min !== undefined && (
-              <>
-                <div style={{ marginTop: '1rem', marginBottom: '0.5rem', fontWeight: 'bold', fontSize: '0.85rem' }}>
-                  Estadísticas:
-                </div>
-                <div style={statItemStyle}>
-                  <span>Tiempo mínimo:</span>
-                  <strong>{result.min?.toFixed(2)} ms</strong>
-                </div>
-                <div style={statItemStyle}>
-                  <span>Tiempo promedio:</span>
-                  <strong style={{ color: '#3b82f6', fontSize: '1.05rem' }}>{result.avg?.toFixed(2)} ms</strong>
-                </div>
-                <div style={statItemStyle}>
-                  <span>Tiempo máximo:</span>
-                  <strong>{result.max?.toFixed(2)} ms</strong>
-                </div>
-              </>
-            )}
-
-            {result.error && (
-              <div style={{ marginTop: '1rem', padding: '0.75rem', background: 'rgba(239, 68, 68, 0.1)', borderRadius: '6px', color: '#ef4444' }}>
-                <strong>Error:</strong> {result.error}
-              </div>
-            )}
-
-            {result.rawOutput && (
-              <details style={{ marginTop: '1rem' }}>
-                <summary style={{ cursor: 'pointer', color: 'var(--text-color-secondary)', fontSize: '0.82rem' }}>
-                  Ver salida completa
-                </summary>
-                <pre
-                  style={{
-                    marginTop: '0.5rem',
-                    whiteSpace: 'pre-wrap',
-                    fontSize: '0.72rem',
-                    color: 'var(--text-color-secondary)',
-                    background: 'rgba(0,0,0,0.25)',
-                    padding: '0.5rem',
-                    borderRadius: '4px',
-                    overflow: 'auto',
-                    maxHeight: '200px'
-                  }}
-                >
-                  {result.rawOutput}
-                </pre>
-              </details>
-            )}
-          </div>
-        )}
-      </div>
-    </div>
+            </ToolSection>
+          ) : null}
+          {result.rawOutput ? (
+            <ToolDetails summary="Ver salida completa">
+              <ToolCode>{result.rawOutput}</ToolCode>
+            </ToolDetails>
+          ) : null}
+        </>
+      ) : null}
+    </ToolPage>
   );
 };
 

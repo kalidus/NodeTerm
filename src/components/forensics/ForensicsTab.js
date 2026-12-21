@@ -1,10 +1,13 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Button } from 'primereact/button';
-import { Checkbox } from 'primereact/checkbox';
-import { ProgressBar } from 'primereact/progressbar';
+import Button from '../ui/Button';
+import Icon from '../ui/Icon';
+import EmptyState from '../ui/EmptyState';
+import { findToolMetadata } from '../network-tools/toolRegistry';
+import '../../styles/components/network-tools.css';
 import {
-  SEVERITY_COLOR, RISK_LABEL, invoke, ipc, notify, formatDate, platformLabel
+  invoke, ipc, notify, formatDate, platformLabel
 } from './forensicsUtils';
+import { RiskBadge, FxCheck } from './FxControls';
 import { NewAnalysisForm, DEFAULT_FORM, buildTarget } from './NewAnalysisForm';
 import { CaseView } from './CaseView';
 import { ComparePanel } from './ToolPanels';
@@ -50,32 +53,59 @@ function reduceProgress(prev, evt) {
   return { ...prev, [evt.caseId]: next };
 }
 
+const ITEM_ICON = {
+  running: { name: 'LoaderCircle', tone: 'accent', spin: true },
+  ok: { name: 'CircleCheck', tone: 'success' },
+  warn: { name: 'TriangleAlert', tone: 'warning' }
+};
+
 const RunProgress = ({ run, onCancel, cancelling }) => {
   if (!run) {
-    return <div className="fx-scroll fx-muted">Iniciando recolección...</div>;
+    return (
+      <div className="fx-scroll">
+        <div className="nt-run nt-run--running" role="status" aria-live="polite">
+          <div className="nt-run__row">
+            <span className="nt-run__status nt-tone--accent">
+              <Icon name="LoaderCircle" size={16} className="nt-spin" />
+              Iniciando recolección...
+            </span>
+          </div>
+          <div className="nt-run__bar nt-run__bar--indeterminate"><div className="nt-run__bar-fill" /></div>
+        </div>
+      </div>
+    );
   }
-  const pct = run.total ? Math.round(((run.items.filter((i) => i.status !== 'running').length) / run.total) * 100) : 0;
+  const finished = run.items.filter((i) => i.status !== 'running').length;
+  const pct = run.total ? Math.round((finished / run.total) * 100) : 0;
   return (
     <div className="fx-scroll">
-      <h3 className="fx-title"><i className="pi pi-spin pi-spinner" /> Recolectando evidencias{run.host ? ` de ${run.host}` : ''}</h3>
-      <p className="fx-sub">Plataforma: {platformLabel(run.platform)} · {run.phase}</p>
-      <ProgressBar value={pct} />
-      <div className="fx-row" style={{ margin: '10px 0' }}>
-        <span className="fx-muted">{run.items.filter((i) => i.status !== 'running').length} / {run.total} colectores</span>
-        <div className="fx-spacer" />
-        <Button label="Cancelar" icon="pi pi-times" severity="danger" outlined size="small" loading={cancelling} onClick={onCancel} />
+      <div className="nt-run nt-run--running" role="status" aria-live="polite">
+        <div className="nt-run__row">
+          <span className="nt-run__status nt-tone--accent">
+            <Icon name="LoaderCircle" size={16} className="nt-spin" />
+            Recolectando evidencias{run.host ? ` de ${run.host}` : ''}
+            {run.total ? ` ${pct}%` : ''}
+          </span>
+          <span className="nt-run__label">Plataforma: {platformLabel(run.platform)}{run.phase ? ` · ${run.phase}` : ''}</span>
+          <span className="nt-run__time">{finished} / {run.total} colectores</span>
+          <Button variant="danger" size="sm" icon="Square" loading={cancelling} onClick={onCancel}>Cancelar</Button>
+        </div>
+        <div className={`nt-run__bar ${run.total ? '' : 'nt-run__bar--indeterminate'}`}>
+          <div className="nt-run__bar-fill" style={run.total ? { width: `${pct}%` } : undefined} />
+        </div>
       </div>
-      <div className="fx-card fx-progress-list">
-        {run.items.map((it) => (
-          <div key={it.id} className="fx-progress-item">
-            {it.status === 'running' && <i className="pi pi-spin pi-spinner" />}
-            {it.status === 'ok' && <i className="pi pi-check" style={{ color: '#22c55e' }} />}
-            {it.status === 'warn' && <i className="pi pi-exclamation-triangle" style={{ color: '#eab308' }} />}
-            <span>{it.title}</span>
-            {it.error && <span className="fx-muted">({it.error})</span>}
-            {it.durationMs != null && <span className="fx-muted">{(it.durationMs / 1000).toFixed(1)}s</span>}
-          </div>
-        ))}
+      <div className="nt-card fx-progress-list">
+        {run.items.map((it) => {
+          const meta = ITEM_ICON[it.status];
+          return (
+            <div key={it.id} className="fx-progress-item">
+              {meta && <Icon name={meta.name} size={14} className={`nt-tone--${meta.tone} ${meta.spin ? 'nt-spin' : ''}`.trim()} />}
+              <span>{it.title}</span>
+              {it.error && <span className="fx-muted">({it.error})</span>}
+              {it.durationMs != null && <span className="nt-chip fx-progress-time">{(it.durationMs / 1000).toFixed(1)}s</span>}
+            </div>
+          );
+        })}
       </div>
     </div>
   );
@@ -250,35 +280,63 @@ const ForensicsTab = ({ tab }) => {
 
   const goNew = () => { refreshTargets(); setView('new'); setCompareMode(false); setCompareSel([]); };
 
+  const tool = findToolMetadata('forensics-dfir');
+
   return (
-    <div className="fx-root">
+    <div className="nt-tool fx-root" style={{ '--nt-category-color': tool?.categoryColor || 'var(--nt-color-accent)' }}>
+      <div className="nt-tool__header">
+        <div className="nt-tool__title-block">
+          <div className="nt-tool__icon">
+            <Icon name={tool?.lucideIcon || 'Microscope'} size={16} />
+          </div>
+          <div className="nt-tool__title">
+            <h4>{tool?.label || 'Análisis forense'}</h4>
+            {tool?.description ? <span>{tool.description}</span> : null}
+          </div>
+        </div>
+      </div>
+      <div className="fx-layout">
       <div className="fx-sidebar">
         <div className="fx-sidebar-head">
-          <div className="fx-sidebar-title"><i className="pi pi-search" /> Análisis forense</div>
-          <div className="fx-row">
-            <Button label="Nuevo análisis" icon="pi pi-plus" size="small" onClick={goNew} style={{ flex: 1 }} />
-            <Button icon="pi pi-arrows-h" size="small" outlined={!compareMode} tooltip="Comparar dos casos" onClick={toggleCompare} disabled={cases.length < 2} />
+          <div className="fx-sidebar-title">Casos</div>
+          <div className="fx-row fx-row--nowrap">
+            <Button variant="primary" size="sm" icon="Plus" onClick={goNew} style={{ flex: 1 }}>Nuevo análisis</Button>
+            <Button
+              variant={compareMode ? 'primary' : 'secondary'}
+              size="sm"
+              iconOnly
+              icon="ArrowLeftRight"
+              title="Comparar dos casos"
+              onClick={toggleCompare}
+              disabled={cases.length < 2}
+            />
           </div>
           {compareMode && (
-            <div className="fx-muted">
-              Selecciona dos casos ({compareSel.length}/2)
-              <Button label="Comparar" size="small" className="p-button-sm" style={{ marginLeft: 8 }} disabled={!compareOrdered} onClick={() => setView('compare')} />
+            <div className="fx-row fx-muted">
+              <span>Selecciona dos casos ({compareSel.length}/2)</span>
+              <Button size="sm" variant="primary" disabled={!compareOrdered} onClick={() => setView('compare')}>Comparar</Button>
             </div>
           )}
         </div>
         <div className="fx-cases">
-          {cases.length === 0 && <div className="fx-muted" style={{ padding: 8 }}>Aún no hay casos. Inicia un análisis.</div>}
+          {cases.length === 0 && (
+            <EmptyState compact icon="Inbox" title="Aún no hay casos" description="Inicia un análisis." />
+          )}
           {cases.map((c) => {
             const risk = c.summary?.risk || (c.status === 'running' ? null : 'none');
             const running = runs[c.caseId]?.status === 'running' || c.status === 'running';
             return (
               <div key={c.caseId} className={`fx-case-item ${activeCaseId === c.caseId && !compareMode ? 'active' : ''}`} onClick={() => openCase(c.caseId)}>
-                {compareMode && <Checkbox checked={compareSel.includes(c.caseId)} onChange={() => openCase(c.caseId)} />}
+                {compareMode && (
+                  <span onClick={(e) => e.stopPropagation()}>
+                    <FxCheck checked={compareSel.includes(c.caseId)} onChange={() => openCase(c.caseId)} />
+                  </span>
+                )}
                 <div className="fx-case-main">
                   <div className="fx-case-host">{c.target?.label || c.target?.host}</div>
                   <div className="fx-case-meta">{platformLabel(c.target?.platform)} · {formatDate(c.createdAt)}</div>
                   <div className="fx-case-meta">
-                    {running ? <><i className="pi pi-spin pi-spinner" /> en curso</> : (
+                    {running ? <><Icon name="LoaderCircle" size={11} className="nt-spin nt-tone--accent" /> en curso</> : (
                       <>
                         {c.status !== 'completed' && <span>{c.status} · </span>}
                         {c.findingsCount != null ? `${c.findingsCount} hallazgos` : ''}
@@ -286,9 +344,7 @@ const ForensicsTab = ({ tab }) => {
                     )}
                   </div>
                 </div>
-                {risk && (
-                  <span className="fx-badge" style={{ background: SEVERITY_COLOR[risk] || SEVERITY_COLOR.none }}>{RISK_LABEL[risk] || risk}</span>
-                )}
+                {risk && <RiskBadge risk={risk} />}
               </div>
             );
           })}
@@ -325,10 +381,11 @@ const ForensicsTab = ({ tab }) => {
         )}
         {view === 'compare' && compareOrdered && (
           <div className="fx-scroll">
-            <h3 className="fx-title"><i className="pi pi-arrows-h" /> Comparación de casos</h3>
+            <h3 className="fx-title"><Icon name="ArrowLeftRight" size={16} /> Comparación de casos</h3>
             <ComparePanel baseId={compareOrdered.base.caseId} currentId={compareOrdered.current.caseId} />
           </div>
         )}
+      </div>
       </div>
     </div>
   );

@@ -1,258 +1,333 @@
-import React, { useState } from 'react';
-import { InputText } from 'primereact/inputtext';
-import { Button } from 'primereact/button';
-import { Badge } from 'primereact/badge';
-import { DataTable } from 'primereact/datatable';
-import { Column } from 'primereact/column';
-import { Message } from 'primereact/message';
-import NetworkToolHeader from '../common/NetworkToolHeader';
-import { findToolMetadata, getResultBoxStyle } from '../toolRegistry';
+import React, { useMemo, useState } from 'react';
+import Badge from '../../ui/Badge';
+import { findToolMetadata } from '../toolRegistry';
 import { useNetworkToolHistory } from '../../../hooks/useNetworkToolHistory';
+import {
+  ToolPage,
+  ToolQueryBar,
+  ToolAdvanced,
+  ToolField,
+  ToolInput,
+  ToolNumber,
+  ToolSelect,
+  ToolSwitch,
+  ToolResultHead,
+  ToolStatGrid,
+  ToolSection,
+  ToolAlert,
+  ToolCode,
+  ToolDetails,
+  ToolEmpty,
+  ToolActions,
+  ToolTable,
+  useToolRun,
+  useToolOptions,
+  formatDuration
+} from '../kit';
+import '../../../styles/components/network-tools-connectivity.css';
+
+const DEFAULTS = {
+  maxHops: 30,
+  hopTimeout: 3,
+  noDns: false,
+  protocol: 'udp',
+  port: null,
+  queries: 3
+};
+
+const IS_WINDOWS = typeof navigator !== 'undefined'
+  && (/^win/i.test(navigator.platform || '') || /Windows/i.test(navigator.userAgent || ''));
+
+const PROTOCOLS = [
+  { label: 'UDP (por defecto)', value: 'udp' },
+  { label: 'ICMP', value: 'icmp' },
+  { label: 'TCP', value: 'tcp' }
+];
+
+const fmtMs = (v) => (v == null || Number.isNaN(Number(v)) ? '—' : `${Number(v).toFixed(2)} ms`);
+const latencyVariant = (ms) => (ms < 30 ? 'success' : ms < 150 ? 'accent' : 'warning');
+
+/** Solo se envían al backend las opciones que difieren del comportamiento actual. */
+const buildPayload = (host, o) => {
+  const payload = { host, maxHops: o.maxHops || DEFAULTS.maxHops };
+  if (o.hopTimeout && o.hopTimeout !== DEFAULTS.hopTimeout) payload.hopTimeout = o.hopTimeout;
+  if (o.noDns) payload.noDns = true;
+  if (o.protocol && o.protocol !== DEFAULTS.protocol) payload.protocol = o.protocol;
+  if (o.port) payload.port = o.port;
+  if (o.queries && o.queries !== DEFAULTS.queries) payload.queries = o.queries;
+  return payload;
+};
+
+const pickOptions = (o) => Object.keys(DEFAULTS).reduce((acc, key) => {
+  acc[key] = o[key];
+  return acc;
+}, {});
+
+/** Intenta interpretar una línea de progreso como un salto (formatos tracert/traceroute). */
+const parseHopLine = (line) => {
+  const m = String(line).match(/^\s*(\d+)\s+(.+)$/);
+  if (!m) return null;
+  const rest = m[2];
+  const times = [...rest.matchAll(/<?\s*([\d.]+)\s*ms/g)].map((t) => parseFloat(t[1])).filter((n) => Number.isFinite(n));
+  const cleaned = rest
+    .replace(/<?\s*[\d.]+\s*ms/g, ' ')
+    .replace(/\*/g, ' ')
+    .replace(/Tiempo de espera agotado\.?|Request timed out\.?/gi, ' ')
+    .trim();
+  const ipMatch = cleaned.match(/(\d{1,3}(?:\.\d{1,3}){3})/);
+  const token = cleaned.replace(/[()[\]]/g, ' ').split(/\s+/).filter(Boolean)[0] || null;
+  return {
+    hop: Number(m[1]),
+    host: token,
+    ip: ipMatch ? ipMatch[1] : null,
+    times,
+    avgTime: times.length ? times.reduce((a, b) => a + b, 0) / times.length : null,
+    timeout: times.length === 0
+  };
+};
+
+const hopColumns = [
+  { field: 'hop', header: '#', width: '64px', sortable: true },
+  {
+    field: 'host',
+    header: 'Host / IP',
+    exportValue: (r) => r.host || r.ip || '*',
+    body: (r) => (
+      <>
+        <span>{r.host || r.ip || '*'}</span>
+        {r.ip && r.host && r.ip !== r.host ? <span className="nt-conn-cell-sub">{r.ip}</span> : null}
+      </>
+    )
+  },
+  {
+    field: 'times',
+    header: 'Tiempos',
+    exportValue: (r) => (r.times || []).join(' / '),
+    body: (r) => (
+      r.timeout || !r.times?.length
+        ? <span className="nt-tone--danger">* * *</span>
+        : (
+          <div className="nt-conn-times">
+            {r.times.map((t, i) => (
+              <Badge key={i} variant={latencyVariant(t)}>{Number(t).toFixed(2)} ms</Badge>
+            ))}
+          </div>
+        )
+    )
+  },
+  {
+    field: 'avgTime',
+    header: 'Promedio',
+    width: '120px',
+    sortable: true,
+    exportValue: (r) => (r.avgTime != null ? Number(r.avgTime).toFixed(2) : ''),
+    body: (r) => (
+      r.avgTime != null
+        ? <strong className="nt-tone--accent">{fmtMs(r.avgTime)}</strong>
+        : <span className="nt-tone--danger">*</span>
+    )
+  }
+];
 
 const TraceroutePanel = ({ isMobile = false }) => {
   const tool = findToolMetadata('traceroute');
   const history = useNetworkToolHistory('traceroute');
-  const [tracerouteHost, setTracerouteHost] = useState('');
-  const [tracerouteMaxHops] = useState(30);
-  const [loading, setLoading] = useState(false);
-  const [result, setResult] = useState(null);
-  const [error, setError] = useState(null);
+  const run = useToolRun({ tool: 'traceroute', channel: 'network-tools:traceroute', history });
+  const { options, set, reset, changed } = useToolOptions('traceroute', DEFAULTS);
+  const [host, setHost] = useState('');
+  const [formError, setFormError] = useState(null);
 
-  const executeTraceroute = async (overrides) => {
-    const trimmed = String(overrides?.host ?? tracerouteHost).trim();
-    if (overrides?.host != null) setTracerouteHost(String(overrides.host));
-    if (!trimmed) {
-      setError('Por favor, introduce un host o dirección IP.');
+  const execute = async (overrides) => {
+    const target = String(overrides?.host ?? host).trim();
+    if (overrides?.host != null) setHost(target);
+    if (!target) {
+      setFormError('Por favor, introduce un host o dirección IP.');
       return;
     }
+    setFormError(null);
+    const opts = overrides ? { ...options, ...overrides } : options;
 
-    setLoading(true);
-    setError(null);
-    setResult(null);
-
-    try {
-      const ipc = window?.electron?.ipcRenderer;
-      if (!ipc) throw new Error('IPC de Electron no disponible');
-
-      const response = await ipc.invoke('network-tools:traceroute', {
-        host: trimmed,
-        maxHops: tracerouteMaxHops
-      });
-
-      if (response) {
-        setResult(response);
-        const hops = response.hops?.length || response.results?.length || 0;
-        history.record({
-          target: trimmed,
-          params: { host: trimmed },
-          result: response,
-          summary: hops ? `${hops} hops` : (response.success === false ? 'Error' : 'OK')
-        });
-      } else {
-        setError('No se recibió respuesta del trazado de ruta.');
-      }
-    } catch (err) {
-      setError(err.message || 'Error al ejecutar traceroute');
-    } finally {
-      setLoading(false);
-    }
+    await run.execute(buildPayload(target, opts), {
+      target,
+      historyParams: { host: target, ...pickOptions(opts) },
+      summary: (r) => (r.hops?.length ? `${r.hops.length} saltos` : (r.success === false ? 'Error' : 'OK')),
+      isError: (r) => !r || (r.success === false && !r.hops?.length && !r.rawOutput)
+    });
   };
 
-  const clearResults = () => {
-    setResult(null);
-    setError(null);
-  };
+  const result = run.result;
+  const hops = result?.hops || result?.results || [];
 
-  const resultBoxStyle = getResultBoxStyle(isMobile);
+  // Tabla en vivo: se reconstruye a partir de las líneas de progreso mientras corre.
+  const liveHops = useMemo(() => {
+    if (!run.running) return [];
+    const byHop = new Map();
+    run.logs.forEach((line) => {
+      const parsed = parseHopLine(line);
+      if (parsed) byHop.set(parsed.hop, parsed);
+    });
+    return [...byHop.values()].sort((a, b) => a.hop - b.hop);
+  }, [run.running, run.logs]);
+
+  const stats = useMemo(() => {
+    const withAvg = hops.filter((h) => h.avgTime != null);
+    const last = [...withAvg].pop();
+    return {
+      timeouts: hops.filter((h) => h.timeout).length,
+      final: last ? last.avgTime : null,
+      avg: withAvg.length ? withAvg.reduce((a, h) => a + h.avgTime, 0) / withAvg.length : null
+    };
+  }, [hops]);
+
+  const clear = () => { run.reset(); setFormError(null); };
+  const nonUdp = options.protocol !== 'udp';
+
+  const query = (
+    <ToolQueryBar onRun={() => execute()} running={run.running} runLabel="Trazar" runningLabel="Trazando…" runIcon="Route">
+      <ToolField label="Host o IP" grow>
+        <ToolInput
+          value={host}
+          onChange={(v) => { setHost(v); setFormError(null); }}
+          placeholder="ejemplo.com o 8.8.8.8"
+          error={!!formError}
+          autoFocus
+        />
+      </ToolField>
+      <ToolField label="Saltos máx." width="104px">
+        <ToolNumber value={options.maxHops} onChange={(v) => set('maxHops', v)} min={1} max={64} />
+      </ToolField>
+    </ToolQueryBar>
+  );
+
+  const advanced = (
+    <ToolAdvanced toolId="traceroute" changed={changed} onReset={reset}>
+      <ToolField label="Timeout por salto (s)" hint="Espera por respuesta de cada salto">
+        <ToolNumber value={options.hopTimeout} onChange={(v) => set('hopTimeout', v)} min={1} max={30} />
+      </ToolField>
+      <ToolField label="Sondas por salto" hint={IS_WINDOWS ? 'No aplica en Windows' : 'Consultas por salto (por defecto 3)'}>
+        <ToolNumber value={options.queries} onChange={(v) => set('queries', v)} min={1} max={10} disabled={IS_WINDOWS} />
+      </ToolField>
+      <ToolField
+        label="Protocolo"
+        hint={IS_WINDOWS ? 'No aplica en Windows (siempre ICMP)' : 'TCP e ICMP pueden requerir privilegios de administrador'}
+      >
+        <ToolSelect
+          value={options.protocol}
+          onChange={(v) => set('protocol', v)}
+          options={PROTOCOLS}
+          disabled={IS_WINDOWS}
+        />
+      </ToolField>
+      <ToolField label="Puerto destino" hint="Solo TCP/UDP; vacío = por defecto">
+        <ToolNumber
+          value={options.port}
+          onChange={(v) => set('port', v)}
+          min={1}
+          max={65535}
+          placeholder={options.protocol === 'tcp' ? '80' : '33434'}
+          disabled={IS_WINDOWS || options.protocol === 'icmp'}
+        />
+      </ToolField>
+      <ToolSwitch
+        checked={options.noDns}
+        onChange={(v) => set('noDns', v)}
+        label="No resolver nombres (DNS)"
+        hint="Más rápido: muestra solo IPs"
+      />
+    </ToolAdvanced>
+  );
+
+  const showEmpty = !result && !run.running && run.status !== 'error';
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0 }}>
-      <NetworkToolHeader
-        tool={tool}
-        isMobile={isMobile}
-        history={history}
-        onViewHistory={(entry) => {
-          setTracerouteHost(entry.params.host || entry.target);
-          setError(null);
-          setResult(entry.result || null);
-        }}
-        onRerunHistory={(entry) => executeTraceroute(entry.params)}
-        extraActions={
-          result && (
-            <Button
-              icon="pi pi-trash"
-              className="p-button-text p-button-sm p-button-secondary"
-              tooltip="Limpiar resultados"
-              onClick={clearResults}
-              style={{ padding: '0.35rem 0.5rem' }}
-            />
-          )
-        }
-      >
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '0.5rem',
-            background: 'linear-gradient(135deg, rgba(34, 197, 94, 0.12) 0%, rgba(34, 197, 94, 0.04) 100%)',
-            padding: '0.5rem 0.75rem',
-            borderRadius: '8px',
-            border: '1.5px solid rgba(34, 197, 94, 0.35)',
-            width: 'fit-content',
-            maxWidth: '100%',
-            boxShadow: '0 2px 12px rgba(34, 197, 94, 0.15)',
-            flexWrap: isMobile ? 'wrap' : 'nowrap'
-          }}
-        >
-          <span style={{ color: '#22c55e', fontSize: '0.78rem', fontWeight: '600', whiteSpace: 'nowrap' }}>
-            Host:
-          </span>
-          <InputText
-            value={tracerouteHost}
-            onChange={(e) => setTracerouteHost(e.target.value)}
-            placeholder="ejemplo.com o 8.8.8.8"
-            style={{
-              width: isMobile ? '100%' : '260px',
-              background: 'rgba(255,255,255,0.08)',
-              border: '1px solid rgba(34, 197, 94, 0.3)',
-              borderRadius: '6px',
-              color: 'var(--text-color)',
-              padding: '0.35rem 0.5rem',
-              fontSize: '0.8rem',
-              height: '30px'
-            }}
-            onKeyDown={(e) => e.key === 'Enter' && executeTraceroute()}
+    <ToolPage
+      tool={tool}
+      isMobile={isMobile}
+      history={history}
+      onViewHistory={(entry) => {
+        setHost(entry.params?.host || entry.target);
+        setFormError(null);
+        run.reset();
+        run.setResult(entry.result || null);
+      }}
+      onRerunHistory={(entry) => execute(entry.params)}
+      actions={result ? <ToolActions data={result} onClear={clear} /> : null}
+      query={query}
+      advanced={advanced}
+      run={run}
+      runLabel={host.trim()}
+      error={formError}
+    >
+      {nonUdp && !IS_WINDOWS && !result && !run.running ? (
+        <ToolAlert tone="warning">
+          El modo {options.protocol.toUpperCase()} puede requerir permisos de administrador (root) en este sistema.
+        </ToolAlert>
+      ) : null}
+
+      {showEmpty ? (
+        <ToolEmpty
+          icon="Route"
+          title="Traza la ruta hasta un host"
+          description='Introduce un host o IP y pulsa "Trazar" para ver cada salto intermedio. En opciones avanzadas puedes cambiar el protocolo, el timeout o desactivar la resolución DNS.'
+        />
+      ) : null}
+
+      {run.running && liveHops.length > 0 ? (
+        <ToolSection title="Saltos detectados (en vivo)">
+          <ToolTable value={liveHops} columns={hopColumns} dataKey="hop" />
+        </ToolSection>
+      ) : null}
+
+      {result ? (
+        <>
+          <ToolResultHead
+            icon={hops.length ? 'Route' : 'TriangleAlert'}
+            tone={hops.length ? 'accent' : 'warning'}
+            title={`Traceroute a ${result.host || host}`}
+            badges={[
+              { label: `${hops.length} saltos`, tone: result.success ? 'accent' : 'warning' },
+              !result.success && result.error ? { label: 'Error', tone: 'danger' } : null
+            ]}
+            meta={result.duration ? formatDuration(result.duration) : null}
           />
-          <Button
-            label={loading ? 'Trazando...' : 'Ejecutar'}
-            icon={loading ? 'pi pi-spin pi-spinner' : 'pi pi-play'}
-            onClick={executeTraceroute}
-            disabled={loading}
-            style={{
-              background: 'linear-gradient(135deg, #22c55e 0%, #16a34a 100%)',
-              border: 'none',
-              borderRadius: '6px',
-              padding: '0.35rem 0.75rem',
-              height: '30px',
-              fontSize: '0.75rem',
-              fontWeight: '600',
-              boxShadow: '0 2px 8px rgba(34, 197, 94, 0.3)'
-            }}
-          />
-        </div>
-      </NetworkToolHeader>
 
-      <div style={{ flex: 1, overflowY: 'auto', padding: '1rem', background: 'rgba(0,0,0,0.1)' }}>
-        {error && (
-          <div style={{ marginBottom: '1rem', padding: '0.75rem', background: 'rgba(239, 68, 68, 0.15)', border: '1px solid rgba(239, 68, 68, 0.3)', borderRadius: '6px', color: '#ef4444' }}>
-            <strong>Error:</strong> {error}
-          </div>
-        )}
-
-        {!result && !loading && !error && (
-          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '3rem', color: 'var(--text-color-secondary)' }}>
-            <i className="pi pi-sitemap" style={{ fontSize: '2.5rem', marginBottom: '1rem', opacity: 0.4, color: '#22c55e' }} />
-            <span>Introduce un host o IP para trazar los saltos intermedios de red.</span>
-          </div>
-        )}
-
-        {result && (
-          <div style={resultBoxStyle}>
-            <div style={{ marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
-              <strong style={{ fontSize: '1rem' }}>Traceroute a {result.host}</strong>
-              <Badge value={`${result.hops?.length || 0} saltos`} severity={result.success ? 'info' : 'warning'} />
-              {!result.success && result.error && <Badge value="Error" severity="danger" />}
-            </div>
-
-            {result.hops && result.hops.length > 0 ? (
-              <div style={{ overflowX: 'auto' }}>
-                <DataTable
-                  value={result.hops}
-                  size="small"
-                  stripedRows
-                  style={{ fontSize: '0.8rem', minWidth: '400px' }}
-                  emptyMessage="Sin datos"
-                  scrollable
-                  scrollHeight="400px"
-                >
-                  <Column field="hop" header="#" style={{ width: '50px', textAlign: 'center' }} />
-                  <Column
-                    field="host"
-                    header="Host / IP"
-                    body={(row) => (
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
-                        <span>{row.host || '*'}</span>
-                        {row.ip && row.ip !== row.host && (
-                          <span style={{ fontSize: '0.7rem', color: 'var(--text-color-secondary)' }}>{row.ip}</span>
-                        )}
-                      </div>
-                    )}
-                    style={{ minWidth: '200px' }}
-                  />
-                  <Column
-                    field="times"
-                    header="Tiempos"
-                    body={(row) => {
-                      if (row.timeout) return <span style={{ color: '#ef4444' }}>* * *</span>;
-                      if (row.times && row.times.length > 0) {
-                        return (
-                          <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-                            {row.times.map((t, i) => (
-                              <Badge key={i} value={`${t.toFixed ? t.toFixed(2) : t}ms`} severity="info" />
-                            ))}
-                          </div>
-                        );
-                      }
-                      return <span>*</span>;
-                    }}
-                    style={{ minWidth: '150px' }}
-                  />
-                  <Column
-                    field="avgTime"
-                    header="Promedio"
-                    body={(row) =>
-                      row.avgTime ? (
-                        <strong style={{ color: '#3b82f6' }}>{row.avgTime.toFixed(2)} ms</strong>
-                      ) : (
-                        <span style={{ color: '#ef4444' }}>*</span>
-                      )
-                    }
-                    style={{ width: '100px', textAlign: 'right' }}
-                  />
-                </DataTable>
-              </div>
-            ) : (
-              <div>
-                <Message severity="warn" text={result.error || 'No se pudieron obtener saltos'} style={{ marginBottom: '1rem' }} />
-                {result.rawOutput && result.rawOutput.trim().length > 0 && (
-                  <details style={{ marginTop: '1rem' }} open={!result.success}>
-                    <summary style={{ cursor: 'pointer', color: 'var(--text-color-secondary)', fontSize: '0.85rem', fontWeight: 'bold' }}>
-                      {result.success ? 'Ver salida completa' : 'Ver salida del comando (útil para depuración)'}
-                    </summary>
-                    <pre
-                      style={{
-                        marginTop: '0.5rem',
-                        whiteSpace: 'pre-wrap',
-                        fontSize: '0.72rem',
-                        color: 'var(--text-color-secondary)',
-                        background: 'rgba(0,0,0,0.25)',
-                        padding: '0.5rem',
-                        borderRadius: '4px',
-                        overflow: 'auto',
-                        maxHeight: '350px',
-                        fontFamily: 'monospace'
-                      }}
-                    >
-                      {result.rawOutput}
-                    </pre>
-                  </details>
-                )}
-              </div>
-            )}
-          </div>
-        )}
-      </div>
-    </div>
+          {hops.length > 0 ? (
+            <>
+              <ToolStatGrid
+                items={[
+                  { label: 'Saltos', value: hops.length },
+                  { label: 'Sin respuesta', value: stats.timeouts, tone: stats.timeouts > 0 ? 'warning' : 'success' },
+                  { label: 'Último salto', value: fmtMs(stats.final), tone: 'accent' },
+                  { label: 'Latencia media', value: fmtMs(stats.avg) }
+                ]}
+              />
+              <ToolSection title="Saltos">
+                <ToolTable
+                  value={hops}
+                  columns={hopColumns}
+                  dataKey="hop"
+                  exportName={`traceroute-${result.host || host}`}
+                />
+              </ToolSection>
+              {result.rawOutput && result.rawOutput.trim() ? (
+                <ToolDetails summary="Ver salida completa">
+                  <ToolCode>{result.rawOutput}</ToolCode>
+                </ToolDetails>
+              ) : null}
+            </>
+          ) : (
+            <>
+              <ToolAlert tone="warning">{result.error || 'No se pudieron obtener saltos'}</ToolAlert>
+              {result.rawOutput && result.rawOutput.trim() ? (
+                <ToolDetails summary="Ver salida del comando (útil para depuración)" open={!result.success}>
+                  <ToolCode>{result.rawOutput}</ToolCode>
+                </ToolDetails>
+              ) : null}
+            </>
+          )}
+        </>
+      ) : null}
+    </ToolPage>
   );
 };
 

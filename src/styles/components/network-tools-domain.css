@@ -1,0 +1,151 @@
+/* ==========================================================================
+   Network Tools — extensiones de las suites DNS / WHOIS
+   Solo tokens --nt-*; todo bajo .nt-tool para no afectar al resto de la app.
+   ========================================================================== */
+
+/* Barra de vistas de la suite, integrada dentro de la barra de consulta */
+.nt-tool .nt-domain-views {
+  flex: 1 1 100%;
+  min-width: 0;
+}
+
+.nt-tool .nt-domain-views .nt-tool__views {
+  padding: 0;
+  border-bottom: 0;
+}
+
+/* Celdas con valor copiable */
+.nt-tool .nt-domain-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--nt-space-1);
+  min-width: 0;
+}
+
+.nt-tool .nt-domain-cell__text {
+  min-width: 0;
+  font-family: var(--nt-font-mono);
+  overflow-wrap: anywhere;
+}
+
+.nt-tool .nt-domain-muted {
+  color: var(--nt-color-text-subtle);
+}
+
+.nt-tool .nt-domain-note {
+  font-size: var(--nt-text-xs);
+  color: var(--nt-color-text-subtle);
+  overflow-wrap: anywhere;
+}
+
+/* Listas de valores (una línea por registro) */
+.nt-tool .nt-domain-lines {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nt-space-1);
+  min-width: 0;
+}
+
+.nt-tool .nt-domain-line {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--nt-space-1);
+  min-width: 0;
+}
+
+.nt-tool .nt-domain-line__text {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--nt-font-mono);
+  font-size: var(--nt-text-sm);
+  overflow-wrap: anywhere;
+}
+
+.nt-tool .nt-domain-line--missing .nt-domain-line__text {
+  color: var(--nt-color-text-subtle);
+  text-decoration: line-through;
+}
+
+/* Tarjetas (resolvers, estados de correo) */
+.nt-tool .nt-domain-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: var(--nt-space-3);
+}
+
+.nt-tool.nt-tool--compact .nt-domain-grid {
+  grid-template-columns: 1fr;
+}
+
+.nt-tool .nt-domain-card__head {
+  display: flex;
+  align-items: center;
+  gap: var(--nt-space-2);
+  min-width: 0;
+}
+
+.nt-tool .nt-domain-card__title {
+  flex: 1;
+  min-width: 0;
+  font-weight: var(--nt-weight-semibold);
+  overflow-wrap: anywhere;
+}
+
+.nt-tool .nt-domain-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nt-space-2);
+}
+
+.nt-tool .nt-domain-item--diff {
+  border-color: color-mix(in srgb, var(--nt-color-warning) 55%, transparent);
+}
+
+.nt-tool .nt-domain-item--ok {
+  border-color: color-mix(in srgb, var(--nt-color-success) 35%, transparent);
+}
+
+.nt-tool .nt-domain-item--warn {
+  border-color: color-mix(in srgb, var(--nt-color-warning) 55%, transparent);
+}
+
+.nt-tool .nt-domain-item--missing {
+  border-color: color-mix(in srgb, var(--nt-color-danger) 40%, transparent);
+}
+
+/* Editor de resolvers (DNS comparado) */
+.nt-tool .nt-domain-resolvers {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nt-space-2);
+}
+
+.nt-tool .nt-domain-resolver-row {
+  display: grid;
+  grid-template-columns: minmax(100px, 1fr) minmax(140px, 1.4fr) auto;
+  gap: var(--nt-space-2);
+  align-items: center;
+}
+
+.nt-tool .nt-domain-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--nt-space-2);
+  align-items: center;
+}
+
+/* Selectores DKIM sugeridos */
+.nt-tool .nt-domain-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--nt-space-1);
+  align-items: center;
+}
+
+/* Resumen por IP (WHOIS IP, varias consultas) */
+.nt-tool .nt-domain-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nt-space-3);
+  min-width: 0;
+}

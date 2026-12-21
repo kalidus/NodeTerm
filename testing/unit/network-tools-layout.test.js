@@ -87,8 +87,11 @@ describe('Herramientas de red ampliadas', () => {
     assert.strictEqual(whois.success, false);
     const ssh = await service.sshFingerprint('host; calc.exe', 22);
     assert.strictEqual(ssh.success, false);
-    const mail = await service.mailDns('ejemplo.com', 'selector con espacios');
+    // Los selectores DKIM se separan por espacios o comas; cada uno se valida.
+    const mail = await service.mailDns('ejemplo.com', 'selector/inválido');
     assert.strictEqual(mail.success, false);
+    const tooMany = await service.mailDns('ejemplo.com', 'a b c d e f g h i j k');
+    assert.strictEqual(tooMany.success, false);
   });
 
   it('bloquea redirecciones hacia metadata sin hacer la petición', async () => {

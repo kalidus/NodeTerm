@@ -1,20 +1,23 @@
 /**
  * Network Tools Handlers - Handlers IPC para herramientas de red y seguridad
- * 
- * Expone las funcionalidades del NetworkToolsService al proceso renderer
+ *
+ * Capa de ejecución común:
+ *  - Cada invocación puede llevar un `opId` (lo genera el renderer con useToolRun).
+ *  - Se registra un AbortController por operación; `network-tools:abort` lo aborta.
+ *  - Los servicios reciben un objeto `options` (último parámetro) con TODOS los campos del
+ *    payload (opciones avanzadas planas) más `signal` (AbortSignal).
+ *  - El progreso se emite como `network-tools:progress` { tool, opId, data }, donde `data`
+ *    es un string o un objeto { message, percent?, stage? }.
+ *  - Si se cancela, la respuesta es { success: false, cancelled: true }.
  */
 
 const { ipcMain, dialog, BrowserWindow } = require('electron');
 const fs = require('fs');
-const path = require('path');
 const NetworkToolsService = require('../services/NetworkToolsService');
 
 // Instancia singleton del servicio
 let networkToolsService = null;
 
-/**
- * Obtiene o crea la instancia del servicio
- */
 function getService() {
   if (!networkToolsService) {
     networkToolsService = new NetworkToolsService();
@@ -22,450 +25,244 @@ function getService() {
   return networkToolsService;
 }
 
+/** Registro de operaciones activas: opId -> AbortController */
+const activeOps = new Map();
+
+function beginOp(opId) {
+  const controller = new AbortController();
+  if (opId) activeOps.set(opId, controller);
+  return controller;
+}
+
+function endOp(opId, controller) {
+  if (opId && activeOps.get(opId) === controller) activeOps.delete(opId);
+}
+
+function abortOp(opId) {
+  const controller = activeOps.get(opId);
+  if (!controller) return false;
+  controller.abort();
+  return true;
+}
+
+const CANCELLED = Object.freeze({ success: false, cancelled: true, error: 'Operación cancelada' });
+
+function makeProgress(event, tool, opId) {
+  return (data) => {
+    try {
+      if (event.sender && !event.sender.isDestroyed()) {
+        event.sender.send('network-tools:progress', { tool, opId, data });
+      }
+    } catch { /* el renderer pudo cerrarse */ }
+  };
+}
+
+/**
+ * Registra un handler "de operación".
+ * @param {string} channel Canal IPC
+ * @param {string} tool    Identificador para el progreso
+ * @param {(service, payload, ctx) => any} run
+ *        ctx = { onProgress, signal, options }; options = payload completo + signal
+ */
+function handleOperation(channel, tool, run) {
+  ipcMain.handle(channel, async (event, payload = {}) => {
+    const safePayload = payload && typeof payload === 'object' ? payload : {};
+    const { opId } = safePayload;
+    const controller = beginOp(opId);
+    const signal = controller.signal;
+    const onProgress = makeProgress(event, tool, opId);
+    const options = { ...safePayload, signal };
+    delete options.opId;
+
+    try {
+      const result = await run(getService(), safePayload, { onProgress, signal, options });
+      if (signal.aborted) return { ...CANCELLED };
+      if (!result || typeof result !== 'object') {
+        return { success: false, error: 'Respuesta inválida del servicio' };
+      }
+      return result;
+    } catch (err) {
+      if (signal.aborted) return { ...CANCELLED };
+      console.error(`[${channel}] Error:`, err);
+      return { success: false, error: err?.message || 'Error desconocido' };
+    } finally {
+      endOp(opId, controller);
+    }
+  });
+}
+
+const required = (value, message) => (value ? null : { success: false, error: message });
+
 /**
  * Registra todos los handlers de herramientas de red
  */
 function registerNetworkToolsHandlers() {
-
-  // === PING ===
-  ipcMain.handle('network-tools:ping', async (event, { host, count = 4, timeout = 5 }) => {
-    try {
-      if (!host) {
-        return { success: false, error: 'Host es requerido' };
-      }
-      const service = getService();
-      
-      // Callback para enviar actualizaciones en tiempo real
-      const onProgress = (data) => {
-        if (event.sender && !event.sender.isDestroyed()) {
-          event.sender.send('network-tools:progress', { tool: 'ping', data });
-        }
-      };
-      
-      const result = await service.ping(host, count, timeout, onProgress);
-      // Asegurar que siempre devolvemos un objeto válido
-      if (!result || typeof result !== 'object') {
-        return { success: false, error: 'Respuesta inválida del servicio' };
-      }
-      return result;
-    } catch (err) {
-      console.error('[network-tools:ping] Error:', err);
-      return { success: false, error: err?.message || 'Error desconocido al ejecutar ping' };
-    }
+  // === ABORT ===
+  ipcMain.handle('network-tools:abort', async (event, { opId } = {}) => {
+    return { success: true, aborted: opId ? abortOp(opId) : false };
   });
 
-  // === PORT SCAN ===
-  ipcMain.handle('network-tools:port-scan', async (event, { host, ports = '1-1024', timeout = 2000 }) => {
-    try {
-      if (!host) {
-        return { success: false, error: 'Host es requerido' };
-      }
-      const service = getService();
-      
-      // Callback para enviar actualizaciones en tiempo real
-      const onProgress = (data) => {
-        if (event.sender && !event.sender.isDestroyed()) {
-          event.sender.send('network-tools:progress', { tool: 'port-scan', data });
-        }
-      };
-      
-      const result = await service.portScan(host, ports, timeout, onProgress);
-      if (!result || typeof result !== 'object') {
-        return { success: false, error: 'Respuesta inválida del servicio' };
-      }
-      return result;
-    } catch (err) {
-      console.error('[network-tools:port-scan] Error:', err);
-      return { success: false, error: err?.message || 'Error desconocido' };
-    }
+  // === CONECTIVIDAD ===
+  handleOperation('network-tools:ping', 'ping', (service, p, { onProgress, options }) => {
+    const bad = required(p.host, 'Host es requerido');
+    if (bad) return bad;
+    return service.ping(p.host, p.count ?? 4, p.timeout ?? 5, onProgress, options);
   });
 
-  // === DNS LOOKUP ===
-  ipcMain.handle('network-tools:dns-lookup', async (event, { domain, type = 'A' }) => {
-    try {
-      if (!domain) {
-        return { success: false, error: 'Dominio es requerido' };
-      }
-      const service = getService();
-      const result = await service.dnsLookup(domain, type);
-      if (!result || typeof result !== 'object') {
-        return { success: false, error: 'Respuesta inválida del servicio' };
-      }
-      return result;
-    } catch (err) {
-      console.error('[network-tools:dns-lookup] Error:', err);
-      return { success: false, error: err?.message || 'Error desconocido' };
-    }
+  handleOperation('network-tools:traceroute', 'traceroute', (service, p, { onProgress, options }) => {
+    const bad = required(p.host, 'Host es requerido');
+    if (bad) return bad;
+    return service.traceroute(p.host, p.maxHops ?? 30, onProgress, options);
   });
 
-  // === REVERSE DNS ===
-  ipcMain.handle('network-tools:reverse-dns', async (event, { ip }) => {
-    try {
-      if (!ip) {
-        return { success: false, error: 'IP es requerida' };
-      }
-      const service = getService();
-      const result = await service.reverseDns(ip);
-      if (!result || typeof result !== 'object') {
-        return { success: false, error: 'Respuesta inválida del servicio' };
-      }
-      return result;
-    } catch (err) {
-      console.error('[network-tools:reverse-dns] Error:', err);
-      return { success: false, error: err?.message || 'Error desconocido' };
-    }
+  handleOperation('network-tools:port-scan', 'port-scan', (service, p, { onProgress, options }) => {
+    const bad = required(p.host, 'Host es requerido');
+    if (bad) return bad;
+    return service.portScan(p.host, p.ports ?? '1-1024', p.timeout ?? 2000, onProgress, options);
   });
 
-  // === SSL CHECK ===
-  ipcMain.handle('network-tools:ssl-check', async (event, { host, port = 443 }) => {
-    try {
-      if (!host) {
-        return { success: false, error: 'Host es requerido' };
-      }
-      const service = getService();
-      const result = await service.sslCheck(host, port);
-      if (!result || typeof result !== 'object') {
-        return { success: false, error: 'Respuesta inválida del servicio' };
-      }
-      return result;
-    } catch (err) {
-      console.error('[network-tools:ssl-check] Error:', err);
-      return { success: false, error: err?.message || 'Error desconocido' };
-    }
+  handleOperation('network-tools:network-scan', 'network-scan', (service, p, { onProgress, options }) => {
+    const bad = required(p.subnet, 'Subred es requerida');
+    if (bad) return bad;
+    const scanMode = p.mode === 'quick' ? 'quick' : 'full';
+    const scanTimeout = typeof p.timeout === 'number' ? p.timeout : (scanMode === 'quick' ? 400 : 1000);
+    return service.networkScan(p.subnet, scanTimeout, onProgress, { ...options, mode: scanMode });
   });
 
-  // === WHOIS ===
-  ipcMain.handle('network-tools:whois', async (event, { domain }) => {
-    try {
-      if (!domain) {
-        return { success: false, error: 'Dominio es requerido' };
-      }
-      const service = getService();
-      
-      // Callback para enviar actualizaciones en tiempo real
-      const onProgress = (data) => {
-        if (event.sender && !event.sender.isDestroyed()) {
-          event.sender.send('network-tools:progress', { tool: 'whois', data });
-        }
-      };
-      
-      const result = await service.whois(domain, onProgress);
-      if (!result || typeof result !== 'object') {
-        return { success: false, error: 'Respuesta inválida del servicio' };
-      }
-      return result;
-    } catch (err) {
-      console.error('[network-tools:whois] Error:', err);
-      return { success: false, error: err?.message || 'Error desconocido' };
-    }
+  handleOperation('network-tools:ssh-fingerprint', 'ssh-fingerprint', (service, p, { options }) => {
+    const bad = required(p.host, 'Host es requerido');
+    if (bad) return bad;
+    return service.sshFingerprint(p.host, p.port ?? 22, options);
   });
 
-  // === TRACEROUTE ===
-  ipcMain.handle('network-tools:traceroute', async (event, { host, maxHops = 30 }) => {
-    try {
-      if (!host) {
-        return { success: false, error: 'Host es requerido' };
-      }
-      const service = getService();
-      
-      // Callback para enviar actualizaciones en tiempo real
-      const onProgress = (data) => {
-        if (event.sender && !event.sender.isDestroyed()) {
-          event.sender.send('network-tools:progress', { tool: 'traceroute', data });
-        }
-      };
-      
-      const result = await service.traceroute(host, maxHops, onProgress);
-      // Asegurar que siempre devolvemos un objeto válido
-      if (!result || typeof result !== 'object') {
-        return { success: false, error: 'Respuesta inválida del servicio' };
-      }
-      return result;
-    } catch (err) {
-      console.error('[network-tools:traceroute] Error:', err);
-      return { success: false, error: err?.message || 'Error desconocido al ejecutar traceroute' };
-    }
+  // === DOMINIO ===
+  handleOperation('network-tools:dns-lookup', 'dns-lookup', (service, p, { options }) => {
+    const bad = required(p.domain, 'Dominio es requerido');
+    if (bad) return bad;
+    return service.dnsLookup(p.domain, p.type ?? 'A', options);
   });
 
-  // === HTTP HEADERS ===
-  ipcMain.handle('network-tools:http-headers', async (event, { url }) => {
-    try {
-      if (!url) {
-        return { success: false, error: 'URL es requerida' };
-      }
-      const service = getService();
-      const result = await service.httpHeaders(url);
-      if (!result || typeof result !== 'object') {
-        return { success: false, error: 'Respuesta inválida del servicio' };
-      }
-      return result;
-    } catch (err) {
-      console.error('[network-tools:http-headers] Error:', err);
-      return { success: false, error: err?.message || 'Error desconocido' };
-    }
+  handleOperation('network-tools:reverse-dns', 'reverse-dns', (service, p, { options }) => {
+    const bad = required(p.ip, 'IP es requerida');
+    if (bad) return bad;
+    return service.reverseDns(p.ip, options);
   });
 
-  // === SUBNET CALCULATOR ===
-  ipcMain.handle('network-tools:subnet-calc', async (event, { cidr, ip }) => {
-    try {
-      if (!cidr) {
-        return { success: false, error: 'CIDR es requerido' };
-      }
-      const service = getService();
-      const result = ip ? service.ipInCidr(ip, cidr) : service.subnetCalc(cidr);
-      if (!result || typeof result !== 'object') {
-        return { success: false, error: 'Respuesta inválida del servicio' };
-      }
-      return result;
-    } catch (err) {
-      console.error('[network-tools:subnet-calc] Error:', err);
-      return { success: false, error: err?.message || 'Error desconocido' };
-    }
+  handleOperation('network-tools:dns-compare', 'dns-compare', (service, p, { options }) => {
+    const bad = required(p.domain, 'Dominio es requerido');
+    if (bad) return bad;
+    return service.dnsCompare(p.domain, p.type ?? 'A', options);
   });
 
-  // === WAKE ON LAN ===
-  ipcMain.handle('network-tools:wake-on-lan', async (event, { mac, broadcast = '255.255.255.255', port = 9 }) => {
-    try {
-      if (!mac) {
-        return { success: false, error: 'Dirección MAC es requerida' };
-      }
-      const service = getService();
-      const result = await service.wakeOnLan(mac, broadcast, port);
-      if (!result || typeof result !== 'object') {
-        return { success: false, error: 'Respuesta inválida del servicio' };
-      }
-      return result;
-    } catch (err) {
-      console.error('[network-tools:wake-on-lan] Error:', err);
-      return { success: false, error: err?.message || 'Error desconocido' };
-    }
+  handleOperation('network-tools:mail-dns', 'mail-dns', (service, p, { options }) => {
+    const bad = required(p.domain, 'Dominio es requerido');
+    if (bad) return bad;
+    return service.mailDns(p.domain, p.selector, options);
   });
 
-  // === RESOLVE MAC TO IP (ARP) ===
-  ipcMain.handle('network-tools:resolve-mac-ip', async (event, { mac }) => {
-    try {
-      if (!mac) {
-        return { success: false, error: 'MAC es requerida' };
-      }
-      const service = getService();
-      const result = await service.findIpByMac(mac);
-      return result;
-    } catch (err) {
-      console.error('[network-tools:resolve-mac-ip] Error:', err);
-      return { success: false, error: err?.message || 'Error al resolver MAC' };
-    }
+  handleOperation('network-tools:whois', 'whois', (service, p, { onProgress, options }) => {
+    const bad = required(p.domain, 'Dominio es requerido');
+    if (bad) return bad;
+    return service.whois(p.domain, onProgress, options);
   });
 
-  // === NETWORK SCAN ===
-  ipcMain.handle('network-tools:network-scan', async (event, { subnet, timeout = 1000, mode = 'full', pingTimeout, concurrency, portsToScan, nmapEnabled, netbiosEnabled }) => {
-    try {
-      if (!subnet) {
-        return { success: false, error: 'Subred es requerida' };
-      }
-      const service = getService();
-      const scanMode = mode === 'quick' ? 'quick' : 'full';
-      const scanTimeout = typeof timeout === 'number'
-        ? timeout
-        : (scanMode === 'quick' ? 400 : 1000);
-      
-      // Callback para enviar actualizaciones en tiempo real
-      const onProgress = (data) => {
-        if (event.sender && !event.sender.isDestroyed()) {
-          event.sender.send('network-tools:progress', { tool: 'network-scan', data });
-        }
-      };
-      
-      const result = await service.networkScan(subnet, scanTimeout, onProgress, { 
-        mode: scanMode,
-        pingTimeout,
-        concurrency,
-        portsToScan,
-        nmapEnabled,
-        netbiosEnabled
-      });
-      if (!result || typeof result !== 'object') {
-        return { success: false, error: 'Respuesta inválida del servicio' };
-      }
-      return result;
-    } catch (err) {
-      console.error('[network-tools:network-scan] Error:', err);
-      return { success: false, error: err?.message || 'Error desconocido' };
-    }
+  handleOperation('network-tools:whois-ip', 'whois-ip', (service, p, { options }) => {
+    const bad = required(p.ip, 'IP es requerida');
+    if (bad) return bad;
+    return service.whoisIp(p.ip, options);
   });
 
-  // === HOST VULNERABILITY SCAN ===
-  ipcMain.handle('network-tools:host-vuln-scan', async (event, { host, ports, timeout = 5000, useOnline = true }) => {
-    try {
-      if (!host) {
-        return { success: false, error: 'Host es requerido' };
-      }
-      const service = getService();
-      
-      // Callback para enviar actualizaciones en tiempo real
-      const onProgress = (data) => {
-        if (event.sender && !event.sender.isDestroyed()) {
-          event.sender.send('network-tools:progress', { tool: 'host-vuln-scan', data });
-        }
-      };
-      
-      const result = await service.hostVulnScan(host, ports, timeout, useOnline, onProgress);
-      if (!result || typeof result !== 'object') {
-        return { success: false, error: 'Respuesta inválida del servicio' };
-      }
-      return result;
-    } catch (err) {
-      console.error('[network-tools:host-vuln-scan] Error:', err);
-      return { success: false, error: err?.message || 'Error desconocido al ejecutar el escaneo de vulnerabilidades' };
-    }
+  // === WEB ===
+  handleOperation('network-tools:ssl-check', 'ssl-check', (service, p, { options }) => {
+    const bad = required(p.host, 'Host es requerido');
+    if (bad) return bad;
+    return service.sslCheck(p.host, p.port ?? 443, options);
   });
 
-  // === WEB SECURITY SCAN ===
-  ipcMain.handle('network-tools:web-security-scan', async (event, { url, timeout = 10000 }) => {
-    try {
-      if (!url) {
-        return { success: false, error: 'URL es requerida' };
-      }
-      const service = getService();
-      
-      // Callback para enviar actualizaciones en tiempo real
-      const onProgress = (data) => {
-        if (event.sender && !event.sender.isDestroyed()) {
-          event.sender.send('network-tools:progress', { tool: 'web-security-scan', data });
-        }
-      };
-      
-      const result = await service.webSecurityScan(url, timeout, onProgress);
-      if (!result || typeof result !== 'object') {
-        return { success: false, error: 'Respuesta inválida del servicio' };
-      }
-      return result;
-    } catch (err) {
-      console.error('[network-tools:web-security-scan] Error:', err);
-      return { success: false, error: err?.message || 'Error desconocido al ejecutar el análisis de seguridad web' };
-    }
+  handleOperation('network-tools:http-headers', 'http-headers', (service, p, { options }) => {
+    const bad = required(p.url, 'URL es requerida');
+    if (bad) return bad;
+    return service.httpHeaders(p.url, options);
   });
 
-  // === GET RECENT CRITICAL VULNERABILITIES ===
-  ipcMain.handle('network-tools:get-recent-vulns', async (event, { years, minScore, days }) => {
-    try {
-      const service = getService();
-      const result = await service.getRecentCriticalVulns(years, minScore, days);
-      return result;
-    } catch (err) {
-      console.error('[network-tools:get-recent-vulns] Error:', err);
-      return { success: false, error: err?.message || 'Error al obtener vulnerabilidades' };
-    }
+  handleOperation('network-tools:redirect-chain', 'redirect-chain', (service, p, { options }) => {
+    const bad = required(p.url, 'URL es requerida');
+    if (bad) return bad;
+    return service.redirectChain(p.url, options);
   });
 
-  // === GET SPECIFIC CVE DETAILS ===
-  ipcMain.handle('network-tools:get-cve-details', async (event, { cveId }) => {
-    try {
-      if (!cveId) {
-        return { success: false, error: 'CVE ID es requerido' };
-      }
-      const service = getService();
-      const result = await service.getCveDetails(cveId);
-      return result;
-    } catch (err) {
-      console.error('[network-tools:get-cve-details] Error:', err);
-      return { success: false, error: err?.message || 'Error al obtener detalles del CVE' };
-    }
+  handleOperation('network-tools:web-security-scan', 'web-security-scan', (service, p, { onProgress, options }) => {
+    const bad = required(p.url, 'URL es requerida');
+    if (bad) return bad;
+    return service.webSecurityScan(p.url, p.timeout ?? 10000, onProgress, options);
   });
 
-  // === SEARCH SECURITY ADVISORIES AND VERIFICATION GUIDES ===
-  ipcMain.handle('network-tools:search-cve-verification', async (event, { cveId }) => {
-    try {
-      if (!cveId) {
-        return { success: false, error: 'CVE ID es requerido' };
-      }
-      
-      const WebSearchService = require('../services/WebSearchService');
-      const query = `${cveId} vulnerability detection check version advisory`;
-      
-      const results = await WebSearchService.search(query, {
-        maxResults: 5,
-        mode: 'scraping'
-      });
-      
-      return { success: true, results };
-    } catch (err) {
-      console.error('[network-tools:search-cve-verification] Error:', err);
-      return { success: false, error: err?.message || 'Error al buscar guías de verificación' };
-    }
+  // === VULNERABILIDADES ===
+  handleOperation('network-tools:host-vuln-scan', 'host-vuln-scan', (service, p, { onProgress, options }) => {
+    const bad = required(p.host, 'Host es requerido');
+    if (bad) return bad;
+    return service.hostVulnScan(p.host, p.ports, p.timeout ?? 5000, p.useOnline ?? true, onProgress, options);
   });
 
-
-  const handleSimple = (channel, run) => {
-    ipcMain.handle(channel, async (event, payload = {}) => {
-      try {
-        const service = getService();
-        const result = await run(service, payload || {});
-        if (!result || typeof result !== 'object') {
-          return { success: false, error: 'Respuesta inválida del servicio' };
-        }
-        return result;
-      } catch (err) {
-        console.error(`[${channel}] Error:`, err);
-        return { success: false, error: err?.message || 'Error desconocido' };
-      }
-    });
-  };
-
-  handleSimple('network-tools:ssh-fingerprint', (service, { host, port = 22 }) => {
-    if (!host) return { success: false, error: 'Host es requerido' };
-    return service.sshFingerprint(host, port);
+  handleOperation('network-tools:get-recent-vulns', 'recent-vulns', (service, p, { options }) => {
+    return service.getRecentCriticalVulns(p.years, p.minScore, p.days, options);
   });
 
-  handleSimple('network-tools:whois-ip', (service, { ip }) => {
-    if (!ip) return { success: false, error: 'IP es requerida' };
-    return service.whoisIp(ip);
+  handleOperation('network-tools:get-cve-details', 'cve-details', (service, p) => {
+    const bad = required(p.cveId, 'CVE ID es requerido');
+    if (bad) return bad;
+    return service.getCveDetails(p.cveId);
   });
 
-  handleSimple('network-tools:dns-compare', (service, { domain, type = 'A' }) => {
-    if (!domain) return { success: false, error: 'Dominio es requerido' };
-    return service.dnsCompare(domain, type);
+  // === RED LOCAL ===
+  handleOperation('network-tools:subnet-calc', 'subnet-calc', (service, p) => {
+    const bad = required(p.cidr, 'CIDR es requerido');
+    if (bad) return bad;
+    return p.ip ? service.ipInCidr(p.ip, p.cidr) : service.subnetCalc(p.cidr);
   });
 
-  handleSimple('network-tools:mail-dns', (service, { domain, selector }) => {
-    if (!domain) return { success: false, error: 'Dominio es requerido' };
-    return service.mailDns(domain, selector);
+  handleOperation('network-tools:wake-on-lan', 'wake-on-lan', (service, p, { options }) => {
+    const bad = required(p.mac, 'Dirección MAC es requerida');
+    if (bad) return bad;
+    return service.wakeOnLan(p.mac, p.broadcast ?? '255.255.255.255', p.port ?? 9, options);
   });
 
-  handleSimple('network-tools:redirect-chain', (service, { url }) => {
-    if (!url) return { success: false, error: 'URL es requerida' };
-    return service.redirectChain(url);
+  handleOperation('network-tools:resolve-mac-ip', 'resolve-mac-ip', (service, p) => {
+    const bad = required(p.mac, 'MAC es requerida');
+    if (bad) return bad;
+    return service.findIpByMac(p.mac);
   });
 
-  handleSimple('network-tools:neighbors', (service) => service.getNeighbors());
+  handleOperation('network-tools:neighbors', 'neighbors', (service) => service.getNeighbors());
+  handleOperation('network-tools:routes', 'routes', (service) => service.getLocalRoutes());
 
-  handleSimple('network-tools:routes', (service) => service.getLocalRoutes());
+  // === Búsqueda de guías de verificación de CVE ===
+  handleOperation('network-tools:search-cve-verification', 'cve-verification', async (service, p) => {
+    const bad = required(p.cveId, 'CVE ID es requerido');
+    if (bad) return bad;
+    const WebSearchService = require('../services/WebSearchService');
+    const query = `${p.cveId} vulnerability detection check version advisory`;
+    const results = await WebSearchService.search(query, { maxResults: 5, mode: 'scraping' });
+    return { success: true, results };
+  });
 
-  // === GET NETWORK INTERFACES ===
+  // === INTERFACES LOCALES ===
   ipcMain.handle('network-tools:get-interfaces', async () => {
     try {
       const service = getService();
       const result = service.getNetworkInterfaces();
-      
-      // Asegurar que siempre devolvemos un objeto válido
+
       if (!result || typeof result !== 'object') {
         console.error('[network-tools:get-interfaces] Respuesta inválida del servicio:', result);
         return { success: false, error: 'Respuesta inválida del servicio', interfaces: [] };
       }
-      
-      // Asegurar que interfaces es un array
       if (!Array.isArray(result.interfaces)) {
-        console.warn('[network-tools:get-interfaces] interfaces no es un array, convirtiendo...');
         result.interfaces = [];
       }
-      
-      // Si el servicio devolvió un error, devolverlo tal cual
       if (result.success === false) {
         return result;
       }
-      
-      // Asegurar que success es true si llegamos aquí
       result.success = true;
-      
       return result;
     } catch (err) {
       console.error('[network-tools:get-interfaces] Error:', err);

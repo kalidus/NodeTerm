@@ -170,9 +170,9 @@ const NetworkToolsDialog = ({ visible, onHide, standalone = false, toolId = null
           width: isMobile ? '100%' : '240px',
           minWidth: isMobile ? 'auto' : '220px',
           maxWidth: isMobile ? '100%' : '260px',
-          background: 'rgba(0,0,0,0.22)',
-          borderRight: isMobile ? 'none' : '1px solid rgba(255,255,255,0.08)',
-          borderBottom: isMobile ? '1px solid rgba(255,255,255,0.08)' : 'none',
+          background: 'var(--nt-color-surface-sidebar, var(--ui-sidebar-bg))',
+          borderRight: isMobile ? 'none' : '1px solid var(--nt-color-border)',
+          borderBottom: isMobile ? '1px solid var(--nt-color-border)' : 'none',
           display: 'flex',
           flexDirection: 'column',
           flexShrink: 0,
@@ -180,9 +180,9 @@ const NetworkToolsDialog = ({ visible, onHide, standalone = false, toolId = null
         }}
       >
         {/* Buscador de herramientas */}
-        <div style={{ padding: '0.65rem 0.75rem', borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
+        <div style={{ padding: '0.65rem 0.75rem', borderBottom: '1px solid var(--nt-color-border)' }}>
           <span className="p-input-icon-left" style={{ width: '100%' }}>
-            <i className="pi pi-search" style={{ fontSize: '0.8rem', color: 'var(--text-color-secondary)' }} />
+            <i className="pi pi-search" style={{ fontSize: '0.8rem', color: 'var(--nt-color-text-subtle)' }} />
             <InputText
               value={sidebarSearch}
               onChange={(e) => setSidebarSearch(e.target.value)}
@@ -191,10 +191,10 @@ const NetworkToolsDialog = ({ visible, onHide, standalone = false, toolId = null
                 width: '100%',
                 fontSize: '0.78rem',
                 padding: '0.35rem 0.5rem 0.35rem 1.8rem',
-                background: 'rgba(255,255,255,0.05)',
-                border: '1px solid rgba(255,255,255,0.1)',
-                borderRadius: '6px',
-                color: 'var(--text-color)'
+                background: 'var(--nt-color-field-bg)',
+                border: '1px solid var(--nt-color-border-strong)',
+                borderRadius: 'var(--nt-radius-md)',
+                color: 'var(--nt-color-text)'
               }}
             />
           </span>
@@ -234,15 +234,15 @@ const NetworkToolsDialog = ({ visible, onHide, standalone = false, toolId = null
                       display: 'flex',
                       alignItems: 'center',
                       gap: '0.6rem',
-                      background: isSelected ? 'rgba(255,255,255,0.09)' : 'transparent',
+                      background: isSelected ? 'var(--nt-color-selected)' : 'transparent',
                       borderLeft: `3px solid ${isSelected ? category.color : 'transparent'}`,
                       transition: 'all 0.15s ease',
-                      color: isSelected ? 'var(--text-color)' : 'var(--text-color-secondary)',
+                      color: isSelected ? 'var(--nt-color-text)' : 'var(--nt-color-text-muted)',
                       fontWeight: isSelected ? '600' : 'normal',
                       fontSize: '0.82rem'
                     }}
                     onMouseEnter={(e) => {
-                      if (!isSelected) e.currentTarget.style.background = 'rgba(255,255,255,0.04)';
+                      if (!isSelected) e.currentTarget.style.background = 'var(--nt-color-hover)';
                     }}
                     onMouseLeave={(e) => {
                       if (!isSelected) e.currentTarget.style.background = 'transparent';
@@ -261,7 +261,7 @@ const NetworkToolsDialog = ({ visible, onHide, standalone = false, toolId = null
       </div>
 
       {/* Área principal de la herramienta seleccionada en modal */}
-      <div className="network-tools-main" style={{ flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0, overflow: 'hidden', background: 'rgba(0,0,0,0.1)' }}>
+      <div className="network-tools-main" style={{ flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0, overflow: 'hidden', background: 'transparent' }}>
         <Suspense
           fallback={
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100%', minHeight: '300px', gap: '1rem', color: 'var(--text-color-secondary)' }}>
@@ -338,8 +338,8 @@ const NetworkToolsDialog = ({ visible, onHide, standalone = false, toolId = null
           display: 'flex',
           flexDirection: 'column',
           overflow: 'hidden',
-          background: themeColors.background,
-          color: themeColors.textPrimary
+          background: 'var(--nt-color-bg, var(--ui-content-bg))',
+          color: 'var(--nt-color-text, inherit)'
         }}
       >
         {styleBlock}
@@ -351,7 +351,7 @@ const NetworkToolsDialog = ({ visible, onHide, standalone = false, toolId = null
             flexDirection: 'column',
             minHeight: 0,
             overflow: 'hidden',
-            background: 'rgba(0, 0, 0, 0.06)'
+            background: 'transparent'
           }}
         >
           <Suspense

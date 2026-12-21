@@ -1,13 +1,20 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Button } from 'primereact/button';
 import { Menu } from 'primereact/menu';
-import { TabView, TabPanel } from 'primereact/tabview';
 import { confirmDialog, ConfirmDialog } from 'primereact/confirmdialog';
+import Button from '../ui/Button';
+import Icon from '../ui/Icon';
+import Badge from '../ui/Badge';
+import { ToolSegmented, ToolAlert } from '../network-tools/kit';
 import {
-  ARTIFACT_TABS, SEVERITY_COLOR, RISK_LABEL, invoke, notify, formatDate, platformLabel
+  ARTIFACT_TABS, invoke, notify, formatDate, platformLabel
 } from './forensicsUtils';
+import { RiskBadge, FxCheck } from './FxControls';
 import { SummaryPanel, ArtifactViewer, TimelinePanel, ArtifactsPanel } from './CasePanels';
 import { AiPanel, IocsPanel, UploadToolsPanel } from './ToolPanels';
+
+const STATUS_VARIANT = {
+  running: 'accent', completed: 'success', failed: 'danger', cancelled: 'warning'
+};
 
 const STATUS_LABEL = {
   running: 'En curso', completed: 'Completado', failed: 'Con errores', cancelled: 'Cancelado'
@@ -38,15 +45,15 @@ export const CaseView = ({ caseId, refreshKey, onDeleted, onChanged, uploadTarge
 
   const tabs = useMemo(() => {
     if (!data) return [];
-    const list = [{ key: 'summary', label: 'Resumen', icon: 'pi pi-shield' }];
+    const list = [{ key: 'summary', label: 'Resumen', icon: 'Shield' }];
     ARTIFACT_TABS.forEach((t) => {
       if (artifacts.some((a) => t.categories.includes(a.category))) list.push(t);
     });
-    list.push({ key: 'timeline', label: 'Línea de tiempo', icon: 'pi pi-clock' });
-    list.push({ key: 'artifacts', label: 'Artefactos e integridad', icon: 'pi pi-verified' });
-    list.push({ key: 'ai', label: 'IA', icon: 'pi pi-bolt' });
-    list.push({ key: 'iocs', label: 'IOCs', icon: 'pi pi-flag' });
-    list.push({ key: 'tools', label: 'Herramientas', icon: 'pi pi-wrench' });
+    list.push({ key: 'timeline', label: 'Línea de tiempo', icon: 'Clock' });
+    list.push({ key: 'artifacts', label: 'Artefactos e integridad', icon: 'BadgeCheck' });
+    list.push({ key: 'ai', label: 'IA', icon: 'Zap' });
+    list.push({ key: 'iocs', label: 'IOCs', icon: 'Crosshair' });
+    list.push({ key: 'tools', label: 'Herramientas', icon: 'Wrench' });
     return list;
   }, [data, artifacts]);
 
@@ -109,7 +116,7 @@ export const CaseView = ({ caseId, refreshKey, onDeleted, onChanged, uploadTarge
     { label: 'Paquete de evidencias (ZIP)', icon: 'pi pi-box', command: exportEvidence }
   ];
 
-  if (error) return <div className="fx-scroll"><div className="fx-error">{error}</div></div>;
+  if (error) return <div className="fx-scroll"><ToolAlert tone="danger">{error}</ToolAlert></div>;
   if (!data) return <div className="fx-scroll fx-muted">Cargando caso...</div>;
 
   const c = data.case;
@@ -157,46 +164,53 @@ export const CaseView = ({ caseId, refreshKey, onDeleted, onChanged, uploadTarge
     );
   };
 
+  const currentIndex = Math.max(0, Math.min(activeIndex, tabs.length - 1));
+  const currentTab = tabs[currentIndex];
+
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', minHeight: 0, height: '100%' }}>
+    <div className="fx-case">
       <ConfirmDialog />
-      <div style={{ padding: '12px 18px', borderBottom: '1px solid var(--fx-border)' }}>
+      <div className="fx-case-head">
         <div className="fx-row">
           <h3 className="fx-title" style={{ margin: 0 }}>
-            <i className="pi pi-search" /> {c.target?.label || c.target?.host}
+            <Icon name="Search" size={16} /> {c.target?.label || c.target?.host}
           </h3>
-          <span className="fx-badge" style={{ background: SEVERITY_COLOR[risk] || SEVERITY_COLOR.none }}>
-            {RISK_LABEL[risk] || risk}
-          </span>
-          <span className="fx-chip">{STATUS_LABEL[c.status] || c.status}</span>
-          <span className="fx-chip">{platformLabel(platform)}</span>
-          <span className="fx-chip">{c.profile === 'full' ? 'Completo' : c.profile === 'upload-tool' ? 'Herramienta' : 'Rápido'}</span>
+          <RiskBadge risk={risk} />
+          <Badge variant={STATUS_VARIANT[c.status] || 'neutral'}>{STATUS_LABEL[c.status] || c.status}</Badge>
+          <Badge>{platformLabel(platform)}</Badge>
+          <Badge>{c.profile === 'full' ? 'Completo' : c.profile === 'upload-tool' ? 'Herramienta' : 'Rápido'}</Badge>
           <div className="fx-spacer" />
-          <label className="fx-row" style={{ gap: 4, cursor: 'pointer' }} title="Oculta contraseñas, tokens y claves en informes y paquetes">
-            <input type="checkbox" checked={redactReport} onChange={(e) => setRedactReport(e.target.checked)} />
+          <FxCheck
+            checked={redactReport}
+            onChange={setRedactReport}
+            title="Oculta contraseñas, tokens y claves en informes y paquetes"
+          >
             Redactar secretos en exportaciones
-          </label>
-          <Button icon="pi pi-refresh" size="small" outlined tooltip="Re-analizar (reglas e IOCs actuales)" onClick={reanalyze} disabled={busy} />
+          </FxCheck>
+          <Button size="sm" iconOnly icon="RefreshCw" title="Re-analizar (reglas e IOCs actuales)" onClick={reanalyze} disabled={busy} />
           <Menu model={exportItems} popup ref={exportMenu} />
-          <Button label="Exportar" icon="pi pi-download" size="small" onClick={(e) => exportMenu.current.toggle(e)} disabled={busy} />
-          <Button icon="pi pi-folder-open" size="small" outlined tooltip="Abrir carpeta del caso" onClick={() => run(() => invoke('forensics:open-case-folder', { caseId }))} />
-          <Button icon="pi pi-trash" size="small" severity="danger" outlined tooltip="Eliminar caso" onClick={remove} disabled={busy} />
+          <Button variant="primary" size="sm" icon="Download" onClick={(e) => exportMenu.current.toggle(e)} disabled={busy}>Exportar</Button>
+          <Button size="sm" iconOnly icon="FolderOpen" title="Abrir carpeta del caso" onClick={() => run(() => invoke('forensics:open-case-folder', { caseId }))} />
+          <Button variant="danger" size="sm" iconOnly icon="Trash2" title="Eliminar caso" onClick={remove} disabled={busy} />
         </div>
         <div className="fx-muted" style={{ marginTop: 4 }}>
           {c.caseId} · {formatDate(c.createdAt)} · operador {c.operator || '-'}
-          {c.error ? <span style={{ color: '#ef4444' }}> · {c.error}</span> : null}
+          {c.error ? <span className="nt-tone--danger"> · {c.error}</span> : null}
         </div>
         {c.notes ? <div className="fx-muted">Notas: {c.notes}</div> : null}
       </div>
 
       <div className="fx-scroll">
-        <TabView activeIndex={Math.min(activeIndex, tabs.length - 1)} onTabChange={(e) => setActiveIndex(e.index)} scrollable>
-          {tabs.map((t) => (
-            <TabPanel key={t.key} header={t.label} leftIcon={`${t.icon} fx-tab-icon`}>
-              {renderTab(t)}
-            </TabPanel>
-          ))}
-        </TabView>
+        <div className="fx-tabs">
+          <ToolSegmented
+            items={tabs.map((t) => ({ id: t.key, label: t.label, icon: t.icon }))}
+            value={currentTab?.key}
+            onChange={(key) => setActiveIndex(Math.max(0, tabs.findIndex((t) => t.key === key)))}
+          />
+        </div>
+        <div className="fx-tab-panel">
+          {currentTab ? renderTab(currentTab) : null}
+        </div>
       </div>
     </div>
   );

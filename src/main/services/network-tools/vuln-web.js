@@ -7,6 +7,67 @@ const os = require('os');
 
 const methods = {};
 
+// =============================================
+// HELPERS (cancelación / validación de opciones)
+// =============================================
+
+/** Entero acotado; si no es numérico devuelve def. */
+function clampInt(value, min, max, def) {
+  const n = Number(value);
+  if (value === null || value === undefined || value === '' || !Number.isFinite(n)) return def;
+  return Math.min(max, Math.max(min, Math.floor(n)));
+}
+
+/** Booleano tolerante ('false'/'0' => false); undefined/null => def. */
+function toBool(value, def) {
+  if (value === undefined || value === null || value === '') return def;
+  if (typeof value === 'string') {
+    const v = value.trim().toLowerCase();
+    if (v === 'false' || v === '0' || v === 'no' || v === 'off') return false;
+    if (v === 'true' || v === '1' || v === 'yes' || v === 'on') return true;
+    return def;
+  }
+  return Boolean(value);
+}
+
+/** Normaliza options (puede venir undefined/null). */
+function normOptions(options) {
+  return options && typeof options === 'object' ? options : {};
+}
+
+function isAborted(signal) {
+  return !!(signal && signal.aborted);
+}
+
+/** Suscribe fn al abort de signal (una sola vez). Devuelve función de limpieza. */
+function onAbort(signal, fn) {
+  if (!signal) return () => {};
+  if (signal.aborted) {
+    try { fn(); } catch { /* noop */ }
+    return () => {};
+  }
+  const handler = () => { try { fn(); } catch { /* noop */ } };
+  signal.addEventListener('abort', handler, { once: true });
+  return () => { try { signal.removeEventListener('abort', handler); } catch { /* noop */ } };
+}
+
+/** Sleep que se interrumpe al abortar. Resuelve true si terminó, false si se abortó. */
+function abortableSleep(ms, signal) {
+  return new Promise((resolve) => {
+    if (isAborted(signal)) return resolve(false);
+    let cleanup = () => {};
+    const timer = setTimeout(() => { cleanup(); resolve(true); }, ms);
+    cleanup = onAbort(signal, () => { clearTimeout(timer); resolve(false); });
+  });
+}
+
+/** Sanitiza un User-Agent (sin saltos de línea / caracteres de control, máx. 256). */
+function sanitizeUserAgent(ua, def) {
+  if (typeof ua !== 'string') return def;
+  const clean = ua.replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, 256);
+  return clean || def;
+}
+
 
   // =============================================
   // BASE DE DATOS DE VULNERABILIDADES CONOCIDAS
@@ -122,14 +183,73 @@ methods._getServicesByPort = function() {
 
 
   /**
+   * Escaneo de un puerto TCP cancelable (misma semántica que _scanPort: open/closed/filtered)
+   * @private
+   */
+methods._scanPortAbortable = function(host, port, timeout, signal = null) {
+    return new Promise((resolve) => {
+      if (isAborted(signal)) return resolve({ status: 'filtered', cancelled: true });
+
+      const socket = new net.Socket();
+      let status = 'filtered';
+      let finished = false;
+      const finish = () => {
+        if (finished) return;
+        finished = true;
+        offAbort();
+        resolve(isAborted(signal) ? { status, cancelled: true } : { status });
+      };
+      const offAbort = onAbort(signal, () => {
+        socket.destroy();
+        finish();
+      });
+
+      socket.setTimeout(timeout);
+
+      socket.on('connect', () => {
+        status = 'open';
+        socket.destroy();
+      });
+
+      socket.on('timeout', () => {
+        status = 'filtered';
+        socket.destroy();
+      });
+
+      socket.on('error', (err) => {
+        status = err && err.code === 'ECONNREFUSED' ? 'closed' : 'filtered';
+        socket.destroy();
+      });
+
+      socket.on('close', finish);
+
+      socket.connect(port, host);
+    });
+  };
+
+
+  /**
    * Banner grabbing - intenta obtener el banner de un servicio
    * @private
    */
-methods._grabBanner = async function(host, port, timeout = 3000) {
+methods._grabBanner = async function(host, port, timeout = 3000, signal = null) {
     return new Promise((resolve) => {
       const socket = new net.Socket();
       let banner = '';
       let resolved = false;
+
+      if (isAborted(signal)) {
+        socket.destroy();
+        return resolve({ success: false, banner: null, cancelled: true });
+      }
+      const offAbort = onAbort(signal, () => {
+        if (!resolved) {
+          resolved = true;
+          socket.destroy();
+          resolve({ success: false, banner: null, cancelled: true });
+        }
+      });
+      socket.once('close', offAbort);
 
       socket.setTimeout(timeout);
 
@@ -195,8 +315,12 @@ methods._grabBanner = async function(host, port, timeout = 3000) {
    * Obtener banner via TLS
    * @private
    */
-methods._grabTlsBanner = async function(host, port, timeout = 5000) {
+methods._grabTlsBanner = async function(host, port, timeout = 5000, signal = null) {
     return new Promise((resolve) => {
+      if (isAborted(signal)) {
+        return resolve({ success: false, banner: null, cancelled: true });
+      }
+
       const options = {
         host,
         port,
@@ -212,6 +336,15 @@ methods._grabTlsBanner = async function(host, port, timeout = 5000) {
 
       let banner = '';
       let resolved = false;
+
+      const offAbort = onAbort(signal, () => {
+        if (!resolved) {
+          resolved = true;
+          socket.destroy();
+          resolve({ success: false, banner: null, cancelled: true });
+        }
+      });
+      socket.once('close', offAbort);
 
       socket.on('data', (data) => {
         banner += data.toString();
@@ -318,8 +451,9 @@ methods._isVersionVulnerable = function(version, maxVersion) {
    * Buscar CVEs en NVD (National Vulnerability Database)
    * @private
    */
-methods._searchNVD = async function(service, version) {
+methods._searchNVD = async function(service, version, signal = null) {
     if (!service || !version) return [];
+    if (isAborted(signal)) return [];
     
     try {
       // NVD API v2.0
@@ -327,9 +461,12 @@ methods._searchNVD = async function(service, version) {
       const url = `https://services.nvd.nist.gov/rest/json/cves/2.0?keywordSearch=${keyword}&resultsPerPage=10`;
       
       return new Promise((resolve) => {
+        let offAbort = () => {};
+        const done = (value) => { offAbort(); resolve(value); };
         const request = https.get(url, { timeout: 10000 }, (response) => {
           if (response.statusCode !== 200) {
-            return resolve([]);
+            response.resume();
+            return done([]);
           }
           let data = '';
           
@@ -354,15 +491,20 @@ methods._searchNVD = async function(service, version) {
                   description: cve.descriptions?.find(d => d.lang === 'en')?.value || 'Sin descripción'
                 };
               });
-              resolve(cves.slice(0, 5)); // Max 5 CVEs
+              done(cves.slice(0, 5)); // Max 5 CVEs
             } catch {
-              resolve([]);
+              done([]);
             }
           });
+          response.on('error', () => done([]));
         });
         
-        request.on('error', () => resolve([]));
+        request.on('error', () => done([]));
         request.on('timeout', () => {
+          request.destroy();
+          done([]);
+        });
+        offAbort = onAbort(signal, () => {
           request.destroy();
           resolve([]);
         });
@@ -380,8 +522,19 @@ methods._searchNVD = async function(service, version) {
    * @param {number} [days=null] - Número de días alternativos
    * @returns {Promise<Object>} Lista de vulnerabilidades
    */
-methods.getRecentCriticalVulns = async function(years = 1, minScore = 9.0, days = null) {
+methods.getRecentCriticalVulns = async function(years = 1, minScore = 9.0, days = null, options = {}) {
+    const signal = normOptions(options).signal || null;
+    if (isAborted(signal)) return { success: false, cancelled: true, error: 'Cancelado' };
     try {
+      // Validación de números (defaults = comportamiento actual)
+      const yearsNum = Number(years);
+      years = Number.isFinite(yearsNum) && yearsNum > 0 ? Math.min(yearsNum, 30) : 1;
+      const minScoreNum = Number(minScore);
+      minScore = minScore !== null && minScore !== '' && Number.isFinite(minScoreNum) ? Math.min(10, Math.max(0, minScoreNum)) : 9.0;
+      if (days !== null && days !== undefined) {
+        const daysNum = Number(days);
+        days = Number.isFinite(daysNum) && daysNum > 0 ? Math.min(Math.round(daysNum), 3660) : null;
+      }
       const totalDays = days !== null && days !== undefined ? days : Math.round(years * 365.25);
       const cacheKey = `${totalDays}_${minScore}`;
       const cached = this.nvdCache.get(cacheKey);
@@ -411,33 +564,39 @@ methods.getRecentCriticalVulns = async function(years = 1, minScore = 9.0, days 
       }
 
       let allCves = [];
-      const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
 
       for (let i = 0; i < chunks.length; i++) {
+        if (isAborted(signal)) return { success: false, cancelled: true, error: 'Cancelado' };
         const chunk = chunks[i];
         
         // Agregar un pequeño retardo de 1s entre llamadas para evitar límites de tasa
         if (i > 0) {
-          await sleep(1000);
+          const slept = await abortableSleep(1000, signal);
+          if (!slept) return { success: false, cancelled: true, error: 'Cancelado' };
         }
 
         const url = `https://services.nvd.nist.gov/rest/json/cves/2.0?pubStartDate=${chunk.start}&pubEndDate=${chunk.end}&cvssV3Severity=CRITICAL`;
         
         const chunkCves = await new Promise((resolve) => {
-          const options = {
+          const reqOptions = {
             headers: {
               'User-Agent': 'NodeTerm-Security-Scanner'
             },
             timeout: 15000
           };
+          let offAbort = () => {};
+          const origResolve = resolve;
+          resolve = (value) => { offAbort(); origResolve(value); };
           
-          const request = https.get(url, options, (response) => {
+          const request = https.get(url, reqOptions, (response) => {
             if (response.statusCode !== 200) {
+              response.resume();
               return resolve([]);
             }
             let data = '';
             
             response.on('data', chunk => { data += chunk; });
+            response.on('error', () => resolve([]));
             response.on('end', () => {
               try {
                 const json = JSON.parse(data);
@@ -472,10 +631,16 @@ methods.getRecentCriticalVulns = async function(years = 1, minScore = 9.0, days 
             request.destroy();
             resolve([]);
           });
+          offAbort = onAbort(signal, () => {
+            request.destroy();
+            origResolve([]);
+          });
         });
 
         allCves = allCves.concat(chunkCves);
       }
+
+      if (isAborted(signal)) return { success: false, cancelled: true, error: 'Cancelado' };
 
       // Filtrar por puntuación mínima y ordenar descendentemente por puntuación
       const filtered = allCves
@@ -514,10 +679,15 @@ methods.getRecentCriticalVulns = async function(years = 1, minScore = 9.0, days 
    * @param {Function} onProgress - Callback de progreso
    * @returns {Promise<Object>} Resultados del escaneo
    */
-methods.hostVulnScan = async function(host, ports = '21,22,23,25,53,80,110,143,443,445,993,995,1433,1521,3306,3389,5432,5900,6379,8080,8443,27017', timeout = 5000, useOnline = true, onProgress = null) {
+methods.hostVulnScan = async function(host, ports = '21,22,23,25,53,80,110,143,443,445,993,995,1433,1521,3306,3389,5432,5900,6379,8080,8443,27017', timeout = 5000, useOnline = true, onProgress = null, options = {}) {
     if (!host || typeof host !== 'string') {
       return { success: false, error: 'Host inválido' };
     }
+
+    const opts = normOptions(options);
+    const signal = opts.signal || null;
+    const concurrency = clampInt(opts.concurrency, 1, 100, 20);
+    timeout = clampInt(timeout, 200, 120000, 5000);
 
     const sanitizedHost = host.trim();
     const portList = this._parsePorts(ports);
@@ -541,25 +711,39 @@ methods.hostVulnScan = async function(host, ports = '21,22,23,25,53,80,110,143,4
       recommendations: []
     };
 
+    // Progreso: {message, percent}. percent = puertos procesados / total (0-99; 100 al terminar)
+    let currentPercent = 0;
     const progressLog = (msg) => {
-      if (onProgress && typeof onProgress === 'function') {
-        onProgress(msg);
+      if (onProgress && typeof onProgress === 'function' && !isAborted(signal)) {
+        onProgress({ message: msg, percent: currentPercent });
       }
+    };
+
+    const cancelledResult = () => {
+      results.success = false;
+      results.cancelled = true;
+      results.error = 'Cancelado';
+      results.scanTime = Date.now() - startTime;
+      return results;
     };
 
     progressLog(`🔍 Iniciando escaneo de vulnerabilidades en ${sanitizedHost}\n`);
     progressLog(`📡 Escaneando ${portList.length} puertos...\n\n`);
 
-    // Fase 1: Escaneo de puertos
-    for (let i = 0; i < portList.length; i += 20) {
-      const chunk = portList.slice(i, i + 20);
+    // Fase 1: Escaneo de puertos (en lotes de `concurrency`, def. 20)
+    for (let i = 0; i < portList.length; i += concurrency) {
+      if (isAborted(signal)) return cancelledResult();
+      const chunk = portList.slice(i, i + concurrency);
       const scanResults = await Promise.all(
-        chunk.map(port => this._scanPort(sanitizedHost, port, timeout))
+        chunk.map(port => this._scanPortAbortable(sanitizedHost, port, timeout, signal))
       );
+      if (isAborted(signal)) return cancelledResult();
 
       for (let j = 0; j < chunk.length; j++) {
+        if (isAborted(signal)) return cancelledResult();
         const port = chunk[j];
         const scanResult = scanResults[j];
+        currentPercent = Math.min(99, Math.floor(((i + j) / portList.length) * 100));
 
         if (scanResult.status === 'open') {
           results.summary.openPorts++;
@@ -582,10 +766,11 @@ methods.hostVulnScan = async function(host, ports = '21,22,23,25,53,80,110,143,4
           
           let bannerResult;
           if (port === 443 || port === 8443) {
-            bannerResult = await this._grabTlsBanner(sanitizedHost, port, timeout);
+            bannerResult = await this._grabTlsBanner(sanitizedHost, port, timeout, signal);
           } else {
-            bannerResult = await this._grabBanner(sanitizedHost, port, timeout);
+            bannerResult = await this._grabBanner(sanitizedHost, port, timeout, signal);
           }
+          if (isAborted(signal)) return cancelledResult();
 
           if (bannerResult.success && bannerResult.banner) {
             portData.banner = bannerResult.banner.substring(0, 500);
@@ -632,7 +817,8 @@ methods.hostVulnScan = async function(host, ports = '21,22,23,25,53,80,110,143,4
             // Buscar online si está habilitado
             if (useOnline && portData.version) {
               try {
-                const onlineCves = await this._searchNVD(serviceInfo.service, portData.version);
+                const onlineCves = await this._searchNVD(serviceInfo.service, portData.version, signal);
+                if (isAborted(signal)) return cancelledResult();
                 for (const cve of onlineCves) {
                   // Evitar duplicados
                   if (!portData.vulnerabilities.some(v => v.cve === cve.cve)) {
@@ -667,7 +853,16 @@ methods.hostVulnScan = async function(host, ports = '21,22,23,25,53,80,110,143,4
           progressLog(`\n`);
         }
       }
+
+      // Progreso por lote (solo porcentaje; no añade texto al log)
+      currentPercent = Math.min(99, Math.floor((Math.min(i + chunk.length, portList.length) / Math.max(1, portList.length)) * 100));
+      if (onProgress && typeof onProgress === 'function' && !isAborted(signal)) {
+        onProgress({ percent: currentPercent });
+      }
     }
+
+    if (isAborted(signal)) return cancelledResult();
+    currentPercent = 100;
 
     // Calcular score de riesgo (0-100)
     const vulnWeights = { critical: 40, high: 25, medium: 10, low: 3, info: 1 };
@@ -733,10 +928,29 @@ methods.hostVulnScan = async function(host, ports = '21,22,23,25,53,80,110,143,4
    * @param {Function} onProgress - Callback de progreso
    * @returns {Promise<Object>} Resultados del análisis
    */
-methods.webSecurityScan = async function(url, timeout = 10000, onProgress = null) {
+methods.webSecurityScan = async function(url, timeout = 10000, onProgress = null, options = {}) {
     if (!url || typeof url !== 'string') {
       return { success: false, error: 'URL inválida' };
     }
+
+    const opts = normOptions(options);
+    const signal = opts.signal || null;
+    timeout = clampInt(timeout, 500, 120000, 10000);
+    const scanUserAgent = sanitizeUserAgent(opts.userAgent, 'NodeTerm-SecurityScanner/1.0');
+    const verifyTls = toBool(opts.verifyTls, false);
+    const followRedirects = toBool(opts.followRedirects, false); // def. false = comportamiento actual (analiza la 1ª respuesta)
+    const checksOpt = normOptions(opts.checks);
+    const enabled = {
+      ssl: toBool(checksOpt.ssl, true),
+      headers: toBool(checksOpt.headers, true),
+      cookies: toBool(checksOpt.cookies, true),
+      cors: toBool(checksOpt.cors, true)
+    };
+    const checksRun = ['ssl', 'headers', 'cookies', 'cors'].filter(k => enabled[k]);
+    if (checksRun.length === 0) {
+      return { success: false, error: 'Todos los checks están desactivados', checksRun: [] };
+    }
+    const needsFetch = enabled.headers || enabled.cookies || enabled.cors;
 
     let sanitizedUrl = url.trim();
     if (!sanitizedUrl.startsWith('http://') && !sanitizedUrl.startsWith('https://')) {
@@ -766,13 +980,41 @@ methods.webSecurityScan = async function(url, timeout = 10000, onProgress = null
       headers: {},
       cookies: [],
       technologies: [],
-      recommendations: []
+      recommendations: [],
+      checksRun
     };
 
-    const progressLog = (msg) => {
-      if (onProgress && typeof onProgress === 'function') {
-        onProgress(msg);
+    // Progreso: {message, percent, stage}. percent ponderado por las fases que realmente se ejecutan.
+    const stageWeights = {
+      init: 5,
+      ssl: enabled.ssl ? 40 : 0,
+      fetch: needsFetch ? 25 : 0,
+      headers: enabled.headers ? 10 : 0,
+      cookies: enabled.cookies ? 8 : 0,
+      cors: enabled.cors ? 7 : 0,
+      score: 5
+    };
+    const totalWeight = Object.values(stageWeights).reduce((a, b) => a + b, 0);
+    let doneWeight = 0;
+    let currentStage = 'init';
+    const percentNow = () => Math.min(100, Math.round((doneWeight / totalWeight) * 100));
+    const stageDone = (stage) => { doneWeight += stageWeights[stage] || 0; };
+    const emit = (message) => {
+      if (onProgress && typeof onProgress === 'function' && !isAborted(signal)) {
+        const data = { percent: percentNow(), stage: currentStage };
+        if (message !== undefined) data.message = message;
+        onProgress(data);
       }
+    };
+    const progressLog = (msg) => emit(msg);
+    const setStage = (stage) => { currentStage = stage; emit(); };
+
+    const cancelledResult = () => {
+      results.success = false;
+      results.cancelled = true;
+      results.error = 'Cancelado';
+      results.scanTime = Date.now() - startTime;
+      return results;
     };
 
     try {
@@ -784,13 +1026,19 @@ methods.webSecurityScan = async function(url, timeout = 10000, onProgress = null
       progressLog(`🌐 Iniciando análisis de seguridad web\n`);
       progressLog(`📍 URL: ${sanitizedUrl}\n`);
       progressLog(`🔒 HTTPS: ${isHttps ? 'Sí' : 'No'}\n\n`);
+      stageDone('init');
 
       // ====================
       // 1. ANÁLISIS SSL/TLS
       // ====================
-      if (isHttps) {
+      if (enabled.ssl) {
+        setStage('ssl');
+      }
+      if (enabled.ssl && isAborted(signal)) return cancelledResult();
+      if (enabled.ssl && isHttps) {
         progressLog(`━━━ Análisis SSL/TLS ━━━\n`);
-        const sslResult = await this.sslCheck(hostname, parseInt(port));
+        const sslResult = await this.sslCheck(hostname, parseInt(port), { signal });
+        if (isAborted(signal)) return cancelledResult();
         results.ssl = sslResult;
 
         if (sslResult.success) {
@@ -914,7 +1162,7 @@ methods.webSecurityScan = async function(url, timeout = 10000, onProgress = null
           }
         }
         progressLog(`\n`);
-      } else {
+      } else if (enabled.ssl) {
         // HTTP sin SSL
         results.checks.push({
           category: 'SSL/TLS',
@@ -927,20 +1175,45 @@ methods.webSecurityScan = async function(url, timeout = 10000, onProgress = null
         results.summary.issues.critical++;
         progressLog(`❌ HTTPS no habilitado - CRÍTICO\n\n`);
       }
+      if (enabled.ssl) stageDone('ssl');
 
       // ====================
       // 2. ANÁLISIS HTTP
       // ====================
-      progressLog(`━━━ Análisis de Headers HTTP ━━━\n`);
+      let httpResult;
+      if (needsFetch) {
+        setStage('headers');
+        progressLog(`━━━ Análisis de Headers HTTP ━━━\n`);
+        httpResult = await this._fetchWithDetails(sanitizedUrl, timeout, {
+          userAgent: scanUserAgent,
+          verifyTls,
+          followRedirects,
+          signal
+        });
+        if (isAborted(signal)) return cancelledResult();
+        stageDone('fetch');
+      } else {
+        // Solo SSL: no se hace petición HTTP. El escaneo se considera correcto si SSL se pudo analizar (o no aplica).
+        httpResult = null;
+        if (isHttps) {
+          results.success = !!(results.ssl && results.ssl.success);
+          if (!results.success) results.error = (results.ssl && results.ssl.error) || 'No se pudo analizar SSL/TLS';
+        } else {
+          results.success = true;
+        }
+      }
       
-      const httpResult = await this._fetchWithDetails(sanitizedUrl, timeout);
-      
-      if (httpResult.success) {
-        results.headers = httpResult.headers;
+      if (httpResult && httpResult.success) {
+        if (enabled.headers) results.headers = httpResult.headers;
         results.success = true;
+        if (followRedirects) {
+          results.finalUrl = httpResult.finalUrl || sanitizedUrl;
+          results.redirects = httpResult.redirects || [];
+        }
+        const finalIsHttps = (httpResult.finalUrl ? httpResult.finalUrl.startsWith('https:') : isHttps);
 
         // Lista de security headers a verificar
-        const securityHeaders = [
+        const securityHeaders = enabled.headers ? [
           {
             header: 'strict-transport-security',
             name: 'HSTS (Strict-Transport-Security)',
@@ -991,7 +1264,7 @@ methods.webSecurityScan = async function(url, timeout = 10000, onProgress = null
             severity: 'low',
             recommendation: 'Añade: X-Permitted-Cross-Domain-Policies: none'
           }
-        ];
+        ] : [];
 
         for (const sh of securityHeaders) {
           const headerValue = httpResult.headers[sh.header];
@@ -1044,6 +1317,7 @@ methods.webSecurityScan = async function(url, timeout = 10000, onProgress = null
           }
         }
 
+        if (enabled.headers) {
         // Verificar información expuesta
         progressLog(`\n━━━ Información Expuesta ━━━\n`);
         
@@ -1084,15 +1358,16 @@ methods.webSecurityScan = async function(url, timeout = 10000, onProgress = null
           results.summary.issues.medium++;
           progressLog(`❌ X-Powered-By expone: ${poweredBy}\n`);
         }
+        stageDone('headers');
+        }
+        if (isAborted(signal)) return cancelledResult();
 
         // ====================
         // 3. ANÁLISIS DE COOKIES
         // ====================
+        if (enabled.cookies) {
+        setStage('cookies');
         progressLog(`\n━━━ Análisis de Cookies ━━━\n`);
-        
-        const setCookies = httpResult.rawHeaders?.filter((h, i) => 
-          h.toLowerCase() === 'set-cookie' && httpResult.rawHeaders[i + 1]
-        ) || [];
 
         if (httpResult.headers['set-cookie']) {
           const cookies = Array.isArray(httpResult.headers['set-cookie']) 
@@ -1100,7 +1375,7 @@ methods.webSecurityScan = async function(url, timeout = 10000, onProgress = null
             : [httpResult.headers['set-cookie']];
 
           for (const cookieStr of cookies) {
-            const cookieAnalysis = this._analyzeCookie(cookieStr, isHttps);
+            const cookieAnalysis = this._analyzeCookie(cookieStr, finalIsHttps);
             results.cookies.push(cookieAnalysis);
 
             if (cookieAnalysis.issues.length > 0) {
@@ -1132,10 +1407,14 @@ methods.webSecurityScan = async function(url, timeout = 10000, onProgress = null
         } else {
           progressLog(`ℹ️ No se detectaron cookies\n`);
         }
+        stageDone('cookies');
+        }
 
         // ====================
         // 4. CORS
         // ====================
+        if (enabled.cors) {
+        setStage('cors');
         progressLog(`\n━━━ Configuración CORS ━━━\n`);
         
         const corsHeader = httpResult.headers['access-control-allow-origin'];
@@ -1179,10 +1458,15 @@ methods.webSecurityScan = async function(url, timeout = 10000, onProgress = null
           results.summary.issues.high++;
           progressLog(`❌ CORS permite credenciales con * - PELIGROSO\n`);
         }
-      } else {
+        stageDone('cors');
+        }
+      } else if (httpResult) {
         results.error = httpResult.error;
         progressLog(`❌ Error obteniendo headers: ${httpResult.error}\n`);
       }
+
+      if (isAborted(signal)) return cancelledResult();
+      setStage('score');
 
       // Calcular score final
       const maxScore = 100;
@@ -1233,6 +1517,8 @@ methods.webSecurityScan = async function(url, timeout = 10000, onProgress = null
 
       results.scanTime = Date.now() - startTime;
 
+      doneWeight = totalWeight;
+      currentStage = 'done';
       progressLog(`\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n`);
       progressLog(`✅ Análisis completado en ${(results.scanTime / 1000).toFixed(2)}s\n`);
       progressLog(`📊 Score: ${results.summary.score}/100 (Grado: ${results.summary.grade})\n`);
@@ -1256,33 +1542,53 @@ methods.webSecurityScan = async function(url, timeout = 10000, onProgress = null
    * Fetch con detalles completos (headers, cookies, etc.)
    * @private
    */
-methods._fetchWithDetails = async function(url, timeout = 10000) {
-    return new Promise((resolve) => {
+methods._fetchWithDetails = async function(url, timeout = 10000, options = {}) {
+    const opts = normOptions(options);
+    const signal = opts.signal || null;
+    const userAgent = sanitizeUserAgent(opts.userAgent, 'NodeTerm-SecurityScanner/1.0');
+    const verifyTls = toBool(opts.verifyTls, false); // def. false: permite analizar certificados inválidos
+    const followRedirects = toBool(opts.followRedirects, false);
+    const maxRedirects = clampInt(opts.maxRedirects, 0, 10, 5);
+    timeout = clampInt(timeout, 500, 120000, 10000);
+
+    const cancelled = { success: false, cancelled: true, error: 'Cancelado' };
+
+    // Una petición (sin seguir redirecciones). Resuelve con la respuesta o el error.
+    const requestOnce = (targetUrl) => new Promise((resolve) => {
+      if (isAborted(signal)) return resolve(cancelled);
+      let offAbort = () => {};
+      let settled = false;
+      const done = (value) => {
+        if (settled) return;
+        settled = true;
+        offAbort();
+        resolve(value);
+      };
       try {
-        const urlGuard = this._assertHttpToolUrl(url);
+        const urlGuard = this._assertHttpToolUrl(targetUrl);
         if (!urlGuard.ok) {
-          resolve({ success: false, error: `URL bloqueada: ${urlGuard.error}` });
+          done({ success: false, error: `URL bloqueada: ${urlGuard.error}` });
           return;
         }
         const parsedUrl = urlGuard.parsed;
         const protocol = parsedUrl.protocol === 'https:' ? https : http;
 
-        const options = {
+        const reqOptions = {
           method: 'GET',
           hostname: parsedUrl.hostname,
           port: parsedUrl.port || (parsedUrl.protocol === 'https:' ? 443 : 80),
           path: parsedUrl.pathname + parsedUrl.search,
           timeout,
           headers: {
-            'User-Agent': 'NodeTerm-SecurityScanner/1.0',
+            'User-Agent': userAgent,
             'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
             'Accept-Language': 'en-US,en;q=0.5'
           },
-          rejectUnauthorized: false // Para poder analizar sitios con certificados inválidos
+          rejectUnauthorized: verifyTls
         };
 
-        const req = protocol.request(options, (res) => {
-          resolve({
+        const req = protocol.request(reqOptions, (res) => {
+          done({
             success: true,
             statusCode: res.statusCode,
             statusMessage: res.statusMessage,
@@ -1293,19 +1599,57 @@ methods._fetchWithDetails = async function(url, timeout = 10000) {
         });
 
         req.on('error', (err) => {
-          resolve({ success: false, error: err.message });
+          done({ success: false, error: err.message });
         });
 
         req.on('timeout', () => {
           req.destroy();
-          resolve({ success: false, error: 'Timeout de conexión' });
+          done({ success: false, error: 'Timeout de conexión' });
+        });
+
+        offAbort = onAbort(signal, () => {
+          req.destroy();
+          done(cancelled);
         });
 
         req.end();
       } catch (err) {
-        resolve({ success: false, error: err.message });
+        done({ success: false, error: err.message });
       }
     });
+
+    let currentUrl = url;
+    const redirects = [];
+    for (let hop = 0; ; hop++) {
+      const res = await requestOnce(currentUrl);
+      if (!res.success) return res;
+      if (!followRedirects) return res;
+
+      const status = res.statusCode;
+      const location = res.headers && res.headers.location;
+      if (status >= 300 && status < 400 && location) {
+        if (hop >= maxRedirects) {
+          return { success: false, error: `Demasiadas redirecciones (máx. ${maxRedirects})` };
+        }
+        let nextUrl;
+        try {
+          nextUrl = new URL(location, currentUrl);
+        } catch {
+          return { success: false, error: 'Redirección con Location inválido' };
+        }
+        if (nextUrl.protocol !== 'http:' && nextUrl.protocol !== 'https:') {
+          return { success: false, error: 'Redirección a protocolo no soportado' };
+        }
+        // El SSRF guard se aplica en cada salto (dentro de requestOnce)
+        redirects.push({ url: currentUrl, statusCode: status, location: nextUrl.toString() });
+        currentUrl = nextUrl.toString();
+        continue;
+      }
+
+      res.finalUrl = currentUrl;
+      res.redirects = redirects;
+      return res;
+    }
   };
 
 

@@ -1,27 +1,25 @@
 import React, { useState } from 'react';
-import ToolViewSwitch from '../common/ToolViewSwitch';
+import { ToolViews } from '../kit';
 import WhoisPanel from './WhoisPanel';
 import WhoisIpPanel from './WhoisIpPanel';
+import '../../../styles/components/network-tools-domain.css';
 
 const VIEWS = [
-  { id: 'domain', label: 'Dominio' },
-  { id: 'ip', label: 'IP' }
+  { id: 'domain', label: 'Dominio', icon: 'FileSearch' },
+  { id: 'ip', label: 'IP', icon: 'MapPin' }
 ];
 
+/**
+ * Suite WHOIS. Cada vista es un ToolPage completo; la barra de vistas se inyecta
+ * (prop `views`) dentro de su barra de consulta, así hay una única cabecera.
+ */
 const WhoisSuitePanel = ({ isMobile = false, initialView = 'domain' }) => {
-  const start = initialView === 'ip' ? 'ip' : 'domain';
-  const [view, setView] = useState(start);
+  const [view, setView] = useState(initialView === 'ip' ? 'ip' : 'domain');
+  const views = <ToolViews views={VIEWS} value={view} onChange={setView} />;
 
-  return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0 }}>
-      <ToolViewSwitch views={VIEWS} value={view} onChange={setView} accent="#3b82f6" />
-      <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
-        {view === 'ip'
-          ? <WhoisIpPanel isMobile={isMobile} />
-          : <WhoisPanel isMobile={isMobile} />}
-      </div>
-    </div>
-  );
+  return view === 'ip'
+    ? <WhoisIpPanel isMobile={isMobile} views={views} />
+    : <WhoisPanel isMobile={isMobile} views={views} />;
 };
 
 export default WhoisSuitePanel;

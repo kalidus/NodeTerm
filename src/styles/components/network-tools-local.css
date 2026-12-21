@@ -1,0 +1,144 @@
+
+/* ==========================================================================
+   Calculadora de subredes + Wake on LAN  (panels/SubnetCalculatorPanel.jsx, WakeOnLanPanel.jsx)
+   Solo tokens --nt-*.
+   ========================================================================== */
+
+/* Celda con valor + botón copiar */
+.nt-tool .nt-local-copycell {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--nt-space-1);
+}
+
+/* --- Wake on LAN --------------------------------------------------------- */
+.nt-tool .nt-local-wol-muted {
+  color: var(--nt-color-text-subtle);
+  font-size: var(--nt-text-sm);
+}
+
+.nt-tool .nt-local-wol-device {
+  gap: var(--nt-space-3);
+  transition: border-color var(--nt-duration-base) var(--nt-ease-standard),
+    background-color var(--nt-duration-base) var(--nt-ease-standard);
+}
+
+.nt-tool .nt-local-wol-device:hover {
+  background: var(--nt-color-surface-2);
+}
+
+.nt-tool .nt-local-wol-device__head {
+  display: flex;
+  align-items: center;
+  gap: var(--nt-space-2);
+  min-width: 0;
+}
+
+.nt-tool .nt-local-wol-device__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: var(--nt-weight-semibold);
+  color: var(--nt-color-text);
+}
+
+.nt-tool .nt-local-wol-device__status {
+  display: flex;
+  align-items: center;
+  gap: var(--nt-space-2);
+  min-height: 22px;
+}
+
+.nt-tool .nt-local-wol-meta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nt-space-1);
+  margin: 0;
+  padding-top: var(--nt-space-2);
+  border-top: 1px solid var(--nt-color-border);
+  font-family: var(--nt-font-mono);
+  font-size: var(--nt-text-sm);
+}
+
+.nt-tool .nt-local-wol-meta__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--nt-space-2);
+  min-width: 0;
+}
+
+.nt-tool .nt-local-wol-meta dt {
+  color: var(--nt-color-text-subtle);
+}
+
+.nt-tool .nt-local-wol-meta dd {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--nt-space-1);
+  margin: 0;
+  min-width: 0;
+  color: var(--nt-color-text);
+  overflow-wrap: anywhere;
+}
+
+/* Punto de estado con pulso */
+.nt-tool .nt-local-wol-status--online {
+  --nt-local-pulse: color-mix(in srgb, var(--nt-color-success) 65%, transparent);
+}
+
+.nt-tool .nt-local-wol-status--offline {
+  --nt-local-pulse: color-mix(in srgb, var(--nt-color-danger) 65%, transparent);
+}
+
+.nt-tool .nt-local-wol-status--checking {
+  --nt-local-pulse: color-mix(in srgb, var(--nt-color-accent) 65%, transparent);
+}
+
+.nt-tool .nt-local-wol-status .nt-badge__dot {
+  animation: nt-local-wol-pulse 2s infinite;
+}
+
+@keyframes nt-local-wol-pulse {
+  0% { box-shadow: 0 0 0 0 var(--nt-local-pulse); }
+  70% { box-shadow: 0 0 0 5px transparent; }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+
+/* Comprobación de arranque */
+.nt-tool .nt-local-wol-verify {
+  display: flex;
+  align-items: center;
+  gap: var(--nt-space-3);
+}
+
+.nt-tool .nt-local-wol-verify__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  gap: 2px;
+}
+
+/* Fila informativa dentro de opciones avanzadas */
+.nt-tool .nt-local-wol-inline {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--nt-space-2);
+  font-size: var(--nt-text-sm);
+}
+
+.nt-tool .nt-local-wol-inline code {
+  font-family: var(--nt-font-mono);
+  color: var(--nt-color-text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nt-tool .nt-local-wol-status .nt-badge__dot {
+    animation: none;
+  }
+}

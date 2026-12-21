@@ -1,17 +1,15 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Button } from 'primereact/button';
-import { InputText } from 'primereact/inputtext';
-import { Checkbox } from 'primereact/checkbox';
+import Button from '../ui/Button';
+import Icon from '../ui/Icon';
+import EmptyState from '../ui/EmptyState';
+import { ToolInput, ToolSelect, ToolAlert, ToolKeyValue } from '../network-tools/kit';
 import {
   SEVERITIES, SEVERITY_LABEL, SEVERITY_COLOR, RISK_LABEL, CATEGORY_LABEL,
   invoke, formatBytes, formatDate, tryParseJsonRows, cellText
 } from './forensicsUtils';
+import { SeverityBadge, FxCheck } from './FxControls';
 
-export const SeverityBadge = ({ severity }) => (
-  <span className="fx-badge" style={{ background: SEVERITY_COLOR[severity] || SEVERITY_COLOR.info }}>
-    {SEVERITY_LABEL[severity] || severity}
-  </span>
-);
+export { SeverityBadge };
 
 // ---------------------------------------------------------------------------
 // Resumen + hallazgos
@@ -28,7 +26,7 @@ const FindingItem = ({ finding, onOpenArtifact }) => {
   return (
     <div className="fx-finding" style={{ borderLeftColor: color }}>
       <div className="fx-finding-head" onClick={() => setOpen((v) => !v)}>
-        <i className={`pi ${open ? 'pi-chevron-down' : 'pi-chevron-right'}`} />
+        <Icon name={open ? 'ChevronDown' : 'ChevronRight'} size={14} />
         <SeverityBadge severity={finding.severity} />
         <span className="fx-finding-title">{finding.title}</span>
         <span className="fx-muted">{finding.id}{finding.count > 1 ? ` · ${finding.count} coincidencias` : ''}</span>
@@ -39,7 +37,7 @@ const FindingItem = ({ finding, onOpenArtifact }) => {
           {(finding.mitre || []).length > 0 && (
             <div style={{ marginBottom: 6 }}>
               {finding.mitre.map((m) => (
-                <span key={m.id} className="fx-chip" title={m.tactic}>{m.id} · {m.name}</span>
+                <span key={m.id} className="nt-chip fx-chip" title={m.tactic}>{m.id} · {m.name}</span>
               ))}
             </div>
           )}
@@ -76,20 +74,20 @@ export const SummaryPanel = ({ caseData, findings, onOpenArtifact }) => {
   return (
     <div>
       {summary && (
-        <div className="fx-card">
+        <div className="nt-card fx-card">
           <div className="fx-risk">
             <div className="fx-risk-score" style={{ borderColor: SEVERITY_COLOR[summary.risk] || SEVERITY_COLOR.none, color: SEVERITY_COLOR[summary.risk] || SEVERITY_COLOR.none }}>
               {summary.score}
               <small>/100</small>
             </div>
             <div>
-              <div style={{ fontSize: 15, fontWeight: 600 }}>Riesgo: {RISK_LABEL[summary.risk] || summary.risk}</div>
+              <div className="fx-risk-title">Riesgo: {RISK_LABEL[summary.risk] || summary.risk}</div>
               <div className="fx-muted">{summary.total} hallazgos{summary.tactics?.length ? ` · tácticas: ${summary.tactics.join(', ')}` : ''}</div>
             </div>
             <div className="fx-spacer" />
             <div className="fx-counts">
               {SEVERITIES.map((s) => (
-                <div key={s} className="fx-count" style={{ borderColor: SEVERITY_COLOR[s] }}>
+                <div key={s} className="fx-count" style={{ borderColor: `color-mix(in srgb, ${SEVERITY_COLOR[s]} 55%, transparent)` }}>
                   <b>{summary.counts?.[s] || 0}</b>
                   <span className="fx-muted">{SEVERITY_LABEL[s]}</span>
                 </div>
@@ -101,40 +99,51 @@ export const SummaryPanel = ({ caseData, findings, onOpenArtifact }) => {
 
       {Object.keys(facts).some((k) => FACT_LABELS[k] && facts[k] != null) && (
         <div className="fx-card">
-          <h4>Datos del host</h4>
-          <div className="fx-grid">
-            {Object.keys(FACT_LABELS).filter((k) => facts[k] != null && facts[k] !== '').map((k) => (
-              <div key={k}><span className="fx-muted">{FACT_LABELS[k]}: </span>{String(facts[k])}</div>
-            ))}
-          </div>
+          <h4 className="fx-card-title">Datos del host</h4>
+          <ToolKeyValue
+            rows={Object.keys(FACT_LABELS)
+              .filter((k) => facts[k] != null && facts[k] !== '')
+              .map((k) => ({ label: FACT_LABELS[k], value: String(facts[k]) }))}
+          />
         </div>
       )}
 
       {failed.length > 0 && (
-        <div className="fx-warn">
-          <b>{failed.length} colector(es) con problemas</b> (el análisis puede estar incompleto):{' '}
+        <ToolAlert tone="warning" title={`${failed.length} colector(es) con problemas`}>
+          (el análisis puede estar incompleto):{' '}
           {failed.slice(0, 6).map((a) => `${a.collectorId}${a.error ? ` (${a.error})` : ''}`).join('; ')}
           {failed.length > 6 ? '…' : ''}
-        </div>
+        </ToolAlert>
       )}
 
-      <div className="fx-row" style={{ marginBottom: 8 }}>
-        <b>Hallazgos</b>
+      <div className="fx-row fx-findings-bar">
+        <h5 className="nt-section__title">Hallazgos</h5>
         <div className="fx-spacer" />
         {SEVERITIES.map((s) => (
-          <label key={s} className="fx-row" style={{ gap: 4, cursor: 'pointer' }}>
-            <Checkbox checked={filter.has(s)} onChange={() => toggle(s)} />
+          <FxCheck key={s} checked={filter.has(s)} onChange={() => toggle(s)}>
             <span style={{ color: SEVERITY_COLOR[s] }}>{SEVERITY_LABEL[s]}</span>
-          </label>
+          </FxCheck>
         ))}
       </div>
 
       {list.length === 0 && (
-        <div className="fx-ok">
-          {(findings?.findings || []).length === 0
-            ? 'No se han detectado indicadores con las reglas actuales. Esto no garantiza que el host esté limpio: revisa también los artefactos.'
-            : 'No hay hallazgos con los filtros seleccionados.'}
-        </div>
+        (findings?.findings || []).length === 0
+          ? (
+            <EmptyState
+              compact
+              icon="ShieldCheck"
+              title="Sin indicadores detectados"
+              description="No se han detectado indicadores con las reglas actuales. Esto no garantiza que el host esté limpio: revisa también los artefactos."
+            />
+          )
+          : (
+            <EmptyState
+              compact
+              icon="Filter"
+              title="Sin resultados"
+              description="No hay hallazgos con los filtros seleccionados."
+            />
+          )
       )}
       {list.map((f) => <FindingItem key={f.id} finding={f} onOpenArtifact={onOpenArtifact} />)}
     </div>
@@ -158,7 +167,7 @@ const JsonTable = ({ rows, filter }) => {
   }, [rows, filter]);
   return (
     <>
-      <div className="fx-table-wrap">
+      <div className="fx-table-wrap nt-card nt-card--flush">
         <table className="fx-table">
           <thead><tr>{columns.map((c) => <th key={c}>{c}</th>)}</tr></thead>
           <tbody>
@@ -213,7 +222,9 @@ export const ArtifactViewer = ({ caseId, artifacts, initialId, onSelect }) => {
     return { shown: filtered.slice(0, MAX_LINES), total: filtered.length };
   }, [text, filter, rows]);
 
-  if (!artifacts.length) return <div className="fx-muted">No hay artefactos en esta categoría.</div>;
+  if (!artifacts.length) {
+    return <EmptyState compact icon="Inbox" title="Sin artefactos" description="No hay artefactos en esta categoría." />;
+  }
 
   return (
     <div className="fx-viewer">
@@ -225,7 +236,7 @@ export const ArtifactViewer = ({ caseId, artifacts, initialId, onSelect }) => {
             onClick={() => { setSelected(a.collectorId); onSelect && onSelect(a.collectorId); }}
           >
             <div>
-              {a.ok === false && <i className="pi pi-exclamation-triangle" style={{ color: '#eab308', marginRight: 4 }} />}
+              {a.ok === false && <Icon name="TriangleAlert" size={13} className="nt-tone--warning fx-inline-icon" />}
               {a.title || a.collectorId}
             </div>
             <div className="fx-muted fx-mono">{a.collectorId} · {formatBytes(a.size)}</div>
@@ -233,26 +244,23 @@ export const ArtifactViewer = ({ caseId, artifacts, initialId, onSelect }) => {
         ))}
       </div>
       <div className="fx-viewer-body">
-        <div className="fx-row">
-          <InputText value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="Filtrar..." style={{ flex: 1, minWidth: 160 }} />
-          <label className="fx-row" style={{ gap: 4, cursor: 'pointer' }}>
-            <Checkbox checked={redact} onChange={(e) => setRedact(e.checked)} />
-            Ocultar secretos
-          </label>
+        <div className="fx-row fx-row--nowrap">
+          <ToolInput value={filter} onChange={setFilter} placeholder="Filtrar..." style={{ flex: 1, minWidth: 160 }} />
+          <FxCheck checked={redact} onChange={setRedact}>Ocultar secretos</FxCheck>
         </div>
         {current && (
           <div className="fx-muted fx-mono" style={{ wordBreak: 'break-all' }}>
             $ {current.command}
           </div>
         )}
-        {current?.error && <div className="fx-warn">{current.error}</div>}
-        {current?.truncated && <div className="fx-warn">La salida se truncó por tamaño.</div>}
-        {error && <div className="fx-error">{error}</div>}
+        {current?.error && <ToolAlert tone="warning">{current.error}</ToolAlert>}
+        {current?.truncated && <ToolAlert tone="warning">La salida se truncó por tamaño.</ToolAlert>}
+        {error && <ToolAlert tone="danger">{error}</ToolAlert>}
         {loading ? <div className="fx-muted">Cargando...</div> : rows
           ? <JsonTable rows={rows} filter={filter} />
           : (
             <>
-              <pre className="fx-pre">{lines.shown.join('\n') || '(sin salida)'}</pre>
+              <pre className="nt-code fx-pre">{lines.shown.join('\n') || '(sin salida)'}</pre>
               <div className="fx-muted">{lines.total} líneas{lines.total > MAX_LINES ? ` (mostrando ${MAX_LINES})` : ''}</div>
             </>
           )}
@@ -275,25 +283,29 @@ export const TimelinePanel = ({ timeline }) => {
     return events.filter((e) => (!type || e.type === type) && (!f || `${e.text} ${e.source}`.toLowerCase().includes(f)));
   }, [events, filter, type]);
 
-  if (!events.length) return <div className="fx-muted">No hay eventos con marca de tiempo en esta recolección.</div>;
+  if (!events.length) {
+    return <EmptyState compact icon="Clock" title="Sin eventos" description="No hay eventos con marca de tiempo en esta recolección." />;
+  }
   return (
     <div>
-      <div className="fx-row" style={{ marginBottom: 8 }}>
-        <InputText value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="Buscar en la línea de tiempo..." style={{ flex: 1, minWidth: 200 }} />
-        <select value={type} onChange={(e) => setType(e.target.value)} className="p-inputtext" style={{ minWidth: 160 }}>
-          <option value="">Todos los tipos</option>
-          {types.map((t) => <option key={t} value={t}>{t}</option>)}
-        </select>
+      <div className="fx-row fx-toolbar">
+        <ToolInput value={filter} onChange={setFilter} placeholder="Buscar en la línea de tiempo..." style={{ flex: 1, minWidth: 200 }} />
+        <ToolSelect
+          value={type}
+          onChange={setType}
+          options={[{ label: 'Todos los tipos', value: '' }, ...types.map((t) => ({ label: t, value: t }))]}
+          style={{ minWidth: 160, width: 'auto' }}
+        />
         <span className="fx-muted">{shown.length} / {events.length} eventos (UTC)</span>
       </div>
-      <div className="fx-table-wrap">
+      <div className="fx-table-wrap nt-card nt-card--flush">
         <table className="fx-table">
           <thead><tr><th>Fecha (UTC)</th><th>Tipo</th><th>Evento</th></tr></thead>
           <tbody>
             {shown.slice(0, 1500).map((e, i) => (
               <tr key={i}>
                 <td className="fx-mono" style={{ whiteSpace: 'nowrap' }}>{String(e.ts).replace('T', ' ').replace(/\.\d+Z$|Z$/, '')}</td>
-                <td><span className="fx-chip">{e.type}</span></td>
+                <td><span className="nt-chip fx-chip">{e.type}</span></td>
                 <td className="fx-mono">{e.text}</td>
               </tr>
             ))}
@@ -333,30 +345,30 @@ export const ArtifactsPanel = ({ caseId, artifacts, onOpenArtifact }) => {
 
   return (
     <div>
-      <div className="fx-row" style={{ marginBottom: 8 }}>
-        <Button label="Verificar integridad" icon="pi pi-shield" size="small" loading={verifying} onClick={verify} />
-        <Button label={audit ? 'Recargar auditoría' : 'Ver registro de auditoría'} icon="pi pi-list" size="small" outlined onClick={loadAudit} />
+      <div className="fx-row fx-toolbar">
+        <Button variant="primary" size="sm" icon="ShieldCheck" loading={verifying} onClick={verify}>Verificar integridad</Button>
+        <Button size="sm" icon="ListChecks" onClick={loadAudit}>{audit ? 'Recargar auditoría' : 'Ver registro de auditoría'}</Button>
       </div>
-      {error && <div className="fx-error">{error}</div>}
+      {error && <ToolAlert tone="danger">{error}</ToolAlert>}
       {verification && (
-        <div className={verification.ok ? 'fx-ok' : 'fx-error'}>
+        <ToolAlert tone={verification.ok ? 'success' : 'danger'}>
           {verification.ok
             ? `Integridad correcta: ${verification.checked} artefactos verificados, manifiesto y auditoría coinciden.`
             : `Integridad COMPROMETIDA. Alterados: ${verification.mismatches.join(', ') || '-'} · Faltan: ${verification.missing.join(', ') || '-'} · Manifiesto: ${verification.manifestOk ? 'ok' : 'no coincide'}`}
-        </div>
+        </ToolAlert>
       )}
-      <div className="fx-table-wrap">
+      <div className="fx-table-wrap nt-card nt-card--flush">
         <table className="fx-table">
           <thead><tr><th>Colector</th><th>Categoría</th><th>Tamaño</th><th>SHA-256</th><th>Recogido</th><th /></tr></thead>
           <tbody>
             {artifacts.map((a) => (
               <tr key={a.collectorId}>
-                <td>{a.ok === false && <i className="pi pi-exclamation-triangle" style={{ color: '#eab308' }} />} {a.title || a.collectorId}<div className="fx-muted fx-mono">{a.collectorId}</div></td>
+                <td>{a.ok === false && <Icon name="TriangleAlert" size={13} className="nt-tone--warning fx-inline-icon" />} {a.title || a.collectorId}<div className="fx-muted fx-mono">{a.collectorId}</div></td>
                 <td>{CATEGORY_LABEL[a.category] || a.category}</td>
                 <td>{formatBytes(a.size)}</td>
                 <td className="fx-mono" title={a.sha256}>{String(a.sha256 || '').slice(0, 16)}…</td>
                 <td>{formatDate(a.collectedAt)}</td>
-                <td>{!a.binary && <Button icon="pi pi-eye" text size="small" tooltip="Ver" onClick={() => onOpenArtifact(a.collectorId)} />}</td>
+                <td>{!a.binary && <Button variant="ghost" size="sm" iconOnly icon="Eye" title="Ver" onClick={() => onOpenArtifact(a.collectorId)} />}</td>
               </tr>
             ))}
           </tbody>
@@ -364,8 +376,8 @@ export const ArtifactsPanel = ({ caseId, artifacts, onOpenArtifact }) => {
       </div>
       {audit && (
         <div style={{ marginTop: 12 }}>
-          <b>Registro de auditoría ({audit.length} entradas)</b>
-          <pre className="fx-pre" style={{ maxHeight: 320 }}>
+          <h5 className="nt-section__title" style={{ marginBottom: 6 }}>Registro de auditoría ({audit.length} entradas)</h5>
+          <pre className="nt-code fx-pre" style={{ maxHeight: 320 }}>
             {audit.map((e) => JSON.stringify(e)).join('\n')}
           </pre>
         </div>

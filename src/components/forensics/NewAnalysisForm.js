@@ -1,11 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Button } from 'primereact/button';
-import { InputText } from 'primereact/inputtext';
-import { InputTextarea } from 'primereact/inputtextarea';
-import { Dropdown } from 'primereact/dropdown';
-import { Checkbox } from 'primereact/checkbox';
-import { RadioButton } from 'primereact/radiobutton';
+import Button from '../ui/Button';
+import Icon from '../ui/Icon';
+import { ToolInput, ToolTextarea, ToolSegmented, ToolSwitch, ToolAlert } from '../network-tools/kit';
 import { invoke, CATEGORY_LABEL } from './forensicsUtils';
+import { FxField, FxSelect, FxCheck } from './FxControls';
 
 export const DEFAULT_FORM = {
   targetKind: 'ssh-session',
@@ -96,57 +94,51 @@ export const NewAnalysisForm = ({ form, setForm, sessions, networkProfiles, loca
 
   const selectedCount = collectors.length - collectors.filter((c) => form.excluded.includes(c.id)).length;
 
+  const TARGET_KINDS = [
+    { id: 'ssh-session', label: 'Sesión SSH abierta' },
+    { id: 'ssh-direct', label: 'Conexión SSH manual' },
+    { id: 'local', label: 'Este equipo (local)' }
+  ];
+
   return (
     <div>
-      <h3 className="fx-title"><i className="pi pi-search" /> Nuevo análisis forense</h3>
+      <h3 className="fx-title"><Icon name="Search" size={16} /> Nuevo análisis forense</h3>
       <p className="fx-sub">
         Triage de solo lectura (live response). No se instala nada ni se modifica el host: cada comando se valida contra una política de solo lectura y queda registrado.
       </p>
 
-      <div className="fx-card">
-        <h4>1. Objetivo</h4>
-        <div className="fx-row" style={{ marginBottom: 10 }}>
-          {[
-            ['ssh-session', 'Sesión SSH abierta'],
-            ['ssh-direct', 'Conexión SSH manual'],
-            ['local', 'Este equipo (local)']
-          ].map(([value, label]) => (
-            <label key={value} className="fx-row" style={{ gap: 6, cursor: 'pointer' }}>
-              <RadioButton checked={form.targetKind === value} onChange={() => set({ targetKind: value })} />
-              {label}
-            </label>
-          ))}
+      <div className="nt-card fx-card">
+        <h4 className="fx-card-title">1. Objetivo</h4>
+        <div style={{ marginBottom: 10 }}>
+          <ToolSegmented items={TARGET_KINDS} value={form.targetKind} onChange={(id) => set({ targetKind: id })} />
         </div>
 
         {form.targetKind === 'ssh-session' && (
           sessions.length === 0
-            ? <div className="fx-warn">No hay sesiones SSH abiertas. Abre una conexión desde el árbol o usa "Conexión SSH manual".</div>
+            ? <ToolAlert tone="warning">No hay sesiones SSH abiertas. Abre una conexión desde el árbol o usa "Conexión SSH manual".</ToolAlert>
             : (
-              <div className="fx-field">
-                <label>Sesión</label>
-                <Dropdown value={form.tabId} options={sessionOptions} optionDisabled="disabled" onChange={(e) => set({ tabId: e.value })} placeholder="Elige una sesión abierta" />
-              </div>
+              <FxField label="Sesión">
+                <FxSelect value={form.tabId} options={sessionOptions} onChange={(v) => set({ tabId: v })} placeholder="Elige una sesión abierta" />
+              </FxField>
             )
         )}
 
         {form.targetKind === 'ssh-direct' && (
           <div className="fx-grid">
-            <div className="fx-field"><label>Host / IP</label><InputText value={form.host} onChange={(e) => set({ host: e.target.value })} /></div>
-            <div className="fx-field"><label>Puerto</label><InputText type="number" value={form.port} onChange={(e) => set({ port: e.target.value })} /></div>
-            <div className="fx-field"><label>Usuario</label><InputText value={form.username} onChange={(e) => set({ username: e.target.value })} autoComplete="off" /></div>
-            <div className="fx-field">
-              <label>Autenticación</label>
-              <Dropdown value={form.authMode} options={[{ label: 'Contraseña', value: 'password' }, { label: 'Clave privada (contenido PEM)', value: 'key' }]} onChange={(e) => set({ authMode: e.value })} />
-            </div>
+            <FxField label="Host / IP"><ToolInput value={form.host} onChange={(v) => set({ host: v })} /></FxField>
+            <FxField label="Puerto"><ToolInput type="number" value={form.port} onChange={(v) => set({ port: v })} /></FxField>
+            <FxField label="Usuario"><ToolInput value={form.username} onChange={(v) => set({ username: v })} autoComplete="off" /></FxField>
+            <FxField label="Autenticación">
+              <FxSelect value={form.authMode} options={[{ label: 'Contraseña', value: 'password' }, { label: 'Clave privada (contenido PEM)', value: 'key' }]} onChange={(v) => set({ authMode: v })} />
+            </FxField>
             {form.authMode === 'password' ? (
-              <div className="fx-field"><label>Contraseña</label><InputText type="password" value={form.password} onChange={(e) => set({ password: e.target.value })} autoComplete="new-password" /></div>
+              <FxField label="Contraseña"><ToolInput type="password" value={form.password} onChange={(v) => set({ password: v })} autoComplete="new-password" /></FxField>
             ) : (
               <>
-                <div className="fx-field" style={{ gridColumn: '1 / -1' }}>
-                  <label>Clave privada</label>
-                  <InputTextarea rows={4} className="fx-textarea" value={form.privateKey} onChange={(e) => set({ privateKey: e.target.value })} placeholder="-----BEGIN OPENSSH PRIVATE KEY-----" />
-                </div>
-                <div className="fx-field"><label>Passphrase (opcional)</label><InputText type="password" value={form.passphrase} onChange={(e) => set({ passphrase: e.target.value })} autoComplete="new-password" /></div>
+                <FxField label="Clave privada" style={{ gridColumn: '1 / -1' }}>
+                  <ToolTextarea mono rows={4} value={form.privateKey} onChange={(v) => set({ privateKey: v })} placeholder="-----BEGIN OPENSSH PRIVATE KEY-----" />
+                </FxField>
+                <FxField label="Passphrase (opcional)"><ToolInput type="password" value={form.passphrase} onChange={(v) => set({ passphrase: v })} autoComplete="new-password" /></FxField>
               </>
             )}
           </div>
@@ -155,54 +147,54 @@ export const NewAnalysisForm = ({ form, setForm, sessions, networkProfiles, loca
         {form.targetKind === 'local' && (
           <div className="fx-muted">Se analizará el equipo donde se ejecuta NodeTerm ({localPlatform === 'win32' ? 'Windows' : localPlatform}).</div>
         )}
-        <div className="fx-muted" style={{ marginTop: 6, fontSize: 12 }}>
+        <div className="fx-muted" style={{ marginTop: 6, fontSize: 'var(--nt-text-sm)' }}>
           Las credenciales manuales solo se usan en memoria para esta recolección y no se guardan.
         </div>
       </div>
 
-      <div className="fx-card">
-        <h4>2. Tipo de sistema y perfil</h4>
+      <div className="nt-card fx-card">
+        <h4 className="fx-card-title">2. Tipo de sistema y perfil</h4>
         <div className="fx-grid">
-          <div className="fx-field">
-            <label>Sistema</label>
-            <Dropdown value={form.platform} options={PLATFORMS} onChange={(e) => set({ platform: e.value, excluded: [] })} />
-          </div>
+          <FxField label="Sistema">
+            <FxSelect value={form.platform} options={PLATFORMS} onChange={(v) => set({ platform: v, excluded: [] })} />
+          </FxField>
           {form.platform === 'network' && (
-            <div className="fx-field">
-              <label>Fabricante / perfil</label>
-              <Dropdown value={form.vendor} options={networkProfiles.map((p) => ({ label: p.label, value: p.id }))} onChange={(e) => set({ vendor: e.value, excluded: [] })} />
-            </div>
+            <FxField label="Fabricante / perfil">
+              <FxSelect value={form.vendor} options={networkProfiles.map((p) => ({ label: p.label, value: p.id }))} onChange={(v) => set({ vendor: v, excluded: [] })} />
+            </FxField>
           )}
-          <div className="fx-field">
-            <label>Perfil de recolección</label>
-            <Dropdown value={form.profile} options={PROFILES} onChange={(e) => set({ profile: e.value, excluded: [] })} />
-          </div>
+          <FxField label="Perfil de recolección">
+            <FxSelect value={form.profile} options={PROFILES} onChange={(v) => set({ profile: v, excluded: [] })} />
+          </FxField>
         </div>
         {form.platform !== 'network' && form.targetKind !== 'local' && (
-          <label className="fx-row" style={{ gap: 6, cursor: 'pointer', marginTop: 10 }}>
-            <Checkbox checked={form.sudo} onChange={(e) => set({ sudo: e.checked })} />
-            Usar sudo sin contraseña si no soy root (Linux; solo para colectores que lo necesitan)
-          </label>
+          <div style={{ marginTop: 10 }}>
+            <ToolSwitch
+              checked={form.sudo}
+              onChange={(v) => set({ sudo: v })}
+              label="Usar sudo sin contraseña si no soy root (Linux; solo para colectores que lo necesitan)"
+            />
+          </div>
         )}
         {form.platform === 'network' && form.targetKind === 'local' && (
-          <div className="fx-error">El equipo local no puede analizarse como equipo de red.</div>
+          <ToolAlert tone="danger">El equipo local no puede analizarse como equipo de red.</ToolAlert>
         )}
 
         {collectors.length > 0 && (
           <div style={{ marginTop: 10 }}>
-            <span style={{ cursor: 'pointer', color: 'var(--fx-accent)' }} onClick={() => setShowCollectors((v) => !v)}>
-              <i className={`pi ${showCollectors ? 'pi-chevron-down' : 'pi-chevron-right'}`} /> {selectedCount} de {collectors.length} colectores seleccionados
-            </span>
+            <button type="button" className="fx-link-toggle" onClick={() => setShowCollectors((v) => !v)} aria-expanded={showCollectors}>
+              <Icon name={showCollectors ? 'ChevronDown' : 'ChevronRight'} size={13} />
+              {selectedCount} de {collectors.length} colectores seleccionados
+            </button>
             {showCollectors && (
-              <div style={{ marginTop: 8, maxHeight: 280, overflow: 'auto' }}>
+              <div className="fx-collectors">
                 {Object.entries(groupedCollectors).map(([cat, list]) => (
-                  <div key={cat} style={{ marginBottom: 6 }}>
-                    <div className="fx-muted" style={{ fontWeight: 600 }}>{CATEGORY_LABEL[cat] || cat}</div>
+                  <div key={cat} className="fx-collector-group">
+                    <div className="fx-collector-cat">{CATEGORY_LABEL[cat] || cat}</div>
                     {list.map((c) => (
-                      <label key={c.id} className="fx-row" style={{ gap: 6, cursor: 'pointer', padding: '1px 0' }}>
-                        <Checkbox checked={!form.excluded.includes(c.id)} onChange={() => toggleCollector(c.id)} />
+                      <FxCheck key={c.id} checked={!form.excluded.includes(c.id)} onChange={() => toggleCollector(c.id)}>
                         {c.title}{c.needsRoot ? <span className="fx-muted"> (requiere root)</span> : null}
-                      </label>
+                      </FxCheck>
                     ))}
                   </div>
                 ))}
@@ -212,13 +204,13 @@ export const NewAnalysisForm = ({ form, setForm, sessions, networkProfiles, loca
         )}
       </div>
 
-      <div className="fx-card">
-        <h4>3. Notas del caso (opcional)</h4>
-        <InputTextarea rows={2} className="fx-textarea" value={form.notes} onChange={(e) => set({ notes: e.target.value })} placeholder="Ticket, motivo del análisis, observaciones..." />
+      <div className="nt-card fx-card">
+        <h4 className="fx-card-title">3. Notas del caso (opcional)</h4>
+        <ToolTextarea rows={2} value={form.notes} onChange={(v) => set({ notes: v })} placeholder="Ticket, motivo del análisis, observaciones..." />
       </div>
 
-      {error && <div className="fx-error">{error}</div>}
-      <Button label="Iniciar análisis" icon="pi pi-play" loading={starting} disabled={!canStart || selectedCount === 0 && collectors.length > 0} onClick={onStart} />
+      {error && <ToolAlert tone="danger">{error}</ToolAlert>}
+      <Button variant="primary" icon="Play" loading={starting} disabled={!canStart || selectedCount === 0 && collectors.length > 0} onClick={onStart}>Iniciar análisis</Button>
     </div>
   );
 };

@@ -146,7 +146,6 @@ body.layout-dock .search-dropdown {
 }
 
 body.layout-dock .file-explorer-header,
-body.layout-dock .network-tool-header-container,
 body.layout-dock .password-tab-header {
   border-radius: 16px 16px 0 0;
 }

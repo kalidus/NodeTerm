@@ -352,7 +352,6 @@ body.layout-mux .general-settings-section {
 
 /* ---------- Explorador, red, vault ---------- */
 body.layout-mux .file-explorer-header,
-body.layout-mux .network-tool-header-container,
 body.layout-mux .password-tab-header {
   min-height: var(--mux-header-h);
   font-family: var(--mux-mono);

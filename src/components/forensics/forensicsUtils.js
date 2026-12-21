@@ -12,13 +12,24 @@ export const SEVERITY_LABEL = {
   info: 'Info'
 };
 
+/** Colores de severidad como tokens del tema (admiten color-mix; válidos en `style`). */
 export const SEVERITY_COLOR = {
-  critical: '#ef4444',
-  high: '#f97316',
-  medium: '#eab308',
-  low: '#3b82f6',
-  info: '#94a3b8',
-  none: '#22c55e'
+  critical: 'var(--nt-color-danger)',
+  high: 'color-mix(in srgb, var(--nt-color-danger) 55%, var(--nt-color-warning))',
+  medium: 'var(--nt-color-warning)',
+  low: 'var(--nt-color-info)',
+  info: 'var(--nt-color-text-subtle)',
+  none: 'var(--nt-color-success)'
+};
+
+/** Variante de <Badge> (ui/Badge) para cada severidad / riesgo. */
+export const SEVERITY_VARIANT = {
+  critical: 'danger',
+  high: 'danger',
+  medium: 'warning',
+  low: 'accent',
+  info: 'neutral',
+  none: 'success'
 };
 
 export const RISK_LABEL = {
@@ -49,12 +60,12 @@ export const CATEGORY_LABEL = {
 
 /** Agrupación de categorías de artefactos por pestaña de resultados. */
 export const ARTIFACT_TABS = [
-  { key: 'processes', label: 'Procesos', icon: 'pi pi-cog', categories: ['processes'] },
-  { key: 'network', label: 'Red', icon: 'pi pi-share-alt', categories: ['network'] },
-  { key: 'users', label: 'Usuarios', icon: 'pi pi-users', categories: ['users', 'logins'] },
-  { key: 'persistence', label: 'Persistencia', icon: 'pi pi-lock', categories: ['persistence', 'kernel'] },
-  { key: 'logs', label: 'Logs', icon: 'pi pi-book', categories: ['logs'] },
-  { key: 'files', label: 'Ficheros y sistema', icon: 'pi pi-folder', categories: ['files', 'packages', 'containers', 'security', 'config', 'system', 'meta', 'upload-tool'] }
+  { key: 'processes', label: 'Procesos', icon: 'Cpu', categories: ['processes'] },
+  { key: 'network', label: 'Red', icon: 'Network', categories: ['network'] },
+  { key: 'users', label: 'Usuarios', icon: 'Users', categories: ['users', 'logins'] },
+  { key: 'persistence', label: 'Persistencia', icon: 'Lock', categories: ['persistence', 'kernel'] },
+  { key: 'logs', label: 'Logs', icon: 'BookOpen', categories: ['logs'] },
+  { key: 'files', label: 'Ficheros y sistema', icon: 'Folder', categories: ['files', 'packages', 'containers', 'security', 'config', 'system', 'meta', 'upload-tool'] }
 ];
 
 export function ipc() {

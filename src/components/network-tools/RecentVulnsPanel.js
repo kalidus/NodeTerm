@@ -1,538 +1,279 @@
-import React, { useState, useEffect, useMemo } from 'react';
-import { Button } from 'primereact/button';
-import { Dropdown } from 'primereact/dropdown';
-import { InputNumber } from 'primereact/inputnumber';
-import { DataTable } from 'primereact/datatable';
-import { Column } from 'primereact/column';
-import { InputText } from 'primereact/inputtext';
-import { Tag } from 'primereact/tag';
-import { ProgressSpinner } from 'primereact/progressspinner';
-import { Message } from 'primereact/message';
-import { themeManager } from '../../utils/themeManager';
+import React, { useEffect, useMemo, useState } from 'react';
+import Icon from '../ui/Icon';
 import AppDialog from '../ui/AppDialog';
+import { findToolMetadata } from './toolRegistry';
+import {
+  ToolPage,
+  ToolQueryBar,
+  ToolAdvanced,
+  ToolField,
+  ToolInput,
+  ToolNumber,
+  ToolSelect,
+  ToolStatGrid,
+  ToolTable,
+  ToolAlert,
+  ToolEmpty,
+  CopyButton,
+  usePersistedState,
+  useToolOptions,
+  useToolRun
+} from './kit';
+import '../../styles/components/network-tools-vulns.css';
 
-const RecentVulnsPanel = () => {
-  const [range, setRange] = useState('1M'); // Rango seleccionado por defecto: 1 Mes
-  const [minScore, setMinScore] = useState(9.0);
-  const [vulnerabilities, setVulnerabilities] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
-  const [globalFilter, setGlobalFilter] = useState('');
+const RANGE_OPTIONS = [
+  { label: '1 mes', value: '1M', days: 30 },
+  { label: '3 meses', value: '3M', days: 90 },
+  { label: '6 meses', value: '6M', days: 180 },
+  { label: '1 año', value: '1Y', days: 365 },
+  { label: '2 años', value: '2Y', days: 730 },
+  { label: '3 años', value: '3Y', days: 1095 },
+  { label: '5 años', value: '5Y', days: 1825 }
+];
+
+const QUERY_DEFAULTS = { range: '1M', minScore: 9.0 };
+const ADV_DEFAULTS = { showCritical: true, showHigh: true };
+
+const severityOf = (score) => {
+  const value = Number(score) || 0;
+  if (value >= 9.0) return { key: 'critical', label: 'Crítica' };
+  if (value >= 7.0) return { key: 'high', label: 'Alta' };
+  if (value >= 4.0) return { key: 'medium', label: 'Media' };
+  return { key: 'low', label: 'Baja' };
+};
+
+const formatDate = (value) => {
+  if (!value) return 'Desconocida';
+  try {
+    return new Date(value).toLocaleDateString();
+  } catch {
+    return String(value);
+  }
+};
+
+const openExternal = (url) => {
+  if (window.electron?.import?.openExternal) {
+    window.electron.import.openExternal(url);
+  } else if (window.electronAPI?.openExternal) {
+    window.electronAPI.openExternal(url);
+  } else {
+    window.open(url, '_blank', 'noopener,noreferrer');
+  }
+};
+
+const RecentVulnsPanel = ({ isMobile = false }) => {
+  const tool = findToolMetadata('recent-vulns');
+  const run = useToolRun({ tool: 'recent-vulns', channel: 'network-tools:get-recent-vulns' });
+  const [query, setQuery] = usePersistedState('recent-vulns:query', QUERY_DEFAULTS);
+  const { options, set, reset, changed } = useToolOptions('recent-vulns', ADV_DEFAULTS);
+  const [keyword, setKeyword] = useState('');
   const [selectedVuln, setSelectedVuln] = useState(null);
   const [detailsVisible, setDetailsVisible] = useState(false);
-  const [themeVersion, setThemeVersion] = useState(0);
-  const [isFromCache, setIsFromCache] = useState(false);
 
-  // Opciones de rango de búsqueda
-  const rangeOptions = useMemo(() => [
-    { label: '1 Mes', value: '1M', days: 30 },
-    { label: '3 Meses', value: '3M', days: 90 },
-    { label: '6 Meses', value: '6M', days: 180 },
-    { label: '1 Año', value: '1Y', days: 365 },
-    { label: '2 Años', value: '2Y', days: 730 },
-    { label: '3 Años', value: '3Y', days: 1095 },
-    { label: '5 Años', value: '5Y', days: 1825 }
-  ], []);
+  const rangeObj = RANGE_OPTIONS.find((o) => o.value === query.range) || RANGE_OPTIONS[0];
 
-  const selectedRangeObj = useMemo(() => {
-    return rangeOptions.find(o => o.value === range) || rangeOptions[3];
-  }, [range, rangeOptions]);
-
-  // Escuchar cambios de tema
-  useEffect(() => {
-    const handleThemeChange = () => setThemeVersion(v => v + 1);
-    window.addEventListener('theme-changed', handleThemeChange);
-    return () => window.removeEventListener('theme-changed', handleThemeChange);
-  }, []);
-
-  const currentTheme = useMemo(() => {
-    return themeManager.getCurrentTheme() || {};
-  }, [themeVersion]);
-
-  // Colores y estilos premium basados en el tema actual (forzando cyberpunk oscuro)
-  const themeColors = useMemo(() => {
-    const colors = currentTheme.colors || {};
-    return {
-      background: 'rgba(10, 12, 18, 0.98)',
-      cardBackground: 'rgba(20, 24, 33, 0.75)',
-      textPrimary: '#ffffff',
-      textSecondary: '#94a3b8',
-      borderColor: 'rgba(6, 182, 212, 0.2)',
-      primary: colors.primaryColor || '#06b6d4',
-      primaryHover: '#0891b2',
-      danger: '#ef4444',
-      warning: '#f97316',
-      success: '#22c55e'
-    };
-  }, [currentTheme]);
-
-  const handleSearch = async () => {
-    setLoading(true);
-    setError(null);
-    setIsFromCache(false);
-    try {
-      if (window.electron?.ipcRenderer) {
-        const response = await window.electron.ipcRenderer.invoke('network-tools:get-recent-vulns', {
-          minScore,
-          days: selectedRangeObj.days
-        });
-        if (response && response.success) {
-          setVulnerabilities(response.vulnerabilities || []);
-          setIsFromCache(!!response.fromCache);
-        } else {
-          setError(response?.error || 'Error al obtener la lista de vulnerabilidades de NVD.');
-        }
-      } else {
-        setError('El entorno de Electron (IPC) no está disponible.');
-      }
-    } catch (err) {
-      console.error('Error fetching recent CVEs:', err);
-      setError(err?.message || 'Error desconocido al invocar la API.');
-    } finally {
-      setLoading(false);
-    }
+  const search = () => {
+    const minScore = Math.max(7.0, Math.min(10.0, query.minScore ?? 9.0));
+    return run.execute(
+      { minScore, days: rangeObj.days },
+      { skipHistory: true, isError: (r) => !r || r.success === false, errorMessage: (r) => r?.error || 'Error al obtener la lista de vulnerabilidades de NVD.' }
+    );
   };
 
-  // Cargar datos por defecto al iniciar o al cambiar el rango
+  // Carga inicial y al cambiar el periodo.
   useEffect(() => {
-    handleSearch();
-  }, [range]);
+    search();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [query.range]);
+
+  const response = run.result;
+  const vulnerabilities = useMemo(
+    () => (Array.isArray(response?.vulnerabilities) ? response.vulnerabilities : []),
+    [response]
+  );
+
+  const counts = useMemo(() => ({
+    critical: vulnerabilities.filter((v) => v.score >= 9.0).length,
+    high: vulnerabilities.filter((v) => v.score >= 7.0 && v.score < 9.0).length
+  }), [vulnerabilities]);
+
+  // Filtros del renderer: palabra clave/vendor y chips de severidad.
+  const rows = useMemo(() => {
+    const q = keyword.trim().toLowerCase();
+    return vulnerabilities
+      .filter((v) => {
+        if (v.score >= 9.0) return options.showCritical;
+        if (v.score >= 7.0) return options.showHigh;
+        return true;
+      })
+      .filter((v) => !q || `${v.cve} ${v.description}`.toLowerCase().includes(q))
+      .map((v) => ({
+        ...v,
+        severityLabel: severityOf(v.score).label,
+        publishedDate: v.published ? String(v.published).slice(0, 10) : ''
+      }));
+  }, [vulnerabilities, keyword, options.showCritical, options.showHigh]);
 
   const stats = useMemo(() => {
-    const total = vulnerabilities.length;
-    const avgScore = total > 0 
-      ? (vulnerabilities.reduce((acc, curr) => acc + curr.score, 0) / total).toFixed(2)
-      : '0.00';
-    const criticalCount = vulnerabilities.filter(v => v.score >= 9.0).length;
-    const highCount = vulnerabilities.filter(v => v.score >= 7.0 && v.score < 9.0).length;
+    const total = rows.length;
+    const avg = total > 0 ? (rows.reduce((acc, curr) => acc + (Number(curr.score) || 0), 0) / total).toFixed(2) : '0.00';
+    return { total, avg };
+  }, [rows]);
 
-    return { total, avgScore, criticalCount, highCount };
-  }, [vulnerabilities]);
+  const openDetail = (vuln) => {
+    setSelectedVuln(vuln);
+    setDetailsVisible(true);
+  };
 
-  // Formateadores
-  const severityTemplate = (rowData) => {
-    const score = rowData.score;
-    let severity = 'success';
-    let value = 'Baja';
-    
-    if (score >= 9.0) {
-      severity = 'danger';
-      value = 'CRÍTICA';
-    } else if (score >= 7.0) {
-      severity = 'warning';
-      value = 'ALTA';
-    } else if (score >= 4.0) {
-      severity = 'info';
-      value = 'MEDIA';
+  const columns = useMemo(() => [
+    {
+      field: 'cve',
+      header: 'Identificador CVE',
+      sortable: true,
+      width: '160px',
+      body: (r) => (
+        <button type="button" className="nt-vuln-cve nt-vuln-cve--link" onClick={() => openDetail(r)}>
+          {r.cve}
+        </button>
+      )
+    },
+    {
+      field: 'score',
+      header: 'CVSS',
+      sortable: true,
+      width: '80px',
+      body: (r) => <span className={`nt-vuln-score nt-vuln-sev--${severityOf(r.score).key}`}>{Number(r.score).toFixed(1)}</span>
+    },
+    {
+      field: 'severityLabel',
+      header: 'Severidad',
+      width: '110px',
+      body: (r) => {
+        const sev = severityOf(r.score);
+        return <span className={`nt-vuln-pill nt-vuln-sev--${sev.key}`}>{sev.label}</span>;
+      }
+    },
+    {
+      field: 'publishedDate',
+      header: 'Publicado',
+      sortable: true,
+      width: '120px',
+      body: (r) => formatDate(r.published)
+    },
+    {
+      field: 'description',
+      header: 'Descripción',
+      body: (r) => <span className="nt-vuln-desc-cell">{r.description}</span>
     }
+  ], []);
 
-    return (
-      <Tag 
-        value={value} 
-        severity={severity}
-        style={{
-          boxShadow: score >= 9.0 ? '0 0 8px rgba(239, 68, 68, 0.5)' : 'none',
-          fontWeight: '700',
-          letterSpacing: '0.5px',
-          padding: '0.25rem 0.5rem',
-          borderRadius: '4px'
-        }}
-      />
-    );
-  };
+  const queryBar = (
+    <ToolQueryBar
+      onRun={search}
+      running={run.running}
+      runLabel="Buscar"
+      runningLabel="Buscando…"
+      runIcon="Search"
+    >
+      <ToolField label="Periodo" width={isMobile ? '100%' : '160px'}>
+        <ToolSelect
+          value={query.range}
+          onChange={(v) => setQuery((prev) => ({ ...prev, range: v }))}
+          options={RANGE_OPTIONS.map(({ label, value }) => ({ label, value }))}
+        />
+      </ToolField>
+      <ToolField label="CVSS mínimo" width="120px">
+        <ToolNumber
+          value={query.minScore}
+          onChange={(v) => setQuery((prev) => ({ ...prev, minScore: v == null ? v : Math.max(7.0, Math.min(10.0, v)) }))}
+          min={7}
+          max={10}
+          step={0.1}
+        />
+      </ToolField>
+    </ToolQueryBar>
+  );
 
-  const scoreTemplate = (rowData) => {
-    const score = rowData.score;
-    const color = score >= 9.0 ? '#ef4444' : score >= 7.0 ? '#f97316' : '#eab308';
-    return (
-      <span style={{ color, fontWeight: '800', fontFamily: 'monospace', fontSize: '0.95rem' }}>
-        {score.toFixed(1)}
-      </span>
-    );
-  };
+  const chip = (key, label, cls, count) => (
+    <button
+      type="button"
+      className={`nt-vuln-chip ${cls} ${options[key] ? 'is-active' : ''}`}
+      aria-pressed={options[key]}
+      onClick={() => set(key, !options[key])}
+    >
+      {label}
+      <span className="nt-vuln-chip__count">{count}</span>
+    </button>
+  );
 
-  const cveTemplate = (rowData) => {
-    return (
-      <span 
-        style={{ 
-          color: themeColors.primary, 
-          fontWeight: '700', 
-          cursor: 'pointer',
-          textDecoration: 'underline',
-          fontFamily: 'monospace',
-          fontSize: '0.9rem'
-        }}
-        onClick={() => {
-          setSelectedVuln(rowData);
-          setDetailsVisible(true);
-        }}
-      >
-        {rowData.cve}
-      </span>
-    );
-  };
+  const advanced = (
+    <ToolAdvanced toolId="recent-vulns" changed={changed} onReset={() => { reset(); setKeyword(''); }}>
+      <ToolField label="Palabra clave / vendor" hint="Filtra por CVE o descripción (p. ej. cisco, apache, RCE)" wide>
+        <ToolInput value={keyword} onChange={setKeyword} placeholder="cisco, apache, rce…" />
+      </ToolField>
+      <ToolField label="Severidad" wide>
+        <div className="nt-vuln-filters">
+          {chip('showCritical', 'Crítica', 'nt-vuln-sev--critical', counts.critical)}
+          {chip('showHigh', 'Alta', 'nt-vuln-sev--high', counts.high)}
+        </div>
+      </ToolField>
+    </ToolAdvanced>
+  );
 
-  const dateTemplate = (rowData) => {
-    if (!rowData.published) return 'Desconocida';
-    try {
-      const date = new Date(rowData.published);
-      return date.toLocaleDateString();
-    } catch {
-      return rowData.published;
-    }
-  };
+  const detailSeverity = selectedVuln ? severityOf(selectedVuln.score) : null;
 
   return (
-    <div style={{ 
-      display: 'flex', 
-      flexDirection: 'column', 
-      gap: '0.75rem',
-      height: '100%',
-      color: themeColors.textPrimary
-    }}>
-      {/* Inyección de estilos CSS personalizados para forzar el tema oscuro en PrimeReact */}
-      <style>{`
-        .recent-vulns-table .p-datatable-header {
-          background: rgba(15, 20, 30, 0.95) !important;
-          border-color: rgba(6, 182, 212, 0.15) !important;
-          padding: 0.5rem 0.75rem !important;
-        }
-        .recent-vulns-table .p-datatable-thead > tr > th {
-          background: rgba(22, 28, 38, 0.95) !important;
-          color: #94a3b8 !important;
-          border-color: rgba(6, 182, 212, 0.15) !important;
-          font-weight: 700 !important;
-          font-size: 0.82rem !important;
-          text-transform: uppercase;
-          letter-spacing: 0.5px;
-        }
-        .recent-vulns-table .p-datatable-tbody > tr {
-          background: rgba(13, 16, 23, 0.6) !important;
-          color: #e2e8f0 !important;
-          transition: background 0.2s;
-        }
-        .recent-vulns-table .p-datatable-tbody > tr:hover {
-          background: rgba(6, 182, 212, 0.08) !important;
-        }
-        .recent-vulns-table .p-datatable-tbody > tr > td {
-          border-color: rgba(6, 182, 212, 0.1) !important;
-          padding: 0.5rem 0.75rem !important;
-          font-size: 0.82rem !important;
-        }
-        .recent-vulns-table .p-paginator {
-          background: rgba(15, 20, 30, 0.95) !important;
-          border-color: rgba(6, 182, 212, 0.15) !important;
-          padding: 0.4rem !important;
-        }
-        .recent-vulns-table .p-paginator .p-paginator-page,
-        .recent-vulns-table .p-paginator .p-paginator-next,
-        .recent-vulns-table .p-paginator .p-paginator-last,
-        .recent-vulns-table .p-paginator .p-paginator-first,
-        .recent-vulns-table .p-paginator .p-paginator-prev {
-          color: #94a3b8 !important;
-          border-radius: 4px !important;
-          min-width: 1.8rem !important;
-          height: 1.8rem !important;
-          font-size: 0.8rem !important;
-        }
-        .recent-vulns-table .p-paginator .p-paginator-page.p-highlight {
-          background: rgba(6, 182, 212, 0.25) !important;
-          color: #06b6d4 !important;
-          font-weight: 700 !important;
-          border: 1px solid rgba(6, 182, 212, 0.4) !important;
-        }
-        /* Custom scrollbar para la tabla scrollable */
-        .recent-vulns-table .p-datatable-wrapper::-webkit-scrollbar {
-          width: 6px;
-          height: 6px;
-        }
-        .recent-vulns-table .p-datatable-wrapper::-webkit-scrollbar-track {
-          background: rgba(0,0,0,0.2);
-        }
-        .recent-vulns-table .p-datatable-wrapper::-webkit-scrollbar-thumb {
-          background: rgba(6, 182, 212, 0.3);
-          border-radius: 3px;
-        }
-        .recent-vulns-table .p-datatable-wrapper::-webkit-scrollbar-thumb:hover {
-          background: rgba(6, 182, 212, 0.5);
-        }
-        
-        /* Dropdown custom dark styling */
-        .cyber-dropdown {
-          background: rgba(0, 0, 0, 0.4) !important;
-          border: 1px solid rgba(6, 182, 212, 0.3) !important;
-          border-radius: 4px !important;
-        }
-        .cyber-dropdown .p-inputtext {
-          color: #fff !important;
-          font-size: 0.78rem !important;
-          padding: 0.15rem 0.5rem !important;
-          display: flex;
-          alignItems: center;
-        }
-        .cyber-dropdown .p-dropdown-trigger {
-          color: #06b6d4 !important;
-          width: 2rem !important;
-        }
-        .cyber-dropdown-panel {
-          background: rgba(15, 20, 30, 0.98) !important;
-          border: 1px solid rgba(6, 182, 212, 0.3) !important;
-          box-shadow: 0 4px 15px rgba(0,0,0,0.5) !important;
-        }
-        .cyber-dropdown-panel .p-dropdown-items .p-dropdown-item {
-          color: #cbd5e1 !important;
-          font-size: 0.78rem !important;
-          padding: 0.4rem 0.6rem !important;
-        }
-        .cyber-dropdown-panel .p-dropdown-items .p-dropdown-item.p-highlight {
-          background: rgba(6, 182, 212, 0.25) !important;
-          color: #06b6d4 !important;
-        }
-        .cyber-dropdown-panel .p-dropdown-items .p-dropdown-item:not(.p-highlight):not(.p-disabled):hover {
-          background: rgba(255, 255, 255, 0.05) !important;
-          color: #fff !important;
-        }
-      `}</style>
+    <ToolPage
+      tool={tool}
+      isMobile={isMobile}
+      query={queryBar}
+      advanced={advanced}
+      run={run}
+      runLabel={`Consultando NVD · ${rangeObj.label} · CVSS ≥ ${Number(query.minScore ?? 9).toFixed(1)} (puede tardar unos segundos por el límite de la API)`}
+    >
+      {response?.fromCache && !run.running ? (
+        <ToolAlert tone="success">Resultados cargados desde caché local.</ToolAlert>
+      ) : null}
 
-      {/* Controles de Configuración */}
-      <div style={{
-        background: themeColors.cardBackground,
-        border: `1px solid ${themeColors.borderColor}`,
-        borderRadius: '8px',
-        padding: '0.75rem 1rem',
-        boxShadow: '0 4px 15px rgba(0, 0, 0, 0.3)'
-      }}>
-        <div style={{ 
-          display: 'flex', 
-          alignItems: 'center', 
-          justifyContent: 'space-between',
-          flexWrap: 'wrap',
-          gap: '1rem'
-        }}>
-          <div>
-            <h2 style={{ margin: 0, fontSize: '1rem', fontWeight: '700', color: '#fff', display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <i className="pi pi-shield" style={{ color: themeColors.danger }}></i>
-              Base de Datos Global de Vulnerabilidades Críticas
-            </h2>
-            <p style={{ margin: '2px 0 0 0', fontSize: '0.72rem', color: themeColors.textSecondary }}>
-              Consulta en tiempo real la base de datos de NVD (National Vulnerability Database)
-            </p>
-          </div>
+      {response ? (
+        <>
+          <ToolStatGrid
+            items={[
+              {
+                label: 'Vulnerabilidades',
+                value: stats.total,
+                hint: stats.total !== vulnerabilities.length ? `de ${vulnerabilities.length} recibidas` : undefined,
+                tone: 'accent'
+              },
+              { label: 'Score promedio', value: stats.avg },
+              { label: 'Críticas ≥ 9.0', value: counts.critical, tone: counts.critical > 0 ? 'danger' : undefined },
+              { label: 'Altas 7.0 – 8.9', value: counts.high, tone: counts.high > 0 ? 'warning' : undefined }
+            ]}
+          />
+          <ToolTable
+            value={rows}
+            columns={columns}
+            dataKey="cve"
+            filter
+            exportName={`cves-criticos-${query.range}`}
+            pageSize={15}
+            onRowClick={openDetail}
+            emptyText="No se encontraron vulnerabilidades para este rango y filtros."
+          />
+        </>
+      ) : null}
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-              <span style={{ fontSize: '0.75rem', color: themeColors.textSecondary }}>Periodo:</span>
-              <Dropdown 
-                value={range} 
-                options={rangeOptions} 
-                onChange={(e) => setRange(e.value)} 
-                className="cyber-dropdown"
-                panelClassName="cyber-dropdown-panel"
-                style={{ 
-                  height: '26px', 
-                  width: '110px'
-                }}
-              />
-            </div>
-
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-              <span style={{ fontSize: '0.75rem', color: themeColors.textSecondary }}>CVSS Mín:</span>
-              <InputNumber 
-                value={minScore} 
-                onValueChange={(e) => setMinScore(Math.max(7.0, Math.min(10.0, e.value || 9.0)))} 
-                min={7.0} 
-                max={10.0} 
-                minFractionDigits={1}
-                maxFractionDigits={1}
-                step={0.1}
-                showButtons 
-                buttonLayout="horizontal" 
-                decrementButtonClassName="p-button-secondary" 
-                incrementButtonClassName="p-button-secondary" 
-                incrementButtonIcon="pi pi-plus" 
-                decrementButtonIcon="pi pi-minus"
-                inputStyle={{ width: '36px', textAlign: 'center', background: 'rgba(0,0,0,0.3)', border: `1px solid ${themeColors.borderColor}`, color: '#fff', padding: '0.15rem', height: '26px', fontSize: '0.78rem' }}
-                style={{ height: '26px' }}
-              />
-            </div>
-
-            <Button 
-              label={loading ? 'Buscando...' : 'Buscar'} 
-              icon={loading ? 'pi pi-spin pi-spinner' : 'pi pi-search'} 
-              onClick={() => handleSearch()} 
-              disabled={loading}
-              style={{ 
-                background: `linear-gradient(135deg, ${themeColors.primary} 0%, #0891b2 100%)`,
-                border: 'none',
-                borderRadius: '4px',
-                padding: '0 0.75rem',
-                height: '26px',
-                fontSize: '0.72rem',
-                fontWeight: '600'
-              }}
-            />
-          </div>
-        </div>
-      </div>
-
-      {/* Tarjetas de estadísticas */}
-      <div style={{
-        display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
-        gap: '0.75rem'
-      }}>
-        <div style={{
-          background: themeColors.cardBackground,
-          border: '1px solid rgba(255,255,255,0.05)',
-          borderRadius: '6px',
-          padding: '0.6rem 0.75rem',
-          display: 'flex',
-          alignItems: 'center',
-          gap: '0.75rem'
-        }}>
-          <div style={{ width: '28px', height: '28px', borderRadius: '4px', background: 'rgba(6, 182, 212, 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <i className="pi pi-shield" style={{ color: themeColors.primary, fontSize: '0.9rem' }}></i>
-          </div>
-          <div>
-            <div style={{ fontSize: '0.68rem', color: themeColors.textSecondary }}>Vulnerabilidades</div>
-            <div style={{ fontSize: '1.1rem', fontWeight: '800', color: '#fff' }}>{stats.total}</div>
-          </div>
-        </div>
-
-        <div style={{
-          background: themeColors.cardBackground,
-          border: '1px solid rgba(255,255,255,0.05)',
-          borderRadius: '6px',
-          padding: '0.6rem 0.75rem',
-          display: 'flex',
-          alignItems: 'center',
-          gap: '0.75rem'
-        }}>
-          <div style={{ width: '28px', height: '28px', borderRadius: '4px', background: 'rgba(239, 68, 68, 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <i className="pi pi-exclamation-triangle" style={{ color: themeColors.danger, fontSize: '0.9rem' }}></i>
-          </div>
-          <div>
-            <div style={{ fontSize: '0.68rem', color: themeColors.textSecondary }}>Score Promedio</div>
-            <div style={{ fontSize: '1.1rem', fontWeight: '800', color: '#fff' }}>{stats.avgScore}</div>
-          </div>
-        </div>
-
-        <div style={{
-          background: themeColors.cardBackground,
-          border: '1px solid rgba(255,255,255,0.05)',
-          borderRadius: '6px',
-          padding: '0.6rem 0.75rem',
-          display: 'flex',
-          alignItems: 'center',
-          gap: '0.75rem'
-        }}>
-          <div style={{ width: '28px', height: '28px', borderRadius: '4px', background: 'rgba(245, 158, 11, 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <i className="pi pi-bolt" style={{ color: themeColors.warning, fontSize: '0.9rem' }}></i>
-          </div>
-          <div>
-            <div style={{ fontSize: '0.68rem', color: themeColors.textSecondary }}>Críticas &ge; 9.0</div>
-            <div style={{ fontSize: '1.1rem', fontWeight: '800', color: '#fff' }}>{stats.criticalCount}</div>
-          </div>
-        </div>
-      </div>
-
-      {isFromCache && !loading && (
-        <div style={{
-          background: 'rgba(34, 197, 94, 0.08)',
-          border: '1px solid rgba(34, 197, 94, 0.2)',
-          borderRadius: '4px',
-          padding: '0.35rem 0.6rem',
-          fontSize: '0.7rem',
-          color: '#4ade80',
-          display: 'flex',
-          alignItems: 'center',
-          gap: '6px'
-        }}>
-          <i className="pi pi-info-circle"></i>
-          Resultados cargados desde caché local.
-        </div>
-      )}
-
-      {error && (
-        <Message severity="error" text={error} style={{ width: '100%', justifyContent: 'flex-start', fontSize: '0.78rem' }} />
-      )}
-
-      {/* Contenedor de la Tabla */}
-      <div style={{
-        flex: 1,
-        background: themeColors.cardBackground,
-        border: `1px solid ${themeColors.borderColor}`,
-        borderRadius: '8px',
-        overflow: 'hidden',
-        display: 'flex',
-        flexDirection: 'column',
-        boxShadow: '0 4px 15px rgba(0, 0, 0, 0.2)',
-        minHeight: 0
-      }}>
-        {/* Filtro de la Tabla */}
-        <div style={{
-          padding: '0.4rem 0.6rem',
-          borderBottom: `1px solid ${themeColors.borderColor}`,
-          display: 'flex',
-          justifyContent: 'flex-end',
-          alignItems: 'center',
-          background: 'rgba(15, 20, 30, 0.5)'
-        }}>
-          <span className="p-input-icon-left" style={{ display: 'flex', alignItems: 'center', width: '200px' }}>
-            <i className="pi pi-search" style={{ marginRight: '6px', color: themeColors.textSecondary, fontSize: '0.75rem' }} />
-            <InputText 
-              value={globalFilter} 
-              onChange={(e) => setGlobalFilter(e.target.value)} 
-              placeholder="Filtrar por CVE..." 
-              style={{
-                width: '100%',
-                background: 'rgba(0,0,0,0.4)',
-                border: '1px solid rgba(6, 182, 212, 0.2)',
-                borderRadius: '4px',
-                color: '#fff',
-                padding: '0.2rem 0.4rem 0.2rem 1.6rem',
-                fontSize: '0.75rem',
-                height: '24px'
-              }}
-            />
-          </span>
-        </div>
-
-        {loading ? (
-          <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '0.5rem', padding: '2rem' }}>
-            <ProgressSpinner style={{ width: '32px', height: '32px' }} />
-            <div style={{ color: themeColors.textSecondary, fontSize: '0.78rem' }}>
-              Realizando llamadas secuenciales a la base de datos de NVD...
-            </div>
-            <div style={{ color: '#0891b2', fontSize: '0.68rem', fontFamily: 'monospace' }}>
-              (Esto puede tomar unos segundos para evitar el límite de tasa de la API)
-            </div>
-          </div>
-        ) : (
-          <DataTable 
-            value={vulnerabilities} 
-            paginator 
-            rows={10} 
-            globalFilter={globalFilter}
-            emptyMessage="No se encontraron vulnerabilidades críticas para este rango de fechas."
-            className="p-datatable-sm recent-vulns-table"
-            scrollable
-            scrollHeight="flex"
-            style={{ flex: 1, minHeight: 0 }}
-            rowHover
-          >
-            <Column field="cve" header="Identificador CVE" body={cveTemplate} sortable style={{ width: '130px', fontWeight: 'bold' }} />
-            <Column field="score" header="Score CVSS" body={scoreTemplate} sortable style={{ width: '90px', textAlign: 'center' }} />
-            <Column field="severity" header="Severidad" body={severityTemplate} style={{ width: '100px' }} />
-            <Column field="published" header="Publicado" body={dateTemplate} sortable style={{ width: '110px' }} />
-            <Column field="description" header="Descripción" style={{ whiteSpace: 'normal', minWidth: '350px', lineHeight: '1.4' }} />
-          </DataTable>
-        )}
-      </div>
+      {!response && !run.running && run.status !== 'error' ? (
+        <ToolEmpty
+          icon="Siren"
+          title="Base global de vulnerabilidades críticas"
+          description="Consulta la National Vulnerability Database (NVD) para el periodo y la puntuación CVSS elegidos."
+        />
+      ) : null}
 
       <AppDialog
-        headerTitle={selectedVuln ? `Detalle de Vulnerabilidad - ${selectedVuln.cve}` : 'Detalles'}
-        headerIcon="pi pi-shield"
+        headerTitle={selectedVuln ? `Detalle de vulnerabilidad - ${selectedVuln.cve}` : 'Detalles'}
+        headerIcon={<Icon name="ShieldAlert" size={16} />}
         visible={detailsVisible}
         onHide={() => setDetailsVisible(false)}
         size="md"
@@ -541,61 +282,48 @@ const RecentVulnsPanel = () => {
         draggable={false}
         resizable={false}
       >
-        {selectedVuln && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'rgba(255,255,255,0.03)', padding: '0.6rem', borderRadius: '6px', border: '1px solid rgba(255,255,255,0.05)' }}>
+        {selectedVuln ? (
+          <div className="nt-vuln-dialog">
+            <div className={`nt-vuln-dialog__score nt-vuln-sev--${detailSeverity.key}`}>
               <div>
-                <span style={{ fontSize: '0.72rem', color: themeColors.textSecondary }}>CVSS Score</span>
-                <div style={{ fontSize: '1.5rem', fontWeight: '900', color: selectedVuln.score >= 9.0 ? '#ef4444' : '#f97316' }}>
-                  {selectedVuln.score.toFixed(1)} / 10
-                </div>
+                <span className="nt-vuln-dialog__label">CVSS score</span>
+                <div className="nt-vuln-dialog__big">{Number(selectedVuln.score).toFixed(1)} / 10</div>
+                <span className="nt-vuln-pill">{detailSeverity.label}</span>
               </div>
-              <div>
-                <span style={{ fontSize: '0.72rem', color: themeColors.textSecondary, display: 'block', textAlign: 'right' }}>Fecha Publicacion</span>
-                <span style={{ fontWeight: '600', fontSize: '0.85rem' }}>{new Date(selectedVuln.published).toLocaleDateString()}</span>
+              <div style={{ textAlign: 'right' }}>
+                <span className="nt-vuln-dialog__label">Fecha de publicación</span>
+                <strong>{formatDate(selectedVuln.published)}</strong>
               </div>
             </div>
 
             <div>
-              <h3 style={{ margin: '0 0 0.4rem 0', fontSize: '0.85rem', color: themeColors.primary, textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-                Descripcion de la Vulnerabilidad
-              </h3>
-              <p style={{ margin: 0, fontSize: '0.82rem', lineHeight: '1.5', background: 'rgba(0,0,0,0.3)', padding: '0.6rem', borderRadius: '6px', border: '1px solid rgba(6, 182, 212, 0.1)' }}>
-                {selectedVuln.description}
-              </p>
+              <h3 className="nt-vuln-dialog__title">Descripción de la vulnerabilidad</h3>
+              <p className="nt-vuln-dialog__text">{selectedVuln.description}</p>
             </div>
 
-            {selectedVuln.references && selectedVuln.references.length > 0 && (
-              <div>
-                <h3 style={{ margin: '0 0 0.4rem 0', fontSize: '0.85rem', color: themeColors.primary, textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-                  Enlaces de Referencia / Advisory
-                </h3>
-                <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.78rem', display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                  {selectedVuln.references.map((url, i) => (
-                    <li key={i}>
-                      <a
-                        href="#"
-                        onClick={(e) => {
-                          e.preventDefault();
-                          if (window.electron?.import?.openExternal) {
-                            window.electron.import.openExternal(url);
-                          } else if (window.electronAPI?.openExternal) {
-                            window.electronAPI.openExternal(url);
-                          }
-                        }}
-                        style={{ color: themeColors.primary, textDecoration: 'none', wordBreak: 'break-all' }}
-                      >
-                        {url}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
+            <div>
+              <h3 className="nt-vuln-dialog__title">Enlaces de referencia / advisory</h3>
+              <ul className="nt-vuln-dialog__links">
+                <li>
+                  <a
+                    href={`https://nvd.nist.gov/vuln/detail/${selectedVuln.cve}`}
+                    onClick={(e) => { e.preventDefault(); openExternal(`https://nvd.nist.gov/vuln/detail/${selectedVuln.cve}`); }}
+                  >
+                    Ficha oficial en NVD
+                  </a>
+                  <CopyButton text={selectedVuln.cve} title="Copiar CVE" />
+                </li>
+                {(selectedVuln.references || []).map((url, i) => (
+                  <li key={i}>
+                    <a href={url} onClick={(e) => { e.preventDefault(); openExternal(url); }}>{url}</a>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
-        )}
+        ) : null}
       </AppDialog>
-    </div>
+    </ToolPage>
   );
 };
 

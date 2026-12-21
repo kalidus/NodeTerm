@@ -1,242 +1,336 @@
-import React, { useState } from 'react';
-import { InputText } from 'primereact/inputtext';
-import { Button } from 'primereact/button';
-import { Badge } from 'primereact/badge';
-import { DataTable } from 'primereact/datatable';
-import { Column } from 'primereact/column';
-import { Message } from 'primereact/message';
-import NetworkToolHeader from '../common/NetworkToolHeader';
-import { findToolMetadata, getResultBoxStyle } from '../toolRegistry';
+import React, { useMemo, useState } from 'react';
+import Badge from '../../ui/Badge';
+import { findToolMetadata } from '../toolRegistry';
 import { useNetworkToolHistory } from '../../../hooks/useNetworkToolHistory';
+import {
+  ToolPage,
+  ToolQueryBar,
+  ToolAdvanced,
+  ToolField,
+  ToolInput,
+  ToolNumber,
+  ToolSelect,
+  ToolSwitch,
+  ToolSegmented,
+  ToolResultHead,
+  ToolStatGrid,
+  ToolSection,
+  ToolAlert,
+  ToolEmpty,
+  ToolActions,
+  ToolTable,
+  useToolRun,
+  useToolOptions,
+  formatDuration
+} from '../kit';
+import '../../../styles/components/network-tools-connectivity.css';
 
 const DEFAULT_PORTS = '21,22,23,25,53,80,110,143,443,993,995,3306,3389,5432,8080';
+
+const TOP_100 = '7,9,13,21,22,23,25,26,37,53,79,80,81,88,106,110,111,113,119,135,139,143,144,179,199,389,427,443,444,445,465,513,514,515,543,544,548,554,587,631,646,873,990,993,995,1025,1026,1027,1028,1029,1110,1433,1720,1723,1755,1900,2000,2001,2049,2121,2717,3000,3128,3306,3389,3986,4899,5000,5009,5051,5060,5101,5190,5357,5432,5631,5666,5800,5900,6000,6001,6646,7070,8000,8008,8009,8080,8081,8443,8888,9100,9999,10000,32768,49152,49153,49154,49155,49156,49157';
+const TOP_1000 = '1-1024,1433,1521,1723,2049,2375,3000,3306,3389,5000,5432,5601,5900,5985,6379,8000,8080,8443,8888,9000,9090,9200,27017';
+
+const PRESETS = [
+  { id: 'default', label: 'Comunes (por defecto)', ports: DEFAULT_PORTS },
+  { id: 'top100', label: 'Top 100', ports: TOP_100 },
+  { id: 'top1000', label: 'Top 1000', ports: TOP_1000 },
+  { id: 'web', label: 'Web', ports: '80,81,443,591,2082,2083,2086,2087,3000,3128,4443,5000,7001,8000,8008,8080,8081,8088,8443,8888,9000,9090' },
+  { id: 'db', label: 'Bases de datos', ports: '1433,1434,1521,2483,3306,5432,5984,6379,7000,7474,8086,9042,9200,9300,11211,27017,27018,28015,50000' },
+  { id: 'remote', label: 'Remoto / administración', ports: '22,23,992,2222,3389,4899,5900,5901,5938,5985,5986,8291,10000' },
+  { id: 'all', label: 'Todos (1-65535)', ports: '1-65535' }
+];
+
+const DEFAULTS = {
+  timeout: 2000,
+  concurrency: 100,
+  grabBanner: false,
+  includeClosed: false
+};
+
+const STATE_META = {
+  open: { variant: 'success', label: 'Abierto' },
+  closed: { variant: 'neutral', label: 'Cerrado' },
+  filtered: { variant: 'warning', label: 'Filtrado' }
+};
+
+/** Cuenta los puertos únicos de una especificación "22,80,1-1024". */
+const countPorts = (spec) => {
+  const seen = new Set();
+  String(spec || '').split(',').forEach((raw) => {
+    const token = raw.trim();
+    if (!token) return;
+    const range = token.match(/^(\d{1,5})\s*-\s*(\d{1,5})$/);
+    if (range) {
+      const a = Number(range[1]);
+      const b = Number(range[2]);
+      if (a >= 1 && b <= 65535 && a <= b) for (let p = a; p <= b; p += 1) seen.add(p);
+    } else if (/^\d{1,5}$/.test(token)) {
+      const p = Number(token);
+      if (p >= 1 && p <= 65535) seen.add(p);
+    }
+  });
+  return seen.size;
+};
+
+const buildPayload = (host, ports, o) => {
+  const payload = { host, ports, timeout: o.timeout || DEFAULTS.timeout };
+  if (o.concurrency && o.concurrency !== DEFAULTS.concurrency) payload.concurrency = o.concurrency;
+  if (o.grabBanner) payload.grabBanner = true;
+  if (o.includeClosed) payload.includeClosed = true;
+  return payload;
+};
+
+const pickOptions = (o) => Object.keys(DEFAULTS).reduce((acc, key) => {
+  acc[key] = o[key];
+  return acc;
+}, {});
+
+/** Normaliza la respuesta (nueva `allPorts` o la antigua `openPorts`) a filas de tabla. */
+const buildRows = (r) => {
+  if (!r) return { rows: [], hasAll: false };
+  const banners = {};
+  (r.openPorts || []).forEach((p) => { if (p.banner) banners[p.port] = p.banner; });
+  if (Array.isArray(r.allPorts)) {
+    const rows = r.allPorts
+      .map((p) => ({
+        port: p.port,
+        service: p.service || '',
+        state: p.state || 'open',
+        banner: p.banner ?? banners[p.port] ?? ''
+      }))
+      .sort((a, b) => a.port - b.port);
+    return { rows, hasAll: true };
+  }
+  const rows = (r.openPorts || [])
+    .map((p) => ({ port: p.port, service: p.service || '', state: 'open', banner: p.banner || '' }))
+    .sort((a, b) => a.port - b.port);
+  return { rows, hasAll: false };
+};
 
 const PortScannerPanel = ({ isMobile = false }) => {
   const tool = findToolMetadata('port-scan');
   const history = useNetworkToolHistory('port-scan');
-  const [portScanHost, setPortScanHost] = useState('');
-  const [portScanPorts, setPortScanPorts] = useState(DEFAULT_PORTS);
-  const [showPortConfig, setShowPortConfig] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [result, setResult] = useState(null);
-  const [error, setError] = useState(null);
+  const run = useToolRun({ tool: 'port-scan', channel: 'network-tools:port-scan', history });
+  const { options, set, reset, changed } = useToolOptions('port-scan', DEFAULTS);
+  const [host, setHost] = useState('');
+  const [ports, setPorts] = useState(DEFAULT_PORTS);
+  const [formError, setFormError] = useState(null);
+  const [hostError, setHostError] = useState(false);
+  const [stateFilter, setStateFilter] = useState('open');
 
-  const executePortScan = async (overrides) => {
-    const trimmed = String(overrides?.host ?? portScanHost).trim();
-    const ports = String(overrides?.ports ?? portScanPorts).trim() || DEFAULT_PORTS;
-    if (overrides?.host != null) setPortScanHost(String(overrides.host));
-    if (overrides?.ports != null) setPortScanPorts(ports);
-    if (!trimmed) {
-      setError('Por favor, introduce un host o dirección IP.');
+  const execute = async (overrides) => {
+    const target = String(overrides?.host ?? host).trim();
+    const portSpec = String(overrides?.ports ?? ports).trim() || DEFAULT_PORTS;
+    if (overrides?.host != null) setHost(target);
+    if (overrides?.ports != null) setPorts(portSpec);
+    if (!target) {
+      setHostError(true);
+      setFormError('Por favor, introduce un host o dirección IP.');
       return;
     }
-
-    setLoading(true);
-    setError(null);
-    setResult(null);
-
-    try {
-      const ipc = window?.electron?.ipcRenderer;
-      if (!ipc) throw new Error('IPC de Electron no disponible');
-
-      const response = await ipc.invoke('network-tools:port-scan', {
-        host: trimmed,
-        ports,
-        timeout: 2000
-      });
-
-      if (response) {
-        setResult(response);
-        const open = response.openPorts?.length || response.ports?.filter((p) => p.open)?.length || 0;
-        history.record({
-          target: trimmed,
-          params: { host: trimmed, ports },
-          result: response,
-          summary: `${open} abiertos`
-        });
-      } else {
-        setError('No se recibió respuesta del escaneo de puertos.');
-      }
-    } catch (err) {
-      setError(err.message || 'Error al escanear puertos');
-    } finally {
-      setLoading(false);
+    if (countPorts(portSpec) === 0) {
+      setFormError('La lista de puertos no es válida. Ejemplo: 22,80,443 o 1-1024.');
+      return;
     }
+    setHostError(false);
+    setFormError(null);
+    setStateFilter('open');
+    const opts = overrides ? { ...options, ...overrides } : options;
+
+    await run.execute(buildPayload(target, portSpec, opts), {
+      target,
+      historyParams: { host: target, ports: portSpec, ...pickOptions(opts) },
+      summary: (r) => `${r.openPorts?.length || 0} abiertos`,
+      isError: (r) => !r || r.success === false
+    });
   };
 
-  const clearResults = () => {
-    setResult(null);
-    setError(null);
-  };
+  const result = run.result;
+  const { rows, hasAll } = useMemo(() => buildRows(result), [result]);
+  const counts = useMemo(() => ({
+    open: result?.openPorts?.length || 0,
+    closed: result?.closedCount ?? result?.closedPorts?.length ?? null,
+    filtered: result?.filteredCount ?? result?.filteredPorts?.length ?? null,
+    total: result?.totalScanned ?? result?.totalPorts ?? null
+  }), [result]);
 
-  const resultBoxStyle = getResultBoxStyle(isMobile);
+  const shown = stateFilter === 'all' ? rows : rows.filter((r) => r.state === stateFilter);
+  const hasBanner = rows.some((r) => r.banner);
+
+  const columns = useMemo(() => {
+    const cols = [
+      { field: 'port', header: 'Puerto', width: '110px', sortable: true, mono: true }
+    ];
+    if (hasAll) {
+      cols.push({
+        field: 'state',
+        header: 'Estado',
+        width: '120px',
+        sortable: true,
+        exportValue: (r) => STATE_META[r.state]?.label || r.state,
+        body: (r) => <Badge variant={STATE_META[r.state]?.variant || 'neutral'}>{STATE_META[r.state]?.label || r.state}</Badge>
+      });
+    }
+    cols.push({ field: 'service', header: 'Servicio', sortable: true, body: (r) => r.service || '—' });
+    if (hasBanner) {
+      cols.push({
+        field: 'banner',
+        header: 'Banner',
+        body: (r) => (r.banner ? <span className="nt-conn-banner" title={r.banner}>{r.banner}</span> : '—')
+      });
+    }
+    return cols;
+  }, [hasAll, hasBanner]);
+
+  const presetValue = PRESETS.find((p) => p.ports === ports.trim())?.id || 'custom';
+  const portCount = countPorts(ports);
+  const portHint = portCount === 0
+    ? 'Formato: 22,80,443 o 1-1024'
+    : `${portCount} puerto${portCount === 1 ? '' : 's'}${portCount > 5000 ? ' · puede tardar' : ''}`;
+
+  const clear = () => { run.reset(); setFormError(null); };
+
+  const query = (
+    <ToolQueryBar onRun={() => execute()} running={run.running} runLabel="Escanear" runningLabel="Escaneando…" runIcon="Search">
+      <ToolField label="Host o IP" grow>
+        <ToolInput
+          value={host}
+          onChange={(v) => { setHost(v); setHostError(false); setFormError(null); }}
+          placeholder="ejemplo.com o 192.168.1.1"
+          error={hostError}
+          autoFocus
+        />
+      </ToolField>
+      <ToolField label="Preset" width="200px">
+        <ToolSelect
+          value={presetValue}
+          onChange={(id) => {
+            const preset = PRESETS.find((p) => p.id === id);
+            if (preset) { setPorts(preset.ports); setFormError(null); }
+          }}
+          options={[...PRESETS.map((p) => ({ label: p.label, value: p.id })), { label: 'Personalizado', value: 'custom' }]}
+        />
+      </ToolField>
+      <ToolField label="Puertos" grow hint={portHint}>
+        <ToolInput
+          mono
+          value={ports}
+          onChange={(v) => { setPorts(v); setFormError(null); }}
+          placeholder="22,80,443,8080 o 1-1024"
+          error={portCount === 0}
+        />
+      </ToolField>
+    </ToolQueryBar>
+  );
+
+  const advanced = (
+    <ToolAdvanced toolId="port-scan" changed={changed} onReset={reset}>
+      <ToolField label="Timeout por puerto (ms)" hint="Más bajo = más rápido, pero puede perder puertos lentos">
+        <ToolNumber value={options.timeout} onChange={(v) => set('timeout', v)} min={100} max={30000} step={100} />
+      </ToolField>
+      <ToolField label="Concurrencia" hint="Puertos sondeados en paralelo (1-500)">
+        <ToolNumber value={options.concurrency} onChange={(v) => set('concurrency', v)} min={1} max={500} />
+      </ToolField>
+      <ToolSwitch
+        checked={options.grabBanner}
+        onChange={(v) => set('grabBanner', v)}
+        label="Capturar banner"
+        hint="Lee los primeros bytes de los puertos abiertos"
+      />
+      <ToolSwitch
+        checked={options.includeClosed}
+        onChange={(v) => set('includeClosed', v)}
+        label="Incluir cerrados y filtrados"
+        hint="Muestra todos los puertos con su estado"
+      />
+    </ToolAdvanced>
+  );
+
+  const filterItems = [
+    { id: 'open', label: `Abiertos (${counts.open})` },
+    ...(hasAll ? [
+      { id: 'closed', label: `Cerrados (${rows.filter((r) => r.state === 'closed').length})` },
+      { id: 'filtered', label: `Filtrados (${rows.filter((r) => r.state === 'filtered').length})` },
+      { id: 'all', label: `Todos (${rows.length})` }
+    ] : [])
+  ];
+
+  const showEmpty = !result && !run.running && run.status !== 'error';
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0 }}>
-      <NetworkToolHeader
-        tool={tool}
-        isMobile={isMobile}
-        history={history}
-        onViewHistory={(entry) => {
-          setPortScanHost(entry.params.host || entry.target);
-          if (entry.params.ports) setPortScanPorts(entry.params.ports);
-          setError(null);
-          setResult(entry.result || null);
-        }}
-        onRerunHistory={(entry) => executePortScan(entry.params)}
-        extraActions={
-          <div style={{ display: 'flex', gap: '0.4rem' }}>
-            <Button
-              icon="pi pi-cog"
-              className={`p-button-text p-button-sm ${showPortConfig ? 'p-button-warning' : 'p-button-secondary'}`}
-              tooltip="Configurar puertos"
-              onClick={() => setShowPortConfig(!showPortConfig)}
-              style={{ padding: '0.35rem 0.5rem' }}
-            />
-            {result && (
-              <Button
-                icon="pi pi-trash"
-                className="p-button-text p-button-sm p-button-secondary"
-                tooltip="Limpiar resultados"
-                onClick={clearResults}
-                style={{ padding: '0.35rem 0.5rem' }}
-              />
-            )}
-          </div>
-        }
-      >
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '0.5rem',
-            background: 'linear-gradient(135deg, rgba(245, 158, 11, 0.12) 0%, rgba(245, 158, 11, 0.04) 100%)',
-            padding: '0.5rem 0.75rem',
-            borderRadius: '8px',
-            border: '1.5px solid rgba(245, 158, 11, 0.35)',
-            width: 'fit-content',
-            maxWidth: '100%',
-            boxShadow: '0 2px 12px rgba(245, 158, 11, 0.15)',
-            flexWrap: isMobile ? 'wrap' : 'nowrap'
-          }}
-        >
-          <span style={{ color: '#f59e0b', fontSize: '0.78rem', fontWeight: '600', whiteSpace: 'nowrap' }}>
-            Host:
-          </span>
-          <InputText
-            value={portScanHost}
-            onChange={(e) => setPortScanHost(e.target.value)}
-            placeholder="ejemplo.com o 192.168.1.1"
-            style={{
-              width: isMobile ? '100%' : '260px',
-              background: 'rgba(255,255,255,0.08)',
-              border: '1px solid rgba(245, 158, 11, 0.3)',
-              borderRadius: '6px',
-              color: 'var(--text-color)',
-              padding: '0.35rem 0.5rem',
-              fontSize: '0.8rem',
-              height: '30px'
-            }}
-            onKeyDown={(e) => e.key === 'Enter' && executePortScan()}
-          />
-          <Button
-            label={loading ? 'Escaneando...' : 'Escanear'}
-            icon={loading ? 'pi pi-spin pi-spinner' : 'pi pi-search'}
-            onClick={executePortScan}
-            disabled={loading}
-            style={{
-              background: 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)',
-              border: 'none',
-              borderRadius: '6px',
-              padding: '0.35rem 0.75rem',
-              height: '30px',
-              fontSize: '0.75rem',
-              fontWeight: '600',
-              boxShadow: '0 2px 8px rgba(245, 158, 11, 0.3)'
-            }}
-          />
-        </div>
+    <ToolPage
+      tool={tool}
+      isMobile={isMobile}
+      history={history}
+      onViewHistory={(entry) => {
+        setHost(entry.params?.host || entry.target);
+        if (entry.params?.ports) setPorts(entry.params.ports);
+        setFormError(null);
+        setHostError(false);
+        setStateFilter('open');
+        run.reset();
+        run.setResult(entry.result || null);
+      }}
+      onRerunHistory={(entry) => execute(entry.params)}
+      actions={result ? <ToolActions data={result} onClear={clear} /> : null}
+      query={query}
+      advanced={advanced}
+      run={run}
+      runLabel={host.trim()}
+      error={formError}
+    >
+      {showEmpty ? (
+        <ToolEmpty
+          icon="LayoutGrid"
+          title="Descubre puertos TCP abiertos"
+          description="Introduce un host o IP, elige un preset de puertos (web, bases de datos, administración…) y pulsa «Escanear». Con las opciones avanzadas puedes capturar banners y ver los puertos cerrados o filtrados."
+        />
+      ) : null}
 
-        {showPortConfig && (
-          <div
-            style={{
-              width: '100%',
-              marginTop: '0.5rem',
-              padding: '0.6rem 0.8rem',
-              background: 'rgba(0,0,0,0.2)',
-              borderRadius: '6px',
-              border: '1px solid rgba(245, 158, 11, 0.25)',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '0.5rem'
-            }}
+      {result ? (
+        <>
+          <ToolResultHead
+            icon="LayoutGrid"
+            tone="accent"
+            title={`Escaneo de ${result.host || host}`}
+            badges={[{ label: `${counts.open} abiertos`, tone: counts.open > 0 ? 'success' : 'neutral' }]}
+            meta={result.scanTime !== undefined ? formatDuration(result.scanTime) : null}
+          />
+          <ToolStatGrid
+            items={[
+              { label: 'Escaneados', value: counts.total },
+              { label: 'Abiertos', value: counts.open, tone: counts.open > 0 ? 'success' : undefined },
+              { label: 'Cerrados', value: counts.closed },
+              { label: 'Filtrados', value: counts.filtered, tone: counts.filtered ? 'warning' : undefined }
+            ]}
+          />
+
+          <ToolSection
+            title="Puertos"
+            actions={filterItems.length > 1 ? (
+              <ToolSegmented items={filterItems} value={stateFilter} onChange={setStateFilter} />
+            ) : null}
           >
-            <span style={{ fontSize: '0.75rem', color: 'var(--text-color-secondary)', whiteSpace: 'nowrap' }}>
-              Puertos a escanear:
-            </span>
-            <InputText
-              value={portScanPorts}
-              onChange={(e) => setPortScanPorts(e.target.value)}
-              placeholder="Ej: 22,80,443,8080 o 1-1024"
-              style={{
-                flex: 1,
-                fontSize: '0.75rem',
-                background: 'rgba(255,255,255,0.05)',
-                border: '1px solid rgba(255,255,255,0.15)',
-                borderRadius: '4px',
-                color: 'var(--text-color)',
-                padding: '0.25rem 0.5rem',
-                height: '26px'
-              }}
-            />
-            <Button
-              label="Restablecer"
-              className="p-button-text p-button-sm p-button-secondary"
-              onClick={() => setPortScanPorts(DEFAULT_PORTS)}
-              style={{ fontSize: '0.7rem', padding: '0.2rem 0.4rem' }}
-            />
-          </div>
-        )}
-      </NetworkToolHeader>
-
-      <div style={{ flex: 1, overflowY: 'auto', padding: '1rem', background: 'rgba(0,0,0,0.1)' }}>
-        {error && (
-          <div style={{ marginBottom: '1rem', padding: '0.75rem', background: 'rgba(239, 68, 68, 0.15)', border: '1px solid rgba(239, 68, 68, 0.3)', borderRadius: '6px', color: '#ef4444' }}>
-            <strong>Error:</strong> {error}
-          </div>
-        )}
-
-        {!result && !loading && !error && (
-          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '3rem', color: 'var(--text-color-secondary)' }}>
-            <i className="pi pi-th-large" style={{ fontSize: '2.5rem', marginBottom: '1rem', opacity: 0.4, color: '#f59e0b' }} />
-            <span>Introduce un host o IP para escanear sus puertos TCP abiertos y servicios.</span>
-          </div>
-        )}
-
-        {result && (
-          <div style={resultBoxStyle}>
-            <div style={{ marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '1rem', flexWrap: 'wrap' }}>
-              <strong>Escaneo de {result.host}</strong>
-              <Badge value={`${result.openPorts?.length || 0} abiertos`} severity="success" />
-              {result.scanTime !== undefined && (
-                <span style={{ color: 'var(--text-color-secondary)', fontSize: '0.8rem' }}>
-                  ({result.scanTime}ms)
-                </span>
-              )}
-            </div>
-
-            {result.openPorts && result.openPorts.length > 0 ? (
-              <DataTable value={result.openPorts} size="small" stripedRows scrollable scrollHeight="400px">
-                <Column field="port" header="Puerto" style={{ width: '120px' }} />
-                <Column field="service" header="Servicio" />
-              </DataTable>
+            {shown.length > 0 ? (
+              <ToolTable
+                value={shown}
+                columns={columns}
+                dataKey="port"
+                filter
+                exportName={`port-scan-${result.host || host}`}
+                pageSize={100}
+              />
             ) : (
-              <Message severity="info" text="No se encontraron puertos abiertos en el rango seleccionado" />
+              <ToolAlert tone="info">
+                {stateFilter === 'open'
+                  ? 'No se encontraron puertos abiertos en el rango seleccionado.'
+                  : 'No hay puertos con este estado.'}
+              </ToolAlert>
             )}
-          </div>
-        )}
-      </div>
-    </div>
+          </ToolSection>
+        </>
+      ) : null}
+    </ToolPage>
   );
 };
 

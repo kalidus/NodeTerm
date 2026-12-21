@@ -76,6 +76,7 @@ const TOOL_ALIASES = {
     id: 'reverse-dns',
     label: 'Reverse DNS',
     icon: 'pi pi-replay',
+    lucideIcon: 'ArrowLeftRight',
     description: 'DNS inverso (IP a hostname)',
     categoryId: 'domain',
     categoryLabel: 'Dominio',
@@ -85,6 +86,7 @@ const TOOL_ALIASES = {
     id: 'dns-compare',
     label: 'DNS comparado',
     icon: 'pi pi-clone',
+    lucideIcon: 'Columns3',
     description: 'La misma consulta en varios resolvers',
     categoryId: 'domain',
     categoryLabel: 'Dominio',
@@ -94,6 +96,7 @@ const TOOL_ALIASES = {
     id: 'mail-dns',
     label: 'Correo del dominio',
     icon: 'pi pi-envelope',
+    lucideIcon: 'Mail',
     description: 'MX, SPF, DMARC y DKIM',
     categoryId: 'domain',
     categoryLabel: 'Dominio',
@@ -103,6 +106,7 @@ const TOOL_ALIASES = {
     id: 'whois-ip',
     label: 'WHOIS de IP',
     icon: 'pi pi-map-marker',
+    lucideIcon: 'MapPin',
     description: 'RDAP: rango, RIR y organización',
     categoryId: 'domain',
     categoryLabel: 'Dominio',
@@ -112,6 +116,7 @@ const TOOL_ALIASES = {
     id: 'http-headers',
     label: 'Cabeceras HTTP',
     icon: 'pi pi-file',
+    lucideIcon: 'FileText',
     description: 'Análisis de cabeceras HTTP',
     categoryId: 'web',
     categoryLabel: 'Web',
@@ -121,6 +126,7 @@ const TOOL_ALIASES = {
     id: 'redirect-chain',
     label: 'Redirecciones',
     icon: 'pi pi-directions',
+    lucideIcon: 'Route',
     description: 'Cadena de saltos HTTP',
     categoryId: 'web',
     categoryLabel: 'Web',
@@ -130,6 +136,7 @@ const TOOL_ALIASES = {
     id: 'neighbors',
     label: 'Vecinos',
     icon: 'pi pi-share-alt',
+    lucideIcon: 'Share2',
     description: 'Tabla ARP de esta máquina',
     categoryId: 'local',
     categoryLabel: 'Red local',
@@ -139,6 +146,7 @@ const TOOL_ALIASES = {
     id: 'routes',
     label: 'Rutas locales',
     icon: 'pi pi-directions-alt',
+    lucideIcon: 'Route',
     description: 'Tabla de rutas y puerta de enlace',
     categoryId: 'local',
     categoryLabel: 'Red local',
@@ -183,58 +191,6 @@ export const DNS_RECORD_TYPES = [
   { label: 'CNAME', value: 'CNAME' },
   { label: 'Todos', value: 'ALL' }
 ];
-
-export const COMMON_INPUT_STYLE = {
-  width: '100%',
-  background: 'rgba(255,255,255,0.05)',
-  border: '1px solid rgba(255,255,255,0.15)',
-  borderRadius: '8px',
-  color: 'var(--text-color)'
-};
-
-export const COMMON_LABEL_STYLE = {
-  display: 'block',
-  marginBottom: '0.5rem',
-  color: 'var(--text-color-secondary)',
-  fontSize: '0.85rem',
-  fontWeight: '500'
-};
-
-export const hexToRgba = (hex, alpha) => {
-  if (!hex) return 'transparent';
-  hex = hex.replace('#', '');
-  if (hex.length === 3) {
-    hex = hex.split('').map(char => char + char).join('');
-  }
-  const r = parseInt(hex.substring(0, 2), 16);
-  const g = parseInt(hex.substring(2, 4), 16);
-  const b = parseInt(hex.substring(4, 6), 16);
-  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
-};
-
-export const getResultBoxStyle = (isMobile = false) => ({
-  background: 'rgba(0,0,0,0.2)',
-  borderRadius: '8px',
-  padding: isMobile ? '0.75rem' : '1rem',
-  fontFamily: 'monospace',
-  fontSize: isMobile ? '0.75rem' : '0.85rem',
-  lineHeight: '1.6',
-  color: 'rgba(255,255,255,0.95)',
-  overflow: 'visible',
-  wordBreak: 'break-word',
-  overflowWrap: 'break-word',
-  width: '100%'
-});
-
-export const getStatItemStyle = (isMobile = false) => ({
-  display: 'flex',
-  flexDirection: isMobile ? 'column' : 'row',
-  justifyContent: isMobile ? 'flex-start' : 'space-between',
-  alignItems: isMobile ? 'flex-start' : 'center',
-  padding: '0.5rem 0',
-  borderBottom: '1px solid rgba(255,255,255,0.1)',
-  gap: isMobile ? '0.25rem' : '0'
-});
 
 export const findToolMetadata = (toolId) => {
   if (TOOL_ALIASES[toolId]) return { ...TOOL_ALIASES[toolId] };
