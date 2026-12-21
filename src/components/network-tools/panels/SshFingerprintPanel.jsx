@@ -28,13 +28,16 @@ const DEFAULTS = {
   timeout: 8000,
   hostKeyAlgorithm: '',
   compareKnownHosts: false,
-  multi: false
+  multi: false,
+  ipVersion: 'auto',
+  localAddress: '',
+  knownHostsPath: ''
 };
 
 const MAX_HOSTS = 50;
 
 const ALGORITHMS = [
-  { label: 'Automático', value: '' },
+  { label: 'Todas las que ofrezca', value: '' },
   { label: 'ssh-ed25519', value: 'ssh-ed25519' },
   { label: 'ecdsa-sha2-nistp256', value: 'ecdsa-sha2-nistp256' },
   { label: 'ecdsa-sha2-nistp384', value: 'ecdsa-sha2-nistp384' },
@@ -56,10 +59,13 @@ const buildPayload = (host, port, o) => {
   if (o.timeout && o.timeout !== DEFAULTS.timeout) payload.timeout = o.timeout;
   if (o.hostKeyAlgorithm) payload.hostKeyAlgorithm = o.hostKeyAlgorithm;
   if (o.compareKnownHosts) payload.compareKnownHosts = true;
+  if (o.ipVersion && o.ipVersion !== 'auto') payload.ipVersion = Number(o.ipVersion);
+  if (o.localAddress) payload.localAddress = String(o.localAddress).trim();
+  if (o.knownHostsPath) payload.knownHostsPath = String(o.knownHostsPath).trim();
   return payload;
 };
 
-const pickOptions = (o) => ['timeout', 'hostKeyAlgorithm', 'compareKnownHosts'].reduce((acc, key) => {
+const pickOptions = (o) => ['timeout', 'hostKeyAlgorithm', 'compareKnownHosts', 'ipVersion', 'localAddress', 'knownHostsPath'].reduce((acc, key) => {
   acc[key] = o[key];
   return acc;
 }, {});
@@ -122,6 +128,25 @@ const multiColumns = [
     body: (r) => (r.ok ? <span className="nt-tone--success">OK</span> : <span className="nt-tone--danger">{r.error}</span>)
   }
 ];
+
+const multiColumnsFor = (rows) => {
+  const types = [...new Set(rows.flatMap((row) => (row.response?.keys || []).map((key) => key.keyType).filter(Boolean)))];
+  if (!types.length) return multiColumns;
+  return [
+    multiColumns[0],
+    ...types.map((type) => ({
+      field: type,
+      header: type,
+      exportValue: (r) => r.response?.keys?.find((key) => key.keyType === type)?.fingerprintSha256 || '',
+      body: (r) => {
+        const hit = r.response?.keys?.find((key) => key.keyType === type);
+        return hit ? <span className="nt-conn-hash">{hit.fingerprintSha256}</span> : '—';
+      }
+    })),
+    multiColumns[3],
+    multiColumns[4]
+  ];
+};
 
 const SshFingerprintPanel = ({ isMobile = false }) => {
   const tool = findToolMetadata('ssh-fingerprint');
@@ -263,15 +288,32 @@ const SshFingerprintPanel = ({ isMobile = false }) => {
       <ToolField label="Timeout (ms)" hint="Tiempo máximo de conexión (1000-120000)">
         <ToolNumber value={options.timeout} onChange={(v) => set('timeout', v)} min={1000} max={120000} step={500} />
       </ToolField>
-      <ToolField label="Algoritmo de clave de host" hint="Fuerza qué tipo de clave se negocia">
+      <ToolField label="Algoritmo de clave de host" hint="Vacío = leer todas las claves que ofrezca el servidor">
         <ToolSelect value={options.hostKeyAlgorithm} onChange={(v) => set('hostKeyAlgorithm', v)} options={ALGORITHMS} />
+      </ToolField>
+      <ToolField label="Familia IP">
+        <ToolSelect
+          value={options.ipVersion}
+          onChange={(v) => set('ipVersion', v)}
+          options={[
+            { label: 'Automática', value: 'auto' },
+            { label: 'Solo IPv4', value: '4' },
+            { label: 'Solo IPv6', value: '6' }
+          ]}
+        />
+      </ToolField>
+      <ToolField label="Dirección local" wide hint="Interfaz o dirección de este equipo">
+        <ToolInput value={options.localAddress || ''} onChange={(v) => set('localAddress', v)} placeholder="192.168.1.10" />
       </ToolField>
       <ToolSwitch
         checked={options.compareKnownHosts}
         onChange={(v) => set('compareKnownHosts', v)}
         label="Comparar con known_hosts"
-        hint="Busca el host en ~/.ssh/known_hosts"
+        hint="Por defecto busca el host en ~/.ssh/known_hosts"
       />
+      <ToolField label="Fichero known_hosts" wide hint={options.compareKnownHosts ? 'Vacío = ~/.ssh/known_hosts. Tiene que ser un fichero legible.' : 'Activa la comparación para usarlo'}>
+        <ToolInput value={options.knownHostsPath || ''} onChange={(v) => set('knownHostsPath', v)} placeholder="~/.ssh/known_hosts" disabled={!options.compareKnownHosts} />
+      </ToolField>
       <ToolSwitch
         checked={options.multi}
         onChange={(v) => { set('multi', v); setFormError(null); }}
@@ -317,7 +359,7 @@ const SshFingerprintPanel = ({ isMobile = false }) => {
         <ToolSection title="Resultados">
           <ToolTable
             value={multi.rows}
-            columns={multiColumns}
+            columns={multiColumnsFor(multi.rows)}
             filter
             exportName="ssh-fingerprints"
           />
@@ -354,10 +396,29 @@ const SshFingerprintPanel = ({ isMobile = false }) => {
               { label: 'Host', value: `${result.host}:${result.port}`, mono: true },
               { label: 'Banner', value: result.banner, mono: true },
               { label: 'Tipo de clave', value: result.keyType, mono: true },
+              { label: 'Tamaño', value: result.keyBits ? `${result.keyBits} bits${result.keyCurve ? ` · ${result.keyCurve}` : ''}` : (result.keyCurve || null) },
               { label: 'SHA256', value: result.fingerprintSha256, mono: true, copy: true },
-              { label: 'MD5', value: result.fingerprintMd5, mono: true, copy: true }
+              { label: 'SHA1', value: result.fingerprintSha1, mono: true, copy: true },
+              { label: 'MD5', value: result.fingerprintMd5, mono: true, copy: true },
+              { label: 'Línea known_hosts', value: result.knownHostsLine, mono: true, copy: true }
             ]}
           />
+
+          {Array.isArray(result.keys) && result.keys.length > 1 ? (
+            <ToolSection title="Claves del host">
+              <ToolTable
+                value={result.keys}
+                dataKey="fingerprintSha256"
+                columns={[
+                  { field: 'keyType', header: 'Tipo', mono: true },
+                  { field: 'keyBits', header: 'Bits', width: '90px', body: (row) => row.keyBits || '—' },
+                  { field: 'fingerprintSha256', header: 'SHA256', mono: true },
+                  { field: 'fingerprintSha1', header: 'SHA1', mono: true },
+                  { field: 'knownHostsLine', header: 'known_hosts', mono: true }
+                ]}
+              />
+            </ToolSection>
+          ) : null}
 
           {known?.checked ? (
             <ToolSection title="known_hosts">

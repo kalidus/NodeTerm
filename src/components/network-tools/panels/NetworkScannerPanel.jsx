@@ -13,6 +13,7 @@ import {
   ToolInput,
   ToolNumber,
   ToolSwitch,
+  ToolSelect,
   ToolSegmented,
   ToolResultHead,
   ToolStatGrid,
@@ -30,16 +31,30 @@ import {
 } from '../kit';
 import '../../../styles/components/network-tools-connectivity.css';
 
+const DEFAULT_ENRICH_PORTS = '22,80,135,139,443,445,3389,548,5357';
+
 const DEFAULTS = {
   mode: 'quick',
   pingTimeout: 1000,
   concurrency: 50,
-  portsToScan: '22,80,135,139,443,445,3389,548,5357',
+  portsToScan: DEFAULT_ENRICH_PORTS,
   nmapEnabled: true,
   netbiosEnabled: true,
   excludeIps: '',
-  icmpOnly: false
+  icmpOnly: false,
+  discoveryPorts: '',
+  resolveDns: true,
+  resolveMac: true,
+  osHeuristic: true,
+  probePorts: true,
+  nmapTimeout: 12
 };
+
+const ENRICH_PRESETS = [
+  { id: 'default', label: 'Por defecto', ports: DEFAULT_ENRICH_PORTS },
+  { id: 'admin', label: 'Administración', ports: '22,23,3389,5900,5985,5986,8291' },
+  { id: 'web', label: 'Web', ports: '80,443,8080,8443,8000,8888' }
+];
 
 const ipToInt = (ip) => String(ip || '').split('.').reduce((acc, part) => acc * 256 + (Number(part) || 0), 0);
 
@@ -68,7 +83,14 @@ const buildPayload = (subnet, o) => {
     payload.portsToScan = o.portsToScan;
     payload.nmapEnabled = !!o.nmapEnabled;
     payload.netbiosEnabled = !!o.netbiosEnabled;
+    payload.osHeuristic = o.osHeuristic !== false;
+    payload.probePorts = o.probePorts !== false;
+    payload.nmapTimeout = o.nmapTimeout || DEFAULTS.nmapTimeout;
   }
+  payload.resolveDns = o.resolveDns !== false;
+  payload.resolveMac = o.resolveMac !== false;
+  const discovery = String(o.discoveryPorts || '').trim();
+  if (discovery) payload.discoveryPorts = discovery;
   const exclude = String(o.excludeIps || '').trim();
   if (exclude) payload.excludeIps = exclude;
   if (o.icmpOnly) payload.icmpOnly = true;
@@ -271,17 +293,60 @@ const NetworkScannerPanel = ({ isMobile = false }) => {
       <ToolField label="Concurrencia" hint={quick ? 'En modo rápido solo si lo modificas' : 'Hosts sondeados en paralelo'}>
         <ToolNumber value={options.concurrency} onChange={(v) => set('concurrency', v)} min={1} max={500} />
       </ToolField>
-      <ToolField label="Puertos a sondear" wide hint="Solo en modo completo (separados por comas)">
-        <ToolInput mono value={options.portsToScan} onChange={(v) => set('portsToScan', v)} disabled={quick} />
+      <ToolField label="Puertos de descubrimiento" wide hint={options.icmpOnly ? 'Desactivado: solo ICMP' : 'Vacío = lista por defecto. Máximo 32 puertos.'}>
+        <ToolInput mono value={options.discoveryPorts || ''} onChange={(v) => set('discoveryPorts', v)} placeholder="80,443,22" disabled={options.icmpOnly} />
+      </ToolField>
+      <ToolField label="Puertos a sondear" wide hint="Solo en modo completo. Sin barrer 1-65535.">
+        <ToolSelect
+          value={ENRICH_PRESETS.find((p) => p.ports === String(options.portsToScan || '').trim())?.id || 'custom'}
+          onChange={(id) => {
+            const preset = ENRICH_PRESETS.find((p) => p.id === id);
+            if (preset) set('portsToScan', preset.ports);
+          }}
+          disabled={quick}
+          options={[...ENRICH_PRESETS.map((p) => ({ label: p.label, value: p.id })), { label: 'Personalizado', value: 'custom' }]}
+        />
+      </ToolField>
+      <ToolField label="Lista de enriquecimiento" wide hint="Solo en modo completo (separados por comas)">
+        <ToolInput mono value={options.portsToScan} onChange={(v) => set('portsToScan', v)} disabled={quick || options.probePorts === false} />
       </ToolField>
       <ToolField label="Excluir IPs" wide hint="IPs o rangos separados por comas: 192.168.1.1, 192.168.1.10-20">
         <ToolInput mono value={options.excludeIps} onChange={(v) => set('excludeIps', v)} placeholder="Ninguna" />
+      </ToolField>
+      <ToolField label="Timeout de nmap (s)" hint={quick || !options.nmapEnabled ? 'Solo en modo completo, con nmap activo' : 'Entre 5 y 30 segundos por host'}>
+        <ToolNumber value={options.nmapTimeout} onChange={(v) => set('nmapTimeout', v)} min={5} max={30} disabled={quick || !options.nmapEnabled} />
       </ToolField>
       <ToolSwitch
         checked={options.icmpOnly}
         onChange={(v) => set('icmpOnly', v)}
         label="Solo ICMP"
         hint="Descubrimiento sin sondas TCP"
+      />
+      <ToolSwitch
+        checked={options.resolveDns !== false}
+        onChange={(v) => set('resolveDns', v)}
+        label="DNS inverso"
+        hint="Resuelve el nombre de cada host activo"
+      />
+      <ToolSwitch
+        checked={options.resolveMac !== false}
+        onChange={(v) => set('resolveMac', v)}
+        label="Tabla de vecinos / MAC"
+        hint="Usa la tabla ARP de este equipo"
+      />
+      <ToolSwitch
+        checked={options.probePorts !== false}
+        onChange={(v) => set('probePorts', v)}
+        label="Sondear puertos"
+        hint={quick ? 'Solo en modo completo' : 'Puertos de la lista de enriquecimiento'}
+        disabled={quick}
+      />
+      <ToolSwitch
+        checked={options.osHeuristic !== false}
+        onChange={(v) => set('osHeuristic', v)}
+        label="Heurística de sistema"
+        hint={quick ? 'Solo en modo completo' : 'Estima el SO con TTL, puertos y banners'}
+        disabled={quick}
       />
       <ToolSwitch
         checked={options.nmapEnabled}

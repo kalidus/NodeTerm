@@ -25,6 +25,23 @@ import {
   formatDuration
 } from '../kit';
 import '../../../styles/components/network-tools-connectivity.css';
+import { detectHostPlatform } from './hostPlatform';
+
+const PLATFORM = detectHostPlatform();
+const TRACE_CAPS = {
+  win32: {
+    queries: false, protocol: false, port: false, firstHop: false, size: false,
+    dontFragment: false, resolveAs: false
+  },
+  darwin: {
+    queries: true, protocol: true, port: true, tcp: false, firstHop: true, size: true,
+    dontFragment: false, resolveAs: false
+  },
+  linux: {
+    queries: true, protocol: true, port: true, tcp: true, firstHop: true, size: true,
+    dontFragment: true, resolveAs: true
+  }
+}[PLATFORM];
 
 const DEFAULTS = {
   maxHops: 30,
@@ -32,11 +49,16 @@ const DEFAULTS = {
   noDns: false,
   protocol: 'udp',
   port: null,
-  queries: 3
+  queries: 3,
+  firstHop: null,
+  size: null,
+  ipVersion: 'auto',
+  source: '',
+  dontFragment: false,
+  resolveAs: false
 };
 
-const IS_WINDOWS = typeof navigator !== 'undefined'
-  && (/^win/i.test(navigator.platform || '') || /Windows/i.test(navigator.userAgent || ''));
+const IS_WINDOWS = PLATFORM === 'win32';
 
 const PROTOCOLS = [
   { label: 'UDP (por defecto)', value: 'udp' },
@@ -55,6 +77,12 @@ const buildPayload = (host, o) => {
   if (o.protocol && o.protocol !== DEFAULTS.protocol) payload.protocol = o.protocol;
   if (o.port) payload.port = o.port;
   if (o.queries && o.queries !== DEFAULTS.queries) payload.queries = o.queries;
+  if (o.firstHop && o.firstHop > 1) payload.firstHop = o.firstHop;
+  if (o.size) payload.size = o.size;
+  if (o.ipVersion && o.ipVersion !== 'auto') payload.ipVersion = Number(o.ipVersion);
+  if (o.source) payload.source = String(o.source).trim();
+  if (o.dontFragment) payload.dontFragment = true;
+  if (o.resolveAs) payload.resolveAs = true;
   return payload;
 };
 
@@ -225,9 +253,43 @@ const TraceroutePanel = ({ isMobile = false }) => {
           min={1}
           max={65535}
           placeholder={options.protocol === 'tcp' ? '80' : '33434'}
-          disabled={IS_WINDOWS || options.protocol === 'icmp'}
+          disabled={!TRACE_CAPS.port || options.protocol === 'icmp'}
         />
       </ToolField>
+      <ToolField label="Primer salto" hint={TRACE_CAPS.firstHop ? 'Vacío = empezar en 1' : 'No aplica en Windows'}>
+        <ToolNumber value={options.firstHop} onChange={(v) => set('firstHop', v)} min={1} max={options.maxHops || 64} placeholder="1" disabled={!TRACE_CAPS.firstHop} />
+      </ToolField>
+      <ToolField label="Tamaño (bytes)" hint={TRACE_CAPS.size ? 'Vacío = por defecto' : 'No aplica en Windows'}>
+        <ToolNumber value={options.size} onChange={(v) => set('size', v)} min={28} max={65000} placeholder="60" disabled={!TRACE_CAPS.size} />
+      </ToolField>
+      <ToolField label="Protocolo IP">
+        <ToolSelect
+          value={options.ipVersion}
+          onChange={(v) => set('ipVersion', v)}
+          options={[
+            { label: 'Automático', value: 'auto' },
+            { label: 'Solo IPv4', value: '4' },
+            { label: 'Solo IPv6', value: '6' }
+          ]}
+        />
+      </ToolField>
+      <ToolField label="Origen" wide hint={IS_WINDOWS ? 'Solo una dirección IPv6 de este equipo' : 'Interfaz o dirección de este equipo'}>
+        <ToolInput value={options.source || ''} onChange={(v) => set('source', v)} placeholder={PLATFORM === 'linux' ? 'eth0 o 192.168.1.10' : '192.168.1.10'} />
+      </ToolField>
+      <ToolSwitch
+        checked={options.dontFragment}
+        onChange={(v) => set('dontFragment', v)}
+        label="No fragmentar (DF)"
+        hint={TRACE_CAPS.dontFragment ? 'Bit DF en las sondas' : 'Solo disponible en Linux'}
+        disabled={!TRACE_CAPS.dontFragment}
+      />
+      <ToolSwitch
+        checked={options.resolveAs}
+        onChange={(v) => set('resolveAs', v)}
+        label="Resolver sistema autónomo"
+        hint={TRACE_CAPS.resolveAs ? 'Alarga la prueba. No forma parte del modo por defecto.' : 'Solo disponible en Linux'}
+        disabled={!TRACE_CAPS.resolveAs}
+      />
       <ToolSwitch
         checked={options.noDns}
         onChange={(v) => set('noDns', v)}
@@ -258,7 +320,7 @@ const TraceroutePanel = ({ isMobile = false }) => {
       runLabel={host.trim()}
       error={formError}
     >
-      {nonUdp && !IS_WINDOWS && !result && !run.running ? (
+      {nonUdp && TRACE_CAPS.tcp !== false && !IS_WINDOWS && options.protocol !== 'udp' && !result && !run.running ? (
         <ToolAlert tone="warning">
           El modo {options.protocol.toUpperCase()} puede requerir permisos de administrador (root) en este sistema.
         </ToolAlert>
@@ -290,6 +352,17 @@ const TraceroutePanel = ({ isMobile = false }) => {
             ]}
             meta={result.duration ? formatDuration(result.duration) : null}
           />
+
+          {result.ignored?.length ? (
+            <ToolAlert tone="info">
+              {`Opciones no aplicadas en este sistema: ${result.ignored.map((item) => `${item.option} (${item.reason})`).join('; ')}.`}
+            </ToolAlert>
+          ) : null}
+          {result.commandLine ? (
+            <ToolDetails summary="Comando ejecutado">
+              <ToolCode>{result.commandLine}</ToolCode>
+            </ToolDetails>
+          ) : null}
 
           {hops.length > 0 ? (
             <>

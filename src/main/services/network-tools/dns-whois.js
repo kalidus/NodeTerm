@@ -10,6 +10,14 @@ const crypto = require('crypto');
 const { promisify } = require('util');
 const execFileAsync = promisify(execFile);
 const { assertSafeOutboundUrl, isBlockedMetadataHost, isPrivateHost } = require('../../utils/ssrf-guard');
+const { resolveLocalBind } = require('./connectivity-args');
+const {
+  HOST_KEY_PROBES,
+  describeHostKey,
+  formatKnownHostsLine,
+  validateKnownHostsPath,
+  buildSshConnectOptions
+} = require('./ssh-hostkey');
 
 const methods = {};
 
@@ -804,27 +812,97 @@ methods._chainRequest = function(url, { method = 'GET', timeout = 10000, verifyT
    * @private
    */
 methods._describeHostKey = function(key) {
-    const buf = Buffer.isBuffer(key) ? key : Buffer.from(key);
-    const sha = crypto.createHash('sha256').update(buf).digest('base64').replace(/=+$/, '');
-    const md5 = crypto.createHash('md5').update(buf).digest('hex').match(/.{2}/g).join(':');
-    let keyType = 'desconocido';
-    if (buf.length >= 4) {
-      const len = buf.readUInt32BE(0);
-      if (len > 0 && len < 128 && 4 + len <= buf.length) {
-        const type = buf.subarray(4, 4 + len).toString('utf8');
-        if (/^[a-z0-9@._-]+$/i.test(type)) keyType = type;
-      }
-    }
-    return {
-      keyType,
-      fingerprintSha256: `SHA256:${sha}`,
-      fingerprintMd5: md5
-    };
+    return describeHostKey(key);
   };
 
 
   /**
-   * Lee el banner SSH y la clave del host. No intenta autenticarse.
+   * Una conexión SSH que se corta al recibir la clave. No autentica.
+   * @private
+   */
+methods._captureSshHostKey = function({ host, port, timeoutMs, algorithms, localAddress, family, signal }) {
+    return new Promise((resolve) => {
+      let settled = false;
+      let captured = null;
+      let ident = '';
+      let identDone = false;
+      let timer = null;
+      let conn = null;
+      let onAbort = null;
+      const finish = (payload) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        if (signal && onAbort) signal.removeEventListener('abort', onAbort);
+        try { if (conn) conn.end(); } catch { /* ignore */ }
+        try { socket.destroy(); } catch { /* socket ya cerrado */ }
+        resolve(payload);
+      };
+
+      const socket = net.connect({
+        host,
+        port,
+        localAddress: localAddress || undefined,
+        family: family || undefined
+      });
+      const origEmit = socket.emit.bind(socket);
+      socket.emit = (event, ...args) => {
+        if (!identDone && event === 'data' && args[0]) {
+          ident += Buffer.isBuffer(args[0]) ? args[0].toString('utf8') : String(args[0]);
+          const nl = ident.indexOf('\n');
+          if (nl !== -1) {
+            ident = ident.slice(0, nl).replace(/\r$/, '').slice(0, 240);
+            identDone = true;
+            socket.emit = origEmit;
+          }
+        }
+        return origEmit(event, ...args);
+      };
+
+      let Client;
+      try {
+        ({ Client } = require('ssh2'));
+      } catch {
+        return finish({ error: 'El módulo ssh2 no está disponible' });
+      }
+
+      conn = new Client();
+      timer = setTimeout(() => finish({ error: 'Tiempo de espera agotado' }), timeoutMs);
+      if (signal) {
+        onAbort = () => finish({ cancelled: true, error: 'Operación cancelada' });
+        signal.addEventListener('abort', onAbort, { once: true });
+      }
+      socket.on('error', (err) => {
+        if (captured) return finish({ key: captured, banner: ident || null });
+        finish({ error: err.message || 'No se pudo conectar' });
+      });
+      conn.on('error', (err) => {
+        if (captured) return finish({ key: captured, banner: ident || null });
+        finish({ error: err?.message || 'No se pudo leer la clave del host' });
+      });
+      conn.on('ready', () => finish({ error: 'La conexión continuó sin capturar la clave' }));
+
+      const connectOpts = buildSshConnectOptions({
+        sock: socket,
+        host,
+        port,
+        timeoutMs,
+        algorithms,
+        onKey: (key) => {
+          captured = Buffer.isBuffer(key) ? Buffer.from(key) : Buffer.from(String(key));
+        }
+      });
+      try {
+        conn.connect(connectOpts);
+      } catch (err) {
+        finish({ error: err?.message || 'No se pudo iniciar la conexión SSH' });
+      }
+    });
+  };
+
+
+  /**
+   * Lee el banner SSH y las claves del host. No intenta autenticarse.
    */
 methods.sshFingerprint = async function(host, port = 22, options) {
     const cleanHost = String(host || '').trim();
@@ -844,111 +922,91 @@ methods.sshFingerprint = async function(host, port = 22, options) {
       return { success: false, error: 'Algoritmo de clave de host inválido' };
     }
     const compareKnownHosts = opts.compareKnownHosts === true || opts.compareKnownHosts === 'true';
+    const family = Number(opts.ipVersion) === 6 ? 6 : (Number(opts.ipVersion) === 4 ? 4 : null);
 
-    let Client;
-    try {
-      ({ Client } = require('ssh2'));
-    } catch {
-      return { success: false, error: 'El módulo ssh2 no está disponible' };
+    let connectHost = cleanHost;
+    if (family) {
+      const current = net.isIP(cleanHost);
+      if (current && current !== family) {
+        return { success: false, error: 'La dirección no coincide con la familia IP elegida' };
+      }
+      if (!current) {
+        try {
+          const looked = await dns.lookup(cleanHost, { family });
+          connectHost = looked.address;
+        } catch (err) {
+          return { success: false, error: err?.message || 'No se pudo resolver el host' };
+        }
+      }
     }
 
-    let capturedKey = null;
-    const result = await new Promise((resolve) => {
-      let settled = false;
-      let captured = null;
-      let ident = '';
-      let identDone = false;
-      let timer = null;
-      let conn = null;
-      let onAbort = null;
-      const finish = (payload) => {
-        if (settled) return;
-        settled = true;
-        clearTimeout(timer);
-        if (signal && onAbort) signal.removeEventListener('abort', onAbort);
-        capturedKey = captured;
-        try { if (conn) conn.end(); } catch (_) { /* ignore */ }
-        try { socket.destroy(); } catch (_) { /* socket ya cerrado */ }
-        resolve(payload);
-      };
-      const finishCaptured = () => finish({
-        success: true,
-        host: cleanHost,
-        port: cleanPort,
-        banner: ident || null,
-        ...this._describeHostKey(captured)
-      });
+    let localAddress = null;
+    if (opts.localAddress) {
+      const bind = resolveLocalBind(opts.localAddress, os.networkInterfaces(), family || net.isIP(connectHost) || null);
+      if (bind.error) return { success: false, error: bind.error };
+      localAddress = bind.address;
+    }
 
-      const socket = net.connect({ host: cleanHost, port: cleanPort });
-      const origEmit = socket.emit.bind(socket);
-      socket.emit = (event, ...args) => {
-        if (!identDone && event === 'data' && args[0]) {
-          ident += Buffer.isBuffer(args[0]) ? args[0].toString('utf8') : String(args[0]);
-          const nl = ident.indexOf('\n');
-          if (nl !== -1) {
-            ident = ident.slice(0, nl).replace(/\r$/, '').slice(0, 240);
-            identDone = true;
-            socket.emit = origEmit;
-          }
-        }
-        return origEmit(event, ...args);
-      };
-
-      conn = new Client();
-      timer = setTimeout(() => {
-        try { conn.end(); } catch (_) { /* ignore */ }
-        finish({ success: false, error: 'Tiempo de espera agotado' });
-      }, timeoutMs);
-      if (signal) {
-        onAbort = () => finish(CANCELLED());
-        signal.addEventListener('abort', onAbort, { once: true });
-      }
-
-      socket.on('error', (err) => {
-        if (captured) {
-          finishCaptured();
-          return;
-        }
-        finish({ success: false, error: err.message || 'No se pudo conectar' });
-      });
-
-      conn.on('error', (err) => {
-        if (captured) {
-          finishCaptured();
-          return;
-        }
-        finish({ success: false, error: err?.message || 'No se pudo leer la clave del host' });
-      });
-
-      conn.on('ready', () => {
-        try { conn.end(); } catch (_) { /* ignore */ }
-        finish({ success: false, error: 'La conexión continuó sin capturar la clave' });
-      });
-
-      const connectOpts = {
-        sock: socket,
-        host: cleanHost,
-        port: cleanPort,
-        username: 'nodeterm-probe',
-        password: 'unused',
-        readyTimeout: timeoutMs,
-        hostVerifier: (key) => {
-          captured = Buffer.isBuffer(key) ? Buffer.from(key) : Buffer.from(String(key));
-          return false;
-        }
-      };
-      if (hostKeyAlgorithm) {
-        connectOpts.algorithms = { serverHostKey: [hostKeyAlgorithm] };
-      }
+    const pathCheck = validateKnownHostsPath(opts.knownHostsPath);
+    if (pathCheck.error) return { success: false, error: pathCheck.error };
+    if (compareKnownHosts && pathCheck.file) {
       try {
-        conn.connect(connectOpts);
-      } catch (err) {
-        finish({ success: false, error: err?.message || 'No se pudo iniciar la conexión SSH' });
+        const stat = await fs.promises.stat(pathCheck.file);
+        if (!stat.isFile() || stat.size > 8 * 1024 * 1024) {
+          return { success: false, error: 'known_hosts no es un fichero legible' };
+        }
+        await fs.promises.access(pathCheck.file, fs.constants.R_OK);
+      } catch {
+        return { success: false, error: 'No se puede leer el fichero known_hosts indicado' };
       }
-    });
+    }
 
-    if (!result.success || !compareKnownHosts || !capturedKey) return result;
-    const knownHosts = await this._checkKnownHosts(cleanHost, cleanPort, capturedKey, signal);
+    const probes = hostKeyAlgorithm ? [[hostKeyAlgorithm]] : HOST_KEY_PROBES;
+    const captured = await Promise.all(probes.map((algorithms) => this._captureSshHostKey({
+      host: connectHost,
+      port: cleanPort,
+      timeoutMs,
+      algorithms,
+      localAddress,
+      family: family || undefined,
+      signal
+    })));
+    if (signal && signal.aborted) return CANCELLED();
+
+    const keys = [];
+    const seen = new Set();
+    let banner = null;
+    let lastError = null;
+    for (const item of captured) {
+      if (item && item.cancelled) return CANCELLED();
+      if (item && item.banner && !banner) banner = item.banner;
+      if (item && item.key) {
+        const described = this._describeHostKey(item.key);
+        if (seen.has(described.fingerprintSha256)) continue;
+        seen.add(described.fingerprintSha256);
+        keys.push({
+          ...described,
+          knownHostsLine: formatKnownHostsLine(cleanHost, cleanPort, described)
+        });
+      } else if (item && item.error) {
+        lastError = item.error;
+      }
+    }
+    if (!keys.length) {
+      return { success: false, error: lastError || 'No se pudo leer la clave del host' };
+    }
+
+    const primary = keys[0];
+    const result = {
+      success: true,
+      host: cleanHost,
+      port: cleanPort,
+      banner,
+      ...primary,
+      keys
+    };
+    if (!compareKnownHosts) return result;
+    const knownHosts = await this._checkKnownHosts(cleanHost, cleanPort, keys, signal, pathCheck.file);
     return { ...result, knownHosts };
   };
 
@@ -1053,11 +1111,15 @@ methods._parseKnownHosts = function(content, host, port) {
    * Compara la clave capturada con ~/.ssh/known_hosts.
    * @private
    */
-methods._checkKnownHosts = async function(host, port, key, signal) {
-    const base = { checked: true, entries: [] };
+methods._checkKnownHosts = async function(host, port, key, signal, filePath = null) {
+    const base = { checked: true, entries: [], file: filePath || null };
+    const described = (Array.isArray(key) ? key : [key]).filter(Boolean).map((item) => (
+      item && item.fingerprintSha256 ? item : this._describeHostKey(item)
+    ));
     let content;
     try {
-      const file = path.join(os.homedir(), '.ssh', 'known_hosts');
+      const file = filePath || path.join(os.homedir(), '.ssh', 'known_hosts');
+      base.file = file;
       const stat = await fs.promises.stat(file);
       if (!stat.isFile() || stat.size > 8 * 1024 * 1024) {
         return { ...base, status: 'unavailable' };
@@ -1068,17 +1130,20 @@ methods._checkKnownHosts = async function(host, port, key, signal) {
     }
     if (signal && signal.aborted) return { ...base, status: 'unavailable' };
     const entries = this._parseKnownHosts(content, host, port);
-    if (!entries.length) return { ...base, status: 'unknown' };
-    const current = this._describeHostKey(key);
-    if (entries.some(e => e.fingerprintSha256 === current.fingerprintSha256)) {
-      return { ...base, entries, status: 'match' };
-    }
-    // Misma familia de clave con distinto fingerprint => posible cambio de clave.
-    if (entries.some(e => e.keyType === current.keyType)) {
-      return { ...base, entries, status: 'mismatch' };
-    }
-    // El host consta con claves de otro tipo; no hay base para compararla.
-    return { ...base, entries, status: 'unknown' };
+    if (!entries.length) return { ...base, status: 'unknown', keys: described.map((item) => ({ ...item, status: 'unknown' })) };
+    const perKey = described.map((item) => {
+      if (entries.some((entry) => entry.fingerprintSha256 === item.fingerprintSha256)) {
+        return { ...item, status: 'match' };
+      }
+      if (entries.some((entry) => entry.keyType === item.keyType)) {
+        return { ...item, status: 'mismatch' };
+      }
+      return { ...item, status: 'unknown' };
+    });
+    let status = 'unknown';
+    if (perKey.some((item) => item.status === 'match')) status = 'match';
+    else if (perKey.some((item) => item.status === 'mismatch')) status = 'mismatch';
+    return { ...base, entries, status, keys: perKey };
   };
 
 

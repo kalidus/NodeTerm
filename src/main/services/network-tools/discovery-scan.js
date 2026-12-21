@@ -11,6 +11,15 @@ const path = require('path');
 const { promisify } = require('util');
 const execFileAsync = promisify(execFile);
 const sslCertAnalyzer = require('../ssl/sslCertAnalyzer');
+const {
+  buildPingInvocation,
+  buildTracerouteInvocation,
+  resolveLocalBind,
+  clampScanDelay,
+  clampBannerTimeout,
+  clampNmapTimeout,
+  limitPortList
+} = require('./connectivity-args');
 
 const methods = {};
 
@@ -405,14 +414,19 @@ methods.ping = async function(host, count = 4, timeout = 5, onProgress = null, o
       count = clampInt(count, 1, 100, 4);
       timeout = clampInt(timeout, 1, 60, 5);
 
-      // Opciones avanzadas (todas opcionales)
-      const size = clampInt(opts.size, 1, 65500, null);
+      const invocation = buildPingInvocation({
+        platform: this.platform,
+        host: sanitizedHost,
+        count,
+        timeout,
+        options: opts,
+        interfaces: os.networkInterfaces()
+      });
+      if (invocation.error) {
+        return resolve({ success: false, error: invocation.error });
+      }
+      const { command, args } = invocation;
       const interval = clampFloat(opts.interval, 0.2, 60, null);
-      const ttl = clampInt(opts.ttl, 1, 255, null);
-      const ipVersion = Number(opts.ipVersion) === 6 ? 6 : (Number(opts.ipVersion) === 4 ? 4 : null);
-
-      let command;
-      let args;
 
       // Verificar disponibilidad del comando ping
       const pingCmd = this._getCommand('ping');
@@ -425,38 +439,11 @@ methods.ping = async function(host, count = 4, timeout = 5, onProgress = null, o
         });
       }
 
-      if (isAborted(signal)) return resolve(cancelledResult());
-
-      if (this.platform === 'win32') {
-        command = 'ping';
-        args = ['-n', count.toString(), '-w', (timeout * 1000).toString()];
-        if (ipVersion) args.push(ipVersion === 6 ? '-6' : '-4');
-        if (size) args.push('-l', size.toString());
-        if (ttl) args.push('-i', ttl.toString());
-        // Windows no soporta intervalo: se ignora
-        args.push(sanitizedHost);
-      } else if (this.platform === 'darwin') {
-        // macOS (IPv6 usa ping6)
-        command = ipVersion === 6 ? 'ping6' : 'ping';
-        args = ['-c', count.toString()];
-        if (command === 'ping') args.push('-W', (timeout * 1000).toString());
-        if (size) args.push('-s', size.toString());
-        if (interval) args.push('-i', interval.toString());
-        if (ttl) args.push(command === 'ping6' ? '-h' : '-m', ttl.toString());
-        args.push(sanitizedHost);
-        if (command === 'ping6' && !(await this._isCommandAvailable('ping6'))) {
-          return resolve({ success: false, error: `El comando 'ping6' no está disponible en esta plataforma (${this.platform}).` });
-        }
-      } else {
-        // Linux y otros Unix
-        command = 'ping';
-        args = ['-c', count.toString(), '-W', timeout.toString()];
-        if (ipVersion) args.push(ipVersion === 6 ? '-6' : '-4');
-        if (size) args.push('-s', size.toString());
-        if (interval) args.push('-i', interval.toString());
-        if (ttl) args.push('-t', ttl.toString());
-        args.push(sanitizedHost);
+      if (command === 'ping6' && !(await this._isCommandAvailable('ping6'))) {
+        return resolve({ success: false, error: `El comando 'ping6' no está disponible en esta plataforma (${this.platform}).` });
       }
+
+      if (isAborted(signal)) return resolve(cancelledResult());
 
       // Con intervalo, la duración total crece: (count-1)*interval + timeout
       const perPing = interval && this.platform !== 'win32' ? Math.max(timeout, interval) : timeout;
@@ -474,7 +461,9 @@ methods.ping = async function(host, count = 4, timeout = 5, onProgress = null, o
         max: null,
         avg: null,
         rawOutput: '',
-        error: null
+        error: null,
+        commandLine: invocation.commandLine,
+        ignored: invocation.ignored
       };
 
       const child = spawn(command, args, { timeout: (perPing * count + 5) * 1000 });
@@ -590,9 +579,8 @@ methods.ping = async function(host, count = 4, timeout = 5, onProgress = null, o
           // Linux/macOS ping output parsing
           // macOS puede usar formato diferente: "time=XX.XXX ms" o "time<XX ms"
           const timePatterns = [
-            /time[=<](\d+\.?\d*)\s*ms/gi,
-            /time=(\d+\.?\d*)\s*ms/gi,
-            /(\d+\.?\d*)\s*ms/gi
+            /(?:time|tiempo)[=<](\d+\.?\d*)\s*ms/gi,
+            /time[=<](\d+\.?\d*)\s*ms/gi
           ];
           
           for (const pattern of timePatterns) {
@@ -613,7 +601,8 @@ methods.ping = async function(host, count = 4, timeout = 5, onProgress = null, o
           const statsPatterns = [
             /(\d+)\s*packets?\s*transmitted[,\s]+(\d+)\s*(?:packets?\s*)?received/i,
             /(\d+)\s*packets?\s*transmitted[,\s]+(\d+)\s*received/i,
-            /(\d+)\s*transmitted[,\s]+(\d+)\s*received/i
+            /(\d+)\s*transmitted[,\s]+(\d+)\s*received/i,
+            /(\d+)\s*paquetes?\s*transmitidos[,\s]+(\d+)\s*recibidos/i
           ];
 
           for (const pattern of statsPatterns) {
@@ -721,6 +710,36 @@ methods.portScan = async function(host, ports = '1-1024', timeout = 2000, onProg
     const concurrency = clampInt(opts.concurrency, 1, 500, 100); // puertos simultáneos (def 100)
     const grabBanner = toBool(opts.grabBanner, false);
     const includeClosed = toBool(opts.includeClosed, false);
+    const delayMs = clampScanDelay(opts.delayMs);
+    const bannerTimeout = clampBannerTimeout(opts.bannerTimeout);
+    const tlsProbe = toBool(opts.tlsProbe, false);
+    const ipVersion = Number(opts.ipVersion) === 6 ? 6 : (Number(opts.ipVersion) === 4 ? 4 : null);
+
+    let scanHost = sanitizedHost;
+    let scanFamily = net.isIP(sanitizedHost) || null;
+    let servername = net.isIP(sanitizedHost) ? undefined : sanitizedHost;
+    if (ipVersion && scanFamily && scanFamily !== ipVersion) {
+      return { success: false, error: 'La dirección no coincide con la familia IP elegida' };
+    }
+    if (!scanFamily) {
+      try {
+        const looked = await dns.lookup(sanitizedHost, ipVersion ? { family: ipVersion } : {});
+        scanHost = looked.address;
+        scanFamily = looked.family;
+      } catch (err) {
+        return { success: false, error: err?.message || 'No se pudo resolver el host' };
+      }
+    } else if (ipVersion) {
+      scanFamily = ipVersion;
+    }
+
+    let localAddress = null;
+    if (opts.localAddress) {
+      const bind = resolveLocalBind(opts.localAddress, os.networkInterfaces(), scanFamily);
+      if (bind.error) return { success: false, error: bind.error };
+      localAddress = bind.address;
+    }
+    const scanExtra = { grabBanner, signal, bannerTimeout, tlsProbe, localAddress, family: scanFamily, servername };
 
     const results = {
       success: true,
@@ -745,7 +764,8 @@ methods.portScan = async function(host, ports = '1-1024', timeout = 2000, onProg
         const idx = nextIndex++;
         if (idx >= total) return;
         const port = portList[idx];
-        const result = await this._scanPort(sanitizedHost, port, timeout, { grabBanner, signal });
+        const result = await this._scanPort(scanHost, port, timeout, scanExtra);
+        if (delayMs > 0 && !isAborted(signal)) await sleep(delayMs, signal);
         if (isAborted(signal)) return;
 
         outcomes[idx] = result;
@@ -786,14 +806,20 @@ methods.portScan = async function(host, ports = '1-1024', timeout = 2000, onProg
       const service = this._getServiceName(port);
       if (result.status === 'open') {
         const entry = { port, service };
-        if (grabBanner) entry.banner = result.banner || null;
+        if (grabBanner || result.tls) entry.banner = result.banner || null;
+        if (result.tls) entry.tls = result.tls;
         results.openPorts.push(entry);
       } else if (result.status === 'closed') {
         results.closedPorts.push(port);
       } else {
         results.filteredPorts.push(port);
       }
-      if (includeClosed) allPorts.push({ port, service, state: result.status });
+      if (includeClosed) {
+        const row = { port, service, state: result.status };
+        if (result.banner) row.banner = result.banner;
+        if (result.tls) row.tls = result.tls;
+        allPorts.push(row);
+      }
     });
 
     results.closedCount = results.closedPorts.length;
@@ -822,9 +848,17 @@ methods.portScan = async function(host, ports = '1-1024', timeout = 2000, onProg
 methods._scanPort = function(host, port, timeout, extra = null) {
     const grabBanner = !!(extra && extra.grabBanner);
     const signal = getSignal(extra);
+    const tlsProbe = !!(extra && extra.tlsProbe);
+    const bannerTimeout = clampBannerTimeout(extra && extra.bannerTimeout);
+    const localAddress = extra && extra.localAddress ? extra.localAddress : undefined;
+    const family = extra && extra.family ? extra.family : undefined;
     // Puertos que hablan TLS: no tiene sentido sondear con texto plano
     const tlsPorts = new Set([443, 465, 636, 993, 995, 8443]);
     const httpPorts = new Set([80, 8000, 8008, 8080, 8888]);
+
+    if (tlsProbe && tlsPorts.has(port)) {
+      return this._probeTlsPort(host, port, timeout, extra);
+    }
 
     return new Promise((resolve) => {
       if (isAborted(signal)) return resolve({ status: 'filtered', aborted: true });
@@ -855,7 +889,7 @@ methods._scanPort = function(host, port, timeout, extra = null) {
 
         // Modo banner: se desactiva el timeout de conexión y se espera datos del servicio
         socket.setTimeout(0);
-        endTimer = setTimeout(() => socket.destroy(), 2000);
+        endTimer = setTimeout(() => socket.destroy(), bannerTimeout);
 
         if (httpPorts.has(port)) {
           try { socket.write(`HEAD / HTTP/1.0\r\nHost: ${String(host).replace(/[\r\n]/g, '')}\r\n\r\n`); } catch { /* ignore */ }
@@ -912,10 +946,84 @@ methods._scanPort = function(host, port, timeout, extra = null) {
       offAbort = onAbort(signal, () => socket.destroy());
 
       try {
-        socket.connect(port, host);
+        socket.connect({ port, host, localAddress, family });
       } catch {
         socket.destroy();
       }
+    });
+  };
+
+
+  /**
+   * Handshake TLS solo para leer protocolo y emisor. Sin suites a medida.
+   * @private
+   */
+methods._probeTlsPort = function(host, port, timeout, extra = null) {
+    const signal = getSignal(extra);
+    const localAddress = extra && extra.localAddress ? extra.localAddress : undefined;
+    const family = extra && extra.family ? extra.family : undefined;
+    const servername = extra && extra.servername ? extra.servername : (net.isIP(host) ? undefined : host);
+    const bannerTimeout = clampBannerTimeout(extra && extra.bannerTimeout);
+
+    const formatIssuer = (issuer) => {
+      if (!issuer || typeof issuer !== 'object') return null;
+      const text = Object.entries(issuer).map(([k, v]) => `${k}=${v}`).join(', ');
+      return text ? text.slice(0, 180) : null;
+    };
+
+    return new Promise((resolve) => {
+      if (isAborted(signal)) return resolve({ status: 'filtered', aborted: true });
+      let settled = false;
+      let socket = null;
+      let offAbort = () => {};
+      const finish = (status, tlsInfo) => {
+        if (settled) return;
+        settled = true;
+        offAbort();
+        try { if (socket) socket.destroy(); } catch { /* ignore */ }
+        const banner = tlsInfo
+          ? [`TLS ${tlsInfo.protocol || ''}`.trim(), tlsInfo.issuer].filter(Boolean).join(' · ')
+          : null;
+        resolve({ status, banner, tls: tlsInfo || null });
+      };
+
+      try {
+        socket = tls.connect({
+          host,
+          port,
+          servername,
+          rejectUnauthorized: false,
+          timeout: Math.max(timeout, bannerTimeout),
+          localAddress,
+          family
+        });
+      } catch {
+        return finish('filtered', null);
+      }
+
+      offAbort = onAbort(signal, () => finish('filtered', null));
+
+      socket.on('secureConnect', () => {
+        let tlsInfo = null;
+        try {
+          const cert = socket.getPeerCertificate() || {};
+          tlsInfo = {
+            protocol: socket.getProtocol() || null,
+            issuer: formatIssuer(cert.issuer)
+          };
+        } catch { /* ignore */ }
+        finish('open', tlsInfo);
+      });
+
+      socket.on('timeout', () => finish('filtered', null));
+      socket.on('error', (err) => {
+        if (err && err.code === 'ECONNREFUSED') return finish('closed', null);
+        const msg = String(err && err.message || '');
+        if (err && (err.code === 'EPROTO' || /certificate|alert|ssl|tls/i.test(msg))) {
+          return finish('open', null);
+        }
+        finish('filtered', null);
+      });
     });
   };
 
@@ -2034,18 +2142,23 @@ methods.traceroute = async function(host, maxHops = 30, onProgress = null, optio
 
     maxHops = clampInt(maxHops, 1, 255, 30);
 
-    // Opciones avanzadas
-    const hopTimeout = clampInt(opts.hopTimeout, 1, 30, 3);          // segundos por salto
-    const noDns = toBool(opts.noDns, false);
-    const protoRaw = typeof opts.protocol === 'string' ? opts.protocol.trim().toLowerCase() : '';
-    const protocol = ['icmp', 'udp', 'tcp'].includes(protoRaw) ? protoRaw : null;
-    const probePort = clampInt(opts.port, 1, 65535, null);
+    const invocation = buildTracerouteInvocation({
+      platform: this.platform,
+      host: sanitizedHost,
+      maxHops,
+      options: opts,
+      interfaces: os.networkInterfaces()
+    });
+    if (invocation.error) return { success: false, error: invocation.error };
+
+    const hopTimeout = clampInt(opts.hopTimeout, 1, 30, 3);
     const queries = clampInt(opts.queries, 1, 10, null);
-    const customized = opts.hopTimeout !== undefined || opts.queries !== undefined || maxHops !== 30;
-    // Presupuesto de tiempo total (def. 120s como antes; crece si el usuario pide más sondas/espera)
-    const totalTimeoutMs = customized
+    const customized = opts.hopTimeout !== undefined || opts.queries !== undefined || maxHops !== 30
+      || opts.firstHop != null || opts.size != null || opts.source || opts.resolveAs || opts.ipVersion;
+    let totalTimeoutMs = customized
       ? Math.min(600000, Math.max(120000, maxHops * hopTimeout * (queries || 3) * 1000 + 10000))
       : 120000;
+    if (toBool(opts.resolveAs, false)) totalTimeoutMs = Math.min(600000, totalTimeoutMs + 60000);
 
     return new Promise(async (resolve) => {
       const results = {
@@ -2053,12 +2166,13 @@ methods.traceroute = async function(host, maxHops = 30, onProgress = null, optio
         host: sanitizedHost,
         hops: [],
         rawOutput: '',
-        error: null
+        error: null,
+        commandLine: invocation.commandLine,
+        ignored: invocation.ignored
       };
 
-      let command, args;
+      const { command, args } = invocation;
 
-      // Verificar disponibilidad del comando traceroute/tracert
       const tracerouteCmd = this._getCommand('traceroute');
       const isAvailable = await this._isCommandAvailable(tracerouteCmd);
       
@@ -2070,31 +2184,6 @@ methods.traceroute = async function(host, maxHops = 30, onProgress = null, optio
       }
 
       if (isAborted(signal)) return resolve(cancelledResult(results));
-
-      if (this.platform === 'win32') {
-        command = 'tracert';
-        args = ['-h', maxHops.toString(), '-w', (hopTimeout * 1000).toString()];
-        if (noDns) args.push('-d');
-        // Windows: sin protocolo/puerto/queries (se ignoran)
-        args.push(sanitizedHost);
-      } else {
-        // macOS, Linux y otros Unix
-        command = 'traceroute';
-        args = ['-m', maxHops.toString(), '-w', hopTimeout.toString()];
-        if (noDns) args.push('-n');
-        if (queries) args.push('-q', queries.toString());
-        if (protocol === 'icmp') {
-          args.push('-I');
-        } else if (protocol === 'tcp' && this.platform !== 'darwin') {
-          // TCP SYN (solo traceroute de Linux)
-          args.push('-T');
-          if (probePort) args.push('-p', probePort.toString());
-        } else if (protocol !== 'tcp' && probePort) {
-          // UDP (por defecto): puerto base de destino
-          args.push('-p', probePort.toString());
-        }
-        args.push(sanitizedHost);
-      }
 
       const child = spawn(command, args, { timeout: totalTimeoutMs });
       let output = '';
@@ -3147,7 +3236,7 @@ methods._resolveHostnameNslookup = async function(ip) {
    * Enriquecimiento con nmap (MAC, fabricante, SO, hostname)
    * @private
    */
-methods._nmapEnrichHost = async function(ip, signal = null) {
+methods._nmapEnrichHost = async function(ip, signal = null, extra = null) {
     const cleanIp = typeof ip === 'string' ? ip.trim() : '';
     if (!this._isValidIp(cleanIp)) return null;
     if (isAborted(signal)) return null;
@@ -3155,16 +3244,17 @@ methods._nmapEnrichHost = async function(ip, signal = null) {
     const nmap = await this._getNmapPath();
     if (!nmap || isAborted(signal)) return null;
 
+    const nmapTimeout = clampNmapTimeout(extra && extra.nmapTimeout);
     const nmapArgs = [
       '-sn', '-PR', '-Pn', '-n',
       '-O', '--osscan-guess', '--max-os-tries', '1',
-      '-F', '--host-timeout', '12s',
+      '-F', '--host-timeout', `${nmapTimeout}s`,
       cleanIp
     ];
 
     try {
       const { stdout } = await execFileAsync(nmap, nmapArgs, {
-        timeout: 20000,
+        timeout: (nmapTimeout + 8) * 1000,
         windowsHide: true,
         maxBuffer: 2 * 1024 * 1024,
         ...(signal ? { signal } : {})
@@ -3176,7 +3266,7 @@ methods._nmapEnrichHost = async function(ip, signal = null) {
         const { stdout } = await execFileAsync(
           nmap,
           ['-sn', '-PR', '-Pn', '-n', cleanIp],
-          { timeout: 10000, windowsHide: true, ...(signal ? { signal } : {}) }
+          { timeout: Math.min(10000, nmapTimeout * 1000), windowsHide: true, ...(signal ? { signal } : {}) }
         );
         return this._parseNmapHostOutput(stdout, ip);
       } catch {
@@ -3229,10 +3319,11 @@ methods._parseNmapHostOutput = function(stdout, ip) {
    * Resuelve MAC (ping + vecinos + nmap)
    * @private
    */
-methods._resolveMacForHost = async function(ip, neighborTable, nmapEnabled = true, signal = null) {
-    let mac = neighborTable[ip] || null;
+methods._resolveMacForHost = async function(ip, neighborTable, nmapEnabled = true, signal = null, extra = null) {
+    const wantNeighbor = !extra || extra.resolveMac !== false;
+    let mac = wantNeighbor ? (neighborTable[ip] || null) : null;
 
-    if (!mac && !isAborted(signal)) {
+    if (wantNeighbor && !mac && !isAborted(signal)) {
       await this._pingHostNative(ip, 1200, signal);
       mac = await this._getMacFromNetNeighbor(ip);
       if (!mac && !isAborted(signal)) {
@@ -3245,7 +3336,7 @@ methods._resolveMacForHost = async function(ip, neighborTable, nmapEnabled = tru
     let vendor = mac ? this._lookupMacVendor(mac) : null;
 
     if (!mac && nmapEnabled && !isAborted(signal)) {
-      const nmapData = await this._nmapEnrichHost(ip, signal);
+      const nmapData = await this._nmapEnrichHost(ip, signal, extra);
       if (nmapData?.mac) {
         mac = nmapData.mac;
         vendor = nmapData.vendor || vendor;
@@ -3693,7 +3784,14 @@ methods._enrichDiscoveredHost = async function(host, neighborTable, onProgress, 
     if (isAborted(signal)) return;
 
     try {
-      const { mac, vendor, nmapData } = await this._resolveMacForHost(host.ip, neighborTable, options.nmapEnabled !== false, signal);
+      const wantMac = options.resolveMac !== false;
+      const { mac, vendor, nmapData } = await this._resolveMacForHost(
+        host.ip,
+        neighborTable,
+        options.nmapEnabled !== false,
+        signal,
+        { nmapTimeout: options.nmapTimeout, resolveMac: wantMac }
+      );
       if (mac) {
         host.mac = mac;
         neighborTable[host.ip] = mac;
@@ -3719,7 +3817,7 @@ methods._enrichDiscoveredHost = async function(host, neighborTable, onProgress, 
 
     if (!host.os && options.nmapEnabled !== false) {
       try {
-        const nmapOnly = await this._nmapEnrichHost(host.ip, signal);
+        const nmapOnly = await this._nmapEnrichHost(host.ip, signal, { nmapTimeout: options.nmapTimeout });
         if (nmapOnly) {
           if (nmapOnly.mac && !host.mac) host.mac = nmapOnly.mac;
           if (nmapOnly.vendor) host.vendor = nmapOnly.vendor;
@@ -3738,24 +3836,24 @@ methods._enrichDiscoveredHost = async function(host, neighborTable, onProgress, 
 
     if (isAborted(signal)) return;
 
-    try {
-      const reverseDns = await this.reverseDns(host.ip, { signal });
-      if (reverseDns.success && reverseDns.hostnames.length > 0) {
-        reverseDns.hostnames.forEach(addHostname);
-        addSource('dns-ptr');
-      }
-    } catch { /* ignore */ }
-
-    if (isAborted(signal)) return;
-
-    if (this.platform === 'win32') {
+    if (options.resolveDns !== false) {
       try {
-        const nsName = await this._resolveHostnameNslookup(host.ip);
-        if (nsName) {
-          addHostname(nsName);
-          addSource('nslookup');
+        const reverseDns = await this.reverseDns(host.ip, { signal });
+        if (reverseDns.success && reverseDns.hostnames.length > 0) {
+          reverseDns.hostnames.forEach(addHostname);
+          addSource('dns-ptr');
         }
       } catch { /* ignore */ }
+
+      if (this.platform === 'win32') {
+        try {
+          const nsName = await this._resolveHostnameNslookup(host.ip);
+          if (nsName) {
+            addHostname(nsName);
+            addSource('nslookup');
+          }
+        } catch { /* ignore */ }
+      }
     }
 
     if (this.platform === 'win32' && !host.hostname && options.netbiosEnabled !== false) {
@@ -3775,22 +3873,24 @@ methods._enrichDiscoveredHost = async function(host, neighborTable, onProgress, 
       } catch { /* ignore */ }
     }
 
-    if (!host.mac && neighborTable[host.ip]) {
+    if (options.resolveMac !== false && !host.mac && neighborTable[host.ip]) {
       host.mac = neighborTable[host.ip];
       host.vendor = host.vendor || this._lookupMacVendor(host.mac);
     }
 
     if (isAborted(signal)) return;
 
-    try {
-      const customPorts = options.portsToScan ? this._parsePorts(options.portsToScan) : undefined;
-      host.openPorts = await this._quickProbePorts(host.ip, customPorts, undefined, signal);
-      if (host.openPorts.length > 0) addSource('port-probe');
-    } catch { /* ignore */ }
+    if (options.probePorts !== false) {
+      try {
+        const customPorts = options.portsToScan ? this._parsePorts(options.portsToScan) : undefined;
+        host.openPorts = await this._quickProbePorts(host.ip, customPorts, undefined, signal);
+        if (host.openPorts.length > 0) addSource('port-probe');
+      } catch { /* ignore */ }
+    }
 
     if (isAborted(signal)) return;
 
-    if (!host.os || host.os === 'Desconocido') {
+    if (options.osHeuristic !== false && (!host.os || host.os === 'Desconocido')) {
       try {
         const banners = await this._probeOsBanners(host.ip, host.openPorts, signal);
         const osGuess = this._guessOperatingSystem({
@@ -3842,25 +3942,25 @@ methods._enrichDiscoveredHostQuick = async function(host, neighborTable, onProgr
       if (!host.hostnames.includes(name)) host.hostnames.push(name);
     };
 
-    if (neighborTable[host.ip]) {
+    if (options.resolveMac !== false && neighborTable[host.ip]) {
       host.mac = neighborTable[host.ip];
       host.vendor = this._lookupMacVendor(host.mac);
     }
 
-    try {
-      const reverseDns = await this.reverseDns(host.ip, { signal });
-      if (reverseDns.success && reverseDns.hostnames.length > 0) {
-        reverseDns.hostnames.forEach(addHostname);
-      }
-    } catch { /* ignore */ }
-
-    if (isAborted(signal)) return;
-
-    if (this.platform === 'win32' && !host.hostname) {
+    if (options.resolveDns !== false) {
       try {
-        const nsName = await this._resolveHostnameNslookup(host.ip);
-        if (nsName) addHostname(nsName);
+        const reverseDns = await this.reverseDns(host.ip, { signal });
+        if (reverseDns.success && reverseDns.hostnames.length > 0) {
+          reverseDns.hostnames.forEach(addHostname);
+        }
       } catch { /* ignore */ }
+
+      if (!isAborted(signal) && this.platform === 'win32' && !host.hostname) {
+        try {
+          const nsName = await this._resolveHostnameNslookup(host.ip);
+          if (nsName) addHostname(nsName);
+        } catch { /* ignore */ }
+      }
     }
 
     if (host.mac && !host.vendor) {
@@ -3918,6 +4018,15 @@ methods.networkScan = async function(subnet, timeout = 1000, onProgress = null, 
       : defaultConcurrency;
     const icmpOnly = toBool(options.icmpOnly, false);
 
+    let discoveryPorts = null;
+    if (options.discoveryPorts && !icmpOnly) {
+      const parsed = this._parsePorts(options.discoveryPorts);
+      if (!parsed.length) return { success: false, error: 'Puertos de descubrimiento no válidos' };
+      const limited = limitPortList(parsed, 32);
+      if (limited.error) return { success: false, error: limited.error };
+      discoveryPorts = limited.ports;
+    }
+
     // Exclusiones (IPs sueltas, rangos a.b.c.d-e / a.b.c.d-w.x.y.z y CIDR)
     const exclusions = parseIpExclusions(options.excludeIps);
     if (exclusions.error) {
@@ -3970,7 +4079,7 @@ methods.networkScan = async function(subnet, timeout = 1000, onProgress = null, 
 
       const batch = ipList.slice(i, i + concurrency);
       const batchResults = await Promise.all(
-        batch.map(ip => this._quickPing(ip, pingTimeout, { fast: isQuick, icmpOnly, signal }))
+        batch.map(ip => this._quickPing(ip, pingTimeout, { fast: isQuick, icmpOnly, signal, discoveryPorts }))
       );
 
       if (isAborted(signal)) {
@@ -4239,6 +4348,11 @@ methods._quickPing = function(ip, timeout, options = {}) {
       ));
     }
 
+    const fallback = options.fast ? [80, 443, 445, 135] : [80, 443, 22, 135, 445, 5357];
+    const discoveryPorts = Array.isArray(options.discoveryPorts) && options.discoveryPorts.length
+      ? options.discoveryPorts
+      : fallback;
+
     if (options.fast) {
       return new Promise((resolve) => {
         let settled = false;
@@ -4267,7 +4381,7 @@ methods._quickPing = function(ip, timeout, options = {}) {
         });
 
         this._pingHostNative(ip, timeout, signal).then(finishAlive);
-        [80, 443, 445, 135].forEach((port) => {
+        discoveryPorts.forEach((port) => {
           this._checkTcpPort(ip, port, Math.min(timeout, 320), signal).then(finishAlive);
         });
       });
@@ -4288,8 +4402,7 @@ methods._quickPing = function(ip, timeout, options = {}) {
         return res;
       });
 
-      const commonPorts = [80, 443, 22, 135, 445, 5357];
-      const tcpPromises = commonPorts.map(port => {
+      const tcpPromises = discoveryPorts.map(port => {
         return this._checkTcpPort(ip, port, timeout, signal).then(res => {
           done(res);
           return res;

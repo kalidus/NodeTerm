@@ -44,7 +44,12 @@ const DEFAULTS = {
   timeout: 2000,
   concurrency: 100,
   grabBanner: false,
-  includeClosed: false
+  includeClosed: false,
+  delayMs: 0,
+  bannerTimeout: 2000,
+  tlsProbe: false,
+  ipVersion: 'auto',
+  localAddress: ''
 };
 
 const STATE_META = {
@@ -77,6 +82,11 @@ const buildPayload = (host, ports, o) => {
   if (o.concurrency && o.concurrency !== DEFAULTS.concurrency) payload.concurrency = o.concurrency;
   if (o.grabBanner) payload.grabBanner = true;
   if (o.includeClosed) payload.includeClosed = true;
+  if (o.delayMs) payload.delayMs = o.delayMs;
+  if (o.bannerTimeout && o.bannerTimeout !== DEFAULTS.bannerTimeout) payload.bannerTimeout = o.bannerTimeout;
+  if (o.tlsProbe) payload.tlsProbe = true;
+  if (o.ipVersion && o.ipVersion !== 'auto') payload.ipVersion = Number(o.ipVersion);
+  if (o.localAddress) payload.localAddress = String(o.localAddress).trim();
   return payload;
 };
 
@@ -89,20 +99,25 @@ const pickOptions = (o) => Object.keys(DEFAULTS).reduce((acc, key) => {
 const buildRows = (r) => {
   if (!r) return { rows: [], hasAll: false };
   const banners = {};
-  (r.openPorts || []).forEach((p) => { if (p.banner) banners[p.port] = p.banner; });
+  const tlsByPort = {};
+  (r.openPorts || []).forEach((p) => {
+    if (p.banner) banners[p.port] = p.banner;
+    if (p.tls) tlsByPort[p.port] = p.tls;
+  });
   if (Array.isArray(r.allPorts)) {
     const rows = r.allPorts
       .map((p) => ({
         port: p.port,
         service: p.service || '',
         state: p.state || 'open',
-        banner: p.banner ?? banners[p.port] ?? ''
+        banner: p.banner ?? banners[p.port] ?? '',
+        tls: p.tls || tlsByPort[p.port] || null
       }))
       .sort((a, b) => a.port - b.port);
     return { rows, hasAll: true };
   }
   const rows = (r.openPorts || [])
-    .map((p) => ({ port: p.port, service: p.service || '', state: 'open', banner: p.banner || '' }))
+    .map((p) => ({ port: p.port, service: p.service || '', state: 'open', banner: p.banner || '', tls: p.tls || null }))
     .sort((a, b) => a.port - b.port);
   return { rows, hasAll: false };
 };
@@ -156,6 +171,7 @@ const PortScannerPanel = ({ isMobile = false }) => {
 
   const shown = stateFilter === 'all' ? rows : rows.filter((r) => r.state === stateFilter);
   const hasBanner = rows.some((r) => r.banner);
+  const hasTls = rows.some((r) => r.tls);
 
   const columns = useMemo(() => {
     const cols = [
@@ -179,8 +195,16 @@ const PortScannerPanel = ({ isMobile = false }) => {
         body: (r) => (r.banner ? <span className="nt-conn-banner" title={r.banner}>{r.banner}</span> : '—')
       });
     }
+    if (hasTls) {
+      cols.push({
+        field: 'tls',
+        header: 'TLS',
+        exportValue: (r) => (r.tls ? `${r.tls.protocol || ''} ${r.tls.issuer || ''}`.trim() : ''),
+        body: (r) => (r.tls ? `${r.tls.protocol || 'TLS'}${r.tls.issuer ? ` · ${r.tls.issuer}` : ''}` : '—')
+      });
+    }
     return cols;
-  }, [hasAll, hasBanner]);
+  }, [hasAll, hasBanner, hasTls]);
 
   const presetValue = PRESETS.find((p) => p.ports === ports.trim())?.id || 'custom';
   const portCount = countPorts(ports);
@@ -231,11 +255,37 @@ const PortScannerPanel = ({ isMobile = false }) => {
       <ToolField label="Concurrencia" hint="Puertos sondeados en paralelo (1-500)">
         <ToolNumber value={options.concurrency} onChange={(v) => set('concurrency', v)} min={1} max={500} />
       </ToolField>
+      <ToolField label="Pausa entre intentos (ms)" hint="0–1000. Cada sonda espera este tiempo antes de la siguiente.">
+        <ToolNumber value={options.delayMs} onChange={(v) => set('delayMs', v)} min={0} max={1000} step={50} />
+      </ToolField>
+      <ToolField label="Timeout de banner (ms)" hint="Distinto del timeout de conexión">
+        <ToolNumber value={options.bannerTimeout} onChange={(v) => set('bannerTimeout', v)} min={200} max={10000} step={100} />
+      </ToolField>
+      <ToolField label="Familia IP">
+        <ToolSelect
+          value={options.ipVersion}
+          onChange={(v) => set('ipVersion', v)}
+          options={[
+            { label: 'Automática', value: 'auto' },
+            { label: 'Solo IPv4', value: '4' },
+            { label: 'Solo IPv6', value: '6' }
+          ]}
+        />
+      </ToolField>
+      <ToolField label="Dirección local" wide hint="Interfaz o dirección de este equipo para salir">
+        <ToolInput value={options.localAddress || ''} onChange={(v) => set('localAddress', v)} placeholder="192.168.1.10" />
+      </ToolField>
       <ToolSwitch
         checked={options.grabBanner}
         onChange={(v) => set('grabBanner', v)}
         label="Capturar banner"
         hint="Lee los primeros bytes de los puertos abiertos"
+      />
+      <ToolSwitch
+        checked={options.tlsProbe}
+        onChange={(v) => set('tlsProbe', v)}
+        label="Sonda TLS"
+        hint="En 443, 465, 636, 993, 995 y 8443 lee el protocolo y el emisor"
       />
       <ToolSwitch
         checked={options.includeClosed}

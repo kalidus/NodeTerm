@@ -21,10 +21,19 @@ import {
   ToolDetails,
   ToolEmpty,
   ToolActions,
+  ToolAlert,
   useToolRun,
   useToolOptions,
   formatDuration
 } from '../kit';
+import { detectHostPlatform } from './hostPlatform';
+
+const PLATFORM = detectHostPlatform();
+const PING_CAPS = {
+  win32: { interval: false, noDns: false, timestamp: false },
+  darwin: { interval: true, noDns: true, timestamp: false },
+  linux: { interval: true, noDns: true, timestamp: true }
+}[PLATFORM];
 
 const DEFAULTS = {
   count: 4,
@@ -33,7 +42,12 @@ const DEFAULTS = {
   interval: null,
   ttl: null,
   ipVersion: 'auto',
-  continuous: false
+  continuous: false,
+  source: '',
+  dontFragment: false,
+  noDns: false,
+  dscp: null,
+  timestamp: false
 };
 
 const fmt = (v) => (v == null || Number.isNaN(Number(v)) ? '—' : `${Number(v).toFixed(2)} ms`);
@@ -45,6 +59,11 @@ const buildPayload = (host, o) => {
   if (o.interval) payload.interval = o.interval;
   if (o.ttl) payload.ttl = o.ttl;
   if (o.ipVersion && o.ipVersion !== 'auto') payload.ipVersion = Number(o.ipVersion);
+  if (o.source) payload.source = String(o.source).trim();
+  if (o.dontFragment) payload.dontFragment = true;
+  if (o.noDns) payload.noDns = true;
+  if (o.dscp != null && o.dscp !== '') payload.dscp = o.dscp;
+  if (o.timestamp) payload.timestamp = true;
   return payload;
 };
 
@@ -166,8 +185,8 @@ const PingPanel = ({ isMobile = false }) => {
       <ToolField label="Tamaño (bytes)" hint="Vacío = por defecto del sistema">
         <ToolNumber value={options.size} onChange={(v) => set('size', v)} min={1} max={65500} placeholder="56" />
       </ToolField>
-      <ToolField label="Intervalo (s)" hint="Entre paquetes / sondas">
-        <ToolNumber value={options.interval} onChange={(v) => set('interval', v)} min={0.2} max={60} step={0.1} placeholder="1" />
+      <ToolField label="Intervalo (s)" hint={PING_CAPS.interval ? 'Entre paquetes / sondas' : 'No aplica en Windows'}>
+        <ToolNumber value={options.interval} onChange={(v) => set('interval', v)} min={0.2} max={60} step={0.1} placeholder="1" disabled={!PING_CAPS.interval} />
       </ToolField>
       <ToolField label="TTL">
         <ToolNumber value={options.ttl} onChange={(v) => set('ttl', v)} min={1} max={255} placeholder="64" />
@@ -183,6 +202,32 @@ const PingPanel = ({ isMobile = false }) => {
           ]}
         />
       </ToolField>
+      <ToolField label="Origen" wide hint="Interfaz o dirección de este equipo. No se acepta una IP ajena.">
+        <ToolInput value={options.source || ''} onChange={(v) => set('source', v)} placeholder={PLATFORM === 'linux' ? 'eth0 o 192.168.1.10' : '192.168.1.10'} />
+      </ToolField>
+      <ToolField label="DSCP" hint="0–63. Vacío = por defecto del sistema. Se envía como TOS.">
+        <ToolNumber value={options.dscp} onChange={(v) => set('dscp', v)} min={0} max={63} placeholder="0" />
+      </ToolField>
+      <ToolSwitch
+        checked={options.dontFragment}
+        onChange={(v) => set('dontFragment', v)}
+        label="No fragmentar (DF)"
+        hint="Útil para localizar problemas de MTU"
+      />
+      <ToolSwitch
+        checked={options.noDns}
+        onChange={(v) => set('noDns', v)}
+        label="Sin resolución DNS"
+        hint={PING_CAPS.noDns ? 'Muestra solo direcciones' : 'No aplica en Windows'}
+        disabled={!PING_CAPS.noDns}
+      />
+      <ToolSwitch
+        checked={options.timestamp}
+        onChange={(v) => set('timestamp', v)}
+        label="Marca de tiempo"
+        hint={PING_CAPS.timestamp ? 'Hora de cada respuesta en la salida' : 'Solo disponible en Linux'}
+        disabled={!PING_CAPS.timestamp}
+      />
       <ToolSwitch
         checked={options.continuous}
         onChange={(v) => { stopLive(); set('continuous', v); }}
@@ -275,6 +320,16 @@ const PingPanel = ({ isMobile = false }) => {
                 ]}
               />
             </ToolSection>
+          ) : null}
+          {result.ignored?.length ? (
+            <ToolAlert tone="info">
+              {`Opciones no aplicadas en este sistema: ${result.ignored.map((item) => `${item.option} (${item.reason})`).join('; ')}.`}
+            </ToolAlert>
+          ) : null}
+          {result.commandLine ? (
+            <ToolDetails summary="Comando ejecutado">
+              <ToolCode>{result.commandLine}</ToolCode>
+            </ToolDetails>
           ) : null}
           {result.rawOutput ? (
             <ToolDetails summary="Ver salida completa">
