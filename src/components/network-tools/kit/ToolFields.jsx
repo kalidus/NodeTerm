@@ -92,6 +92,13 @@ export const ToolSwitch = ({ checked, onChange, label, hint, disabled = false })
     </span>
   </div>
 );
+ToolSwitch.displayName = 'ToolSwitch';
+
+/** Grupo de interruptores a ancho completo dentro de ToolAdvanced. */
+export const ToolSwitchGroup = ({ children, className = '' }) => (
+  <div className={`nt-adv__switches ${className}`.trim()}>{children}</div>
+);
+ToolSwitchGroup.displayName = 'ToolSwitchGroup';
 
 /** Control segmentado: items = [{ id, label, icon? }]. */
 export const ToolSegmented = ({ items, value, onChange, className = '' }) => (

@@ -305,15 +305,15 @@ const SshFingerprintPanel = ({ isMobile = false }) => {
       <ToolField label="Dirección local" wide hint="Interfaz o dirección de este equipo">
         <ToolInput value={options.localAddress || ''} onChange={(v) => set('localAddress', v)} placeholder="192.168.1.10" />
       </ToolField>
+      <ToolField label="Fichero known_hosts" wide hint={options.compareKnownHosts ? 'Vacío = ~/.ssh/known_hosts. Tiene que ser un fichero legible.' : 'Activa la comparación para usarlo'}>
+        <ToolInput value={options.knownHostsPath || ''} onChange={(v) => set('knownHostsPath', v)} placeholder="~/.ssh/known_hosts" disabled={!options.compareKnownHosts} />
+      </ToolField>
       <ToolSwitch
         checked={options.compareKnownHosts}
         onChange={(v) => set('compareKnownHosts', v)}
         label="Comparar con known_hosts"
         hint="Por defecto busca el host en ~/.ssh/known_hosts"
       />
-      <ToolField label="Fichero known_hosts" wide hint={options.compareKnownHosts ? 'Vacío = ~/.ssh/known_hosts. Tiene que ser un fichero legible.' : 'Activa la comparación para usarlo'}>
-        <ToolInput value={options.knownHostsPath || ''} onChange={(v) => set('knownHostsPath', v)} placeholder="~/.ssh/known_hosts" disabled={!options.compareKnownHosts} />
-      </ToolField>
       <ToolSwitch
         checked={options.multi}
         onChange={(v) => { set('multi', v); setFormError(null); }}

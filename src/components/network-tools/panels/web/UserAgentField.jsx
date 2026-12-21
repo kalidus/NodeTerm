@@ -43,7 +43,7 @@ export const resolveUserAgent = (preset, custom) => {
 const UserAgentField = ({ preset, custom, onPreset, onCustom }) => {
   const effective = resolveUserAgent(preset, custom);
   return (
-    <>
+    <div className="nt-adv__contents">
       <ToolField label="User-Agent">
         <ToolSelect
           value={preset}
@@ -65,7 +65,7 @@ const UserAgentField = ({ preset, custom, onPreset, onCustom }) => {
           <span className="nt-web-ua-preview">{effective}</span>
         </ToolField>
       ) : null}
-    </>
+    </div>
   );
 };
 

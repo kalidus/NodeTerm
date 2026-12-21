@@ -6,6 +6,7 @@ export {
   ToolTextarea,
   ToolSelect,
   ToolSwitch,
+  ToolSwitchGroup,
   ToolSegmented,
   ToolViews
 } from './ToolFields';

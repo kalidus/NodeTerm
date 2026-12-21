@@ -219,7 +219,7 @@ const WebSecurityAudit = ({ isMobile = false, views = null }) => {
       />
       <div className="nt-adv__full nt-field">
         <span className="nt-field__label">Grupos de chequeos</span>
-        <div className="nt-adv__panel" style={{ padding: 0 }}>
+        <div className="nt-adv__switches" style={{ paddingTop: 0, marginTop: 0, borderTop: 0 }}>
           <ToolSwitch checked={options.checkSsl} onChange={(v) => set('checkSsl', v)} label="SSL/TLS" hint="Certificado y caducidad" />
           <ToolSwitch checked={options.checkHeaders} onChange={(v) => set('checkHeaders', v)} label="Cabeceras" hint="CSP, HSTS, X-Frame…" />
           <ToolSwitch checked={options.checkCookies} onChange={(v) => set('checkCookies', v)} label="Cookies" hint="HttpOnly, Secure, SameSite" />

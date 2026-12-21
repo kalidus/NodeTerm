@@ -252,15 +252,15 @@ const WhoisIpPanel = ({ isMobile = false, views }) => {
 
   const advanced = (
     <ToolAdvanced toolId="whois-ip" changed={changed} onReset={reset}>
+      <ToolField label="Pausa entre consultas (ms)" hint="Útil ante límites de RDAP">
+        <ToolNumber value={options.pauseMs} onChange={(v) => set('pauseMs', v || 0)} min={0} max={5000} step={100} />
+      </ToolField>
       <ToolSwitch
         checked={options.stopOnError}
         onChange={(v) => set('stopOnError', v)}
         label="Detener al primer error"
         hint="Si no, continúa con las demás IPs"
       />
-      <ToolField label="Pausa entre consultas (ms)" hint="Útil ante límites de RDAP">
-        <ToolNumber value={options.pauseMs} onChange={(v) => set('pauseMs', v || 0)} min={0} max={5000} step={100} />
-      </ToolField>
     </ToolAdvanced>
   );
 

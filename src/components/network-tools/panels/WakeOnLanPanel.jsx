@@ -507,7 +507,7 @@ const WakeOnLanPanel = ({ isMobile = false }) => {
         />
       </ToolField>
       {interfaceBroadcast ? (
-        <div className="nt-local-wol-inline">
+        <div className="nt-adv__full nt-local-wol-inline">
           <span className="nt-local-wol-muted">Broadcast de la subred de esta interfaz:</span>
           <code>{interfaceBroadcast}</code>
           <Button size="sm" variant="ghost" onClick={() => setWolBroadcast(interfaceBroadcast)}>Usar</Button>

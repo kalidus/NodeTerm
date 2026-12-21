@@ -202,11 +202,11 @@ const PingPanel = ({ isMobile = false }) => {
           ]}
         />
       </ToolField>
+      <ToolField label="DSCP" hint="0–63 · se envía como TOS">
+        <ToolNumber value={options.dscp} onChange={(v) => set('dscp', v)} min={0} max={63} placeholder="0" />
+      </ToolField>
       <ToolField label="Origen" wide hint="Interfaz o dirección de este equipo. No se acepta una IP ajena.">
         <ToolInput value={options.source || ''} onChange={(v) => set('source', v)} placeholder={PLATFORM === 'linux' ? 'eth0 o 192.168.1.10' : '192.168.1.10'} />
-      </ToolField>
-      <ToolField label="DSCP" hint="0–63. Vacío = por defecto del sistema. Se envía como TOS.">
-        <ToolNumber value={options.dscp} onChange={(v) => set('dscp', v)} min={0} max={63} placeholder="0" />
       </ToolField>
       <ToolSwitch
         checked={options.dontFragment}

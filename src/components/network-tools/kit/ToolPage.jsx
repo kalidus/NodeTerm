@@ -4,7 +4,52 @@ import Icon from '../../ui/Icon';
 import NetworkToolHistoryMenu from '../common/NetworkToolHistoryMenu';
 import ToolRunStatus from './ToolRunStatus';
 import { ToolAlert } from './ToolResults';
+import { ToolSwitch } from './ToolFields';
 import '../../../styles/components/network-tools.css';
+
+const isToolSwitch = (child) => (
+  React.isValidElement(child)
+  && (child.type === ToolSwitch || child.type?.displayName === 'ToolSwitch')
+);
+
+/** Aplana fragmentos para que campos e interruptores entren bien en la rejilla. */
+const flattenAdvancedChildren = (children) => {
+  const out = [];
+  React.Children.forEach(children, (child) => {
+    if (child == null || child === false) return;
+    if (React.isValidElement(child) && child.type === React.Fragment) {
+      out.push(...flattenAdvancedChildren(child.props.children));
+      return;
+    }
+    out.push(child);
+  });
+  return out;
+};
+
+/** Agrupa interruptores consecutivos en una fila a ancho completo. */
+const groupAdvancedChildren = (children) => {
+  const out = [];
+  let switches = [];
+  const flush = () => {
+    if (!switches.length) return;
+    out.push(
+      <div key={`nt-adv-sw-${out.length}`} className="nt-adv__switches">
+        {switches}
+      </div>
+    );
+    switches = [];
+  };
+  flattenAdvancedChildren(children).forEach((child) => {
+    if (isToolSwitch(child)) {
+      switches.push(child);
+      return;
+    }
+    flush();
+    out.push(child);
+  });
+  flush();
+  return out;
+};
 
 /**
  * Layout único de una herramienta:
@@ -151,7 +196,11 @@ export const ToolAdvanced = ({ toolId, children, changed = 0, onReset, title = '
           </span>
         ) : null}
       </button>
-      {open ? <div className="nt-adv__panel">{children}</div> : null}
+      {open ? (
+        <div className="nt-adv__panel">
+          {groupAdvancedChildren(children)}
+        </div>
+      ) : null}
     </div>
   );
 };

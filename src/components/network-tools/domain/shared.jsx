@@ -95,7 +95,7 @@ export const ValueLines = ({ lines }) => (
 
 /** Campos de resolver (preset + IPs personalizadas) para el panel de opciones avanzadas. */
 export const ResolverFields = ({ options, set, disabled = false, hint }) => (
-  <>
+  <div className="nt-adv__contents">
     <ToolField label="Resolver" hint={hint}>
       <ToolSelect
         value={options.resolverPreset}
@@ -115,5 +115,5 @@ export const ResolverFields = ({ options, set, disabled = false, hint }) => (
         />
       </ToolField>
     ) : null}
-  </>
+  </div>
 );

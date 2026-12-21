@@ -129,15 +129,19 @@
 }
 
 .nt-field__label {
+  display: block;
   font-size: var(--nt-text-xs);
   font-weight: var(--nt-weight-semibold);
   letter-spacing: var(--nt-tracking-caps);
+  line-height: 1.25;
+  min-height: 1.25em;
   text-transform: uppercase;
   color: var(--nt-color-text-subtle);
 }
 
 .nt-field__hint {
   font-size: var(--nt-text-xs);
+  line-height: 1.35;
   color: var(--nt-color-text-subtle);
 }
 
@@ -218,26 +222,35 @@
 /* --- Interruptor con etiqueta ------------------------------------------- */
 .nt-switch-row {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: var(--nt-space-2);
   min-height: 32px;
   cursor: pointer;
   user-select: none;
 }
 
+.nt-switch-row > :first-child {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
 .nt-switch-row__text {
   display: flex;
   flex-direction: column;
+  gap: 1px;
   min-width: 0;
+  padding-top: 1px;
 }
 
 .nt-switch-row__label {
   font-size: var(--nt-text-base);
+  line-height: 1.3;
   color: var(--nt-color-text);
 }
 
 .nt-switch-row__hint {
   font-size: var(--nt-text-xs);
+  line-height: 1.35;
   color: var(--nt-color-text-subtle);
 }
 
@@ -326,15 +339,64 @@
 
 .nt-adv__panel {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
   gap: var(--nt-space-3) var(--nt-space-4);
   padding: var(--nt-space-1) var(--nt-tool-pad) var(--nt-space-4);
-  align-items: end;
+  align-items: start;
+}
+
+/* Los hijos de este wrapper participan en la rejilla del panel (ResolverFields, UA…). */
+.nt-adv__contents {
+  display: contents;
 }
 
 .nt-adv__panel > .nt-field--wide,
-.nt-adv__panel > .nt-adv__full {
+.nt-adv__panel > .nt-adv__full,
+.nt-adv__contents > .nt-field--wide {
   grid-column: 1 / -1;
+}
+
+/* Fila de interruptores: ancho completo, columnas regulares */
+.nt-adv__switches {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: var(--nt-space-3) var(--nt-space-5);
+  align-items: start;
+  padding-top: var(--nt-space-3);
+  margin-top: var(--nt-space-1);
+  border-top: 1px solid var(--nt-color-border);
+}
+
+.nt-adv__panel > .nt-adv__switches:first-child {
+  padding-top: 0;
+  margin-top: 0;
+  border-top: 0;
+}
+
+.nt-adv__switches .nt-switch-row {
+  min-height: 0;
+}
+
+/* Controles siempre a la misma altura de línea dentro de la rejilla */
+.nt-adv__panel > .nt-field > .nt-input,
+.nt-adv__panel > .nt-field > .nt-select,
+.nt-adv__panel > .nt-field > .nt-textarea,
+.nt-adv__contents > .nt-field > .nt-input,
+.nt-adv__contents > .nt-field > .nt-select,
+.nt-adv__contents > .nt-field > .nt-textarea {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+@media (max-width: 720px) {
+  .nt-adv__panel {
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  }
+
+  .nt-adv__switches {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* --- Cuerpo -------------------------------------------------------------- */
