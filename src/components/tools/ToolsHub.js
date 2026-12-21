@@ -7,7 +7,6 @@ const NetworkToolsDialog = React.lazy(() => import('../NetworkToolsDialog'));
 
 const RECENT_STORAGE_KEY = 'nodeterm_tools_recent';
 const RECENT_MAX = 4;
-const FORENSICS_ID = 'forensics-dfir';
 
 const ALL_TOOLS = TOOL_CATEGORIES.flatMap(cat =>
   cat.tools.map(tool => ({
@@ -35,8 +34,8 @@ const readRecent = () => {
 };
 
 const initialToolId = (tabToolId) => {
-  if (tabToolId && tabToolId !== FORENSICS_ID && TOOLS_BY_ID[tabToolId]) return tabToolId;
-  const recent = readRecent().find(id => id !== FORENSICS_ID);
+  if (tabToolId && TOOLS_BY_ID[tabToolId]) return tabToolId;
+  const recent = readRecent()[0];
   return recent || 'ping';
 };
 
@@ -57,7 +56,7 @@ const ToolsHub = ({ tab, isActiveTab = true }) => {
 
   useEffect(() => {
     const next = tab?.toolId;
-    if (!next || next === FORENSICS_ID || !TOOLS_BY_ID[next] || next === selectedId) return;
+    if (!next || !TOOLS_BY_ID[next] || next === selectedId) return;
     setSelectedId(next);
     setActiveCategory(TOOLS_BY_ID[next].categoryId);
   }, [tab?.toolId, selectedId]);
@@ -72,10 +71,6 @@ const ToolsHub = ({ tab, isActiveTab = true }) => {
 
   const selectTool = useCallback((tool) => {
     remember(tool.id);
-    if (tool.id === FORENSICS_ID) {
-      window.dispatchEvent(new CustomEvent('open-forensics-tab', { detail: { mode: 'reuse' } }));
-      return;
-    }
     setSelectedId(tool.id);
     setActiveCategory(tool.categoryId);
     window.dispatchEvent(new CustomEvent('tools-hub:select', { detail: { toolId: tool.id } }));

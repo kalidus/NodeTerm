@@ -964,12 +964,6 @@ export const useGlobalAppEvents = ({
       const { toolId, toolLabel } = event.detail || {};
       if (!toolId) return;
       const mode = event.detail?.mode === 'new' ? 'new' : 'reuse';
-
-      // La herramienta forense tiene su propio tipo de pestaña
-      if (toolId === 'forensics-dfir') {
-        window.dispatchEvent(new CustomEvent('open-forensics-tab', { detail: { mode } }));
-        return;
-      }
       const label = toolLabel || toolId;
 
       const applyToolToTab = (tabKey) => {
