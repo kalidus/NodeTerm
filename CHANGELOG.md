@@ -22,6 +22,7 @@ y este proyecto adhiere a [Semantic Versioning](https://semver.org/spec/v2.0.0.h
 - Limpieza de avisos de arranque: iconos Font Awesome inexistentes, `console-message` y doble start de MCP.
 - `tar` 8.2.1 para el import Joplin y el empaquetado; el aviso high de tar 7 queda cerrado. El rebuild nativo usa `node-gyp` 13.2.0, compatible con tar 8.
 - El import Joplin rechaza enlaces simbólicos y hard links dentro del `.jex`.
+- Overrides de build para cerrar el `npm audit` completo: `css-what` 8.1, `css-select` 7, `htmlparser2` 12, `domutils` 4.1.2 y `minimatch` 11.0.26 donde el rango era 9 o 10.
 
 ## [1.8.3] - 2026-12-25
 
