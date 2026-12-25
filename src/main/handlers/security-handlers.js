@@ -190,7 +190,7 @@ function registerSecurityHandlers(dependencies) {
             try {
               await migrateMasterKeyCiphertext(config, vaultId, decrypted.plaintext);
             } catch (migErr) {
-              console.warn('⚠️ [Security] No se pudo migrar masterKey a safeStorage async:', migErr.message);
+              console.warn('⚠️ [Security] No se pudo reescribir masterKey a safeStorage compatible:', migErr.message);
             }
           }
           return decrypted.value;

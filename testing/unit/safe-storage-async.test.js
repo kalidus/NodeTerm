@@ -46,10 +46,66 @@ describe('safe-storage helper', () => {
     assert.equal(decrypted.result, 'clave');
   });
 
+  it('en KWallet cifra con la API síncrona compatible con 1.8.3', async () => {
+    const ss = {
+      getSelectedStorageBackend: () => 'kwallet6',
+      isAsyncEncryptionAvailable: async () => true,
+      isEncryptionAvailable: () => true,
+      encryptStringAsync: async () => {
+        throw new Error('no debe cifrar con la API async en KWallet');
+      },
+      encryptString: (value) => Buffer.from(`sync:${value}`),
+      decryptStringAsync: async () => {
+        throw new Error('Error while decrypting the ciphertext provided to safeStorage.decryptStringAsync.');
+      },
+      decryptString: (buf) => buf.toString().replace(/^sync:/, '')
+    };
+
+    const encrypted = await encryptSafeStorageString('vault', ss);
+    assert.equal(encrypted.toString(), 'sync:vault');
+    const decrypted = await decryptSafeStorageString(encrypted, ss);
+    assert.equal(decrypted.result, 'vault');
+    assert.equal(decrypted.shouldReEncrypt, false);
+  });
+
   it('en KWallet lee ciphertext síncrono si la API async no puede descifrarlo', async () => {
     const ss = {
+      getSelectedStorageBackend: () => 'kwallet6',
       isAsyncEncryptionAvailable: async () => true,
       encryptStringAsync: async (value) => Buffer.from(`async:${value}`),
+      decryptStringAsync: async () => {
+        throw new Error('Error while decrypting the ciphertext provided to safeStorage.decryptStringAsync.');
+      },
+      decryptString: (buf) => buf.toString().replace(/^sync:/, '')
+    };
+
+    const decrypted = await decryptSafeStorageString(Buffer.from('sync:legado'), ss);
+    assert.equal(decrypted.result, 'legado');
+    assert.equal(decrypted.shouldReEncrypt, false);
+  });
+
+  it('en KWallet marca reescritura si solo la API async puede leer el blob', async () => {
+    const ss = {
+      getSelectedStorageBackend: () => 'kwallet6',
+      isAsyncEncryptionAvailable: async () => true,
+      decryptStringAsync: async (buf) => ({
+        result: buf.toString().replace(/^async:/, ''),
+        shouldReEncrypt: false
+      }),
+      decryptString: () => {
+        throw new Error('Error while decrypting the ciphertext provided to safeStorage.decryptString.');
+      }
+    };
+
+    const decrypted = await decryptSafeStorageString(Buffer.from('async:migrado'), ss);
+    assert.equal(decrypted.result, 'migrado');
+    assert.equal(decrypted.shouldReEncrypt, true);
+  });
+
+  it('fuera de KWallet sigue migrando ciphertext síncrono a la API async', async () => {
+    const ss = {
+      getSelectedStorageBackend: () => 'gnome_libsecret',
+      isAsyncEncryptionAvailable: async () => true,
       decryptStringAsync: async () => {
         throw new Error('Error while decrypting the ciphertext provided to safeStorage.decryptStringAsync.');
       },

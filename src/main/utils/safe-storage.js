@@ -3,9 +3,11 @@
  * Electron 45 depreca las APIs síncronas; los tests siguen pudiendo
  * inyectar mocks con isEncryptionAvailable / encryptString / decryptString.
  *
- * En KDE/KWallet, decryptStringAsync no puede leer ciphertext escrito con
- * encryptString (claves distintas). Mientras Electron 45 conserve la API
- * síncrona, se usa como fallback y se marca shouldReEncrypt para migrar.
+ * En KDE/KWallet, la API async y la síncrona usan claves distintas
+ * (electron#55760). 1.8.3 solo puede leer ciphertext de encryptString.
+ * Mientras Electron 45 conserve esa API, en KWallet se cifra y se
+ * reescribe con el formato síncrono; el resto de plataformas sigue
+ * usando la API async.
  */
 
 function resolveSafeStorage(safeStorageImpl) {
@@ -20,6 +22,38 @@ function resolveSafeStorage(safeStorageImpl) {
 function isPermanentAsyncDecryptError(err) {
   const message = String((err && err.message) || err || '');
   return /Error while decrypting the ciphertext provided to safeStorage\.decryptStringAsync/i.test(message);
+}
+
+function isKWalletBackend(safeStorageImpl) {
+  const ss = resolveSafeStorage(safeStorageImpl);
+  if (!ss || typeof ss.getSelectedStorageBackend !== 'function') return false;
+  try {
+    const backend = String(ss.getSelectedStorageBackend() || '').toLowerCase();
+    return backend === 'kwallet' || backend === 'kwallet5' || backend === 'kwallet6';
+  } catch (_) {
+    return false;
+  }
+}
+
+function isSyncEncryptionAvailable(ss) {
+  if (!ss || typeof ss.encryptString !== 'function') return false;
+  if (typeof ss.isEncryptionAvailable === 'function') {
+    try {
+      return !!ss.isEncryptionAvailable();
+    } catch (_) {
+      return false;
+    }
+  }
+  return true;
+}
+
+function trySyncDecrypt(ss, buffer) {
+  if (!ss || typeof ss.decryptString !== 'function') return null;
+  try {
+    return ss.decryptString(buffer);
+  } catch (_) {
+    return null;
+  }
 }
 
 async function isSafeStorageEncryptionAvailable(safeStorageImpl) {
@@ -44,6 +78,9 @@ async function encryptSafeStorageString(plainText, safeStorageImpl) {
     throw new Error('safeStorage no disponible');
   }
   const value = String(plainText);
+  if (isKWalletBackend(ss) && isSyncEncryptionAvailable(ss)) {
+    return ss.encryptString(value);
+  }
   if (typeof ss.encryptStringAsync === 'function') {
     return ss.encryptStringAsync(value);
   }
@@ -56,23 +93,31 @@ async function decryptSafeStorageString(encrypted, safeStorageImpl) {
     throw new Error('safeStorage no disponible');
   }
   const buffer = Buffer.isBuffer(encrypted) ? encrypted : Buffer.from(encrypted);
+  const kwallet = isKWalletBackend(ss);
 
   if (typeof ss.decryptStringAsync === 'function') {
     try {
       const decrypted = await ss.decryptStringAsync(buffer);
+      let result;
+      let shouldReEncrypt = false;
       if (decrypted && typeof decrypted === 'object' && typeof decrypted.result === 'string') {
-        return {
-          result: decrypted.result,
-          shouldReEncrypt: !!decrypted.shouldReEncrypt
-        };
+        result = decrypted.result;
+        shouldReEncrypt = !!decrypted.shouldReEncrypt;
+      } else {
+        result = String(decrypted || '');
       }
-      return { result: String(decrypted || ''), shouldReEncrypt: false };
+      // Ciphertext escrito con encryptStringAsync: 1.8.3 no puede leerlo.
+      if (kwallet && typeof ss.decryptString === 'function' && trySyncDecrypt(ss, buffer) == null) {
+        shouldReEncrypt = true;
+      }
+      return { result, shouldReEncrypt };
     } catch (err) {
       if (!isPermanentAsyncDecryptError(err) || typeof ss.decryptString !== 'function') {
         throw err;
       }
       const result = ss.decryptString(buffer);
-      return { result, shouldReEncrypt: true };
+      // En KWallet el blob síncrono ya es el formato compatible; no migrar a async.
+      return { result, shouldReEncrypt: !kwallet };
     }
   }
 
@@ -85,5 +130,6 @@ async function decryptSafeStorageString(encrypted, safeStorageImpl) {
 module.exports = {
   isSafeStorageEncryptionAvailable,
   encryptSafeStorageString,
-  decryptSafeStorageString
+  decryptSafeStorageString,
+  isKWalletBackend
 };

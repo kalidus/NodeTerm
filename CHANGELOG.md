@@ -18,6 +18,7 @@ y este proyecto adhiere a [Semantic Versioning](https://semver.org/spec/v2.0.0.h
 - `react-icons` se mantiene en 5.6.0: 5.7 elimina `SiOpenai`.
 - `engines.node` admite Node 24 y 26; CI y `.nvmrc` siguen en Node 24.
 - `safeStorage` del proceso principal usa las APIs asíncronas de Electron 45, con migración de secretos antiguos en KWallet.
+- En KWallet se conserva el ciphertext síncrono de `safeStorage` para que NodeTerm 1.8.3 siga desbloqueando el vault sin pedir la clave.
 - Limpieza de avisos de arranque: iconos Font Awesome inexistentes, `console-message` y doble start de MCP.
 
 ## [1.8.3] - 2026-12-25
