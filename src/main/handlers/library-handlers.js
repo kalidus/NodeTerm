@@ -5,7 +5,7 @@
  * URLs que consume el visor se emiten como tokens opacos (library-access).
  */
 
-const { ipcMain, dialog, shell, clipboard, net, BrowserWindow } = require('electron');
+const { ipcMain, dialog, shell, clipboard, nativeImage, net, BrowserWindow } = require('electron');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -490,11 +490,18 @@ function registerLibraryHandlers() {
 
   /** Imagen del portapapeles del sistema (respaldo cuando el renderer no tiene permiso). */
   safeHandle('library:read-clipboard-image', guarded(async () => {
-    const image = clipboard.readImage();
-    if (!image || image.isEmpty()) {
-      return { success: false, error: 'Portapapeles sin imagen', code: 'EMPTY_CLIPBOARD' };
+    const items = await clipboard.read();
+    for (const item of items || []) {
+      const imageType = (item.types || []).find((type) => String(type).startsWith('image/'));
+      if (!imageType) continue;
+      const blob = await item.getType(imageType);
+      const buffer = Buffer.from(await blob.arrayBuffer());
+      if (!buffer.length) continue;
+      const image = nativeImage.createFromBuffer(buffer);
+      if (!image || image.isEmpty()) continue;
+      return { success: true, data: image.toPNG(), mime: 'image/png' };
     }
-    return { success: true, data: image.toPNG(), mime: 'image/png' };
+    return { success: false, error: 'Portapapeles sin imagen', code: 'EMPTY_CLIPBOARD' };
   }));
 
   // --- Mutaciones ---------------------------------------------------------

@@ -3,6 +3,11 @@ const path = require('path');
 const fs = require('fs');
 const { execFile, exec } = require('child_process');
 const { getNodeTermDataDir } = require('./file-utils');
+const {
+  isSafeStorageEncryptionAvailable,
+  encryptSafeStorageString,
+  decryptSafeStorageString
+} = require('./safe-storage');
 
 function getConfigDir() {
   return getNodeTermDataDir();
@@ -34,12 +39,18 @@ function writeJsonFile(filePath, data) {
   try { fs.chmodSync(filePath, 0o600); } catch (_) { /* win */ }
 }
 
-function readSecuritySecret(security, field) {
+async function readSecuritySecret(security, field) {
   if (!security || !field) return '';
   const encField = `${field}Encrypted`;
-  if (security[encField] && safeStorage && safeStorage.isEncryptionAvailable()) {
+  if (security[encField] && await isSafeStorageEncryptionAvailable(safeStorage)) {
     try {
-      return safeStorage.decryptString(Buffer.from(security[encField], 'base64')) || '';
+      const { result, shouldReEncrypt } = await decryptSafeStorageString(Buffer.from(security[encField], 'base64'), safeStorage);
+      if (shouldReEncrypt && result) {
+        await writeSecuritySecret(security, field, result);
+        security.updatedAt = new Date().toISOString();
+        writeJsonFile(getSecurityConfigPath(), security);
+      }
+      return result || '';
     } catch (e) {
       console.warn(`[AI-CLI] No se pudo descifrar ${field}:`, e?.message || e);
     }
@@ -47,7 +58,7 @@ function readSecuritySecret(security, field) {
   return typeof security[field] === 'string' ? security[field] : '';
 }
 
-function writeSecuritySecret(security, field, value) {
+async function writeSecuritySecret(security, field, value) {
   const encField = `${field}Encrypted`;
   const trimmed = typeof value === 'string' ? value.trim() : '';
   if (!trimmed) {
@@ -55,9 +66,10 @@ function writeSecuritySecret(security, field, value) {
     delete security[encField];
     return;
   }
-  if (safeStorage && safeStorage.isEncryptionAvailable()) {
+  if (await isSafeStorageEncryptionAvailable(safeStorage)) {
     try {
-      security[encField] = safeStorage.encryptString(trimmed).toString('base64');
+      const encrypted = await encryptSafeStorageString(trimmed, safeStorage);
+      security[encField] = encrypted.toString('base64');
       delete security[field];
       return;
     } catch (e) {
@@ -177,7 +189,7 @@ function createAiCliHandler(options) {
     });
   }
 
-  function getConfig() {
+  async function getConfig() {
     const config = readJsonFile(configFilePath());
     const security = securityKeyField ? readJsonFile(getSecurityConfigPath()) : {};
 
@@ -192,7 +204,7 @@ function createAiCliHandler(options) {
 
     if (securityKeyField && securityKeyOutputName) {
       // Main process (ClaudeProcessManager, etc.) necesita el secreto en claro
-      result[securityKeyOutputName] = readSecuritySecret(security, securityKeyField);
+      result[securityKeyOutputName] = await readSecuritySecret(security, securityKeyField);
     }
 
     return result;
@@ -223,7 +235,7 @@ function createAiCliHandler(options) {
   }
 
   async function findBinaryPath() {
-    const config = getConfig();
+    const config = await getConfig();
     const customPath = String(config.binaryPath || '').trim();
     if (customPath && fs.existsSync(customPath)) {
       return customPath;
@@ -392,7 +404,7 @@ function createAiCliHandler(options) {
 
   function registerHandlers() {
     ipcMain.handle(`${channelPrefix}:get-config`, async () => {
-      const config = getConfig();
+      const config = await getConfig();
       if (securityKeyOutputName && config[securityKeyOutputName]) {
         return {
           ...config,
@@ -427,7 +439,7 @@ function createAiCliHandler(options) {
 
         if (securityKeyField && typeof secValue === 'string' && secValue !== '********') {
           const security = readJsonFile(getSecurityConfigPath());
-          writeSecuritySecret(security, securityKeyField, secValue);
+          await writeSecuritySecret(security, securityKeyField, secValue);
           security.updatedAt = new Date().toISOString();
           writeJsonFile(getSecurityConfigPath(), security);
         }
@@ -440,7 +452,7 @@ function createAiCliHandler(options) {
 
     ipcMain.handle(`${channelPrefix}:validate-config`, async (event, payload = {}) => {
       const merged = {
-        ...getConfig(),
+        ...(await getConfig()),
         ...payload
       };
       return validateConfig(merged);

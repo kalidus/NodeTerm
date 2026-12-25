@@ -96,7 +96,7 @@ https://github.com/kalidus/NodeTerm/releases
 git clone https://github.com/kalidus/NodeTerm.git
 cd NodeTerm
 
-# Node.js 24 LTS recomendado (nvm: nvm install && nvm use)
+# Node.js 24 LTS recomendado (nvm: nvm install && nvm use). Node 26 también está permitido en desarrollo.
 # Linux (Arch/CachyOS): sudo pacman -S --needed base-devel python
 
 # Instalar dependencias (sin sudo)
@@ -132,7 +132,7 @@ Descargas e instaladores en **[GitHub Releases](https://github.com/kalidus/NodeT
 **Stack Tecnológico**
 ```
 Frontend:  React 19 + PrimeReact + Lucide / React Icons
-Backend:   Electron 40 + Node.js 24 LTS
+Backend:   Electron 45 + Node.js 24 LTS
 SSH/SFTP:  ssh2 + ssh2-promise
 RDP / VNC: IronRDP (WASM / Rust) + noVNC
 Terminal:  xterm.js 6.x + WebGL addon

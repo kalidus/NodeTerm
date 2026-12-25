@@ -1430,7 +1430,6 @@ class McpApiServer {
   start(port) {
     return new Promise((resolve, reject) => {
       if (this.server) {
-        console.warn('⚠️ [MCP-API] Servidor ya está corriendo');
         resolve({ success: true, port: this.port });
         return;
       }

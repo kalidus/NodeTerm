@@ -23,7 +23,9 @@ function initializeSystemServices(sshConnectionPool, sshConnections) {
   try {
     // Connection History Service
     ConnectionHistoryService = require('../services/ConnectionHistoryService');
-    ConnectionHistoryService.loadConnectionHistory();
+    ConnectionHistoryService.loadConnectionHistory().catch((error) => {
+      console.error('❌ [System Services] Error cargando historial:', error);
+    });
     
     // Stats worker: se arranca en el primer get-system-stats, no al boot
     StatsWorkerService = require('../services/StatsWorkerService');
@@ -52,14 +54,14 @@ function registerSystemServicesHandlers(dependencies) {
     if (!ConnectionHistoryService) {
       ConnectionHistoryService = require('../services/ConnectionHistoryService');
     }
-    return ConnectionHistoryService.getConnectionHistory();
+    return await ConnectionHistoryService.getConnectionHistory();
   });
   
   ipcMain.handle('add-connection-to-history', async (event, connection) => {
     if (!ConnectionHistoryService) {
       ConnectionHistoryService = require('../services/ConnectionHistoryService');
     }
-    ConnectionHistoryService.addToConnectionHistory(connection);
+    await ConnectionHistoryService.addToConnectionHistory(connection);
     return true;
   });
   
@@ -67,7 +69,7 @@ function registerSystemServicesHandlers(dependencies) {
     if (!ConnectionHistoryService) {
       ConnectionHistoryService = require('../services/ConnectionHistoryService');
     }
-    return ConnectionHistoryService.toggleFavoriteConnection(connectionId);
+    return await ConnectionHistoryService.toggleFavoriteConnection(connectionId);
   });
   
   // === System Stats Handler ===

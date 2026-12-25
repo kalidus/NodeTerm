@@ -3,6 +3,11 @@ const fs = require('fs');
 const os = require('os');
 const { app, safeStorage } = require('electron');
 const { normalizeSplashStyle } = require('./splash-styles');
+const {
+  isSafeStorageEncryptionAvailable,
+  encryptSafeStorageString,
+  decryptSafeStorageString
+} = require('./safe-storage');
 
 /**
  * Utilidades para manejo de archivos y rutas
@@ -187,11 +192,11 @@ function isLikelyJsonText(str) {
  * Cifrado con safeStorage (válido solo dentro del mismo userData / instancia primaria).
  * No usar para app-data.json compartido entre instancias.
  */
-function encryptStringSecurely(str) {
+async function encryptStringSecurely(str) {
   if (!str) return '';
-  if (safeStorage && safeStorage.isEncryptionAvailable()) {
+  if (await isSafeStorageEncryptionAvailable(safeStorage)) {
     try {
-      const encryptedBuffer = safeStorage.encryptString(str);
+      const encryptedBuffer = await encryptSafeStorageString(str, safeStorage);
       return APP_DATA_ENC_PREFIX + encryptedBuffer.toString('base64');
     } catch (err) {
       console.error('❌ [Security] Falló la encriptación de safeStorage:', err.message);
@@ -201,12 +206,12 @@ function encryptStringSecurely(str) {
   return str;
 }
 
-function decryptStringSecurely(str) {
-  if (!str) return '';
+async function decryptStringSecurelyDetailed(str) {
+  if (!str) return { plaintext: '', shouldReEncrypt: false };
   const trimmed = trimBom(str);
 
   if (isLikelyJsonText(trimmed)) {
-    return trimmed;
+    return { plaintext: trimmed, shouldReEncrypt: false };
   }
 
   let payload = trimmed;
@@ -214,16 +219,21 @@ function decryptStringSecurely(str) {
     payload = payload.slice(APP_DATA_ENC_PREFIX.length);
   }
 
-  if (safeStorage && safeStorage.isEncryptionAvailable()) {
+  if (await isSafeStorageEncryptionAvailable(safeStorage)) {
     const buffer = Buffer.from(payload, 'base64');
-    const decrypted = safeStorage.decryptString(buffer);
+    const { result: decrypted, shouldReEncrypt } = await decryptSafeStorageString(buffer, safeStorage);
     if (!isLikelyJsonText(decrypted)) {
       throw new Error('Contenido desencriptado no es JSON válido');
     }
-    return decrypted;
+    return { plaintext: decrypted, shouldReEncrypt: !!shouldReEncrypt };
   }
 
   throw new Error('No se pudo desencriptar con safeStorage');
+}
+
+async function decryptStringSecurely(str) {
+  const { plaintext } = await decryptStringSecurelyDetailed(str);
+  return plaintext;
 }
 
 /**
@@ -237,16 +247,16 @@ function serializeAppDataFile(data) {
 /**
  * Intenta descifrar formato legacy (safeStorage) — solo la instancia primaria puede hacerlo.
  */
-function decryptLegacySafeStoragePayload(trimmed) {
+async function decryptLegacySafeStoragePayload(trimmed) {
   let payload = trimmed;
   if (payload.startsWith(APP_DATA_ENC_PREFIX)) {
     payload = payload.slice(APP_DATA_ENC_PREFIX.length);
   }
-  if (!safeStorage || !safeStorage.isEncryptionAvailable()) {
+  if (!(await isSafeStorageEncryptionAvailable(safeStorage))) {
     throw new Error('safeStorage no disponible para formato legacy');
   }
   const buffer = Buffer.from(payload, 'base64');
-  const decrypted = safeStorage.decryptString(buffer);
+  const { result: decrypted } = await decryptSafeStorageString(buffer, safeStorage);
   if (!isLikelyJsonText(decrypted)) {
     throw new Error('Contenido legacy desencriptado no es JSON');
   }
@@ -260,7 +270,7 @@ function isAppDataPlainJson(raw) {
 /**
  * Lee y parsea app-data.json (JSON plano compartido; legacy safeStorage solo en instancia primaria).
  */
-function parseAppDataFileContent(raw) {
+async function parseAppDataFileContent(raw) {
   const trimmed = trimBom(raw);
   if (!trimmed) {
     throw new Error('app-data vacío');
@@ -277,7 +287,7 @@ function parseAppDataFileContent(raw) {
     );
   }
 
-  const plaintext = decryptLegacySafeStoragePayload(trimmed);
+  const plaintext = await decryptLegacySafeStoragePayload(trimmed);
   return JSON.parse(plaintext);
 }
 
@@ -520,6 +530,7 @@ module.exports = {
   migrateDataFromHomeDirAsync,
   encryptStringSecurely,
   decryptStringSecurely,
+  decryptStringSecurelyDetailed,
   serializeAppDataFile,
   parseAppDataFileContent,
   isAppDataPlainJson,

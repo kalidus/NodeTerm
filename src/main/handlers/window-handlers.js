@@ -101,13 +101,13 @@ Write-Host "SUCCESS HWND=${hwndAddress} preference=${preference} DwmRes=$res Set
   }
 }
 
-function applyWindowCornersOnStartup(win) {
+async function applyWindowCornersOnStartup(win) {
   try {
     const appDataPath = path.join(getNodeTermDataDir(), 'app-data.json');
     if (fs.existsSync(appDataPath)) {
       const raw = fs.readFileSync(appDataPath, 'utf8');
       const { parseAppDataFileContent } = require('../utils/file-utils');
-      const parsed = parseAppDataFileContent(raw);
+      const parsed = await parseAppDataFileContent(raw);
       if (parsed && parsed.ui_layout) {
         applyWindowCornersForLayout(win, parsed.ui_layout);
       }

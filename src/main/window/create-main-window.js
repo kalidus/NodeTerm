@@ -199,9 +199,9 @@ function createMainWindow(deps) {
   logTiming('BrowserWindow creado');
   // Diagnostico RDP: las lineas de linea de tiempo del renderer salen tambien en la terminal
   // del proceso main, junto a las del bridge, para ver las dos mitades con el mismo orden.
-  mainWindow.webContents.on('console-message', (event, level, message) => {
-    const text = typeof message === 'string' ? message : (event && event.message);
-    if (typeof text === 'string' && (text.includes('[RDP') || text.includes('[IronRDP'))) {
+  mainWindow.webContents.on('console-message', (details) => {
+    const text = details && typeof details.message === 'string' ? details.message : '';
+    if (text.includes('[RDP') || text.includes('[IronRDP')) {
       console.log(text);
     }
   });
@@ -508,12 +508,19 @@ function createMainWindow(deps) {
     closeSplash();
     if (mainWindow && !mainWindow.isDestroyed()) {
       const { applyWindowCornersOnStartup } = require('../handlers/window-handlers');
-      applyWindowCornersOnStartup(mainWindow);
-      if (initialBounds.isMaximized) {
-        try { mainWindow.maximize(); } catch (_) { }
-      }
-      mainWindow.show();
-      try { mainWindow.focus(); } catch (_) { }
+      const revealMainWindow = () => {
+        if (!mainWindow || mainWindow.isDestroyed()) return;
+        if (initialBounds.isMaximized) {
+          try { mainWindow.maximize(); } catch (_) { }
+        }
+        mainWindow.show();
+        try { mainWindow.focus(); } catch (_) { }
+      };
+      Promise.resolve(applyWindowCornersOnStartup(mainWindow))
+        .catch((err) => {
+          console.error('[WindowCorners] Error applying startup corners:', err);
+        })
+        .finally(revealMainWindow);
     }
 
     // 🚀 OPTIMIZACIÓN: Dejar respirar el hilo principal y el compositor (Wayland/X11)

@@ -15,7 +15,15 @@ const path = require('path');
 
 const REPO_ROOT = path.resolve(__dirname, '..');
 const STAMP_FILE = path.join(REPO_ROOT, 'node_modules', '.browser-import-native-electron.stamp');
-const NODE_FILE = path.join(REPO_ROOT, 'node_modules', 'better-sqlite3', 'build', 'Release', 'better_sqlite3.node');
+const SQLITE_ROOT = path.join(REPO_ROOT, 'node_modules', 'better-sqlite3');
+const NODE_FILE = path.join(SQLITE_ROOT, 'build', 'Release', 'better_sqlite3.node');
+
+function sqliteNativePath() {
+  if (fs.existsSync(NODE_FILE)) return NODE_FILE;
+  const prebuild = path.join(SQLITE_ROOT, 'prebuilds', `${process.platform}-${process.arch}.node`);
+  if (fs.existsSync(prebuild)) return prebuild;
+  return null;
+}
 const FORCE = process.argv.includes('--force');
 const IS_POSTINSTALL = process.env.npm_lifecycle_event === 'postinstall';
 
@@ -50,7 +58,7 @@ function getBuildStamp() {
 function isAlreadyBuiltForElectron() {
   if (FORCE) return false;
   const stamp = getBuildStamp();
-  if (!stamp || !fs.existsSync(NODE_FILE)) return false;
+  if (!stamp || !sqliteNativePath()) return false;
   try {
     return fs.readFileSync(STAMP_FILE, 'utf8').trim() === stamp;
   } catch {
@@ -76,7 +84,7 @@ function verifyLoadsInElectron() {
 }
 
 function finishFailed(output) {
-  const hasBinary = fs.existsSync(NODE_FILE);
+  const hasBinary = Boolean(sqliteNativePath());
   const locked = /EPERM|EBUSY|operation not permitted|cannot unlink/i.test(output);
 
   if (locked && hasBinary) {
@@ -120,14 +128,18 @@ if (IS_POSTINSTALL) {
 }
 
 const nativeModules = ['better-sqlite3'];
-try {
-  fs.accessSync(path.join(REPO_ROOT, 'node_modules', '@primno', 'dpapi'));
-  nativeModules.push('@primno/dpapi');
-} catch {
-  /* dpapi no instalado */
+if (process.platform === 'win32') {
+  try {
+    fs.accessSync(path.join(REPO_ROOT, 'node_modules', '@primno', 'dpapi'));
+    nativeModules.push('@primno/dpapi');
+  } catch {
+    /* dpapi no instalado */
+  }
 }
 
-const bin = path.join(REPO_ROOT, 'node_modules', '.bin', 'electron-rebuild.cmd');
+const isWin = process.platform === 'win32';
+const binName = isWin ? 'electron-rebuild.cmd' : 'electron-rebuild';
+const bin = path.join(REPO_ROOT, 'node_modules', '.bin', binName);
 // -o/--only: modulos concretos. -m/--module-dir es la ruta a node_modules, no el nombre del paquete.
 const rebuildArgs = ['-f', '-o', nativeModules.join(',')];
 const useNpx = !fs.existsSync(bin);
@@ -135,12 +147,12 @@ const useNpx = !fs.existsSync(bin);
 const result = spawnSync(
   useNpx ? 'npx' : bin,
   useNpx ? ['@electron/rebuild', ...rebuildArgs] : rebuildArgs,
-  { cwd: REPO_ROOT, shell: true, encoding: 'utf8' }
+  { cwd: REPO_ROOT, shell: isWin, encoding: 'utf8' }
 );
 
 const output = `${result.stdout || ''}${result.stderr || ''}`;
 
-if (result.status === 0 && fs.existsSync(NODE_FILE)) {
+if (result.status === 0 && sqliteNativePath()) {
   if (verifyLoadsInElectron()) {
     writeBuildStamp();
     log('Módulos nativos listos para Electron (importación desde navegador).');

@@ -329,7 +329,7 @@ let currentAutoClearSecret = null;
  * @param {Object} [clipboardImpl=clipboard] - Instancia de portapapeles (inyección para tests)
  * @returns {NodeJS.Timeout|null}
  */
-function setClipboardWithAutoClear(text, timeoutMs = 30000, clipboardImpl = clipboard) {
+async function setClipboardWithAutoClear(text, timeoutMs = 30000, clipboardImpl = clipboard) {
   if (text == null || text === '') return null;
   const str = String(text);
 
@@ -341,28 +341,31 @@ function setClipboardWithAutoClear(text, timeoutMs = 30000, clipboardImpl = clip
 
   currentAutoClearSecret = str;
   try {
-    clipboardImpl.writeText(str);
+    await Promise.resolve(clipboardImpl.writeText(str));
   } catch (err) {
     console.warn('[Clipboard] Error escribiendo al portapapeles:', err?.message || err);
   }
 
   const activeSecret = str;
   passwordAutoClearTimer = setTimeout(() => {
-    try {
-      if (clipboardImpl && typeof clipboardImpl.readText === 'function') {
-        const current = clipboardImpl.readText();
-        if (current === activeSecret) {
-          clipboardImpl.clear();
+    Promise.resolve()
+      .then(async () => {
+        if (clipboardImpl && typeof clipboardImpl.readText === 'function') {
+          const current = await Promise.resolve(clipboardImpl.readText());
+          if (current === activeSecret) {
+            await Promise.resolve(clipboardImpl.clear());
+          }
         }
-      }
-    } catch (err) {
-      console.warn('[Clipboard] Error limpiando portapapeles seguro:', err?.message || err);
-    } finally {
-      if (currentAutoClearSecret === activeSecret) {
-        passwordAutoClearTimer = null;
-        currentAutoClearSecret = null;
-      }
-    }
+      })
+      .catch((err) => {
+        console.warn('[Clipboard] Error limpiando portapapeles seguro:', err?.message || err);
+      })
+      .finally(() => {
+        if (currentAutoClearSecret === activeSecret) {
+          passwordAutoClearTimer = null;
+          currentAutoClearSecret = null;
+        }
+      });
   }, timeoutMs);
 
   if (passwordAutoClearTimer && typeof passwordAutoClearTimer.unref === 'function') {
@@ -1414,7 +1417,7 @@ function registerSystemMonitoringHandlers() {
             child.stdin.end();
             child.on('error', (err) => {
               console.error('Failed to start PowerShell process for Auto-Type:', err);
-              if (username) clipboard.writeText(username);
+              if (username) Promise.resolve(clipboard.writeText(username)).catch(() => {});
             });
           } else if (process.platform === 'darwin') {
             const escapeAppleScript = (str) => {
@@ -1439,14 +1442,14 @@ function registerSystemMonitoringHandlers() {
             child.on('close', (code) => {
               if (code !== 0) {
                 console.error(`osascript exited with code ${code}. Stderr: ${stderr}`);
-                if (username) clipboard.writeText(username);
+                if (username) Promise.resolve(clipboard.writeText(username)).catch(() => {});
               }
             });
             child.stdin.write(appleScript);
             child.stdin.end();
             child.on('error', (err) => {
               console.error('Failed to start osascript process for Auto-Type:', err);
-              if (username) clipboard.writeText(username);
+              if (username) Promise.resolve(clipboard.writeText(username)).catch(() => {});
             });
           } else if (process.platform === 'linux') {
             const escapeLinux = (str) => {
@@ -1465,7 +1468,7 @@ function registerSystemMonitoringHandlers() {
             const child = spawn('bash', ['-s']);
             child.on('error', (err) => {
               console.warn('Error executing Auto-Type via xdotool (¿está instalado xdotool?):', err);
-              if (username) clipboard.writeText(username);
+              if (username) Promise.resolve(clipboard.writeText(username)).catch(() => {});
             });
             child.stdin.write(bashCommand);
             child.stdin.end();
@@ -1473,7 +1476,7 @@ function registerSystemMonitoringHandlers() {
           return { ok: true, mode: 'legacy' };
         } else {
           // Modo por defecto seguro (H-12): Copia al portapapeles sin espera (0s delay) y auto-clear en 30s
-          setClipboardWithAutoClear(secretToCopy, autoClearSeconds * 1000);
+          await setClipboardWithAutoClear(secretToCopy, autoClearSeconds * 1000);
           return {
             ok: true,
             mode: 'clipboard',

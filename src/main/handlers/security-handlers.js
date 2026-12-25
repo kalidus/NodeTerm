@@ -7,6 +7,11 @@ const {
   parseAppDataFileContent
 } = require('../utils/file-utils');
 const { VAULT_SECURITY_VERSION } = require('../services/vault-security-migrations');
+const {
+  isSafeStorageEncryptionAvailable,
+  encryptSafeStorageString,
+  decryptSafeStorageString
+} = require('../utils/safe-storage');
 const { DEFAULT_VAULT_ID } = require('../../shared/vault-connection-trees');
 const {
   wipeAllVaultSidecarsOnDisk,
@@ -136,20 +141,31 @@ function applyVaultSecuritySlice(config, vaultId, slice) {
   config.vaults[vaultId] = prev;
 }
 
-function decryptMasterKeyValue(encryptedB64) {
-  if (!encryptedB64 || !safeStorage || !safeStorage.isEncryptionAvailable()) return null;
+async function decryptMasterKeyValue(encryptedB64) {
+  if (!encryptedB64 || !(await isSafeStorageEncryptionAvailable(safeStorage))) return null;
   try {
     const buffer = Buffer.from(encryptedB64, 'base64');
-    const decrypted = safeStorage.decryptString(buffer);
+    const { result: decrypted, shouldReEncrypt } = await decryptSafeStorageString(buffer, safeStorage);
+    let value;
     try {
-      return JSON.parse(decrypted);
+      value = JSON.parse(decrypted);
     } catch (_) {
-      return decrypted;
+      value = decrypted;
     }
+    return { value, plaintext: decrypted, shouldReEncrypt: !!shouldReEncrypt };
   } catch (decErr) {
     console.error('❌ [Security] Falló descifrado con safeStorage:', decErr.message);
     return null;
   }
+}
+
+async function migrateMasterKeyCiphertext(config, vaultId, plaintext) {
+  const encryptedBuffer = await encryptSafeStorageString(plaintext, safeStorage);
+  applyVaultSecuritySlice(config, vaultId, {
+    masterKeyEncrypted: encryptedBuffer.toString('base64'),
+    deleteMasterKey: false
+  });
+  writeSecurityConfig(config);
 }
 
 function registerSecurityHandlers(dependencies) {
@@ -168,17 +184,26 @@ function registerSecurityHandlers(dependencies) {
       }
 
       if (slice.masterKeyEncrypted) {
-        const decrypted = decryptMasterKeyValue(slice.masterKeyEncrypted);
-        if (decrypted != null) return decrypted;
+        const decrypted = await decryptMasterKeyValue(slice.masterKeyEncrypted);
+        if (decrypted != null) {
+          if (decrypted.shouldReEncrypt) {
+            try {
+              await migrateMasterKeyCiphertext(config, vaultId, decrypted.plaintext);
+            } catch (migErr) {
+              console.warn('⚠️ [Security] No se pudo migrar masterKey a safeStorage async:', migErr.message);
+            }
+          }
+          return decrypted.value;
+        }
       }
 
       if (slice.masterKey) {
-        if (!vaultId && safeStorage && safeStorage.isEncryptionAvailable()) {
+        if (!vaultId && await isSafeStorageEncryptionAvailable(safeStorage)) {
           try {
             const payloadStr = typeof slice.masterKey === 'string'
               ? slice.masterKey
               : JSON.stringify(slice.masterKey);
-            const encryptedBuffer = safeStorage.encryptString(payloadStr);
+            const encryptedBuffer = await encryptSafeStorageString(payloadStr, safeStorage);
             applyVaultSecuritySlice(config, null, {
               masterKeyEncrypted: encryptedBuffer.toString('base64'),
               deleteMasterKey: false
@@ -251,14 +276,14 @@ function registerSecurityHandlers(dependencies) {
         applyVaultSecuritySlice(config, vaultId, sliceUpdate);
       } else if (masterKey) {
         const payloadStr = typeof masterKey === 'string' ? masterKey : JSON.stringify(masterKey);
-        if (!safeStorage || !safeStorage.isEncryptionAvailable()) {
+        if (!(await isSafeStorageEncryptionAvailable(safeStorage))) {
           return {
             success: false,
             error: 'El sistema no permite cifrar la clave maestra (safeStorage no disponible). El vault sigue usable introduciendo la clave manualmente.'
           };
         }
         try {
-          const encryptedBuffer = safeStorage.encryptString(payloadStr);
+          const encryptedBuffer = await encryptSafeStorageString(payloadStr, safeStorage);
           sliceUpdate.masterKeyEncrypted = encryptedBuffer.toString('base64');
           sliceUpdate.deleteMasterKey = false;
           applyVaultSecuritySlice(config, vaultId, sliceUpdate);
@@ -385,7 +410,7 @@ function registerSecurityHandlers(dependencies) {
       if (fs.existsSync(appDataPath)) {
         try {
           const raw = fs.readFileSync(appDataPath, 'utf8');
-          const parsed = parseAppDataFileContent(raw) || {};
+          const parsed = (await parseAppDataFileContent(raw)) || {};
           const cleaned = stripVaultKeysFromObject(parsed, listAllVaultSidecarKeys(parsed));
           delete cleaned.nodeterm_vault_stamps;
           delete cleaned.documentManagerNodes;

@@ -6,7 +6,7 @@
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
-const { getNodeTermDataDir, encryptStringSecurely, decryptStringSecurely } = require('../utils/file-utils');
+const { getNodeTermDataDir, encryptStringSecurely, decryptStringSecurelyDetailed } = require('../utils/file-utils');
 
 let connectionHistory = {
   recent: [],
@@ -27,14 +27,17 @@ function sleepSync(ms) {
 }
 
 // Cargar historial de conexiones
-function loadConnectionHistory(retries = 3) {
+async function loadConnectionHistory(retries = 3) {
   try {
     const historyPath = path.join(getNodeTermDataDir(), 'connection_history.json');
     if (fs.existsSync(historyPath)) {
       const data = fs.readFileSync(historyPath, 'utf8');
       try {
-        const decrypted = decryptStringSecurely(data);
+        const { plaintext: decrypted, shouldReEncrypt } = await decryptStringSecurelyDetailed(data);
         connectionHistory = JSON.parse(decrypted);
+        if (shouldReEncrypt) {
+          await saveConnectionHistory();
+        }
       } catch (parseError) {
         console.warn('⚠️ Error parseando historial, archivo corrupto?', parseError);
         // Si el archivo está corrupto (vacío), mantener defaults
@@ -46,21 +49,21 @@ function loadConnectionHistory(retries = 3) {
     if (retries > 0 && (error.code === 'EBUSY' || error.code === 'EPERM')) {
       console.log(`Reintentando carga de historial... (${retries} restantes)`);
       sleepSync(100);
-      loadConnectionHistory(retries - 1);
+      await loadConnectionHistory(retries - 1);
     }
   }
 }
 
 let saveDebounceTimer = null;
 
-function saveConnectionHistory() {
+async function saveConnectionHistory() {
   try {
     const historyDir = getNodeTermDataDir();
     const historyPath = path.join(historyDir, 'connection_history.json');
     const tempPath = path.join(historyDir, `connection_history.${Date.now()}.tmp`);
 
     // Escritura atómica encriptada: escribir a temp, luego renombrar
-    const encrypted = encryptStringSecurely(JSON.stringify(connectionHistory, null, 2));
+    const encrypted = await encryptStringSecurely(JSON.stringify(connectionHistory, null, 2));
     fs.writeFileSync(tempPath, encrypted, 'utf8');
 
     // Retry rename loop
@@ -84,12 +87,14 @@ function debouncedSaveConnectionHistory(ms = 500) {
   if (saveDebounceTimer) clearTimeout(saveDebounceTimer);
   saveDebounceTimer = setTimeout(() => {
     saveDebounceTimer = null;
-    saveConnectionHistory();
+    saveConnectionHistory().catch((error) => {
+      console.error('Error guardando historial de conexiones:', error);
+    });
   }, ms);
 }
 
 // Agregar conexión al historial
-function addToConnectionHistory(connection) {
+async function addToConnectionHistory(connection) {
   const historyItem = {
     id: Date.now().toString(),
     name: connection.name || `${connection.username}@${connection.host}`,
@@ -112,19 +117,19 @@ function addToConnectionHistory(connection) {
   // Mantener solo las últimas 10 conexiones
   connectionHistory.recent = connectionHistory.recent.slice(0, 10);
 
-  saveConnectionHistory();
+  await saveConnectionHistory();
 }
 
 // Obtener historial de conexiones
-function getConnectionHistory() {
-  loadConnectionHistory();
+async function getConnectionHistory() {
+  await loadConnectionHistory();
   return connectionHistory;
 }
 
 // Alternar favorito
-function toggleFavoriteConnection(connectionId) {
+async function toggleFavoriteConnection(connectionId) {
   try {
-    loadConnectionHistory();
+    await loadConnectionHistory();
 
     // Buscar en recientes
     const recentIndex = connectionHistory.recent.findIndex(conn => conn.id === connectionId);
@@ -159,9 +164,9 @@ function toggleFavoriteConnection(connectionId) {
 }
 
 // Eliminar conexión del historial
-function removeFromHistory(connectionId) {
+async function removeFromHistory(connectionId) {
   try {
-    loadConnectionHistory();
+    await loadConnectionHistory();
 
     // Eliminar de recientes
     const beforeLength = connectionHistory.recent.length;

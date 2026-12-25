@@ -8,6 +8,18 @@ y este proyecto adhiere a [Semantic Versioning](https://semver.org/spec/v2.0.0.h
 
 ## [Unreleased]
 
+### Dependencias y runtime
+- Electron 45.8.0 (Chromium 156) en lugar de Electron 40, ya sin soporte. Se fija 45.8.0 porque 45.8.1 y 45.8.2 cierran el renderer con SIGTRAP al combinar `content-visibility` y container queries.
+- electron-builder 26.18.1, electron-updater 6.8.11 y rebuild nativo alineado con Electron 45.
+- better-sqlite3 13 (N-API) para poder cargar el addon en Electron 45.
+- Override de `node-abi` 4.45 para recompilar nativos contra Electron 45.
+- Portapapeles del proceso principal adaptado a la API asíncrona de Electron 44+.
+- Parches de seguridad y minors compatibles (DOMPurify, ws, systeminformation, TipTap, React 19.3, etc.).
+- `react-icons` se mantiene en 5.6.0: 5.7 elimina `SiOpenai`.
+- `engines.node` admite Node 24 y 26; CI y `.nvmrc` siguen en Node 24.
+- `safeStorage` del proceso principal usa las APIs asíncronas de Electron 45, con migración de secretos antiguos en KWallet.
+- Limpieza de avisos de arranque: iconos Font Awesome inexistentes, `console-message` y doble start de MCP.
+
 ## [1.8.3] - 2026-12-25
 
 ### UI y sistema de diseño

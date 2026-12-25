@@ -9,6 +9,11 @@
 const fs = require('fs');
 const path = require('path');
 const { redactDeep, redactText } = require('./redaction');
+const {
+  isSafeStorageEncryptionAvailable,
+  encryptSafeStorageString,
+  decryptSafeStorageString
+} = require('../../utils/safe-storage');
 
 const DEFAULT_SETTINGS = {
   baseUrl: 'http://localhost:11434/v1',
@@ -25,7 +30,7 @@ function settingsPath(baseDir) {
 function getSafeStorage() {
   try {
     const { safeStorage } = require('electron');
-    return safeStorage && safeStorage.isEncryptionAvailable() ? safeStorage : null;
+    return safeStorage || null;
   } catch (_) {
     return null;
   }
@@ -41,8 +46,15 @@ async function loadSettings(baseDir, { withSecret = false } = {}) {
   let apiKey = '';
   if (stored.apiKeyEnc) {
     const ss = getSafeStorage();
-    if (ss) {
-      try { apiKey = ss.decryptString(Buffer.from(stored.apiKeyEnc, 'base64')); } catch (_) { apiKey = ''; }
+    if (ss && await isSafeStorageEncryptionAvailable(ss)) {
+      try {
+        const { result, shouldReEncrypt } = await decryptSafeStorageString(Buffer.from(stored.apiKeyEnc, 'base64'), ss);
+        apiKey = result || '';
+        if (shouldReEncrypt && apiKey) {
+          stored.apiKeyEnc = (await encryptSafeStorageString(apiKey, ss)).toString('base64');
+          await fs.promises.writeFile(settingsPath(baseDir), JSON.stringify(stored, null, 2), 'utf8');
+        }
+      } catch (_) { apiKey = ''; }
     }
   }
   delete settings.apiKeyEnc;
@@ -67,8 +79,10 @@ async function saveSettings(baseDir, input = {}) {
   if (typeof input.apiKey === 'string') apiKey = input.apiKey;
   if (apiKey) {
     const ss = getSafeStorage();
-    if (!ss) throw new Error('El cifrado seguro del sistema no está disponible: no se puede guardar la API key');
-    stored.apiKeyEnc = ss.encryptString(apiKey).toString('base64');
+    if (!ss || !(await isSafeStorageEncryptionAvailable(ss))) {
+      throw new Error('El cifrado seguro del sistema no está disponible: no se puede guardar la API key');
+    }
+    stored.apiKeyEnc = (await encryptSafeStorageString(apiKey, ss)).toString('base64');
   }
   await fs.promises.mkdir(path.dirname(settingsPath(baseDir)), { recursive: true });
   await fs.promises.writeFile(settingsPath(baseDir), JSON.stringify(stored, null, 2), 'utf8');

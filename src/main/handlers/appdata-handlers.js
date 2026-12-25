@@ -63,13 +63,13 @@ function invalidateAppDataCache() {
   cachedStamp = 0;
 }
 
-function readAppDataFromDisk() {
+async function readAppDataFromDisk() {
   let parsed = null;
   const isSecondary = process.env.NODETERM_IS_SECONDARY_INSTANCE === 'true';
 
   if (fs.existsSync(APP_DATA_PATH)) {
     const raw = fs.readFileSync(APP_DATA_PATH, 'utf8');
-    parsed = parseAppDataFileContent(raw);
+    parsed = await parseAppDataFileContent(raw);
 
     let needsRewrite = false;
     if (parsed && parsed.nodeterm_master_key) {
@@ -122,12 +122,12 @@ function readAppDataFromDisk() {
   return parsed;
 }
 
-function getAppDataCached() {
+async function getAppDataCached() {
   const stamp = getContentStamp();
   if (cachedData && stamp && stamp === cachedStamp) {
     return cachedData;
   }
-  const parsed = readAppDataFromDisk();
+  const parsed = await readAppDataFromDisk();
   cachedData = parsed;
   cachedStamp = stamp || getContentStamp();
   return parsed;
@@ -265,7 +265,7 @@ function registerAppDataHandlers(dependencies) {
         if (!hasAppData && !hasVault) {
           return null;
         }
-        const settings = getAppDataCached() || {};
+        const settings = (await getAppDataCached()) || {};
         return { ...settings, _vaultStamps: getVaultSidecarStamps() };
       } catch (e) {
         invalidateAppDataCache();

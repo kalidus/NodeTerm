@@ -1,19 +1,19 @@
-const { ipcMain, clipboard } = require('electron');
+const { ipcMain, clipboard, ClipboardItem } = require('electron');
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
+const { pathToFileURL } = require('url');
 
-function createDropFilesBuffer(filePaths) {
-  const header = Buffer.alloc(20);
-  header.writeUInt32LE(20, 0); // pFiles offset = 20
-  header.writeUInt32LE(0, 4);  // pt.x = 0
-  header.writeUInt32LE(0, 8);  // pt.y = 0
-  header.writeUInt32LE(0, 12); // fNC = 0
-  header.writeUInt32LE(1, 16); // fWide = 1 (Unicode UTF-16LE)
+function filePathsToUriList(filePaths) {
+  return filePaths.map((filePath) => pathToFileURL(filePath).href).join('\r\n');
+}
 
-  const pathBuffers = filePaths.map(p => Buffer.from(p + '\0', 'utf16le'));
-  const listBuf = Buffer.concat([...pathBuffers, Buffer.from('\0', 'utf16le')]);
-  return Buffer.concat([header, listBuf]);
+async function writeClipboardFilePaths(filePaths) {
+  await clipboard.write([
+    new ClipboardItem({
+      'text/uri-list': filePathsToUriList(filePaths)
+    })
+  ]);
 }
 
 function safeHandle(channel, handler) {
@@ -46,8 +46,8 @@ function isSafeClipboardTempPath(filePath) {
 }
 
 function registerClipboardHandlers() {
-  safeHandle('clipboard:readText', (_event, opts) => {
-    const text = clipboard.readText();
+  safeHandle('clipboard:readText', async (_event, opts) => {
+    const text = await clipboard.readText();
     const max = opts && Number(opts.maxChars);
     if (Number.isFinite(max) && max >= 0 && typeof text === 'string' && text.length > max) {
       console.warn(`[Clipboard] Texto de ${text.length} caracteres no reenviado (tope ${max}).`);
@@ -56,14 +56,14 @@ function registerClipboardHandlers() {
     return text;
   });
 
-  safeHandle('clipboard:writeText', (event, text) => {
-    clipboard.writeText(text == null ? '' : String(text));
+  safeHandle('clipboard:writeText', async (event, text) => {
+    await clipboard.writeText(text == null ? '' : String(text));
     return true;
   });
 
-  safeHandle('clipboard:writeTextWithAutoClear', (event, { text, timeoutSeconds = 30 } = {}) => {
+  safeHandle('clipboard:writeTextWithAutoClear', async (event, { text, timeoutSeconds = 30 } = {}) => {
     const { setClipboardWithAutoClear } = require('./system-handlers');
-    setClipboardWithAutoClear(text == null ? '' : String(text), (timeoutSeconds || 30) * 1000);
+    await setClipboardWithAutoClear(text == null ? '' : String(text), (timeoutSeconds || 30) * 1000);
     return true;
   });
 
@@ -140,12 +140,8 @@ function registerClipboardHandlers() {
         return new Promise((resolve) => {
           execFile('powershell', ['-NoProfile', '-NonInteractive', '-Command', `Set-Clipboard -Path ${formattedPaths}`], { timeout: 4000 }, (err) => {
             if (err) {
-              console.warn('[Clipboard] Error ejecutando PowerShell Set-Clipboard, aplicando fallback CF_HDROP:', err);
-              try {
-                const dropFilesBuf = createDropFilesBuffer(filePaths);
-                clipboard.writeBuffer('CF_HDROP', dropFilesBuf);
-                clipboard.writeBuffer('FileNameW', Buffer.from(filePaths[0] + '\0', 'utf16le'));
-              } catch (_) {}
+              console.warn('[Clipboard] Error ejecutando PowerShell Set-Clipboard, aplicando fallback text/uri-list:', err);
+              writeClipboardFilePaths(filePaths).catch(() => {});
               resolve(false);
             } else {
               if (process.env.NODETERM_RDP_DEBUG === '1' || process.env.NODETERM_DEBUG === '1') {
@@ -156,7 +152,7 @@ function registerClipboardHandlers() {
           });
         });
       } else {
-        clipboard.writeBuffer('text/uri-list', Buffer.from(filePaths.map(p => `file://${p}`).join('\r\n')));
+        await writeClipboardFilePaths(filePaths);
         return true;
       }
     } catch (err) {

@@ -49,13 +49,13 @@ function buildClaudeArgs(config = {}) {
   return args;
 }
 
-function startClaudeSession(tabId, options = {}) {
+async function startClaudeSession(tabId, options = {}) {
   const { cols = 120, rows = 30 } = options;
 
   if (claudeProcesses[tabId]) return;
 
   try {
-    const config = typeof getClaudeConfig === 'function' ? getClaudeConfig() : {};
+    const config = typeof getClaudeConfig === 'function' ? await getClaudeConfig() : {};
     const { customPath, error, candidates } = resolveClaudeCandidates(config);
 
     if (error) {
