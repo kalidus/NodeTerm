@@ -8,6 +8,67 @@ y este proyecto adhiere a [Semantic Versioning](https://semver.org/spec/v2.0.0.h
 
 ## [Unreleased]
 
+## [1.8.3] - 2026-12-25
+
+### UI y sistema de diseño
+- Sistema de tokens `--nt-*`, iconos Lucide y rediseño de las sidebars de ajustes y herramientas.
+- Primitivas de ajustes; migración de 14 páginas y eliminación de CSS heredado.
+- Selectores de temas, terminal, barra de estado y usuarios unificados.
+- Shell, barra de estado, diálogos, estados vacíos y accesibilidad refinados.
+- El botón de TitleBar muestra u oculta la barra de pestañas.
+- Color de letra global en Tipografía de Interfaz.
+- Radios de menús y diálogos alineados al estilo activo; menús contextuales ya no se cortan por abajo.
+- Botones de diálogo unificados y aviso de salida al cerrar con sesiones abiertas.
+- Calculador CVSS alineado al tema oscuro de la UI.
+
+### Sidebar y favoritos
+- Rail colapsado unificado como activity bar; acento del tema en el estado activo.
+- Botón conectar en las filas del árbol; búsqueda rápida de conexiones.
+- Duplicar conexiones en carpeta principal, raíz o subcarpetas.
+- Crear carpetas y editar iconos en un solo diálogo.
+- Favoritos: iconos de carpeta, badges, smart folders, lanzar grupo, acciones al hover y drop en el rail.
+- Tema de árbol Protocolos con badges, guías curvas y conectores unificados.
+- Ajuste para no saltar al explorador remoto al conectar por SSH.
+- Rango de redimensionado más amplio; el ancho se reclampa al salir de fullscreen.
+
+### Contraseñas y Home
+- Preview de color, portapapeles inteligente, generador Diceware, historial y auditoría de salud del vault.
+- Ficha de detalle centrada; la lista ya no se abre sola.
+- Doble clic abre la pestaña de contraseña aunque Home esté activa.
+- Arrastre fluido de paneles; pestañas nuevas a la derecha de la activa.
+
+### Notas
+- Abrir notas en pestaña y acción desde Home.
+- Copiar formato tipo pincel en el editor.
+- El pegado hereda el color del tema; la IA respeta los apartados.
+- Las notas rápidas de la TitleBar se insertan en el grupo anidado.
+
+### SSH y terminal
+- Eco local predictivo con reconciliación del remoto; tecleo más instantáneo en LAN.
+- Caret estable en sesiones SSH y en TUIs de Antigravity, sin estrobo ni flash al Enter.
+- El completado con Tab ya no solapa letras.
+- Atlas WebGL se sana al reactivar pestañas keepWarm.
+
+### RDP
+- Progressive más fluido a 4K y selector Moderno / Progressive / Clásico.
+- Menos lag de arrastre Progressive, blit atómico al EndFrame y menos tearing.
+
+### Herramientas, red y forense
+- Catálogo de herramientas como índice a ancho completo.
+- Network tools: UI unificada, ejecución y opciones avanzadas (incluida Conectividad).
+- El análisis forense se abre en el hub como el resto de herramientas.
+- Status bar: preferir IPv4 y uptime en una sola unidad.
+
+### Wallix, sync y presets
+- Persistencia de ediciones en conexiones Wallix importadas.
+- Refresh: prune de conexiones borradas, actualización de duplicados, contraseñas y `rdpClientType`.
+- Backups de Nextcloud y `.nodeterm` incluyen herramientas y forense.
+- Preset Nord alineado a la apariencia actual; Pro Ocean usa layout de pestañas minimal.
+
+### Rendimiento
+- Panel de apariencia y sesiones embebidas fuera del primer paint.
+- Menos UI muerta y dependencias lazy fuera del bundle inicial.
+
 ## [1.8.2] - 2026-11-27
 
 ### Vaults
