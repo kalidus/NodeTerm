@@ -7,13 +7,31 @@ const { sanitizeHtml } = require('../utils/html-sanitize');
 
 class JoplinImportService {
   /**
-   * Rechaza entradas tar con path traversal (tar-slip).
+   * Rechaza entradas tar con path traversal (tar-slip) y enlaces.
+   * Un .jex de Joplin solo necesita archivos y directorios regulares.
    * @param {import('tar').ReadEntry} entry
    * @param {string} tempDir
    * @returns {boolean}
    */
   static isSafeTarEntry(entry, tempDir) {
+    const type = entry?.type || entry?.header?.type || '';
+    if (type === 'SymbolicLink' || type === 'Link') return false;
+
     const name = entry?.path || entry?.header?.path || '';
+    if (!JoplinImportService.isSafeTarPath(name, tempDir)) return false;
+
+    const linkpath = entry?.linkpath || entry?.header?.linkpath || '';
+    if (linkpath && !JoplinImportService.isSafeTarPath(linkpath, tempDir)) return false;
+
+    return true;
+  }
+
+  /**
+   * @param {string} name
+   * @param {string} tempDir
+   * @returns {boolean}
+   */
+  static isSafeTarPath(name, tempDir) {
     if (!name || typeof name !== 'string') return false;
     if (path.isAbsolute(name)) return false;
     if (name.includes('\0')) return false;
@@ -40,7 +58,7 @@ class JoplinImportService {
       tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'nodeterm-joplin-'));
 
       // 2. Extraer el archivo JEX (tar) con filtro anti tar-slip
-      await tar.x({
+      await tar.extract({
         file: filePath,
         cwd: tempDir,
         filter: (p, entry) => JoplinImportService.isSafeTarEntry(entry || { path: p }, tempDir)

@@ -20,6 +20,8 @@ y este proyecto adhiere a [Semantic Versioning](https://semver.org/spec/v2.0.0.h
 - `safeStorage` del proceso principal usa las APIs asíncronas de Electron 45, con migración de secretos antiguos en KWallet.
 - En KWallet se conserva el ciphertext síncrono de `safeStorage` para que NodeTerm 1.8.3 siga desbloqueando el vault sin pedir la clave.
 - Limpieza de avisos de arranque: iconos Font Awesome inexistentes, `console-message` y doble start de MCP.
+- `tar` 8.2.1 para el import Joplin y el empaquetado; el aviso high de tar 7 queda cerrado. El rebuild nativo usa `node-gyp` 13.2.0, compatible con tar 8.
+- El import Joplin rechaza enlaces simbólicos y hard links dentro del `.jex`.
 
 ## [1.8.3] - 2026-12-25
 
