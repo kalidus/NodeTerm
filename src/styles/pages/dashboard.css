@@ -35,15 +35,14 @@
   transition: none !important;
 }
 
-.home-panels-canvas.is-panel-dragging .home-panel,
-.home-panel.is-panel-dragging {
+.home-panels-canvas.is-panel-dragging .home-panel.react-draggable-dragging,
+.home-panel.react-draggable-dragging {
   will-change: transform;
 }
 
 .home-panels-canvas.is-panel-dragging .home-panel-body,
 .home-panel.is-panel-dragging .home-panel-body {
   pointer-events: none !important;
-  contain: paint;
 }
 
 .home-session-host .react-resizable-handle {

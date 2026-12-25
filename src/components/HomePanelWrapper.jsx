@@ -115,10 +115,13 @@ const HomePanelWrapper = ({
 }) => {
   const rndRef = useRef(null);
   const interactingRef = useRef(false);
+  const lastGestureEndAtRef = useRef(0);
   const liveBoxRef = useRef({ x: 0, y: 0, width: 400, height: 300 });
   const [internalMinimized, setInternalMinimized] = useState(false);
   // Cuando es true, no pasamos position/size a Rnd: el gesto lo lleva la librería sin pelear con React.
   const [gesturing, setGesturing] = useState(false);
+  // Clase visual del gesto; independiente de `gesturing` para poder redimensionar con size controlado.
+  const [gestureChrome, setGestureChrome] = useState(false);
 
   const {
     x = 0,
@@ -154,7 +157,7 @@ const HomePanelWrapper = ({
     return liveBoxRef.current;
   }, [width, height, isMinimized]);
 
-  const beginInteract = useCallback(() => {
+  const beginInteract = useCallback((uncontrolled = true) => {
     if (interactingRef.current) return;
     interactingRef.current = true;
     beginHomePanelGesture();
@@ -165,13 +168,18 @@ const HomePanelWrapper = ({
       height: isMinimized ? minimizedHeight : height
     });
     setDraggingClasses(rndElement(rndRef), true);
-    setGesturing(true);
+    setGestureChrome(true);
+    // El arrastre necesita Rnd no controlado para que React no pise el transform.
+    // En resize mantenemos size/position: pasarlos a undefined hace parpadear el panel.
+    if (uncontrolled) setGesturing(true);
   }, [rememberBox, x, y, width, height, isMinimized]);
 
   const endInteract = useCallback(() => {
     const fromUser = interactingRef.current;
     if (!fromUser) return false;
     interactingRef.current = false;
+    lastGestureEndAtRef.current = Date.now();
+    // Liberar el memo antes del commit: si no, el wrapper no acepta el size nuevo.
     endHomePanelGesture();
     setDraggingClasses(rndElement(rndRef), false);
     return true;
@@ -196,11 +204,13 @@ const HomePanelWrapper = ({
 
   const handlePointerUp = useCallback(() => {
     if (interactingRef.current) return;
+    // drag/resize stop ya persistio el z-index; un segundo bring-to-front recoloca el panel.
+    if (Date.now() - lastGestureEndAtRef.current < 80) return;
     persistZIndex();
   }, [persistZIndex]);
 
   const handleDragStart = useCallback(() => {
-    beginInteract();
+    beginInteract(true);
   }, [beginInteract]);
 
   const handleDrag = useCallback((_e, d) => {
@@ -217,11 +227,13 @@ const HomePanelWrapper = ({
     if (isMaximized) {
       endInteract();
       setGesturing(false);
+      setGestureChrome(false);
       return;
     }
     const fromUser = endInteract();
     if (!fromUser) {
       setGesturing(false);
+      setGestureChrome(false);
       return;
     }
     const next = rememberBox({
@@ -242,11 +254,12 @@ const HomePanelWrapper = ({
         });
       }
       setGesturing(false);
+      setGestureChrome(false);
     });
   }, [id, isMaximized, isMinimized, onDragEnd, onLayoutChange, panelState, persistZIndex, rememberBox, endInteract, width, height]);
 
   const handleResizeStart = useCallback(() => {
-    beginInteract();
+    beginInteract(false);
   }, [beginInteract]);
 
   const handleResize = useCallback((_e, _direction, ref, _delta, position) => {
@@ -263,6 +276,7 @@ const HomePanelWrapper = ({
     const fromUser = endInteract();
     if (isMaximized || isMinimized || !fromUser) {
       setGesturing(false);
+      setGestureChrome(false);
       return;
     }
     const next = rememberBox({
@@ -282,11 +296,8 @@ const HomePanelWrapper = ({
         });
       }
       setGesturing(false);
+      setGestureChrome(false);
     });
-
-    setTimeout(() => {
-      window.dispatchEvent(new Event('resize'));
-    }, 50);
   }, [id, isMaximized, isMinimized, onResizeEnd, onLayoutChange, panelState, persistZIndex, rememberBox, endInteract]);
 
   const handleMin = useCallback((e) => {
@@ -831,7 +842,7 @@ const HomePanelWrapper = ({
       }}
       onPointerDownCapture={raiseLocal}
       onPointerUp={handlePointerUp}
-      className={`home-panel home-panel-${id}${gesturing ? ' is-panel-dragging' : ''}`}
+      className={`home-panel home-panel-${id}${(gesturing || gestureChrome) ? ' is-panel-dragging' : ''}`}
     >
       <div
         className={`home-panel-frame ${terminalFrameStyle} ${isFramelessNonTerminal ? 'is-frameless-panel' : ''} ${isMaximized ? 'is-maximized' : ''} ${isMinimized ? 'is-minimized' : ''} ${className}`}
