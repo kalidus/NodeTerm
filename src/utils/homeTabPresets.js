@@ -3,7 +3,7 @@ import { SNAP_CONFIG, MINIMIZED_PANEL_HEIGHT } from './homeTabSnapping.js';
 import { ensureHomeWidgetLayout } from './homeWidgets.js';
 
 const USER_PRESETS_KEY = 'nodeterm_home_user_presets';
-const MONITOR_LAYOUTS_KEY = 'nodeterm_home_monitor_layouts';
+export const MONITOR_LAYOUTS_KEY = 'nodeterm_home_monitor_layouts';
 
 /**
  * Obtiene la clave de pantalla actual (resolucion + DPR).
@@ -202,6 +202,60 @@ export function getLayoutForDisplay(key, fallbackLayout) {
 
 export function getLayoutForCurrentDisplay(fallbackLayout) {
   return getLayoutForDisplay(getCurrentDisplayKey(), fallbackLayout);
+}
+
+function parseStoredHomeLayout(raw) {
+  if (!raw) return null;
+  try {
+    const parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;
+    return parsed && typeof parsed === 'object' ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * True si el layout tiene al menos un panel (ignora metadatos de canvas).
+ */
+export function hasConfiguredHomePanels(layout) {
+  if (!layout || typeof layout !== 'object') return false;
+  return Object.entries(layout).some(
+    ([id, value]) => id !== 'canvasWidth' && id !== 'canvasHeight' && value && typeof value === 'object'
+  );
+}
+
+/**
+ * Restaura el layout de paneles de Home.
+ * El layout global es la fuente de verdad del ultimo estado del usuario.
+ * El snapshot por monitor (o la clave legado sin DPR) solo se usa si no hay layout global.
+ *
+ * @returns {{ layout: Record<string, any>|null, source: 'global'|'monitor'|'none' }}
+ */
+export function resolveSavedHomePanelsLayout() {
+  try {
+    const saved = parseStoredHomeLayout(
+      typeof localStorage !== 'undefined'
+        ? localStorage.getItem(STORAGE_KEYS.HOME_TAB_PANELS_LAYOUT)
+        : null
+    );
+    if (hasConfiguredHomePanels(saved)) {
+      return {
+        layout: ensureRequiredHomeTerminal(saved),
+        source: 'global'
+      };
+    }
+
+    const monitorLayout = getLayoutForCurrentDisplay(null);
+    if (hasConfiguredHomePanels(monitorLayout)) {
+      return {
+        layout: monitorLayout,
+        source: 'monitor'
+      };
+    }
+  } catch (err) {
+    console.warn('[HomeTabPresets] Error al restaurar layout de paneles:', err);
+  }
+  return { layout: null, source: 'none' };
 }
 
 /**

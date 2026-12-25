@@ -20,6 +20,8 @@ import {
   clampHomeBackdropBlur,
   homeBackdropFilter
 } from '../utils/homeTabSync';
+import { persistSyncedSetting } from '../utils/persistSyncedSetting';
+import localStorageSyncService from '../services/LocalStorageSyncService';
 import {
   TERMINAL_FRAME_STYLE_OPTIONS,
   getCurrentHomeTabFrameStyle,
@@ -46,14 +48,13 @@ import {
   saveUserPreset,
   deleteUserPreset,
   getCurrentDisplayKey,
-  getLayoutForCurrentDisplay,
-  getLayoutForDisplay,
-  getMonitorLayoutsMap,
   saveLayoutForCurrentDisplay,
   saveLayoutForDisplay,
   ensureRequiredHomeTerminal,
   placeMasterKeySetupPanel,
-  buildFirstRunHomePanelsLayout
+  buildFirstRunHomePanelsLayout,
+  resolveSavedHomePanelsLayout,
+  MONITOR_LAYOUTS_KEY
 } from '../utils/homeTabPresets';
 import { ensureHomeWidgetLayout } from '../utils/homeWidgets';
 import { allocHomePanelZ } from '../utils/homePanelStack';
@@ -63,25 +64,6 @@ import { useHomeWallpaper } from '../utils/homeWallpaper';
 
 function layoutHasPanel(layout, panelId) {
   return !!(layout && layout[panelId] && typeof layout[panelId] === 'object');
-}
-
-function hasConfiguredPanels(layout) {
-  if (!layout || typeof layout !== 'object') return false;
-  return Object.entries(layout).some(
-    ([id, value]) => id !== 'canvasWidth' && id !== 'canvasHeight' && value && typeof value === 'object'
-  );
-}
-
-function monitorLayoutHasPanel(panelId) {
-  try {
-    const map = getMonitorLayoutsMap();
-    const key = getCurrentDisplayKey();
-    if (layoutHasPanel(map[key], panelId)) return true;
-    const legacy = String(key).split('@')[0];
-    return !!(legacy && layoutHasPanel(map[legacy], panelId));
-  } catch {
-    return false;
-  }
 }
 
 function placeIntroRecordingsPanel(layout, canvasW, canvasH) {
@@ -146,6 +128,35 @@ const computeDefaultPanelsLayout = (cWidth = (typeof window !== 'undefined' ? wi
     canvasHeight: h
   }, w, h);
 };
+
+function loadHomePanelsLayoutState({ needsMasterKeySetup = false, masterKey = null } = {}) {
+  const resolved = resolveSavedHomePanelsLayout();
+  if (!resolved.layout) {
+    return {
+      firstRun: true,
+      layout: buildFirstRunHomePanelsLayout(
+        typeof window !== 'undefined' ? window.innerWidth : 1200,
+        typeof window !== 'undefined' ? window.innerHeight : 800,
+        { showMasterKey: Boolean(needsMasterKeySetup && !masterKey) }
+      )
+    };
+  }
+
+  const saved = resolved.layout;
+  const defaults = computeDefaultPanelsLayout();
+  const introduceRecordings = !layoutHasPanel(saved, 'recordings');
+  const merged = { ...defaults, ...saved };
+  const canvas = getLayoutCanvasSize(merged) || getLayoutCanvasSize(saved);
+  const canvasW = canvas?.width || defaults.canvasWidth;
+  const canvasH = canvas?.height || defaults.canvasHeight;
+  let loaded = ensureRequiredHomeTerminal(
+    ensureHomeWidgetLayout(merged, canvasW, canvasH)
+  );
+  if (introduceRecordings) {
+    loaded = placeIntroRecordingsPanel(loaded, loaded.canvasWidth || canvasW, loaded.canvasHeight || canvasH);
+  }
+  return { firstRun: false, layout: loaded };
+}
 
 const MINIMIZED_PANEL_HEIGHT = SNAP_MINIMIZED_HEIGHT;
 
@@ -566,44 +577,19 @@ const HomeTab = ({
     measured: false
   });
 
-  // Estado modular para paneles arrastrables y redimensionables con memoria por monitor
+  // Estado modular para paneles arrastrables y redimensionables.
+  // El layout global es la fuente de verdad; el canvas actual solo escala la vista.
   const authoredLayoutRef = useRef(null);
   const isFreshFirstRunLayoutRef = useRef(false);
+  const layoutUserEditedRef = useRef(false);
+  const bootHadSavedLayoutRef = useRef(false);
   const [panelsLayout, setPanelsLayout] = useState(() => {
     try {
-      const savedRaw = localStorage.getItem(STORAGE_KEYS.HOME_TAB_PANELS_LAYOUT);
-      const saved = savedRaw ? JSON.parse(savedRaw) : null;
-      const savedMonitorLayout = getLayoutForCurrentDisplay(null);
-      const hasSavedLayout = hasConfiguredPanels(saved) || hasConfiguredPanels(savedMonitorLayout);
-      if (!hasSavedLayout) {
-        isFreshFirstRunLayoutRef.current = true;
-        const firstRun = buildFirstRunHomePanelsLayout(
-          typeof window !== 'undefined' ? window.innerWidth : 1200,
-          typeof window !== 'undefined' ? window.innerHeight : 800,
-          { showMasterKey: Boolean(needsMasterKeySetup && !masterKey) }
-        );
-        authoredLayoutRef.current = firstRun;
-        return firstRun;
-      }
-
-      const defaults = computeDefaultPanelsLayout();
-      const introduceRecordings = !layoutHasPanel(saved, 'recordings') && !monitorLayoutHasPanel('recordings');
-      const base = saved ? { ...defaults, ...saved } : defaults;
-      const displayLayout = savedMonitorLayout || base;
-      const merged = preserveShowingPanels(base, { ...defaults, ...displayLayout });
-      const canvas = getLayoutCanvasSize(merged)
-        || getLayoutCanvasSize(saved)
-        || getLayoutCanvasSize(displayLayout);
-      const canvasW = canvas?.width || defaults.canvasWidth;
-      const canvasH = canvas?.height || defaults.canvasHeight;
-      let loaded = ensureRequiredHomeTerminal(
-        ensureHomeWidgetLayout(merged, canvasW, canvasH)
-      );
-      if (introduceRecordings) {
-        loaded = placeIntroRecordingsPanel(loaded, loaded.canvasWidth || canvasW, loaded.canvasHeight || canvasH);
-      }
-      authoredLayoutRef.current = loaded;
-      return loaded;
+      const loadedState = loadHomePanelsLayoutState({ needsMasterKeySetup, masterKey });
+      isFreshFirstRunLayoutRef.current = loadedState.firstRun;
+      bootHadSavedLayoutRef.current = !loadedState.firstRun;
+      authoredLayoutRef.current = loadedState.layout;
+      return loadedState.layout;
     } catch (e) {
       console.warn('Failed to parse saved home panels layout:', e);
     }
@@ -615,6 +601,7 @@ const HomeTab = ({
         )
       : computeDefaultPanelsLayout();
     authoredLayoutRef.current = fallback;
+    isFreshFirstRunLayoutRef.current = Boolean(needsMasterKeySetup && !masterKey);
     return fallback;
   });
 
@@ -660,9 +647,20 @@ const HomeTab = ({
   const persistPanelsLayoutNow = useCallback((layout) => {
     if (!layout) return;
     try {
+      if (!layoutUserEditedRef.current) {
+        const syncReady = localStorageSyncService.isSyncReady();
+        if (!syncReady) return;
+        if (isFreshFirstRunLayoutRef.current && resolveSavedHomePanelsLayout().layout) {
+          return;
+        }
+      }
       const safe = ensureRequiredHomeTerminal(layout);
-      localStorage.setItem(STORAGE_KEYS.HOME_TAB_PANELS_LAYOUT, JSON.stringify(safe));
+      persistSyncedSetting(STORAGE_KEYS.HOME_TAB_PANELS_LAYOUT, JSON.stringify(safe));
       saveLayoutForCurrentDisplay(safe);
+      const monitorRaw = localStorage.getItem(MONITOR_LAYOUTS_KEY);
+      if (monitorRaw) {
+        persistSyncedSetting(MONITOR_LAYOUTS_KEY, monitorRaw);
+      }
     } catch (err) {
       console.error('Error saving home panels layout:', err);
     }
@@ -708,8 +706,11 @@ const HomeTab = ({
     height: containerHeight > 100 ? containerHeight : (mainAreaRef.current?.offsetHeight || window.innerHeight)
   }), [containerWidth, containerHeight]);
 
-  const commitAuthoredLayout = useCallback((layout) => {
-    isFreshFirstRunLayoutRef.current = false;
+  const commitAuthoredLayout = useCallback((layout, { userEdit = true } = {}) => {
+    if (userEdit) {
+      layoutUserEditedRef.current = true;
+      isFreshFirstRunLayoutRef.current = false;
+    }
     const w = mainAreaRef.current?.offsetWidth || (containerWidth > 100 ? containerWidth : 0);
     const h = mainAreaRef.current?.offsetHeight || (containerHeight > 100 ? containerHeight : 0);
     const authored = attachCanvasSize(
@@ -733,6 +734,88 @@ const HomeTab = ({
       )
     );
   }, []);
+
+  const rehydratePanelsLayoutFromStorage = useCallback((event) => {
+    if (layoutUserEditedRef.current) return;
+
+    const syncKeys = Array.isArray(event?.detail?.keys) ? event.detail.keys : null;
+    const importedHomeLayout = Boolean(
+      syncKeys && syncKeys.some((key) => (
+        key === STORAGE_KEYS.HOME_TAB_PANELS_LAYOUT || key === MONITOR_LAYOUTS_KEY
+      ))
+    );
+    // settings-updated genérico (tema, apariencia, etc.) no debe recolocar paneles.
+    if (event?.type === 'settings-updated' && !importedHomeLayout) return;
+    // Si el arranque ya tenia layout en localStorage, el sync diferido no debe reaplicarlo.
+    if (
+      event?.type !== 'settings-updated'
+      && bootHadSavedLayoutRef.current
+      && !isFreshFirstRunLayoutRef.current
+    ) {
+      return;
+    }
+
+    let loadedState;
+    try {
+      loadedState = loadHomePanelsLayoutState({ needsMasterKeySetup, masterKey });
+    } catch (e) {
+      console.warn('Failed to rehydrate home panels layout:', e);
+      return;
+    }
+    if (loadedState.firstRun) return;
+
+    try {
+      if (JSON.stringify(authoredLayoutRef.current) === JSON.stringify(loadedState.layout)) {
+        isFreshFirstRunLayoutRef.current = false;
+        bootHadSavedLayoutRef.current = true;
+        return;
+      }
+    } catch {
+      // Si no se puede comparar, aplicar el layout cargado.
+    }
+
+    isFreshFirstRunLayoutRef.current = false;
+    bootHadSavedLayoutRef.current = true;
+    authoredLayoutRef.current = loadedState.layout;
+    const w = mainAreaRef.current?.offsetWidth || 0;
+    const h = mainAreaRef.current?.offsetHeight || 0;
+    if (w > 100 && h > 100) {
+      const scaled = scaleAuthoredToCanvas(w, h);
+      beginLayoutSync();
+      setPanelsLayout(scaled || loadedState.layout);
+    } else {
+      beginLayoutSync();
+      setPanelsLayout(loadedState.layout);
+    }
+    if (
+      needsUnlock
+      && !masterKey
+      && !unlockDismissedRef.current
+      && !panelsLayoutRef.current?.unlock?.visible
+    ) {
+      window.dispatchEvent(new Event('focus-vault-unlock'));
+    }
+    if (
+      needsMasterKeySetup
+      && !masterKey
+      && !masterKeySetupDismissedRef.current
+      && !panelsLayoutRef.current?.masterKey?.visible
+    ) {
+      window.dispatchEvent(new Event('focus-master-key-setup'));
+    }
+  }, [needsMasterKeySetup, masterKey, needsUnlock, scaleAuthoredToCanvas, beginLayoutSync]);
+
+  useEffect(() => {
+    window.addEventListener('localstorage-sync-ready', rehydratePanelsLayoutFromStorage);
+    window.addEventListener('settings-updated', rehydratePanelsLayoutFromStorage);
+    if (localStorageSyncService.isSyncReady()) {
+      rehydratePanelsLayoutFromStorage();
+    }
+    return () => {
+      window.removeEventListener('localstorage-sync-ready', rehydratePanelsLayoutFromStorage);
+      window.removeEventListener('settings-updated', rehydratePanelsLayoutFromStorage);
+    };
+  }, [rehydratePanelsLayoutFromStorage]);
 
   const canvasSizeGetterRef = useRef(getCanvasSize);
   canvasSizeGetterRef.current = getCanvasSize;
@@ -895,6 +978,8 @@ const HomeTab = ({
       const next = { ...prev, [panelId]: { ...current, zIndex: nextZ } };
       const authored = authoredLayoutRef.current;
       if (authored && authored[panelId]) {
+        layoutUserEditedRef.current = true;
+        isFreshFirstRunLayoutRef.current = false;
         const authoredNext = {
           ...authored,
           [panelId]: { ...authored[panelId], zIndex: nextZ }
@@ -1044,7 +1129,7 @@ const HomeTab = ({
           || Number(cur.width) < 460
           || Number(cur.height) < minDesiredH;
         if (cur?.visible && !needsResize) return prev;
-        return commitAuthoredLayout(placeMasterKeySetupPanel(prev, w, h));
+        return commitAuthoredLayout(placeMasterKeySetupPanel(prev, w, h), { userEdit: false });
       });
     };
 
@@ -1079,11 +1164,11 @@ const HomeTab = ({
           return commitAuthoredLayout({
             ...prev,
             unlock: { ...cur, visible: true, zIndex: z, isMinimized: false }
-          });
+          }, { userEdit: false });
         }
         const w = mainAreaRef.current?.offsetWidth || prev.canvasWidth || 1200;
         const h = mainAreaRef.current?.offsetHeight || prev.canvasHeight || 800;
-        return commitAuthoredLayout(placeUnlockPanel(prev, w, h, z));
+        return commitAuthoredLayout(placeUnlockPanel(prev, w, h, z), { userEdit: false });
       });
     };
 
