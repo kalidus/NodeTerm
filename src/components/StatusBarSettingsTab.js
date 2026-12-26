@@ -274,7 +274,7 @@ const StatusBarSettingsTab = ({
       case 'host':
         return (
           <div key="host" className="nt-statusbar-preview__item">
-            <Icon name="Terminal" size={12} style={{ color: previewColors.iconColor }} />
+            <Icon name="Terminal" size="1em" style={{ color: previewColors.iconColor }} />
             <span>{hostnames[activePreviewTab]}</span>
           </div>
         );
@@ -306,9 +306,9 @@ const StatusBarSettingsTab = ({
       case 'network':
         return (
           <div key="network" className="nt-statusbar-preview__item">
-            <Icon name="ArrowDown" size={11} style={{ color: previewColors.networkDownColor }} />
+            <Icon name="ArrowDown" size="1em" style={{ color: previewColors.networkDownColor }} />
             <span>1.2 MB/s</span>
-            <Icon name="ArrowUp" size={11} style={{ color: previewColors.networkUpColor }} />
+            <Icon name="ArrowUp" size="1em" style={{ color: previewColors.networkUpColor }} />
             <span>256 KB/s</span>
           </div>
         );
@@ -329,14 +329,14 @@ const StatusBarSettingsTab = ({
       case 'uptime':
         return (
           <div key="uptime" className="nt-statusbar-preview__item">
-            <Icon name="Clock" size={11} style={{ color: previewColors.iconColor }} />
+            <Icon name="Clock" size="1em" style={{ color: previewColors.iconColor }} />
             <span>3d</span>
           </div>
         );
       case 'ip':
         return (
           <div key="ip" className="nt-statusbar-preview__item">
-            <Icon name="Server" size={11} style={{ color: previewColors.iconColor }} />
+            <Icon name="Server" size="1em" style={{ color: previewColors.iconColor }} />
             <span>192.168.1.100</span>
           </div>
         );

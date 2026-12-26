@@ -336,7 +336,7 @@ export function createStatusBarItemRenderers(ctx) {
         aria-label="Temas y opciones de barra de estado"
         onClick={(e) => op.current.toggle(e)}
       >
-        <Icon name="SlidersHorizontal" size={13} />
+        <Icon name="SlidersHorizontal" size="1.1em" />
       </button>
     )
   };

@@ -8,6 +8,9 @@ y este proyecto adhiere a [Semantic Versioning](https://semver.org/spec/v2.0.0.h
 
 ## [Unreleased]
 
+### UI
+- La letra, los iconos y la vista previa de la barra de estado escalan con la altura elegida.
+
 ### Dependencias y runtime
 - Electron 45.8.0 (Chromium 156) en lugar de Electron 40, ya sin soporte. Se fija 45.8.0 porque 45.8.1 y 45.8.2 cierran el renderer con SIGTRAP al combinar `content-visibility` y container queries.
 - electron-builder 26.18.1, electron-updater 6.8.11 y rebuild nativo alineado con Electron 45.

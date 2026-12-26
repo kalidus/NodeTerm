@@ -11,6 +11,9 @@
   border: none !important;
   border-top: 1px solid var(--statusbar-border, var(--ui-statusbar-border, var(--nt-color-border))) !important;
   height: var(--statusbar-height, 28px) !important;
+  min-height: var(--statusbar-height, 28px) !important;
+  flex-shrink: 0;
+  --statusbar-font-size: calc(var(--statusbar-height, 32px) * 0.375);
   font-family: var(--nt-font-ui, var(--ui-font-family, system-ui, -apple-system, sans-serif)) !important;
   font-variant-numeric: tabular-nums;
   container-type: inline-size;
@@ -33,7 +36,8 @@
   align-items: center;
   flex-wrap: nowrap;
   white-space: nowrap;
-  font-size: clamp(10.5px, 1.05cqi, 12px);
+  /* Sigue la altura elegida. El desborde horizontal lo resuelve el fitScale de StatusBar. */
+  font-size: clamp(9px, var(--statusbar-font-size, 12px), 18px);
   gap: 1.05em;
 }
 
@@ -123,6 +127,13 @@
   display: inline-flex;
   align-items: center;
   color: var(--statusbar-icon-color, inherit) !important;
+}
+
+.status-bar-icon svg,
+.status-bar-section > svg,
+.status-bar-settings-btn svg {
+  width: 1em;
+  height: 1em;
 }
 
 .status-bar-icon.cpu {
