@@ -142,7 +142,7 @@ const baseIconThemeMeta = [
   },
   {
     "id": "glass",
-    "name": "Glassmorphism"
+    "name": "Glass"
   },
   {
     "id": "acrylic",

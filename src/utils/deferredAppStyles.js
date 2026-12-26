@@ -6,7 +6,6 @@
 
 const LAYOUT_LOADERS = {
   default: () => import('../styles/layout/default.css'),
-  'modern-custom': () => import('../styles/layout/modern-custom.css'),
   cyberpunk: () => import('../styles/layout/cyberpunk.css'),
   'unified-rounded': () => import('../styles/layout/unified-rounded.css'),
   'unified-app-rounded': () => import('../styles/layout/unified-app-rounded.css'),

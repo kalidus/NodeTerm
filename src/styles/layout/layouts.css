@@ -46,20 +46,20 @@
 }
 
 /* Titlebar: color del tema en todos los estilos de apariencia */
-body:is(.layout-default, .layout-modern-custom, .layout-cyberpunk, .layout-unified, .layout-unified-rounded, .layout-unified-app-rounded) .title-bar {
+body:is(.layout-default, .layout-cyberpunk, .layout-unified, .layout-unified-rounded, .layout-unified-app-rounded) .title-bar {
   background: var(--ui-titlebar-accent, var(--ui-chrome-header-bg, var(--ui-sidebar-bg, #0e1116))) !important;
 }
 
-body:is(.layout-default, .layout-modern-custom, .layout-cyberpunk, .layout-unified, .layout-unified-rounded, .layout-unified-app-rounded) .title-bar svg:not(.nt-icon):not([fill="none"]),
-body:is(.layout-default, .layout-modern-custom, .layout-cyberpunk, .layout-unified, .layout-unified-rounded, .layout-unified-app-rounded) .title-bar .title-cursor-blink {
+body:is(.layout-default, .layout-cyberpunk, .layout-unified, .layout-unified-rounded, .layout-unified-app-rounded) .title-bar svg:not(.nt-icon):not([fill="none"]),
+body:is(.layout-default, .layout-cyberpunk, .layout-unified, .layout-unified-rounded, .layout-unified-app-rounded) .title-bar .title-cursor-blink {
   fill: var(--ui-titlebar-text, var(--ui-sidebar-text, rgba(255, 255, 255, 0.85))) !important;
 }
 
-body:is(.layout-default, .layout-modern-custom, .layout-cyberpunk, .layout-unified, .layout-unified-rounded, .layout-unified-app-rounded) :is(.title-bar, .title-bar span, .title-bar svg, .title-bar .title-cursor-blink) {
+body:is(.layout-default, .layout-cyberpunk, .layout-unified, .layout-unified-rounded, .layout-unified-app-rounded) :is(.title-bar, .title-bar span, .title-bar svg, .title-bar .title-cursor-blink) {
   color: var(--ui-titlebar-text, var(--ui-sidebar-text, rgba(255, 255, 255, 0.85))) !important;
 }
 
-body:is(.layout-default, .layout-modern-custom, .layout-cyberpunk, .layout-unified, .layout-unified-rounded, .layout-unified-app-rounded) .title-bar svg path {
+body:is(.layout-default, .layout-cyberpunk, .layout-unified, .layout-unified-rounded, .layout-unified-app-rounded) .title-bar svg path {
   stroke: var(--ui-titlebar-text, var(--ui-sidebar-text, rgba(255, 255, 255, 0.85))) !important;
 }
 
@@ -147,15 +147,15 @@ html[data-custom-titlebar="true"] .title-bar[data-animation] {
   background: var(--ui-titlebar-accent) !important;
 }
 
-html[data-custom-titlebar="true"] body:is(.layout-default, .layout-modern-custom, .layout-cyberpunk, .layout-unified, .layout-unified-rounded, .layout-unified-app-rounded) :is(.title-bar svg:not(.nt-icon):not([fill="none"]), .title-bar .title-cursor-blink) {
+html[data-custom-titlebar="true"] body:is(.layout-default, .layout-cyberpunk, .layout-unified, .layout-unified-rounded, .layout-unified-app-rounded) :is(.title-bar svg:not(.nt-icon):not([fill="none"]), .title-bar .title-cursor-blink) {
   fill: var(--ui-titlebar-text) !important;
 }
 
-html[data-custom-titlebar="true"] body:is(.layout-default, .layout-modern-custom, .layout-cyberpunk, .layout-unified, .layout-unified-rounded, .layout-unified-app-rounded) :is(.title-bar, .title-bar span, .title-bar svg, .title-bar .title-cursor-blink) {
+html[data-custom-titlebar="true"] body:is(.layout-default, .layout-cyberpunk, .layout-unified, .layout-unified-rounded, .layout-unified-app-rounded) :is(.title-bar, .title-bar span, .title-bar svg, .title-bar .title-cursor-blink) {
   color: var(--ui-titlebar-text) !important;
 }
 
-html[data-custom-titlebar="true"] body:is(.layout-default, .layout-modern-custom, .layout-cyberpunk, .layout-unified, .layout-unified-rounded, .layout-unified-app-rounded) .title-bar svg path {
+html[data-custom-titlebar="true"] body:is(.layout-default, .layout-cyberpunk, .layout-unified, .layout-unified-rounded, .layout-unified-app-rounded) .title-bar svg path {
   stroke: var(--ui-titlebar-text) !important;
 }
 
@@ -221,7 +221,7 @@ body:is(.layout-unified, .layout-unified-rounded, .layout-unified-app-rounded) .
 }
 
 /* Session explorer: user typography (high specificity for layout-unified) */
-html body:is(.layout-default, .layout-modern-custom, .layout-cyberpunk, .layout-unified, .layout-unified-rounded, .layout-unified-app-rounded) :is(
+html body:is(.layout-default, .layout-cyberpunk, .layout-unified, .layout-unified-rounded, .layout-unified-app-rounded) :is(
   .sidebar-container.sidebar-root,
   .sidebar-container.sidebar-root .sidebar-tree,
   .sidebar-tree .p-treenode-content .sidebar-tree-node-row,
@@ -253,7 +253,6 @@ body.layout-unified,
 body.layout-unified-compact,
 body.layout-unified-rounded,
 body.layout-unified-app-rounded,
-body.layout-modern-custom,
 body.layout-atelier,
 body.layout-mux,
 body.layout-islas,

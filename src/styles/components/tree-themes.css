@@ -95,3 +95,160 @@
 .sidebar-tree .p-treenode {
   overflow: visible !important;
 }
+
+/* Geometría compartida de las vistas previas del árbol. */
+.tree-preview-container:is(
+  .tree-theme-connected, .tree-theme-compact, .tree-theme-modern,
+  .tree-theme-connectedCompact, .tree-theme-modernCompact,
+  .tree-theme-neon, .tree-theme-cyber, .tree-theme-matrix, .tree-theme-hologram,
+  .tree-theme-gradient, .tree-theme-aurora, .tree-theme-double, .tree-theme-frost,
+  .tree-theme-dotted, .tree-theme-explorer, .tree-theme-windowsClassic
+) {
+  & .tree-preview-children {
+    position: relative;
+    margin-left: var(--preview-ml, 8px);
+    padding-left: var(--preview-indent, 20px);
+  }
+
+  & .tree-preview-child {
+    position: relative;
+  }
+
+  & .tree-preview-children::before,
+  & .tree-preview-child::before {
+    content: '';
+    position: absolute;
+    opacity: var(--preview-line-opacity, 0.6);
+    border-radius: var(--preview-line-radius, 0);
+  }
+
+  & .tree-preview-children::before {
+    left: 0;
+    top: var(--preview-v-top, 2px);
+    bottom: var(--preview-v-bottom, 14px);
+    width: var(--preview-line-w, 1px);
+    background: var(--preview-v-bg, var(--preview-line-color));
+    box-shadow: var(--preview-v-shadow, none);
+  }
+
+  & .tree-preview-child::before {
+    left: calc(-1 * var(--preview-indent, 20px));
+    top: 50%;
+    width: var(--preview-h-w, 12px);
+    height: var(--preview-line-w, 1px);
+    background: var(--preview-h-bg, var(--preview-line-color));
+    box-shadow: var(--preview-h-shadow, none);
+  }
+}
+
+.tree-preview-container:is(.tree-theme-dotted, .tree-theme-explorer, .tree-theme-windowsClassic) {
+  --preview-line-color: var(--ui-sidebar-text, rgba(255, 255, 255, 0.5));
+  --preview-indent: 18px;
+  --preview-v-bottom: 12px;
+  --preview-h-w: 10px;
+  --preview-line-w: 0px;
+  --preview-line-opacity: 0.4;
+
+  & .tree-preview-children::before {
+    border-left: 1px dotted var(--preview-line-color);
+  }
+
+  & .tree-preview-child::before {
+    border-top: 1px dotted var(--preview-line-color);
+  }
+}
+
+/* BASE COMPARTIDA: TEMAS CON LÍNEAS CONTINUAS / LUMINOSAS / GRADIENTE */
+
+.sidebar-tree:is(.tree-theme-connected, .tree-theme-compact, .tree-theme-modern, .tree-theme-connectedCompact, .tree-theme-modernCompact, .tree-theme-neon, .tree-theme-cyber, .tree-theme-matrix, .tree-theme-hologram, .tree-theme-gradient, .tree-theme-aurora, .tree-theme-frost) .p-treenode-children {
+  position: relative;
+  margin-left: var(--tree-margin-left, 8px);
+}
+
+.sidebar-tree:is(.tree-theme-connected, .tree-theme-compact, .tree-theme-modern, .tree-theme-connectedCompact, .tree-theme-modernCompact, .tree-theme-neon, .tree-theme-cyber, .tree-theme-matrix, .tree-theme-hologram, .tree-theme-gradient, .tree-theme-aurora, .tree-theme-frost) .p-treenode-children::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: var(--tree-vline-top, 0);
+  bottom: var(--tree-vline-bottom, 12px);
+  width: var(--tree-line-w, 1px);
+  background: var(--tree-vline-bg, var(--tree-line-color));
+  opacity: var(--tree-line-opacity, 0.85);
+  box-shadow: var(--tree-vline-shadow, none);
+  border-radius: var(--tree-line-radius, 0);
+}
+
+.sidebar-tree:is(.tree-theme-connected, .tree-theme-compact, .tree-theme-modern, .tree-theme-connectedCompact, .tree-theme-modernCompact, .tree-theme-neon, .tree-theme-cyber, .tree-theme-matrix, .tree-theme-hologram, .tree-theme-gradient, .tree-theme-aurora, .tree-theme-frost) .p-treenode-children>.p-treenode>.p-treenode-content::before {
+  content: '';
+  position: absolute;
+  left: calc(var(--tree-indent, 20px) * -1);
+  top: 50%;
+  width: var(--tree-hline-w, 12px);
+  height: var(--tree-line-w, 1px);
+  background: var(--tree-hline-bg, var(--tree-line-color));
+  opacity: var(--tree-line-opacity, 0.85);
+  box-shadow: var(--tree-hline-shadow, none);
+  border-radius: var(--tree-line-radius, 0);
+}
+
+/* Conectores punteados compartidos por Explorer y Windows Classic. */
+.sidebar-tree:is(.tree-theme-explorer, .tree-theme-windowsClassic) {
+  --tree-indent: 18px;
+  --tree-line-color: var(--ui-sidebar-text, rgba(255, 255, 255, 0.8));
+  --tree-line-opacity: 0.4;
+}
+
+.sidebar-tree:is(.tree-theme-explorer, .tree-theme-windowsClassic) .p-treenode-content {
+  border-radius: 0;
+  padding-left: 4px;
+  transition: background 0.15s ease;
+}
+
+.sidebar-tree:is(.tree-theme-explorer, .tree-theme-windowsClassic) .p-treenode-children {
+  position: relative;
+  margin-left: 8px;
+}
+
+.sidebar-tree:is(.tree-theme-explorer, .tree-theme-windowsClassic) .p-treenode-children::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 10px;
+  width: 0;
+  border-left: 1px dotted var(--tree-line-color);
+  opacity: var(--tree-line-opacity);
+  pointer-events: none;
+}
+
+.sidebar-tree:is(.tree-theme-explorer, .tree-theme-windowsClassic) .p-treenode-children>.p-treenode>.p-treenode-content::before {
+  content: '';
+  position: absolute;
+  left: -18px;
+  top: 50%;
+  width: 10px;
+  height: 0;
+  border-top: 1px dotted var(--tree-line-color);
+  opacity: var(--tree-line-opacity);
+  pointer-events: none;
+}
+
+/* Cursor comparte la sangría y el icono; solo cambia la densidad. */
+.sidebar-tree:is(.tree-theme-cursor, .tree-theme-cursorCompact) {
+  --tree-indent: var(--nt-space-2);
+
+  & .p-treenode-content {
+    padding-left: var(--nt-space-0-5) !important;
+  }
+
+  & .p-tree-toggler {
+    width: var(--nt-icon-md) !important;
+    height: var(--nt-icon-md) !important;
+    min-width: var(--nt-icon-md) !important;
+    margin-right: 0 !important;
+  }
+
+  & .p-tree-toggler-icon {
+    opacity: 0.7;
+  }
+}

@@ -1,4 +1,4 @@
-:root { --nt-anim-purple-nebula-2: 1; }
+:root { --nt-anim-particle-rain-2: 1; }
 /* === PARTICLE RAIN / SHOWER ANIMATIONS (Base parametrizada) === */
 .title-bar:is([data-animation="meteor-shower"],
   [data-animation="fire-storm"],

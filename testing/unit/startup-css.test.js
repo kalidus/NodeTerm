@@ -13,6 +13,7 @@ describe('Carga selectiva de CSS de arranque', () => {
     assert.equal(canonicalLayoutId('brutal'), 'atelier');
     assert.equal(canonicalLayoutId('kiosk'), 'studio');
     assert.equal(canonicalLayoutId('modern-custom'), 'unified-rounded');
+    assert.equal(fs.existsSync(path.join(ROOT, 'src/styles/layout/modern-custom.css')), false);
     assert.equal(layoutNeedsExtraCss('unified'), false);
     assert.equal(layoutNeedsExtraCss('cyberpunk'), true);
     assert.equal(layoutNeedsExtraCss('default'), true);
@@ -58,6 +59,10 @@ describe('Carga selectiva de CSS de arranque', () => {
     assert.doesNotMatch(barrel, /HomeUnlockPanel|HomeClockPanel|HomeMasterKeySetupPanel/);
     assert.match(themeManager, /loadAnimatedThemesCss\(animationType\)/);
     assert.match(animLoader, /space-station-0\.css/);
+    assert.match(animLoader, /particle-rain-2\.css/);
+    assert.doesNotMatch(animLoader, /fire-storm-2\.css|arctic-aurora-2\.css/);
     assert.doesNotMatch(animLoader, /components\/animated-themes\.css/);
+    assert.equal(fs.existsSync(path.join(ROOT, 'src/styles/components/animated-themes/particle-rain-2.css')), true);
+    assert.equal(fs.existsSync(path.join(ROOT, 'src/styles/components/animated-themes/fire-storm-2.css')), false);
   });
 });

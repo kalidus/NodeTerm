@@ -5,7 +5,7 @@ import { canonicalLayoutId, layoutNeedsExtraCss, loadLayoutCss } from './deferre
 /** Clave localStorage del estilo de apariencia (layout global de la UI). */
 export const UI_LAYOUT_STORAGE_KEY = 'ui_layout';
 
-const LAYOUT_BODY_CLASSES = ['layout-default', 'layout-cyberpunk', 'layout-unified', 'layout-unified-compact', 'layout-unified-rounded', 'layout-unified-app-rounded', 'layout-modern-custom', 'layout-atelier', 'layout-mux', 'layout-islas', 'layout-dock', 'layout-tablero', 'layout-studio'];
+const LAYOUT_BODY_CLASSES = ['layout-default', 'layout-cyberpunk', 'layout-unified', 'layout-unified-compact', 'layout-unified-rounded', 'layout-unified-app-rounded', 'layout-atelier', 'layout-mux', 'layout-islas', 'layout-dock', 'layout-tablero', 'layout-studio'];
 
 /** Opciones de layout para selectores rápidos (titlebar, etc.). */
 export const UI_LAYOUT_OPTIONS = [

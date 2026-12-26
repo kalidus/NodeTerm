@@ -84,8 +84,6 @@ html[data-ui-lite-effects="true"] .main-content-area,
 html[data-ui-lite-effects="true"] .terminal-container,
 html[data-ui-lite-effects="true"] .home-panel,
 html[data-ui-lite-effects="true"] .home-panel-glass,
-html[data-ui-lite-effects="true"] body.layout-modern-custom .title-bar,
-html[data-ui-lite-effects="true"] body.layout-modern-custom .status-bar,
 html[data-ui-lite-effects="true"] #terminal-grid-launcher-panel {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;

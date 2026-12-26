@@ -25,15 +25,8 @@ const LOADERS = {
   'space-station-2': () => import('../styles/components/animated-themes/space-station-2.css'),
   'terminal-hacker-2': () => import('../styles/components/animated-themes/terminal-hacker-2.css'),
   'cyberpunk-2': () => import('../styles/components/animated-themes/cyberpunk-2.css'),
+  'particle-rain-2': () => import('../styles/components/animated-themes/particle-rain-2.css'),
   'meteor-shower-2': () => import('../styles/components/animated-themes/meteor-shower-2.css'),
-  'fire-storm-2': () => import('../styles/components/animated-themes/fire-storm-2.css'),
-  'emerald-rain-2': () => import('../styles/components/animated-themes/emerald-rain-2.css'),
-  'purple-nebula-2': () => import('../styles/components/animated-themes/purple-nebula-2.css'),
-  'golden-galaxy-2': () => import('../styles/components/animated-themes/golden-galaxy-2.css'),
-  'crimson-comet-2': () => import('../styles/components/animated-themes/crimson-comet-2.css'),
-  'arctic-aurora-2': () => import('../styles/components/animated-themes/arctic-aurora-2.css'),
-  'cosmic-storm-2': () => import('../styles/components/animated-themes/cosmic-storm-2.css'),
-  'solar-flare-2': () => import('../styles/components/animated-themes/solar-flare-2.css'),
   'shared-3': () => import('../styles/components/animated-themes/shared-3.css'),
   'quantum-flux-3': () => import('../styles/components/animated-themes/quantum-flux-3.css'),
   'holographic-3': () => import('../styles/components/animated-themes/holographic-3.css'),
@@ -151,41 +144,47 @@ const STEPS = [
         "file": "cyberpunk-2",
         "marker": "nt-anim-cyberpunk-2"
       },
-      "meteor-shower": {
-        "file": "meteor-shower-2",
-        "marker": "nt-anim-meteor-shower-2"
-      },
+      "meteor-shower": [
+        {
+          "file": "particle-rain-2",
+          "marker": "nt-anim-particle-rain-2"
+        },
+        {
+          "file": "meteor-shower-2",
+          "marker": "nt-anim-meteor-shower-2"
+        }
+      ],
       "fire-storm": {
-        "file": "fire-storm-2",
-        "marker": "nt-anim-fire-storm-2"
+        "file": "particle-rain-2",
+        "marker": "nt-anim-particle-rain-2"
       },
       "emerald-rain": {
-        "file": "emerald-rain-2",
-        "marker": "nt-anim-emerald-rain-2"
+        "file": "particle-rain-2",
+        "marker": "nt-anim-particle-rain-2"
       },
       "purple-nebula": {
-        "file": "purple-nebula-2",
-        "marker": "nt-anim-purple-nebula-2"
+        "file": "particle-rain-2",
+        "marker": "nt-anim-particle-rain-2"
       },
       "golden-galaxy": {
-        "file": "golden-galaxy-2",
-        "marker": "nt-anim-golden-galaxy-2"
+        "file": "particle-rain-2",
+        "marker": "nt-anim-particle-rain-2"
       },
       "crimson-comet": {
-        "file": "crimson-comet-2",
-        "marker": "nt-anim-crimson-comet-2"
+        "file": "particle-rain-2",
+        "marker": "nt-anim-particle-rain-2"
       },
       "arctic-aurora": {
-        "file": "arctic-aurora-2",
-        "marker": "nt-anim-arctic-aurora-2"
+        "file": "particle-rain-2",
+        "marker": "nt-anim-particle-rain-2"
       },
       "cosmic-storm": {
-        "file": "cosmic-storm-2",
-        "marker": "nt-anim-cosmic-storm-2"
+        "file": "particle-rain-2",
+        "marker": "nt-anim-particle-rain-2"
       },
       "solar-flare": {
-        "file": "solar-flare-2",
-        "marker": "nt-anim-solar-flare-2"
+        "file": "particle-rain-2",
+        "marker": "nt-anim-particle-rain-2"
       }
     }
   },
@@ -370,10 +369,13 @@ export async function loadAnimatedThemeCss(animationType) {
       markers.push('--' + step.marker);
       continue;
     }
-    const file = step.files[id];
-    if (!file) continue;
-    await loadOnce(file.file, LOADERS[file.file]);
-    markers.push('--' + file.marker);
+    const entry = step.files[id];
+    if (!entry) continue;
+    const files = Array.isArray(entry) ? entry : [entry];
+    for (const file of files) {
+      await loadOnce(file.file, LOADERS[file.file]);
+      markers.push('--' + file.marker);
+    }
   }
   orderMarkers(markers);
   return id;

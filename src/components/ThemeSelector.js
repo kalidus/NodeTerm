@@ -378,9 +378,7 @@ const ThemeSelector = ({
 
     document.querySelectorAll('.title-bar').forEach((bar) => {
       bar.setAttribute('data-custom-titlebar', 'true');
-      const isModernCustom = document.body?.classList.contains('layout-modern-custom');
-      const bgVal = isModernCustom ? `color-mix(in srgb, ${color} 55%, transparent)` : color;
-      bar.style.setProperty('background', bgVal, 'important');
+      bar.style.setProperty('background', color, 'important');
       bar.style.setProperty('color', isColorLight(color) ? '#222' : '#fff', 'important');
     });
 
