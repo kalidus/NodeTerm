@@ -79,6 +79,11 @@ function registerTabViewHandlers() {
         || point.y > bounds.y + bounds.height;
     }
     if (honorForce) outside = true;
+    // En Linux el cursor global no decide el detach de la ventana principal.
+    // Sin forceOutside del renderer, el gesto sigue dentro de la app.
+    if (process.platform === 'linux' && !fromShell && !honorForce) {
+      return { ok: false, reason: 'inside' };
+    }
     // Si el shell cubre main, el cursor puede seguir "dentro" del origen: permitir reintegrar.
     if (!outside && !other) return { ok: false, reason: 'inside' };
 

@@ -7,7 +7,10 @@ const {
   pointerLeftOrReachedEdge,
   pointerInsideViewport,
   resolveDetachPoint,
-  shouldForceOutside
+  shouldForceOutside,
+  shouldDetachTab,
+  lastPointerNearEdge,
+  resolveTabDragExit
 } = require('../../src/utils/tabDragExit');
 
 const view = { width: 800, height: 600 };
@@ -107,6 +110,65 @@ describe('shouldForceOutside', () => {
       shouldForceOutside(exit, { clientX: 40, clientY: 20 }, view, false),
       false
     );
+  });
+});
+
+describe('shouldDetachTab', () => {
+  const exit = { edge: 'top', clientX: 120, clientY: -1 };
+
+  it('no desprende si el dragend ocurre sin salida', () => {
+    assert.strictEqual(shouldDetachTab(false, null, true), false);
+  });
+
+  it('no desprende si nunca se vio el puntero dentro', () => {
+    assert.strictEqual(shouldDetachTab(false, exit, false), false);
+  });
+
+  it('no desprende si el drop fue dentro de la ventana', () => {
+    assert.strictEqual(shouldDetachTab(true, exit, true), false);
+  });
+
+  it('desprende si hubo punto interior y luego una salida confirmada', () => {
+    assert.strictEqual(shouldDetachTab(false, exit, true), true);
+  });
+});
+
+describe('resolveTabDragExit', () => {
+  it('en Linux trata como salida un dragend junto al borde', () => {
+    const exit = resolveTabDragExit({
+      lastInside: { clientX: 120, clientY: 8 },
+      dragEndEvent: { clientX: 0, clientY: 0 },
+      viewport: view,
+      linux: true
+    });
+    assert.strictEqual(exit.edge, 'top');
+  });
+
+  it('en Linux no inventa salida si el último punto sigue en el centro', () => {
+    const exit = resolveTabDragExit({
+      lastInside: { clientX: 200, clientY: 80 },
+      dragEndEvent: { clientX: 0, clientY: 0 },
+      viewport: view,
+      linux: true
+    });
+    assert.strictEqual(exit, null);
+  });
+
+  it('conserva una salida ya marcada', () => {
+    const marked = { edge: 'left', clientX: -2, clientY: 40 };
+    assert.deepStrictEqual(resolveTabDragExit({
+      exit: marked,
+      lastInside: { clientX: 200, clientY: 80 },
+      viewport: view,
+      linux: true
+    }), marked);
+  });
+});
+
+describe('lastPointerNearEdge', () => {
+  it('detecta un punto junto al borde y rechaza el centro', () => {
+    assert.strictEqual(lastPointerNearEdge({ clientX: 10, clientY: 80 }, view), true);
+    assert.strictEqual(lastPointerNearEdge({ clientX: 200, clientY: 80 }, view), false);
   });
 });
 

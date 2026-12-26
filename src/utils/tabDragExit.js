@@ -3,6 +3,9 @@
 /** Píxeles más allá del borde para que la ventana nueva no quede encima del origen. */
 const DETACH_NUDGE_PX = 48;
 
+/** Margen interior para reconocer que el drag murió al cruzar el borde. */
+const EDGE_EXIT_PX = 16;
+
 function viewportSize(viewport) {
   const width = viewport && Number(viewport.width);
   const height = viewport && Number(viewport.height);
@@ -155,13 +158,78 @@ function shouldForceOutside(exit, dragEndEvent, viewport, linux) {
   return true;
 }
 
+/**
+ * El dragend solo desprende si el gesto vio el puntero dentro y luego lo vio salir.
+ * Un drop interior, un drag que muere al mover o un leave inicial no cuentan.
+ * @param {boolean} dropHandled
+ * @param {{ edge?: string }|null} exit
+ * @param {boolean} sawInside
+ * @returns {boolean}
+ */
+function shouldDetachTab(dropHandled, exit, sawInside) {
+  if (dropHandled) return false;
+  if (!sawInside) return false;
+  return !!exit;
+}
+
+function lastPointerNearEdge(point, viewport) {
+  const size = viewportSize(viewport);
+  if (!point || !size) return false;
+  const clientX = Number(point.clientX);
+  const clientY = Number(point.clientY);
+  if (!Number.isFinite(clientX) || !Number.isFinite(clientY)) return false;
+  return clientX <= EDGE_EXIT_PX
+    || clientY <= EDGE_EXIT_PX
+    || clientX >= size.width - EDGE_EXIT_PX
+    || clientY >= size.height - EDGE_EXIT_PX;
+}
+
+function exitFromPoint(clientX, clientY, viewport) {
+  const size = viewportSize(viewport);
+  if (!size) return null;
+  return {
+    edge: crossedEdge(clientX, clientY, size.width, size.height),
+    clientX,
+    clientY
+  };
+}
+
+/**
+ * En Linux el drag muere al cruzar el borde y el leave/end llega sin coordenadas
+ * útiles, a menudo (0, 0). Si el último punto interior ya estaba junto al borde,
+ * esa muerte cuenta como salida. Un drag que se cancela en el centro no.
+ */
+function resolveTabDragExit({
+  exit,
+  lastInside,
+  dragEndEvent,
+  viewport,
+  linux
+} = {}) {
+  if (exit) return exit;
+  if (dragEndEvent) {
+    const endExit = pointerLeftOrReachedEdge({
+      relatedTarget: dragEndEvent.relatedTarget == null ? null : dragEndEvent.relatedTarget,
+      clientX: dragEndEvent.clientX,
+      clientY: dragEndEvent.clientY
+    }, viewport);
+    if (endExit) return endExit;
+  }
+  if (!linux || !lastPointerNearEdge(lastInside, viewport)) return null;
+  return exitFromPoint(lastInside.clientX, lastInside.clientY, viewport);
+}
+
 module.exports = {
   DETACH_NUDGE_PX,
+  EDGE_EXIT_PX,
   pointerLeftWindow,
   pointerLeftOrReachedEdge,
   pointerInsideViewport,
+  lastPointerNearEdge,
   crossedEdge,
   pointOutsideBounds,
   resolveDetachPoint,
-  shouldForceOutside
+  resolveTabDragExit,
+  shouldForceOutside,
+  shouldDetachTab
 };

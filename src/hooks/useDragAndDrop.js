@@ -1,6 +1,13 @@
 import { useState } from 'react';
 import { requestTabDetach } from '../utils/tabDragDetach';
-import { pointerLeftOrReachedEdge, pointerInsideViewport, shouldForceOutside } from '../utils/tabDragExit';
+import {
+  pointerLeftOrReachedEdge,
+  pointerInsideViewport,
+  lastPointerNearEdge,
+  resolveTabDragExit,
+  shouldDetachTab,
+  shouldForceOutside
+} from '../utils/tabDragExit';
 
 function isLinuxDragHost() {
   return typeof window !== 'undefined' && window.electron?.platform === 'linux';
@@ -24,27 +31,64 @@ function clearTabDragWatch() {
   tabDragWatch = null;
 }
 
+function rememberInsidePoint(event) {
+  const viewport = currentViewport();
+  const clientX = Number(event && event.clientX);
+  const clientY = Number(event && event.clientY);
+  if (!Number.isFinite(clientX) || !Number.isFinite(clientY)) return;
+  if (clientX === 0 && clientY === 0) return;
+  if (clientX < 0 || clientY < 0 || clientX > viewport.width || clientY > viewport.height) return;
+  window._nodetermTabLastInside = { clientX, clientY };
+}
+
+function markPointerInside(event) {
+  rememberInsidePoint(event);
+  if (!pointerInsideViewport(event, currentViewport())) return false;
+  window._nodetermTabSawInside = true;
+  // En Linux el drag muere al salir: un dragover interior posterior suele ser
+  // residual y no debe borrar una salida ya marcada.
+  if (!isLinuxDragHost()) window._nodetermTabExit = null;
+  return true;
+}
+
 function watchTabDrag() {
   clearTabDragWatch();
   if (typeof document === 'undefined') return;
 
-  const onDrop = () => {
+  let ignoreInitialLeave = true;
+
+  const onDrop = (event) => {
     if (!window._nodetermDraggedTabKey) return;
-    // Soltar dentro de esta ventana: la pestaña se queda, aunque no caiga en la barra.
+    rememberInsidePoint(event);
+    // Solo un drop claramente interior deja la pestaña. Un drop en el borde
+    // o sin coordenadas, al morir el drag fuera, no cancela el detach.
+    if (!pointerInsideViewport(event, currentViewport())) return;
     window._nodetermTabDropHandled = true;
     window._nodetermTabExit = null;
   };
 
   const onDragOver = (event) => {
-    if (!isLinuxDragHost()) return;
-    if (pointerInsideViewport(event, currentViewport())) {
-      window._nodetermTabExit = null;
-    }
+    markPointerInside(event);
   };
 
   const onDragLeave = (event) => {
-    if (!isLinuxDragHost()) return;
-    const exit = pointerLeftOrReachedEdge(event, currentViewport());
+    const viewport = currentViewport();
+    let exit = pointerLeftOrReachedEdge(event, viewport);
+    // Leave sin coordenadas útiles: solo cuenta si el último punto ya iba al borde.
+    if (!exit && event && event.relatedTarget == null
+      && lastPointerNearEdge(window._nodetermTabLastInside, viewport)) {
+      exit = resolveTabDragExit({
+        lastInside: window._nodetermTabLastInside,
+        viewport,
+        linux: true
+      });
+    }
+    // El leave del origen al empezar, con el puntero aún dentro, no es una salida.
+    if (ignoreInitialLeave) {
+      ignoreInitialLeave = false;
+      if (!exit) return;
+    }
+    if (!window._nodetermTabSawInside) return;
     if (!exit) return;
     window._nodetermTabExit = exit;
   };
@@ -77,6 +121,8 @@ export const useDragAndDrop = (tabManagementProps = {}) => {
   const handleTabDragStart = (e, tabIndex) => {
     clearTabDragWatch();
     window._nodetermTabExit = null;
+    window._nodetermTabSawInside = false;
+    window._nodetermTabLastInside = null;
     if (!getFilteredTabs) return;
 
     const filtered = getFilteredTabs();
@@ -103,6 +149,9 @@ export const useDragAndDrop = (tabManagementProps = {}) => {
       window._nodetermDraggedTabKey = tab.key;
       window._nodetermTabDropHandled = false;
       window._nodetermTabExit = null;
+      window._nodetermTabSawInside = false;
+      window._nodetermTabLastInside = null;
+      markPointerInside(e);
       // Escudo fullscreen en Windows/macOS: cursor "move" fuera de NodeTerm.
       // En Linux el drag muere al cruzar el borde; la salida se anota en dragleave.
       try { window.electron?.tabViews?.beginExternalDrag?.(); } catch (_) { /* noop */ }
@@ -331,10 +380,21 @@ export const useDragAndDrop = (tabManagementProps = {}) => {
   const handleTabDragEnd = (event) => {
     const tabKey = window._nodetermDraggedTabKey;
     const dropHandled = !!window._nodetermTabDropHandled;
-    const exit = window._nodetermTabExit;
+    const lastInside = window._nodetermTabLastInside;
+    const sawInside = !!window._nodetermTabSawInside;
     const viewport = typeof window !== 'undefined' ? currentViewport() : null;
+    const linux = isLinuxDragHost();
+    const exit = resolveTabDragExit({
+      exit: window._nodetermTabExit,
+      lastInside,
+      dragEndEvent: event,
+      viewport,
+      linux
+    });
     window._nodetermTabDropHandled = false;
     window._nodetermTabExit = null;
+    window._nodetermTabSawInside = false;
+    window._nodetermTabLastInside = null;
     clearTabDragWatch();
     if (dragStartTimer) {
       clearTimeout(dragStartTimer);
@@ -345,8 +405,8 @@ export const useDragAndDrop = (tabManagementProps = {}) => {
     draggedSSHNodeRef.current = null;
     window._nodetermDraggedTabKey = null;
     try { window.electron?.tabViews?.endExternalDrag?.(); } catch (_) { /* noop */ }
-    if (tabKey && !dropHandled) {
-      const forceOutside = shouldForceOutside(exit, event, viewport, isLinuxDragHost());
+    if (tabKey && shouldDetachTab(dropHandled, exit, sawInside)) {
+      const forceOutside = linux || shouldForceOutside(exit, event, viewport, false);
       requestTabDetach(tabKey, forceOutside ? {
         forceOutside: true,
         edge: exit.edge,
