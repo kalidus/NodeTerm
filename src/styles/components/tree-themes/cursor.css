@@ -1,0 +1,33 @@
+/* tree-theme: cursor */
+/* Cursor comparte la sangría y el icono; solo cambia la densidad. */
+.sidebar-tree:is(.tree-theme-cursor, .tree-theme-cursorCompact) {
+  --tree-indent: var(--nt-space-2);
+
+  & .p-treenode-content {
+    padding-left: var(--nt-space-0-5) !important;
+  }
+
+  & .p-tree-toggler {
+    width: var(--nt-icon-md) !important;
+    height: var(--nt-icon-md) !important;
+    min-width: var(--nt-icon-md) !important;
+    margin-right: 0 !important;
+  }
+
+  & .p-tree-toggler-icon {
+    opacity: 0.7;
+  }
+}
+
+/* Preview: Cursor */
+.tree-preview-container.tree-theme-cursor {
+  line-height: 1.6;
+}
+
+.tree-preview-container.tree-theme-cursor .tree-preview-children {
+  padding-left: 8px;
+}
+
+.tree-preview-container.tree-theme-cursor .tree-preview-node {
+  padding-left: 2px;
+}

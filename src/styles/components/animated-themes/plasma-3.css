@@ -1,0 +1,28 @@
+:root { --nt-anim-plasma-3: 1; }
+.title-bar[data-animation="plasma"] {
+  background: linear-gradient(90deg, #1a0a2e 0%, #2a1a3e 50%, #1a0a2e 100%);
+  animation: plasmaFlow 20s ease-in-out infinite;
+  will-change: opacity;
+  position: relative;
+  overflow: hidden;
+}
+
+.title-bar[data-animation="plasma"]::before {
+  content: '◉';
+  position: absolute;
+  top: -20px;
+  left: 40%;
+  color: #ff0080;
+  font-size: 15px;
+  animation: particleFloat 19s ease-in-out infinite;
+}
+
+.title-bar[data-animation="plasma"]::after {
+  content: '◯';
+  position: absolute;
+  top: -20px;
+  left: 60%;
+  color: #ff3399;
+  font-size: 13px;
+  animation: particleFloat 21s ease-in-out infinite 9s;
+}

@@ -80,8 +80,6 @@ import {
   loadVaultDomainTree
 } from '../utils/extraDomainVaults';
 import ExtraVaultUnlockDialog from './vault/ExtraVaultUnlockDialog';
-import '../styles/components/unlock-screen.css';
-import '../styles/pages/dashboard.css';
 import CreateExtraVaultDialog from './vault/CreateExtraVaultDialog';
 import {
   getConnectionSearchShortcut,
@@ -287,16 +285,21 @@ const App = () => {
         }
         const { whenLayoutCssReady } = await import('../utils/appearanceLayout');
         const { whenTabLayoutCssReady } = await import('../utils/tabThemeLoader');
-        const { loadAnimatedThemesCss, themeNeedsAnimationCss, frameStyleNeedsSkinCss, loadTerminalFrameSkinCss } = await import('../utils/deferredAppStyles');
+        const { loadAnimatedThemesCss, themeNeedsAnimationCss, frameStyleNeedsSkinCss, loadTerminalFrameSkinCss, loadStoredTreeThemeCss } = await import('../utils/deferredAppStyles');
         const { getCurrentTerminalFrameStyle, getCurrentHomeTabFrameStyle } = await import('../utils/terminalFrameStyle');
-        await Promise.all([whenLayoutCssReady(), whenTabLayoutCssReady()]);
+        await Promise.all([whenLayoutCssReady(), whenTabLayoutCssReady(), loadStoredTreeThemeCss()]);
         if (frameStyleNeedsSkinCss(getCurrentTerminalFrameStyle()) || frameStyleNeedsSkinCss(getCurrentHomeTabFrameStyle())) {
           await loadTerminalFrameSkinCss();
         }
         const activeTheme = themeManager.getCurrentTheme();
         if (themeNeedsAnimationCss(activeTheme)) {
-          await loadAnimatedThemesCss();
+          await loadAnimatedThemesCss(activeTheme.colors.animationType);
           themeManager.applyAnimations(activeTheme);
+        }
+        const vaultNeedsAuthCss = Boolean(!masterKey && (needsUnlock || needsMasterKeySetup || showCloudRestoreMasterKey));
+        if (vaultNeedsAuthCss) {
+          await import('./UnlockDialog');
+          if (needsMasterKeySetup) await import('./MasterKeySetupForm');
         }
         if (document.body) document.body.classList.remove('theme-transitioning');
       } catch (err) {

@@ -1,0 +1,5 @@
+:root { --nt-anim-neon-aurora-4: 1; }
+.search-input[data-animation="neon-aurora"] {
+  --si-border: #ff6b9d;
+  --si-shadow: 0 0 20px rgba(255, 107, 157, 0.4);
+}

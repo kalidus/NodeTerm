@@ -1,0 +1,71 @@
+:root { --nt-anim-cherry-blossoms-5: 1; }
+/* === 14. CHERRY BLOSSOMS - Pétalos de cerezo flotando (CORREGIDO) === */
+.title-bar[data-animation="cherry-blossoms"] {
+  position: relative;
+  overflow: hidden;
+  background: radial-gradient(circle at 20% 20%, #2d1a2a 0%, #0d0a0d 70%) !important;
+}
+
+/* Múltiples pétalos de cerezo distribuidos */
+.title-bar[data-animation="cherry-blossoms"]::before {
+  content: '🌸';
+  position: absolute;
+  top: -5px;
+  left: 8%;
+  font-size: 10px;
+  animation: cherry-petal-float-1 10s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 1000;
+}
+
+.title-bar[data-animation="cherry-blossoms"]::after {
+  content: '🌺';
+  position: absolute;
+  top: -8px;
+  left: 35%;
+  font-size: 8px;
+  animation: cherry-petal-float-2 12s ease-in-out infinite 1.5s;
+  pointer-events: none;
+  z-index: 1000;
+}
+
+/* Animaciones de flotación de pétalos mejoradas */
+@keyframes cherry-petal-float-1 {
+  0% {
+    transform: translateY(-10px) translateX(0px) scale(1);
+    opacity: 0;
+  }
+
+  10% {
+    opacity: 0.9;
+  }
+
+  90% {
+    opacity: 0.9;
+  }
+
+  100% {
+    transform: translateY(100vh) translateX(30px) scale(0.8);
+    opacity: 0;
+  }
+}
+
+@keyframes cherry-petal-float-2 {
+  0% {
+    transform: translateY(-15px) translateX(0px) scale(1);
+    opacity: 0;
+  }
+
+  15% {
+    opacity: 0.7;
+  }
+
+  85% {
+    opacity: 0.7;
+  }
+
+  100% {
+    transform: translateY(100vh) translateX(-25px) scale(1.1);
+    opacity: 0;
+  }
+}

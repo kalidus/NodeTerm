@@ -1,0 +1,20 @@
+:root { --nt-anim-golden-galaxy-5: 1; }
+.title-bar[data-animation="golden-galaxy"] {
+  --pt-bg: radial-gradient(circle at 20% 20%, #2d2410 0%, #0d0a04 70%);
+  --p1: rgba(255, 215, 0, 0.9);
+  --p2: rgba(255, 193, 7, 0.8);
+  --p3: rgba(255, 235, 59, 0.9);
+  --p4: rgba(255, 202, 40, 0.7);
+  --p-grad: rgba(255, 215, 0, 0.25);
+  --p5: rgba(255, 193, 7, 0.8);
+  --p6: rgba(255, 235, 59, 0.6);
+  --p7: rgba(255, 215, 0, 0.9);
+  --p-dur: 5s;
+  --p-dur2: 7s;
+  --p-delay: 1s;
+}
+
+.search-input[data-animation="golden-galaxy"] {
+  --si-border: #ffd700;
+  --si-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+}

@@ -85,6 +85,7 @@ import {
 import { requestNextVaultShrink } from '../utils/vaultAllowShrink';
 import { useTranslation } from '../i18n/hooks/useTranslation';
 import '../styles/components/tree-themes.css';
+import { loadTreeThemesCss } from '../utils/deferredAppStyles';
 import SidebarSkeleton from './sidebar/SidebarSkeleton';
 import EmptyState from './ui/EmptyState';
 import SidebarVaultLocked from './sidebar/SidebarVaultLocked';
@@ -380,6 +381,23 @@ const Sidebar = React.memo(({
   const passwordsAppearance = sectionAppearance.resolve('passwords');
   const documentsAppearance = sectionAppearance.resolve('documents');
   const settingsAppearance = sectionAppearance.resolve('settings');
+  useEffect(() => {
+    loadTreeThemesCss([
+      connectionsAppearance.treeTheme,
+      favoritesAppearance.treeTheme,
+      passwordsAppearance.treeTheme,
+      documentsAppearance.treeTheme,
+      settingsAppearance.treeTheme
+    ]).catch((err) => {
+      console.warn('[Sidebar] CSS de temas de árbol:', err);
+    });
+  }, [
+    connectionsAppearance.treeTheme,
+    favoritesAppearance.treeTheme,
+    passwordsAppearance.treeTheme,
+    documentsAppearance.treeTheme,
+    settingsAppearance.treeTheme
+  ]);
   const viewingFavoritesTree = showFavoritesView && viewMode === 'connections';
   const activeTreeAppearance = viewingFavoritesTree ? favoritesAppearance : connectionsAppearance;
   const [favoritesRevision, setFavoritesRevision] = useState(0);

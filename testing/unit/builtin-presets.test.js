@@ -54,10 +54,15 @@ describe('Presets de apariencia integrados', () => {
 
   it('todos los temas de árbol comparten identificador con su clase CSS real', async () => {
     const { treeThemes } = await import('../../src/themes/tree-themes.js');
-    const css = read('src/styles/components/tree-themes.css');
+    const dir = path.join(ROOT, 'src/styles/components/tree-themes');
+    const css = [
+      read('src/styles/components/tree-themes.css'),
+      ...fs.readdirSync(dir).filter((name) => name.endsWith('.css')).map((name) => read(`src/styles/components/tree-themes/${name}`))
+    ].join('\n');
     for (const [id, theme] of Object.entries(treeThemes)) {
       assert.equal(theme.cssClass, `tree-theme-${id}`);
       assert.match(css, new RegExp(`\\.${theme.cssClass}(?![\\w-])`));
+      assert.equal(fs.existsSync(path.join(dir, `${id}.css`)), true, `Falta la hoja de ${id}`);
     }
   });
 

@@ -1,0 +1,28 @@
+:root { --nt-anim-quantum-flux-3: 1; }
+.title-bar[data-animation="quantum-flux"] {
+  background: linear-gradient(90deg, #0a0a0a 0%, #1a1a1a 50%, #0a0a0a 100%);
+  animation: quantumFlux 18s ease-in-out infinite;
+  will-change: opacity;
+  position: relative;
+  overflow: hidden;
+}
+
+.title-bar[data-animation="quantum-flux"]::before {
+  content: '◊';
+  position: absolute;
+  top: -20px;
+  left: 30%;
+  color: #8b5cf6;
+  font-size: 15px;
+  animation: particleFloat 18s ease-in-out infinite;
+}
+
+.title-bar[data-animation="quantum-flux"]::after {
+  content: '◈';
+  position: absolute;
+  top: -20px;
+  left: 70%;
+  color: #a78bfa;
+  font-size: 13px;
+  animation: particleFloat 20s ease-in-out infinite 7s;
+}

@@ -1,0 +1,68 @@
+:root { --nt-anim-forest-mist-5: 1; }
+/* === 16. FOREST MIST - Niebla verde flotando (CORREGIDO) === */
+.title-bar[data-animation="forest-mist"] {
+  position: relative;
+  overflow: hidden;
+  background: radial-gradient(circle at 20% 20%, #0d1f0d 0%, #040a04 70%) !important;
+}
+
+.title-bar[data-animation="forest-mist"]::before,
+.title-bar[data-animation="forest-mist"]::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 1000;
+  animation: forest-mist-drift var(--mist-dur, 28s) ease-in-out infinite var(--mist-delay, 0s);
+}
+
+.title-bar[data-animation="forest-mist"]::before {
+  top: 20%;
+  left: 10%;
+  width: 200px;
+  height: 60px;
+  background: radial-gradient(ellipse, rgba(76, 175, 80, 0.3) 0%, rgba(139, 195, 74, 0.1) 50%, transparent 100%);
+  filter: blur(8px);
+  --mist-dur: 25s;
+  --mist-dx: 30px;
+  --mist-dy: -15px;
+  --mist-rot: 5deg;
+}
+
+.title-bar[data-animation="forest-mist"]::after {
+  top: 50%;
+  left: 60%;
+  width: 150px;
+  height: 45px;
+  background: radial-gradient(ellipse, rgba(139, 195, 74, 0.2) 0%, rgba(76, 175, 80, 0.05) 50%, transparent 100%);
+  filter: blur(12px);
+  --mist-dur: 30s;
+  --mist-delay: 5s;
+  --mist-dx: -20px;
+  --mist-dy: -10px;
+  --mist-rot: 8deg;
+}
+
+@keyframes forest-mist-drift {
+
+  0%,
+  100% {
+    transform: translateX(0px) translateY(0px) scale(1) rotate(0deg);
+    opacity: 0.22;
+  }
+
+  25% {
+    transform: translateX(var(--mist-dx, 25px)) translateY(var(--mist-dy, -10px)) scale(1.2) rotate(var(--mist-rot, 5deg));
+    opacity: 0.55;
+  }
+
+  50% {
+    transform: translateX(calc(var(--mist-dx, 25px) * 2)) translateY(0px) scale(1) rotate(0deg);
+    opacity: 0.35;
+  }
+
+  75% {
+    transform: translateX(var(--mist-dx, 25px)) translateY(calc(var(--mist-dy, -10px) * -1)) scale(0.8) rotate(calc(var(--mist-rot, 5deg) * -1));
+    opacity: 0.15;
+  }
+}

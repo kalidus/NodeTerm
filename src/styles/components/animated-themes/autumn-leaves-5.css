@@ -1,0 +1,58 @@
+:root { --nt-anim-autumn-leaves-5: 1; }
+/* === 13. AUTUMN LEAVES === */
+.title-bar[data-animation="autumn-leaves"] {
+  position: relative;
+  overflow: hidden;
+  background: radial-gradient(circle at 20% 20%, #2d1a0a 0%, #0d0a04 70%) !important;
+}
+
+/* === AUTUMN LEAVES - Animaciones corregidas con velocidad lenta y distribución horizontal === */
+.title-bar[data-animation="autumn-leaves"]::before,
+.title-bar[data-animation="autumn-leaves"]::after {
+  position: absolute;
+  pointer-events: none;
+  z-index: 1000;
+  animation: autumn-leaf-fall-slow var(--leaf-dur, 9s) ease-in-out infinite var(--leaf-delay, 0s);
+}
+
+.title-bar[data-animation="autumn-leaves"]::before {
+  content: '🍂';
+  top: -10px;
+  left: 10%;
+  font-size: 14px;
+  --leaf-dur: 8s;
+  --leaf-delay: 0s;
+  --leaf-dx: 30px;
+  --leaf-rot: 360deg;
+}
+
+.title-bar[data-animation="autumn-leaves"]::after {
+  content: '🍁';
+  top: -15px;
+  left: 30%;
+  font-size: 12px;
+  --leaf-dur: 10s;
+  --leaf-delay: 2s;
+  --leaf-dx: -20px;
+  --leaf-rot: -360deg;
+}
+
+@keyframes autumn-leaf-fall-slow {
+  0% {
+    transform: translateY(-22px) translateX(0px) rotate(0deg);
+    opacity: 0;
+  }
+
+  14% {
+    opacity: 1;
+  }
+
+  86% {
+    opacity: 1;
+  }
+
+  100% {
+    transform: translateY(100vh) translateX(var(--leaf-dx, 30px)) rotate(var(--leaf-rot, 360deg));
+    opacity: 0;
+  }
+}

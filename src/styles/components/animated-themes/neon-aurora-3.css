@@ -1,0 +1,28 @@
+:root { --nt-anim-neon-aurora-3: 1; }
+.title-bar[data-animation="neon-aurora"] {
+  background: linear-gradient(90deg, #0a0f1f 0%, #1a1f3f 50%, #0a0f1f 100%);
+  animation: neonAurora 18s ease-in-out infinite;
+  will-change: opacity;
+  position: relative;
+  overflow: hidden;
+}
+
+.title-bar[data-animation="neon-aurora"]::before {
+  content: '✦';
+  position: absolute;
+  top: -20px;
+  left: 35%;
+  color: #ff6b9d;
+  font-size: 16px;
+  animation: twinklingStars 13s ease-in-out infinite;
+}
+
+.title-bar[data-animation="neon-aurora"]::after {
+  content: '✧';
+  position: absolute;
+  top: -20px;
+  left: 65%;
+  color: #ff8bb3;
+  font-size: 14px;
+  animation: twinklingStars 16s ease-in-out infinite 5.6s;
+}

@@ -1,0 +1,93 @@
+/* tree-theme: circuit */
+/* TEMA: CIRCUIT (Topología de red) Conectores en L con nodo (punto) en cada bifurcación; brillo al hover */
+
+.sidebar-tree.tree-theme-circuit {
+  --tree-indent: 12px;
+  --tree-line-color: color-mix(in srgb, var(--ui-button-primary, #38bdf8) 38%, transparent);
+  --tree-line-opacity: 1;
+  --circuit-row-half: calc(var(--sidebar-row-min-h, 22px) / 2);
+  --circuit-glow: color-mix(in srgb, var(--ui-button-primary, #38bdf8) 55%, transparent);
+}
+
+.sidebar-tree.tree-theme-circuit .p-treenode-content {
+  min-height: var(--sidebar-row-min-h, 22px) !important;
+}
+
+.sidebar-tree.tree-theme-circuit .p-treenode-children {
+  position: relative;
+  margin-left: 10px !important;
+  border-left: none !important;
+}
+
+.sidebar-tree.tree-theme-circuit .p-treenode-children>.p-treenode {
+  position: relative !important;
+}
+
+/* Troncal vertical */
+.sidebar-tree.tree-theme-circuit .p-treenode-children>.p-treenode::before {
+  content: '';
+  position: absolute;
+  left: -12px;
+  top: 0;
+  bottom: 0;
+  width: 0;
+  border-left: 1px solid var(--tree-line-color);
+  pointer-events: none;
+}
+
+.sidebar-tree.tree-theme-circuit .p-treenode-children>.p-treenode:last-child::before {
+  bottom: auto !important;
+  height: var(--circuit-row-half) !important;
+}
+
+/* Rama horizontal */
+.sidebar-tree.tree-theme-circuit .p-treenode-children>.p-treenode>.p-treenode-content::before {
+  content: '';
+  position: absolute;
+  left: -12px;
+  top: var(--circuit-row-half);
+  width: 8px;
+  height: 0;
+  border-top: 1px solid var(--tree-line-color);
+  pointer-events: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* Nodo (punto) en la unión */
+.sidebar-tree.tree-theme-circuit .p-treenode-children>.p-treenode::after {
+  content: '';
+  position: absolute;
+  left: -5px;
+  top: calc(var(--circuit-row-half) - 2px);
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--tree-line-color);
+  pointer-events: none;
+  transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.sidebar-tree.tree-theme-circuit .p-treenode-children>.p-treenode>.p-treenode-content:hover::before {
+  border-top-color: var(--ui-button-primary, #38bdf8) !important;
+  box-shadow: 0 0 6px var(--circuit-glow);
+}
+
+.sidebar-tree.tree-theme-circuit .p-treenode-children>.p-treenode:has(> .p-treenode-content:hover)::after,
+.sidebar-tree.tree-theme-circuit .p-treenode-children>.p-treenode:has(> .p-treenode-content.p-highlight)::after {
+  background: var(--ui-button-primary, #38bdf8);
+  box-shadow: 0 0 6px var(--circuit-glow);
+}
+
+.sidebar-tree.tree-theme-circuit .p-tree-toggler-icon {
+  color: var(--ui-button-primary, #38bdf8) !important;
+  opacity: 0.85;
+}
+
+.sidebar-tree.tree-theme-circuit .p-treenode-content:hover::after {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--ui-button-primary, #38bdf8) 12%, transparent), transparent 85%) !important;
+}
+
+.sidebar-tree.tree-theme-circuit .p-treenode-content.p-highlight::after {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--ui-button-primary, #38bdf8) 22%, transparent), color-mix(in srgb, var(--ui-button-primary, #38bdf8) 4%, transparent)) !important;
+  box-shadow: inset 2px 0 0 var(--ui-button-primary, #38bdf8);
+}

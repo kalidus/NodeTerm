@@ -1,0 +1,21 @@
+:root { --nt-anim-arctic-aurora-5: 1; }
+.title-bar[data-animation="arctic-aurora"] {
+  --pt-bg: radial-gradient(circle at 20% 20%, #0d1f2d 0%, #040a0d 70%);
+  --p1: rgba(0, 255, 255, 0.9);
+  --p2: rgba(127, 255, 212, 0.8);
+  --p3: rgba(64, 224, 208, 0.9);
+  --p4: rgba(175, 238, 238, 0.7);
+  --p-grad: rgba(0, 255, 255, 0.25);
+  --p5: rgba(127, 255, 212, 0.8);
+  --p6: rgba(175, 238, 238, 0.6);
+  --p7: rgba(0, 255, 255, 0.9);
+  --p-dur: 6s;
+  --p-dur2: 8s;
+  --p-delay: 1.3s;
+  --p-filter: blur(0.6px);
+}
+
+.search-input[data-animation="arctic-aurora"] {
+  --si-border: #00ffff;
+  --si-shadow: 0 0 20px rgba(0, 255, 255, 0.5);
+}

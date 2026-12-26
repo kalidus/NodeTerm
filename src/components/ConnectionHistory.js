@@ -37,12 +37,9 @@ import {
 	HomeTerminalSplitPanel,
 	HomeSessionsPanel,
 	HomeVaultPanel,
-	HomeMasterKeySetupPanel,
-	HomeUnlockPanel,
 	HomeNotesPanel,
 	HomeGroupWorkspacePanel,
 	HomeReleaseNotesPanel,
-	HomeClockPanel,
 	HomeRecordingsPanel,
 	ConnectionHistoryDialogs,
 	ConnectionHistoryOverlays,
@@ -52,6 +49,14 @@ import {
 } from './home/connection-history';
 
 const MIN_SEARCH_CHARS = 2;
+
+const LazyHomeMasterKeySetupPanel = React.lazy(() => import('./home/connection-history/components/HomeMasterKeySetupPanel'));
+const LazyHomeUnlockPanel = React.lazy(() => import('./home/connection-history/components/HomeUnlockPanel'));
+const LazyHomeClockPanel = React.lazy(() => import('./home/connection-history/components/HomeClockPanel'));
+
+function DeferredHomePanel({ children }) {
+	return <React.Suspense fallback={null}>{children}</React.Suspense>;
+}
 
 const ConnectionHistory = ({
 	onConnectToHistory,
@@ -1245,10 +1250,12 @@ const ConnectionHistory = ({
 						'~/security',
 						'security · clave maestra',
 						(
-							<HomeMasterKeySetupPanel
-								secureStorage={secureStorage}
-								onSuccess={onMasterKeySetupSuccess}
-							/>
+							<DeferredHomePanel>
+								<LazyHomeMasterKeySetupPanel
+									secureStorage={secureStorage}
+									onSuccess={onMasterKeySetupSuccess}
+								/>
+							</DeferredHomePanel>
 						),
 						{
 							minWidth: 420,
@@ -1261,11 +1268,13 @@ const ConnectionHistory = ({
 						'~/unlock',
 						'security · desbloquear',
 						(
-							<HomeUnlockPanel
-								secureStorage={secureStorage}
-								onSuccess={onVaultUnlockSuccess}
-								hint={unlockHint}
-							/>
+							<DeferredHomePanel>
+								<LazyHomeUnlockPanel
+									secureStorage={secureStorage}
+									onSuccess={onVaultUnlockSuccess}
+									hint={unlockHint}
+								/>
+							</DeferredHomePanel>
 						),
 						{
 							minWidth: 420,
@@ -1286,7 +1295,7 @@ const ConnectionHistory = ({
 						/>
 					), { minWidth: 220, minHeight: 140, titleIcon: <i className="pi pi-th-large" style={{ color: '#a855f7', fontSize: '0.8rem' }} /> })}
 					{wrapHomePanel('releaseNotes', '~/releases', 'releases · novedades', <HomeReleaseNotesPanel />, { minWidth: 480, minHeight: 280, titleIcon: <i className="pi pi-book" style={{ color: '#67e8f9', fontSize: '0.8rem' }} /> })}
-					{wrapHomePanel('clock', '~/clock', 'clock · hora', <HomeClockPanel />, { minWidth: 220, minHeight: 120, titleIcon: <i className="pi pi-clock" style={{ color: '#fbbf24', fontSize: '0.8rem' }} /> })}
+					{wrapHomePanel('clock', '~/clock', 'clock · hora', <DeferredHomePanel><LazyHomeClockPanel /></DeferredHomePanel>, { minWidth: 220, minHeight: 120, titleIcon: <i className="pi pi-clock" style={{ color: '#fbbf24', fontSize: '0.8rem' }} /> })}
 					{wrapHomePanel('recordings', '~/recordings', 'recordings · recientes', <HomeRecordingsPanel isActiveTab={isActiveTab} />, { minWidth: 280, minHeight: 180, titleIcon: <i className="pi pi-video" style={{ color: '#c084fc', fontSize: '0.8rem' }} /> })}
 					<VaultCyberPanels
 						passwordNodes={passwordNodes}

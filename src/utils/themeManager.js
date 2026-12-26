@@ -718,10 +718,11 @@ class ThemeManager {
     this.cleanupForestMist();
     cleanupMatrixAnimation();
 
-    if (themeNeedsAnimationCss(theme) && !this._animatedThemesCssReady) {
+    const animationType = theme?.colors?.animationType;
+    if (themeNeedsAnimationCss(theme) && this._animatedThemesCssReady !== animationType) {
       const token = (this._animationCssToken = (this._animationCssToken || 0) + 1);
-      loadAnimatedThemesCss().then(() => {
-        this._animatedThemesCssReady = true;
+      loadAnimatedThemesCss(animationType).then(() => {
+        this._animatedThemesCssReady = animationType;
         if (token !== this._animationCssToken || this.currentTheme !== theme) return;
         this.applyAnimations(theme);
       }).catch((err) => {

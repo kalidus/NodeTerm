@@ -1,0 +1,143 @@
+:root { --nt-anim-fireflies-5: 1; }
+/* === 12. FIREFLIES - Luciérnagas brillantes === */
+.title-bar[data-animation="fireflies"] {
+  position: relative;
+  overflow: hidden;
+  background: radial-gradient(circle at 20% 20%, #0d1f0d 0%, #040a04 70%) !important;
+}
+
+/* Luciérnagas usando pseudo-elementos */
+.title-bar[data-animation="fireflies"]::before {
+  content: '•';
+  position: absolute;
+  top: 20%;
+  left: 10%;
+  color: #ffeb3b;
+  font-size: 8px;
+  text-shadow:
+    0 0 8px rgba(255, 235, 59, 1),
+    0 0 16px rgba(255, 235, 59, 0.8),
+    0 0 24px rgba(139, 195, 74, 0.6);
+  animation: firefly-glow-1 4s ease-in-out infinite, firefly-move-1 12s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 1000;
+  border-radius: 50%;
+}
+
+.title-bar[data-animation="fireflies"]::after {
+  content: '•';
+  position: absolute;
+  top: 60%;
+  left: 70%;
+  color: #8bc34a;
+  font-size: 6px;
+  text-shadow:
+    0 0 6px rgba(139, 195, 74, 1),
+    0 0 12px rgba(139, 195, 74, 0.8),
+    0 0 18px rgba(76, 175, 80, 0.6);
+  animation: firefly-glow-2 3.5s ease-in-out infinite, firefly-move-2 15s ease-in-out infinite 2s;
+  pointer-events: none;
+  z-index: 1000;
+  border-radius: 50%;
+}
+
+/* Animaciones de parpadeo para luciérnagas */
+@keyframes firefly-glow-1 {
+
+  0%,
+  100% {
+    opacity: 0.2;
+    transform: scale(0.8);
+  }
+
+  20% {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+
+  40% {
+    opacity: 0.3;
+    transform: scale(0.9);
+  }
+
+  60% {
+    opacity: 1;
+    transform: scale(1.3);
+  }
+
+  80% {
+    opacity: 0.4;
+    transform: scale(0.85);
+  }
+}
+
+@keyframes firefly-glow-2 {
+
+  0%,
+  100% {
+    opacity: 0.3;
+    transform: scale(0.7);
+  }
+
+  25% {
+    opacity: 1;
+    transform: scale(1.4);
+  }
+
+  50% {
+    opacity: 0.2;
+    transform: scale(0.8);
+  }
+
+  75% {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+}
+
+/* Animaciones de movimiento para luciérnagas */
+@keyframes firefly-move-1 {
+
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+
+  25% {
+    transform: translate(20px, -10px);
+  }
+
+  50% {
+    transform: translate(10px, 15px);
+  }
+
+  75% {
+    transform: translate(-15px, -5px);
+  }
+}
+
+@keyframes firefly-move-2 {
+
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+
+  25% {
+    transform: translate(-15px, 12px);
+  }
+
+  50% {
+    transform: translate(18px, -8px);
+  }
+
+  75% {
+    transform: translate(-10px, 10px);
+  }
+}
+
+.search-input[data-animation="fireflies"] {
+  border-color: #4caf50 !important;
+  box-shadow: 0 0 15px rgba(76, 175, 80, 0.4) !important;
+  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, opacity 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease !important;
+}

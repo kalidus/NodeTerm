@@ -1,0 +1,156 @@
+:root { --nt-anim-winter-snowfall-5: 1; }
+/* === 9. WINTER SNOWFALL - Nieve Invernal === */
+.title-bar[data-animation="winter-snowfall"] {
+  position: relative;
+  overflow: hidden;
+  background: radial-gradient(circle at 20% 20%, #1a2840 0%, #0a1420 70%) !important;
+}
+
+/* Copos de nieve con forma usando símbolos */
+.title-bar[data-animation="winter-snowfall"]::before {
+  content: '❄';
+  position: absolute;
+  top: -20px;
+  left: 15%;
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 16px;
+  text-shadow: 0 0 8px rgba(187, 222, 251, 0.8), 0 0 16px rgba(187, 222, 251, 0.5);
+  --sf-y0: -20px;
+  --sf-x-mid: 0px;
+  --sf-x-end: 0px;
+  --sf-rot-mid: 180deg;
+  --sf-rot-end: 360deg;
+  animation: snowflake-fall 45s linear infinite;
+  pointer-events: none;
+  z-index: 1000;
+}
+
+.title-bar[data-animation="winter-snowfall"]::after {
+  content: '❄';
+  position: absolute;
+  top: -20px;
+  left: 75%;
+  color: rgba(224, 247, 250, 0.85);
+  font-size: 14px;
+  text-shadow: 0 0 6px rgba(187, 222, 251, 0.7), 0 0 12px rgba(187, 222, 251, 0.4);
+  --sf-y0: -20px;
+  --sf-x-mid: 0px;
+  --sf-x-end: 0px;
+  --sf-rot-mid: -180deg;
+  --sf-rot-end: -360deg;
+  animation: snowflake-fall 55s linear infinite 5s;
+  pointer-events: none;
+  z-index: 1000;
+}
+
+/* Copos adicionales usando clases */
+.title-bar[data-animation="winter-snowfall"] .snowflake-1,
+.title-bar[data-animation="winter-snowfall"] .snowflake-2,
+.title-bar[data-animation="winter-snowfall"] .snowflake-3,
+.title-bar[data-animation="winter-snowfall"] .snowflake-4,
+.title-bar[data-animation="winter-snowfall"] .snowflake-5,
+.title-bar[data-animation="winter-snowfall"] .snowflake-6 {
+  position: absolute;
+  top: -30px;
+  color: rgba(255, 255, 255, 0.85);
+  pointer-events: none;
+  z-index: 1000;
+  font-family: Arial, sans-serif;
+}
+
+.title-bar[data-animation="winter-snowfall"] .snowflake-1 {
+  left: 25%;
+  font-size: 18px;
+  --sf-x-mid: 10px;
+  --sf-x-end: -5px;
+  --sf-rot-mid: 180deg;
+  --sf-rot-end: 360deg;
+  animation: snowflake-fall 50s linear infinite 4s;
+  text-shadow: 0 0 10px rgba(187, 222, 251, 0.9);
+}
+
+.title-bar[data-animation="winter-snowfall"] .snowflake-2 {
+  left: 45%;
+  font-size: 12px;
+  --sf-x-mid: -8px;
+  --sf-x-end: 8px;
+  --sf-rot-mid: -180deg;
+  --sf-rot-end: -360deg;
+  animation: snowflake-fall 60s linear infinite 10s;
+  text-shadow: 0 0 6px rgba(187, 222, 251, 0.7);
+}
+
+.title-bar[data-animation="winter-snowfall"] .snowflake-3 {
+  left: 60%;
+  font-size: 15px;
+  --sf-x-mid: 12px;
+  --sf-x-end: -10px;
+  --sf-rot-mid: 180deg;
+  --sf-rot-end: 360deg;
+  animation: snowflake-fall 48s linear infinite 2s;
+  text-shadow: 0 0 8px rgba(224, 247, 250, 0.8);
+}
+
+.title-bar[data-animation="winter-snowfall"] .snowflake-4 {
+  left: 85%;
+  font-size: 13px;
+  --sf-x-mid: -6px;
+  --sf-x-end: 6px;
+  --sf-rot-mid: -180deg;
+  --sf-rot-end: -360deg;
+  animation: snowflake-fall 58s linear infinite 15s;
+  text-shadow: 0 0 7px rgba(187, 222, 251, 0.75);
+}
+
+.title-bar[data-animation="winter-snowfall"] .snowflake-5 {
+  left: 35%;
+  font-size: 16px;
+  --sf-x-mid: 15px;
+  --sf-x-end: -12px;
+  --sf-rot-mid: 180deg;
+  --sf-rot-end: 360deg;
+  animation: snowflake-fall 52s linear infinite 8s;
+  text-shadow: 0 0 9px rgba(255, 255, 255, 0.85);
+}
+
+.title-bar[data-animation="winter-snowfall"] .snowflake-6 {
+  left: 90%;
+  font-size: 14px;
+  --sf-x-mid: -10px;
+  --sf-x-end: 10px;
+  --sf-rot-mid: -180deg;
+  --sf-rot-end: -360deg;
+  animation: snowflake-fall 62s linear infinite 18s;
+  text-shadow: 0 0 7px rgba(224, 247, 250, 0.8);
+}
+
+/* Animación unificada de caída con rotación para cada copo */
+@keyframes snowflake-fall {
+  0% {
+    transform: translateY(var(--sf-y0, -30px)) translateX(0) rotate(0deg);
+    opacity: 0;
+  }
+
+  10% {
+    opacity: 1;
+  }
+
+  50% {
+    transform: translateY(50vh) translateX(var(--sf-x-mid, 0px)) rotate(var(--sf-rot-mid, 180deg));
+  }
+
+  90% {
+    opacity: 1;
+  }
+
+  100% {
+    transform: translateY(100vh) translateX(var(--sf-x-end, 0px)) rotate(var(--sf-rot-end, 360deg));
+    opacity: 0;
+  }
+}
+
+.search-input[data-animation="winter-snowfall"] {
+  border-color: #bbdefb !important;
+  box-shadow: 0 0 20px rgba(187, 222, 251, 0.5) !important;
+  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, opacity 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease !important;
+}

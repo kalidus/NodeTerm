@@ -1,0 +1,20 @@
+/* tree-theme: minimal */
+/* TEMA: MINIMAL (Sin líneas) Limpio y elegante sin líneas de conexión */
+
+.sidebar-tree.tree-theme-minimal {
+  --tree-indent: 16px;
+}
+
+.sidebar-tree.tree-theme-minimal .p-treenode-content {
+  padding-left: var(--nt-space-1) !important;
+}
+
+.sidebar-tree.tree-theme-minimal .p-tree-toggler-icon {
+  opacity: 0.85;
+}
+
+/* Preview: Tema Minimal */
+
+.tree-preview-container.tree-theme-minimal .tree-preview-node {
+  padding-left: 0;
+}

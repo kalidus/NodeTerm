@@ -1,0 +1,5 @@
+:root { --nt-anim-plasma-4: 1; }
+.search-input[data-animation="plasma"] {
+  --si-border: #ff0080;
+  --si-shadow: 0 0 20px rgba(255, 0, 128, 0.4);
+}

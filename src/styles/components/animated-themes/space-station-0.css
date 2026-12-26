@@ -1,0 +1,15 @@
+:root { --nt-anim-space-station-0: 1; }
+/* Animaciones para la barra del menú superior en temas animados */
+
+/* Animación Space Station con estrellas cayendo */
+@keyframes spaceStationPulse {
+
+  0%,
+  100% {
+    filter: brightness(1) drop-shadow(0 0 8px rgba(0, 188, 212, 0.3));
+  }
+
+  50% {
+    filter: brightness(1.25) drop-shadow(0 0 16px rgba(0, 188, 212, 0.6));
+  }
+}

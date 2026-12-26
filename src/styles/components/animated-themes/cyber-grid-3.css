@@ -1,0 +1,28 @@
+:root { --nt-anim-cyber-grid-3: 1; }
+.title-bar[data-animation="cyber-grid"] {
+  background: linear-gradient(90deg, #0a0a0a 0%, #1a1a1a 50%, #0a0a0a 100%);
+  animation: cyberGridPulse 16s ease-in-out infinite;
+  will-change: opacity;
+  position: relative;
+  overflow: hidden;
+}
+
+.title-bar[data-animation="cyber-grid"]::before {
+  content: '▢';
+  position: absolute;
+  top: -20px;
+  left: 25%;
+  color: #00ff88;
+  font-size: 12px;
+  animation: fallingStars 20s linear infinite;
+}
+
+.title-bar[data-animation="cyber-grid"]::after {
+  content: '▣';
+  position: absolute;
+  top: -20px;
+  left: 75%;
+  color: #33ffaa;
+  font-size: 10px;
+  animation: fallingStars 24s linear infinite 6s;
+}

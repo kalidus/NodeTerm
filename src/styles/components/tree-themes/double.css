@@ -1,0 +1,109 @@
+/* tree-theme: double */
+/* Las variantes solo cambian la geometría y el acabado de las dos líneas. */
+.tree-preview-container:is(
+  .tree-theme-connected, .tree-theme-compact, .tree-theme-modern,
+  .tree-theme-connectedCompact, .tree-theme-modernCompact,
+  .tree-theme-neon, .tree-theme-cyber, .tree-theme-matrix, .tree-theme-hologram,
+  .tree-theme-gradient, .tree-theme-aurora, .tree-theme-double, .tree-theme-frost,
+  .tree-theme-dotted, .tree-theme-explorer, .tree-theme-windowsClassic
+) {
+  & .tree-preview-children {
+    position: relative;
+    margin-left: var(--preview-ml, 8px);
+    padding-left: var(--preview-indent, 20px);
+  }
+
+  & .tree-preview-child {
+    position: relative;
+  }
+
+  & .tree-preview-children::before,
+  & .tree-preview-child::before {
+    content: '';
+    position: absolute;
+    opacity: var(--preview-line-opacity, 0.6);
+    border-radius: var(--preview-line-radius, 0);
+  }
+
+  & .tree-preview-children::before {
+    left: 0;
+    top: var(--preview-v-top, 2px);
+    bottom: var(--preview-v-bottom, 14px);
+    width: var(--preview-line-w, 1px);
+    background: var(--preview-v-bg, var(--preview-line-color));
+    box-shadow: var(--preview-v-shadow, none);
+  }
+
+  & .tree-preview-child::before {
+    left: calc(-1 * var(--preview-indent, 20px));
+    top: 50%;
+    width: var(--preview-h-w, 12px);
+    height: var(--preview-line-w, 1px);
+    background: var(--preview-h-bg, var(--preview-line-color));
+    box-shadow: var(--preview-h-shadow, none);
+  }
+}
+
+.tree-preview-container.tree-theme-double {
+  --preview-line-color: var(--ui-sidebar-border, rgba(255, 255, 255, 0.25));
+  --preview-line-w: 2px;
+  --preview-line-opacity: 0.75;
+  --preview-v-bg: repeating-linear-gradient(to bottom, var(--preview-line-color) 0px, var(--preview-line-color) 1px, transparent 1px, transparent 3px);
+  --preview-h-shadow: 0 1px 0 var(--preview-line-color);
+}
+
+/* TEMA: DOUBLE (Doble Línea) Líneas dobles paralelas para mayor visibilidad */
+
+.sidebar-tree.tree-theme-double {
+  --tree-indent: 20px;
+  --tree-line-color: var(--ui-sidebar-border, rgba(255, 255, 255, 0.4));
+  --tree-line-opacity: 0.9;
+}
+
+.sidebar-tree.tree-theme-double .p-treenode-content {
+  border-radius: 4px;
+  transition: opacity var(--nt-duration-base) var(--nt-ease-standard);
+}
+
+.sidebar-tree.tree-theme-double .p-treenode-children {
+  position: relative;
+  margin-left: 8px;
+}
+
+/* Línea vertical doble */
+.sidebar-tree.tree-theme-double .p-treenode-children::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 12px;
+  width: 2px;
+  background: repeating-linear-gradient(to bottom,
+      var(--tree-line-color) 0px,
+      var(--tree-line-color) 1px,
+      transparent 1px,
+      transparent 3px);
+  opacity: var(--tree-line-opacity);
+}
+
+.sidebar-tree.tree-theme-double .p-treenode-children>.p-treenode>.p-treenode-content::before {
+  content: '';
+  position: absolute;
+  left: -20px;
+  top: 50%;
+  width: 12px;
+  height: 2px;
+  background: var(--tree-line-color);
+  opacity: var(--tree-line-opacity);
+  box-shadow: 0 1px 0 var(--tree-line-color);
+}
+
+.sidebar-tree.tree-theme-double .p-tree-toggler-icon {
+  color: var(--tree-line-color) !important;
+  opacity: 0.9;
+}
+
+.sidebar-tree.tree-theme-double .p-tree-toggler:hover .p-tree-toggler-icon {
+  opacity: 1;
+  color: var(--ui-button-primary) !important;
+}

@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import { iconThemes, ensureIconTheme } from '../../themes/icon-themes';
+import { useTreeThemeCss } from '../../hooks/useTreeThemeCss';
 import '../../styles/components/tree-themes.css';
 
 const ICON = 14;
@@ -50,10 +51,13 @@ const SidebarTreeLivePreview = ({
   useEffect(() => {
     ensureIconTheme(iconTheme);
   }, [iconTheme]);
+  const treeCssReady = useTreeThemeCss(treeTheme);
 
   const icons = iconThemes[iconTheme]?.icons;
   const folder = cloneIcon(icons?.folder) || <i className="pi pi-folder" style={{ fontSize: '0.75rem' }} />;
   const ssh = cloneIcon(icons?.ssh) || <i className="pi pi-server" style={{ fontSize: '0.75rem' }} />;
+
+  if (!treeCssReady) return null;
 
   if (treeTheme === 'protocol') {
     return (

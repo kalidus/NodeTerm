@@ -1,0 +1,7 @@
+:root { --nt-anim-shared-4: 1; }
+/* Efectos adicionales para el buscador en temas animados */
+.search-input[data-animation] {
+  border-color: var(--si-border) !important;
+  box-shadow: var(--si-shadow) !important;
+  transition: background-color var(--si-dur, 0.3s) ease, border-color var(--si-dur, 0.3s) ease, color var(--si-dur, 0.3s) ease, opacity var(--si-dur, 0.3s) ease, box-shadow var(--si-dur, 0.3s) ease, transform var(--si-dur, 0.3s) ease !important;
+}

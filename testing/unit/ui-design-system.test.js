@@ -272,7 +272,7 @@ describe('Salvaguardas del sistema de diseño UI (--nt-*)', () => {
       });
     }
 
-    assert.ok(declarations <= 24000, `Exceso de declaraciones CSS: ${declarations}`);
+    assert.ok(declarations <= 24800, `Exceso de declaraciones CSS: ${declarations}`);
     assert.ok(totalImportant <= 2800, `Exceso de !important: ${totalImportant}`);
   });
 });

@@ -1,0 +1,85 @@
+:root { --nt-anim-ocean-waves-5: 1; }
+/* === 15. OCEAN WAVES - Ondas de mar moviéndose (MEJORADO) === */
+.title-bar[data-animation="ocean-waves"] {
+  position: relative;
+  overflow: hidden;
+  background: radial-gradient(circle at 20% 20%, #0a1a2a 0%, #040a0d 70%) !important;
+}
+
+/* Ondas oceánicas mejoradas con diferentes formas */
+.title-bar[data-animation="ocean-waves"]::before {
+  content: '🌊';
+  position: absolute;
+  top: 40%;
+  left: -10%;
+  font-size: 18px;
+  animation: ocean-wave-flow-1 4s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 1000;
+}
+
+.title-bar[data-animation="ocean-waves"]::after {
+  content: '🌊';
+  position: absolute;
+  top: 60%;
+  left: -15%;
+  font-size: 16px;
+  animation: ocean-wave-flow-2 6s ease-in-out infinite 1s;
+  pointer-events: none;
+  z-index: 1000;
+}
+
+/* Animaciones de ondas oceánicas mejoradas */
+@keyframes ocean-wave-flow-1 {
+  0% {
+    transform: translateX(-50px) translateY(0px) scale(1);
+    opacity: 0.8;
+  }
+
+  25% {
+    transform: translateX(25vw) translateY(-8px) scale(1.1);
+    opacity: 1;
+  }
+
+  50% {
+    transform: translateX(50vw) translateY(0px) scale(1);
+    opacity: 0.8;
+  }
+
+  75% {
+    transform: translateX(75vw) translateY(5px) scale(0.9);
+    opacity: 0.6;
+  }
+
+  100% {
+    transform: translateX(100vw) translateY(0px) scale(1);
+    opacity: 0.4;
+  }
+}
+
+@keyframes ocean-wave-flow-2 {
+  0% {
+    transform: translateX(-60px) translateY(0px) scale(1);
+    opacity: 0.6;
+  }
+
+  30% {
+    transform: translateX(30vw) translateY(6px) scale(1.2);
+    opacity: 0.9;
+  }
+
+  60% {
+    transform: translateX(60vw) translateY(0px) scale(1);
+    opacity: 0.6;
+  }
+
+  90% {
+    transform: translateX(90vw) translateY(-4px) scale(0.8);
+    opacity: 0.3;
+  }
+
+  100% {
+    transform: translateX(110vw) translateY(0px) scale(1);
+    opacity: 0.2;
+  }
+}

@@ -1,0 +1,404 @@
+/* tree-theme: protocol */
+/* TEMA: PROTOCOLOS Líneas en codo, badge de protocolo, recuento y host */
+
+.sidebar-tree.tree-theme-protocol {
+  /* Indent mayor: si una carpeta expandida tiene hermanos debajo, el tronco
+     del padre pasa junto al de los hijos sin verse “solapado/doble”. */
+  --tree-indent: 18px;
+  --tree-margin-left: 10px;
+  --tree-line-color: color-mix(in srgb, var(--ui-sidebar-text, #c5c8ce) 26%, var(--ui-sidebar-bg, #182334));
+  --tree-line-w: 1px;
+  --tree-hline-w: 11px;
+  --tree-line-radius: 6px;
+  --protocol-row-h: 22px;
+  --protocol-tone-ssh: #34d399;
+  --protocol-tone-rdp: #60a5fa;
+  --protocol-tone-vnc: #a78bfa;
+  --protocol-tone-bastion: #fb923c;
+  --protocol-tone-tunnel: #94a3b8;
+  font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+}
+
+.sidebar-tree.tree-theme-protocol .p-tree-container {
+  padding-left: 6px;
+}
+
+.sidebar-tree.tree-theme-protocol .p-treenode {
+  margin-bottom: 0 !important;
+}
+
+.sidebar-tree.tree-theme-protocol > .p-tree-container > .p-treenode + .p-treenode {
+  margin-top: 2px !important;
+}
+
+.sidebar-tree.tree-theme-protocol .p-treenode-content {
+  height: var(--protocol-row-h) !important;
+  min-height: var(--protocol-row-h) !important;
+  max-height: var(--protocol-row-h) !important;
+  padding: 0 2px !important;
+  overflow: visible !important;
+}
+
+.sidebar-tree.tree-theme-protocol .p-treenode-children {
+  position: relative;
+  margin-left: var(--tree-margin-left);
+  overflow: visible !important;
+}
+
+.sidebar-tree.tree-theme-protocol .p-treenode-children > .p-treenode {
+  position: relative;
+  overflow: visible !important;
+}
+
+/*
+ * Continuación del tronco hasta el siguiente hermano real.
+ * - :has(~ .p-treenode) ignora droppoints (no son .p-treenode).
+ * - top con --protocol-row-h (no 50% del <li>): si la carpeta está expandida,
+ *   50% caería a mitad del subárbol.
+ * - bottom: -2px cruza el droppoint; el tronco sigue junto a hijos anidados
+ *   cuando hay más hermanos debajo (si no, los codos quedan “colgados”).
+ * El indent del tema separa ese tronco del de los hijos para no solaparlos.
+ */
+.sidebar-tree.tree-theme-protocol .p-treenode-children > .p-treenode:has(~ .p-treenode)::before {
+  content: '' !important;
+  display: block !important;
+  position: absolute;
+  left: calc(var(--tree-indent) * -1);
+  top: calc(var(--protocol-row-h) / 2);
+  bottom: -2px;
+  width: 0 !important;
+  height: auto !important;
+  background: none !important;
+  border: none !important;
+  border-left: var(--tree-line-w) solid var(--tree-line-color) !important;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.sidebar-tree.tree-theme-protocol .p-treenode-children > .p-treenode:not(:has(~ .p-treenode))::before {
+  display: none !important;
+  content: none !important;
+}
+
+/*
+ * Codo: vertical hasta el centro de la fila + curva + horizontal.
+ * height 50% del content (fila), no del subárbol.
+ */
+.sidebar-tree.tree-theme-protocol .p-treenode-children > .p-treenode > .p-treenode-content::before {
+  content: '';
+  position: absolute;
+  left: calc(var(--tree-indent) * -1);
+  top: 0;
+  width: var(--tree-hline-w);
+  height: calc(var(--protocol-row-h) / 2);
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  border-left: var(--tree-line-w) solid var(--tree-line-color);
+  border-bottom: var(--tree-line-w) solid var(--tree-line-color);
+  border-bottom-left-radius: var(--tree-line-radius);
+  opacity: 1;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.sidebar-tree.tree-theme-protocol .p-treenode-leaf > .p-treenode-content > .p-tree-toggler {
+  width: 0 !important;
+  min-width: 0 !important;
+  max-width: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+}
+
+.sidebar-tree.tree-theme-protocol .p-tree-toggler {
+  position: relative;
+  width: 10px !important;
+  height: 10px !important;
+  min-width: 10px !important;
+  max-height: 10px !important;
+  margin: 0 3px 0 0 !important;
+  padding: 0 !important;
+}
+
+.sidebar-tree.tree-theme-protocol .p-tree-toggler .p-tree-toggler-icon,
+.sidebar-tree.tree-theme-protocol .p-tree-toggler svg {
+  display: none !important;
+}
+
+/* Chevron fino: ▶ cerrado, ▼ abierto */
+.sidebar-tree.tree-theme-protocol .p-tree-toggler::before {
+  content: '' !important;
+  display: block !important;
+  box-sizing: border-box;
+  width: 4.5px;
+  height: 4.5px;
+  margin: 0;
+  border-style: solid !important;
+  border-color: color-mix(in srgb, var(--ui-sidebar-text, #c5c8ce) 55%, transparent) !important;
+  border-width: 0 1.4px 1.4px 0 !important;
+  background: none !important;
+  transform: rotate(-45deg) translate(-0.5px, -0.5px);
+}
+
+.sidebar-tree.tree-theme-protocol .p-treenode[aria-expanded="true"] > .p-treenode-content > .p-tree-toggler::before {
+  transform: rotate(45deg) translate(-1px, -0.5px);
+}
+
+.sidebar-tree.tree-theme-protocol .p-tree-toggler:hover::before {
+  border-color: color-mix(in srgb, var(--ui-sidebar-text, #c5c8ce) 85%, transparent) !important;
+}
+
+.sidebar-tree.tree-theme-protocol .protocol-folder-icon,
+.tree-preview-container.tree-theme-protocol .protocol-folder-icon {
+  display: block;
+  width: 16px;
+  height: 16px;
+  color: color-mix(in srgb, var(--ui-sidebar-text, #c5c8ce) 72%, transparent);
+  flex-shrink: 0;
+}
+
+.sidebar-tree.tree-theme-protocol,
+.sidebar-tree.tree-theme-protocol .p-treenode-content,
+.sidebar-tree.tree-theme-protocol .p-treenode-label,
+.sidebar-tree.tree-theme-protocol .sidebar-tree-node-row,
+.sidebar-tree.tree-theme-protocol .protocol-row-text,
+.sidebar-tree.tree-theme-protocol .protocol-row-text > .node-label,
+.sidebar-tree.tree-theme-protocol .p-tree .p-treenode-content .protocol-row-text > .node-label {
+  font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+  font-size: var(--sidebar-font-size, inherit) !important;
+  line-height: 1.2 !important;
+}
+
+.sidebar-tree.tree-theme-protocol .sidebar-tree-node-row {
+  gap: 5px !important;
+}
+
+.sidebar-tree.tree-theme-protocol .protocol-row-text {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+}
+
+.sidebar-tree.tree-theme-protocol .protocol-row-text > .node-label {
+  flex: 0 1 auto !important;
+  width: auto !important;
+  max-width: 100%;
+  font-weight: 500 !important;
+  min-width: 0;
+}
+
+.sidebar-tree.tree-theme-protocol .sidebar-tree-node-row[data-node-type="folder"] .node-label {
+  font-weight: 600 !important;
+}
+
+.sidebar-tree.tree-theme-protocol .protocol-folder-count,
+.tree-preview-container.tree-theme-protocol .protocol-folder-count,
+.sidebar-tree.tree-theme-protocol .p-tree .p-treenode-content .protocol-folder-count {
+  flex: 0 0 auto;
+  color: var(--ui-sidebar-text, currentColor);
+  opacity: 0.7;
+  font-weight: 400 !important;
+  font-size: 0.92em !important;
+  font-family: inherit !important;
+  white-space: nowrap;
+}
+
+.sidebar-tree.tree-theme-protocol .protocol-meta,
+.tree-preview-container.tree-theme-protocol .protocol-meta,
+.sidebar-tree.tree-theme-protocol .p-tree .p-treenode-content .protocol-meta {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ui-sidebar-text, currentColor);
+  opacity: 0.6;
+  font-weight: 400 !important;
+  font-size: 0.92em !important;
+  font-family: inherit !important;
+  line-height: 1.2 !important;
+}
+
+/* Badges compactos: escalan con la fuente del árbol y anchos más homogéneos */
+.sidebar-tree.tree-theme-protocol .protocol-badge,
+.tree-preview-container.tree-theme-protocol .protocol-badge {
+  --protocol-tone: var(--protocol-tone-ssh);
+  --protocol-badge-h: clamp(13px, 1.18em, 16px);
+  --protocol-badge-font: clamp(8.5px, 0.77em, 10px);
+  --protocol-badge-dot: clamp(4px, 0.4em, 5.5px);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  height: var(--protocol-badge-h);
+  min-height: var(--protocol-badge-h);
+  padding: 0 4.5px;
+  border-radius: 3.5px;
+  border: 1px solid color-mix(in srgb, var(--protocol-tone) 32%, transparent);
+  background: color-mix(in srgb, var(--protocol-tone) 16%, transparent);
+  font-size: var(--protocol-badge-font) !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.03em;
+  line-height: 1;
+  color: color-mix(in srgb, var(--protocol-tone) 88%, white) !important;
+  text-transform: lowercase;
+  overflow: visible;
+  font-family: inherit !important;
+}
+
+.sidebar-tree.tree-theme-protocol .protocol-badge::before,
+.tree-preview-container.tree-theme-protocol .protocol-badge::before {
+  content: '';
+  width: var(--protocol-badge-dot);
+  height: var(--protocol-badge-dot);
+  border-radius: 50%;
+  background: var(--protocol-tone);
+  flex-shrink: 0;
+}
+
+.sidebar-tree.tree-theme-protocol .protocol-badge--ssh,
+.sidebar-tree.tree-theme-protocol .protocol-badge--rdp,
+.sidebar-tree.tree-theme-protocol .protocol-badge--vnc,
+.tree-preview-container.tree-theme-protocol .protocol-badge--ssh,
+.tree-preview-container.tree-theme-protocol .protocol-badge--rdp,
+.tree-preview-container.tree-theme-protocol .protocol-badge--vnc {
+  min-width: calc(var(--protocol-badge-h) * 2.45);
+}
+
+.sidebar-tree.tree-theme-protocol .protocol-badge--ssh,
+.sidebar-tree.tree-theme-protocol .protocol-badge--sftp,
+.tree-preview-container.tree-theme-protocol .protocol-badge--ssh,
+.tree-preview-container.tree-theme-protocol .protocol-badge--sftp {
+  --protocol-tone: var(--protocol-tone-ssh);
+}
+
+.sidebar-tree.tree-theme-protocol .protocol-badge--rdp,
+.tree-preview-container.tree-theme-protocol .protocol-badge--rdp {
+  --protocol-tone: var(--protocol-tone-rdp);
+}
+
+.sidebar-tree.tree-theme-protocol .protocol-badge--vnc,
+.tree-preview-container.tree-theme-protocol .protocol-badge--vnc {
+  --protocol-tone: var(--protocol-tone-vnc);
+}
+
+.sidebar-tree.tree-theme-protocol .protocol-badge--bastion,
+.tree-preview-container.tree-theme-protocol .protocol-badge--bastion {
+  --protocol-tone: var(--protocol-tone-bastion);
+}
+
+.sidebar-tree.tree-theme-protocol .protocol-badge--tunnel,
+.tree-preview-container.tree-theme-protocol .protocol-badge--tunnel {
+  --protocol-tone: var(--protocol-tone-tunnel);
+}
+
+.sidebar-tree.tree-theme-protocol .protocol-badge--bastion::before,
+.tree-preview-container.tree-theme-protocol .protocol-badge--bastion::before {
+  display: none;
+}
+
+.sidebar-tree.tree-theme-protocol .protocol-badge-shield,
+.tree-preview-container.tree-theme-protocol .protocol-badge-shield {
+  display: block;
+  width: var(--protocol-badge-dot);
+  height: var(--protocol-badge-dot);
+  color: var(--protocol-tone-bastion) !important;
+  flex-shrink: 0;
+}
+
+.sidebar-tree.tree-theme-protocol .p-treenode-content.p-highlight .protocol-badge,
+.sidebar-tree.tree-theme-protocol .p-treenode-content.p-highlight .protocol-badge span {
+  color: color-mix(in srgb, var(--protocol-tone) 88%, white) !important;
+}
+
+.sidebar-tree.tree-theme-protocol .p-treenode-content.p-highlight .protocol-badge-shield {
+  color: var(--protocol-tone-bastion) !important;
+}
+
+.sidebar-tree.tree-theme-protocol .p-treenode-content.p-highlight .protocol-folder-icon {
+  color: color-mix(in srgb, var(--ui-sidebar-text, #c5c8ce) 70%, transparent) !important;
+}
+
+.sidebar-tree.tree-theme-protocol .p-treenode-content.p-highlight .protocol-meta,
+.sidebar-tree.tree-theme-protocol .p-treenode-content.p-highlight .protocol-folder-count {
+  color: var(--ui-sidebar-text, currentColor) !important;
+  opacity: 0.6;
+}
+
+/* Vista previa del tema */
+.tree-preview-container.tree-theme-protocol {
+  --tree-indent: 18px;
+  --sidebar-font-size: 12px;
+  --preview-line-color: color-mix(in srgb, var(--ui-sidebar-text, #c5c8ce) 26%, var(--ui-sidebar-bg, #182334));
+  --tree-line-color: var(--preview-line-color);
+  --tree-hline-w: 11px;
+  --tree-line-radius: 6px;
+  font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.tree-preview-container.tree-theme-protocol .tree-preview-children {
+  position: relative;
+  margin-left: 10px;
+  padding-left: 18px;
+}
+
+.tree-preview-container.tree-theme-protocol .tree-preview-child {
+  position: relative;
+}
+
+.tree-preview-container.tree-theme-protocol .tree-preview-children > .tree-preview-child:has(~ .tree-preview-child)::before {
+  content: '';
+  position: absolute;
+  left: -18px;
+  top: 11px;
+  bottom: -2px;
+  width: 0;
+  height: auto;
+  background: none;
+  border: none;
+  border-left: 1px solid var(--preview-line-color);
+}
+
+.tree-preview-container.tree-theme-protocol .tree-preview-children > .tree-preview-child:not(:has(~ .tree-preview-child))::before {
+  content: none;
+  display: none;
+}
+
+.tree-preview-container.tree-theme-protocol .tree-preview-children > .tree-preview-child:not(:last-child)::after {
+  content: none;
+  display: none;
+}
+
+.tree-preview-container.tree-theme-protocol .tree-preview-child > .tree-preview-node {
+  position: relative;
+}
+
+.tree-preview-container.tree-theme-protocol .tree-preview-child > .tree-preview-node::before {
+  content: '';
+  display: block;
+  position: absolute;
+  left: -18px;
+  top: 0;
+  width: var(--tree-hline-w);
+  height: 50%;
+  box-sizing: border-box;
+  background: none;
+  border: none;
+  border-left: 1px solid var(--preview-line-color);
+  border-bottom: 1px solid var(--preview-line-color);
+  border-bottom-left-radius: var(--tree-line-radius);
+}
+
+.tree-preview-container.tree-theme-protocol .protocol-preview-name {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

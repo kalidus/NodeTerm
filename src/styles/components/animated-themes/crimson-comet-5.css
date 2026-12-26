@@ -1,0 +1,20 @@
+:root { --nt-anim-crimson-comet-5: 1; }
+.title-bar[data-animation="crimson-comet"] {
+  --pt-bg: radial-gradient(circle at 20% 20%, #330d1a 0%, #0d0406 70%);
+  --p1: rgba(220, 20, 60, 0.9);
+  --p2: rgba(255, 105, 180, 0.8);
+  --p3: rgba(199, 21, 133, 0.9);
+  --p4: rgba(255, 182, 193, 0.7);
+  --p-grad: rgba(220, 20, 60, 0.3);
+  --p5: rgba(255, 105, 180, 0.8);
+  --p6: rgba(255, 182, 193, 0.6);
+  --p7: rgba(220, 20, 60, 0.9);
+  --p-dur: 4.5s;
+  --p-dur2: 6.5s;
+  --p-delay: 1s;
+}
+
+.search-input[data-animation="crimson-comet"] {
+  --si-border: #dc143c;
+  --si-shadow: 0 0 20px rgba(220, 20, 60, 0.5);
+}

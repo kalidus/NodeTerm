@@ -1,0 +1,5 @@
+:root { --nt-anim-cyber-grid-4: 1; }
+.search-input[data-animation="cyber-grid"] {
+  --si-border: #00ff88;
+  --si-shadow: 0 0 15px rgba(0, 255, 136, 0.4);
+}

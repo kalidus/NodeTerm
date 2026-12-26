@@ -1,0 +1,30 @@
+:root { --nt-anim-terminal-hacker-2: 1; }
+.title-bar[data-animation="terminal-hacker"] {
+  background: linear-gradient(90deg, #000000 0%, #001100 50%, #000000 100%);
+  animation: terminalHackerFlicker 12s ease-in-out infinite;
+  will-change: opacity;
+  position: relative;
+  overflow: hidden;
+}
+
+.title-bar[data-animation="terminal-hacker"]::before {
+  content: '0';
+  position: absolute;
+  top: -20px;
+  left: 15%;
+  color: #00ff00;
+  font-family: 'Courier New', monospace;
+  font-size: 14px;
+  animation: matrixRain 16s linear infinite;
+}
+
+.title-bar[data-animation="terminal-hacker"]::after {
+  content: '1';
+  position: absolute;
+  top: -20px;
+  left: 70%;
+  color: #00ff00;
+  font-family: 'Courier New', monospace;
+  font-size: 12px;
+  animation: matrixRain 20s linear infinite 3s;
+}

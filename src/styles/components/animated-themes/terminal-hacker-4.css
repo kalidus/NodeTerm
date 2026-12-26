@@ -1,0 +1,6 @@
+:root { --nt-anim-terminal-hacker-4: 1; }
+.search-input[data-animation="terminal-hacker"] {
+  --si-border: #00ff00;
+  --si-shadow: 0 0 10px rgba(0, 255, 0, 0.3);
+  --si-dur: 0.2s;
+}

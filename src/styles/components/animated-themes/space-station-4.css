@@ -1,0 +1,5 @@
+:root { --nt-anim-space-station-4: 1; }
+.search-input[data-animation="space-station"] {
+  --si-border: #00bcd4;
+  --si-shadow: 0 0 10px rgba(0, 188, 212, 0.3);
+}

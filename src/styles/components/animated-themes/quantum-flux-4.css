@@ -1,0 +1,5 @@
+:root { --nt-anim-quantum-flux-4: 1; }
+.search-input[data-animation="quantum-flux"] {
+  --si-border: #8b5cf6;
+  --si-shadow: 0 0 20px rgba(139, 92, 246, 0.4);
+}

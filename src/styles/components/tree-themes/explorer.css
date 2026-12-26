@@ -1,0 +1,138 @@
+/* tree-theme: explorer */
+/* Las variantes solo cambian la geometría y el acabado de las dos líneas. */
+.tree-preview-container:is(
+  .tree-theme-connected, .tree-theme-compact, .tree-theme-modern,
+  .tree-theme-connectedCompact, .tree-theme-modernCompact,
+  .tree-theme-neon, .tree-theme-cyber, .tree-theme-matrix, .tree-theme-hologram,
+  .tree-theme-gradient, .tree-theme-aurora, .tree-theme-double, .tree-theme-frost,
+  .tree-theme-dotted, .tree-theme-explorer, .tree-theme-windowsClassic
+) {
+  & .tree-preview-children {
+    position: relative;
+    margin-left: var(--preview-ml, 8px);
+    padding-left: var(--preview-indent, 20px);
+  }
+
+  & .tree-preview-child {
+    position: relative;
+  }
+
+  & .tree-preview-children::before,
+  & .tree-preview-child::before {
+    content: '';
+    position: absolute;
+    opacity: var(--preview-line-opacity, 0.6);
+    border-radius: var(--preview-line-radius, 0);
+  }
+
+  & .tree-preview-children::before {
+    left: 0;
+    top: var(--preview-v-top, 2px);
+    bottom: var(--preview-v-bottom, 14px);
+    width: var(--preview-line-w, 1px);
+    background: var(--preview-v-bg, var(--preview-line-color));
+    box-shadow: var(--preview-v-shadow, none);
+  }
+
+  & .tree-preview-child::before {
+    left: calc(-1 * var(--preview-indent, 20px));
+    top: 50%;
+    width: var(--preview-h-w, 12px);
+    height: var(--preview-line-w, 1px);
+    background: var(--preview-h-bg, var(--preview-line-color));
+    box-shadow: var(--preview-h-shadow, none);
+  }
+}
+
+.tree-preview-container:is(.tree-theme-dotted, .tree-theme-explorer, .tree-theme-windowsClassic) {
+  --preview-line-color: var(--ui-sidebar-text, rgba(255, 255, 255, 0.5));
+  --preview-indent: 18px;
+  --preview-v-bottom: 12px;
+  --preview-h-w: 10px;
+  --preview-line-w: 0px;
+  --preview-line-opacity: 0.4;
+
+  & .tree-preview-children::before {
+    border-left: 1px dotted var(--preview-line-color);
+  }
+
+  & .tree-preview-child::before {
+    border-top: 1px dotted var(--preview-line-color);
+  }
+}
+
+/* TEMA: EXPLORER (Explorador de Windows) Estilo clásico de Windows Explorer con líneas punteadas */
+
+.sidebar-tree:is(.tree-theme-explorer, .tree-theme-windowsClassic) {
+  --tree-indent: 18px;
+  --tree-line-color: var(--ui-sidebar-text, rgba(255, 255, 255, 0.8));
+  --tree-line-opacity: 0.4;
+}
+
+.sidebar-tree:is(.tree-theme-explorer, .tree-theme-windowsClassic) .p-treenode-content {
+  border-radius: 0;
+  padding-left: 4px;
+  transition: background 0.15s ease;
+}
+
+.sidebar-tree:is(.tree-theme-explorer, .tree-theme-windowsClassic) .p-treenode-children {
+  position: relative;
+  margin-left: 8px;
+}
+
+/* Línea vertical punteada estilo Windows Explorer */
+.sidebar-tree:is(.tree-theme-explorer, .tree-theme-windowsClassic) .p-treenode-children::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 10px;
+  width: 0;
+  border-left: 1px dotted var(--tree-line-color);
+  opacity: var(--tree-line-opacity);
+  pointer-events: none;
+}
+
+.sidebar-tree:is(.tree-theme-explorer, .tree-theme-windowsClassic) .p-treenode-children>.p-treenode>.p-treenode-content::before {
+  content: '';
+  position: absolute;
+  left: -18px;
+  top: 50%;
+  width: 10px;
+  height: 0;
+  border-top: 1px dotted var(--tree-line-color);
+  opacity: var(--tree-line-opacity);
+  pointer-events: none;
+}
+
+.sidebar-tree.tree-theme-explorer .p-tree-toggler {
+  width: 16px;
+  height: 16px;
+  margin-right: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--tree-line-color);
+  border-radius: 2px;
+  background: transparent;
+  cursor: pointer;
+  opacity: 0.7;
+  transition: opacity 0.15s ease;
+}
+
+.sidebar-tree.tree-theme-explorer .p-tree-toggler:hover {
+  opacity: 1;
+  background: var(--ui-sidebar-hover);
+  border-color: var(--ui-button-primary);
+}
+
+.sidebar-tree.tree-theme-explorer .p-tree-toggler-icon {
+  opacity: 0.9;
+  font-size: 0.7em;
+  font-weight: bold;
+}
+
+.sidebar-tree.tree-theme-explorer .p-tree-toggler:hover .p-tree-toggler-icon {
+  color: var(--ui-button-primary) !important;
+  opacity: 1;
+}

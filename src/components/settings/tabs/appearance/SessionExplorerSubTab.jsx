@@ -9,6 +9,7 @@ import {
   onIconThemeLoaded
 } from '../../../../themes/icon-themes';
 import { treeThemeOptions } from '../../../../themes/tree-themes';
+import { useTreeThemeCss } from '../../../../hooks/useTreeThemeCss';
 import {
   sessionActionIconThemes,
   sessionActionIconThemeOptions,
@@ -39,6 +40,7 @@ export const SessionExplorerSubTab = ({
   connectionIconSize
 }) => {
   const { t } = useTranslation('settings');
+  const treeCssReady = useTreeThemeCss(treeTheme);
   const [iconPackTick, setIconPackTick] = useState(0);
   const [actionPackTick, setActionPackTick] = useState(0);
   const [autoSwitchRemoteExplorer, setAutoSwitchRemoteExplorer] = useState(() => {
@@ -98,7 +100,7 @@ export const SessionExplorerSubTab = ({
           </div>
           <div
             className={`tree-preview-container tree-theme-${treeTheme}`}
-            style={{ color: sidebarFontColor || 'var(--nt-color-text)' }}
+            style={{ color: sidebarFontColor || 'var(--nt-color-text)', visibility: treeCssReady ? 'visible' : 'hidden' }}
           >
             <div className="tree-preview-node" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
               {renderPreviewIcon(currentPack?.folder, folderIconSize)}

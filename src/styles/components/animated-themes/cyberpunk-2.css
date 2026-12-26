@@ -1,0 +1,28 @@
+:root { --nt-anim-cyberpunk-2: 1; }
+.title-bar[data-animation="cyberpunk"] {
+  background: linear-gradient(90deg, #0f0f0f 0%, #1a1a1a 50%, #0f0f0f 100%);
+  animation: cyberpunkGlow 20s ease-in-out infinite;
+  will-change: opacity;
+  position: relative;
+  overflow: hidden;
+}
+
+.title-bar[data-animation="cyberpunk"]::before {
+  content: '⚡';
+  position: absolute;
+  top: -20px;
+  left: 20%;
+  color: #fcee21;
+  font-size: 16px;
+  animation: particleFloat 16s ease-in-out infinite;
+}
+
+.title-bar[data-animation="cyberpunk"]::after {
+  content: '◆';
+  position: absolute;
+  top: -20px;
+  left: 60%;
+  color: #ff0080;
+  font-size: 14px;
+  animation: particleFloat 20s ease-in-out infinite 5s;
+}

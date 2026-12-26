@@ -1,0 +1,85 @@
+:root { --nt-anim-sunset-clouds-5: 1; }
+/* === TEMAS DE NATURALEZA - ANIMACIONES === */
+
+/* === 17. SUNSET CLOUDS - Nubes doradas flotando === */
+.title-bar[data-animation="sunset-clouds"] {
+  position: relative;
+  overflow: hidden;
+  background: radial-gradient(circle at 20% 20%, #2d1a0a 0%, #0d0a04 70%) !important;
+}
+
+.title-bar[data-animation="sunset-clouds"]::before {
+  content: '☁️';
+  position: absolute;
+  top: 20%;
+  left: 10%;
+  font-size: 14px;
+  animation: sunset-cloud-drift-1 15s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 1000;
+}
+
+.title-bar[data-animation="sunset-clouds"]::after {
+  content: '☁️';
+  position: absolute;
+  top: 40%;
+  left: 70%;
+  font-size: 12px;
+  animation: sunset-cloud-drift-2 18s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 1000;
+}
+
+@keyframes sunset-cloud-drift-1 {
+  0% {
+    transform: translateX(0px) translateY(0px) scale(1);
+    opacity: 0.8;
+  }
+
+  25% {
+    transform: translateX(30px) translateY(-5px) scale(1.1);
+    opacity: 1;
+  }
+
+  50% {
+    transform: translateX(60px) translateY(0px) scale(1);
+    opacity: 0.8;
+  }
+
+  75% {
+    transform: translateX(30px) translateY(5px) scale(0.9);
+    opacity: 0.6;
+  }
+
+  100% {
+    transform: translateX(0px) translateY(0px) scale(1);
+    opacity: 0.8;
+  }
+}
+
+@keyframes sunset-cloud-drift-2 {
+  0% {
+    transform: translateX(0px) translateY(0px) scale(1);
+    opacity: 0.6;
+  }
+
+  30% {
+    transform: translateX(-25px) translateY(-3px) scale(1.2);
+    opacity: 0.8;
+  }
+
+  60% {
+    transform: translateX(-50px) translateY(0px) scale(1);
+    opacity: 0.6;
+  }
+
+  90% {
+    transform: translateX(-25px) translateY(3px) scale(0.8);
+    opacity: 0.4;
+  }
+
+  100% {
+    transform: translateX(0px) translateY(0px) scale(1);
+    opacity: 0.6;
+  }
+}

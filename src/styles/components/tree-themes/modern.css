@@ -1,0 +1,147 @@
+/* tree-theme: modern */
+/* TEMA: MODERN (Moderno con acentos) Líneas de color con efectos de glow */
+
+.sidebar-tree.tree-theme-modern {
+  --tree-indent: 22px;
+  --tree-margin-left: 9px;
+  --tree-vline-top: 4px;
+  --tree-vline-bottom: 14px;
+  --tree-line-w: 2px;
+  --tree-hline-w: 14px;
+  --tree-line-radius: 1px;
+  --tree-line-color: var(--ui-button-primary, #00acc1);
+  --tree-line-opacity: 0.85;
+  --tree-vline-bg: linear-gradient(180deg, var(--tree-line-color) 0%, transparent 100%);
+  --tree-hline-bg: linear-gradient(90deg, var(--tree-line-color) 0%, transparent 100%);
+}
+
+.sidebar-tree.tree-theme-modern .p-treenode {
+  margin-bottom: 2px !important;
+}
+
+.sidebar-tree.tree-theme-modern .p-treenode-content {
+  border-radius: 6px;
+  transition: opacity var(--nt-duration-base) var(--nt-ease-standard);
+}
+.sidebar-tree.tree-theme-modern .p-treenode-content:hover {
+  box-shadow: 0 0 8px rgba(var(--ui-button-primary-rgb, 0, 172, 193), 0.15);
+}
+
+.sidebar-tree.tree-theme-modern .p-treenode-content:hover::before {
+  opacity: 0.8 !important;
+}
+
+.sidebar-tree.tree-theme-modern .p-tree-toggler-icon {
+  color: var(--tree-line-color) !important;
+  opacity: 0.9;
+}
+
+.sidebar-tree.tree-theme-modern .p-tree-toggler:hover .p-tree-toggler-icon {
+  opacity: 0.8;
+  filter: drop-shadow(0 0 4px var(--tree-line-color));
+}
+
+/* Las variantes solo cambian la geometría y el acabado de las dos líneas. */
+.tree-preview-container:is(
+  .tree-theme-connected, .tree-theme-compact, .tree-theme-modern,
+  .tree-theme-connectedCompact, .tree-theme-modernCompact,
+  .tree-theme-neon, .tree-theme-cyber, .tree-theme-matrix, .tree-theme-hologram,
+  .tree-theme-gradient, .tree-theme-aurora, .tree-theme-double, .tree-theme-frost,
+  .tree-theme-dotted, .tree-theme-explorer, .tree-theme-windowsClassic
+) {
+  & .tree-preview-children {
+    position: relative;
+    margin-left: var(--preview-ml, 8px);
+    padding-left: var(--preview-indent, 20px);
+  }
+
+  & .tree-preview-child {
+    position: relative;
+  }
+
+  & .tree-preview-children::before,
+  & .tree-preview-child::before {
+    content: '';
+    position: absolute;
+    opacity: var(--preview-line-opacity, 0.6);
+    border-radius: var(--preview-line-radius, 0);
+  }
+
+  & .tree-preview-children::before {
+    left: 0;
+    top: var(--preview-v-top, 2px);
+    bottom: var(--preview-v-bottom, 14px);
+    width: var(--preview-line-w, 1px);
+    background: var(--preview-v-bg, var(--preview-line-color));
+    box-shadow: var(--preview-v-shadow, none);
+  }
+
+  & .tree-preview-child::before {
+    left: calc(-1 * var(--preview-indent, 20px));
+    top: 50%;
+    width: var(--preview-h-w, 12px);
+    height: var(--preview-line-w, 1px);
+    background: var(--preview-h-bg, var(--preview-line-color));
+    box-shadow: var(--preview-h-shadow, none);
+  }
+}
+
+.tree-preview-container.tree-theme-modern {
+  --preview-line-color: var(--ui-button-primary, #00acc1);
+  --preview-ml: 9px;
+  --preview-indent: 22px;
+  --preview-v-top: 4px;
+  --preview-v-bottom: 16px;
+  --preview-h-w: 14px;
+  --preview-line-w: 2px;
+  --preview-line-opacity: 0.5;
+  --preview-line-radius: 1px;
+  --preview-v-bg: linear-gradient(180deg, var(--preview-line-color), transparent);
+  --preview-h-bg: linear-gradient(90deg, var(--preview-line-color), transparent);
+  line-height: 2;
+}
+
+.tree-preview-container.tree-theme-modern .tree-preview-node {
+  transition: opacity var(--nt-duration-base) var(--nt-ease-standard);
+  border-radius: 6px;
+  padding: 2px 6px;
+  margin: -2px -6px;
+}
+
+.tree-preview-container.tree-theme-modern .tree-preview-node:hover {
+  background: rgba(0, 172, 193, 0.1);
+  box-shadow: 0 0 8px rgba(0, 172, 193, 0.15);
+}
+
+/* BASE COMPARTIDA: TEMAS CON LÍNEAS CONTINUAS / LUMINOSAS / GRADIENTE */
+
+.sidebar-tree:is(.tree-theme-connected, .tree-theme-compact, .tree-theme-modern, .tree-theme-connectedCompact, .tree-theme-modernCompact, .tree-theme-neon, .tree-theme-cyber, .tree-theme-matrix, .tree-theme-hologram, .tree-theme-gradient, .tree-theme-aurora, .tree-theme-frost) .p-treenode-children {
+  position: relative;
+  margin-left: var(--tree-margin-left, 8px);
+}
+
+.sidebar-tree:is(.tree-theme-connected, .tree-theme-compact, .tree-theme-modern, .tree-theme-connectedCompact, .tree-theme-modernCompact, .tree-theme-neon, .tree-theme-cyber, .tree-theme-matrix, .tree-theme-hologram, .tree-theme-gradient, .tree-theme-aurora, .tree-theme-frost) .p-treenode-children::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: var(--tree-vline-top, 0);
+  bottom: var(--tree-vline-bottom, 12px);
+  width: var(--tree-line-w, 1px);
+  background: var(--tree-vline-bg, var(--tree-line-color));
+  opacity: var(--tree-line-opacity, 0.85);
+  box-shadow: var(--tree-vline-shadow, none);
+  border-radius: var(--tree-line-radius, 0);
+}
+
+.sidebar-tree:is(.tree-theme-connected, .tree-theme-compact, .tree-theme-modern, .tree-theme-connectedCompact, .tree-theme-modernCompact, .tree-theme-neon, .tree-theme-cyber, .tree-theme-matrix, .tree-theme-hologram, .tree-theme-gradient, .tree-theme-aurora, .tree-theme-frost) .p-treenode-children>.p-treenode>.p-treenode-content::before {
+  content: '';
+  position: absolute;
+  left: calc(var(--tree-indent, 20px) * -1);
+  top: 50%;
+  width: var(--tree-hline-w, 12px);
+  height: var(--tree-line-w, 1px);
+  background: var(--tree-hline-bg, var(--tree-line-color));
+  opacity: var(--tree-line-opacity, 0.85);
+  box-shadow: var(--tree-hline-shadow, none);
+  border-radius: var(--tree-line-radius, 0);
+}

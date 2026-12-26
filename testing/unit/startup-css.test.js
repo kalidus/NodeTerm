@@ -21,6 +21,9 @@ describe('Carga selectiva de CSS de arranque', () => {
     assert.equal(layoutNeedsExtraCss('atelier'), true);
     assert.equal(themeNeedsAnimationCss({ colors: { animationType: 'space-station' } }), true);
     assert.equal(themeNeedsAnimationCss({ colors: {} }), false);
+    const { canonicalTreeThemeCssId } = await import('../../src/utils/deferredAppStyles.js');
+    assert.equal(canonicalTreeThemeCssId('default'), 'cursorCompact');
+    assert.equal(canonicalTreeThemeCssId('neon'), 'neon');
   });
 
   it('el arranque ya no precarga features.css ni todas las distribuciones', () => {
@@ -33,7 +36,28 @@ describe('Carga selectiva de CSS de arranque', () => {
     assert.match(deferred, /layout:\$\{id\}/);
     assert.match(deferred, /tab-layout:\$\{layoutId\}/);
     assert.match(deferred, /terminal-frame-skins/);
+    assert.match(deferred, /tree-themes\/cursorCompact\.css/);
+    assert.match(deferred, /loadStoredTreeThemeCss/);
     assert.doesNotMatch(shell, /connection-terminal-form\.css/);
     assert.equal(fs.existsSync(path.join(ROOT, 'src/styles/features.css')), false);
+    assert.equal(fs.existsSync(path.join(ROOT, 'src/styles/components/animated-themes.css')), false);
+  });
+
+  it('el arranque no inyecta el desbloqueo, el reloj ni todas las animaciones', () => {
+    const app = fs.readFileSync(path.join(ROOT, 'src/components/App.js'), 'utf8');
+    const history = fs.readFileSync(path.join(ROOT, 'src/components/ConnectionHistory.js'), 'utf8');
+    const barrel = fs.readFileSync(path.join(ROOT, 'src/components/home/connection-history/index.js'), 'utf8');
+    const themeManager = fs.readFileSync(path.join(ROOT, 'src/utils/themeManager.js'), 'utf8');
+    const animLoader = fs.readFileSync(path.join(ROOT, 'src/utils/animatedThemeCss.js'), 'utf8');
+
+    assert.doesNotMatch(app, /unlock-screen\.css|dashboard\.css/);
+    assert.match(app, /loadStoredTreeThemeCss/);
+    assert.match(app, /import\('\.\/UnlockDialog'\)/);
+    assert.match(history, /React\.lazy\(\(\) => import\('\.\/home\/connection-history\/components\/HomeUnlockPanel'\)\)/);
+    assert.match(history, /React\.lazy\(\(\) => import\('\.\/home\/connection-history\/components\/HomeClockPanel'\)\)/);
+    assert.doesNotMatch(barrel, /HomeUnlockPanel|HomeClockPanel|HomeMasterKeySetupPanel/);
+    assert.match(themeManager, /loadAnimatedThemesCss\(animationType\)/);
+    assert.match(animLoader, /space-station-0\.css/);
+    assert.doesNotMatch(animLoader, /components\/animated-themes\.css/);
   });
 });

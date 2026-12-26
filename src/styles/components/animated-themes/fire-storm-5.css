@@ -1,0 +1,26 @@
+:root { --nt-anim-fire-storm-5: 1; }
+/* ========================================
+   NUEVOS TEMAS BASADOS EN METEOR SHOWER
+   ======================================== */
+
+.title-bar[data-animation="fire-storm"] {
+  --pt-bg: radial-gradient(circle at 20% 20%, #2d1410 0%, #0d0604 70%);
+  --p1: rgba(255, 87, 34, 0.9);
+  --p2: rgba(255, 152, 0, 0.8);
+  --p3: rgba(255, 193, 7, 0.9);
+  --p4: rgba(255, 87, 34, 0.7);
+  --p-grad: rgba(255, 87, 34, 0.3);
+  --p5: rgba(255, 193, 7, 0.8);
+  --p6: rgba(255, 152, 0, 0.6);
+  --p7: rgba(255, 87, 34, 0.9);
+  --p-dur: 4s;
+  --p-dur2: 5.5s;
+  --p-delay: 0.8s;
+  --p-filter: blur(0.5px);
+}
+
+/* Estilos adicionales para los nuevos temas animados */
+.search-input[data-animation="fire-storm"] {
+  --si-border: #ff5722;
+  --si-shadow: 0 0 15px rgba(255, 87, 34, 0.4);
+}

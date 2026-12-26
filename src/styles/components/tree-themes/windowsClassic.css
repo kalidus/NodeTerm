@@ -1,0 +1,203 @@
+/* tree-theme: windowsClassic */
+/* Las variantes solo cambian la geometría y el acabado de las dos líneas. */
+.tree-preview-container:is(
+  .tree-theme-connected, .tree-theme-compact, .tree-theme-modern,
+  .tree-theme-connectedCompact, .tree-theme-modernCompact,
+  .tree-theme-neon, .tree-theme-cyber, .tree-theme-matrix, .tree-theme-hologram,
+  .tree-theme-gradient, .tree-theme-aurora, .tree-theme-double, .tree-theme-frost,
+  .tree-theme-dotted, .tree-theme-explorer, .tree-theme-windowsClassic
+) {
+  & .tree-preview-children {
+    position: relative;
+    margin-left: var(--preview-ml, 8px);
+    padding-left: var(--preview-indent, 20px);
+  }
+
+  & .tree-preview-child {
+    position: relative;
+  }
+
+  & .tree-preview-children::before,
+  & .tree-preview-child::before {
+    content: '';
+    position: absolute;
+    opacity: var(--preview-line-opacity, 0.6);
+    border-radius: var(--preview-line-radius, 0);
+  }
+
+  & .tree-preview-children::before {
+    left: 0;
+    top: var(--preview-v-top, 2px);
+    bottom: var(--preview-v-bottom, 14px);
+    width: var(--preview-line-w, 1px);
+    background: var(--preview-v-bg, var(--preview-line-color));
+    box-shadow: var(--preview-v-shadow, none);
+  }
+
+  & .tree-preview-child::before {
+    left: calc(-1 * var(--preview-indent, 20px));
+    top: 50%;
+    width: var(--preview-h-w, 12px);
+    height: var(--preview-line-w, 1px);
+    background: var(--preview-h-bg, var(--preview-line-color));
+    box-shadow: var(--preview-h-shadow, none);
+  }
+}
+
+.tree-preview-container:is(.tree-theme-dotted, .tree-theme-explorer, .tree-theme-windowsClassic) {
+  --preview-line-color: var(--ui-sidebar-text, rgba(255, 255, 255, 0.5));
+  --preview-indent: 18px;
+  --preview-v-bottom: 12px;
+  --preview-h-w: 10px;
+  --preview-line-w: 0px;
+  --preview-line-opacity: 0.4;
+
+  & .tree-preview-children::before {
+    border-left: 1px dotted var(--preview-line-color);
+  }
+
+  & .tree-preview-child::before {
+    border-top: 1px dotted var(--preview-line-color);
+  }
+}
+
+/* TEMA: EXPLORER (Explorador de Windows) Estilo clásico de Windows Explorer con líneas punteadas */
+
+.sidebar-tree:is(.tree-theme-explorer, .tree-theme-windowsClassic) {
+  --tree-indent: 18px;
+  --tree-line-color: var(--ui-sidebar-text, rgba(255, 255, 255, 0.8));
+  --tree-line-opacity: 0.4;
+}
+
+.sidebar-tree:is(.tree-theme-explorer, .tree-theme-windowsClassic) .p-treenode-content {
+  border-radius: 0;
+  padding-left: 4px;
+  transition: background 0.15s ease;
+}
+
+.sidebar-tree:is(.tree-theme-explorer, .tree-theme-windowsClassic) .p-treenode-children {
+  position: relative;
+  margin-left: 8px;
+}
+
+/* Línea vertical punteada estilo Windows Explorer */
+.sidebar-tree:is(.tree-theme-explorer, .tree-theme-windowsClassic) .p-treenode-children::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 10px;
+  width: 0;
+  border-left: 1px dotted var(--tree-line-color);
+  opacity: var(--tree-line-opacity);
+  pointer-events: none;
+}
+
+.sidebar-tree:is(.tree-theme-explorer, .tree-theme-windowsClassic) .p-treenode-children>.p-treenode>.p-treenode-content::before {
+  content: '';
+  position: absolute;
+  left: -18px;
+  top: 50%;
+  width: 10px;
+  height: 0;
+  border-top: 1px dotted var(--tree-line-color);
+  opacity: var(--tree-line-opacity);
+  pointer-events: none;
+}
+
+/* TEMA: WINDOWS CLASSIC (Windows Clásico) Cuadros con + y - exactamente como en Windows Explorer clásico */
+
+/* Cuadro con borde para el toggler - estilo Windows Explorer / mRemoteNG (9×9)
+   Colores vía variables del tema UI; +/− dibujados con trazos CSS (centrado perfecto) */
+.sidebar-tree.tree-theme-windowsClassic .p-tree-toggler {
+  width: 9px !important;
+  height: 9px !important;
+  min-width: 9px !important;
+  min-height: 9px !important;
+  margin-right: 4px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border: 1px solid color-mix(in srgb, var(--ui-sidebar-text, rgba(255, 255, 255, 0.8)) 55%, transparent) !important;
+  border-radius: 0 !important;
+  background: color-mix(in srgb, var(--ui-sidebar-text, rgba(255, 255, 255, 0.8)) 12%, var(--ui-sidebar-bg, transparent)) !important;
+  color: var(--ui-sidebar-text, rgba(255, 255, 255, 0.9)) !important;
+  cursor: pointer;
+  opacity: 1;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  padding: 0 !important;
+  position: relative;
+  flex-shrink: 0;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.sidebar-tree.tree-theme-windowsClassic .p-tree-toggler:hover {
+  background: var(--ui-sidebar-hover) !important;
+  border-color: var(--ui-button-primary) !important;
+  color: var(--ui-button-primary) !important;
+}
+
+.sidebar-tree.tree-theme-windowsClassic .p-tree-toggler:focus {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+/* Ocultar completamente el icono de flecha de PrimeReact */
+.sidebar-tree.tree-theme-windowsClassic .p-tree-toggler-icon {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+/* Trazo horizontal (común a + y −), perfectamente centrado */
+.sidebar-tree.tree-theme-windowsClassic .p-tree-toggler::before {
+  content: '' !important;
+  display: block !important;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 5px;
+  height: 1px;
+  background: currentColor;
+  transform: translate(-50%, -50%);
+  margin: 0 !important;
+  padding: 0 !important;
+  pointer-events: none;
+  box-sizing: border-box;
+}
+
+/* Trazo vertical del + (colapsado); se oculta al expandir → queda − */
+.sidebar-tree.tree-theme-windowsClassic .p-tree-toggler::after {
+  content: '' !important;
+  display: block !important;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1px;
+  height: 5px;
+  background: currentColor;
+  transform: translate(-50%, -50%);
+  margin: 0 !important;
+  padding: 0 !important;
+  pointer-events: none;
+  box-sizing: border-box;
+}
+
+/* Mostrar solo "−" cuando el nodo está expandido (ocultar trazo vertical) */
+/* 1. Detectar por el icono angle-down de PrimeReact */
+.sidebar-tree.tree-theme-windowsClassic .p-treenode:has(.p-tree-toggler .pi-angle-down) .p-tree-toggler::after,
+.sidebar-tree.tree-theme-windowsClassic .p-tree-toggler:has(.pi-angle-down)::after,
+/* 2. Detectar por aria-expanded */
+.sidebar-tree.tree-theme-windowsClassic .p-tree-toggler[aria-expanded="true"]::after,
+/* 3. Detectar cuando el nodo tiene hijos visibles */
+.sidebar-tree.tree-theme-windowsClassic .p-treenode:has(.p-treenode-children:not([style*="display: none"]))>.p-treenode-content>.p-tree-toggler::after {
+  display: none !important;
+}
+
+/* Nodos hoja no tienen toggler, pero necesitamos el espacio */
+.sidebar-tree.tree-theme-windowsClassic .p-treenode-leaf .p-tree-toggler {
+  display: none !important;
+}

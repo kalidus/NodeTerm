@@ -1,0 +1,85 @@
+/* tree-theme: terminal */
+/* TEMA: TERMINAL (├─ └─) Líneas en L tipo árbol de consola; tipografía monoespaciada */
+
+.sidebar-tree.tree-theme-terminal {
+  --tree-indent: 14px;
+  --tree-line-color: color-mix(in srgb, var(--ui-button-primary, #39ff9c) 40%, transparent);
+  --tree-line-opacity: 1;
+  --terminal-row-half: 11px;
+  font-family: 'JetBrains Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+}
+
+.sidebar-tree.tree-theme-terminal .p-treenode-content {
+  min-height: 22px !important;
+  line-height: 22px !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
+
+.sidebar-tree.tree-theme-terminal .p-treenode-content .node-label {
+  font-family: 'JetBrains Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font-size: 0.95em;
+  letter-spacing: 0.01em;
+}
+
+.sidebar-tree.tree-theme-terminal .p-treenode-children {
+  position: relative;
+  margin-left: 10px !important;
+  border-left: none !important;
+}
+
+.sidebar-tree.tree-theme-terminal .p-treenode-children>.p-treenode {
+  position: relative !important;
+}
+
+/* Línea vertical (troncal) */
+.sidebar-tree.tree-theme-terminal .p-treenode-children>.p-treenode::before {
+  content: '';
+  position: absolute;
+  left: -14px;
+  top: 0;
+  bottom: 0;
+  width: 0;
+  border-left: 1px solid var(--tree-line-color);
+  pointer-events: none;
+}
+
+/* Último hijo: vertical corta → efecto └ */
+.sidebar-tree.tree-theme-terminal .p-treenode-children>.p-treenode:last-child::before {
+  bottom: auto !important;
+  height: var(--terminal-row-half) !important;
+}
+
+/* Tramo horizontal (├─ / └─) */
+.sidebar-tree.tree-theme-terminal .p-treenode-children>.p-treenode>.p-treenode-content::before {
+  content: '';
+  position: absolute;
+  left: -14px;
+  top: var(--terminal-row-half);
+  width: 11px;
+  height: 0;
+  border-top: 1px solid var(--tree-line-color);
+  pointer-events: none;
+}
+
+.sidebar-tree.tree-theme-terminal .p-tree-toggler-icon {
+  color: var(--ui-button-primary, #39ff9c) !important;
+  opacity: 0.95;
+}
+
+.sidebar-tree.tree-theme-terminal .p-treenode-content:hover::after {
+  background: color-mix(in srgb, var(--ui-button-primary, #39ff9c) 9%, transparent) !important;
+}
+
+.sidebar-tree.tree-theme-terminal .p-treenode-content.p-highlight {
+  color: var(--ui-button-primary, #39ff9c) !important;
+}
+
+.sidebar-tree.tree-theme-terminal .p-treenode-content.p-highlight .node-label {
+  color: var(--ui-button-primary, #39ff9c);
+}
+
+.sidebar-tree.tree-theme-terminal .p-treenode-content.p-highlight::after {
+  background: color-mix(in srgb, var(--ui-button-primary, #39ff9c) 14%, transparent) !important;
+  box-shadow: inset 2px 0 0 var(--ui-button-primary, #39ff9c);
+}

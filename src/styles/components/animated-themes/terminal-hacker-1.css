@@ -1,0 +1,41 @@
+:root { --nt-anim-terminal-hacker-1: 1; }
+/* Animación Terminal Hacker con caracteres cayendo */
+@keyframes terminalHackerFlicker {
+
+  0%,
+  100% {
+    filter: brightness(1) drop-shadow(0 0 6px #00ff00);
+  }
+
+  25% {
+    filter: brightness(1.25) drop-shadow(0 0 14px #00ff00);
+  }
+
+  50% {
+    filter: brightness(0.85) drop-shadow(0 0 4px #00ff00);
+  }
+
+  75% {
+    filter: brightness(1.35) drop-shadow(0 0 18px #00ff00);
+  }
+}
+
+@keyframes matrixRain {
+  0% {
+    transform: translateY(-100vh);
+    opacity: 0;
+  }
+
+  10% {
+    opacity: 1;
+  }
+
+  90% {
+    opacity: 1;
+  }
+
+  100% {
+    transform: translateY(100vh);
+    opacity: 0;
+  }
+}

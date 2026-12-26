@@ -1,0 +1,123 @@
+:root { --nt-anim-shared-5: 1; }
+/* Efectos de hover para el buscador */
+.search-input[data-animation]:focus {
+  transform: scale(1.02) !important;
+  box-shadow: 0 0 25px currentColor !important;
+}
+
+/* SCROLLBAR GENÉRICO PARA TODOS LOS TEMAS ANIMADOS */
+/* Usar las propiedades de scrollbar definidas en cada tema */
+.search-input[data-animation]::-webkit-scrollbar {
+  width: 6px !important;
+  height: 6px !important;
+}
+
+.search-input[data-animation]::-webkit-scrollbar-track {
+  background: var(--scrollbar-track, rgba(0, 0, 0, 0.1)) !important;
+  border-radius: 3px !important;
+}
+
+.search-input[data-animation]::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb, #888) !important;
+  border-radius: 3px !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+}
+
+.search-input[data-animation]::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-thumb-hover, #555) !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+}
+
+/* Firefox scrollbar para todos los temas animados */
+.search-input[data-animation] {
+  scrollbar-width: thin !important;
+  scrollbar-color: var(--scrollbar-thumb, #888) var(--scrollbar-track, rgba(0, 0, 0, 0.1)) !important;
+}
+
+/* Velocidades de animación - Mucho más lentas */
+[data-ui-anim-speed="slow"] .title-bar[data-animation] {
+  animation-duration: 180s !important;
+}
+
+[data-ui-anim-speed="slow"] .title-bar[data-animation]::before,
+[data-ui-anim-speed="slow"] .title-bar[data-animation]::after {
+  animation-duration: 240s !important;
+}
+
+[data-ui-anim-speed="normal"] .title-bar[data-animation] {
+  animation-duration: 35s !important;
+}
+
+[data-ui-anim-speed="normal"] .title-bar[data-animation]::before,
+[data-ui-anim-speed="normal"] .title-bar[data-animation]::after {
+  animation-duration: 45s !important;
+}
+
+[data-ui-anim-speed="fast"] .title-bar[data-animation] {
+  animation-duration: 8s !important;
+}
+
+[data-ui-anim-speed="fast"] .title-bar[data-animation]::before,
+[data-ui-anim-speed="fast"] .title-bar[data-animation]::after {
+  animation-duration: 10s !important;
+}
+
+[data-ui-anim-speed="turbo"] .title-bar[data-animation] {
+  animation-duration: 4s !important;
+}
+
+[data-ui-anim-speed="turbo"] .title-bar[data-animation]::before,
+[data-ui-anim-speed="turbo"] .title-bar[data-animation]::after {
+  animation-duration: 5s !important;
+}
+
+/* Reducir cantidad de elementos animados en velocidad lenta */
+[data-ui-anim-speed="slow"] .matrix-char:nth-child(odd),
+[data-ui-anim-speed="slow"] .matrix-char:nth-child(4n),
+[data-ui-anim-speed="slow"] .matrix-char:nth-child(4n-1) {
+  display: none !important;
+}
+
+/* Reducir animaciones cuando está activado - Reglas completas */
+[data-ui-reduced-motion="true"] [data-animation],
+[data-ui-reduced-motion="true"] [data-animation]::before,
+[data-ui-reduced-motion="true"] [data-animation]::after,
+[data-ui-reduced-motion="true"] .title-bar[data-animation],
+[data-ui-reduced-motion="true"] .title-bar[data-animation]::before,
+[data-ui-reduced-motion="true"] .title-bar[data-animation]::after,
+[data-ui-reduced-motion="true"] .title-bar[data-animation] > :is([class^="star-"], [class^="snowflake-"], [class^="raindrop-"], [class^="lightning-"], [class^="sand-"]),
+[data-ui-reduced-motion="true"] .search-input[data-animation],
+[data-ui-reduced-motion="true"] .matrix-char {
+  animation: none !important;
+  transition: none !important;
+  transform: none !important;
+}
+
+/* Responsive animations - reducir animaciones en dispositivos con preferencia de movimiento reducido */
+@media (prefers-reduced-motion: reduce) {
+
+  [data-animation],
+  [data-animation]::before,
+  [data-animation]::after,
+  .title-bar[data-animation],
+  .title-bar[data-animation]::before,
+  .title-bar[data-animation]::after,
+  .title-bar[data-animation] > :is([class^="star-"], [class^="snowflake-"], [class^="raindrop-"], [class^="lightning-"], [class^="sand-"]),
+  .search-input[data-animation],
+  .matrix-char {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
+/* Optimizaciones de rendimiento */
+.title-bar[data-animation] {
+  will-change: background, box-shadow;
+  transform: translateZ(0);
+}
+
+.search-input[data-animation] {
+  will-change: transform, box-shadow;
+  transform: translateZ(0);
+}

@@ -1,0 +1,5 @@
+:root { --nt-anim-holographic-4: 1; }
+.search-input[data-animation="holographic"] {
+  --si-border: #00d4ff;
+  --si-shadow: 0 0 20px rgba(0, 212, 255, 0.4);
+}

@@ -1,0 +1,6 @@
+:root { --nt-anim-matrix-4: 1; }
+.search-input[data-animation="matrix"] {
+  --si-border: #00ff41;
+  --si-shadow: 0 0 10px rgba(0, 255, 65, 0.3);
+  --si-dur: 0.2s;
+}

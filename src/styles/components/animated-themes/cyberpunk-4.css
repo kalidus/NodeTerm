@@ -1,0 +1,5 @@
+:root { --nt-anim-cyberpunk-4: 1; }
+.search-input[data-animation="cyberpunk"] {
+  --si-border: #fcee21;
+  --si-shadow: 0 0 15px rgba(252, 238, 33, 0.4);
+}

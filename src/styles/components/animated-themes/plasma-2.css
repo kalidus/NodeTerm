@@ -1,0 +1,17 @@
+:root { --nt-anim-plasma-2: 1; }
+/* Animación Plasma */
+@keyframes plasmaFlow {
+
+  0%,
+  100% {
+    filter: brightness(1) drop-shadow(0 0 12px #ff0080);
+  }
+
+  33% {
+    filter: brightness(1.35) drop-shadow(0 0 22px #ff3399);
+  }
+
+  66% {
+    filter: brightness(1.2) drop-shadow(0 0 18px #ff0080);
+  }
+}

@@ -1,0 +1,28 @@
+:root { --nt-anim-holographic-3: 1; }
+.title-bar[data-animation="holographic"] {
+  background: linear-gradient(90deg, #0f0f23 0%, #1a1a3a 50%, #0f0f23 100%);
+  animation: holographicShimmerPulse 20s ease-in-out infinite;
+  will-change: opacity;
+  position: relative;
+  overflow: hidden;
+}
+
+.title-bar[data-animation="holographic"]::before {
+  content: '◐';
+  position: absolute;
+  top: -20px;
+  left: 20%;
+  color: #00d4ff;
+  font-size: 14px;
+  animation: twinklingStars 12s ease-in-out infinite;
+}
+
+.title-bar[data-animation="holographic"]::after {
+  content: '◑';
+  position: absolute;
+  top: -20px;
+  left: 80%;
+  color: #33d9ff;
+  font-size: 12px;
+  animation: twinklingStars 14s ease-in-out infinite 5s;
+}

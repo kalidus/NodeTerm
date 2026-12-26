@@ -1,0 +1,56 @@
+:root { --nt-anim-cosmic-storm-5: 1; }
+.title-bar[data-animation="cosmic-storm"] {
+  --pt-bg: radial-gradient(circle at 20% 20%, #1a1a2e 0%, #06060e 70%);
+  --p1: rgba(255, 0, 255, 0.9);
+  --p2: rgba(0, 255, 255, 0.8);
+  --p3: rgba(255, 255, 0, 0.9);
+  --p4: rgba(0, 255, 127, 0.7);
+  --p-grad: rgba(138, 43, 226, 0.3);
+  --p5: rgba(255, 69, 0, 0.8);
+  --p6: rgba(0, 191, 255, 0.6);
+  --p7: rgba(50, 205, 50, 0.9);
+  --p-dur: 3.5s;
+  --p-dur2: 5s;
+  --p-delay: 0.7s;
+  --p-filter: hue-rotate(0deg);
+}
+
+.title-bar[data-animation="cosmic-storm"]::after {
+  animation: particle-fall-delayed 5s linear infinite 0.7s, cosmic-rainbow 8s linear infinite;
+}
+
+@keyframes cosmic-rainbow {
+  0% {
+    filter: hue-rotate(0deg);
+  }
+
+  100% {
+    filter: hue-rotate(360deg);
+  }
+}
+
+.search-input[data-animation="cosmic-storm"] {
+  --si-border: #8a2be2;
+  --si-shadow: 0 0 20px rgba(138, 43, 226, 0.5);
+  animation: cosmic-glow 3s ease-in-out infinite;
+}
+
+@keyframes cosmic-glow {
+
+  0%,
+  100% {
+    box-shadow: 0 0 20px rgba(138, 43, 226, 0.5) !important;
+  }
+
+  25% {
+    box-shadow: 0 0 20px rgba(255, 0, 255, 0.5) !important;
+  }
+
+  50% {
+    box-shadow: 0 0 20px rgba(0, 255, 255, 0.5) !important;
+  }
+
+  75% {
+    box-shadow: 0 0 20px rgba(255, 255, 0, 0.5) !important;
+  }
+}

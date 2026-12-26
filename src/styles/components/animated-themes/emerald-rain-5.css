@@ -1,0 +1,20 @@
+:root { --nt-anim-emerald-rain-5: 1; }
+.title-bar[data-animation="emerald-rain"] {
+  --pt-bg: radial-gradient(circle at 20% 20%, #0d2d1f 0%, #040d08 70%);
+  --p1: rgba(0, 230, 118, 0.9);
+  --p2: rgba(29, 233, 182, 0.8);
+  --p3: rgba(0, 200, 83, 0.9);
+  --p4: rgba(102, 255, 179, 0.7);
+  --p-grad: rgba(0, 230, 118, 0.25);
+  --p5: rgba(29, 233, 182, 0.8);
+  --p6: rgba(102, 255, 179, 0.6);
+  --p7: rgba(0, 230, 118, 0.9);
+  --p-dur: 5.5s;
+  --p-dur2: 7.5s;
+  --p-delay: 1.2s;
+}
+
+.search-input[data-animation="emerald-rain"] {
+  --si-border: #00e676;
+  --si-shadow: 0 0 15px rgba(0, 230, 118, 0.4);
+}

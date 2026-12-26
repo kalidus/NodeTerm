@@ -1,0 +1,13 @@
+:root { --nt-anim-holographic-2: 1; }
+/* Animación Holographic */
+@keyframes holographicShimmerPulse {
+
+  0%,
+  100% {
+    filter: brightness(1) drop-shadow(0 0 12px rgba(0, 212, 255, 0.4));
+  }
+
+  50% {
+    filter: brightness(1.3) drop-shadow(0 0 22px rgba(0, 212, 255, 0.6));
+  }
+}

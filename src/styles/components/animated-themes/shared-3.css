@@ -1,0 +1,20 @@
+:root { --nt-anim-shared-3: 1; }
+@keyframes particle-fall {
+  0% {
+    background-position: 10% 10%, 40% 30%, 70% 20%, 30% 60%, 0% 0%;
+  }
+
+  100% {
+    background-position: 110% 110%, 140% 130%, 170% 120%, 130% 160%, 0% 0%;
+  }
+}
+
+@keyframes particle-fall-delayed {
+  0% {
+    background-position: 80% 40%, 20% 80%, 60% 10%;
+  }
+
+  100% {
+    background-position: 180% 140%, 120% 180%, 160% 110%;
+  }
+}

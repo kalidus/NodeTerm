@@ -87,8 +87,98 @@ export function loadTerminalFrameSkinCss() {
   return loadOnce('terminal-frame-skins', () => import('../styles/components/terminal-frame-skins.css'));
 }
 
-export function loadAnimatedThemesCss() {
-  return loadOnce('animated-themes', () => import('../styles/components/animated-themes.css'));
+const TREE_THEME_LOADERS = {
+  minimal: () => import('../styles/components/tree-themes/minimal.css'),
+  cursor: () => import('../styles/components/tree-themes/cursor.css'),
+  cursorCompact: () => import('../styles/components/tree-themes/cursorCompact.css'),
+  connected: () => import('../styles/components/tree-themes/connected.css'),
+  compact: () => import('../styles/components/tree-themes/compact.css'),
+  dotted: () => import('../styles/components/tree-themes/dotted.css'),
+  modern: () => import('../styles/components/tree-themes/modern.css'),
+  connectedCompact: () => import('../styles/components/tree-themes/connectedCompact.css'),
+  modernCompact: () => import('../styles/components/tree-themes/modernCompact.css'),
+  neon: () => import('../styles/components/tree-themes/neon.css'),
+  cyber: () => import('../styles/components/tree-themes/cyber.css'),
+  circuit: () => import('../styles/components/tree-themes/circuit.css'),
+  terminal: () => import('../styles/components/tree-themes/terminal.css'),
+  matrix: () => import('../styles/components/tree-themes/matrix.css'),
+  hologram: () => import('../styles/components/tree-themes/hologram.css'),
+  gradient: () => import('../styles/components/tree-themes/gradient.css'),
+  aurora: () => import('../styles/components/tree-themes/aurora.css'),
+  frost: () => import('../styles/components/tree-themes/frost.css'),
+  double: () => import('../styles/components/tree-themes/double.css'),
+  explorer: () => import('../styles/components/tree-themes/explorer.css'),
+  windowsClassic: () => import('../styles/components/tree-themes/windowsClassic.css'),
+  protocol: () => import('../styles/components/tree-themes/protocol.css')
+};
+
+export function canonicalTreeThemeCssId(themeId) {
+  if (themeId === 'default') return 'cursorCompact';
+  return TREE_THEME_LOADERS[themeId] ? themeId : 'cursorCompact';
+}
+
+export function loadTreeThemeSharedCss() {
+  return loadOnce('tree-themes-shared', () => import('../styles/components/tree-themes.css'));
+}
+
+function pinTreeThemeCssOrder() {
+  if (typeof document === 'undefined') return;
+  const styles = [...document.querySelectorAll('style')];
+  const shared = styles.find((style) => style.textContent && style.textContent.includes('--_row-h') && style.textContent.includes('.sidebar-tree .p-tree-toggler'));
+  if (shared) document.head.appendChild(shared);
+  const themeTags = styles.filter((style) => style.textContent && style.textContent.includes('/* tree-theme:'));
+  themeTags
+    .sort((a, b) => Number(a.textContent.includes('tree-theme: protocol')) - Number(b.textContent.includes('tree-theme: protocol')))
+    .forEach((tag) => document.head.appendChild(tag));
+}
+
+export function loadTreeThemeCss(themeId) {
+  const id = canonicalTreeThemeCssId(themeId);
+  return loadTreeThemeSharedCss()
+    .then(() => loadOnce(`tree-theme:${id}`, TREE_THEME_LOADERS[id]))
+    .then(() => {
+      pinTreeThemeCssOrder();
+      return id;
+    });
+}
+
+export function loadTreeThemesCss(themeIds = []) {
+  const ids = [...new Set((themeIds.length ? themeIds : ['cursorCompact']).map(canonicalTreeThemeCssId))];
+  return loadTreeThemeSharedCss()
+    .then(() => Promise.all(ids.map((id) => loadOnce(`tree-theme:${id}`, TREE_THEME_LOADERS[id]))))
+    .then(() => {
+      pinTreeThemeCssOrder();
+      return ids;
+    });
+}
+
+export function storedTreeThemeIds() {
+  const ids = new Set();
+  try {
+    const stored = localStorage.getItem('nodeterm_tree_theme') || localStorage.getItem('treeTheme') || 'cursorCompact';
+    ids.add(canonicalTreeThemeCssId(stored));
+    const raw = localStorage.getItem('sidebarSectionAppearance');
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object') {
+        Object.values(parsed).forEach((entry) => {
+          if (entry && typeof entry.treeTheme === 'string') ids.add(canonicalTreeThemeCssId(entry.treeTheme));
+        });
+      }
+    }
+  } catch {
+    ids.add('cursorCompact');
+  }
+  if (!ids.size) ids.add('cursorCompact');
+  return [...ids];
+}
+
+export function loadStoredTreeThemeCss() {
+  return loadTreeThemesCss(storedTreeThemeIds());
+}
+
+export function loadAnimatedThemesCss(animationType) {
+  return import('./animatedThemeCss').then((mod) => mod.loadAnimatedThemeCss(animationType));
 }
 
 export function themeNeedsAnimationCss(theme) {
@@ -97,7 +187,8 @@ export function themeNeedsAnimationCss(theme) {
 
 export async function ensureStartupAppearanceCss({ layoutId, theme, tabLayoutId, frameStyle, homeFrameStyle } = {}) {
   const tasks = [loadLayoutCss(layoutId), loadTabLayoutCss(tabLayoutId || 'default')];
-  if (themeNeedsAnimationCss(theme)) tasks.push(loadAnimatedThemesCss());
+  if (themeNeedsAnimationCss(theme)) tasks.push(loadAnimatedThemesCss(theme.colors.animationType));
+  tasks.push(loadStoredTreeThemeCss());
   if (frameStyleNeedsSkinCss(frameStyle) || frameStyleNeedsSkinCss(homeFrameStyle)) {
     tasks.push(loadTerminalFrameSkinCss());
   }
