@@ -255,40 +255,19 @@
 }
 
 /* --- Segmentado ---------------------------------------------------------- */
-.nt-segmented {
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: 2px;
-  padding: 2px;
-  border: 1px solid var(--nt-color-border);
-  border-radius: var(--nt-radius-md);
-  background: var(--nt-color-field-bg);
+.nt-tool .nt-segmented {
+  padding: var(--nt-space-0-5);
 }
 
-.nt-segmented__btn {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--nt-space-1-5);
+.nt-tool .nt-segmented__btn {
   height: 26px;
-  padding: 0 var(--nt-space-3);
-  border: 0;
-  border-radius: calc(var(--nt-radius-md) - 2px);
-  background: transparent;
-  color: var(--nt-color-text-muted);
-  font: inherit;
-  font-size: var(--nt-text-sm);
-  font-weight: var(--nt-weight-medium);
-  cursor: pointer;
+  padding-inline: var(--nt-space-3);
 }
 
-.nt-segmented__btn:hover {
-  color: var(--nt-color-text);
-  background: var(--nt-color-hover);
-}
-
-.nt-segmented__btn.is-active {
+.nt-tool .nt-segmented__btn.is-active {
   background: var(--nt-color-selected-strong);
   color: var(--nt-color-accent);
+  box-shadow: none;
 }
 
 .nt-tool__views {

@@ -1,5 +1,6 @@
 import { themeManager } from './themeManager';
 import { persistSyncedSetting } from './persistSyncedSetting';
+import { canonicalLayoutId, layoutNeedsExtraCss, loadLayoutCss } from './deferredAppStyles';
 
 /** Clave localStorage del estilo de apariencia (layout global de la UI). */
 export const UI_LAYOUT_STORAGE_KEY = 'ui_layout';
@@ -53,15 +54,9 @@ function syncIconThemeForLayout(layoutId) {
   }));
 }
 
-/**
- * Aplica en <body> el layout guardado (moderno / cyberpunk / unificado).
- * @returns {string} layoutId aplicado
- */
-export function applyUILayoutFromStorage() {
-  if (typeof document === 'undefined') {
-    return 'unified';
-  }
+let layoutApplySeq = 0;
 
+function readStoredLayoutId() {
   let layoutId = localStorage.getItem(UI_LAYOUT_STORAGE_KEY) || 'unified';
   if (layoutId === 'modern-custom') {
     layoutId = 'unified-rounded';
@@ -75,6 +70,10 @@ export function applyUILayoutFromStorage() {
     layoutId = 'studio';
     localStorage.setItem(UI_LAYOUT_STORAGE_KEY, layoutId);
   }
+  return layoutId;
+}
+
+function commitLayoutClass(layoutId) {
   document.body.classList.remove(...LAYOUT_BODY_CLASSES);
   // Unified Compacto hereda todo el chrome de Unified + overrides densos.
   if (layoutId === 'unified-compact') {
@@ -85,7 +84,46 @@ export function applyUILayoutFromStorage() {
   if (window.electronAPI && window.electronAPI.setWindowCorners) {
     window.electronAPI.setWindowCorners(layoutId);
   }
+}
+
+/**
+ * Aplica en <body> el layout guardado (moderno / cyberpunk / unificado).
+ * Si la hoja extra aún no está lista, conserva la clase anterior hasta que llegue.
+ * @returns {string} layoutId aplicado
+ */
+export function applyUILayoutFromStorage() {
+  if (typeof document === 'undefined') {
+    return 'unified';
+  }
+
+  const layoutId = readStoredLayoutId();
+  const seq = ++layoutApplySeq;
+  if (!layoutNeedsExtraCss(layoutId)) {
+    commitLayoutClass(layoutId);
+    return layoutId;
+  }
+
+  loadLayoutCss(layoutId).then(() => {
+    if (seq !== layoutApplySeq) return;
+    commitLayoutClass(layoutId);
+  }).catch((err) => {
+    console.warn('[Layout] No se pudo cargar el CSS de', canonicalLayoutId(layoutId), err);
+  });
   return layoutId;
+}
+
+export function whenLayoutCssReady() {
+  if (typeof document === 'undefined') return Promise.resolve('unified');
+  const layoutId = readStoredLayoutId();
+  if (!layoutNeedsExtraCss(layoutId)) {
+    commitLayoutClass(layoutId);
+    return Promise.resolve(layoutId);
+  }
+  const seq = ++layoutApplySeq;
+  return loadLayoutCss(layoutId).then(() => {
+    if (seq === layoutApplySeq) commitLayoutClass(layoutId);
+    return layoutId;
+  });
 }
 
 /**

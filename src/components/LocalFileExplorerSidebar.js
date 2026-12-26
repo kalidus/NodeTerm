@@ -12,7 +12,6 @@ import {
   FaDatabase, FaFileAlt, FaArrowUp, FaLink, FaPython, FaJs, FaHtml5,
   FaCss3Alt, FaFileCode
 } from 'react-icons/fa';
-import '../styles/layout/sidebar.css';
 import '../styles/components/tree-themes.css';
 
 const LocalFileExplorerSidebar = ({

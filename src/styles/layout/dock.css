@@ -113,8 +113,6 @@ body.layout-dock .main-splitter > .p-splitter-panel:first-child:has(.sidebar-col
 
 body.layout-dock .home-panel-frame,
 body.layout-dock .home-clock-card,
-body.layout-dock .home-fav-tile,
-body.layout-dock .home-jump-tile,
 body.layout-dock .home-group-card,
 body.layout-dock .home-dock-tile,
 body.layout-dock .cyber-result-card {
@@ -139,13 +137,11 @@ body.layout-dock .p-dialog.app-dialog,
 body.layout-dock .app-dialog-portal,
 body.layout-dock .p-confirm-dialog.app-confirm-dialog,
 body.layout-dock .create-group-dialog,
-body.layout-dock .file-explorer-card,
 body.layout-dock .app-surface,
 body.layout-dock .search-dropdown {
   border-radius: 16px !important;
 }
 
-body.layout-dock .file-explorer-header,
 body.layout-dock .password-tab-header {
   border-radius: 16px 16px 0 0;
 }

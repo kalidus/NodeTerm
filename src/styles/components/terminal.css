@@ -1,12 +1,6 @@
 /* --- Component: Terminal --- */
 
-/* Añade un margen interno al área del terminal para que el texto no esté pegado a los bordes */
-.xterm-viewport {
-  padding: 0 !important;
-  /* Asegura que el padding no afecte al cálculo de tamaño del addon 'fit' */
-  box-sizing: border-box !important;
-}
-
+/* El ajuste de xterm mide la superficie sin margen ni relleno. */
 .xterm,
 .xterm-viewport {
   height: 100% !important;
@@ -25,35 +19,9 @@
   background-color: transparent !important;
 }
 
-/* MEJORA: Nitidez de fuente exclusiva para macOS similar a iTerm */
-/* Solo se aplica en macOS para no romper el renderizado subpixel (ClearType/FreeType) de Windows/Linux */
-.platform-darwin .xterm,
-.platform-darwin .xterm-viewport {
-  -webkit-font-smoothing: antialiased !important;
-  -moz-osx-font-smoothing: grayscale !important;
-}
-
-.platform-darwin .xterm-rows {
-  -webkit-font-smoothing: antialiased !important;
-  -moz-osx-font-smoothing: grayscale !important;
-}
-
-.integrated-terminal .xterm-screen {
-  background-color: transparent !important;
-}
-
-/* --- Split Terminal Styles --- */
-.split-terminal-splitter {
-  height: 100% !important;
-}
-
-.split-terminal-splitter .p-splitter-gutter {
-  transition: background 0.2s;
-  cursor: col-resize;
-}
-
-.split-terminal-splitter .p-splitter-gutter:hover {
-  background: var(--ui-button-hover, #ddd) !important;
+/* Solo macOS: respetar el suavizado nativo en Linux y Windows. */
+.platform-darwin :is(.xterm, .xterm-viewport, .xterm-rows) {
+  -webkit-font-smoothing: antialiased;
 }
 
 /* --- Terminal Splitter con PrimeReact (específico para terminales) --- */
@@ -74,34 +42,23 @@
   z-index: 10;
 }
 
-/* Splitter Vertical (paneles lado a lado) -> Barra Vertical */
-.terminal-splitter.p-splitter-horizontal>.p-splitter-gutter {
-  background-image: linear-gradient(to right, transparent calc(50% - 1px), var(--ui-tab-border, var(--terminal-theme-splitter, rgba(128, 128, 128, 0.5))) calc(50% - 1px), var(--ui-tab-border, var(--terminal-theme-splitter, rgba(128, 128, 128, 0.5))) calc(50% + 1px), transparent calc(50% + 1px)) !important;
+/* Separador de 2px dentro del área de arrastre de PrimeReact. */
+.terminal-splitter > .p-splitter-gutter {
+  --split-line: var(--ui-tab-border, var(--terminal-theme-splitter, var(--nt-color-border-strong)));
+  background-image: linear-gradient(var(--split-line), var(--split-line));
   background-repeat: no-repeat;
   background-position: center;
-  background-size: 100% 100%;
+  background-size: 2px 100%;
 }
 
-/* Splitter Horizontal (paneles arriba/abajo) -> Barra Horizontal */
-.terminal-splitter.p-splitter-vertical>.p-splitter-gutter {
-  background-image: linear-gradient(to bottom, transparent calc(50% - 1px), var(--ui-tab-border, var(--terminal-theme-splitter, rgba(128, 128, 128, 0.5))) calc(50% - 1px), var(--ui-tab-border, var(--terminal-theme-splitter, rgba(128, 128, 128, 0.5))) calc(50% + 1px), transparent calc(50% + 1px)) !important;
-  background-repeat: no-repeat;
-  background-position: center;
-  background-size: 100% 100%;
+.terminal-splitter.p-splitter-vertical > .p-splitter-gutter {
+  background-size: 100% 2px;
 }
 
-.terminal-splitter .p-splitter-gutter:hover {
-  background-color: transparent !important;
+.terminal-splitter .p-splitter-gutter:is(:hover, :focus, :active) {
   filter: brightness(1.5);
-  opacity: 1 !important;
-}
-
-.terminal-splitter .p-splitter-gutter:focus,
-.terminal-splitter .p-splitter-gutter:active {
-  background-color: transparent !important;
-  filter: brightness(1.5);
-  outline: none !important;
-  box-shadow: none !important;
+  opacity: 1;
+  box-shadow: none;
 }
 
 /* Área invisible adicional para mejor detección del gutter */
@@ -142,19 +99,16 @@
 /* === ESTILOS DE SCROLL PARA TERMINALES === */
 
 /* 1. Scroll Nativo (Webkit) - Para versiones anteriores o si xterm usa scroll nativo */
-.xterm-viewport::-webkit-scrollbar,
-.split-container .terminal-outer-padding .xterm-viewport::-webkit-scrollbar {
+.xterm-viewport::-webkit-scrollbar {
   width: 8px !important;
   height: 8px !important;
 }
 
-.xterm-viewport::-webkit-scrollbar-track,
-.split-container .terminal-outer-padding .xterm-viewport::-webkit-scrollbar-track {
+.xterm-viewport::-webkit-scrollbar-track {
   background: transparent !important;
 }
 
-.xterm-viewport::-webkit-scrollbar-thumb,
-.split-container .terminal-outer-padding .xterm-viewport::-webkit-scrollbar-thumb {
+.xterm-viewport::-webkit-scrollbar-thumb {
   background-color: var(--terminal-scrollbar-thumb, var(--ui-sidebar-border, #3e3e42)) !important;
   border-radius: 4px !important;
   border: 2px solid transparent !important;
@@ -162,8 +116,7 @@
   /* Crea efecto de padding */
 }
 
-.xterm-viewport::-webkit-scrollbar-thumb:hover,
-.split-container .terminal-outer-padding .xterm-viewport::-webkit-scrollbar-thumb:hover {
+.xterm-viewport::-webkit-scrollbar-thumb:hover {
   background-color: var(--terminal-scrollbar-hover, var(--ui-sidebar-text, #cccccc)) !important;
 }
 
@@ -202,25 +155,9 @@
   display: none !important;
 }
 
-/* 3. Firefox support */
-.xterm-viewport,
-.split-container .terminal-outer-padding .xterm-viewport {
-  scrollbar-width: thin !important;
-  scrollbar-color: var(--terminal-scrollbar-thumb, var(--ui-sidebar-border, #3e3e42)) transparent !important;
-}
-
-/* --- Ocultar scrollbars en modo split vertical si es necesario (ajustar según preferencia) --- */
-/* Por ahora mantenemos el estilo consistente, comentando la ocultación total */
-/*
-.split-container .terminal-outer-padding .xterm-viewport {
-  scrollbar-width: thin !important;
-}
-*/
-
-/* Padding restaurado y color de fondo manejado en JS */
-.terminal-outer-padding .xterm-viewport,
-.terminal-outer-padding .xterm {
-  box-sizing: border-box !important;
+.xterm-viewport {
+  scrollbar-width: thin;
+  scrollbar-color: var(--terminal-scrollbar-thumb, var(--ui-sidebar-border, #3e3e42)) transparent;
 }
 
 .terminal-outer-padding {
@@ -236,98 +173,25 @@
   transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, opacity 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
 }
 
-/* Elimina el recuadro azul de foco en el terminal */
-.xterm.focus,
-.xterm:focus-within {
-  outline: none !important;
-  border: none !important;
-  box-shadow: none !important;
-  /* Asegura que no haya ninguna sombra de foco */
+/* Evita el segundo foco nativo al redirigir teclado y ratón a la sesión. */
+.xterm:is(.focus, :focus-within),
+:is(.guacamole-display, div[data-guacamole-display]),
+.rdp-session-active canvas:focus {
+  outline: none;
+  border: none;
+  box-shadow: none;
 }
 
-/* Elimina el borde de foco naranja en elementos de Guacamole RDP */
-.guacamole-display,
-.guacamole-display:focus,
-.guacamole-display:focus-within,
-.guacamole-display:focus-visible,
-div[data-guacamole-display],
-div[data-guacamole-display]:focus,
-div[data-guacamole-display]:focus-within,
-div[data-guacamole-display]:focus-visible {
-  outline: none !important;
-  border: none !important;
-  box-shadow: none !important;
-}
-
-/* Estilos adicionales para elementos canvas de Guacamole */
-canvas:focus,
-canvas:focus-within,
-canvas:focus-visible {
-  outline: none !important;
-  border: none !important;
-  box-shadow: none !important;
-}
-
-/* === OCULTAR SCROLLBAR DE PESTAÑAS === */
-/* Clase para ocultar completamente el scrollbar del contenedor de pestañas */
+/* Chromium: ocultar la barra sin desactivar el desplazamiento de las pestañas. */
 .hide-scrollbar {
-  /* Firefox */
   scrollbar-width: none !important;
-  /* IE/Edge */
-  -ms-overflow-style: none !important;
-  /* Para navegadores WebKit (Chrome, Safari, Edge) */
-  overflow: -moz-scrollbars-none !important;
+  overflow: auto hidden !important;
 }
 
-.hide-scrollbar::-webkit-scrollbar {
-  display: none !important;
-  width: 0 !important;
-  height: 0 !important;
-  background: transparent !important;
-}
-
-.hide-scrollbar::-webkit-scrollbar-track {
-  display: none !important;
-  background: transparent !important;
-}
-
-.hide-scrollbar::-webkit-scrollbar-thumb {
-  display: none !important;
-  background: transparent !important;
-}
-
-.hide-scrollbar::-webkit-scrollbar-corner {
-  display: none !important;
-  background: transparent !important;
-}
-
-/* Estilos adicionales para asegurar que no aparezca el scrollbar */
-.hide-scrollbar {
-  overflow-x: auto !important;
-  overflow-y: hidden !important;
-}
-
-.hide-scrollbar::-webkit-scrollbar {
-  -webkit-appearance: none !important;
-  appearance: none !important;
-}
-
-/* === SOLUCIÓN PARA CURSOR DOBLE EN macOS CON GUACAMOLE RDP === */
-
-/* Ocultar cursor del sistema solo dentro del viewport/canvas de Guacamole */
+/* Guacamole dibuja su propio puntero en la superficie remota. */
 .rdp-session-active .guacamole-display > div,
-.rdp-session-active .guacamole-display > div * {
-  cursor: none !important;
-}
-
-/* Canvas de Guacamole en sesión RDP activa */
+.rdp-session-active .guacamole-display > div *,
 .rdp-session-active canvas {
-  cursor: none !important;
-}
-
-/* Estilos específicos para el display de Guacamole */
-.guacamole-display.rdp-active,
-div[data-guacamole-display].rdp-active {
   cursor: none !important;
 }
 
@@ -341,8 +205,7 @@ div[data-guacamole-display].rdp-active {
 /* Restaurar cursor normal para elementos de UI que no sean la sesión RDP */
 .rdp-session-active .sidebar,
 .rdp-session-active .status-bar,
-.rdp-session-active .tab-header,
-.rdp-session-active .p-splitter-gutter {
+.rdp-session-active .tab-header {
   cursor: auto !important;
 }
 
@@ -404,7 +267,7 @@ div[data-guacamole-display].rdp-active {
   width: 28px;
   height: 28px;
   border: none;
-  border-radius: 6px;
+  border-radius: var(--nt-radius-md);
   background: transparent;
   color: inherit;
   cursor: pointer;
@@ -413,10 +276,11 @@ div[data-guacamole-display].rdp-active {
 }
 
 .terminal-search-bar__btn:hover {
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--nt-color-hover);
 }
 
 .terminal-search-bar__btn.is-active {
-  background: rgba(246, 174, 84, 0.22);
-  color: #f6ae54;
+  background: var(--nt-color-selected);
+  color: var(--nt-color-text);
+  box-shadow: inset 0 -2px var(--nt-color-accent);
 }

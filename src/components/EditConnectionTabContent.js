@@ -14,6 +14,7 @@ import { EnhancedSSHForm } from './Dialogs';
 import { EnhancedRDPForm, createDefaultRdpFormData, mapEditNodeDataToRdpFormData, isRdpFormValid } from './EnhancedRDPForm';
 import { EnhancedVNCForm, createDefaultVncFormData, mapEditNodeDataToVncFormData, isVncFormValid } from './EnhancedVNCForm';
 import { TunnelDiagram } from './SSHTunnelDialog';
+import '../styles/components/connection-terminal-form.css';
 
 export default function EditConnectionTabContent({
   tab,

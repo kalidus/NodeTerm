@@ -4,6 +4,7 @@ import SecureStorage from '../services/SecureStorage';
 import SessionManager from '../services/SessionManager';
 // Importar theme managers para recargar temas tras sincronización
 import { themeManager } from './themeManager';
+import { normalizeTreeSettings, TREE_THEME_STORAGE_KEY } from '../themes/tree-themes';
 import { statusBarThemeManager } from './statusBarThemeManager';
 import { setVaultEncryptedItem, isVaultWipePendingSetup } from '../shared/vault-write';
 import { VAULT_LOCAL_STORAGE_KEYS } from '../shared/vault-local-storage-keys';
@@ -428,7 +429,8 @@ class SyncManager {
 
     // Agregar todas las configuraciones con sus nombres exactos de LocalStorage para sincronización completa
     const configKeys = [
-      'ui_theme', 'iconTheme', 'iconThemeSidebar', 'actionBarIconTheme', 'sessionActionIconTheme', 'treeTheme', 'sidebarSectionAppearance',
+      'ui_theme', 'iconTheme', 'iconThemeSidebar', 'actionBarIconTheme', 'sessionActionIconTheme',
+      TREE_THEME_STORAGE_KEY, 'treeTheme', 'sidebarSectionAppearance',
       'localLinuxTerminalTheme', 'localPowerShellTheme', 'localDockerTerminalTheme',
       'basicapp_statusbar_theme', 'basicapp_terminal_theme', 'basicapp_statusbar_icon_theme',
       'basicapp_statusbar_layout', 'basicapp_statusbar_height', 'basicapp_local_powershell_theme',
@@ -470,8 +472,7 @@ class SyncManager {
       }
     });
 
-    // Datos sincronizados
-    return data;
+    return normalizeTreeSettings(data);
   }
 
   /**
@@ -482,6 +483,7 @@ class SyncManager {
       throw new Error('Datos remotos inválidos');
     }
 
+    data = normalizeTreeSettings(data);
     const applied = [];
     
     // 1. Restaurar ui_theme primero

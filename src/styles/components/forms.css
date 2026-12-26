@@ -2,35 +2,8 @@
    Forms & Interactive Controls (src/styles/components/forms.css)
    ========================================================================== */
 
-/* --- Checkboxes PrimeReact sincronizados con el color primario del tema --- */
-:is(
-  .p-checkbox .p-checkbox-box.p-highlight,
-  .p-checkbox .p-checkbox-box.p-checkbox-checked,
-  .p-checkbox.p-checkbox-checked .p-checkbox-box,
-  .p-checkbox.p-highlight .p-checkbox-box,
-  .p-checkbox[aria-checked="true"] .p-checkbox-box,
-  .p-checkbox input[type="checkbox"]:checked + .p-checkbox-box,
-  .p-checkbox input[type="checkbox"]:checked ~ .p-checkbox-box,
-  .p-checkbox .p-checkbox-box[style*="background"]
-) {
-  background: var(--primary-color, var(--nt-color-accent)) !important;
-  border-color: var(--primary-color, var(--nt-color-accent)) !important;
-}
-
-.p-checkbox .p-checkbox-box:is(.p-highlight, .p-checkbox-checked) :is(.p-checkbox-icon, .pi) {
-  color: var(--primary-color-text, var(--nt-color-accent-fg)) !important;
-}
-
-.p-checkbox .p-checkbox-box:hover {
-  border-color: var(--primary-color, var(--nt-color-accent)) !important;
-}
-
-.p-checkbox .p-checkbox-box:is(:focus, :focus-visible) {
-  outline-color: var(--primary-color, var(--nt-color-accent)) !important;
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-color, var(--nt-color-accent)) 20%, transparent) !important;
-}
-
-/* --- Interactividad y foco accesible de controles nativos --- */
+/* Los controles deben seguir admitiendo edición y selección en capas no
+   interactivas del shell y en los portales y máscaras de PrimeReact. */
 input,
 textarea,
 select,
@@ -40,26 +13,28 @@ select,
   -webkit-user-select: auto !important;
 }
 
-input:focus,
-textarea:focus,
-select:focus {
+:is(input, textarea, select):focus {
   outline: none;
 }
 
-input:focus-visible:not(.search-input):not(.terminal-input):not(.nt-side-panel-search-input):not(.nt-catalog-search-input):not(.remote-explorer-path-input):not(.sidebar-inline-rename-input):not(.folder-name-input),
+/* Los campos compuestos pintan el foco en el contenedor. :where evita
+   aumentar la especificidad del anillo global con las excepciones nuevas. */
+input:focus-visible:not(.search-input):not(.terminal-input):not(.nt-side-panel-search-input):not(.nt-catalog-search-input):not(.remote-explorer-path-input):not(.sidebar-inline-rename-input):not(.folder-name-input):not(:where(
+  .hud-badge-input, .unlock-field-input, .unlock-terminal-input, .mk-setup-field input
+)),
 textarea:focus-visible:not(.terminal-input),
 select:focus-visible {
   outline: 2px solid var(--primary-color, var(--nt-color-accent));
   outline-offset: 1px;
 }
 
+/* El buscador reemplaza el foco del tema de PrimeReact, incluido Cyberpunk. */
 .search-input:is(:focus, :focus-visible),
 .p-inputtext.search-input:is(:focus, :focus-visible) {
   outline: none !important;
   box-shadow: none !important;
 }
 
-.p-dialog .p-dialog-content :is(input, textarea, select),
 .p-dropdown,
 .p-dropdown .p-dropdown-trigger,
 .p-checkbox,
@@ -83,19 +58,19 @@ select {
 
 /* --- Espaciado base de campos y formularios de diálogos (AppDialog) --- */
 .field {
-  margin-bottom: 12px;
+  margin-bottom: var(--nt-space-3);
 }
 
 .field-checkbox {
-  margin-bottom: 8px;
+  margin-bottom: var(--nt-space-2);
 }
 
 .field-checkbox .p-checkbox {
-  margin-right: 8px;
+  margin-right: var(--nt-space-2);
 }
 
 .field-checkbox label {
-  font-size: 14px;
+  font-size: var(--nt-text-md);
   line-height: 1.4;
 }
 
@@ -109,7 +84,7 @@ select {
   display: block;
   margin-bottom: var(--nt-space-2);
   font-size: 0.875rem;
-  font-weight: 500;
+  font-weight: var(--nt-weight-medium);
   color: var(--ui-dialog-text, var(--nt-color-text));
 }
 
@@ -121,6 +96,8 @@ select {
   min-height: 2.25rem;
 }
 
+/* El shell fija fondo, borde y texto con prioridad en .p-button
+   y el borde en .p-inputtext. */
 .app-dialog :is(.p-button.p-button-primary, .app-dialog-btn-confirm) {
   background: var(--nt-color-accent) !important;
   border-color: var(--nt-color-accent) !important;
@@ -136,27 +113,28 @@ select {
   border-color: var(--nt-color-danger) !important;
 }
 
-/* --- Scrollbar del dropdown del buscador --- */
-.search-dropdown {
-  scrollbar-width: thin !important;
-  scrollbar-color: var(--scrollbar-thumb, var(--ui-sidebar-selected, var(--nt-color-accent))) var(--scrollbar-track, var(--ui-dialog-bg, var(--nt-color-surface-dialog))) !important;
+/* app-ui.css declara .search-dropdown más tarde; conserva allí el ancho thin. */
+body .search-dropdown {
+  --nt-search-thumb: var(--scrollbar-thumb, var(--ui-sidebar-selected, var(--nt-color-accent)));
+  --nt-search-track: var(--scrollbar-track, var(--ui-dialog-bg, var(--nt-color-surface-dialog)));
+  scrollbar-color: var(--nt-search-thumb) var(--nt-search-track);
 }
 
 .search-dropdown::-webkit-scrollbar {
-  width: 8px !important;
+  width: var(--nt-space-2);
 }
 
 .search-dropdown::-webkit-scrollbar-track {
-  background: var(--scrollbar-track, var(--ui-dialog-bg, var(--nt-color-surface-dialog))) !important;
-  border-radius: 4px !important;
+  background: var(--nt-search-track);
+  border-radius: var(--nt-radius-sm);
 }
 
 .search-dropdown::-webkit-scrollbar-thumb {
-  background: var(--scrollbar-thumb, var(--ui-sidebar-selected, var(--nt-color-accent))) !important;
-  border-radius: 4px !important;
-  border: 1px solid var(--nt-color-border) !important;
+  background: var(--nt-search-thumb);
+  border-radius: var(--nt-radius-sm);
+  border: 1px solid var(--nt-color-border);
 }
 
 .search-dropdown::-webkit-scrollbar-thumb:hover {
-  background: var(--scrollbar-thumb-hover, var(--ui-sidebar-hover, var(--nt-color-accent-hover))) !important;
+  background: var(--scrollbar-thumb-hover, var(--ui-sidebar-hover, var(--nt-color-accent-hover)));
 }

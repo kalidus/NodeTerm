@@ -13,6 +13,7 @@ import { Badge } from 'primereact/badge';
 import { Tooltip } from 'primereact/tooltip';
 import SyncManager from '../utils/SyncManager';
 import { useTranslation } from '../i18n/hooks/useTranslation';
+import '../styles/components/sync-settings-dialog.css';
 
 // Función robusta para extraer todas las sesiones SSH del árbol de nodos
 function extractAllSshSessions(nodes) {

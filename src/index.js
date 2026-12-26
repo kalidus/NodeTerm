@@ -17,16 +17,19 @@ import { applyLiteEffectsFromStorage } from './utils/uiLiteEffects';
 
 markStartup('index.js evaluado');
 
-import { loadDeferredFeatureCss, warmDeferredFeatureCss } from './utils/deferredAppStyles';
+import { ensureStartupAppearanceCss } from './utils/deferredAppStyles';
+import { uiThemes } from './themes/ui-themes';
 
 const loadPrimeFlex = () => import('primeflex/primeflex.css').catch(() => {});
 const loadLocalFonts = () => import('./styles/fonts.css').catch(() => {});
-const loadDeferredAppCss = () => loadDeferredFeatureCss();
+const warmSettingsUi = () => Promise.all([
+  import('./styles/components/ui/settings-page.css'),
+  import('./components/SettingsSidebar')
+]).catch(() => {});
 // Prime sync: trees (conexiones/notas/pass/tools) need it on first paint — no FOUC gate
 import 'primereact/resources/themes/lara-light-indigo/theme.css';
 import 'primereact/resources/primereact.min.css';
 import 'primeicons/primeicons.css';
-warmDeferredFeatureCss();
 import './styles/base/base.css'; // Importamos la nueva base de estilos
 import './styles/tokens/tokens.css'; // Design tokens (--nt-*) — sistema de diseño común
 import PrimeReact from 'primereact/api';
@@ -62,7 +65,7 @@ if (typeof window !== 'undefined') {
   };
 }
 
-// Custom styles — shell sync; features.css entra en idle vía loadDeferredAppCss
+// Custom styles — shell sync. Los paneles secundarios cargan su CSS al abrirse.
 import './styles/shell.css';
 import './styles/layout/layouts.css';
 // Arranque: Inter, Plus Jakarta Sans, JetBrains Mono, Fira Code y Victor Mono. El resto entra en idle.
@@ -91,7 +94,11 @@ const applyEarlyBootTheme = () => {
     const ANIM_SPEED_KEY = 'nodeterm_ui_anim_speed';
     const animSpeed = localStorage.getItem(ANIM_SPEED_KEY) || 'normal';
     root.setAttribute('data-ui-anim-speed', animSpeed);
-    root.setAttribute('data-tab-anim-speed', animSpeed);
+    root.setAttribute('data-tab-anim-speed', localStorage.getItem('nodeterm_tab_anim_speed') || animSpeed);
+    const tabMotion = localStorage.getItem('nodeterm_tab_reduced_motion');
+    if (tabMotion === 'true' || tabMotion === 'false') {
+      root.setAttribute('data-tab-reduced-motion', tabMotion);
+    }
     applyLiteEffectsFromStorage();
 
     // Fondo base acorde para evitar flash (blanco o oscuro)
@@ -99,6 +106,13 @@ const applyEarlyBootTheme = () => {
     document.body.style.backgroundColor = isLight ? '#ffffff' : '#0e1116';
 
     applyUILayoutFromStorage();
+    const savedTheme = uiThemes[localStorage.getItem('ui_theme')];
+    ensureStartupAppearanceCss({
+      layoutId: localStorage.getItem('ui_layout') || 'unified',
+      theme: savedTheme
+    }).catch((err) => {
+      console.warn('[Index] CSS de apariencia de arranque:', err);
+    });
 
     try {
       migratePersistedFonts();
@@ -224,7 +238,6 @@ const initializeGlobalThemes = () => {
     // Establecer velocidad de animaciones en el DOM inmediatamente
     const animSpeed = localStorage.getItem(ANIM_SPEED_KEY) || 'normal';
     document.documentElement.setAttribute('data-ui-anim-speed', animSpeed);
-    document.documentElement.setAttribute('data-tab-anim-speed', animSpeed);
 
   } catch (error) {
     console.error('[THEME] Error en inicialización global:', error);
@@ -280,7 +293,7 @@ const paintApp = () => {
       }
       setTimeout(fn, 0);
     };
-    idleCss(loadDeferredAppCss, 0);
+    idleCss(warmSettingsUi, 0);
     idleCss(loadPrimeFlex, 3000);
     idleCss(loadLocalFonts, 3500);
   });
@@ -298,6 +311,12 @@ const initAndRender = async () => {
   markStartup('initAndRender inicio');
   const { role } = readHostRole();
   if (role === 'tab' || role === 'shell') {
+    try {
+      const { whenLayoutCssReady } = await import('./utils/appearanceLayout');
+      await whenLayoutCssReady();
+    } catch (err) {
+      console.warn('[Index] CSS de distribución en ventana secundaria:', err);
+    }
     paintApp();
     return;
   }

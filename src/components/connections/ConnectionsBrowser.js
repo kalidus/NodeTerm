@@ -13,7 +13,7 @@ import {
   resolveBrowse,
   statusSectionId
 } from './connectionsBrowse';
-import '../../styles/components/connections-layouts.css';
+import '../../styles/components/sidebar-browser-layouts.css';
 
 const ICON_SIZE = {
   hosts: 36,

@@ -284,7 +284,6 @@
 }
 
 /* === CHECKBOX === */
-/* === CHECKBOX === */
 .filter-checkbox-wrapper {
     display: flex;
     align-items: center;
@@ -308,11 +307,6 @@
     transition: background 0.15s ease;
     flex: 1;
 }
-
-/* Remove hover from inner element as wrapper handles it */
-/* .filter-checkbox:hover {
-    background: var(--panel-hover);
-} */
 
 .filter-checkbox-delete {
     width: 28px;
@@ -531,77 +525,6 @@
 .filter-badge-remove:hover {
     background: rgba(0, 0, 0, 0.2);
     transform: scale(1.1);
-}
-
-/* === FILTER TOOLBAR === */
-.filter-toolbar {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-    margin-bottom: 0.75rem;
-    /* Reduced margin */
-    padding: 0 4px;
-    /* Slight horizontal padding adjustment */
-}
-
-.filter-trigger-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 4px 10px;
-    /* Significantly reduced padding */
-    background: transparent;
-    /* Cleaner look, less button-like */
-    border: 1px solid var(--panel-border);
-    border-radius: 6px;
-    color: var(--panel-text-secondary);
-    /* Subtle text color */
-    font-size: 0.8rem;
-    /* Smaller font */
-    font-weight: 500;
-    cursor: pointer;
-    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, opacity 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
-    height: 26px;
-    /* Fixed height */
-}
-
-.filter-trigger-btn:hover {
-    background: var(--panel-hover);
-    border-color: var(--panel-border);
-    color: var(--panel-text);
-}
-
-.filter-trigger-btn.active {
-    background: var(--badge-bg, rgba(79, 195, 247, 0.1));
-    border-color: var(--badge-border, rgba(79, 195, 247, 0.3));
-    color: var(--badge-color, var(--ui-button-primary));
-}
-
-.filter-trigger-btn i {
-    font-size: 0.8rem;
-}
-
-.filter-count-badge {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 16px;
-    height: 16px;
-    padding: 0 4px;
-    background: var(--ui-button-primary);
-    border-radius: var(--ui-radius-md);
-    color: var(--primary-color-text, #fff);
-    font-size: 0.65rem;
-    font-weight: 700;
-    margin-left: 2px;
-}
-
-.active-filters-chips {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    flex-wrap: wrap;
 }
 
 /* === SCROLLBAR === */

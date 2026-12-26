@@ -16,6 +16,7 @@ import {
   timelineBucket,
   toRoman
 } from './notesBrowse';
+import '../../styles/components/sidebar-browser-layouts.css';
 import '../../styles/components/notes-layouts.css';
 
 const ICON_SIZE = {

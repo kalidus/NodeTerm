@@ -1,26 +1,6 @@
-@import './sidebar-browser-layouts.css';
-
 .notes-layout--shelf {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
   padding: 10px;
-}
-
-.notes-layout--list,
-.notes-layout--index,
-.notes-section-items {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 4px;
-}
-
-.notes-layout--cards {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 8px;
 }
 
 .notes-item-text {

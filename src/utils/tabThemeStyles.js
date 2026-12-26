@@ -1,29 +1,13 @@
 // Utilidades para generar CSS avanzado de temas de pestañas
 
-export const generateAdvancedCSS = (themeName, styles) => {
+export const generateAdvancedCSS = (themeName) => {
   const baseCSS = `
     /* Override completo de PrimeReact */
     .p-tabview .p-tabview-nav li .p-tabview-nav-link {
-      ${styles['--tab-clip-path'] ? `clip-path: var(--tab-clip-path) !important;` : ''}
-      ${styles['--tab-backdrop-filter'] ? `backdrop-filter: var(--tab-backdrop-filter) !important; -webkit-backdrop-filter: var(--tab-backdrop-filter) !important;` : ''}
-      ${styles['--tab-background-size'] ? `background-size: var(--tab-background-size) !important;` : ''}
       background-attachment: fixed !important;
       position: relative !important;
       overflow: hidden !important;
-      transform: translateZ(0);
       will-change: transform;
-    }
-
-    /* Lite-effects: anular blur/glow/will-change del tema (especificidad >= reglas de arriba) */
-    html[data-ui-lite-effects="true"] .p-tabview .p-tabview-nav li .p-tabview-nav-link,
-    html[data-ui-lite-effects="true"] .p-tabview .p-tabview-nav li .p-tabview-nav-link::before,
-    html[data-ui-lite-effects="true"] .p-tabview .p-tabview-nav li .p-tabview-nav-link::after {
-      backdrop-filter: none !important;
-      -webkit-backdrop-filter: none !important;
-      will-change: auto !important;
-      animation: none !important;
-      filter: none !important;
-      box-shadow: none !important;
     }
     
     /* Estilos para el botón de cerrar en pestañas */
@@ -37,7 +21,7 @@ export const generateAdvancedCSS = (themeName, styles) => {
       height: 16px !important;
       margin-left: 4px !important;
       border-radius: 2px !important;
-      transition: all 0.2s ease !important;
+      transition: background-color 0.2s, color 0.2s, opacity 0.2s, transform 0.2s !important;
       opacity: 0.7 !important;
     }
     
@@ -58,33 +42,14 @@ export const generateAdvancedCSS = (themeName, styles) => {
       color: inherit !important;
     }
     
-    /* Reduced motion toggle (solo temas de pestañas) */
-    :root[data-tab-reduced-motion="true"] .p-tabview .p-tabview-nav li .p-tabview-nav-link,
-    :root[data-tab-reduced-motion="true"] .p-tabview .p-tabview-nav li .p-tabview-nav-link::before {
-      animation: none !important;
-      transition: none !important;
-    }
-
-    /* Velocidades globales de animación para temas de pestañas */
-    :root[data-tab-anim-speed="slow"] .p-tabview .p-tabview-nav li .p-tabview-nav-link,
-    :root[data-tab-anim-speed="slow"] .p-tabview .p-tabview-nav li .p-tabview-nav-link::before {
-      animation-duration: calc( var(--tab-anim-base, 1s) * 30 ) !important;
-      transition-duration: calc( var(--tab-trans-base, 0.2s) * 30 ) !important;
-    }
-    :root[data-tab-anim-speed="normal"] .p-tabview .p-tabview-nav li .p-tabview-nav-link,
-    :root[data-tab-anim-speed="normal"] .p-tabview .p-tabview-nav li .p-tabview-nav-link::before {
-      animation-duration: calc( var(--tab-anim-base, 1s) * 7.5 ) !important;
-      transition-duration: calc( var(--tab-trans-base, 0.2s) * 7.5 ) !important;
-    }
-    :root[data-tab-anim-speed="fast"] .p-tabview .p-tabview-nav li .p-tabview-nav-link,
-    :root[data-tab-anim-speed="fast"] .p-tabview .p-tabview-nav li .p-tabview-nav-link::before {
-      animation-duration: calc( var(--tab-anim-base, 1s) * 2.5 ) !important;
-      transition-duration: calc( var(--tab-trans-base, 0.2s) * 2.5 ) !important;
-    }
-    :root[data-tab-anim-speed="turbo"] .p-tabview .p-tabview-nav li .p-tabview-nav-link,
-    :root[data-tab-anim-speed="turbo"] .p-tabview .p-tabview-nav li .p-tabview-nav-link::before {
-      animation-duration: calc( var(--tab-anim-base, 1s) * 1.5 ) !important;
-      transition-duration: calc( var(--tab-trans-base, 0.2s) * 1.5 ) !important;
+    /* La velocidad del efecto no debe ralentizar el hover ni el foco. */
+    :root[data-tab-anim-speed="slow"] { --tab-speed-factor: 30; }
+    :root[data-tab-anim-speed="normal"] { --tab-speed-factor: 7.5; }
+    :root[data-tab-anim-speed="fast"] { --tab-speed-factor: 2.5; }
+    :root[data-tab-anim-speed="turbo"] { --tab-speed-factor: 1.5; }
+    :root[data-tab-anim-speed] .p-tabview .p-tabview-nav li .p-tabview-nav-link,
+    :root[data-tab-anim-speed] .p-tabview .p-tabview-nav li .p-tabview-nav-link::before {
+      animation-duration: calc(var(--tab-anim-base, 1s) * var(--tab-speed-factor, 7.5)) !important;
     }
   `;
 
@@ -800,7 +765,7 @@ export const generateAdvancedCSS = (themeName, styles) => {
         align-items: center !important;
         justify-content: center !important;
         opacity: 0 !important;
-        transition: all 0.2s ease !important;
+        transition: background-color 0.2s, color 0.2s, opacity 0.2s, transform 0.2s !important;
         color: var(--ui-tab-text) !important;
         font-size: 12px !important;
       }
@@ -821,7 +786,7 @@ export const generateAdvancedCSS = (themeName, styles) => {
       
       /* Efecto de hover suave */
       .p-tabview .p-tabview-nav li .p-tabview-nav-link {
-        transition: all 0.2s ease !important;
+        transition: background-color 0.2s, color 0.2s, opacity 0.2s, transform 0.2s !important;
       }
     `,
 

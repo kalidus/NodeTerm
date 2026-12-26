@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import '../../styles/components/folder-dialog.css';
 import { InputText } from 'primereact/inputtext';
 import { ColorSelector } from '../ColorSelector';
 import {

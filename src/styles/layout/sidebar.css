@@ -42,8 +42,7 @@ body.theme-transitioning .content-main {
 .tree-container {
   background: var(--ui-sidebar-bg) !important;
   /* Ocultar scrollbar pero mantener funcionalidad */
-  scrollbar-width: none !important; /* Firefox */
-  -ms-overflow-style: none !important; /* Internet Explorer 10+ */
+  scrollbar-width: none !important; /* Firefox */ /* Internet Explorer 10+ */
   /* Scroll suave */
   scroll-behavior: smooth;
   /* Asegurar que el scroll funcione con la rueda del mouse */
@@ -109,33 +108,9 @@ body.theme-transitioning .content-main {
   color: var(--ui-sidebar-selected-text) !important;
 }
 
-/* Connection indicators */
-.connection-indicator {
-  margin-left: 4px;
-  margin-right: 4px;
-  font-size: 8px;
-  transition: color 0.3s ease;
-}
-
-.connection-indicator.connected {
-  color: #22c55e !important;
-}
-
-.connection-indicator.error {
-  color: #ef4444 !important;
-}
-
-.connection-indicator.disconnected {
-  color: #6b7280 !important;
-}
-
-.connection-indicator.unknown {
-  color: #ffc107;
-}
-
 /* Herencia tipográfica en el árbol de sesiones */
 .sidebar-tree,
-.sidebar-tree :is(.p-tree, .p-treenode, .p-treenode-content, .p-tree-filter, .pi, .p-tree-filter-container .p-inputtext, .p-treenode-content .connection-indicator) {
+.sidebar-tree :is(.p-tree, .p-treenode, .p-treenode-content, .p-tree-filter, .pi, .p-tree-filter-container .p-inputtext) {
   font-size: inherit !important;
 }
 
@@ -178,19 +153,19 @@ body.theme-transitioning .content-main {
   min-height: var(--sidebar-row-min-h) !important;
   line-height: normal !important;
   border-radius: 0;
-  display: flex !important;
-  align-items: center !important;
+  display: flex;
+  align-items: center;
   gap: 2px;
-  width: 100% !important;
-  max-width: 100% !important;
-  box-sizing: border-box !important;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
   border: none !important;
   outline: none !important;
   box-shadow: none !important;
   font-size: inherit !important;
   background: transparent !important;
   isolation: isolate;
-  overflow: visible !important;
+  overflow: visible;
 }
 /* Fondo full-bleed en pseudo-elemento (no pisa ::before de líneas del tema) */
 .sidebar-tree .p-treenode-content::after {
@@ -260,24 +235,8 @@ body.theme-transitioning .content-main {
 .sidebar-tree .p-treenode-children {
   padding-left: var(--tree-indent, 20px) !important;
 }
-.sidebar-tree .p-treenode-content::before,
-.sidebar-tree .p-treenode::before,
-.sidebar-tree .p-treenode-children::before,
-.sidebar-tree .p-treenode-children > .p-treenode::before {
-  display: none !important;
-  background: none !important;
-  border: none !important;
-  width: 0 !important;
-  height: 0 !important;
-  content: none !important;
-}
 .sidebar-tree .p-treenode-leaf > .p-treenode-content .pi {
   color: #b0b0b0;
-}
-.sidebar-tree .p-treenode-content .connection-indicator {
-  font-size: 0.7rem;
-  margin-right: 0.25rem;
-  flex-shrink: 0;
 }
 .sidebar-tree .p-treenode-content .node-label {
   flex: 1 1 auto !important;
@@ -302,7 +261,7 @@ body.theme-transitioning .content-main {
   font-size: inherit !important;
   font-family: inherit !important;
   line-height: 1.2 !important;
-  border-radius: 4px !important;
+  border-radius: var(--nt-radius-sm) !important;
   color: inherit !important;
   background: color-mix(in srgb, var(--ui-sidebar-text, #fff) 8%, transparent) !important;
   border: 1px solid var(--ui-sidebar-border, color-mix(in srgb, var(--ui-sidebar-text, #fff) 28%, transparent)) !important;
@@ -325,12 +284,6 @@ body.theme-transitioning .content-main {
   ) !important;
   background: color-mix(in srgb, var(--ui-sidebar-text, #fff) 10%, transparent) !important;
 }
-.sidebar-tree .p-treenode-content .ml-auto {
-  margin-left: auto;
-}
-.p-treenode:hover .node-action-button {
-  visibility: visible;
-}
 .node-label {
   flex: 1 !important;
   overflow: hidden !important;
@@ -344,15 +297,6 @@ body.theme-transitioning .content-main {
   display: flex !important;
   align-items: center !important;
   margin: 0 !important;
-}
-.node-action-button .p-button-icon {
-  font-size: 0.65rem;
-}
-.node-action-button {
-  width: 1.5rem !important;
-  height: 1.5rem !important;
-  margin-left: auto;
-  visibility: hidden;
 }
 
 /* Botón Conectar: solo la fila hovered/seleccionada (no el ancestro .p-treenode) */
@@ -419,7 +363,7 @@ body.theme-transitioning .content-main {
 /* Borde para el buscador del arbol */
 .sidebar-tree .p-tree-filter-container {
   border: 1px solid var(--surface-d) !important;
-  border-radius: 6px;
+  border-radius: var(--nt-radius-md);
 }
 
 /* Sin hueco extra entre filas (como el explorador de Cursor) */
@@ -581,110 +525,49 @@ body.theme-transitioning .content-main {
   border-width: 0;
 }
 
-/* === TAG SSH PARA CONEXIONES - Solo para tema Nodeterm Basic === */
-.sidebar-tree[data-icon-theme="nodetermBasic"] .ssh-connection-tag {
-  position: absolute !important;
-  bottom: 1px !important; /* Mover a la parte inferior */
-  right: -7px !important; /* Mover un poquito más a la derecha */
-  background-color: #1a1a1a !important;
-  color: #42a5f5 !important;
-  font-size: 5px !important; /* Un poquito más grande */
-  font-weight: bold !important;
-  padding: 0.7px 2.5px !important; /* Un poquito más grande */
-  border-radius: 2px !important;
-  border: 0.5px solid #42a5f5 !important; /* Borde más fino */
-  line-height: 1 !important;
-  z-index: 10 !important;
-  font-family: 'Consolas', 'Monaco', 'Courier New', monospace !important;
-  letter-spacing: 0.3px !important;
-  box-shadow: 0 1px 2px rgba(0,0,0,0.3) !important;
-  white-space: nowrap !important;
-  pointer-events: none !important; /* Evitar interferencia con clicks */
-  transition: opacity 0.2s ease !important;
+/* Los distintivos se montan solo con NodeTerm Basic. El texto conserva
+   su color incluso cuando la regla de selección del árbol colorea los span. */
+.sidebar-tree :is(.ssh-connection-tag, .rdp-connection-tag) {
+  position: absolute;
+  bottom: 1px;
+  right: -7px;
+  background: #1a1a1a;
+  color: var(--tag-color, #42a5f5);
+  font: bold 5px/1 var(--nt-font-mono);
+  padding: 0.7px 2.5px;
+  border-radius: 2px;
+  border: 0.5px solid var(--tag-color, #42a5f5);
+  z-index: 10;
+  letter-spacing: 0.3px;
+  box-shadow: var(--nt-shadow-1);
+  white-space: nowrap;
+  pointer-events: none;
+  transition: transform var(--nt-duration-fast) var(--nt-ease-standard);
 }
 
-/* Hover effect para el tag SSH - Solo para tema Nodeterm Basic */
-.sidebar-tree[data-icon-theme="nodetermBasic"] .p-treenode-content:hover .ssh-connection-tag {
-  background-color: #2a2a2a !important;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.4) !important;
-  transform: scale(1.05) !important;
+.rdp-connection-tag { --tag-color: #00ffff; }
+
+.sidebar-tree .p-treenode-content:hover :is(.ssh-connection-tag, .rdp-connection-tag) {
+  background: #2a2a2a;
+  box-shadow: var(--nt-shadow-2);
+  transform: scale(1.05);
 }
 
-/* Espaciado adicional para el texto de conexiones SSH y RDP - Solo para tema Nodeterm Basic */
-.sidebar-tree[data-icon-theme="nodetermBasic"] .p-treenode-content[data-connection-type="ssh"] .node-label,
-.sidebar-tree[data-icon-theme="nodetermBasic"] .p-treenode-content[data-connection-type="rdp"] .node-label {
-  margin-left: 6px !important; /* Espacio para conexiones SSH y RDP */
+.sidebar-tree:is([style*="font-size: 12px"], [style*="font-size: 11px"], [style*="font-size: 10px"]) :is(.ssh-connection-tag, .rdp-connection-tag) {
+  font-size: 4px;
+  padding: 0.5px 2px;
+  border-radius: 1px;
+  right: -6px;
+  border-width: 0.3px;
 }
 
-/* === TAG RDP PARA CONEXIONES - Solo para tema Nodeterm Basic === */
-.sidebar-tree[data-icon-theme="nodetermBasic"] .rdp-connection-tag {
-  position: absolute !important;
-  bottom: 1px !important; /* Mover a la parte inferior */
-  right: -7px !important; /* Mover un poquito más a la derecha */
-  background-color: #1a1a1a !important;
-  color: #00ffff !important; /* Color azul turquesa muy chillón */
-  font-size: 5px !important; /* Un poquito más grande */
-  font-weight: bold !important;
-  padding: 0.7px 2.5px !important; /* Un poquito más grande */
-  border-radius: 2px !important;
-  border: 0.5px solid #00ffff !important; /* Borde azul turquesa muy chillón */
-  line-height: 1 !important;
-  z-index: 10 !important;
-  font-family: 'Consolas', 'Monaco', 'Courier New', monospace !important;
-  letter-spacing: 0.3px !important;
-  box-shadow: 0 1px 2px rgba(0,0,0,0.3) !important;
-  white-space: nowrap !important;
-  pointer-events: none !important; /* Evitar interferencia con clicks */
-  transition: opacity 0.2s ease !important;
-}
-
-/* Hover effect para el tag RDP - Solo para tema Nodeterm Basic */
-.sidebar-tree[data-icon-theme="nodetermBasic"] .p-treenode-content:hover .rdp-connection-tag {
-  background-color: #2a2a2a !important;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.4) !important;
-  transform: scale(1.05) !important;
-}
-
-/* Ajuste responsivo del tag SSH según el tamaño de fuente - Solo para tema Nodeterm Basic */
-.sidebar-tree[data-icon-theme="nodetermBasic"][style*="font-size: 12px"] .ssh-connection-tag,
-.sidebar-tree[data-icon-theme="nodetermBasic"][style*="font-size: 11px"] .ssh-connection-tag,
-.sidebar-tree[data-icon-theme="nodetermBasic"][style*="font-size: 10px"] .ssh-connection-tag {
-  font-size: 4px !important; /* Un poquito más grande para fuentes medianas */
-  padding: 0.5px 2px !important; /* Mantener proporción del ancho */
-  border-radius: 1px !important;
-  right: -6px !important; /* Ajustar posición para fuentes más pequeñas */
-  border: 0.3px solid #42a5f5 !important; /* Borde más fino */
-}
-
-.sidebar-tree[data-icon-theme="nodetermBasic"][style*="font-size: 9px"] .ssh-connection-tag,
-.sidebar-tree[data-icon-theme="nodetermBasic"][style*="font-size: 8px"] .ssh-connection-tag {
-  font-size: 3px !important; /* Un poquito más grande para fuentes pequeñas */
-  padding: 0.4px 1.5px !important; /* Un poquito más grande */
-  border-radius: 1px !important;
-  letter-spacing: 0.2px !important;
-  right: -5px !important; /* Ajustar posición para fuentes muy pequeñas */
-  border: 0.2px solid #42a5f5 !important; /* Borde muy fino */
-}
-
-/* Ajuste responsivo del tag RDP según el tamaño de fuente - Solo para tema Nodeterm Basic */
-.sidebar-tree[data-icon-theme="nodetermBasic"][style*="font-size: 12px"] .rdp-connection-tag,
-.sidebar-tree[data-icon-theme="nodetermBasic"][style*="font-size: 11px"] .rdp-connection-tag,
-.sidebar-tree[data-icon-theme="nodetermBasic"][style*="font-size: 10px"] .rdp-connection-tag {
-  font-size: 4px !important; /* Un poquito más grande para fuentes medianas */
-  padding: 0.5px 2px !important; /* Mantener proporción del ancho */
-  border-radius: 1px !important;
-  right: -6px !important; /* Ajustar posición para fuentes más pequeñas */
-  border: 0.3px solid #00ffff !important; /* Borde más fino */
-}
-
-.sidebar-tree[data-icon-theme="nodetermBasic"][style*="font-size: 9px"] .rdp-connection-tag,
-.sidebar-tree[data-icon-theme="nodetermBasic"][style*="font-size: 8px"] .rdp-connection-tag {
-  font-size: 3px !important; /* Un poquito más grande para fuentes pequeñas */
-  padding: 0.4px 1.5px !important; /* Un poquito más grande */
-  border-radius: 1px !important;
-  letter-spacing: 0.2px !important;
-  right: -5px !important; /* Ajustar posición para fuentes muy pequeñas */
-  border: 0.2px solid #00ffff !important; /* Borde muy fino */
+.sidebar-tree:is([style*="font-size: 9px"], [style*="font-size: 8px"]) :is(.ssh-connection-tag, .rdp-connection-tag) {
+  font-size: 3px;
+  padding: 0.4px 1.5px;
+  border-radius: 1px;
+  letter-spacing: 0.2px;
+  right: -5px;
+  border-width: 0.2px;
 }
 
 /* Línea vertical continua para nivel raíz */
@@ -761,8 +644,7 @@ body.theme-transitioning .content-main {
   align-items: center;
   justify-content: center;
 }
-.directory-icon { color: var(--theme-primary, #667eea); }
-.symlink-icon, .file-audio-icon { color: #8b5cf6; }
+.file-audio-icon { color: #8b5cf6; }
 .file-pdf-icon { color: #ef4444; }
 .file-doc-icon { color: #3b82f6; }
 .file-excel-icon { color: #10b981; }
@@ -857,7 +739,7 @@ body.theme-transitioning .content-main {
   transform: scale(calc(1 - var(--sidebar-compact, 0) * 0.12));
   max-width: calc(100% - 8px);
   padding: 4px 8px !important;
-  border-radius: 10px !important;
+  border-radius: var(--nt-radius-lg) !important;
   background: linear-gradient(
     135deg,
     rgba(255, 255, 255, 0.08) 0%,
@@ -911,7 +793,6 @@ body.theme-transitioning .content-main {
 
 :is(.p-tree, .sidebar-tree, .tree-container, .p-tree .p-tree-container) {
   scrollbar-width: none !important;
-  -ms-overflow-style: none !important;
 }
 
 /* Estilos limpios para botones del header superior - solo iconos */
@@ -1022,7 +903,6 @@ body.theme-transitioning .content-main {
   overflow-y: auto;
   overflow-x: hidden;
   scrollbar-width: none;
-  -ms-overflow-style: none;
   z-index: 5;
 }
 .sidebar-icon-rail::-webkit-scrollbar {
@@ -1177,7 +1057,7 @@ body.theme-transitioning .content-main {
   z-index: var(--nt-z-tooltip, 1500);
   pointer-events: none;
   padding: 4px 8px;
-  border-radius: 4px;
+  border-radius: var(--nt-radius-sm);
   font-size: 12px;
   font-weight: 500;
   line-height: 1.3;
@@ -1258,7 +1138,7 @@ body.layout-unified-compact .sidebar-icon-rail-bottom {
   min-width: 20px !important;
   min-height: 20px !important;
   border: none;
-  border-radius: 6px;
+  border-radius: var(--nt-radius-md);
   background: transparent;
   color: var(--ui-sidebar-text, rgba(255, 255, 255, 0.6));
   cursor: pointer;
@@ -1448,7 +1328,7 @@ body.layout-unified-compact .sidebar-icon-rail-bottom {
   height: 18px;
   padding: 0;
   border: 0;
-  border-radius: 4px;
+  border-radius: var(--nt-radius-sm);
   background: transparent;
   color: inherit;
   opacity: 0.55;
@@ -1484,7 +1364,7 @@ body.layout-unified-compact .sidebar-icon-rail-bottom {
   width: 100%;
   padding: 7px 8px;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--nt-radius-md);
   background: transparent;
   color: inherit;
   text-align: left;
@@ -1557,18 +1437,6 @@ body.layout-unified-compact .sidebar-icon-rail-bottom {
   overflow: auto;
   box-sizing: border-box;
   padding: 0.75rem 0.85rem 1rem;
-}
-
-.home-unlock-title {
-  margin: 0 0 0.25rem;
-  font-size: 1.25rem;
-}
-
-.home-unlock-subtitle,
-.home-unlock-hint {
-  margin: 0 0 0.75rem;
-  font-size: 0.88rem;
-  opacity: 0.8;
 }
 
 /* ═══════════════════════════════════════════════════════
@@ -1761,7 +1629,6 @@ body.layout-unified-compact .sidebar-icon-rail-bottom {
   overflow: auto;
   padding: 4px 8px 10px 12px;
   scrollbar-width: none;
-  -ms-overflow-style: none;
 }
 
 .remote-explorer-list::-webkit-scrollbar {
@@ -1779,7 +1646,7 @@ body.layout-unified-compact .sidebar-icon-rail-bottom {
   gap: 8px;
   min-height: var(--sidebar-row-min-h, 24px);
   padding: var(--sidebar-row-pad-y, 2px) 8px;
-  border-radius: 4px;
+  border-radius: var(--nt-radius-sm);
   cursor: default;
   user-select: none;
   color: var(--ui-sidebar-text, inherit);
@@ -1850,7 +1717,7 @@ body.layout-unified-compact .sidebar-icon-rail-bottom {
 
 .remote-explorer-status button {
   border: none;
-  border-radius: 6px;
+  border-radius: var(--nt-radius-md);
   padding: 4px 10px;
   cursor: pointer;
   background: var(--ui-sidebar-hover, color-mix(in srgb, var(--ui-sidebar-text, #fff) 12%, transparent));
@@ -1862,7 +1729,7 @@ body.layout-unified-compact .sidebar-icon-rail-bottom {
   bottom: 6px;
   margin: 8px 4px;
   padding: 6px 8px;
-  border-radius: 6px;
+  border-radius: var(--nt-radius-md);
   text-align: center;
   font-size: 0.78em;
   background: color-mix(in srgb, var(--primary-color, #3b82f6) 22%, transparent);
@@ -2017,7 +1884,7 @@ body.layout-unified-compact .sidebar-icon-rail-bottom {
   text-transform: uppercase;
   height: 24px;
   padding: 0 8px;
-  border-radius: 4px;
+  border-radius: var(--nt-radius-sm);
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -2071,7 +1938,7 @@ body:has(#terminal-grid-launcher-panel) .p-datepicker {
 .sidebar-tree .sidebar-tree-node-row .fav-folder-count {
   flex-shrink: 0;
   font-size: 0.62rem;
-  font-weight: 600;
+  font-weight: var(--nt-weight-semibold);
   padding: 0 5px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.08);
@@ -2112,7 +1979,7 @@ body:has(#terminal-grid-launcher-panel) .p-datepicker {
   height: 18px;
   padding: 0;
   border: none;
-  border-radius: 4px;
+  border-radius: var(--nt-radius-sm);
   background: transparent;
   color: var(--ui-sidebar-text, #adb5bd);
   cursor: pointer;
@@ -2148,5 +2015,3 @@ body:has(#terminal-grid-launcher-panel) .p-datepicker {
   box-shadow: 0 0 0 2px rgba(255, 193, 7, 0.65);
   transform: scale(1.06);
 }
-
-

@@ -102,8 +102,6 @@ body.layout-atelier .home-dock-group-title {
 
 body.layout-atelier .home-panel-frame,
 body.layout-atelier .home-clock-card,
-body.layout-atelier .home-fav-tile,
-body.layout-atelier .home-jump-tile,
 body.layout-atelier .home-group-card {
   background: color-mix(in srgb, var(--ui-content-bg, #161b22) 88%, transparent) !important;
   border: 1px solid var(--ui-border-subtle, transparent) !important;
@@ -156,17 +154,6 @@ body.layout-atelier .connection-history-empty {
 }
 
 /* Explorador, red y caja fuerte: misma superficie */
-body.layout-atelier .file-explorer-header {
-  background: var(--ui-content-bg) !important;
-  color: var(--ui-dialog-text, var(--ui-sidebar-text)) !important;
-  border-bottom: 1px solid var(--ui-border-subtle, transparent) !important;
-}
-
-body.layout-atelier .file-explorer-card {
-  border-radius: 10px !important;
-  box-shadow: var(--ui-shadow-1) !important;
-  border-color: var(--ui-border-subtle, var(--ui-content-border)) !important;
-}
 
 body.layout-atelier .password-tab-header {
   background: color-mix(in srgb, var(--ui-content-bg) 92%, transparent) !important;

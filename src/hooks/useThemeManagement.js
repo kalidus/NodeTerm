@@ -4,7 +4,7 @@ import { explorerFonts } from '../themes';
 import { themeManager, applyUiFontColor, readPersistedUiFontColor } from '../utils/themeManager';
 import { statusBarThemeManager } from '../utils/statusBarThemeManager';
 import { STORAGE_KEYS } from '../utils/constants';
-import { TREE_THEME_STORAGE_KEY } from '../themes/tree-themes';
+import { canonicalTreeTheme, loadTreeTheme, saveTreeTheme } from '../themes/tree-themes';
 import { clearSidebarSectionAppearance } from '../utils/sidebarSectionAppearance';
 import { getAvailableFonts, DEFAULT_UI_FONT } from '../utils/fontsList';
 import { applyTabTheme } from '../utils/tabThemeLoader';
@@ -356,13 +356,15 @@ export const useThemeManagement = () => {
   }, []);
 
   // Tree theme state
-  const [treeTheme, setTreeTheme] = useState(() => {
-    try {
-      return localStorage.getItem(TREE_THEME_STORAGE_KEY) || 'cursorCompact';
-    } catch {
-      return 'cursorCompact';
-    }
-  });
+  const [treeTheme, setTreeThemeState] = useState(loadTreeTheme);
+  // Un ID de una versión más nueva puede necesitar un fallback visual. No
+  // persistir ese fallback al montar ni al recargar preferencias sincronizadas.
+  const setTreeTheme = useCallback((value) => {
+    const id = canonicalTreeTheme(value);
+    if (!id) return;
+    saveTreeTheme(id);
+    setTreeThemeState(id);
+  }, []);
 
   // Session action icons theme state
   const [sessionActionIconTheme, setSessionActionIconTheme] = useState(() => {
@@ -540,13 +542,6 @@ export const useThemeManagement = () => {
     } catch { }
   }, [iconSize]);
 
-  // Tree theme auto-save
-  useEffect(() => {
-    try {
-      localStorage.setItem(TREE_THEME_STORAGE_KEY, treeTheme);
-    } catch { }
-  }, [treeTheme]);
-
   useEffect(() => {
     try {
       localStorage.setItem('sessionActionIconTheme', sessionActionIconTheme);
@@ -630,7 +625,7 @@ export const useThemeManagement = () => {
     const updatedSidebarFontColor = readPersistedUiFontColor();
     const updatedIconTheme = localStorage.getItem('iconTheme') || 'nord';
     const updatedIconThemeSidebar = localStorage.getItem('iconThemeSidebar') || 'nord';
-    const updatedTreeTheme = localStorage.getItem(TREE_THEME_STORAGE_KEY) || 'cursorCompact';
+    const updatedTreeTheme = loadTreeTheme();
     const updatedSessionActionIconTheme = localStorage.getItem('sessionActionIconTheme') || 'classic';
     const updatedUiTheme = localStorage.getItem('ui_theme') || 'Light';
 
@@ -663,7 +658,7 @@ export const useThemeManagement = () => {
     setSidebarFontColor(updatedSidebarFontColor, { source: 'sync' });
     setIconTheme(updatedIconTheme);
     setIconThemeSidebar(updatedIconThemeSidebar);
-    setTreeTheme(updatedTreeTheme);
+    setTreeThemeState(updatedTreeTheme);
     setSessionActionIconTheme(updatedSessionActionIconTheme);
 
     // Actualizar tema de terminal SSH

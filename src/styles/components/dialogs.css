@@ -4,15 +4,6 @@
    SSHTunnelDialog/Tab e ImportWizardDialog.
    ========================================================================== */
 
-/* --- Contenedor principal del TabView de configuración --- */
-.settings-dialog .settings-dialog-tabview,
-.p-dialog.settings-dialog .settings-dialog-tabview {
-  width: 100% !important;
-  max-width: 100% !important;
-  display: flex;
-  flex-direction: column;
-}
-
 /* --- Selectores de Iconos (Home Icon & Group Icon) --- */
 :is(.home-icon-expandable-badge, .group-icon-expandable-badge) {
   display: flex;
@@ -26,7 +17,8 @@
   border-left: 2px solid var(--nt-color-accent);
   cursor: pointer;
   min-width: 180px;
-  transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+  transition: background-color var(--nt-duration-base) ease, border-color var(--nt-duration-base) ease,
+    transform var(--nt-duration-base) ease, box-shadow var(--nt-duration-base) ease;
 }
 
 :is(.home-icon-expandable-badge, .group-icon-expandable-badge):hover {
@@ -46,14 +38,14 @@
 
 :is(.home-icon-badge-content, .group-icon-badge-content) svg {
   flex-shrink: 0;
-  width: 20px;
-  height: 20px;
+  width: var(--nt-icon-lg);
+  height: var(--nt-icon-lg);
 }
 
 :is(.home-icon-badge-name, .group-icon-badge-name) {
   color: var(--ui-dialog-text, var(--nt-color-text));
   font-size: 0.875rem;
-  font-weight: 500;
+  font-weight: var(--nt-weight-medium);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -64,7 +56,7 @@
   color: var(--nt-color-text-muted);
   font-size: 0.75rem;
   flex-shrink: 0;
-  transition: transform 0.18s ease;
+  transition: transform var(--nt-duration-base) ease;
 }
 
 :is(.home-icon-expandable-badge:hover .home-icon-badge-chevron, .group-icon-expandable-badge:hover .group-icon-badge-chevron) {
@@ -72,18 +64,18 @@
 }
 
 :is(.home-icon-overlay, .group-icon-overlay) .p-overlaypanel-content {
-  background: var(--ui-dialog-bg, var(--nt-color-surface-dialog)) !important;
-  color: var(--ui-dialog-text, var(--nt-color-text)) !important;
-  border: 1px solid var(--ui-dialog-border, var(--nt-color-border)) !important;
+  /* menus.css ya aplica la superficie del OverlayPanel. */
+  border: 1px solid var(--ui-dialog-border, var(--nt-color-border));
 }
 
+/* Los estados locales de TabView prevalecen sobre tabs.css. */
 .home-icon-tabs .p-tabview-nav {
-  background: var(--ui-dialog-bg, var(--nt-color-surface-dialog)) !important;
+  background: var(--nt-color-surface-dialog) !important;
   border-color: var(--ui-dialog-border, var(--nt-color-border)) !important;
 }
 .home-icon-tabs .p-tabview-nav li .p-tabview-nav-link {
   color: var(--ui-dialog-text, var(--nt-color-text)) !important;
-  background: var(--ui-dialog-bg, var(--nt-color-surface-dialog)) !important;
+  background: var(--nt-color-surface-dialog) !important;
 }
 .home-icon-tabs .p-tabview-nav li.p-highlight .p-tabview-nav-link {
   color: var(--nt-color-accent-fg) !important;
@@ -91,18 +83,18 @@
   background: var(--nt-color-accent) !important;
 }
 
-.home-icon-grid {
+:is(.home-icon-grid, .group-icon-grid) {
   display: grid;
-  grid-template-columns: repeat(8, minmax(0, 1fr));
-  gap: 6px;
+  gap: var(--nt-space-1-5);
   padding: 0.75rem;
 }
 
+.home-icon-grid {
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+}
+
 .group-icon-grid {
-  display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 6px;
-  padding: 0.75rem;
 }
 
 :is(.home-icon-grid-btn, .group-icon-grid-btn) {
@@ -110,8 +102,8 @@
   align-items: center;
   justify-content: center;
   border-radius: var(--nt-radius-md);
-  border: 1px solid var(--ui-dialog-border, var(--nt-color-border)) !important;
-  background: var(--ui-dialog-bg, var(--nt-color-surface-dialog)) !important;
+  border: 1px solid var(--ui-dialog-border, var(--nt-color-border));
+  background: var(--nt-color-surface-dialog);
   transition: border-color 0.15s ease, background-color 0.15s ease, opacity 0.15s ease;
   padding: 0.5rem;
   cursor: pointer;
@@ -121,38 +113,37 @@
 }
 
 :is(.home-icon-grid-btn, .group-icon-grid-btn):hover {
-  border-color: var(--nt-color-accent) !important;
+  border-color: var(--nt-color-accent);
   opacity: 0.85;
 }
 
 :is(.home-icon-grid-btn, .group-icon-grid-btn).is-selected {
-  border: 2px solid var(--nt-color-accent) !important;
-  background: var(--nt-color-accent) !important;
-  color: var(--nt-color-accent-fg) !important;
+  border: 2px solid var(--nt-color-accent);
+  background: var(--nt-color-accent);
+  color: var(--nt-color-accent-fg);
 }
 
-/* --- Superficie base para todos los diálogos PrimeReact --- */
+/* Portales PrimeReact: conservar la prioridad frente al shell,
+   contentStyle en línea y la carga diferida de los estilos de diálogos.
+   La lista separada mantiene la especificidad de cada superficie. */
 .p-dialog-mask {
   background: color-mix(in srgb, var(--ui-dialog-shadow, #000) 55%, transparent) !important;
 }
 
-.p-dialog {
+.p-dialog :is(.p-dialog-header, .p-dialog-content, .p-dialog-footer),
+.settings-dialog .p-dialog-header,
+.p-dialog :is(.p-tabview, .p-tabview .p-tabview-nav, .p-tabview .p-tabview-panels, .p-tabview .p-tabview-panel, .p-tabview-nav-link) {
   background: var(--ui-dialog-bg, var(--nt-color-surface-dialog)) !important;
   color: var(--ui-dialog-text, var(--nt-color-text)) !important;
-  border: 1px solid var(--ui-dialog-border, var(--nt-color-border)) !important;
 }
 
 .p-dialog .p-dialog-header,
 .settings-dialog .p-dialog-header {
-  background: var(--ui-dialog-bg, var(--nt-color-surface-dialog)) !important;
-  color: var(--ui-dialog-text, var(--nt-color-text)) !important;
   border-bottom: 1px solid var(--ui-dialog-border, var(--nt-color-border)) !important;
 }
 
 .p-dialog .p-dialog-content {
-  background: var(--ui-dialog-bg, var(--nt-color-surface-dialog)) !important;
-  color: var(--ui-dialog-text, var(--nt-color-text)) !important;
-  padding-top: 8px !important;
+  padding-top: var(--nt-space-2) !important;
 }
 
 .settings-dialog.p-dialog .p-dialog-content {
@@ -160,14 +151,7 @@
 }
 
 .p-dialog .p-dialog-footer {
-  background: var(--ui-dialog-bg, var(--nt-color-surface-dialog)) !important;
-  color: var(--ui-dialog-text, var(--nt-color-text)) !important;
   border-top: 1px solid var(--ui-dialog-border, var(--nt-color-border)) !important;
-}
-
-.p-dialog :is(.p-tabview, .p-tabview .p-tabview-nav, .p-tabview .p-tabview-panels, .p-tabview .p-tabview-panel, .p-tabview-nav-link) {
-  background: var(--ui-dialog-bg, var(--nt-color-surface-dialog)) !important;
-  color: var(--ui-dialog-text, var(--nt-color-text)) !important;
 }
 
 .p-dialog .p-tabview-nav li.p-highlight .p-tabview-nav-link {
@@ -177,18 +161,13 @@
 
 /* --- ImportDialog manual --- */
 .import-dialog .p-card .p-card-body {
-  padding-top: 8px !important;
-}
-
-.import-dialog .section-title {
-  margin-top: 0 !important;
-  padding-top: 0 !important;
+  padding-top: var(--nt-space-2);
 }
 
 .import-dialog .import-two-col-grid {
   display: grid;
   grid-template-columns: 2fr 3fr;
-  gap: 16px;
+  gap: var(--nt-space-4);
   align-items: start;
 }
 
@@ -202,71 +181,38 @@
    Protocol Selection Dialog (Diseño compacto de dos paneles)
    ========================================================================== */
 
-.protocol-selection-dialog-new .p-dialog {
-  height: auto;
-  max-height: 90vh;
-}
-
-.protocol-selection-dialog-new .p-dialog-header {
-  padding: 0 !important;
-  background: var(--ui-dialog-bg, var(--nt-color-surface-dialog)) !important;
-  border-bottom: 1px solid var(--ui-dialog-border, var(--nt-color-border)) !important;
-  flex-shrink: 0;
-}
-
-.protocol-selection-dialog-new .p-resizable-handle {
-  background: transparent !important;
-  z-index: 1000 !important;
-}
+/* El selector también es .terminal-pro-dialog. PrimeReact genera un único
+   tirador sin sufijo de dirección; solo cambia el color al pasar el ratón. */
 .protocol-selection-dialog-new .p-resizable-handle:hover {
-  background: color-mix(in srgb, var(--nt-color-accent) 20%, transparent) !important;
-}
-.protocol-selection-dialog-new .p-resizable-handle-e {
-  width: 12px !important;
-  right: -2px !important;
-  cursor: ew-resize !important;
-}
-.protocol-selection-dialog-new .p-resizable-handle-se {
-  width: 20px !important;
-  height: 20px !important;
-  right: -2px !important;
-  bottom: -2px !important;
-  cursor: nwse-resize !important;
-}
-.protocol-selection-dialog-new .p-resizable-handle-ne {
-  width: 20px !important;
-  height: 20px !important;
-  top: -2px !important;
-  right: -2px !important;
-  cursor: nesw-resize !important;
+  background: color-mix(in srgb, var(--nt-color-accent) 20%, transparent);
 }
 
-.protocol-selection-dialog-new .p-dialog-content {
+/* Restablecer también el padding-top importante de .p-dialog-content. */
+:is(.protocol-selection-dialog-new, .ssh-tunnel-dialog, .import-wizard-dialog) .p-dialog-content {
   padding: 0 !important;
-  background: var(--ui-dialog-bg, var(--nt-color-surface-dialog)) !important;
-  overflow: hidden !important;
+}
+
+.protocol-selection-layout,
+.protocol-options-panel {
   display: flex;
-  flex-direction: column;
   flex: 1;
-  min-height: 0;
+  background: var(--nt-color-surface-dialog);
 }
 
 .protocol-selection-layout {
-  display: flex;
-  flex: 1;
-  min-height: 400px;
-  height: 100%;
-  background: var(--ui-dialog-bg, var(--nt-color-surface-dialog)) !important;
+  min-height: 0;
+  max-height: min(72vh, 540px);
+  height: auto;
 }
 
 .protocol-categories-panel {
-  width: 200px;
-  min-width: 200px;
-  background: var(--ui-content-bg, var(--nt-color-bg)) !important;
-  border-right: 1px solid var(--ui-dialog-border, var(--nt-color-border)) !important;
+  width: 176px;
+  min-width: 176px;
+  background: var(--nt-color-bg);
+  border-right: 1px solid var(--ui-dialog-border, var(--nt-color-border));
   display: flex;
   flex-direction: column;
-  padding: 0.75rem 0;
+  padding: 0.45rem 0;
   overflow-y: auto;
 }
 
@@ -280,72 +226,44 @@
   line-height: 1.4;
 }
 
-.protocol-category-item:hover {
-  background: var(--ui-sidebar-hover, var(--nt-color-hover)) !important;
+.protocol-category-item[data-section-key="remoteAccess"] {
+  --nt-category-accent: var(--nt-color-info);
+}
+
+.protocol-category-item[data-section-key="fileTransfer"] {
+  --nt-category-accent: var(--nt-color-warning);
+}
+
+.protocol-category-item[data-section-key="secrets"] {
+  --nt-category-accent: #ec4899;
 }
 
 .protocol-category-item.active {
-  background: var(--ui-sidebar-selected, var(--nt-color-selected)) !important;
+  background: var(--ui-sidebar-selected, var(--nt-color-selected));
+  border-left-color: var(--nt-category-accent);
+}
+
+.protocol-category-item:hover {
+  background: color-mix(in srgb, var(--nt-category-accent) 10%, transparent);
 }
 
 .protocol-category-title {
-  color: var(--ui-dialog-text, var(--nt-color-text)) !important;
+  color: var(--ui-dialog-text, var(--nt-color-text));
   font-size: 0.9rem;
-  font-weight: 500;
+  font-weight: var(--nt-weight-medium);
   user-select: none;
   line-height: 1.4;
   word-wrap: break-word;
 }
 
 .protocol-category-item.active .protocol-category-title {
-  font-weight: 600;
+  font-weight: var(--nt-weight-semibold);
 }
 
 .protocol-options-panel {
-  flex: 1;
-  padding: 1.25rem;
   overflow-y: auto;
   overflow-x: hidden;
-  display: flex;
   flex-direction: column;
-  gap: 1rem;
-  background: var(--ui-dialog-bg, var(--nt-color-surface-dialog)) !important;
-}
-
-/* --- Variante compacta activa en ProtocolSelectionDialog --- */
-.protocol-selection-picker-compact .protocol-selection-layout {
-  min-height: 0;
-  max-height: min(72vh, 540px);
-  height: auto;
-}
-
-.protocol-selection-picker-compact .protocol-categories-panel {
-  width: 176px;
-  min-width: 176px;
-  padding: 0.45rem 0;
-}
-
-.protocol-selection-picker-compact .protocol-category-item[data-section-key="remoteAccess"].active {
-  border-left-color: var(--nt-color-info);
-}
-.protocol-selection-picker-compact .protocol-category-item[data-section-key="fileTransfer"].active {
-  border-left-color: var(--nt-color-warning);
-}
-.protocol-selection-picker-compact .protocol-category-item[data-section-key="secrets"].active {
-  border-left-color: #ec4899;
-}
-
-.protocol-selection-picker-compact .protocol-category-item[data-section-key="remoteAccess"]:hover {
-  background: color-mix(in srgb, var(--nt-color-info) 10%, transparent) !important;
-}
-.protocol-selection-picker-compact .protocol-category-item[data-section-key="fileTransfer"]:hover {
-  background: color-mix(in srgb, var(--nt-color-warning) 10%, transparent) !important;
-}
-.protocol-selection-picker-compact .protocol-category-item[data-section-key="secrets"]:hover {
-  background: rgba(236, 72, 153, 0.1) !important;
-}
-
-.protocol-selection-picker-compact .protocol-options-panel--compact {
   padding: 0.5rem 0.65rem 0.65rem;
   gap: 0.35rem;
 }
@@ -363,7 +281,7 @@
 }
 
 .protocol-selection-picker-compact .protocol-option-row:hover {
-  background: var(--ui-sidebar-hover, var(--nt-color-hover)) !important;
+  background: var(--ui-sidebar-hover, var(--nt-color-hover));
   border-color: var(--ui-dialog-border, var(--nt-color-border));
 }
 
@@ -409,7 +327,7 @@
 
 .protocol-selection-picker-compact .protocol-option-row-title {
   font-size: 0.92rem;
-  font-weight: 600;
+  font-weight: var(--nt-weight-semibold);
   color: var(--ui-dialog-text, var(--nt-color-text));
 }
 
@@ -428,11 +346,11 @@
 
 .protocol-selection-picker-compact .protocol-option-row-pill {
   font-size: 0.65rem;
-  font-weight: 600;
+  font-weight: var(--nt-weight-semibold);
   text-transform: uppercase;
   letter-spacing: 0.04em;
   padding: 0.15rem 0.4rem;
-  border-radius: 4px;
+  border-radius: var(--nt-radius-sm);
   line-height: 1.2;
 }
 
@@ -491,17 +409,11 @@
 @media (max-width: 700px) {
   .protocol-selection-layout {
     flex-direction: column;
-    height: auto;
-    max-height: 90vh;
   }
   .protocol-categories-panel {
-    width: 100%;
-    min-width: unset;
-    border-right: none;
-    border-bottom: 1px solid var(--ui-dialog-border, var(--nt-color-border)) !important;
+    border-bottom: 1px solid var(--ui-dialog-border, var(--nt-color-border));
     flex-direction: row;
     overflow-x: auto;
-    padding: 0.5rem;
   }
   .protocol-category-item {
     padding: 0.75rem 1rem;
@@ -510,7 +422,6 @@
     white-space: nowrap;
   }
   .protocol-category-item.active {
-    border-left: none;
     border-bottom-color: var(--nt-color-accent);
   }
 }
@@ -519,9 +430,10 @@
    SSH Tunnel Dialog & Tab
    ========================================================================== */
 
+/* contentStyle fija overflow:hidden; las opciones y el diagrama en la
+   pestaña de edición también reciben fondo/espaciado en línea. */
 .ssh-tunnel-dialog .p-dialog-content {
-  padding: 0 !important;
-  max-height: 70vh !important;
+  max-height: 70vh;
   overflow-y: auto !important;
 }
 
@@ -541,12 +453,6 @@
 
 .ssh-tunnel-dialog .tunnel-type-option.selected {
   box-shadow: 0 0 0 1px var(--nt-color-accent);
-}
-
-.ssh-tunnel-dialog .tunnel-form-content {
-  padding: 1rem;
-  max-height: calc(70vh - 200px);
-  overflow-y: auto;
 }
 
 .tunnel-diagram-container {
@@ -586,21 +492,21 @@
   margin-bottom: 0.25rem;
 }
 
-.ssh-tunnel-dialog :is(.p-inputtext, .p-password input, .p-inputnumber input, .p-dropdown) {
-  padding: 0.35rem 0.5rem !important;
+/* La escala global de prime-react-overrides impone el tamaño de fuente.
+   Igualamos la especificidad de la altura mínima global de .app-dialog. */
+.app-dialog.ssh-tunnel-dialog :is(.p-inputtext, .p-password input, .p-inputnumber input, .p-dropdown) {
+  padding: 0.35rem 0.5rem;
   font-size: 0.8rem !important;
-  height: auto !important;
-  min-height: 1.75rem !important;
+  height: auto;
+  min-height: 1.75rem;
 }
 
-.ssh-tunnel-dialog .p-inputnumber { height: auto !important; }
+.ssh-tunnel-dialog .p-inputnumber { height: auto; }
 .ssh-tunnel-dialog .p-inputnumber .p-inputnumber-button {
-  width: 1.75rem !important;
-  padding: 0 !important;
+  width: 1.75rem;
+  padding: 0;
 }
-.ssh-tunnel-dialog .p-password { width: 100%; }
 .ssh-tunnel-dialog .p-password .p-password-toggle-icon { font-size: 0.85rem; }
-.ssh-tunnel-dialog .tunnel-form-grid { gap: 0.75rem !important; }
 .ssh-tunnel-dialog .p-radiobutton-label {
   font-size: 0.85rem;
   margin-left: 0.35rem;
@@ -629,21 +535,8 @@
   overflow: visible;
 }
 
-.import-wizard-dialog .p-dialog-header {
-  padding: 1rem 1.25rem !important;
-  background: var(--nt-color-surface-1);
-  border-bottom: 1px solid var(--ui-dialog-border, var(--nt-color-border)) !important;
-}
-
 .import-wizard-dialog .p-dialog-content {
-  padding: 0 !important;
   overflow: visible;
-}
-
-.import-wizard-dialog .p-dialog-footer {
-  padding: 1rem 1.25rem !important;
-  background: var(--ui-dialog-bg, var(--nt-color-surface-dialog));
-  border-top: 1px solid var(--ui-dialog-border, var(--nt-color-border)) !important;
 }
 
 .import-wizard-content {
@@ -713,7 +606,7 @@
   width: 2rem;
   height: 2rem;
   background: var(--nt-color-selected);
-  border-radius: 6px;
+  border-radius: var(--nt-radius-md);
   flex-shrink: 0;
 }
 
@@ -749,7 +642,7 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  margin-top: 2px;
+  margin-top: var(--nt-space-0-5);
 }
 
 .import-source-card-check {
@@ -770,12 +663,14 @@
   color: var(--nt-color-accent-fg);
 }
 
-.import-wizard-config {
+.import-wizard-config,
+.import-wizard-preview {
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
 }
 
+/* ImportWizardDialog define los tres colores en línea con otros fallbacks. */
 .import-wizard-vault-list {
   background: var(--ui-content-bg, var(--nt-color-surface-1)) !important;
   border-color: var(--ui-dialog-border, var(--nt-color-border)) !important;
@@ -839,12 +734,6 @@
   color: var(--nt-color-text-muted);
   font-size: 0.8rem;
   margin-top: 0.25rem;
-}
-
-.import-wizard-preview {
-  display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
 }
 
 .import-wizard-stats {

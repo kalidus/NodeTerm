@@ -1,4 +1,4 @@
-import { treeThemes } from '../themes/tree-themes';
+import { canonicalTreeTheme, DEFAULT_TREE_THEME } from '../themes/tree-themes';
 import { iconThemeIds } from '../themes/icon-themes/meta';
 import { persistSyncedSetting } from './persistSyncedSetting';
 
@@ -23,11 +23,6 @@ export const SIDEBAR_SECTION_LABELS = {
 };
 
 const iconThemeIdSet = new Set(iconThemeIds.map((id) => id.toLowerCase()));
-
-function canonicalTreeTheme(value) {
-  if (typeof value !== 'string' || !treeThemes[value]) return null;
-  return value;
-}
 
 function canonicalIconTheme(value) {
   if (typeof value !== 'string') return null;
@@ -79,7 +74,7 @@ export function clearSidebarSectionAppearance() {
 export function resolveSectionAppearance(map, sectionId, fallbacks = {}) {
   const entry = sanitizeSidebarSectionAppearance(map)[sectionId] || {};
   return {
-    treeTheme: entry.treeTheme || fallbacks.treeTheme || 'cursorCompact',
+    treeTheme: entry.treeTheme || canonicalTreeTheme(fallbacks.treeTheme) || DEFAULT_TREE_THEME,
     iconTheme: entry.iconTheme || fallbacks.iconTheme || 'nord'
   };
 }

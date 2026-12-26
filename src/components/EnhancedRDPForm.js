@@ -5,6 +5,7 @@ import { InputSwitch } from 'primereact/inputswitch';
 import { TerminalOptionHelp } from './TerminalOptionHelp';
 import { AppDialogHeader } from './ui/AppDialog';
 import { useTranslation } from '../i18n/hooks/useTranslation';
+import '../styles/components/connection-terminal-form.css';
 import {
   RDP_COLOR_DEPTHS,
   RDP_RESOLUTION_VALUES,

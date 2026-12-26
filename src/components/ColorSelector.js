@@ -1,4 +1,5 @@
 import React from 'react';
+import '../styles/components/color-selector.css';
 import { iconThemes } from '../themes/icon-themes';
 
 /**

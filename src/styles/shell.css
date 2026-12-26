@@ -15,11 +15,10 @@
 @import './components/app-ui.css';
 @import './components/exit-confirm-dialog.css';
 @import './components/ui/feedback.css';
-@import './components/connection-terminal-form.css';
 @import './components/menus.css';
 @import './components/terminal.css';
 @import './components/titlebar-actions.css';
-@import './components/update-notification.css';
+/* Los formularios de conexión cargan su hoja al abrirse. */
 
 /* --- Home (default first tab) --- */
 @import './components/home-panels-snap.css';

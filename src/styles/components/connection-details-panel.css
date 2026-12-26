@@ -45,35 +45,6 @@
   opacity: 0.5;
 }
 
-/* Header Compacto */
-.details-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 8px 0 12px;
-  min-height: 32px;
-  height: 32px;
-  background-color: var(--ui-sidebar-bg);
-  border-bottom: 1px solid var(--ui-sidebar-border);
-  cursor: pointer;
-  user-select: none;
-}
-
-.details-header:hover {
-  background-color: var(--ui-sidebar-hover);
-}
-
-.details-title {
-  display: flex;
-  align-items: center;
-  font-size: 11px;
-  /* Más pequeño */
-  font-weight: 600;
-  color: var(--ui-sidebar-text);
-  gap: 8px;
-  letter-spacing: 0.3px;
-}
-
 /* Toggle Button Style */
 .panel-toggle-button {
   width: 20px !important;

@@ -105,13 +105,9 @@ body.layout-tablero .main-splitter .sidebar-collapsed .sidebar-container.sidebar
 
 body.layout-tablero .home-panel-frame,
 body.layout-tablero .home-clock-card,
-body.layout-tablero .home-fav-tile,
-body.layout-tablero .home-jump-tile,
 body.layout-tablero .home-group-card,
 body.layout-tablero .home-dock-tile,
-body.layout-tablero .cyber-result-card,
-body.layout-tablero .file-explorer-card,
-body.layout-tablero .general-settings-section {
+body.layout-tablero .cyber-result-card {
   background: var(--tablero-card) !important;
   border: 1px solid var(--tablero-card-border) !important;
   border-radius: 12px !important;
@@ -162,18 +158,8 @@ body.layout-tablero .search-dropdown {
 body.layout-tablero .p-dialog.app-dialog .p-dialog-header,
 body.layout-tablero .app-dialog-portal-header,
 body.layout-tablero .create-group-dialog .dialog-header,
-body.layout-tablero .file-explorer-header,
 body.layout-tablero .password-tab-header {
   background: transparent !important;
   border-bottom: 1px solid var(--tablero-card-border) !important;
   border-radius: 12px 12px 0 0;
-}
-
-body.layout-tablero .settings-nav-item {
-  border-radius: 8px !important;
-}
-
-body.layout-tablero .settings-nav-item.active {
-  background: color-mix(in srgb, var(--ui-button-primary, #eab308) 18%, transparent) !important;
-  box-shadow: inset 3px 0 0 var(--ui-button-primary, #eab308) !important;
 }

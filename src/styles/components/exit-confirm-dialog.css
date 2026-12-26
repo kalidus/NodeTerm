@@ -3,11 +3,12 @@
 .app-exit-confirm-mask {
   position: fixed;
   inset: 0;
+  /* Por encima del .p-dialog (1000005) del shell, por debajo de los avisos. */
   z-index: 1000006;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 24px;
+  padding: var(--nt-space-6);
   background:
     linear-gradient(
       180deg,
@@ -25,9 +26,8 @@
 }
 
 .app-exit-confirm {
-  --exit-accent: var(--ui-button-primary, var(--nt-color-accent, #6366f1));
-  --exit-accent-fg: var(--ui-button-primary-text, var(--nt-color-accent-fg, #fff));
-  --exit-bg: var(--ui-dialog-bg, var(--nt-color-surface-dialog, #12151c));
+  --exit-accent: var(--nt-color-accent, #6366f1);
+  --exit-bg: var(--nt-color-surface-dialog, #12151c);
   --exit-text: var(--ui-dialog-text, var(--nt-color-text, #e8eaed));
   --exit-border: color-mix(in srgb, var(--exit-accent) 48%, var(--ui-dialog-border, rgba(255, 255, 255, 0.14)));
   --exit-radius: var(--layout-border-radius-main, var(--ui-radius-md, 8px));
@@ -44,7 +44,7 @@
     var(--ui-shadow-2, 0 18px 42px color-mix(in srgb, var(--ui-dialog-shadow, #000) 50%, transparent));
   overflow: hidden;
   font-family: var(--ui-font-family, var(--layout-font-family, system-ui, sans-serif));
-  font-size: var(--ui-font-size, 14px);
+  font-size: var(--ui-font-size, var(--nt-text-md));
   animation: app-exit-confirm-rise 0.22s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -60,17 +60,22 @@
 }
 
 /* Esquinas / brackets */
-.app-exit-confirm::before,
-.app-exit-confirm::after {
+:is(.app-exit-confirm, .app-exit-confirm-corners)::before,
+:is(.app-exit-confirm, .app-exit-confirm-corners)::after {
   content: '';
   position: absolute;
   width: 14px;
   height: 14px;
-  pointer-events: none;
-  z-index: 2;
   border-color: var(--exit-accent);
   border-style: solid;
   opacity: 0.85;
+}
+
+.app-exit-confirm::before,
+.app-exit-confirm::after,
+.app-exit-confirm-corners {
+  pointer-events: none;
+  z-index: 2;
 }
 
 .app-exit-confirm::before {
@@ -86,21 +91,8 @@
 }
 
 .app-exit-confirm-corners {
-  pointer-events: none;
   position: absolute;
   inset: 0;
-  z-index: 2;
-}
-
-.app-exit-confirm-corners::before,
-.app-exit-confirm-corners::after {
-  content: '';
-  position: absolute;
-  width: 14px;
-  height: 14px;
-  border-color: var(--exit-accent);
-  border-style: solid;
-  opacity: 0.85;
 }
 
 .app-exit-confirm-corners::before {
@@ -131,13 +123,18 @@
   );
 }
 
-.app-exit-confirm-chrome {
+.app-exit-confirm-chrome,
+.app-exit-confirm-body,
+.app-exit-confirm-actions {
   position: relative;
   z-index: 3;
+}
+
+.app-exit-confirm-chrome {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--nt-space-3);
   padding: 10px 12px 10px 14px;
   background: color-mix(in srgb, var(--exit-accent) 10%, var(--exit-bg));
   border-bottom: 1px solid color-mix(in srgb, var(--exit-accent) 32%, transparent);
@@ -146,7 +143,7 @@
 .app-exit-confirm-chrome-id {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--nt-space-2);
   min-width: 0;
   font-size: 0.72rem;
   letter-spacing: 0.12em;
@@ -174,17 +171,21 @@
   50% { opacity: 1; }
 }
 
-.app-exit-confirm-close {
-  width: 28px;
-  height: 28px;
+.app-exit-confirm-close,
+.app-exit-confirm-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid color-mix(in srgb, var(--exit-accent) 30%, transparent);
   border-radius: var(--exit-radius-sm);
+  cursor: pointer;
+}
+
+.app-exit-confirm-close {
+  width: 28px;
+  height: 28px;
+  border: 1px solid color-mix(in srgb, var(--exit-accent) 30%, transparent);
   background: transparent;
   color: var(--exit-text);
-  cursor: pointer;
   flex-shrink: 0;
 }
 
@@ -195,13 +196,11 @@
 }
 
 .app-exit-confirm-body {
-  position: relative;
-  z-index: 3;
-  padding: 22px 20px 12px;
+  padding: 22px var(--nt-space-5) var(--nt-space-3);
 }
 
 .app-exit-confirm-kicker {
-  margin: 0 0 8px;
+  margin: 0 0 var(--nt-space-2);
   font-size: 0.68rem;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -209,12 +208,12 @@
 }
 
 .app-exit-confirm-title {
-  margin: 0 0 12px;
+  margin: 0 0 var(--nt-space-3);
   font-size: 1.15rem;
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  line-height: 1.25;
+  line-height: var(--nt-leading-tight);
   color: var(--exit-text);
 }
 
@@ -228,8 +227,8 @@
 }
 
 .app-exit-confirm-meta {
-  margin-top: 16px;
-  padding-top: 12px;
+  margin-top: var(--nt-space-4);
+  padding-top: var(--nt-space-3);
   border-top: 1px dashed color-mix(in srgb, var(--exit-accent) 28%, transparent);
   font-size: 0.72rem;
   letter-spacing: 0.08em;
@@ -237,21 +236,19 @@
   color: color-mix(in srgb, var(--exit-text) 55%, transparent);
   display: flex;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--nt-space-3);
 }
 
 .app-exit-confirm-meta strong {
   color: var(--exit-accent);
-  font-weight: 600;
+  font-weight: var(--nt-weight-semibold);
 }
 
 .app-exit-confirm-actions {
-  position: relative;
-  z-index: 3;
   display: flex;
   align-items: stretch;
   gap: 10px;
-  padding: 14px 16px 16px;
+  padding: 14px var(--nt-space-4) var(--nt-space-4);
   border-top: 1px solid color-mix(in srgb, var(--exit-accent) 20%, transparent);
   background: color-mix(in srgb, var(--exit-accent) 5%, var(--exit-bg));
 }
@@ -259,24 +256,19 @@
 .app-exit-confirm-btn {
   flex: 1;
   min-height: 40px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  border-radius: var(--exit-radius-sm);
+  gap: var(--nt-space-2);
   font-family: inherit;
   font-size: 0.78rem;
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  cursor: pointer;
   transition: background 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
 .app-exit-confirm-btn-accept {
   border: 1px solid var(--exit-accent);
   background: var(--exit-accent);
-  color: var(--exit-accent-fg);
+  color: var(--nt-color-accent-fg);
   box-shadow: 0 0 14px color-mix(in srgb, var(--exit-accent) 32%, transparent);
 }
 
@@ -298,11 +290,9 @@
 }
 
 /* Layout cyberpunk / mux: más HUD, esquinas duras, mono */
-body.layout-cyberpunk .app-exit-confirm,
-body.layout-mux .app-exit-confirm {
+body:is(.layout-cyberpunk, .layout-mux) .app-exit-confirm {
   --exit-radius: 0px;
   --exit-radius-sm: 0px;
-  border-radius: 0;
   font-family: var(--layout-font-family, var(--ui-font-family, ui-monospace, 'JetBrains Mono', monospace));
   box-shadow:
     0 0 0 1px color-mix(in srgb, var(--exit-accent) 22%, transparent),
@@ -310,55 +300,36 @@ body.layout-mux .app-exit-confirm {
     0 22px 48px color-mix(in srgb, var(--ui-dialog-shadow, #000) 55%, transparent);
 }
 
-body.layout-cyberpunk .app-exit-confirm-scan,
-body.layout-mux .app-exit-confirm-scan {
+body:is(.layout-cyberpunk, .layout-mux) .app-exit-confirm-scan {
   display: block;
 }
 
-body.layout-cyberpunk .app-exit-confirm-btn,
-body.layout-mux .app-exit-confirm-btn {
-  border-radius: 0;
-}
-
-body.layout-cyberpunk .app-exit-confirm-btn-accept,
-body.layout-mux .app-exit-confirm-btn-accept {
+body:is(.layout-cyberpunk, .layout-mux) .app-exit-confirm-btn-accept {
   background: color-mix(in srgb, var(--exit-accent) 18%, transparent);
   color: var(--exit-accent);
 }
 
-body.layout-cyberpunk .app-exit-confirm-btn-accept:hover,
-body.layout-mux .app-exit-confirm-btn-accept:hover {
+body:is(.layout-cyberpunk, .layout-mux) .app-exit-confirm-btn-accept:hover {
   background: color-mix(in srgb, var(--exit-accent) 28%, transparent);
   filter: none;
 }
 
 /* Dock / islas: radio más suave, brackets más discretos */
-body.layout-dock .app-exit-confirm,
-body.layout-islas .app-exit-confirm {
+body:is(.layout-dock, .layout-islas) .app-exit-confirm {
   --exit-radius: 16px;
-  --exit-radius-sm: 10px;
+  --exit-radius-sm: var(--nt-radius-lg);
 }
 
-body.layout-dock .app-exit-confirm::before,
-body.layout-dock .app-exit-confirm::after,
-body.layout-dock .app-exit-confirm-corners::before,
-body.layout-dock .app-exit-confirm-corners::after,
-body.layout-islas .app-exit-confirm::before,
-body.layout-islas .app-exit-confirm::after,
-body.layout-islas .app-exit-confirm-corners::before,
-body.layout-islas .app-exit-confirm-corners::after {
+body:is(.layout-dock, .layout-islas) :is(.app-exit-confirm, .app-exit-confirm-corners)::before,
+body:is(.layout-dock, .layout-islas) :is(.app-exit-confirm, .app-exit-confirm-corners)::after {
   opacity: 0.35;
 }
 
-html[data-ui-reduced-motion='true'] .app-exit-confirm-mask,
-html[data-ui-lite-effects='true'] .app-exit-confirm-mask,
-html[data-ui-reduced-motion='true'] .app-exit-confirm,
-html[data-ui-lite-effects='true'] .app-exit-confirm,
-html[data-ui-reduced-motion='true'] .app-exit-confirm-pulse,
-html[data-ui-lite-effects='true'] .app-exit-confirm-pulse {
-  animation: none !important;
+html:is([data-ui-reduced-motion='true'], [data-ui-lite-effects='true'])
+  :is(.app-exit-confirm-mask, .app-exit-confirm, .app-exit-confirm-pulse) {
+  animation: none;
 }
 
 html[data-ui-lite-effects='true'] .app-exit-confirm-scan {
-  display: none !important;
+  display: none;
 }

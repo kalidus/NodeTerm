@@ -96,29 +96,7 @@ export const natureUiThemes = {
       
       // Animaciones específicas
       animationType: 'autumn-leaves',
-      animationSpeed: 'slow',
-      
-      // Elementos adicionales para más animaciones
-      additionalElements: [
-        { class: 'leaf-1', content: '🍂' },
-        { class: 'leaf-2', content: '🍁' },
-        { class: 'leaf-3', content: '🍂' },
-        { class: 'leaf-4', content: '🍂' },
-        { class: 'leaf-5', content: '🍁' },
-        { class: 'leaf-6', content: '🍂' },
-        { class: 'leaf-7', content: '🍁' },
-        { class: 'leaf-8', content: '🍂' },
-        { class: 'leaf-9', content: '🍁' },
-        { class: 'leaf-10', content: '🍂' },
-        { class: 'leaf-11', content: '🍁' },
-        { class: 'leaf-12', content: '🍂' },
-        { class: 'leaf-13', content: '🍁' },
-        { class: 'leaf-14', content: '🍂' },
-        { class: 'leaf-15', content: '🍁' },
-        { class: 'leaf-16', content: '🍂' },
-        { class: 'leaf-17', content: '🍁' },
-        { class: 'leaf-18', content: '🍂' }
-      ]
+      animationSpeed: 'slow'
     }
   },
 
@@ -209,18 +187,7 @@ export const natureUiThemes = {
       
       // Animaciones específicas
       animationType: 'cherry-blossoms',
-      animationSpeed: 'slow',
-      
-      // Elementos adicionales para más animaciones
-      additionalElements: [
-        { class: 'petal-1', content: '🌸' },
-        { class: 'petal-2', content: '🌺' },
-        { class: 'petal-3', content: '🌸' },
-        { class: 'petal-4', content: '🌺' },
-        { class: 'petal-5', content: '🌸' },
-        { class: 'petal-6', content: '🌺' },
-        { class: 'petal-7', content: '🌸' }
-      ]
+      animationSpeed: 'slow'
     }
   },
 
@@ -311,16 +278,7 @@ export const natureUiThemes = {
       
       // Animaciones específicas
       animationType: 'ocean-waves',
-      animationSpeed: 'normal',
-      
-      // Elementos adicionales para más animaciones
-      additionalElements: [
-        { class: 'wave-1', content: '🌊' },
-        { class: 'wave-2', content: '🌊' },
-        { class: 'wave-3', content: '🌊' },
-        { class: 'wave-4', content: '🌊' },
-        { class: 'wave-5', content: '🌊' }
-      ]
+      animationSpeed: 'normal'
     }
   },
 
@@ -411,16 +369,7 @@ export const natureUiThemes = {
       
       // Animaciones específicas
       animationType: 'forest-mist',
-      animationSpeed: 'slow',
-      
-      // Elementos adicionales para más animaciones
-      additionalElements: [
-        { class: 'mist-1', content: '' },
-        { class: 'mist-2', content: '' },
-        { class: 'mist-3', content: '' },
-        { class: 'mist-4', content: '' },
-        { class: 'mist-5', content: '' }
-      ]
+      animationSpeed: 'slow'
     }
   },
 
@@ -511,16 +460,7 @@ export const natureUiThemes = {
       
       // Animaciones específicas
       animationType: 'sunset-clouds',
-      animationSpeed: 'normal',
-      
-      // Elementos adicionales para más animaciones
-      additionalElements: [
-        { class: 'cloud-1', content: '☁️' },
-        { class: 'cloud-2', content: '☁️' },
-        { class: 'cloud-3', content: '☁️' },
-        { class: 'cloud-4', content: '☁️' },
-        { class: 'cloud-5', content: '☁️' }
-      ]
+      animationSpeed: 'normal'
     }
   },
 

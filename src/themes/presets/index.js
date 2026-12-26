@@ -103,7 +103,7 @@ function monoStack(family) {
 function treeForLayout(layout) {
   if (layout === 'mux' || layout === 'studio' || layout === 'dock') return 'cursor';
   if (layout === 'atelier' || layout === 'tablero') return 'minimal';
-  return 'default';
+  return 'cursorCompact';
 }
 
 function definePreset(spec) {
@@ -297,7 +297,7 @@ const presetSpecs = [
     monoFont: 'JetBrains Mono',
     monoFontSize: '15',
     iconTheme: 'nord',
-    tree: 'default',
+    tree: 'cursorCompact',
     sessionIcons: 'rounded'
   },
   {

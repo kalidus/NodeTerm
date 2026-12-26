@@ -10,7 +10,7 @@ import {
   vaultSubtitle,
   vaultTypeLabel
 } from './vaultBrowse';
-import '../../styles/components/password-vault-layouts.css';
+import '../../styles/components/sidebar-browser-layouts.css';
 
 const ICON_SIZE = {
   icons: 30,

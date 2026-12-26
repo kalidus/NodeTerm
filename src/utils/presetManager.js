@@ -1,4 +1,5 @@
 import { themeManager } from './themeManager';
+import { normalizeTreeSettings } from '../themes/tree-themes';
 import { statusBarThemeManager } from './statusBarThemeManager';
 import { applyTabTheme, applyTabLayout } from './tabThemeLoader';
 import {
@@ -222,7 +223,7 @@ class PresetManager {
       }
     });
 
-    Object.entries(preset.settings).forEach(([key, value]) => {
+    Object.entries(normalizeTreeSettings(preset.settings)).forEach(([key, value]) => {
       if (value !== null && value !== undefined && value !== '') {
         localStorage.setItem(key, value);
       } else {

@@ -1,4 +1,5 @@
-/* Pantalla de desbloqueo — layouts y chrome temáticos por estilo */
+/* Los layouts fullscreen conservan su paleta propia. Los índices de pantalla
+   y vista previa deben superar los diálogos y toasts de PrimeReact. */
 
 .unlock-screen-sr-only {
   position: absolute;
@@ -71,11 +72,11 @@
 
 .unlock-error {
   padding: 0.7rem 0.85rem;
-  border-radius: 10px;
+  border-radius: var(--nt-radius-lg);
   font-size: 0.82rem;
   line-height: 1.35;
-  background: color-mix(in srgb, #ef4444 16%, transparent);
-  border: 1px solid color-mix(in srgb, #ef4444 42%, transparent);
+  background: color-mix(in srgb, var(--nt-color-danger) 16%, transparent);
+  border: 1px solid color-mix(in srgb, var(--nt-color-danger) 42%, transparent);
   color: #fecaca;
 }
 
@@ -83,7 +84,7 @@
   display: block;
   margin-bottom: 0.45rem;
   font-size: 0.78rem;
-  font-weight: 600;
+  font-weight: var(--nt-weight-semibold);
   letter-spacing: 0.02em;
   color: var(--text-color-secondary, #9ca3af);
 }
@@ -96,7 +97,7 @@
   border-radius: 12px;
   border: 1px solid rgba(255, 255, 255, 0.1);
   background: rgba(0, 0, 0, 0.28);
-  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+  transition: border-color var(--nt-duration-base) ease, box-shadow var(--nt-duration-base) ease;
 }
 
 .unlock-field-shell:focus-within {
@@ -114,24 +115,24 @@
   font-size: 0.95rem;
 }
 
+/* UnlockFormChrome usa inputs nativos; el anillo pertenece al contenedor. */
 .unlock-field-shell .unlock-field-input,
 .unlock-terminal-input-wrap .unlock-terminal-input {
   flex: 1;
-  width: 100% !important;
+  width: 100%;
   min-width: 0;
-  border: none !important;
-  box-shadow: none !important;
-  background: transparent !important;
-  padding: 0.85rem 2.75rem 0.85rem 0.15rem !important;
+  border: none;
+  box-shadow: none;
+  background: transparent;
+  padding: 0.85rem 2.75rem 0.85rem 0.15rem;
   font-family: inherit;
-  font-size: 0.95rem !important;
-  color: var(--ui-dialog-text, #f3f4f6) !important;
+  font-size: 0.95rem;
+  color: var(--ui-dialog-text, #f3f4f6);
 }
 
 .unlock-field-shell .unlock-field-input:focus,
 .unlock-terminal-input-wrap .unlock-terminal-input:focus {
-  box-shadow: none !important;
-  outline: none !important;
+  outline: none;
 }
 
 .unlock-field-input::-ms-reveal,
@@ -192,6 +193,8 @@
   margin-top: 0.15rem;
 }
 
+/* La base y las variantes tienen la misma especificidad. Se conserva la
+   altura mínima efectiva de 48px y el espaciado común del botón nativo. */
 button.unlock-cta {
   appearance: none;
   -webkit-appearance: none;
@@ -211,6 +214,18 @@ button.unlock-cta {
   color: #fff;
   cursor: pointer;
   transition: filter 0.15s ease, transform 0.15s ease, background 0.15s ease;
+}
+
+button:is(.unlock-cta--terminal, .unlock-cta--matrix) {
+  font-family: ui-monospace, Consolas, monospace;
+}
+
+button:is(.unlock-cta--premium-card, .unlock-cta--synthwave, .unlock-cta--midnight) {
+  border-radius: 8px;
+}
+
+button:is(.unlock-cta--glass-hud, .unlock-cta--ember, .unlock-cta--nord) {
+  border-radius: var(--nt-radius-lg);
 }
 
 button.unlock-cta:disabled {
@@ -347,12 +362,11 @@ button.unlock-start-fresh:disabled {
 }
 
 .app-dialog.unlock-dialog--classic .unlock-field-input {
-  padding-left: 0.35rem !important;
+  padding-left: 0.35rem;
 }
 
 .app-dialog.unlock-dialog--classic .unlock-cta--classic {
-  background: var(--ui-button-primary, #0e639c) !important;
-  border: none !important;
+  background: var(--ui-button-primary, #0e639c);
 }
 
 /* ========== vault-gate ========== */
@@ -437,10 +451,8 @@ button.unlock-start-fresh:disabled {
 }
 
 .unlock-cta--vault-gate {
-  background: #2563eb !important;
-  border: none !important;
+  background: #2563eb;
   box-shadow: 0 10px 28px rgba(37, 99, 235, 0.35);
-  min-height: 48px;
 }
 
 /* ========== terminal ========== */
@@ -525,13 +537,8 @@ button.unlock-start-fresh:disabled {
 }
 
 .unlock-field--terminal .unlock-terminal-input {
-  background: transparent !important;
-  border: none !important;
-  box-shadow: none !important;
-  font-family: inherit !important;
-  color: #7dd3fc !important;
-  font-size: 0.95rem !important;
-  padding: 0.2rem 2.4rem 0.2rem 0.1rem !important;
+  color: #7dd3fc;
+  padding: 0.2rem 2.4rem 0.2rem 0.1rem;
   letter-spacing: 0.12em;
 }
 
@@ -579,15 +586,12 @@ button.unlock-start-fresh:disabled {
   align-items: center;
 }
 
-.unlock-cta--terminal {
-  width: auto !important;
+button.unlock-cta--terminal {
+  width: auto;
   min-width: 180px;
-  background: #050505 !important;
-  color: #fff !important;
-  border: 2px solid #22c55e !important;
-  border-radius: 6px !important;
-  font-family: ui-monospace, Consolas, monospace !important;
-  font-weight: 650 !important;
+  background: #050505;
+  border: 2px solid #22c55e;
+  border-radius: var(--nt-radius-md);
 }
 
 .unlock-error--terminal {
@@ -603,7 +607,7 @@ button.unlock-start-fresh:disabled {
   --unlock-accent: #0e639c;
 }
 
-.app-dialog.unlock-dialog--premium-card .p-dialog-mask,
+/* La máscara de PrimeReact es ancestro y dialogs.css la pinta en diferido. */
 body .p-dialog-mask:has(.unlock-dialog--premium-card) {
   background: rgba(8, 10, 14, 0.72) !important;
 }
@@ -645,8 +649,8 @@ body .p-dialog-mask:has(.unlock-dialog--premium-card) {
 }
 
 .unlock-field--premium-card .unlock-field-input {
-  padding: 0.95rem 2.75rem 0.95rem 0.2rem !important;
-  font-size: 1rem !important;
+  padding: 0.95rem 2.75rem 0.95rem 0.2rem;
+  font-size: 1rem;
 }
 
 .unlock-remember--premium-card {
@@ -662,13 +666,11 @@ body .p-dialog-mask:has(.unlock-dialog--premium-card) {
   margin-top: 0.5rem;
 }
 
-.unlock-cta--premium-card {
-  width: auto !important;
+button.unlock-cta--premium-card {
+  width: auto;
   min-width: 148px;
-  border-radius: 8px !important;
-  background: var(--ui-button-primary, #0e639c) !important;
-  color: var(--ui-button-primary-text, #fff) !important;
-  border: none !important;
+  background: var(--ui-button-primary, #0e639c);
+  color: var(--nt-color-accent-fg);
   box-shadow: none;
 }
 
@@ -787,13 +789,8 @@ body .p-dialog-mask:has(.unlock-dialog--premium-card) {
   box-shadow: 0 0 0 3px rgba(0, 242, 254, 0.2), 0 0 24px rgba(0, 242, 254, 0.28);
 }
 
-.unlock-field--glass-hud .unlock-field-leading {
-  color: #22d3ee;
-  font-size: 1.1rem;
-}
-
-.unlock-field--glass-hud .unlock-field-input {
-  padding-left: 0.85rem !important;
+:is(.unlock-field--glass-hud, .unlock-field--matrix) .unlock-field-input {
+  padding-left: 0.85rem;
 }
 
 .unlock-field--glass-hud .unlock-field-toggle {
@@ -805,13 +802,11 @@ body .p-dialog-mask:has(.unlock-dialog--premium-card) {
   color: #e2e8f0;
 }
 
-.unlock-cta--glass-hud {
-  background: transparent !important;
-  color: #67e8f9 !important;
-  border: 2px solid #22d3ee !important;
-  border-radius: 10px !important;
+button.unlock-cta--glass-hud {
+  background: transparent;
+  color: #67e8f9;
+  border: 2px solid #22d3ee;
   box-shadow: 0 0 18px rgba(34, 211, 238, 0.35), inset 0 0 12px rgba(34, 211, 238, 0.12);
-  letter-spacing: 0.04em;
 }
 
 /* ========== synthwave ========== */
@@ -903,15 +898,10 @@ body .p-dialog-mask:has(.unlock-dialog--premium-card) {
   letter-spacing: 0.04em;
 }
 
-.unlock-cta--synthwave {
-  background: linear-gradient(90deg, #ff2bd6 0%, #ff8a00 100%) !important;
-  color: #fff !important;
-  border: none !important;
-  border-radius: 8px !important;
-  letter-spacing: 0.18em;
+button.unlock-cta--synthwave {
+  background: linear-gradient(90deg, #ff2bd6 0%, #ff8a00 100%);
   text-transform: uppercase;
-  font-weight: 800 !important;
-  min-height: 52px;
+  font-weight: 800;
   box-shadow: 0 0 28px rgba(255, 0, 127, 0.45);
 }
 
@@ -983,7 +973,8 @@ body .p-dialog-mask:has(.unlock-dialog--premium-card) {
 }
 
 .unlock-field--aurora .unlock-field-input {
-  color: #1e1b4b !important;
+  color: #1e1b4b;
+  padding: 0.9rem 2.75rem 0.9rem 0.2rem;
 }
 
 .unlock-field--aurora .unlock-field-toggle {
@@ -996,24 +987,14 @@ body .p-dialog-mask:has(.unlock-dialog--premium-card) {
 
 .unlock-remember--aurora {
   color: #334155;
-}
-
-.unlock-field--aurora .unlock-field-input {
-  padding: 0.9rem 2.75rem 0.9rem 0.2rem !important;
-}
-
-.unlock-remember--aurora {
   justify-content: space-between;
   padding: 0.15rem 0.25rem;
   font-size: 0.84rem;
 }
 
-.unlock-cta--aurora {
-  background: linear-gradient(90deg, #38bdf8 0%, #6366f1 55%, #a78bfa 100%) !important;
-  color: #fff !important;
-  border: none !important;
-  border-radius: 999px !important;
-  min-height: 52px;
+button.unlock-cta--aurora {
+  background: linear-gradient(90deg, #38bdf8 0%, #6366f1 55%, #a78bfa 100%);
+  border-radius: var(--nt-radius-full);
   box-shadow: 0 12px 28px rgba(99, 102, 241, 0.35);
 }
 
@@ -1080,14 +1061,12 @@ body .p-dialog-mask:has(.unlock-dialog--premium-card) {
 }
 
 .unlock-remember--matrix {
-  display: flex;
-  align-items: center;
   justify-content: space-between;
   width: 100%;
   background: transparent;
   border: none;
-  color: #39ff14;
-  font-family: ui-monospace, Consolas, monospace;
+  color: #86efac;
+  font-family: inherit;
   letter-spacing: 0.12em;
   cursor: pointer;
 }
@@ -1109,36 +1088,21 @@ body .p-dialog-mask:has(.unlock-dialog--premium-card) {
   background: rgba(0, 0, 0, 0.55);
 }
 
-.unlock-field--matrix .unlock-field-input {
-  padding-left: 0.85rem !important;
-}
-
 .unlock-field--matrix .unlock-field-toggle {
   color: #4ade80;
 }
 
-.unlock-field--matrix .unlock-field-leading {
-  color: #4ade80;
-}
-
-.unlock-remember--matrix {
-  color: #86efac;
-  font-family: inherit;
-}
-
-.unlock-cta--matrix {
-  background: transparent !important;
-  border: 2px solid #39ff14 !important;
-  color: #39ff14 !important;
-  border-radius: 2px !important;
-  font-family: ui-monospace, Consolas, monospace !important;
-  letter-spacing: 0.28em;
-  font-weight: 700 !important;
+button.unlock-cta--matrix {
+  background: transparent;
+  border: 2px solid #39ff14;
+  color: #39ff14;
+  border-radius: 2px;
+  font-weight: 700;
   box-shadow: 0 0 16px rgba(57, 255, 20, 0.25);
 }
 
 .unlock-cta--matrix:enabled:hover {
-  background: rgba(34, 197, 94, 0.12) !important;
+  background: rgba(34, 197, 94, 0.12);
 }
 
 /* ========== ember ========== */
@@ -1200,14 +1164,10 @@ body .p-dialog-mask:has(.unlock-dialog--premium-card) {
   color: #fb923c;
 }
 
-.unlock-cta--ember {
-  background: linear-gradient(180deg, #fb923c 0%, #ea580c 100%) !important;
-  color: #fff !important;
-  border: none !important;
-  border-radius: 10px !important;
+button.unlock-cta--ember {
+  background: linear-gradient(180deg, #fb923c 0%, #ea580c 100%);
   box-shadow: 0 10px 28px rgba(234, 88, 12, 0.4);
-  min-height: 52px;
-  font-size: 1.05rem !important;
+  font-size: 1.05rem;
 }
 
 /* ========== nord ========== */
@@ -1284,13 +1244,8 @@ body .p-dialog-mask:has(.unlock-dialog--premium-card) {
   color: #88c0d0;
 }
 
-.unlock-cta--nord {
-  background: linear-gradient(180deg, #9ec9e0 0%, #5e81ac 100%) !important;
-  color: #fff !important;
-  border: none !important;
-  border-radius: 10px !important;
-  min-height: 48px;
-  font-weight: 650 !important;
+button.unlock-cta--nord {
+  background: linear-gradient(180deg, #9ec9e0 0%, #5e81ac 100%);
 }
 
 /* ========== midnight ========== */
@@ -1371,14 +1326,9 @@ body .p-dialog-mask:has(.unlock-dialog--premium-card) {
   color: #a5b4fc;
 }
 
-.unlock-cta--midnight {
-  background: linear-gradient(90deg, #4f46e5 0%, #7c3aed 100%) !important;
-  color: #fff !important;
-  border: none !important;
-  border-radius: 8px !important;
-  min-height: 50px;
-  letter-spacing: 0.28em;
-  font-weight: 700 !important;
+button.unlock-cta--midnight {
+  background: linear-gradient(90deg, #4f46e5 0%, #7c3aed 100%);
+  font-weight: 700;
   box-shadow: 0 12px 28px rgba(99, 102, 241, 0.35);
 }
 
@@ -1422,7 +1372,7 @@ html[data-ui-lite-effects='true'] .unlock-screen-overlay--midnight::before {
 .mk-setup-overlay,
 .mk-setup-card {
   --mk-accent: var(--ui-button-primary, #38bdf8);
-  --mk-accent-2: color-mix(in srgb, var(--ui-button-primary, #38bdf8) 72%, #000);
+  --mk-accent-2: color-mix(in srgb, var(--mk-accent) 72%, #000);
   --mk-text: var(--ui-dialog-text, #e6f1ff);
   --mk-muted: var(--ui-fg-muted, #8aa4c8);
   --mk-cta-text: var(--ui-button-primary-text, #03122b);
@@ -1559,23 +1509,8 @@ html[data-ui-lite-effects='true'] .unlock-screen-overlay--midnight::before {
   opacity: 0.9;
 }
 
-.mk-setup-card--panel.is-encrypting .mk-setup-ring--1 { animation-duration: 3s; }
-.mk-setup-card--panel.is-encrypting .mk-setup-ring--2 { animation-duration: 1.6s; }
-.mk-setup-card--panel.is-encrypting .mk-setup-ring--3 { animation-duration: 0.9s; }
-
-.mk-setup-card--panel.is-sealed .mk-setup-ring {
-  animation-play-state: paused;
-  border-color: color-mix(in srgb, var(--mk-accent) 80%, transparent);
-  box-shadow: 0 0 22px color-mix(in srgb, var(--mk-accent) 45%, transparent);
-}
-.mk-setup-card--panel.is-sealed .mk-setup-shield-path {
-  fill: color-mix(in srgb, var(--mk-accent) 32%, transparent);
-}
-.mk-setup-card--panel.is-sealed .mk-setup-shield-core {
-  animation: mk-setup-seal 0.7s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-/* Panel unlock: sin marco; la tarjeta llena todo el panel */
+/* El marco de Home recibe estilos en línea y de layout: la tarjeta de
+   desbloqueo debe ocuparlo sin borde ni sombra adicionales. */
 .home-panel-frame.home-panel-unlock {
   background: transparent !important;
   border: none !important;
@@ -1788,19 +1723,19 @@ html[data-ui-lite-effects='true'] .unlock-screen-overlay--midnight::before {
   color: color-mix(in srgb, var(--mk-accent) 55%, var(--mk-text));
 }
 
-.mk-setup-overlay.is-encrypting .mk-setup-ring--1 { animation-duration: 3s; }
-.mk-setup-overlay.is-encrypting .mk-setup-ring--2 { animation-duration: 1.6s; }
-.mk-setup-overlay.is-encrypting .mk-setup-ring--3 { animation-duration: 0.9s; }
+:is(.mk-setup-overlay, .mk-setup-card--panel).is-encrypting .mk-setup-ring--1 { animation-duration: 3s; }
+:is(.mk-setup-overlay, .mk-setup-card--panel).is-encrypting .mk-setup-ring--2 { animation-duration: 1.6s; }
+:is(.mk-setup-overlay, .mk-setup-card--panel).is-encrypting .mk-setup-ring--3 { animation-duration: 0.9s; }
 
-.mk-setup-overlay.is-sealed .mk-setup-ring {
+:is(.mk-setup-overlay, .mk-setup-card--panel).is-sealed .mk-setup-ring {
   animation-play-state: paused;
   border-color: color-mix(in srgb, var(--mk-accent) 80%, transparent);
   box-shadow: 0 0 22px color-mix(in srgb, var(--mk-accent) 45%, transparent);
 }
-.mk-setup-overlay.is-sealed .mk-setup-shield-path {
+:is(.mk-setup-overlay, .mk-setup-card--panel).is-sealed .mk-setup-shield-path {
   fill: color-mix(in srgb, var(--mk-accent) 32%, transparent);
 }
-.mk-setup-overlay.is-sealed .mk-setup-shield-core {
+:is(.mk-setup-overlay, .mk-setup-card--panel).is-sealed .mk-setup-shield-core {
   animation: mk-setup-seal 0.7s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .mk-setup-overlay.is-sealed .mk-setup-card::after {
@@ -1874,14 +1809,6 @@ html[data-ui-lite-effects='true'] .unlock-screen-overlay--midnight::before {
   outline: 0;
   color: var(--mk-text);
   font-size: 0.9rem;
-}
-
-/* Anula el outline global morado de forms.css (input:focus !important) */
-.mk-setup-field input:focus,
-.mk-setup-field input:focus-visible {
-  outline: none !important;
-  outline-offset: 0 !important;
-  box-shadow: none !important;
 }
 
 .mk-setup-field input::placeholder {
@@ -2185,6 +2112,7 @@ html[data-ui-lite-effects='true'] .unlock-screen-overlay--midnight::before {
   .mk-setup-step-label { display: none; }
 }
 
+/* Debe prevalecer incluso sobre las animaciones de cifrado y sellado. */
 @media (prefers-reduced-motion: reduce) {
   .mk-setup-overlay *,
   .mk-setup-overlay *::before,
@@ -2250,13 +2178,14 @@ html[data-ui-lite-effects='true'] .mk-setup-ring {
   margin-bottom: 0;
 }
 
+/* La escala de .p-button.p-button-sm la inyecta el shell. */
 .unlock-style-preview-btn {
-  position: absolute !important;
+  position: absolute;
   right: 8px;
   bottom: 8px;
   z-index: 2;
   font-size: 0.75rem !important;
-  padding: 0.35rem 0.65rem !important;
+  padding: 0.35rem 0.65rem;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
 }
 

@@ -199,8 +199,6 @@ body.layout-mux .home-panels-canvas::after {
 
 body.layout-mux .home-panel-frame,
 body.layout-mux .home-clock-card,
-body.layout-mux .home-fav-tile,
-body.layout-mux .home-jump-tile,
 body.layout-mux .home-group-card,
 body.layout-mux .home-dock-tile {
   border: 1px solid var(--mux-pane-border) !important;
@@ -324,46 +322,13 @@ body.layout-mux .settings-sidebar {
   border-right: 1px solid var(--mux-pane-border) !important;
 }
 
-body.layout-mux .settings-nav-item {
-  font-family: var(--mux-mono);
-  font-size: 12px;
-  border-radius: 0;
-}
-
-body.layout-mux .settings-nav-item.active {
-  background: var(--ui-accent-soft, rgba(125, 206, 160, 0.14)) !important;
-  color: var(--ui-dialog-text) !important;
-  border-color: transparent !important;
-  box-shadow: inset 2px 0 0 var(--ui-button-primary, #7dcea0) !important;
-}
-
-body.layout-mux .settings-nav-item.active .settings-nav-item-text::before {
-  content: "./";
-  opacity: 0.45;
-  margin-right: 2px;
-}
-
-body.layout-mux .general-settings-section {
-  border-radius: var(--layout-border-radius-main);
-  border-color: var(--mux-pane-border);
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-}
-
 /* ---------- Explorador, red, vault ---------- */
-body.layout-mux .file-explorer-header,
 body.layout-mux .password-tab-header {
   min-height: var(--mux-header-h);
   font-family: var(--mux-mono);
   background: color-mix(in srgb, var(--ui-button-primary, #7dcea0) 8%, var(--ui-content-bg)) !important;
   color: var(--ui-dialog-text, var(--ui-sidebar-text)) !important;
   border-bottom: 1px solid var(--mux-pane-border) !important;
-}
-
-body.layout-mux .file-explorer-card {
-  border-radius: var(--layout-border-radius-main) !important;
-  border-color: var(--mux-pane-border) !important;
-  box-shadow: none !important;
 }
 
 body.layout-mux .password-hero-title-input,

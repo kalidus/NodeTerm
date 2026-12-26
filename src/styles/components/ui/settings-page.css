@@ -6,7 +6,8 @@
    VS Code / Linear / Raycast basado 100% en tokens --nt-*.
    ========================================================================== */
 
-/* --- Scope de color sobre superficie de contenido/diálogo ---------------- */
+/* Recalcular los derivados: en :root usan el texto de la barra lateral,
+   cuyo contraste puede diferir del diálogo. */
 .settings-dialog-vertical,
 .nt-settings-page {
   --nt-color-text: var(--ui-dialog-text, var(--ui-fg, #e5e7eb));
@@ -75,26 +76,36 @@
   background: var(--nt-color-surface-dialog);
 }
 
-/* Ocultar únicamente la barra del TabView raíz (sin tocar TabViews hijos como ThemeSelector) */
-.settings-content-wrapper > .settings-dialog-tabview {
+/* Limitar el ancho solo en el diálogo, no en la pestaña embebida. */
+.settings-dialog .settings-dialog-tabview {
+  width: 100%;
+  max-width: 100%;
+}
+
+.settings-content-wrapper > .settings-dialog-tabview,
+.settings-content-wrapper > .settings-dialog-tabview > .p-tabview-panels,
+.settings-content-wrapper > .settings-dialog-tabview > .p-tabview-panels > .p-tabview-panel > div {
   flex: 1;
   min-height: 0;
   height: 100%;
+}
+
+.settings-content-wrapper > .settings-dialog-tabview {
   display: flex;
   flex-direction: column;
   background: transparent;
   border: none;
 }
 
+/* Ocultar solo la navegación raíz incluso con carga tardía de PrimeReact;
+   los TabViews hijos como ThemeSelector conservan su navegación. */
 .settings-content-wrapper > .settings-dialog-tabview > .p-tabview-nav,
 .settings-content-wrapper > .settings-dialog-tabview > .p-tabview-nav-container {
   display: none !important;
 }
 
-.settings-content-wrapper > .settings-dialog-tabview > .p-tabview-panels {
-  flex: 1;
-  min-height: 0;
-  height: 100%;
+.settings-content-wrapper > .settings-dialog-tabview > .p-tabview-panels,
+.settings-content-wrapper > .settings-dialog-tabview > .p-tabview-panels > .p-tabview-panel {
   padding: 0;
   margin: 0;
   background: transparent;
@@ -105,19 +116,8 @@
 .settings-content-wrapper > .settings-dialog-tabview > .p-tabview-panels > .p-tabview-panel {
   height: 100%;
   min-height: 0;
-  padding: 0;
-  margin: 0;
-  background: transparent;
-  border: none;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
-}
-
-.settings-content-wrapper > .settings-dialog-tabview > .p-tabview-panels > .p-tabview-panel > div {
-  flex: 1;
-  min-height: 0;
-  height: 100%;
 }
 
 .apariencia-tab-container {
@@ -196,13 +196,17 @@
   flex: 1;
 }
 
-.nt-settings-page__title {
+.nt-settings-page__title,
+.nt-settings-section__title {
   margin: 0;
   color: var(--nt-color-text);
-  font-size: var(--nt-text-xl);
   font-weight: var(--nt-weight-semibold);
-  letter-spacing: -0.015em;
   line-height: var(--nt-leading-tight);
+}
+
+.nt-settings-page__title {
+  font-size: var(--nt-text-xl);
+  letter-spacing: -0.015em;
 }
 
 .nt-settings-page__description {
@@ -212,7 +216,8 @@
   line-height: var(--nt-leading-normal);
 }
 
-.nt-settings-page__header-actions {
+.nt-settings-page__header-actions,
+.nt-setting-row__control {
   display: flex;
   align-items: center;
   gap: var(--nt-space-2);
@@ -270,18 +275,19 @@
 }
 
 .nt-settings-section__title {
-  margin: 0;
-  color: var(--nt-color-text);
   font-size: var(--nt-text-md);
-  font-weight: var(--nt-weight-semibold);
-  line-height: var(--nt-leading-tight);
 }
 
-.nt-settings-section__description {
-  margin: 2px 0 0;
+.nt-settings-section__description,
+.nt-setting-row__description {
   color: var(--nt-color-text-muted);
   font-size: var(--nt-text-sm);
   line-height: var(--nt-leading-normal);
+}
+
+.nt-settings-section__description,
+.nt-setting-row__hint {
+  margin: var(--nt-space-0-5) 0 0;
 }
 
 .nt-settings-section__card {
@@ -307,7 +313,8 @@
   transition: background-color var(--nt-duration-fast) var(--nt-ease-standard);
 }
 
-.nt-setting-row + .nt-setting-row {
+.nt-setting-row + .nt-setting-row,
+.nt-item-row + .nt-item-row {
   border-top: 1px solid var(--nt-color-border);
 }
 
@@ -353,14 +360,15 @@
 
 .nt-setting-row__icon {
   flex-shrink: 0;
-  margin-top: 2px;
+  margin-top: var(--nt-space-0-5);
   color: var(--nt-color-text-subtle);
 }
 
-.nt-setting-row__text {
+.nt-setting-row__text,
+.nt-item-row__info {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--nt-space-0-5);
   min-width: 0;
   flex: 1;
 }
@@ -382,23 +390,15 @@
 
 .nt-setting-row__description {
   margin: 0;
-  color: var(--nt-color-text-muted);
-  font-size: var(--nt-text-sm);
-  line-height: var(--nt-leading-normal);
 }
 
 .nt-setting-row__hint {
-  margin: 2px 0 0;
   color: var(--nt-color-text-subtle);
   font-size: var(--nt-text-xs);
   line-height: var(--nt-leading-normal);
 }
 
 .nt-setting-row__control {
-  display: flex;
-  align-items: center;
-  gap: var(--nt-space-2);
-  flex-shrink: 0;
   max-width: 52%;
 }
 
@@ -509,7 +509,7 @@
 .nt-kv-item {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--nt-space-0-5);
 }
 
 .nt-kv-item__label {
@@ -573,10 +573,6 @@
   padding: var(--nt-space-3) var(--nt-space-4);
 }
 
-.nt-item-row + .nt-item-row {
-  border-top: 1px solid var(--nt-color-border);
-}
-
 .nt-item-row__main {
   display: flex;
   align-items: center;
@@ -585,7 +581,8 @@
   flex: 1;
 }
 
-.nt-item-row__icon {
+.nt-item-row__icon,
+.nt-preset-card__icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -593,23 +590,18 @@
   height: 32px;
   border-radius: var(--nt-radius-md);
   background: var(--nt-color-field-bg);
+  flex-shrink: 0;
+}
+
+.nt-item-row__icon {
   border: 1px solid var(--nt-color-border);
   color: var(--nt-color-text-muted);
-  flex-shrink: 0;
 }
 
 .nt-item-row__icon.is-accent {
   background: var(--nt-color-selected);
   border-color: color-mix(in srgb, var(--nt-color-accent) 30%, transparent);
   color: var(--nt-color-accent);
-}
-
-.nt-item-row__info {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-  flex: 1;
 }
 
 .nt-item-row__title-line {
@@ -746,15 +738,7 @@
 }
 
 .nt-preset-card__icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  border-radius: var(--nt-radius-md);
-  background: var(--nt-color-field-bg);
-  font-size: 16px;
-  flex-shrink: 0;
+  font-size: var(--nt-icon-md);
 }
 
 .nt-preset-card__meta {

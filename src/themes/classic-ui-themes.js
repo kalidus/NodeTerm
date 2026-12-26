@@ -172,7 +172,7 @@ export const classicUiThemes = {
       // Sidebar
       sidebarBackground: '#fdf6e3',
       sidebarBorder: '#eee8d5',
-      sidebarText: '#657b83',
+      sidebarText: '#5c727a',
       sidebarHover: '#eee8d5',
       sidebarSelected: '#d3c0a1',
       sidebarGutter: '#eee8d5',
@@ -208,7 +208,7 @@ export const classicUiThemes = {
       
       // Dialogs
       dialogBackground: '#fdf6e3',
-      dialogText: '#657b83',
+      dialogText: '#5c727a',
       dialogBorder: '#eee8d5',
       dialogShadow: 'rgba(0, 0, 0, 0.1)',
       
@@ -549,7 +549,7 @@ export const classicUiThemes = {
     colors: {
       sidebarBackground: '#2a2139',
       sidebarBorder: '#6b5b95',
-      sidebarText: '#f92aad',
+      sidebarText: '#ff33b6',
       sidebarHover: '#495495',
       sidebarSelected: '#03edf9',
       sidebarGutter: '#6b5b95',
@@ -579,7 +579,7 @@ export const classicUiThemes = {
       contentBorder: '#6b5b95',
       
       dialogBackground: '#2a2139',
-      dialogText: '#f92aad',
+      dialogText: '#ff33b6',
       dialogBorder: '#6b5b95',
       dialogShadow: 'rgba(0, 0, 0, 0.4)',
       

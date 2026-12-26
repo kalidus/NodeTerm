@@ -1,4 +1,5 @@
 import React from 'react';
+import '../styles/components/appearance-quick-panel.css';
 import { createRoot } from 'react-dom/client';
 import QuickPanelSettingsHost from '../components/settings/QuickPanelSettingsHost';
 import appIcon from '../assets/app-icon.png';

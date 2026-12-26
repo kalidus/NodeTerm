@@ -138,12 +138,27 @@ html {
   background: var(--scrollbar-thumb-hover, #555);
 }
 
+/* También cubre temas inyectados después de la hoja base y sus pseudoelementos. */
+:root[data-tab-reduced-motion="true"] .p-tabview .p-tabview-nav li .p-tabview-nav-link,
+:root[data-tab-reduced-motion="true"] .p-tabview .p-tabview-nav li .p-tabview-nav-link::before,
+:root[data-tab-reduced-motion="true"] .p-tabview .p-tabview-nav li .p-tabview-nav-link::after,
+:root[data-tab-reduced-motion="true"] :is(.group-tab-item, .group-pill) {
+  animation: none !important;
+  transition: none !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html,
   .tree-container {
     scroll-behavior: auto !important;
   }
 
+  :root:not([data-tab-reduced-motion="false"]) .p-tabview .p-tabview-nav li .p-tabview-nav-link,
+  :root:not([data-tab-reduced-motion="false"]) .p-tabview .p-tabview-nav li .p-tabview-nav-link::before,
+  :root:not([data-tab-reduced-motion="false"]) .p-tabview .p-tabview-nav li .p-tabview-nav-link::after,
+  :root:not([data-tab-reduced-motion="false"]) :is(.group-tab-item, .group-pill),
+  :root :is(.sidebar-tree, .sidebar-container, .ssh-monitor-panel, .terminal-frame),
+  :root :is(.sidebar-tree, .sidebar-container, .ssh-monitor-panel) *,
   [data-animation],
   [data-animation]::before,
   [data-animation]::after,

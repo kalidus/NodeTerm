@@ -211,12 +211,14 @@ async function downloadGoogleFont(font) {
     console.log(`  ${font.family}: ${fontDownloaded} archivo(s) nuevo(s)`);
   }
 
-  const localCss = localizeCss(latinCss);
-  const coreCss = font.core
-    ? splitFontFaces(localCss).filter(isCoreWeight).join('\n\n')
-    : '';
-
-  return { name: font.family, css: localCss, coreCss };
+  // El arranque registra las caras críticas; el chunk diferido solo añade el resto.
+  const core = [];
+  const deferred = [];
+  for (const face of splitFontFaces(localizeCss(latinCss))) {
+    const target = font.core && isCoreWeight(face) ? core : deferred;
+    target.push(face);
+  }
+  return { name: font.family, css: deferred.join('\n\n'), coreCss: core.join('\n\n') };
 }
 
 async function downloadFont(font) {
@@ -265,14 +267,14 @@ async function main() {
   fontsToDownload = catalog.fonts.filter((font) => font.source === 'bundled');
   console.log('Descargando fuentes del catálogo...\n');
 
-  const allFontFaces = [];
+  const deferredFontFaces = [];
   const coreFontFaces = [];
   const failures = [];
 
   for (const font of fontsToDownload) {
     try {
       const result = await downloadFont(font);
-      allFontFaces.push(result.css);
+      if (result.css) deferredFontFaces.push(result.css);
       if (result.coreCss) coreFontFaces.push(result.coreCss);
     } catch (error) {
       stats.errors++;
@@ -288,12 +290,12 @@ async function main() {
     process.exit(1);
   }
 
-  const fullCss = `${cssHeader('Fuentes integradas en NodeTerm (latin/latin-ext + Symbols Nerd Font).')}${allFontFaces.join('\n\n')}\n`;
+  const deferredCss = `${cssHeader('Fuentes diferidas de NodeTerm (complemento de fonts-core.css).')}${deferredFontFaces.join('\n\n')}\n`;
   const coreCss = `${cssHeader('Subconjunto de arranque: Inter, Plus Jakarta Sans, JetBrains Mono, Fira Code y Victor Mono, pesos 400 y 700.')}${coreFontFaces.join('\n\n')}\n`;
 
-  fs.writeFileSync(fontsCSSFile, fullCss);
+  fs.writeFileSync(fontsCSSFile, deferredCss);
   fs.writeFileSync(fontsCoreCSSFile, coreCss);
-  removeUnreferencedFonts(`${fullCss}\n${coreCss}`);
+  removeUnreferencedFonts(`${deferredCss}\n${coreCss}`);
 
   console.log('\nCompletado');
   console.log(`   Familias: ${fontsToDownload.length}`);

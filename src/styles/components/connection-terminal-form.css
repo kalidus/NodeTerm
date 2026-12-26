@@ -1,13 +1,17 @@
 .connection-terminal-form {
-  font-family: var(--nt-font-ui, var(--ui-font-family, system-ui, -apple-system, sans-serif)) !important;
-  background: var(--ui-dialog-bg);
-  color: var(--ui-dialog-text);
+  font-family: var(--nt-font-ui);
+  background: var(--nt-color-surface-dialog);
+  color: var(--ui-dialog-text, var(--nt-color-text));
   min-height: 0;
 }
 
-.terminal-host-port-row .terminal-input,
 .terminal-key-file-name {
-  font-family: var(--nt-font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace) !important;
+  font-family: var(--nt-font-mono);
+}
+
+/* La tipografía de .p-component y .p-inputtext se carga al final del shell. */
+.terminal-host-port-row .terminal-input {
+  font-family: var(--nt-font-mono) !important;
 }
 
 .terminal-host-port-row {
@@ -31,7 +35,7 @@
 .terminal-label {
   display: block;
   font-size: 0.76rem;
-  font-weight: 600;
+  font-weight: var(--nt-weight-semibold);
   color: color-mix(in srgb, var(--ui-dialog-text) 82%, transparent);
   margin-bottom: 0.4rem;
   letter-spacing: 0.01em;
@@ -43,7 +47,7 @@
   align-items: center;
   background: color-mix(in srgb, var(--ui-dialog-text) 4%, transparent);
   border: 1px solid var(--ui-dialog-border);
-  border-radius: 6px;
+  border-radius: var(--nt-radius-md);
   padding: 0 0.55rem;
   transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
 }
@@ -54,67 +58,63 @@
 }
 
 .terminal-input-wrap:focus-within {
-  border-color: var(--ui-button-primary);
-  box-shadow: 0 0 10px color-mix(in srgb, var(--ui-button-primary) 10%, transparent);
+  border-color: var(--nt-color-accent);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--nt-color-accent) 10%, transparent);
 }
 
+/* PrimeReact define la superficie de InputText y Dropdown en el shell.
+   La prioridad se limita a su superficie, tipografía y al foco Cyberpunk. */
 .terminal-input {
   background: transparent !important;
   border: none !important;
   color: var(--ui-dialog-text) !important;
   font-family: inherit !important;
   font-size: 0.85rem !important;
-  padding: 0.5rem 0.25rem !important;
+  padding: 0.5rem 0.25rem;
   flex: 1;
 }
 
 .terminal-port-input {
-  width: 100% !important;
-  min-width: 0 !important;
-  text-align: center !important;
-  padding-left: 0 !important;
-  padding-right: 0 !important;
+  width: 100%;
+  min-width: 0;
+  text-align: center;
+  padding-inline: 0;
 }
 
-.terminal-input:focus,
-.terminal-input:enabled:focus,
-.terminal-input.p-focus {
-  box-shadow: none !important;
-  outline: none !important;
+.terminal-input:is(:focus, :enabled:focus, .p-focus) {
   border-color: transparent !important;
 }
 
-body.layout-cyberpunk .connection-terminal-form .p-inputtext,
 .connection-terminal-form .p-inputtext {
+  box-shadow: none;
+  outline: none;
+}
+
+.connection-terminal-form .p-inputtext:is(:enabled:focus, .p-focus),
+body.layout-cyberpunk .connection-terminal-form .p-inputtext:enabled:focus {
   box-shadow: none !important;
   outline: none !important;
 }
 
-body.layout-cyberpunk .connection-terminal-form .p-inputtext:enabled:focus,
-body.layout-cyberpunk .connection-terminal-form .p-inputtext:enabled:focus-visible,
-body.layout-cyberpunk .connection-terminal-form .p-inputtext.p-focus,
-.connection-terminal-form .p-inputtext:enabled:focus,
-.connection-terminal-form .p-inputtext:enabled:focus-visible,
-.connection-terminal-form .p-inputtext.p-focus {
-  box-shadow: none !important;
-  outline: none !important;
-}
-
+/* El foco de fila prevalece sobre el hover simultáneo de :has(.p-dropdown)
+   en la cuadrícula. Los demás layouts sustituyen este halo más abajo. */
 .connection-terminal-form .terminal-row .terminal-input-wrap:focus-within {
-  border-color: var(--ui-button-primary) !important;
-  box-shadow: 0 0 12px color-mix(in srgb, var(--ui-button-primary) 16%, transparent) !important;
+  border-color: var(--nt-color-accent) !important;
+  box-shadow: 0 0 12px var(--nt-color-selected) !important;
+}
+
+.terminal-icon-left,
+.terminal-icon-right {
+  font-size: 0.9rem;
+  opacity: 0.5;
 }
 
 .terminal-icon-left {
-  font-size: 0.9rem;
   margin-right: 0.5rem;
-  opacity: 0.5;
 }
 
 .terminal-icon-right {
-  font-size: 0.9rem;
   margin-left: 0.5rem;
-  opacity: 0.5;
 }
 
 .terminal-auth-selector {
@@ -122,7 +122,7 @@ body.layout-cyberpunk .connection-terminal-form .p-inputtext.p-focus,
   gap: 1px;
   background: color-mix(in srgb, var(--ui-dialog-text) 5%, transparent);
   border: 1px solid var(--ui-dialog-border);
-  border-radius: 4px;
+  border-radius: var(--nt-radius-sm);
   padding: 1px;
 }
 
@@ -145,15 +145,10 @@ body.layout-cyberpunk .connection-terminal-form .p-inputtext.p-focus,
 }
 
 .terminal-auth-chip.active {
-  background: var(--ui-sidebar-button-bg) !important;
-  color: var(--ui-button-primary) !important;
-  border: 1px solid color-mix(in srgb, var(--ui-button-primary) 30%, transparent) !important;
-  border-radius: 4px;
-}
-
-.terminal-auth-chip.disabled {
-  opacity: 0.3;
-  cursor: not-allowed;
+  background: var(--ui-sidebar-button-bg);
+  color: var(--nt-color-accent);
+  border: 1px solid color-mix(in srgb, var(--nt-color-accent) 30%, transparent);
+  border-radius: var(--nt-radius-sm);
 }
 
 .terminal-key-file-wrap {
@@ -176,7 +171,7 @@ body.layout-cyberpunk .connection-terminal-form .p-inputtext.p-focus,
   border: 1px solid color-mix(in srgb, var(--ui-button-primary) 30%, transparent);
   color: var(--ui-button-primary);
   padding: 0.2rem 0.6rem;
-  border-radius: 4px;
+  border-radius: var(--nt-radius-sm);
   font-size: 0.7rem;
   font-weight: 700;
   text-transform: uppercase;
@@ -222,7 +217,7 @@ body.layout-cyberpunk .connection-terminal-form .p-inputtext.p-focus,
 .terminal-advanced-section .terminal-advanced-panel-pane {
   padding: 0.75rem;
   border: 1px solid color-mix(in srgb, var(--ui-dialog-border) 88%, transparent);
-  border-radius: 6px;
+  border-radius: var(--nt-radius-md);
   background:
     linear-gradient(
       180deg,
@@ -245,7 +240,7 @@ body.layout-cyberpunk .connection-terminal-form .p-inputtext.p-focus,
   gap: 0.3rem;
   padding: 0.35rem 0.55rem;
   border: 1px solid var(--ui-dialog-border);
-  border-radius: 6px;
+  border-radius: var(--nt-radius-md);
   background: color-mix(in srgb, var(--ui-dialog-text) 2%, transparent);
   color: color-mix(in srgb, var(--ui-dialog-text) 75%, transparent);
   font-size: 0.62rem;
@@ -303,7 +298,7 @@ body.layout-cyberpunk .connection-terminal-form .p-inputtext.p-focus,
 .terminal-screen-grid .terminal-input-wrap,
 .terminal-screen-grid .terminal-folder-dropdown-wrap {
   min-height: 2.25rem;
-  border-radius: 6px;
+  border-radius: var(--nt-radius-md);
   overflow: hidden;
   background: color-mix(in srgb, var(--ui-dialog-text) 3%, transparent);
   box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ui-dialog-text) 5%, transparent);
@@ -323,16 +318,11 @@ body.layout-cyberpunk .connection-terminal-form .p-inputtext.p-focus,
     0 0 14px color-mix(in srgb, var(--ui-button-primary) 14%, transparent);
 }
 
-.terminal-screen-grid .terminal-folder-dropdown .p-dropdown-label {
-  font-size: 0.8rem !important;
-  font-weight: 600;
-  letter-spacing: 0.01em;
-  padding: 0.45rem 0.35rem !important;
-}
-
+/* Los tamaños compactos sustituyen la escala global de PrimeReact.
+   Las etiquetas de Dropdown mantienen la medida común del formulario. */
 .terminal-screen-grid .terminal-input {
   font-size: 0.8rem !important;
-  font-weight: 600;
+  font-weight: var(--nt-weight-semibold);
   letter-spacing: 0.01em;
 }
 
@@ -370,7 +360,7 @@ body.layout-cyberpunk .connection-terminal-form .p-inputtext.p-focus,
 }
 
 .terminal-proxyjump-panel .terminal-input {
-  padding: 0.38rem 0.25rem !important;
+  padding: 0.38rem 0.25rem;
   font-size: 0.8rem !important;
 }
 
@@ -479,8 +469,7 @@ body.layout-cyberpunk .connection-terminal-form .p-inputtext.p-focus,
   line-height: 1;
 }
 
-.terminal-option-help:hover,
-.terminal-option-help:focus-visible {
+.terminal-option-help:is(:hover, :focus-visible) {
   opacity: 1;
   color: var(--ui-button-primary);
   transform: translateY(-1px);
@@ -492,7 +481,7 @@ body.layout-cyberpunk .connection-terminal-form .p-inputtext.p-focus,
   line-height: 1.45;
   font-size: 0.72rem;
   padding: 0.45rem 0.6rem;
-  border-radius: 6px;
+  border-radius: var(--nt-radius-md);
   background: color-mix(in srgb, var(--ui-dialog-bg) 92%, var(--ui-dialog-text) 8%);
   border: 1px solid color-mix(in srgb, var(--ui-button-primary) 22%, var(--ui-dialog-border));
   color: var(--ui-dialog-text);
@@ -522,51 +511,45 @@ body.layout-cyberpunk .connection-terminal-form .p-inputtext.p-focus,
 .connection-terminal-form .terminal-folder-dropdown-wrap .terminal-icon-left {
   flex-shrink: 0;
   align-self: center;
-  margin-right: 0.5rem;
-  opacity: 0.5;
   color: inherit;
   line-height: 1;
+}
+
+/* El label también puede ser .p-inputtext. Neutralizar ambas superficies
+   del shell sin desactivar el anillo de foco del contenedor. */
+.connection-terminal-form .terminal-folder-dropdown.p-dropdown,
+.connection-terminal-form .terminal-folder-dropdown .p-dropdown-label {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none;
 }
 
 .connection-terminal-form .terminal-folder-dropdown.p-dropdown {
   width: 100%;
   min-width: 0;
-  background: transparent !important;
-  border: none !important;
-  box-shadow: none !important;
   font-family: inherit;
   display: flex;
   align-items: stretch;
 }
 
-.connection-terminal-form .terminal-folder-dropdown .p-dropdown-label,
-.connection-terminal-form .terminal-folder-dropdown .p-dropdown-label.p-inputtext {
-  background: transparent !important;
-  border: none !important;
+.connection-terminal-form .terminal-folder-dropdown.p-dropdown:is(.p-focus, :not(.p-disabled):hover) {
   box-shadow: none !important;
-}
-
-.connection-terminal-form .terminal-folder-dropdown.p-dropdown.p-focus,
-.connection-terminal-form .terminal-folder-dropdown.p-dropdown:not(.p-disabled):hover,
-body.layout-cyberpunk .connection-terminal-form .terminal-folder-dropdown.p-dropdown:not(.p-disabled).p-focus {
-  border: none !important;
-  box-shadow: none !important;
-  outline: none !important;
+  outline: none;
 }
 
 .connection-terminal-form .terminal-folder-dropdown .p-dropdown-label {
   color: var(--ui-dialog-text) !important;
   font-size: 0.85rem !important;
-  font-weight: 600;
+  font-weight: var(--nt-weight-semibold);
   letter-spacing: 0.01em;
-  padding: 0.5rem 0.35rem !important;
+  padding: 0.5rem 0.35rem;
   display: flex;
   align-items: center;
 }
 
 .connection-terminal-form .terminal-folder-dropdown .p-dropdown-label.p-placeholder {
   color: color-mix(in srgb, var(--ui-dialog-text) 40%, transparent) !important;
-  font-weight: 500;
+  font-weight: var(--nt-weight-medium);
 }
 
 .connection-terminal-form .terminal-folder-dropdown .p-dropdown-trigger {
@@ -605,23 +588,25 @@ body.layout-cyberpunk .connection-terminal-form .terminal-folder-dropdown.p-drop
 }
 
 .connection-terminal-form .terminal-folder-dropdown .p-dropdown-clear-icon {
-  color: color-mix(in srgb, var(--ui-dialog-text) 45%, transparent) !important;
+  color: color-mix(in srgb, var(--ui-dialog-text) 45%, transparent);
   right: 2rem;
 }
 
 .connection-terminal-form .terminal-folder-dropdown .p-dropdown-clear-icon:hover {
-  color: var(--ui-button-primary) !important;
+  color: var(--nt-color-accent);
 }
 
+/* El panel se monta por portal. Lara está en @layer primereact; únicamente
+   las fuentes del shell y el filtro .p-inputtext necesitan prioridad. */
 .terminal-folder-dropdown-panel.p-dropdown-panel {
-  background: color-mix(in srgb, var(--ui-dialog-bg) 96%, var(--ui-dialog-text) 4%) !important;
-  border: 1px solid color-mix(in srgb, var(--ui-button-primary) 28%, transparent) !important;
-  border-radius: 8px !important;
+  background: color-mix(in srgb, var(--nt-color-surface-dialog) 96%, var(--ui-dialog-text) 4%);
+  border: 1px solid color-mix(in srgb, var(--nt-color-accent) 28%, transparent);
+  border-radius: 8px;
   box-shadow:
     0 16px 36px color-mix(in srgb, var(--ui-dialog-shadow) 88%, transparent),
-    0 0 0 1px color-mix(in srgb, var(--ui-button-primary) 8%, transparent) !important;
+    0 0 0 1px color-mix(in srgb, var(--nt-color-accent) 8%, transparent);
   font-family: 'JetBrains Mono', 'Fira Code', monospace !important;
-  color: var(--ui-dialog-text) !important;
+  color: var(--ui-dialog-text);
   overflow: hidden;
   animation: terminal-dropdown-panel-in 0.16s ease-out;
 }
@@ -639,20 +624,20 @@ body.layout-cyberpunk .connection-terminal-form .terminal-folder-dropdown.p-drop
 }
 
 .terminal-folder-dropdown-panel .p-dropdown-header {
-  background: transparent !important;
-  border-bottom: 1px solid var(--ui-dialog-border) !important;
-  padding: 0.5rem !important;
+  background: transparent;
+  border-bottom: 1px solid var(--ui-dialog-border);
+  padding: 0.5rem;
 }
 
 .terminal-folder-dropdown-panel .p-dropdown-filter-container .p-dropdown-filter {
   background: color-mix(in srgb, var(--ui-dialog-text) 3%, transparent) !important;
   border: 1px solid var(--ui-dialog-border) !important;
   color: var(--ui-dialog-text) !important;
-  border-radius: 4px !important;
+  border-radius: var(--nt-radius-sm) !important;
   font-family: inherit !important;
   font-size: 0.8rem !important;
-  padding: 0.45rem 0.5rem 0.45rem 2rem !important;
-  box-shadow: none !important;
+  padding: 0.45rem 0.5rem 0.45rem 2rem;
+  box-shadow: none;
 }
 
 .terminal-folder-dropdown-panel .p-dropdown-filter-container .p-dropdown-filter:enabled:focus {
@@ -662,22 +647,22 @@ body.layout-cyberpunk .connection-terminal-form .terminal-folder-dropdown.p-drop
 }
 
 .terminal-folder-dropdown-panel .p-dropdown-filter-icon {
-  color: color-mix(in srgb, var(--ui-button-primary) 70%, transparent) !important;
-  left: 0.65rem !important;
+  color: var(--nt-color-focus-ring);
+  left: 0.65rem;
 }
 
 .terminal-folder-dropdown-panel .p-dropdown-items {
-  padding: 0.4rem !important;
+  padding: 0.4rem;
 }
 
 .terminal-folder-dropdown-panel .p-dropdown-item {
-  color: color-mix(in srgb, var(--ui-dialog-text) 85%, transparent) !important;
-  background: transparent !important;
-  border-radius: 6px !important;
+  color: color-mix(in srgb, var(--ui-dialog-text) 85%, transparent);
+  background: transparent;
+  border-radius: var(--nt-radius-md);
   font-size: 0.8rem !important;
-  font-weight: 500;
-  padding: 0.5rem 0.65rem !important;
-  margin: 0.08rem 0 !important;
+  font-weight: var(--nt-weight-medium);
+  padding: 0.5rem 0.65rem;
+  margin: 0.08rem 0;
   transition:
     background-color 0.16s ease,
     color 0.16s ease,
@@ -685,21 +670,22 @@ body.layout-cyberpunk .connection-terminal-form .terminal-folder-dropdown.p-drop
 }
 
 .terminal-folder-dropdown-panel .p-dropdown-item:not(.p-highlight):not(.p-disabled):hover {
-  background: color-mix(in srgb, var(--ui-button-primary) 10%, transparent) !important;
-  color: var(--ui-dialog-text) !important;
+  background: color-mix(in srgb, var(--nt-color-accent) 10%, transparent);
+  color: var(--ui-dialog-text);
   transform: translateX(1px);
 }
 
 .terminal-folder-dropdown-panel .p-dropdown-item.p-highlight {
-  background: color-mix(in srgb, var(--ui-button-primary) 18%, transparent) !important;
-  color: var(--ui-button-primary) !important;
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ui-button-primary) 18%, transparent);
+  --nt-dropdown-selection: color-mix(in srgb, var(--nt-color-accent) 18%, transparent);
+  background: var(--nt-dropdown-selection);
+  color: var(--nt-color-accent);
+  box-shadow: inset 0 0 0 1px var(--nt-dropdown-selection);
 }
 
 .terminal-folder-dropdown-panel .p-dropdown-empty-message {
-  color: color-mix(in srgb, var(--ui-dialog-text) 45%, transparent) !important;
-  font-size: 0.8rem !important;
-  padding: 0.5rem 0.6rem !important;
+  color: color-mix(in srgb, var(--ui-dialog-text) 45%, transparent);
+  font-size: 0.8rem;
+  padding: 0.5rem 0.6rem;
 }
 
 .terminal-option-item {
@@ -725,12 +711,8 @@ body.layout-cyberpunk .connection-terminal-form .terminal-folder-dropdown.p-drop
 }
 
 .terminal-switch .p-inputswitch-slider {
-  background: color-mix(in srgb, var(--ui-dialog-text) 10%, transparent) !important;
+  background: color-mix(in srgb, var(--ui-dialog-text) 10%, transparent);
   transform: scale(0.7);
-}
-
-.terminal-switch.p-inputswitch-checked .p-inputswitch-slider {
-  background: var(--ui-button-primary) !important;
 }
 
 .terminal-footer {
@@ -743,10 +725,10 @@ body.layout-cyberpunk .connection-terminal-form .terminal-folder-dropdown.p-drop
 
 .terminal-btn-outline {
   background: transparent;
-  border: 1px solid color-mix(in srgb, var(--ui-button-primary) 30%, transparent);
-  color: var(--ui-button-primary);
+  border: 1px solid color-mix(in srgb, var(--nt-color-accent) 30%, transparent);
+  color: var(--nt-color-accent);
   padding: 0.6rem 1rem;
-  border-radius: 4px;
+  border-radius: var(--nt-radius-sm);
   font-size: 0.75rem;
   font-weight: 700;
   cursor: pointer;
@@ -787,7 +769,7 @@ body.layout-cyberpunk .connection-terminal-form .terminal-folder-dropdown.p-drop
   width: 24px;
   height: 24px;
   background: var(--ui-sidebar-button-bg);
-  border-radius: 4px;
+  border-radius: var(--nt-radius-sm);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -795,17 +777,10 @@ body.layout-cyberpunk .connection-terminal-form .terminal-folder-dropdown.p-drop
   font-size: 0.8rem;
 }
 
-.terminal-pro-dialog .p-dialog-header {
-  padding: 0 !important;
-  background: var(--ui-dialog-bg) !important;
+/* app-ui.css aporta cabecera y superficies a todos los .app-dialog.
+   Conservar el borde frente a las reglas de diálogo inyectadas. */
+.terminal-pro-dialog :is(.p-dialog-header, .p-dialog-content) {
   border: none !important;
-}
-
-.terminal-pro-dialog .p-dialog-content {
-  background: var(--ui-dialog-bg) !important;
-  border: none !important;
-  flex: 1 1 auto;
-  min-height: 0;
 }
 
 .terminal-pro-dialog.p-dialog {
@@ -816,80 +791,51 @@ body.layout-cyberpunk .connection-terminal-form .terminal-folder-dropdown.p-drop
 }
 
 .terminal-pro-dialog .p-resizable-handle {
-  background: transparent !important;
-  z-index: 1000 !important;
+  background: transparent;
+  z-index: var(--nt-z-dropdown);
 }
 
 .terminal-pro-dialog .p-resizable-handle:hover {
-  background: rgba(33, 150, 243, 0.2) !important;
-}
-
-.terminal-pro-dialog .p-resizable-handle-e {
-  width: 12px !important;
-  right: -2px !important;
-  cursor: ew-resize !important;
-}
-
-.terminal-pro-dialog .p-resizable-handle-se {
-  width: 20px !important;
-  height: 20px !important;
-  right: -2px !important;
-  bottom: -2px !important;
-  cursor: nwse-resize !important;
+  background: rgba(33, 150, 243, 0.2);
 }
 
 .terminal-form-scroll-area {
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  scrollbar-width: thin;
-  scrollbar-color: var(--ui-dialog-border) transparent;
 }
 
-.terminal-form-scroll-area::-webkit-scrollbar {
-  width: 6px;
-}
-
-.terminal-form-scroll-area::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.terminal-form-scroll-area::-webkit-scrollbar-thumb {
-  background: var(--ui-dialog-border);
-  border-radius: 3px;
-}
-
-.terminal-form-scroll-area::-webkit-scrollbar-thumb:hover {
-  background: var(--ui-button-primary);
-}
-
+.terminal-form-scroll-area,
 .ssh-connection-dialog .p-dialog-content {
   scrollbar-width: thin;
   scrollbar-color: var(--ui-dialog-border) transparent;
 }
 
+.terminal-form-scroll-area::-webkit-scrollbar,
 .ssh-connection-dialog .p-dialog-content::-webkit-scrollbar {
   width: 6px;
 }
 
+.terminal-form-scroll-area::-webkit-scrollbar-track,
 .ssh-connection-dialog .p-dialog-content::-webkit-scrollbar-track {
   background: transparent;
 }
 
+.terminal-form-scroll-area::-webkit-scrollbar-thumb,
 .ssh-connection-dialog .p-dialog-content::-webkit-scrollbar-thumb {
   background: var(--ui-dialog-border);
   border-radius: 3px;
 }
 
+.terminal-form-scroll-area::-webkit-scrollbar-thumb:hover,
 .ssh-connection-dialog .p-dialog-content::-webkit-scrollbar-thumb:hover {
-  background: var(--ui-button-primary);
+  background: var(--nt-color-accent);
 }
 
-/* Tab integration overrides */
+/* La edición embebida reemplaza padding, marginTop y colores de pestaña
+   definidos en línea por los formularios SSH, RDP y VNC. */
 .edit-connection-tab-container .connection-terminal-form {
-  background: transparent !important;
-  border: none !important;
-  box-shadow: none !important;
+  background: transparent;
   padding: 0 !important;
   width: 100%;
 }
@@ -908,15 +854,13 @@ body.layout-cyberpunk .connection-terminal-form .terminal-folder-dropdown.p-drop
 }
 
 .edit-connection-tab-container .terminal-footer {
-  border-top: 1px solid var(--ui-content-border, rgba(255, 255, 255, 0.08)) !important;
-  padding-top: 1.5rem !important;
+  border-top: 1px solid var(--ui-content-border, rgba(255, 255, 255, 0.08));
+  padding-top: 1.5rem;
   margin-top: 1rem !important;
 }
 
-/* Form Tabs animation and hover */
 .form-tabs button {
-  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
-  border-radius: 4px 4px 0 0 !important;
+  border-radius: var(--nt-radius-sm) var(--nt-radius-sm) 0 0;
 }
 .form-tabs button:hover {
   background: var(--nt-color-selected) !important;
@@ -950,10 +894,10 @@ body.layout-cyberpunk .connection-terminal-form .terminal-folder-dropdown.p-drop
   color: var(--ui-dialog-text, var(--nt-color-text-muted));
   border: none;
   padding: 0.65rem 0.85rem;
-  border-radius: 6px;
+  border-radius: var(--nt-radius-md);
   cursor: pointer;
   font-size: 0.8rem;
-  font-weight: 600;
+  font-weight: var(--nt-weight-semibold);
   display: flex;
   align-items: center;
   gap: 0.65rem;
@@ -968,26 +912,23 @@ body.layout-cyberpunk .connection-terminal-form .terminal-folder-dropdown.p-drop
 }
 
 .form-sidebar-nav-btn.active {
-  background: var(--nt-color-selected) !important;
-  color: var(--nt-color-accent) !important;
+  background: var(--nt-color-selected);
+  color: var(--nt-color-accent);
   border-left: 3px solid var(--nt-color-accent);
-  border-radius: 0 6px 6px 0;
+  border-radius: 0 var(--nt-radius-md) var(--nt-radius-md) 0;
   padding-left: calc(0.85rem - 3px);
 }
 
-/* Force Cyberpunk theme to use its neon styling in sidebar nav */
+/* El layout Cyberpunk ya aplica la familia tipográfica global. */
 body.layout-cyberpunk .form-sidebar-nav-btn.active {
-  background: transparent !important;
-  color: var(--ui-button-primary) !important;
-  border-left: none !important;
-  border: 1px solid var(--ui-button-primary) !important;
-  border-radius: 0px !important;
+  background: transparent;
+  border: 1px solid var(--nt-color-accent);
   text-transform: uppercase;
 }
 
 body.layout-cyberpunk .form-sidebar-nav-btn {
-  border-radius: 0px !important;
-  font-family: var(--layout-font-family) !important;
+  border-radius: 0;
+  font-family: var(--layout-font-family);
 }
 
 .form-sidebar-content {
@@ -998,79 +939,64 @@ body.layout-cyberpunk .form-sidebar-nav-btn {
   padding-right: 0.5rem;
 }
 
-/* --- Non-cyberpunk theme overrides (Default, Modern, Unified) to make it integrated & professional --- */
-body:not(.layout-cyberpunk) .connection-terminal-form {
-  font-family: var(--sidebar-font-family, system-ui, -apple-system, sans-serif) !important;
+/* --- Variantes no Cyberpunk: respetar la fuente y los radios del layout. */
+body:not(.layout-cyberpunk) .connection-terminal-form,
+body:not(.layout-cyberpunk) .connection-terminal-form .terminal-label {
+  font-family: var(--sidebar-font-family, system-ui, -apple-system, sans-serif);
 }
 
 body:not(.layout-cyberpunk) .connection-terminal-form .terminal-label {
-  font-family: var(--sidebar-font-family, system-ui, -apple-system, sans-serif) !important;
-  color: var(--ui-dialog-text) !important;
+  color: var(--ui-dialog-text);
   opacity: 0.65;
-  font-weight: 600;
+  font-weight: var(--nt-weight-semibold);
   font-size: 0.75rem;
   letter-spacing: 0.01em;
   margin-bottom: 0.35rem;
 }
 
-body:not(.layout-cyberpunk) .connection-terminal-form .terminal-input-wrap {
-  border-radius: var(--layout-border-radius-sm, 6px);
+body:not(.layout-cyberpunk) .connection-terminal-form :is(.terminal-input-wrap, .terminal-auth-selector, .terminal-key-file-wrap) {
+  border-radius: var(--layout-border-radius-sm, var(--nt-radius-md));
   background: rgba(255, 255, 255, 0.02);
   border: 1px solid var(--ui-content-border, rgba(255, 255, 255, 0.08));
 }
 
 body:not(.layout-cyberpunk) .connection-terminal-form .terminal-input-wrap:focus-within {
-  border-color: var(--ui-button-primary, #6366f1) !important;
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--ui-button-primary, #6366f1) 20%, transparent) !important;
+  border-color: var(--nt-color-accent) !important;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--nt-color-accent) 20%, transparent) !important;
 }
 
-body:not(.layout-cyberpunk) .connection-terminal-form .terminal-input {
-  font-family: inherit !important;
-}
-
-body:not(.layout-cyberpunk) .connection-terminal-form .terminal-auth-selector {
-  border-radius: var(--layout-border-radius-sm, 6px);
-  border: 1px solid var(--ui-content-border, rgba(255, 255, 255, 0.08));
-  background: rgba(255, 255, 255, 0.02);
-  padding: 3px;
-}
-
-body:not(.layout-cyberpunk) .connection-terminal-form .terminal-auth-chip {
-  font-family: inherit !important;
-  font-weight: 600;
-  font-size: 0.75rem;
-  border-radius: var(--layout-border-radius-sm, 4px);
-}
-
-body:not(.layout-cyberpunk) .connection-terminal-form .terminal-auth-chip.active {
-  background: var(--ui-button-primary, #6366f1) !important;
-  color: #ffffff !important;
-  border: none !important;
-  box-shadow: 0 2px 8px rgba(99, 102, 241, 0.25) !important;
-}
-
-body:not(.layout-cyberpunk) .connection-terminal-form .terminal-folder-dropdown.p-dropdown {
-  background: transparent !important;
-  border: none !important;
-}
-
+/* La fuente global de PrimeReact es importante en input y label. */
+body:not(.layout-cyberpunk) .connection-terminal-form .terminal-input,
 body:not(.layout-cyberpunk) .connection-terminal-form .terminal-folder-dropdown .p-dropdown-label {
   font-family: inherit !important;
 }
 
-body:not(.layout-cyberpunk) .connection-terminal-form .terminal-key-file-wrap {
-  border-radius: var(--layout-border-radius-sm, 6px);
-  border: 1px solid var(--ui-content-border, rgba(255, 255, 255, 0.08));
-  background: rgba(255, 255, 255, 0.02);
+body:not(.layout-cyberpunk) .connection-terminal-form .terminal-auth-selector {
+  padding: 3px;
+}
+
+body:not(.layout-cyberpunk) .connection-terminal-form :is(.terminal-auth-chip, .terminal-key-file-btn) {
+  font-family: inherit;
+  font-weight: var(--nt-weight-semibold);
+  border-radius: var(--layout-border-radius-sm, var(--nt-radius-sm));
+}
+
+body:not(.layout-cyberpunk) .connection-terminal-form .terminal-auth-chip {
+  font-size: 0.75rem;
+}
+
+body:not(.layout-cyberpunk) .connection-terminal-form .terminal-auth-chip.active,
+body:not(.layout-cyberpunk) .connection-terminal-form .terminal-key-file-btn {
+  background: var(--nt-color-accent);
+  color: #fff;
+  border: none;
+}
+
+body:not(.layout-cyberpunk) .connection-terminal-form .terminal-auth-chip.active {
+  box-shadow: 0 2px 8px rgba(99, 102, 241, 0.25);
 }
 
 body:not(.layout-cyberpunk) .connection-terminal-form .terminal-key-file-btn {
-  background: var(--ui-button-primary, #6366f1) !important;
-  color: #ffffff !important;
-  border-radius: var(--layout-border-radius-sm, 4px) !important;
-  font-family: inherit !important;
-  font-weight: 600;
-  border: none !important;
   transition: background-color 0.2s, border-color 0.2s, color 0.2s, opacity 0.2s, box-shadow 0.2s, transform 0.2s;
   box-shadow: 0 2px 6px rgba(99, 102, 241, 0.2);
 }
@@ -1081,26 +1007,27 @@ body:not(.layout-cyberpunk) .connection-terminal-form .terminal-key-file-btn:hov
 }
 
 body:not(.layout-cyberpunk) .connection-terminal-form .terminal-footer button {
-  font-family: inherit !important;
-  border-radius: var(--layout-border-radius-sm, 6px) !important;
-  text-transform: none !important;
-  font-weight: 600;
+  font-family: inherit;
+  border-radius: var(--layout-border-radius-sm, var(--nt-radius-md));
+  text-transform: none;
+  font-weight: var(--nt-weight-semibold);
 }
 
+/* El botón de envío también es .app-dialog-btn-confirm: forms.css aplica
+   colores importantes al estado normal y al hover. */
 body:not(.layout-cyberpunk) .connection-terminal-form .terminal-btn-submit {
-  background: var(--ui-button-primary, #6366f1) !important;
+  background: var(--nt-color-accent) !important;
   color: #ffffff !important;
   border: none !important;
-  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.25) !important;
+  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.25);
 }
 
 body:not(.layout-cyberpunk) .connection-terminal-form .terminal-btn-submit:hover:not(:disabled) {
-  background: var(--ui-button-primary, #6366f1) !important;
+  background: var(--nt-color-accent) !important;
   opacity: 0.9;
 }
 
 body:not(.layout-cyberpunk) .connection-terminal-form .terminal-btn-outline {
-  border-radius: var(--layout-border-radius-sm, 6px);
   border: 1px solid var(--ui-content-border, rgba(255, 255, 255, 0.08));
   background: transparent;
   color: var(--ui-dialog-text);
@@ -1150,28 +1077,28 @@ body:not(.layout-cyberpunk) .connection-terminal-form .terminal-btn-text:hover:n
 
 .hud-badge-pill:hover {
   background: rgba(255, 255, 255, 0.07);
-  border-color: var(--ui-button-primary, #6366f1);
-  box-shadow: 0 0 10px color-mix(in srgb, var(--ui-button-primary, #6366f1) 25%, transparent);
+  border-color: var(--nt-color-accent);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--nt-color-accent) 25%, transparent);
 }
 
 .hud-badge-pill.active {
-  background: color-mix(in srgb, var(--ui-button-primary, #6366f1) 12%, transparent);
-  border-color: var(--ui-button-primary, #6366f1);
-  color: var(--ui-button-primary, #6366f1);
-  box-shadow: 0 0 12px color-mix(in srgb, var(--ui-button-primary, #6366f1) 20%, transparent);
+  background: color-mix(in srgb, var(--nt-color-accent) 12%, transparent);
+  border-color: var(--nt-color-accent);
+  color: var(--nt-color-accent);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--nt-color-accent) 20%, transparent);
 }
 
 .hud-badge-pill.warning {
-  border-color: #f38ba8 !important;
-  color: #f38ba8 !important;
-  background: rgba(243, 139, 168, 0.06) !important;
-  box-shadow: 0 0 8px rgba(243, 139, 168, 0.15) !important;
+  border-color: #f38ba8;
+  color: #f38ba8;
+  background: rgba(243, 139, 168, 0.06);
+  box-shadow: 0 0 8px rgba(243, 139, 168, 0.15);
 }
 
 .hud-badge-pill.editing {
-  background: rgba(0, 0, 0, 0.45) !important;
-  border-color: var(--ui-button-primary, #6366f1) !important;
-  box-shadow: 0 0 12px rgba(99, 102, 241, 0.35) !important;
+  background: rgba(0, 0, 0, 0.45);
+  border-color: var(--nt-color-accent);
+  box-shadow: 0 0 12px rgba(99, 102, 241, 0.35);
 }
 
 .hud-badge-icon {
@@ -1188,26 +1115,28 @@ body:not(.layout-cyberpunk) .connection-terminal-form .terminal-btn-text:hover:n
 }
 
 .hud-badge-value {
-  font-weight: 600;
+  font-weight: var(--nt-weight-semibold);
   color: #ffffff;
 }
 
-.hud-badge-pill.active .hud-badge-value {
-  color: var(--ui-button-primary, #6366f1);
+.hud-badge-pill.active .hud-badge-value,
+body.layout-cyberpunk .hud-badge-value {
+  color: var(--nt-color-accent);
 }
 
+/* Input nativo: .editing muestra el foco en la píldora. */
 .hud-badge-input {
-  background: transparent !important;
-  border: none !important;
-  color: #ffffff !important;
-  font-family: inherit !important;
-  font-size: 0.78rem !important;
-  font-weight: 600 !important;
-  padding: 0 !important;
-  margin: 0 !important;
-  outline: none !important;
+  background: transparent;
+  border: none;
+  color: #fff;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: var(--nt-weight-semibold);
+  padding: 0;
+  margin: 0;
+  outline: none;
   width: 140px;
-  box-shadow: none !important;
+  box-shadow: none;
 }
 
 .hud-status-line {
@@ -1222,58 +1151,56 @@ body:not(.layout-cyberpunk) .connection-terminal-form .terminal-btn-text:hover:n
   width: 100%;
 }
 
+/* Dropdown PrimeReact dentro de una píldora: el shell controla la
+   superficie, el shell la tipografía y Cyberpunk la sombra de foco. */
 .hud-dropdown-inline.p-dropdown {
   background: transparent !important;
   border: none !important;
-  padding: 0 !important;
+  padding: 0;
   box-shadow: none !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  height: auto !important;
+  display: inline-flex;
+  align-items: center;
+  height: auto;
 }
 
 .hud-dropdown-inline .p-dropdown-label {
-  padding: 0 !important;
+  padding: 0;
   font-size: 0.78rem !important;
-  font-weight: 600 !important;
+  font-weight: var(--nt-weight-semibold);
   color: #ffffff !important;
   font-family: inherit !important;
 }
 
 .hud-dropdown-inline .p-dropdown-trigger {
-  width: 1rem !important;
-  padding: 0 !important;
-  display: inline-flex !important;
-  color: #ffffff !important;
-  opacity: 0.5 !important;
+  width: 1rem;
+  padding: 0;
+  display: inline-flex;
+  color: #fff;
+  opacity: 0.5;
 }
 
-/* Cyberpunk specific overrides for HUD badges */
+/* La paleta neón mantiene su contraste sobre la superficie oscura del HUD. */
 body.layout-cyberpunk .hud-badge-container {
-  border-radius: 0px !important;
-  background: rgba(0, 0, 0, 0.4) !important;
-  border: 1px solid var(--ui-button-primary) !important;
+  border-radius: 0;
+  background: rgba(0, 0, 0, 0.4);
+  border: 1px solid var(--nt-color-accent);
 }
 
 body.layout-cyberpunk .hud-badge-pill {
-  border-radius: 0px !important;
-  font-family: 'JetBrains Mono', monospace !important;
-  border-color: rgba(0, 240, 255, 0.3) !important;
+  border-radius: 0;
+  font-family: 'JetBrains Mono', monospace;
+  border-color: rgba(0, 240, 255, 0.3);
 }
 
 body.layout-cyberpunk .hud-badge-pill:hover {
-  border-color: var(--ui-button-primary) !important;
-  box-shadow: 0 0 10px var(--ui-button-primary) !important;
+  border-color: var(--nt-color-accent);
+  box-shadow: 0 0 10px var(--nt-color-accent);
 }
 
 body.layout-cyberpunk .hud-badge-pill.active {
-  border-color: var(--ui-button-primary) !important;
-  background: transparent !important;
-  box-shadow: 0 0 14px var(--ui-button-primary) !important;
-}
-
-body.layout-cyberpunk .hud-badge-value {
-  color: var(--ui-button-primary) !important;
+  border-color: var(--nt-color-accent);
+  background: transparent;
+  box-shadow: 0 0 14px var(--nt-color-accent);
 }
 
 /* =========================================================
@@ -1291,9 +1218,9 @@ body.layout-cyberpunk .hud-badge-value {
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  flex-wrap: nowrap !important;
+  flex-wrap: nowrap;
   position: relative;
-  z-index: 10;
+  z-index: var(--nt-z-sticky);
   user-select: none;
 }
 
@@ -1376,7 +1303,7 @@ body.layout-cyberpunk .hud-badge-value {
   font-weight: 700;
   letter-spacing: 0.05em;
   padding: 0.12rem 0.45rem;
-  border-radius: 4px;
+  border-radius: var(--nt-radius-sm);
   text-transform: uppercase;
   display: inline-flex;
   align-items: center;
@@ -1467,8 +1394,7 @@ body.layout-cyberpunk .hud-badge-value {
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid rgba(255, 255, 255, 0.08);
   padding: 0.12rem 0.45rem;
-  border-radius: 4px;
-  font-family: 'JetBrains Mono', monospace, inherit;
+  border-radius: var(--nt-radius-sm);
   font-size: 0.72rem;
   color: rgba(255, 255, 255, 0.75);
   white-space: nowrap;
@@ -1510,9 +1436,9 @@ body.layout-cyberpunk .hud-badge-value {
   align-items: center;
   background: rgba(255, 255, 255, 0.035);
   border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 6px;
-  padding: 2px;
-  gap: 2px;
+  border-radius: var(--nt-radius-md);
+  padding: var(--nt-space-0-5);
+  gap: var(--nt-space-0-5);
 }
 
 .header-tools-group .btn-header-tool {
@@ -1599,120 +1525,88 @@ body.layout-cyberpunk .hud-badge-value {
   gap: 0.35rem;
 }
 
-/* Save Button (Icon Only) */
-.btn-header-save {
-  background: color-mix(in srgb, var(--ui-button-primary, #6366f1) 20%, rgba(255, 255, 255, 0.04));
-  color: #c7d2fe !important;
-  border: 1px solid color-mix(in srgb, var(--ui-button-primary, #6366f1) 40%, rgba(255, 255, 255, 0.1));
-  width: 30px;
-  height: 30px;
-  min-width: 30px;
+/* Acciones nativas: comparten geometría y estados, no son .p-button. */
+:is(.btn-header-save, .btn-header-connect, .btn-header-close) {
+  width: var(--nt-action-size, 30px);
+  height: var(--nt-action-size, 30px);
+  min-width: var(--nt-action-size, 30px);
   padding: 0;
-  border-radius: 6px;
+  border-radius: var(--nt-radius-md);
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: background-color 0.18s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.18s cubic-bezier(0.4, 0, 0.2, 1), color 0.18s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.18s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.18s cubic-bezier(0.4, 0, 0.2, 1), transform 0.18s cubic-bezier(0.4, 0, 0.2, 1);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+  transition-property: background-color, border-color, color, opacity, box-shadow, transform;
+  transition-duration: var(--nt-duration-base);
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.btn-header-save i {
+:is(.btn-header-save, .btn-header-connect) i {
   font-size: 0.88rem;
   line-height: 1;
 }
 
-.btn-header-save:hover:not(:disabled) {
-  background: var(--ui-button-primary, #6366f1);
-  color: #ffffff !important;
-  border-color: var(--ui-button-primary, #6366f1);
+:is(.btn-header-save, .btn-header-connect):hover:not(:disabled),
+.btn-header-close:hover {
   transform: translateY(-1px);
-  box-shadow: 0 3px 10px rgba(99, 102, 241, 0.45);
 }
 
-.btn-header-save:active:not(:disabled) {
+:is(.btn-header-save, .btn-header-connect):active:not(:disabled),
+.btn-header-close:active {
   transform: translateY(0);
 }
 
-.btn-header-save:disabled {
+:is(.btn-header-save, .btn-header-connect):disabled {
   background: rgba(255, 255, 255, 0.05);
-  color: rgba(255, 255, 255, 0.3) !important;
+  color: rgba(255, 255, 255, 0.3);
   border-color: transparent;
   cursor: not-allowed;
   transform: none;
   box-shadow: none;
 }
 
-/* Connect Button (Icon Only) */
+.btn-header-save {
+  background: color-mix(in srgb, var(--nt-color-accent) 20%, rgba(255, 255, 255, 0.04));
+  color: #c7d2fe;
+  border: 1px solid color-mix(in srgb, var(--nt-color-accent) 40%, rgba(255, 255, 255, 0.1));
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+}
+
+.btn-header-save:hover:not(:disabled) {
+  background: var(--nt-color-accent);
+  color: #fff;
+  border-color: var(--nt-color-accent);
+  box-shadow: 0 3px 10px rgba(99, 102, 241, 0.45);
+}
+
 .btn-header-connect {
   background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-  color: #ffffff !important;
+  color: #fff;
   border: 1px solid rgba(255, 255, 255, 0.25);
-  width: 30px;
-  height: 30px;
-  min-width: 30px;
-  padding: 0;
-  border-radius: 6px;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  transition: background-color 0.18s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.18s cubic-bezier(0.4, 0, 0.2, 1), color 0.18s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.18s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.18s cubic-bezier(0.4, 0, 0.2, 1), transform 0.18s cubic-bezier(0.4, 0, 0.2, 1);
   box-shadow: 0 2px 8px rgba(16, 185, 129, 0.35);
 }
 
 .btn-header-connect i {
-  font-size: 0.88rem;
-  line-height: 1;
   margin-left: 1px; /* Optical center for play triangle */
 }
 
 .btn-header-connect:hover:not(:disabled) {
   background: linear-gradient(135deg, #34d399 0%, #10b981 100%);
   box-shadow: 0 3px 12px rgba(16, 185, 129, 0.55);
-  transform: translateY(-1px);
 }
 
-.btn-header-connect:active:not(:disabled) {
-  transform: translateY(0);
-}
-
-.btn-header-connect:disabled {
-  background: rgba(255, 255, 255, 0.05);
-  color: rgba(255, 255, 255, 0.3) !important;
-  border-color: transparent;
-  cursor: not-allowed;
-  box-shadow: none;
-  transform: none;
-}
-
-/* Close Button (Icon Only) */
 .btn-header-close {
+  --nt-action-size: 28px;
   background: transparent;
   color: rgba(255, 255, 255, 0.45);
   border: 1px solid transparent;
-  width: 28px;
-  height: 28px;
-  min-width: 28px;
-  padding: 0;
-  border-radius: 6px;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
   font-size: 0.82rem;
-  transition: background-color 0.18s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.18s cubic-bezier(0.4, 0, 0.2, 1), color 0.18s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.18s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.18s cubic-bezier(0.4, 0, 0.2, 1), transform 0.18s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .btn-header-close:hover {
   background: rgba(239, 68, 68, 0.16);
   color: #f87171;
   border-color: rgba(239, 68, 68, 0.3);
-  transform: translateY(-1px);
-}
-
-.btn-header-close:active {
-  transform: translateY(0);
 }
 
 /* Status Pill (Compact) */
@@ -1769,4 +1663,3 @@ body.layout-cyberpunk .hud-badge-value {
     transform: translateY(0);
   }
 }
-

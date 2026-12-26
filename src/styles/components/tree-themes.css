@@ -3,178 +3,62 @@
  * Estilos visuales para los diferentes temas del árbol de sesiones
  */
 
-/* ═══════════════════════════════════════════════════════════════════════════════
-   VARIABLES BASE DEL ÁRBOL
-   ═══════════════════════════════════════════════════════════════════════════════ */
+/* PrimeReact y la barra lateral fijan dimensiones y colores prioritarios
+   en filas e iconos. Solo las variantes de esos controles necesitan !important;
+   los conectores y las vistas previas pertenecen por completo al tema. */
 
 .sidebar-tree {
   --tree-line-color: var(--ui-sidebar-border, rgba(255, 255, 255, 0.15));
   --tree-line-opacity: 0.5;
-  --tree-line-width: 1px;
   --tree-indent: 12px;
-  --tree-node-spacing: 0px;
-  --tree-border-radius: 0;
 }
 
-/* ═══════════════════════════════════════════════════════════════════════════════
-   TEMA: DEFAULT (ASCII Lines)
-   Estilo clásico con caracteres ASCII ├── └──
-   ═══════════════════════════════════════════════════════════════════════════════ */
-
-/* El tema default ha sido sobrescrito con el estilo de cursorCompact */
-
-/* ═══════════════════════════════════════════════════════════════════════════════
-   TEMA: MINIMAL (Sin líneas)
-   Limpio y elegante sin líneas de conexión
-   ═══════════════════════════════════════════════════════════════════════════════ */
+/* TEMA: MINIMAL (Sin líneas) Limpio y elegante sin líneas de conexión */
 
 .sidebar-tree.tree-theme-minimal {
   --tree-indent: 16px;
-  --tree-node-spacing: 0px;
-  --tree-border-radius: 4px;
-}
-
-.sidebar-tree.tree-theme-minimal .tree-connector {
-  display: none !important;
-}
-
-.sidebar-tree.tree-theme-minimal .p-treenode-children {
-  padding-left: 16px !important;
-  border-left: none !important;
 }
 
 .sidebar-tree.tree-theme-minimal .p-treenode-content {
-  padding-left: 4px !important;
-}
-
-.sidebar-tree.tree-theme-minimal .p-treenode-content:hover {
-  background: var(--ui-sidebar-hover) !important;
-  border-radius: 4px;
-}
-
-/* Indicador sutil de nivel mediante opacidad del fondo */
-.sidebar-tree.tree-theme-minimal .p-treenode-children .p-treenode-content {
-  background: rgba(255, 255, 255, 0.01);
-}
-
-.sidebar-tree.tree-theme-minimal .p-treenode-children .p-treenode-children .p-treenode-content {
-  background: rgba(255, 255, 255, 0.02);
+  padding-left: var(--nt-space-1) !important;
 }
 
 .sidebar-tree.tree-theme-minimal .p-tree-toggler-icon {
-  color: var(--ui-sidebar-text) !important;
   opacity: 0.85;
 }
 
-/* ═══════════════════════════════════════════════════════════════════════════════
-   TEMA: CURSOR (Explorador Cursor / VS Code)
-   Sin líneas, indentación compacta; hover/selección vía reglas globales ::after
-   ═══════════════════════════════════════════════════════════════════════════════ */
+/* Cursor comparte la sangría y el icono; solo cambia la densidad. */
+.sidebar-tree:is(.tree-theme-cursor, .tree-theme-cursorCompact) {
+  --tree-indent: var(--nt-space-2);
 
-.sidebar-tree.tree-theme-cursor {
-  --tree-indent: 8px;
-  --tree-node-spacing: 0px;
-  --tree-border-radius: 0;
+  & .p-treenode-content {
+    padding-left: var(--nt-space-0-5) !important;
+  }
+
+  & .p-tree-toggler {
+    width: var(--nt-icon-md) !important;
+    height: var(--nt-icon-md) !important;
+    min-width: var(--nt-icon-md) !important;
+    margin-right: 0 !important;
+  }
+
+  & .p-tree-toggler-icon {
+    opacity: 0.7;
+  }
 }
 
-.sidebar-tree.tree-theme-cursor .tree-connector {
-  display: none !important;
-}
-
-.sidebar-tree.tree-theme-cursor .p-treenode-children {
-  padding-left: 8px !important;
-  border-left: none !important;
-}
-
-.sidebar-tree.tree-theme-cursor .p-treenode-content {
-  padding-left: 2px !important;
-}
-
-.sidebar-tree.tree-theme-cursor .p-treenode-children .p-treenode-content {
-  background: transparent !important;
-}
-
-.sidebar-tree.tree-theme-cursor .p-tree-toggler {
-  width: 16px !important;
-  height: 16px !important;
-  min-width: 16px !important;
-  margin-right: 0 !important;
-}
-
-.sidebar-tree.tree-theme-cursor .p-tree-toggler-icon {
-  color: var(--ui-sidebar-text) !important;
-  opacity: 0.7;
-}
-
-/* ═══════════════════════════════════════════════════════════════════════════════
-   TEMA: CURSOR COMPACT (Explorador Cursor / VS Code Compacto)
-   Sin líneas, indentación compacta y espaciado vertical mínimo
-   ═══════════════════════════════════════════════════════════════════════════════ */
-
-.sidebar-tree.tree-theme-default,
-.sidebar-tree.tree-theme-cursor-compact,
-.sidebar-tree.tree-theme-cursorCompact {
-  --tree-indent: 8px;
-  --tree-node-spacing: -2px;
-  --tree-border-radius: 0;
-}
-
-.sidebar-tree.tree-theme-default .tree-connector,
-.sidebar-tree.tree-theme-cursor-compact .tree-connector,
-.sidebar-tree.tree-theme-cursorCompact .tree-connector {
-  display: none !important;
-}
-
-.sidebar-tree.tree-theme-default .p-treenode,
-.sidebar-tree.tree-theme-cursor-compact .p-treenode,
 .sidebar-tree.tree-theme-cursorCompact .p-treenode {
   margin-bottom: -2px !important;
 }
 
-.sidebar-tree.tree-theme-default .p-treenode-children,
-.sidebar-tree.tree-theme-cursor-compact .p-treenode-children,
-.sidebar-tree.tree-theme-cursorCompact .p-treenode-children {
-  padding-left: 8px !important;
-  border-left: none !important;
-}
-
-.sidebar-tree.tree-theme-default .p-treenode-content,
-.sidebar-tree.tree-theme-cursor-compact .p-treenode-content,
 .sidebar-tree.tree-theme-cursorCompact .p-treenode-content {
-  padding-top: 0.02rem !important;
-  padding-bottom: 0.02rem !important;
-  padding-left: 2px !important;
+  padding-block: 0.02rem !important;
   padding-right: 0.25rem !important;
   min-height: 18px !important;
   line-height: 18px !important;
 }
 
-.sidebar-tree.tree-theme-default .p-treenode-children .p-treenode-content,
-.sidebar-tree.tree-theme-cursor-compact .p-treenode-children .p-treenode-content,
-.sidebar-tree.tree-theme-cursorCompact .p-treenode-children .p-treenode-content {
-  background: transparent !important;
-}
-
-.sidebar-tree.tree-theme-default .p-tree-toggler,
-.sidebar-tree.tree-theme-cursor-compact .p-tree-toggler,
-.sidebar-tree.tree-theme-cursorCompact .p-tree-toggler {
-  width: 16px !important;
-  height: 16px !important;
-  min-width: 16px !important;
-  margin-right: 0 !important;
-}
-
-.sidebar-tree.tree-theme-default .p-tree-toggler-icon,
-.sidebar-tree.tree-theme-cursor-compact .p-tree-toggler-icon,
-.sidebar-tree.tree-theme-cursorCompact .p-tree-toggler-icon {
-  color: var(--ui-sidebar-text) !important;
-  opacity: 0.7;
-}
-
-/* ═══════════════════════════════════════════════════════════════════════════════
-   TEMA: CONNECTED (Líneas CSS continuas)
-   Estilo VSCode con líneas verticales y horizontales
-   ═══════════════════════════════════════════════════════════════════════════════ */
+/* TEMA: CONNECTED (Líneas CSS continuas) Estilo VSCode con líneas verticales y horizontales */
 
 .sidebar-tree.tree-theme-connected {
   --tree-indent: 20px;
@@ -183,18 +67,10 @@
   --tree-line-opacity: 1;
   --tree-line-w: 2px;
   --tree-hline-w: 12px;
-  --tree-node-spacing: 0px;
-  --tree-border-radius: 4px;
 }
 
 .sidebar-tree.tree-theme-connected .p-treenode-children>.p-treenode {
   position: relative;
-}
-
-/* Hover con highlight */
-.sidebar-tree.tree-theme-connected .p-treenode-content:hover {
-  background: var(--ui-sidebar-hover) !important;
-  border-radius: 4px;
 }
 
 .sidebar-tree.tree-theme-connected .p-treenode-content:hover::before {
@@ -212,10 +88,7 @@
   opacity: 1;
 }
 
-/* ═══════════════════════════════════════════════════════════════════════════════
-   TEMA: COMPACT (Espaciado mínimo)
-   Para árboles con muchos nodos
-   ═══════════════════════════════════════════════════════════════════════════════ */
+/* TEMA: COMPACT (Espaciado mínimo) Para árboles con muchos nodos */
 
 .sidebar-tree.tree-theme-compact {
   --tree-indent: 14px;
@@ -224,8 +97,6 @@
   --tree-hline-w: 8px;
   --tree-line-color: var(--ui-sidebar-border, rgba(255, 255, 255, 0.4));
   --tree-line-opacity: 0.85;
-  --tree-node-spacing: -2px;
-  --tree-border-radius: 2px;
 }
 
 .sidebar-tree.tree-theme-compact .p-treenode {
@@ -239,72 +110,46 @@
   border-radius: 2px;
 }
 
-.sidebar-tree.tree-theme-compact .p-treenode-content:hover {
-  background: var(--ui-sidebar-hover) !important;
-}
-
 .sidebar-tree.tree-theme-compact .p-tree-toggler-icon {
   color: var(--tree-line-color) !important;
   opacity: 0.9;
 }
 
-/* ═══════════════════════════════════════════════════════════════════════════════
-   TEMA: DOTTED (Líneas punteadas)
-   Elegante con líneas discontinuas
-   ═══════════════════════════════════════════════════════════════════════════════ */
+/* TEMA: DOTTED (Líneas punteadas) Elegante con líneas discontinuas */
 
 .sidebar-tree.tree-theme-dotted {
   --tree-indent: 18px;
   --tree-line-color: var(--ui-sidebar-text, rgba(255, 255, 255, 0.8));
   --tree-line-opacity: 0.85;
-  --tree-node-spacing: 0px;
-  --tree-border-radius: 4px;
-}
-
-.sidebar-tree.tree-theme-dotted .tree-connector {
-  display: none !important;
 }
 
 .sidebar-tree.tree-theme-dotted .p-treenode-children {
   position: relative;
-  padding-left: 18px !important;
   margin-left: 7px;
 }
 
 /* Línea vertical punteada */
 .sidebar-tree.tree-theme-dotted .p-treenode-children::before {
-  content: '' !important;
-  display: block !important;
+  content: '';
   position: absolute;
   left: 0;
   top: 0;
   bottom: 10px;
-  width: 0 !important;
-  height: auto !important;
-  background: none !important;
-  border: none !important;
-  border-left: 1px dotted var(--tree-line-color) !important;
+  width: 0;
+  border-left: 1px dotted var(--tree-line-color);
   opacity: var(--tree-line-opacity);
 }
 
 /* Línea horizontal punteada */
 .sidebar-tree.tree-theme-dotted .p-treenode-children>.p-treenode>.p-treenode-content::before {
-  content: '' !important;
-  display: block !important;
+  content: '';
   position: absolute;
   left: -18px;
   top: 50%;
-  width: 10px !important;
-  height: 0 !important;
-  background: none !important;
-  border: none !important;
-  border-top: 1px dotted var(--tree-line-color) !important;
+  width: 10px;
+  height: 0;
+  border-top: 1px dotted var(--tree-line-color);
   opacity: var(--tree-line-opacity);
-}
-
-.sidebar-tree.tree-theme-dotted .p-treenode-content:hover {
-  background: var(--ui-sidebar-hover) !important;
-  border-radius: 4px;
 }
 
 .sidebar-tree.tree-theme-dotted .p-tree-toggler-icon {
@@ -312,10 +157,7 @@
   opacity: 0.9;
 }
 
-/* ═══════════════════════════════════════════════════════════════════════════════
-   TEMA: MODERN (Moderno con acentos)
-   Líneas de color con efectos de glow
-   ═══════════════════════════════════════════════════════════════════════════════ */
+/* TEMA: MODERN (Moderno con acentos) Líneas de color con efectos de glow */
 
 .sidebar-tree.tree-theme-modern {
   --tree-indent: 22px;
@@ -329,8 +171,6 @@
   --tree-line-opacity: 0.85;
   --tree-vline-bg: linear-gradient(180deg, var(--tree-line-color) 0%, transparent 100%);
   --tree-hline-bg: linear-gradient(90deg, var(--tree-line-color) 0%, transparent 100%);
-  --tree-node-spacing: 2px;
-  --tree-border-radius: 6px;
 }
 
 .sidebar-tree.tree-theme-modern .p-treenode {
@@ -339,12 +179,9 @@
 
 .sidebar-tree.tree-theme-modern .p-treenode-content {
   border-radius: 6px;
-  transition: opacity 0.2s ease;
+  transition: opacity var(--nt-duration-base) var(--nt-ease-standard);
 }
-
-/* Efecto glow en hover */
 .sidebar-tree.tree-theme-modern .p-treenode-content:hover {
-  background: var(--ui-sidebar-hover) !important;
   box-shadow: 0 0 8px rgba(var(--ui-button-primary-rgb, 0, 172, 193), 0.15);
 }
 
@@ -362,51 +199,21 @@
   filter: drop-shadow(0 0 4px var(--tree-line-color));
 }
 
-/* ═══════════════════════════════════════════════════════════════════════════════
-   ESTILOS COMUNES PARA TODOS LOS TEMAS CSS (no ASCII)
-   ═══════════════════════════════════════════════════════════════════════════════ */
-
-/* Asegurar posición relativa para las líneas */
-.sidebar-tree.tree-theme-connected .p-treenode-children>.p-treenode>.p-treenode-content,
-.sidebar-tree.tree-theme-compact .p-treenode-children>.p-treenode>.p-treenode-content,
-.sidebar-tree.tree-theme-dotted .p-treenode-children>.p-treenode>.p-treenode-content,
-.sidebar-tree.tree-theme-modern .p-treenode-children>.p-treenode>.p-treenode-content {
-  position: relative;
-}
-
-/* Último nodo hijo - ajustar línea vertical */
-.sidebar-tree.tree-theme-connected .p-treenode-children>.p-treenode:last-child::before,
-.sidebar-tree.tree-theme-compact .p-treenode-children>.p-treenode:last-child::before,
-.sidebar-tree.tree-theme-dotted .p-treenode-children>.p-treenode:last-child::before,
-.sidebar-tree.tree-theme-modern .p-treenode-children>.p-treenode:last-child::before {
-  display: none;
-}
-
-/* ═══════════════════════════════════════════════════════════════════════════════
-   PREVIEW EN SETTINGS DIALOG
-   ═══════════════════════════════════════════════════════════════════════════════ */
+/* PREVIEW EN SETTINGS DIALOG */
 
 .tree-preview-container {
   background: rgba(0, 0, 0, 0.2);
-  border-radius: 8px;
-  padding: 0.875rem 1rem;
+  border-radius: var(--nt-radius-lg);
+  padding: 0.875rem var(--nt-space-4);
   line-height: 1.8;
   position: relative;
   overflow: hidden;
 }
 
-/* Preview: Tema Default (ASCII) */
-.tree-preview-container.tree-theme-default .tree-preview-connector {
-  display: none !important;
-}
-
 /* Preview: Tema Minimal */
-.tree-preview-container.tree-theme-minimal .tree-preview-connector {
-  display: none;
-}
 
 .tree-preview-container.tree-theme-minimal .tree-preview-node {
-  padding-left: 0 !important;
+  padding-left: 0;
 }
 
 /* Preview: Cursor */
@@ -414,209 +221,129 @@
   line-height: 1.6;
 }
 
-.tree-preview-container.tree-theme-cursor .tree-preview-connector {
-  display: none;
-}
-
 .tree-preview-container.tree-theme-cursor .tree-preview-children {
   padding-left: 8px;
 }
 
 .tree-preview-container.tree-theme-cursor .tree-preview-node {
-  padding-left: 2px !important;
+  padding-left: 2px;
 }
 
 /* Preview: Cursor Compact */
-.tree-preview-container.tree-theme-cursor-compact,
 .tree-preview-container.tree-theme-cursorCompact {
   line-height: 1.4;
 }
 
-.tree-preview-container.tree-theme-cursor-compact .tree-preview-connector,
-.tree-preview-container.tree-theme-cursorCompact .tree-preview-connector {
-  display: none;
-}
-
-.tree-preview-container.tree-theme-cursor-compact .tree-preview-children,
 .tree-preview-container.tree-theme-cursorCompact .tree-preview-children {
   padding-left: 8px;
 }
 
-.tree-preview-container.tree-theme-cursor-compact .tree-preview-node,
 .tree-preview-container.tree-theme-cursorCompact .tree-preview-node {
-  padding-left: 2px !important;
-  padding-top: 1px !important;
-  padding-bottom: 1px !important;
+  padding-left: 2px;
+  padding-top: 1px;
+  padding-bottom: 1px;
 }
 
-/* Preview: Tema Connected */
+/* Las variantes solo cambian la geometría y el acabado de las dos líneas. */
+.tree-preview-container:is(
+  .tree-theme-connected, .tree-theme-compact, .tree-theme-modern,
+  .tree-theme-connectedCompact, .tree-theme-modernCompact,
+  .tree-theme-neon, .tree-theme-cyber, .tree-theme-matrix, .tree-theme-hologram,
+  .tree-theme-gradient, .tree-theme-aurora, .tree-theme-double, .tree-theme-frost,
+  .tree-theme-dotted, .tree-theme-explorer, .tree-theme-windowsClassic
+) {
+  & .tree-preview-children {
+    position: relative;
+    margin-left: var(--preview-ml, 8px);
+    padding-left: var(--preview-indent, 20px);
+  }
+
+  & .tree-preview-child {
+    position: relative;
+  }
+
+  & .tree-preview-children::before,
+  & .tree-preview-child::before {
+    content: '';
+    position: absolute;
+    opacity: var(--preview-line-opacity, 0.6);
+    border-radius: var(--preview-line-radius, 0);
+  }
+
+  & .tree-preview-children::before {
+    left: 0;
+    top: var(--preview-v-top, 2px);
+    bottom: var(--preview-v-bottom, 14px);
+    width: var(--preview-line-w, 1px);
+    background: var(--preview-v-bg, var(--preview-line-color));
+    box-shadow: var(--preview-v-shadow, none);
+  }
+
+  & .tree-preview-child::before {
+    left: calc(-1 * var(--preview-indent, 20px));
+    top: 50%;
+    width: var(--preview-h-w, 12px);
+    height: var(--preview-line-w, 1px);
+    background: var(--preview-h-bg, var(--preview-line-color));
+    box-shadow: var(--preview-h-shadow, none);
+  }
+}
+
 .tree-preview-container.tree-theme-connected {
   --preview-line-color: var(--ui-sidebar-border, rgba(255, 255, 255, 0.9));
+  --preview-line-w: 2px;
+  --preview-line-opacity: 1;
 }
 
-.tree-preview-container.tree-theme-connected .tree-preview-connector {
-  display: none;
-}
-
-.tree-preview-container.tree-theme-connected .tree-preview-children {
-  position: relative;
-  margin-left: 8px;
-  padding-left: 20px;
-}
-
-.tree-preview-container.tree-theme-connected .tree-preview-children::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 2px;
-  bottom: 14px;
-  width: 2px;
-  background: var(--preview-line-color);
-  opacity: 1;
-}
-
-.tree-preview-container.tree-theme-connected .tree-preview-child {
-  position: relative;
-}
-
-.tree-preview-container.tree-theme-connected .tree-preview-child::before {
-  content: '';
-  position: absolute;
-  left: -20px;
-  top: 50%;
-  width: 12px;
-  height: 2px;
-  background: var(--preview-line-color);
-  opacity: 1;
-}
-
-/* Preview: Tema Compact */
 .tree-preview-container.tree-theme-compact {
   --preview-line-color: var(--ui-sidebar-border, rgba(255, 255, 255, 0.12));
+  --preview-ml: 6px;
+  --preview-indent: 14px;
+  --preview-v-bottom: 10px;
+  --preview-h-w: 8px;
+  --preview-line-opacity: 0.4;
   line-height: 1.5;
 }
 
-.tree-preview-container.tree-theme-compact .tree-preview-connector {
-  display: none;
-}
-
-.tree-preview-container.tree-theme-compact .tree-preview-children {
-  position: relative;
-  margin-left: 6px;
-  padding-left: 14px;
-}
-
-.tree-preview-container.tree-theme-compact .tree-preview-children::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 2px;
-  bottom: 10px;
-  width: 1px;
-  background: var(--preview-line-color);
-  opacity: 0.4;
-}
-
-.tree-preview-container.tree-theme-compact .tree-preview-child {
-  position: relative;
-}
-
-.tree-preview-container.tree-theme-compact .tree-preview-child::before {
-  content: '';
-  position: absolute;
-  left: -14px;
-  top: 50%;
-  width: 8px;
-  height: 1px;
-  background: var(--preview-line-color);
-  opacity: 0.4;
-}
-
-/* Preview: Tema Dotted */
-.tree-preview-container.tree-theme-dotted {
+.tree-preview-container:is(.tree-theme-dotted, .tree-theme-explorer, .tree-theme-windowsClassic) {
   --preview-line-color: var(--ui-sidebar-text, rgba(255, 255, 255, 0.5));
+  --preview-indent: 18px;
+  --preview-v-bottom: 12px;
+  --preview-h-w: 10px;
+  --preview-line-w: 0px;
+  --preview-line-opacity: 0.4;
+
+  & .tree-preview-children::before {
+    border-left: 1px dotted var(--preview-line-color);
+  }
+
+  & .tree-preview-child::before {
+    border-top: 1px dotted var(--preview-line-color);
+  }
 }
 
-.tree-preview-container.tree-theme-dotted .tree-preview-connector {
-  display: none;
+.tree-preview-container.tree-theme-dotted {
+  --preview-ml: 7px;
+  --preview-line-opacity: 0.35;
 }
 
-.tree-preview-container.tree-theme-dotted .tree-preview-children {
-  position: relative;
-  margin-left: 7px;
-  padding-left: 18px;
-}
-
-.tree-preview-container.tree-theme-dotted .tree-preview-children::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 2px;
-  bottom: 12px;
-  border-left: 1px dotted var(--preview-line-color);
-  opacity: 0.35;
-}
-
-.tree-preview-container.tree-theme-dotted .tree-preview-child {
-  position: relative;
-}
-
-.tree-preview-container.tree-theme-dotted .tree-preview-child::before {
-  content: '';
-  position: absolute;
-  left: -18px;
-  top: 50%;
-  width: 10px;
-  border-top: 1px dotted var(--preview-line-color);
-  opacity: 0.35;
-}
-
-/* Preview: Tema Modern */
 .tree-preview-container.tree-theme-modern {
   --preview-line-color: var(--ui-button-primary, #00acc1);
+  --preview-ml: 9px;
+  --preview-indent: 22px;
+  --preview-v-top: 4px;
+  --preview-v-bottom: 16px;
+  --preview-h-w: 14px;
+  --preview-line-w: 2px;
+  --preview-line-opacity: 0.5;
+  --preview-line-radius: 1px;
+  --preview-v-bg: linear-gradient(180deg, var(--preview-line-color), transparent);
+  --preview-h-bg: linear-gradient(90deg, var(--preview-line-color), transparent);
   line-height: 2;
 }
 
-.tree-preview-container.tree-theme-modern .tree-preview-connector {
-  display: none;
-}
-
-.tree-preview-container.tree-theme-modern .tree-preview-children {
-  position: relative;
-  margin-left: 9px;
-  padding-left: 22px;
-}
-
-.tree-preview-container.tree-theme-modern .tree-preview-children::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 4px;
-  bottom: 16px;
-  width: 2px;
-  background: linear-gradient(180deg, var(--preview-line-color) 0%, transparent 100%);
-  opacity: 0.5;
-  border-radius: 1px;
-}
-
-.tree-preview-container.tree-theme-modern .tree-preview-child {
-  position: relative;
-}
-
-.tree-preview-container.tree-theme-modern .tree-preview-child::before {
-  content: '';
-  position: absolute;
-  left: -22px;
-  top: 50%;
-  width: 14px;
-  height: 2px;
-  background: linear-gradient(90deg, var(--preview-line-color) 0%, transparent 100%);
-  opacity: 0.5;
-  border-radius: 1px;
-}
-
 .tree-preview-container.tree-theme-modern .tree-preview-node {
-  transition: opacity 0.2s ease;
+  transition: opacity var(--nt-duration-base) var(--nt-ease-standard);
   border-radius: 6px;
   padding: 2px 6px;
   margin: -2px -6px;
@@ -625,829 +352,6 @@
 .tree-preview-container.tree-theme-modern .tree-preview-node:hover {
   background: rgba(0, 172, 193, 0.1);
   box-shadow: 0 0 8px rgba(0, 172, 193, 0.15);
-}
-
-/* ═══════════════════════════════════════════════════════════════════════════════
-   TEMA: CONNECTED COMPACT (Conectado Compacto)
-   Líneas conectadas con espaciado mínimo
-   ═══════════════════════════════════════════════════════════════════════════════ */
-
-.sidebar-tree.tree-theme-connected-compact {
-  --tree-indent: 14px;
-  --tree-margin-left: 6px;
-  --tree-vline-bottom: 8px;
-  --tree-hline-w: 8px;
-  --tree-line-color: var(--ui-sidebar-border, rgba(255, 255, 255, 0.4));
-  --tree-line-opacity: 0.9;
-}
-
-.sidebar-tree.tree-theme-connected-compact .p-treenode {
-  margin-bottom: -2px !important;
-}
-
-.sidebar-tree.tree-theme-connected-compact .p-treenode-content {
-  padding: 0.02rem 0.25rem !important;
-  min-height: 18px !important;
-  line-height: 18px !important;
-  border-radius: 3px;
-}
-
-.sidebar-tree.tree-theme-connected-compact .p-treenode-content:hover {
-  background: var(--ui-sidebar-hover) !important;
-}
-
-.sidebar-tree.tree-theme-connected-compact .p-treenode-content:hover::before {
-  opacity: 1 !important;
-  background: var(--ui-button-primary) !important;
-}
-
-.sidebar-tree.tree-theme-connected-compact .p-tree-toggler-icon {
-  color: var(--tree-line-color) !important;
-  opacity: 0.9;
-}
-
-.sidebar-tree.tree-theme-connected-compact .p-tree-toggler:hover .p-tree-toggler-icon {
-  color: var(--ui-button-primary) !important;
-  opacity: 1;
-}
-
-/* ═══════════════════════════════════════════════════════════════════════════════
-   TEMA: MODERN COMPACT (Moderno Compacto)
-   Estilo moderno con espaciado reducido
-   ═══════════════════════════════════════════════════════════════════════════════ */
-
-.sidebar-tree.tree-theme-modern-compact {
-  --tree-indent: 16px;
-  --tree-margin-left: 7px;
-  --tree-vline-top: 2px;
-  --tree-vline-bottom: 10px;
-  --tree-hline-w: 10px;
-  --tree-line-color: var(--ui-button-primary, #00acc1);
-  --tree-line-opacity: 0.85;
-  --tree-vline-bg: linear-gradient(180deg, var(--tree-line-color) 0%, transparent 100%);
-  --tree-hline-bg: linear-gradient(90deg, var(--tree-line-color) 0%, transparent 100%);
-}
-
-.sidebar-tree.tree-theme-modern-compact .p-treenode {
-  margin-bottom: -1px !important;
-}
-
-.sidebar-tree.tree-theme-modern-compact .p-treenode-content {
-  padding: 0.04rem 0.3rem !important;
-  min-height: 20px !important;
-  line-height: 20px !important;
-  border-radius: 4px;
-  transition: opacity 0.2s ease;
-}
-
-.sidebar-tree.tree-theme-modern-compact .p-treenode-content:hover {
-  background: var(--ui-sidebar-hover) !important;
-  box-shadow: 0 0 6px rgba(0, 172, 193, 0.12);
-}
-
-.sidebar-tree.tree-theme-modern-compact .p-tree-toggler-icon {
-  color: var(--tree-line-color) !important;
-  opacity: 0.9;
-}
-
-.sidebar-tree.tree-theme-modern-compact .p-tree-toggler:hover .p-tree-toggler-icon {
-  opacity: 1;
-  filter: drop-shadow(0 0 5px var(--tree-line-color));
-}
-
-/* ═══════════════════════════════════════════════════════════════════════════════
-   BASE COMPARTIDA: TEMAS CON LÍNEAS CONTINUAS / LUMINOSAS / GRADIENTE
-   ═══════════════════════════════════════════════════════════════════════════════ */
-.sidebar-tree:is(.tree-theme-connected, .tree-theme-compact, .tree-theme-modern, .tree-theme-connected-compact, .tree-theme-modern-compact, .tree-theme-neon, .tree-theme-cyber, .tree-theme-matrix, .tree-theme-hologram, .tree-theme-gradient, .tree-theme-aurora, .tree-theme-frost) .tree-connector {
-  display: none !important;
-}
-
-.sidebar-tree:is(.tree-theme-connected, .tree-theme-compact, .tree-theme-modern, .tree-theme-connected-compact, .tree-theme-modern-compact, .tree-theme-neon, .tree-theme-cyber, .tree-theme-matrix, .tree-theme-hologram, .tree-theme-gradient, .tree-theme-aurora, .tree-theme-frost) .p-treenode-children {
-  position: relative;
-  padding-left: var(--tree-indent, 20px) !important;
-  margin-left: var(--tree-margin-left, 8px);
-}
-
-.sidebar-tree:is(.tree-theme-connected, .tree-theme-compact, .tree-theme-modern, .tree-theme-connected-compact, .tree-theme-modern-compact, .tree-theme-neon, .tree-theme-cyber, .tree-theme-matrix, .tree-theme-hologram, .tree-theme-gradient, .tree-theme-aurora, .tree-theme-frost) .p-treenode-children::before {
-  content: '' !important;
-  display: block !important;
-  position: absolute;
-  left: 0;
-  top: var(--tree-vline-top, 0);
-  bottom: var(--tree-vline-bottom, 12px);
-  width: var(--tree-line-w, 1px) !important;
-  height: auto !important;
-  background: var(--tree-vline-bg, var(--tree-line-color)) !important;
-  opacity: var(--tree-line-opacity, 0.85);
-  box-shadow: var(--tree-vline-shadow, none);
-  border: none !important;
-  border-radius: var(--tree-line-radius, 0);
-}
-
-.sidebar-tree:is(.tree-theme-connected, .tree-theme-compact, .tree-theme-modern, .tree-theme-connected-compact, .tree-theme-modern-compact, .tree-theme-neon, .tree-theme-cyber, .tree-theme-matrix, .tree-theme-hologram, .tree-theme-gradient, .tree-theme-aurora, .tree-theme-frost) .p-treenode-children>.p-treenode>.p-treenode-content {
-  position: relative;
-}
-
-.sidebar-tree:is(.tree-theme-connected, .tree-theme-compact, .tree-theme-modern, .tree-theme-connected-compact, .tree-theme-modern-compact, .tree-theme-neon, .tree-theme-cyber, .tree-theme-matrix, .tree-theme-hologram, .tree-theme-gradient, .tree-theme-aurora, .tree-theme-frost) .p-treenode-children>.p-treenode>.p-treenode-content::before {
-  content: '' !important;
-  display: block !important;
-  position: absolute;
-  left: calc(var(--tree-indent, 20px) * -1);
-  top: 50%;
-  width: var(--tree-hline-w, 12px) !important;
-  height: var(--tree-line-w, 1px) !important;
-  background: var(--tree-hline-bg, var(--tree-line-color)) !important;
-  opacity: var(--tree-line-opacity, 0.85);
-  box-shadow: var(--tree-hline-shadow, none);
-  border: none !important;
-  border-radius: var(--tree-line-radius, 0);
-}
-
-/* ── TEMA: NEON ── */
-.sidebar-tree.tree-theme-neon {
-  --tree-indent: 20px;
-  --tree-line-color: #00ffff;
-  --tree-line-opacity: 0.8;
-  --tree-vline-shadow: 0 0 4px var(--tree-line-color), 0 0 8px var(--tree-line-color);
-  --tree-hline-shadow: 0 0 4px var(--tree-line-color), 0 0 8px var(--tree-line-color);
-}
-
-.sidebar-tree.tree-theme-neon .p-treenode-content {
-  border-radius: 4px;
-  transition: opacity 0.2s ease;
-}
-
-.sidebar-tree.tree-theme-neon .p-treenode-content:hover {
-  background: rgba(0, 255, 255, 0.1) !important;
-  box-shadow: 0 0 10px rgba(0, 255, 255, 0.3), inset 0 0 10px rgba(0, 255, 255, 0.05);
-}
-
-.sidebar-tree.tree-theme-neon .p-tree-toggler-icon {
-  color: var(--tree-line-color) !important;
-  opacity: 0.95;
-  filter: drop-shadow(0 0 4px var(--tree-line-color));
-  transition: opacity 0.2s ease;
-}
-
-.sidebar-tree.tree-theme-neon .p-tree-toggler:hover .p-tree-toggler-icon {
-  opacity: 1;
-  filter: drop-shadow(0 0 6px var(--tree-line-color)) drop-shadow(0 0 12px var(--tree-line-color));
-}
-
-/* ── TEMA: CYBER ── */
-.sidebar-tree.tree-theme-cyber {
-  --tree-indent: 20px;
-  --tree-line-color: #ff00ff;
-  --tree-line-secondary: #00ffff;
-  --tree-line-opacity: 0.85;
-  --tree-line-w: 2px;
-  --tree-vline-bg: linear-gradient(180deg, var(--tree-line-color) 0%, var(--tree-line-secondary) 100%);
-  --tree-hline-bg: linear-gradient(90deg, var(--tree-line-color), var(--tree-line-secondary));
-  --tree-vline-shadow: 0 0 6px var(--tree-line-color);
-  --tree-hline-shadow: 0 0 4px var(--tree-line-color);
-}
-
-.sidebar-tree.tree-theme-cyber .p-treenode-content {
-  border-radius: 0;
-  border-left: 2px solid transparent;
-  transition: opacity 0.15s ease;
-}
-
-.sidebar-tree.tree-theme-cyber .p-treenode-content:hover {
-  background: rgba(255, 0, 255, 0.15) !important;
-  border-left: 2px solid var(--tree-line-color);
-  box-shadow: 0 0 12px rgba(255, 0, 255, 0.25), inset 0 0 20px rgba(255, 0, 255, 0.05);
-}
-
-.sidebar-tree.tree-theme-cyber .p-tree-toggler-icon {
-  color: var(--tree-line-color) !important;
-  opacity: 0.9;
-  filter: drop-shadow(0 0 5px var(--tree-line-color));
-  transition: opacity 0.15s ease;
-}
-
-.sidebar-tree.tree-theme-cyber .p-tree-toggler:hover .p-tree-toggler-icon {
-  color: var(--tree-line-secondary) !important;
-  opacity: 1;
-  filter: drop-shadow(0 0 8px var(--tree-line-secondary));
-}
-
-/* ═══════════════════════════════════════════════════════════════════════════════
-   TEMA: CIRCUIT (Topología de red)
-   Conectores en L con nodo (punto) en cada bifurcación; brillo al hover
-   ═══════════════════════════════════════════════════════════════════════════════ */
-
-.sidebar-tree.tree-theme-circuit {
-  --tree-indent: 12px;
-  --tree-line-color: color-mix(in srgb, var(--ui-button-primary, #38bdf8) 38%, transparent);
-  --tree-line-opacity: 1;
-  --tree-node-spacing: 0px;
-  --tree-border-radius: 0;
-  --circuit-row-half: calc(var(--sidebar-row-min-h, 22px) / 2);
-  --circuit-glow: color-mix(in srgb, var(--ui-button-primary, #38bdf8) 55%, transparent);
-}
-
-.sidebar-tree.tree-theme-circuit .tree-connector {
-  display: none !important;
-}
-
-.sidebar-tree.tree-theme-circuit .p-treenode-content {
-  min-height: var(--sidebar-row-min-h, 22px) !important;
-}
-
-.sidebar-tree.tree-theme-circuit .p-treenode-children {
-  position: relative;
-  padding-left: 12px !important;
-  margin-left: 10px !important;
-  border-left: none !important;
-}
-
-.sidebar-tree.tree-theme-circuit .p-treenode-children>.p-treenode {
-  position: relative !important;
-}
-
-/* Troncal vertical */
-.sidebar-tree.tree-theme-circuit .p-treenode-children>.p-treenode::before {
-  content: '' !important;
-  display: block !important;
-  position: absolute !important;
-  left: -12px !important;
-  top: 0 !important;
-  bottom: 0 !important;
-  width: 0 !important;
-  height: auto !important;
-  border: none !important;
-  border-left: 1px solid var(--tree-line-color) !important;
-  background: none !important;
-  pointer-events: none;
-}
-
-.sidebar-tree.tree-theme-circuit .p-treenode-children>.p-treenode:last-child::before {
-  bottom: auto !important;
-  height: var(--circuit-row-half) !important;
-}
-
-/* Rama horizontal */
-.sidebar-tree.tree-theme-circuit .p-treenode-children>.p-treenode>.p-treenode-content::before {
-  content: '' !important;
-  display: block !important;
-  position: absolute !important;
-  left: -12px !important;
-  top: var(--circuit-row-half) !important;
-  width: 8px !important;
-  height: 0 !important;
-  border: none !important;
-  border-top: 1px solid var(--tree-line-color) !important;
-  background: none !important;
-  pointer-events: none;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-/* Nodo (punto) en la unión */
-.sidebar-tree.tree-theme-circuit .p-treenode-children>.p-treenode::after {
-  content: '';
-  position: absolute;
-  left: -5px;
-  top: calc(var(--circuit-row-half) - 2px);
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background: var(--tree-line-color);
-  pointer-events: none;
-  transition: background 0.2s ease, box-shadow 0.2s ease;
-}
-
-.sidebar-tree.tree-theme-circuit .p-treenode-children>.p-treenode>.p-treenode-content:hover::before {
-  border-top-color: var(--ui-button-primary, #38bdf8) !important;
-  box-shadow: 0 0 6px var(--circuit-glow);
-}
-
-.sidebar-tree.tree-theme-circuit .p-treenode-children>.p-treenode:has(> .p-treenode-content:hover)::after,
-.sidebar-tree.tree-theme-circuit .p-treenode-children>.p-treenode:has(> .p-treenode-content.p-highlight)::after {
-  background: var(--ui-button-primary, #38bdf8);
-  box-shadow: 0 0 6px var(--circuit-glow);
-}
-
-.sidebar-tree.tree-theme-circuit .p-tree-toggler-icon {
-  color: var(--ui-button-primary, #38bdf8) !important;
-  opacity: 0.85;
-}
-
-.sidebar-tree.tree-theme-circuit .p-treenode-content:hover::after {
-  background: linear-gradient(90deg, color-mix(in srgb, var(--ui-button-primary, #38bdf8) 12%, transparent), transparent 85%) !important;
-}
-
-.sidebar-tree.tree-theme-circuit .p-treenode-content.p-highlight::after {
-  background: linear-gradient(90deg, color-mix(in srgb, var(--ui-button-primary, #38bdf8) 22%, transparent), color-mix(in srgb, var(--ui-button-primary, #38bdf8) 4%, transparent)) !important;
-  box-shadow: inset 2px 0 0 var(--ui-button-primary, #38bdf8);
-}
-
-/* ═══════════════════════════════════════════════════════════════════════════════
-   TEMA: TERMINAL (├─ └─)
-   Líneas en L tipo árbol de consola; tipografía monoespaciada
-   ═══════════════════════════════════════════════════════════════════════════════ */
-
-.sidebar-tree.tree-theme-terminal {
-  --tree-indent: 14px;
-  --tree-line-color: color-mix(in srgb, var(--ui-button-primary, #39ff9c) 40%, transparent);
-  --tree-line-opacity: 1;
-  --tree-node-spacing: 0px;
-  --tree-border-radius: 0;
-  --terminal-row-half: 11px;
-  font-family: 'JetBrains Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
-}
-
-.sidebar-tree.tree-theme-terminal .tree-connector {
-  display: none !important;
-}
-
-.sidebar-tree.tree-theme-terminal .p-treenode-content {
-  min-height: 22px !important;
-  line-height: 22px !important;
-  padding-top: 0 !important;
-  padding-bottom: 0 !important;
-}
-
-.sidebar-tree.tree-theme-terminal .p-treenode-content .node-label {
-  font-family: 'JetBrains Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
-  font-size: 0.95em;
-  letter-spacing: 0.01em;
-}
-
-.sidebar-tree.tree-theme-terminal .p-treenode-children {
-  position: relative;
-  padding-left: 14px !important;
-  margin-left: 10px !important;
-  border-left: none !important;
-}
-
-.sidebar-tree.tree-theme-terminal .p-treenode-children>.p-treenode {
-  position: relative !important;
-}
-
-/* Línea vertical (troncal) */
-.sidebar-tree.tree-theme-terminal .p-treenode-children>.p-treenode::before {
-  content: '' !important;
-  display: block !important;
-  position: absolute !important;
-  left: -14px !important;
-  top: 0 !important;
-  bottom: 0 !important;
-  width: 0 !important;
-  height: auto !important;
-  border: none !important;
-  border-left: 1px solid var(--tree-line-color) !important;
-  background: none !important;
-  pointer-events: none;
-}
-
-/* Último hijo: vertical corta → efecto └ */
-.sidebar-tree.tree-theme-terminal .p-treenode-children>.p-treenode:last-child::before {
-  bottom: auto !important;
-  height: var(--terminal-row-half) !important;
-}
-
-/* Tramo horizontal (├─ / └─) */
-.sidebar-tree.tree-theme-terminal .p-treenode-children>.p-treenode>.p-treenode-content::before {
-  content: '' !important;
-  display: block !important;
-  position: absolute !important;
-  left: -14px !important;
-  top: var(--terminal-row-half) !important;
-  width: 11px !important;
-  height: 0 !important;
-  border: none !important;
-  border-top: 1px solid var(--tree-line-color) !important;
-  background: none !important;
-  pointer-events: none;
-}
-
-.sidebar-tree.tree-theme-terminal .p-tree-toggler-icon {
-  color: var(--ui-button-primary, #39ff9c) !important;
-  opacity: 0.95;
-}
-
-.sidebar-tree.tree-theme-terminal .p-treenode-content:hover::after {
-  background: color-mix(in srgb, var(--ui-button-primary, #39ff9c) 9%, transparent) !important;
-}
-
-.sidebar-tree.tree-theme-terminal .p-treenode-content.p-highlight {
-  color: var(--ui-button-primary, #39ff9c) !important;
-}
-
-.sidebar-tree.tree-theme-terminal .p-treenode-content.p-highlight .node-label {
-  color: var(--ui-button-primary, #39ff9c);
-}
-
-.sidebar-tree.tree-theme-terminal .p-treenode-content.p-highlight::after {
-  background: color-mix(in srgb, var(--ui-button-primary, #39ff9c) 14%, transparent) !important;
-  box-shadow: inset 2px 0 0 var(--ui-button-primary, #39ff9c);
-}
-
-/* ── TEMA: MATRIX ── */
-.sidebar-tree.tree-theme-matrix {
-  --tree-indent: 16px;
-  --tree-margin-left: 6px;
-  --tree-vline-bottom: 10px;
-  --tree-hline-w: 10px;
-  --tree-line-color: #00ff00;
-  --tree-line-opacity: 0.85;
-  --tree-vline-shadow: 0 0 3px var(--tree-line-color);
-  --tree-hline-shadow: 0 0 3px var(--tree-line-color);
-}
-
-.sidebar-tree.tree-theme-matrix .p-treenode {
-  margin-bottom: -1px !important;
-}
-
-.sidebar-tree.tree-theme-matrix .p-treenode-content {
-  padding: 0.04rem 0.3rem !important;
-  min-height: 20px !important;
-  line-height: 20px !important;
-  border-radius: 0;
-  font-family: 'Consolas', 'Monaco', monospace;
-  transition: opacity 0.15s ease;
-}
-
-.sidebar-tree.tree-theme-matrix .p-treenode-content:hover {
-  background: rgba(0, 255, 0, 0.1) !important;
-  text-shadow: 0 0 4px #00ff00;
-  box-shadow: inset 0 0 15px rgba(0, 255, 0, 0.05);
-}
-
-.sidebar-tree.tree-theme-matrix .p-tree-toggler-icon {
-  color: var(--tree-line-color) !important;
-  opacity: 0.95;
-  filter: drop-shadow(0 0 4px var(--tree-line-color));
-  transition: opacity 0.15s ease;
-}
-
-.sidebar-tree.tree-theme-matrix .p-tree-toggler:hover .p-tree-toggler-icon {
-  opacity: 1;
-  filter: drop-shadow(0 0 6px var(--tree-line-color)) drop-shadow(0 0 12px var(--tree-line-color));
-}
-
-/* ── TEMA: HOLOGRAM ── */
-.sidebar-tree.tree-theme-hologram {
-  --tree-indent: 20px;
-  --tree-line-color: #64ffda;
-  --tree-line-opacity: 0.85;
-  --tree-vline-bg: linear-gradient(180deg, var(--tree-line-color), transparent);
-  --tree-vline-shadow: 0 0 8px var(--tree-line-color);
-  --tree-hline-shadow: 0 0 6px var(--tree-line-color);
-}
-
-.sidebar-tree.tree-theme-hologram .p-treenode-content {
-  border-radius: 8px;
-  backdrop-filter: blur(4px);
-  transition: opacity 0.25s ease;
-}
-
-.sidebar-tree.tree-theme-hologram .p-treenode-content:hover {
-  background: rgba(100, 255, 218, 0.08) !important;
-  box-shadow: 0 0 20px rgba(100, 255, 218, 0.15), inset 0 0 30px rgba(100, 255, 218, 0.03);
-  border: 1px solid rgba(100, 255, 218, 0.2);
-}
-
-.sidebar-tree.tree-theme-hologram .p-tree-toggler-icon {
-  color: var(--tree-line-color) !important;
-  opacity: 0.9;
-  filter: drop-shadow(0 0 5px var(--tree-line-color));
-  transition: opacity 0.25s ease;
-}
-
-.sidebar-tree.tree-theme-hologram .p-tree-toggler:hover .p-tree-toggler-icon {
-  opacity: 1;
-  filter: drop-shadow(0 0 8px var(--tree-line-color)) drop-shadow(0 0 16px var(--tree-line-color));
-}
-
-/* ── TEMA: GRADIENT ── */
-.sidebar-tree.tree-theme-gradient {
-  --tree-indent: 20px;
-  --tree-line-opacity: 0.85;
-  --tree-line-w: 2px;
-  --tree-line-radius: 1px;
-  --tree-vline-bg: linear-gradient(180deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
-  --tree-hline-bg: linear-gradient(90deg, #667eea, #764ba2);
-}
-
-.sidebar-tree.tree-theme-gradient .p-treenode-content {
-  border-radius: 6px;
-  transition: opacity 0.2s ease;
-}
-
-.sidebar-tree.tree-theme-gradient .p-treenode-content:hover {
-  background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1)) !important;
-  box-shadow: 0 0 12px rgba(102, 126, 234, 0.2);
-}
-
-.sidebar-tree.tree-theme-gradient .p-tree-toggler-icon {
-  background: linear-gradient(135deg, #667eea, #764ba2);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  opacity: 0.9;
-  transition: opacity 0.2s ease;
-}
-
-.sidebar-tree.tree-theme-gradient .p-tree-toggler:hover .p-tree-toggler-icon {
-  opacity: 1;
-  filter: drop-shadow(0 0 4px #667eea);
-}
-
-/* ── TEMA: AURORA ── */
-.sidebar-tree.tree-theme-aurora {
-  --tree-indent: 22px;
-  --tree-margin-left: 9px;
-  --tree-vline-top: 4px;
-  --tree-vline-bottom: 14px;
-  --tree-hline-w: 14px;
-  --tree-line-color: #7f5af0;
-  --tree-line-secondary: #2cb67d;
-  --tree-line-opacity: 0.85;
-  --tree-line-w: 2px;
-  --tree-line-radius: 1px;
-  --tree-vline-bg: linear-gradient(180deg, var(--tree-line-color) 0%, var(--tree-line-secondary) 100%);
-  --tree-hline-bg: linear-gradient(90deg, var(--tree-line-color), var(--tree-line-secondary));
-  --tree-vline-shadow: 0 0 10px var(--tree-line-color);
-  --tree-hline-shadow: 0 0 6px var(--tree-line-color);
-}
-
-.sidebar-tree.tree-theme-aurora .p-treenode {
-  margin-bottom: 2px !important;
-}
-
-.sidebar-tree.tree-theme-aurora .p-treenode-content {
-  border-radius: 8px;
-  transition: opacity 0.3s ease;
-}
-
-.sidebar-tree.tree-theme-aurora .p-treenode-content:hover {
-  background: linear-gradient(135deg, rgba(127, 90, 240, 0.12), rgba(44, 182, 125, 0.08)) !important;
-  box-shadow: 0 0 15px rgba(127, 90, 240, 0.2), 0 0 30px rgba(44, 182, 125, 0.1);
-}
-
-.sidebar-tree.tree-theme-aurora .p-tree-toggler-icon {
-  background: linear-gradient(135deg, var(--tree-line-color), var(--tree-line-secondary));
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  opacity: 0.9;
-  filter: drop-shadow(0 0 5px var(--tree-line-color));
-  transition: opacity 0.3s ease;
-}
-
-.sidebar-tree.tree-theme-aurora .p-tree-toggler:hover .p-tree-toggler-icon {
-  opacity: 1;
-  filter: drop-shadow(0 0 8px var(--tree-line-color)) drop-shadow(0 0 12px var(--tree-line-secondary));
-}
-
-/* ── TEMA: FROST ── */
-.sidebar-tree.tree-theme-frost {
-  --tree-indent: 20px;
-  --tree-line-color: #a8dadc;
-  --tree-line-secondary: #457b9d;
-  --tree-line-opacity: 0.85;
-  --tree-vline-bg: linear-gradient(180deg, var(--tree-line-color), var(--tree-line-secondary));
-  --tree-vline-shadow: 0 0 6px var(--tree-line-color);
-  --tree-hline-shadow: 0 0 4px var(--tree-line-color);
-}
-
-.sidebar-tree.tree-theme-frost .p-treenode-content {
-  border-radius: 6px;
-  backdrop-filter: blur(2px);
-  transition: opacity 0.25s ease;
-}
-
-.sidebar-tree.tree-theme-frost .p-treenode-content:hover {
-  background: rgba(168, 218, 220, 0.1) !important;
-  box-shadow: 0 0 15px rgba(168, 218, 220, 0.2), inset 0 0 20px rgba(168, 218, 220, 0.03);
-  border: 1px solid rgba(168, 218, 220, 0.15);
-}
-
-.sidebar-tree.tree-theme-frost .p-tree-toggler-icon {
-  color: var(--tree-line-color) !important;
-  opacity: 0.9;
-  filter: drop-shadow(0 0 5px var(--tree-line-color));
-  transition: opacity 0.25s ease;
-}
-
-.sidebar-tree.tree-theme-frost .p-tree-toggler:hover .p-tree-toggler-icon {
-  opacity: 1;
-  filter: drop-shadow(0 0 8px var(--tree-line-color)) drop-shadow(0 0 16px var(--tree-line-secondary));
-}
-
-/* ═══════════════════════════════════════════════════════════════════════════════
-   TEMA: DOUBLE (Doble Línea)
-   Líneas dobles paralelas para mayor visibilidad
-   ═══════════════════════════════════════════════════════════════════════════════ */
-
-.sidebar-tree.tree-theme-double {
-  --tree-indent: 20px;
-  --tree-line-color: var(--ui-sidebar-border, rgba(255, 255, 255, 0.4));
-  --tree-line-opacity: 0.9;
-}
-
-.sidebar-tree.tree-theme-double .tree-connector {
-  display: none !important;
-}
-
-.sidebar-tree.tree-theme-double .p-treenode-content {
-  border-radius: 4px;
-  transition: opacity 0.2s ease;
-}
-
-.sidebar-tree.tree-theme-double .p-treenode-children {
-  position: relative;
-  padding-left: 20px !important;
-  margin-left: 8px;
-}
-
-/* Línea vertical doble */
-.sidebar-tree.tree-theme-double .p-treenode-children::before {
-  content: '' !important;
-  display: block !important;
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 12px;
-  width: 2px !important;
-  height: auto !important;
-  background: repeating-linear-gradient(to bottom,
-      var(--tree-line-color) 0px,
-      var(--tree-line-color) 1px,
-      transparent 1px,
-      transparent 3px) !important;
-  opacity: var(--tree-line-opacity);
-  border: none !important;
-}
-
-.sidebar-tree.tree-theme-double .p-treenode-children>.p-treenode>.p-treenode-content {
-  position: relative;
-}
-
-.sidebar-tree.tree-theme-double .p-treenode-children>.p-treenode>.p-treenode-content::before {
-  content: '' !important;
-  display: block !important;
-  position: absolute;
-  left: -20px;
-  top: 50%;
-  width: 12px !important;
-  height: 2px !important;
-  background: var(--tree-line-color) !important;
-  opacity: var(--tree-line-opacity);
-  border: none !important;
-  box-shadow: 0 1px 0 var(--tree-line-color);
-}
-
-.sidebar-tree.tree-theme-double .p-treenode-content:hover {
-  background: var(--ui-sidebar-hover) !important;
-}
-
-.sidebar-tree.tree-theme-double .p-tree-toggler-icon {
-  color: var(--tree-line-color) !important;
-  opacity: 0.9;
-}
-
-.sidebar-tree.tree-theme-double .p-tree-toggler:hover .p-tree-toggler-icon {
-  opacity: 1;
-  color: var(--ui-button-primary) !important;
-}
-
-/* ═══════════════════════════════════════════════════════════════════════════════
-   POSICIÓN RELATIVA PARA TODOS LOS NUEVOS TEMAS
-   ═══════════════════════════════════════════════════════════════════════════════ */
-
-.sidebar-tree.tree-theme-connected-compact .p-treenode-children>.p-treenode>.p-treenode-content,
-.sidebar-tree.tree-theme-modern-compact .p-treenode-children>.p-treenode>.p-treenode-content,
-.sidebar-tree.tree-theme-neon .p-treenode-children>.p-treenode>.p-treenode-content,
-.sidebar-tree.tree-theme-cyber .p-treenode-children>.p-treenode>.p-treenode-content,
-.sidebar-tree.tree-theme-matrix .p-treenode-children>.p-treenode>.p-treenode-content,
-.sidebar-tree.tree-theme-hologram .p-treenode-children>.p-treenode>.p-treenode-content,
-.sidebar-tree.tree-theme-gradient .p-treenode-children>.p-treenode>.p-treenode-content,
-.sidebar-tree.tree-theme-aurora .p-treenode-children>.p-treenode>.p-treenode-content,
-.sidebar-tree.tree-theme-frost .p-treenode-children>.p-treenode>.p-treenode-content,
-.sidebar-tree.tree-theme-double .p-treenode-children>.p-treenode>.p-treenode-content,
-.sidebar-tree.tree-theme-explorer .p-treenode-children>.p-treenode>.p-treenode-content,
-.sidebar-tree.tree-theme-windowsClassic .p-treenode-children>.p-treenode>.p-treenode-content {
-  position: relative;
-}
-
-/* ═══════════════════════════════════════════════════════════════════════════════
-   PREVIEW STYLES PARA NUEVOS TEMAS (Base parametrizada)
-   ═══════════════════════════════════════════════════════════════════════════════ */
-
-.tree-preview-container:is(.tree-theme-connectedCompact,
-  .tree-theme-modernCompact,
-  .tree-theme-neon,
-  .tree-theme-cyber,
-  .tree-theme-matrix,
-  .tree-theme-hologram,
-  .tree-theme-gradient,
-  .tree-theme-aurora,
-  .tree-theme-double,
-  .tree-theme-frost,
-  .tree-theme-windowsClassic) {
-  --preview-ml: 8px;
-  --preview-indent: 20px;
-  --preview-v-top: 2px;
-  --preview-v-bottom: 14px;
-  --preview-line-w: 1px;
-  --preview-line-opacity: 0.6;
-  --preview-v-bg: var(--preview-line-color);
-  --preview-h-bg: var(--preview-line-color);
-  --preview-h-w: 12px;
-  --preview-v-shadow: none;
-  --preview-h-shadow: none;
-  --preview-line-radius: 0;
-}
-
-.tree-preview-container:is(.tree-theme-connectedCompact,
-  .tree-theme-modernCompact,
-  .tree-theme-neon,
-  .tree-theme-cyber,
-  .tree-theme-matrix,
-  .tree-theme-hologram,
-  .tree-theme-gradient,
-  .tree-theme-aurora,
-  .tree-theme-double,
-  .tree-theme-frost,
-  .tree-theme-windowsClassic) .tree-preview-connector {
-  display: none;
-}
-
-.tree-preview-container:is(.tree-theme-connectedCompact,
-  .tree-theme-modernCompact,
-  .tree-theme-neon,
-  .tree-theme-cyber,
-  .tree-theme-matrix,
-  .tree-theme-hologram,
-  .tree-theme-gradient,
-  .tree-theme-aurora,
-  .tree-theme-double,
-  .tree-theme-frost,
-  .tree-theme-windowsClassic) .tree-preview-children {
-  position: relative;
-  margin-left: var(--preview-ml);
-  padding-left: var(--preview-indent);
-}
-
-.tree-preview-container:is(.tree-theme-connectedCompact,
-  .tree-theme-modernCompact,
-  .tree-theme-neon,
-  .tree-theme-cyber,
-  .tree-theme-matrix,
-  .tree-theme-hologram,
-  .tree-theme-gradient,
-  .tree-theme-aurora,
-  .tree-theme-double,
-  .tree-theme-frost) .tree-preview-children::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: var(--preview-v-top);
-  bottom: var(--preview-v-bottom);
-  width: var(--preview-line-w);
-  background: var(--preview-v-bg);
-  opacity: var(--preview-line-opacity);
-  box-shadow: var(--preview-v-shadow);
-  border-radius: var(--preview-line-radius);
-}
-
-.tree-preview-container:is(.tree-theme-connectedCompact,
-  .tree-theme-modernCompact,
-  .tree-theme-neon,
-  .tree-theme-cyber,
-  .tree-theme-matrix,
-  .tree-theme-hologram,
-  .tree-theme-gradient,
-  .tree-theme-aurora,
-  .tree-theme-double,
-  .tree-theme-frost,
-  .tree-theme-windowsClassic) .tree-preview-child {
-  position: relative;
-}
-
-.tree-preview-container:is(.tree-theme-connectedCompact,
-  .tree-theme-modernCompact,
-  .tree-theme-neon,
-  .tree-theme-cyber,
-  .tree-theme-matrix,
-  .tree-theme-hologram,
-  .tree-theme-gradient,
-  .tree-theme-aurora,
-  .tree-theme-double,
-  .tree-theme-frost) .tree-preview-child::before {
-  content: '';
-  position: absolute;
-  left: calc(var(--preview-indent) * -1);
-  top: 50%;
-  width: var(--preview-h-w);
-  height: var(--preview-line-w);
-  background: var(--preview-h-bg);
-  opacity: var(--preview-line-opacity);
-  box-shadow: var(--preview-h-shadow);
-  border-radius: var(--preview-line-radius);
 }
 
 .tree-preview-container.tree-theme-connectedCompact {
@@ -1545,74 +449,647 @@
   --preview-h-shadow: 0 0 4px var(--preview-line-color);
 }
 
-/* ═══════════════════════════════════════════════════════════════════════════════
-   TEMA: EXPLORER (Explorador de Windows)
-   Estilo clásico de Windows Explorer con líneas punteadas
-   ═══════════════════════════════════════════════════════════════════════════════ */
+/* TEMA: CONNECTED COMPACT (Conectado Compacto) Líneas conectadas con espaciado mínimo */
 
-.sidebar-tree.tree-theme-explorer {
+.sidebar-tree.tree-theme-connectedCompact {
+  --tree-indent: 14px;
+  --tree-margin-left: 6px;
+  --tree-vline-bottom: 8px;
+  --tree-hline-w: 8px;
+  --tree-line-color: var(--ui-sidebar-border, rgba(255, 255, 255, 0.4));
+  --tree-line-opacity: 0.9;
+}
+
+.sidebar-tree.tree-theme-connectedCompact .p-treenode {
+  margin-bottom: -2px !important;
+}
+
+.sidebar-tree.tree-theme-connectedCompact .p-treenode-content {
+  padding: 0.02rem 0.25rem !important;
+  min-height: 18px !important;
+  line-height: 18px !important;
+  border-radius: 3px;
+}
+
+.sidebar-tree.tree-theme-connectedCompact .p-treenode-content:hover::before {
+  opacity: 1 !important;
+  background: var(--ui-button-primary) !important;
+}
+
+.sidebar-tree.tree-theme-connectedCompact .p-tree-toggler-icon {
+  color: var(--tree-line-color) !important;
+  opacity: 0.9;
+}
+
+.sidebar-tree.tree-theme-connectedCompact .p-tree-toggler:hover .p-tree-toggler-icon {
+  color: var(--ui-button-primary) !important;
+  opacity: 1;
+}
+
+/* TEMA: MODERN COMPACT (Moderno Compacto) Estilo moderno con espaciado reducido */
+
+.sidebar-tree.tree-theme-modernCompact {
+  --tree-indent: 16px;
+  --tree-margin-left: 7px;
+  --tree-vline-top: 2px;
+  --tree-vline-bottom: 10px;
+  --tree-hline-w: 10px;
+  --tree-line-color: var(--ui-button-primary, #00acc1);
+  --tree-line-opacity: 0.85;
+  --tree-vline-bg: linear-gradient(180deg, var(--tree-line-color) 0%, transparent 100%);
+  --tree-hline-bg: linear-gradient(90deg, var(--tree-line-color) 0%, transparent 100%);
+}
+
+.sidebar-tree.tree-theme-modernCompact .p-treenode {
+  margin-bottom: -1px !important;
+}
+
+.sidebar-tree.tree-theme-modernCompact .p-treenode-content {
+  padding: 0.04rem 0.3rem !important;
+  min-height: 20px !important;
+  line-height: 20px !important;
+  border-radius: 4px;
+  transition: opacity var(--nt-duration-base) var(--nt-ease-standard);
+}
+
+.sidebar-tree.tree-theme-modernCompact .p-treenode-content:hover {
+  box-shadow: 0 0 6px rgba(0, 172, 193, 0.12);
+}
+
+.sidebar-tree.tree-theme-modernCompact .p-tree-toggler-icon {
+  color: var(--tree-line-color) !important;
+  opacity: 0.9;
+}
+
+.sidebar-tree.tree-theme-modernCompact .p-tree-toggler:hover .p-tree-toggler-icon {
+  opacity: 1;
+  filter: drop-shadow(0 0 5px var(--tree-line-color));
+}
+
+/* BASE COMPARTIDA: TEMAS CON LÍNEAS CONTINUAS / LUMINOSAS / GRADIENTE */
+
+.sidebar-tree:is(.tree-theme-connected, .tree-theme-compact, .tree-theme-modern, .tree-theme-connectedCompact, .tree-theme-modernCompact, .tree-theme-neon, .tree-theme-cyber, .tree-theme-matrix, .tree-theme-hologram, .tree-theme-gradient, .tree-theme-aurora, .tree-theme-frost) .p-treenode-children {
+  position: relative;
+  margin-left: var(--tree-margin-left, 8px);
+}
+
+.sidebar-tree:is(.tree-theme-connected, .tree-theme-compact, .tree-theme-modern, .tree-theme-connectedCompact, .tree-theme-modernCompact, .tree-theme-neon, .tree-theme-cyber, .tree-theme-matrix, .tree-theme-hologram, .tree-theme-gradient, .tree-theme-aurora, .tree-theme-frost) .p-treenode-children::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: var(--tree-vline-top, 0);
+  bottom: var(--tree-vline-bottom, 12px);
+  width: var(--tree-line-w, 1px);
+  background: var(--tree-vline-bg, var(--tree-line-color));
+  opacity: var(--tree-line-opacity, 0.85);
+  box-shadow: var(--tree-vline-shadow, none);
+  border-radius: var(--tree-line-radius, 0);
+}
+
+.sidebar-tree:is(.tree-theme-connected, .tree-theme-compact, .tree-theme-modern, .tree-theme-connectedCompact, .tree-theme-modernCompact, .tree-theme-neon, .tree-theme-cyber, .tree-theme-matrix, .tree-theme-hologram, .tree-theme-gradient, .tree-theme-aurora, .tree-theme-frost) .p-treenode-children>.p-treenode>.p-treenode-content::before {
+  content: '';
+  position: absolute;
+  left: calc(var(--tree-indent, 20px) * -1);
+  top: 50%;
+  width: var(--tree-hline-w, 12px);
+  height: var(--tree-line-w, 1px);
+  background: var(--tree-hline-bg, var(--tree-line-color));
+  opacity: var(--tree-line-opacity, 0.85);
+  box-shadow: var(--tree-hline-shadow, none);
+  border-radius: var(--tree-line-radius, 0);
+}
+
+/* ── TEMA: NEON ── */
+.sidebar-tree.tree-theme-neon {
+  --tree-indent: 20px;
+  --tree-line-color: #00ffff;
+  --tree-line-opacity: 0.8;
+  --tree-vline-shadow: 0 0 4px var(--tree-line-color), 0 0 8px var(--tree-line-color);
+  --tree-hline-shadow: 0 0 4px var(--tree-line-color), 0 0 8px var(--tree-line-color);
+}
+
+.sidebar-tree.tree-theme-neon .p-treenode-content {
+  border-radius: 4px;
+  transition: opacity var(--nt-duration-base) var(--nt-ease-standard);
+}
+
+.sidebar-tree.tree-theme-neon .p-treenode-content:hover {
+  box-shadow: 0 0 10px rgba(0, 255, 255, 0.3), inset 0 0 10px rgba(0, 255, 255, 0.05);
+}
+
+.sidebar-tree.tree-theme-neon .p-tree-toggler-icon {
+  color: var(--tree-line-color) !important;
+  opacity: 0.95;
+  filter: drop-shadow(0 0 4px var(--tree-line-color));
+  transition: opacity var(--nt-duration-base) var(--nt-ease-standard);
+}
+
+.sidebar-tree.tree-theme-neon .p-tree-toggler:hover .p-tree-toggler-icon {
+  opacity: 1;
+  filter: drop-shadow(0 0 6px var(--tree-line-color)) drop-shadow(0 0 12px var(--tree-line-color));
+}
+
+/* ── TEMA: CYBER ── */
+.sidebar-tree.tree-theme-cyber {
+  --tree-indent: 20px;
+  --tree-line-color: #ff00ff;
+  --tree-line-secondary: #00ffff;
+  --tree-line-opacity: 0.85;
+  --tree-line-w: 2px;
+  --tree-vline-bg: linear-gradient(180deg, var(--tree-line-color) 0%, var(--tree-line-secondary) 100%);
+  --tree-hline-bg: linear-gradient(90deg, var(--tree-line-color), var(--tree-line-secondary));
+  --tree-vline-shadow: 0 0 6px var(--tree-line-color);
+  --tree-hline-shadow: 0 0 4px var(--tree-line-color);
+}
+
+.sidebar-tree.tree-theme-cyber .p-treenode-content {
+  border-radius: 0;
+  border-left: 2px solid transparent;
+  transition: opacity 0.15s ease;
+}
+
+.sidebar-tree.tree-theme-cyber .p-treenode-content:hover {
+  border-left: 2px solid var(--tree-line-color);
+  box-shadow: 0 0 12px rgba(255, 0, 255, 0.25), inset 0 0 20px rgba(255, 0, 255, 0.05);
+}
+
+.sidebar-tree.tree-theme-cyber .p-tree-toggler-icon {
+  color: var(--tree-line-color) !important;
+  opacity: 0.9;
+  filter: drop-shadow(0 0 5px var(--tree-line-color));
+  transition: opacity 0.15s ease;
+}
+
+.sidebar-tree.tree-theme-cyber .p-tree-toggler:hover .p-tree-toggler-icon {
+  color: var(--tree-line-secondary) !important;
+  opacity: 1;
+  filter: drop-shadow(0 0 8px var(--tree-line-secondary));
+}
+
+/* TEMA: CIRCUIT (Topología de red) Conectores en L con nodo (punto) en cada bifurcación; brillo al hover */
+
+.sidebar-tree.tree-theme-circuit {
+  --tree-indent: 12px;
+  --tree-line-color: color-mix(in srgb, var(--ui-button-primary, #38bdf8) 38%, transparent);
+  --tree-line-opacity: 1;
+  --circuit-row-half: calc(var(--sidebar-row-min-h, 22px) / 2);
+  --circuit-glow: color-mix(in srgb, var(--ui-button-primary, #38bdf8) 55%, transparent);
+}
+
+.sidebar-tree.tree-theme-circuit .p-treenode-content {
+  min-height: var(--sidebar-row-min-h, 22px) !important;
+}
+
+.sidebar-tree.tree-theme-circuit .p-treenode-children {
+  position: relative;
+  margin-left: 10px !important;
+  border-left: none !important;
+}
+
+.sidebar-tree.tree-theme-circuit .p-treenode-children>.p-treenode {
+  position: relative !important;
+}
+
+/* Troncal vertical */
+.sidebar-tree.tree-theme-circuit .p-treenode-children>.p-treenode::before {
+  content: '';
+  position: absolute;
+  left: -12px;
+  top: 0;
+  bottom: 0;
+  width: 0;
+  border-left: 1px solid var(--tree-line-color);
+  pointer-events: none;
+}
+
+.sidebar-tree.tree-theme-circuit .p-treenode-children>.p-treenode:last-child::before {
+  bottom: auto !important;
+  height: var(--circuit-row-half) !important;
+}
+
+/* Rama horizontal */
+.sidebar-tree.tree-theme-circuit .p-treenode-children>.p-treenode>.p-treenode-content::before {
+  content: '';
+  position: absolute;
+  left: -12px;
+  top: var(--circuit-row-half);
+  width: 8px;
+  height: 0;
+  border-top: 1px solid var(--tree-line-color);
+  pointer-events: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* Nodo (punto) en la unión */
+.sidebar-tree.tree-theme-circuit .p-treenode-children>.p-treenode::after {
+  content: '';
+  position: absolute;
+  left: -5px;
+  top: calc(var(--circuit-row-half) - 2px);
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--tree-line-color);
+  pointer-events: none;
+  transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.sidebar-tree.tree-theme-circuit .p-treenode-children>.p-treenode>.p-treenode-content:hover::before {
+  border-top-color: var(--ui-button-primary, #38bdf8) !important;
+  box-shadow: 0 0 6px var(--circuit-glow);
+}
+
+.sidebar-tree.tree-theme-circuit .p-treenode-children>.p-treenode:has(> .p-treenode-content:hover)::after,
+.sidebar-tree.tree-theme-circuit .p-treenode-children>.p-treenode:has(> .p-treenode-content.p-highlight)::after {
+  background: var(--ui-button-primary, #38bdf8);
+  box-shadow: 0 0 6px var(--circuit-glow);
+}
+
+.sidebar-tree.tree-theme-circuit .p-tree-toggler-icon {
+  color: var(--ui-button-primary, #38bdf8) !important;
+  opacity: 0.85;
+}
+
+.sidebar-tree.tree-theme-circuit .p-treenode-content:hover::after {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--ui-button-primary, #38bdf8) 12%, transparent), transparent 85%) !important;
+}
+
+.sidebar-tree.tree-theme-circuit .p-treenode-content.p-highlight::after {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--ui-button-primary, #38bdf8) 22%, transparent), color-mix(in srgb, var(--ui-button-primary, #38bdf8) 4%, transparent)) !important;
+  box-shadow: inset 2px 0 0 var(--ui-button-primary, #38bdf8);
+}
+
+/* TEMA: TERMINAL (├─ └─) Líneas en L tipo árbol de consola; tipografía monoespaciada */
+
+.sidebar-tree.tree-theme-terminal {
+  --tree-indent: 14px;
+  --tree-line-color: color-mix(in srgb, var(--ui-button-primary, #39ff9c) 40%, transparent);
+  --tree-line-opacity: 1;
+  --terminal-row-half: 11px;
+  font-family: 'JetBrains Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+}
+
+.sidebar-tree.tree-theme-terminal .p-treenode-content {
+  min-height: 22px !important;
+  line-height: 22px !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
+
+.sidebar-tree.tree-theme-terminal .p-treenode-content .node-label {
+  font-family: 'JetBrains Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font-size: 0.95em;
+  letter-spacing: 0.01em;
+}
+
+.sidebar-tree.tree-theme-terminal .p-treenode-children {
+  position: relative;
+  margin-left: 10px !important;
+  border-left: none !important;
+}
+
+.sidebar-tree.tree-theme-terminal .p-treenode-children>.p-treenode {
+  position: relative !important;
+}
+
+/* Línea vertical (troncal) */
+.sidebar-tree.tree-theme-terminal .p-treenode-children>.p-treenode::before {
+  content: '';
+  position: absolute;
+  left: -14px;
+  top: 0;
+  bottom: 0;
+  width: 0;
+  border-left: 1px solid var(--tree-line-color);
+  pointer-events: none;
+}
+
+/* Último hijo: vertical corta → efecto └ */
+.sidebar-tree.tree-theme-terminal .p-treenode-children>.p-treenode:last-child::before {
+  bottom: auto !important;
+  height: var(--terminal-row-half) !important;
+}
+
+/* Tramo horizontal (├─ / └─) */
+.sidebar-tree.tree-theme-terminal .p-treenode-children>.p-treenode>.p-treenode-content::before {
+  content: '';
+  position: absolute;
+  left: -14px;
+  top: var(--terminal-row-half);
+  width: 11px;
+  height: 0;
+  border-top: 1px solid var(--tree-line-color);
+  pointer-events: none;
+}
+
+.sidebar-tree.tree-theme-terminal .p-tree-toggler-icon {
+  color: var(--ui-button-primary, #39ff9c) !important;
+  opacity: 0.95;
+}
+
+.sidebar-tree.tree-theme-terminal .p-treenode-content:hover::after {
+  background: color-mix(in srgb, var(--ui-button-primary, #39ff9c) 9%, transparent) !important;
+}
+
+.sidebar-tree.tree-theme-terminal .p-treenode-content.p-highlight {
+  color: var(--ui-button-primary, #39ff9c) !important;
+}
+
+.sidebar-tree.tree-theme-terminal .p-treenode-content.p-highlight .node-label {
+  color: var(--ui-button-primary, #39ff9c);
+}
+
+.sidebar-tree.tree-theme-terminal .p-treenode-content.p-highlight::after {
+  background: color-mix(in srgb, var(--ui-button-primary, #39ff9c) 14%, transparent) !important;
+  box-shadow: inset 2px 0 0 var(--ui-button-primary, #39ff9c);
+}
+
+/* ── TEMA: MATRIX ── */
+.sidebar-tree.tree-theme-matrix {
+  --tree-indent: 16px;
+  --tree-margin-left: 6px;
+  --tree-vline-bottom: 10px;
+  --tree-hline-w: 10px;
+  --tree-line-color: #00ff00;
+  --tree-line-opacity: 0.85;
+  --tree-vline-shadow: 0 0 3px var(--tree-line-color);
+  --tree-hline-shadow: 0 0 3px var(--tree-line-color);
+}
+
+.sidebar-tree.tree-theme-matrix .p-treenode {
+  margin-bottom: -1px !important;
+}
+
+.sidebar-tree.tree-theme-matrix .p-treenode-content {
+  padding: 0.04rem 0.3rem !important;
+  min-height: 20px !important;
+  line-height: 20px !important;
+  border-radius: 0;
+  font-family: 'Consolas', 'Monaco', monospace;
+  transition: opacity 0.15s ease;
+}
+
+.sidebar-tree.tree-theme-matrix .p-treenode-content:hover {
+  text-shadow: 0 0 4px #00ff00;
+  box-shadow: inset 0 0 15px rgba(0, 255, 0, 0.05);
+}
+
+.sidebar-tree.tree-theme-matrix .p-tree-toggler-icon {
+  color: var(--tree-line-color) !important;
+  opacity: 0.95;
+  filter: drop-shadow(0 0 4px var(--tree-line-color));
+  transition: opacity 0.15s ease;
+}
+
+.sidebar-tree.tree-theme-matrix .p-tree-toggler:hover .p-tree-toggler-icon {
+  opacity: 1;
+  filter: drop-shadow(0 0 6px var(--tree-line-color)) drop-shadow(0 0 12px var(--tree-line-color));
+}
+
+/* ── TEMA: HOLOGRAM ── */
+.sidebar-tree.tree-theme-hologram {
+  --tree-indent: 20px;
+  --tree-line-color: #64ffda;
+  --tree-line-opacity: 0.85;
+  --tree-vline-bg: linear-gradient(180deg, var(--tree-line-color), transparent);
+  --tree-vline-shadow: 0 0 8px var(--tree-line-color);
+  --tree-hline-shadow: 0 0 6px var(--tree-line-color);
+}
+
+.sidebar-tree.tree-theme-hologram .p-treenode-content {
+  border-radius: 8px;
+  backdrop-filter: blur(4px);
+  transition: opacity 0.25s ease;
+}
+
+.sidebar-tree.tree-theme-hologram .p-treenode-content:hover {
+  box-shadow: 0 0 20px rgba(100, 255, 218, 0.15), inset 0 0 30px rgba(100, 255, 218, 0.03);
+  border: 1px solid rgba(100, 255, 218, 0.2);
+}
+
+.sidebar-tree.tree-theme-hologram .p-tree-toggler-icon {
+  color: var(--tree-line-color) !important;
+  opacity: 0.9;
+  filter: drop-shadow(0 0 5px var(--tree-line-color));
+  transition: opacity 0.25s ease;
+}
+
+.sidebar-tree.tree-theme-hologram .p-tree-toggler:hover .p-tree-toggler-icon {
+  opacity: 1;
+  filter: drop-shadow(0 0 8px var(--tree-line-color)) drop-shadow(0 0 16px var(--tree-line-color));
+}
+
+/* ── TEMA: GRADIENT ── */
+.sidebar-tree.tree-theme-gradient {
+  --tree-indent: 20px;
+  --tree-line-opacity: 0.85;
+  --tree-line-w: 2px;
+  --tree-line-radius: 1px;
+  --tree-vline-bg: linear-gradient(180deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+  --tree-hline-bg: linear-gradient(90deg, #667eea, #764ba2);
+}
+
+.sidebar-tree.tree-theme-gradient .p-treenode-content {
+  border-radius: 6px;
+  transition: opacity var(--nt-duration-base) var(--nt-ease-standard);
+}
+
+.sidebar-tree.tree-theme-gradient .p-treenode-content:hover {
+  box-shadow: 0 0 12px rgba(102, 126, 234, 0.2);
+}
+
+.sidebar-tree.tree-theme-gradient .p-tree-toggler-icon {
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  opacity: 0.9;
+  transition: opacity var(--nt-duration-base) var(--nt-ease-standard);
+}
+
+.sidebar-tree.tree-theme-gradient .p-tree-toggler:hover .p-tree-toggler-icon {
+  opacity: 1;
+  filter: drop-shadow(0 0 4px #667eea);
+}
+
+/* ── TEMA: AURORA ── */
+.sidebar-tree.tree-theme-aurora {
+  --tree-indent: 22px;
+  --tree-margin-left: 9px;
+  --tree-vline-top: 4px;
+  --tree-vline-bottom: 14px;
+  --tree-hline-w: 14px;
+  --tree-line-color: #7f5af0;
+  --tree-line-secondary: #2cb67d;
+  --tree-line-opacity: 0.85;
+  --tree-line-w: 2px;
+  --tree-line-radius: 1px;
+  --tree-vline-bg: linear-gradient(180deg, var(--tree-line-color) 0%, var(--tree-line-secondary) 100%);
+  --tree-hline-bg: linear-gradient(90deg, var(--tree-line-color), var(--tree-line-secondary));
+  --tree-vline-shadow: 0 0 10px var(--tree-line-color);
+  --tree-hline-shadow: 0 0 6px var(--tree-line-color);
+}
+
+.sidebar-tree.tree-theme-aurora .p-treenode {
+  margin-bottom: 2px !important;
+}
+
+.sidebar-tree.tree-theme-aurora .p-treenode-content {
+  border-radius: 8px;
+  transition: opacity 0.3s ease;
+}
+
+.sidebar-tree.tree-theme-aurora .p-treenode-content:hover {
+  box-shadow: 0 0 15px rgba(127, 90, 240, 0.2), 0 0 30px rgba(44, 182, 125, 0.1);
+}
+
+.sidebar-tree.tree-theme-aurora .p-tree-toggler-icon {
+  background: linear-gradient(135deg, var(--tree-line-color), var(--tree-line-secondary));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  opacity: 0.9;
+  filter: drop-shadow(0 0 5px var(--tree-line-color));
+  transition: opacity 0.3s ease;
+}
+
+.sidebar-tree.tree-theme-aurora .p-tree-toggler:hover .p-tree-toggler-icon {
+  opacity: 1;
+  filter: drop-shadow(0 0 8px var(--tree-line-color)) drop-shadow(0 0 12px var(--tree-line-secondary));
+}
+
+/* ── TEMA: FROST ── */
+.sidebar-tree.tree-theme-frost {
+  --tree-indent: 20px;
+  --tree-line-color: #a8dadc;
+  --tree-line-secondary: #457b9d;
+  --tree-line-opacity: 0.85;
+  --tree-vline-bg: linear-gradient(180deg, var(--tree-line-color), var(--tree-line-secondary));
+  --tree-vline-shadow: 0 0 6px var(--tree-line-color);
+  --tree-hline-shadow: 0 0 4px var(--tree-line-color);
+}
+
+.sidebar-tree.tree-theme-frost .p-treenode-content {
+  border-radius: 6px;
+  backdrop-filter: blur(2px);
+  transition: opacity 0.25s ease;
+}
+
+.sidebar-tree.tree-theme-frost .p-treenode-content:hover {
+  box-shadow: 0 0 15px rgba(168, 218, 220, 0.2), inset 0 0 20px rgba(168, 218, 220, 0.03);
+  border: 1px solid rgba(168, 218, 220, 0.15);
+}
+
+.sidebar-tree.tree-theme-frost .p-tree-toggler-icon {
+  color: var(--tree-line-color) !important;
+  opacity: 0.9;
+  filter: drop-shadow(0 0 5px var(--tree-line-color));
+  transition: opacity 0.25s ease;
+}
+
+.sidebar-tree.tree-theme-frost .p-tree-toggler:hover .p-tree-toggler-icon {
+  opacity: 1;
+  filter: drop-shadow(0 0 8px var(--tree-line-color)) drop-shadow(0 0 16px var(--tree-line-secondary));
+}
+
+/* TEMA: DOUBLE (Doble Línea) Líneas dobles paralelas para mayor visibilidad */
+
+.sidebar-tree.tree-theme-double {
+  --tree-indent: 20px;
+  --tree-line-color: var(--ui-sidebar-border, rgba(255, 255, 255, 0.4));
+  --tree-line-opacity: 0.9;
+}
+
+.sidebar-tree.tree-theme-double .p-treenode-content {
+  border-radius: 4px;
+  transition: opacity var(--nt-duration-base) var(--nt-ease-standard);
+}
+
+.sidebar-tree.tree-theme-double .p-treenode-children {
+  position: relative;
+  margin-left: 8px;
+}
+
+/* Línea vertical doble */
+.sidebar-tree.tree-theme-double .p-treenode-children::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 12px;
+  width: 2px;
+  background: repeating-linear-gradient(to bottom,
+      var(--tree-line-color) 0px,
+      var(--tree-line-color) 1px,
+      transparent 1px,
+      transparent 3px);
+  opacity: var(--tree-line-opacity);
+}
+
+.sidebar-tree.tree-theme-double .p-treenode-children>.p-treenode>.p-treenode-content::before {
+  content: '';
+  position: absolute;
+  left: -20px;
+  top: 50%;
+  width: 12px;
+  height: 2px;
+  background: var(--tree-line-color);
+  opacity: var(--tree-line-opacity);
+  box-shadow: 0 1px 0 var(--tree-line-color);
+}
+
+.sidebar-tree.tree-theme-double .p-tree-toggler-icon {
+  color: var(--tree-line-color) !important;
+  opacity: 0.9;
+}
+
+.sidebar-tree.tree-theme-double .p-tree-toggler:hover .p-tree-toggler-icon {
+  opacity: 1;
+  color: var(--ui-button-primary) !important;
+}
+
+/* TEMA: EXPLORER (Explorador de Windows) Estilo clásico de Windows Explorer con líneas punteadas */
+
+.sidebar-tree:is(.tree-theme-explorer, .tree-theme-windowsClassic) {
   --tree-indent: 18px;
   --tree-line-color: var(--ui-sidebar-text, rgba(255, 255, 255, 0.8));
   --tree-line-opacity: 0.4;
-  --tree-node-spacing: 0px;
-  --tree-border-radius: 0px;
 }
 
-.sidebar-tree.tree-theme-explorer .tree-connector {
-  display: none !important;
-}
-
-.sidebar-tree.tree-theme-explorer .p-treenode-content {
+.sidebar-tree:is(.tree-theme-explorer, .tree-theme-windowsClassic) .p-treenode-content {
   border-radius: 0;
   padding-left: 4px;
   transition: background 0.15s ease;
 }
 
-.sidebar-tree.tree-theme-explorer .p-treenode-children {
+.sidebar-tree:is(.tree-theme-explorer, .tree-theme-windowsClassic) .p-treenode-children {
   position: relative;
-  padding-left: 18px !important;
   margin-left: 8px;
 }
 
 /* Línea vertical punteada estilo Windows Explorer */
-.sidebar-tree.tree-theme-explorer .p-treenode-children::before {
-  content: '' !important;
-  display: block !important;
+.sidebar-tree:is(.tree-theme-explorer, .tree-theme-windowsClassic) .p-treenode-children::before {
+  content: '';
   position: absolute;
   left: 0;
   top: 0;
   bottom: 10px;
-  width: 0 !important;
-  height: auto !important;
-  background: none !important;
-  border: none !important;
-  border-left: 1px dotted var(--tree-line-color) !important;
+  width: 0;
+  border-left: 1px dotted var(--tree-line-color);
   opacity: var(--tree-line-opacity);
   pointer-events: none;
 }
 
-/* Línea horizontal punteada hacia cada nodo */
-.sidebar-tree.tree-theme-explorer .p-treenode-children>.p-treenode>.p-treenode-content {
-  position: relative;
-}
-
-.sidebar-tree.tree-theme-explorer .p-treenode-children>.p-treenode>.p-treenode-content::before {
-  content: '' !important;
-  display: block !important;
+.sidebar-tree:is(.tree-theme-explorer, .tree-theme-windowsClassic) .p-treenode-children>.p-treenode>.p-treenode-content::before {
+  content: '';
   position: absolute;
   left: -18px;
   top: 50%;
-  width: 10px !important;
-  height: 0 !important;
-  background: none !important;
-  border: none !important;
-  border-top: 1px dotted var(--tree-line-color) !important;
+  width: 10px;
+  height: 0;
+  border-top: 1px dotted var(--tree-line-color);
   opacity: var(--tree-line-opacity);
   pointer-events: none;
-}
-
-.sidebar-tree.tree-theme-explorer .p-treenode-content:hover {
-  background: var(--ui-sidebar-hover) !important;
 }
 
 .sidebar-tree.tree-theme-explorer .p-tree-toggler {
@@ -1637,7 +1114,6 @@
 }
 
 .sidebar-tree.tree-theme-explorer .p-tree-toggler-icon {
-  color: var(--ui-sidebar-text) !important;
   opacity: 0.9;
   font-size: 0.7em;
   font-weight: bold;
@@ -1648,129 +1124,7 @@
   opacity: 1;
 }
 
-/* Ajustar el espaciado de los nodos */
-.sidebar-tree.tree-theme-explorer .p-treenode {
-  margin-bottom: 1px;
-}
-
-.sidebar-tree.tree-theme-explorer .p-treenode-content {
-  min-height: 22px;
-  line-height: 22px;
-  display: flex;
-  align-items: center;
-}
-
-/* ═══════════════════════════════════════════════════════════════════════════════
-   PREVIEW: TEMA EXPLORER
-   ═══════════════════════════════════════════════════════════════════════════════ */
-
-.tree-preview-container.tree-theme-explorer {
-  --preview-line-color: var(--ui-sidebar-text, rgba(255, 255, 255, 0.5));
-}
-
-.tree-preview-container.tree-theme-explorer .tree-preview-connector {
-  display: none;
-}
-
-.tree-preview-container.tree-theme-explorer .tree-preview-children {
-  position: relative;
-  margin-left: 8px;
-  padding-left: 18px;
-}
-
-.tree-preview-container.tree-theme-explorer .tree-preview-children::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 2px;
-  bottom: 12px;
-  border-left: 1px dotted var(--preview-line-color);
-  opacity: 0.4;
-}
-
-.tree-preview-container.tree-theme-explorer .tree-preview-child {
-  position: relative;
-}
-
-.tree-preview-container.tree-theme-explorer .tree-preview-child::before {
-  content: '';
-  position: absolute;
-  left: -18px;
-  top: 50%;
-  width: 10px;
-  border-top: 1px dotted var(--preview-line-color);
-  opacity: 0.4;
-}
-
-/* ═══════════════════════════════════════════════════════════════════════════════
-   TEMA: WINDOWS CLASSIC (Windows Clásico)
-   Cuadros con + y - exactamente como en Windows Explorer clásico
-   ═══════════════════════════════════════════════════════════════════════════════ */
-
-.sidebar-tree.tree-theme-windowsClassic {
-  --tree-indent: 18px;
-  --tree-line-color: var(--ui-sidebar-text, rgba(255, 255, 255, 0.8));
-  --tree-line-opacity: 0.4;
-  --tree-node-spacing: 0px;
-  --tree-border-radius: 0px;
-}
-
-.sidebar-tree.tree-theme-windowsClassic .tree-connector {
-  display: none !important;
-}
-
-.sidebar-tree.tree-theme-windowsClassic .p-treenode-content {
-  border-radius: 0;
-  padding-left: 4px;
-  transition: background 0.15s ease;
-}
-
-.sidebar-tree.tree-theme-windowsClassic .p-treenode-children {
-  position: relative;
-  padding-left: 18px !important;
-  margin-left: 8px;
-}
-
-/* Línea vertical punteada estilo Windows Explorer */
-.sidebar-tree.tree-theme-windowsClassic .p-treenode-children::before {
-  content: '' !important;
-  display: block !important;
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 10px;
-  width: 0 !important;
-  height: auto !important;
-  background: none !important;
-  border: none !important;
-  border-left: 1px dotted var(--tree-line-color) !important;
-  opacity: var(--tree-line-opacity);
-  pointer-events: none;
-}
-
-/* Línea horizontal punteada hacia cada nodo */
-.sidebar-tree.tree-theme-windowsClassic .p-treenode-children>.p-treenode>.p-treenode-content {
-  position: relative;
-}
-
-.sidebar-tree.tree-theme-windowsClassic .p-treenode-children>.p-treenode>.p-treenode-content::before {
-  content: '' !important;
-  display: block !important;
-  position: absolute;
-  left: -18px;
-  top: 50%;
-  width: 10px !important;
-  height: 0 !important;
-  background: none !important;
-  border: none !important;
-  border-top: 1px dotted var(--tree-line-color) !important;
-  opacity: var(--tree-line-opacity);
-  pointer-events: none;
-}
-
-.sidebar-tree.tree-theme-windowsClassic .p-treenode-content:hover {
-  background: var(--ui-sidebar-hover) !important;
-}
+/* TEMA: WINDOWS CLASSIC (Windows Clásico) Cuadros con + y - exactamente como en Windows Explorer clásico */
 
 /* Cuadro con borde para el toggler - estilo Windows Explorer / mRemoteNG (9×9)
    Colores vía variables del tema UI; +/− dibujados con trazos CSS (centrado perfecto) */
@@ -1867,47 +1221,7 @@
   display: none !important;
 }
 
-/* Ajustar el espaciado de los nodos */
-.sidebar-tree.tree-theme-windowsClassic .p-treenode {
-  margin-bottom: 1px;
-}
-
-.sidebar-tree.tree-theme-windowsClassic .p-treenode-content {
-  min-height: 22px;
-  line-height: 22px;
-  display: flex;
-  align-items: center;
-}
-
-/* PREVIEW: TEMA WINDOWS CLASSIC */
-.tree-preview-container.tree-theme-windowsClassic {
-  --preview-line-color: var(--ui-sidebar-text, rgba(255, 255, 255, 0.5));
-  --preview-indent: 18px;
-}
-
-.tree-preview-container.tree-theme-windowsClassic .tree-preview-children::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 2px;
-  bottom: 12px;
-  border-left: 1px dotted var(--preview-line-color);
-  opacity: 0.4;
-}
-
-.tree-preview-container.tree-theme-windowsClassic .tree-preview-child::before {
-  content: '';
-  position: absolute;
-  left: -18px;
-  top: 50%;
-  width: 10px;
-  border-top: 1px dotted var(--preview-line-color);
-  opacity: 0.4;
-}
-
-/* ═══════════════════════════════════════════════════════════════════════════════
-   ANIMACIONES
-   ═══════════════════════════════════════════════════════════════════════════════ */
+/* ANIMACIONES */
 
 /* Transición suave al cambiar de tema */
 .sidebar-tree[data-tree-theme] {
@@ -1919,35 +1233,19 @@
 }
 
 .sidebar-tree[data-tree-theme] .p-treenode-children::before {
-  transition: opacity 0.2s ease;
+  transition: opacity var(--nt-duration-base) var(--nt-ease-standard);
 }
 
-
-/* ═══════════════════════════════════════════════════════════════════════════════
-   ALINEACIÓN DINÁMICA BASADA EN TAMAÑO DE ICONO
-   Estas reglas tienen la máxima prioridad y sobrescriben los valores fijos
-   de cada tema (compact, connected-compact, etc.) usando la CSS custom
-   property --sidebar-icon-size inyectada desde Sidebar.js
-   ═══════════════════════════════════════════════════════════════════════════════ */
+/* Alturas por defecto según el tamaño de icono elegido en Sidebar. */
 
 .sidebar-tree {
   --_row-h: var(--sidebar-row-min-h, calc(var(--sidebar-icon-size, 20px) + 2px));
 }
 
-.sidebar-tree .p-treenode {
-  margin-bottom: 0 !important;
-}
-
 /* Fila compacta unificada (carpetas y conexiones) */
 .sidebar-tree .p-treenode-content {
-  min-height: var(--_row-h) !important;
   max-height: var(--_row-h) !important;
   line-height: 1.2 !important;
-  display: flex !important;
-  align-items: center !important;
-  box-sizing: border-box;
-  padding-top: var(--sidebar-row-pad-y, 0px) !important;
-  padding-bottom: var(--sidebar-row-pad-y, 0px) !important;
 }
 
 /* Toggler: altura del icono, no de toda la fila (evita filas de carpeta más altas) */
@@ -1968,101 +1266,34 @@
   font-size: calc(max(8px, var(--sidebar-icon-size, 20px) * 0.5)) !important;
 }
 
-/* ═══════════════════════════════════════════════════════════════════════════════
-   FULL-BLEED ROW HIGHLIGHT (::after) — mantiene indentación en .p-treenode-children
-   Extiende el fondo hacia la izquierda según profundidad de anidación.
-   ═══════════════════════════════════════════════════════════════════════════════ */
-
-.sidebar-tree .p-treenode-children>.p-treenode>.p-treenode-content::after {
-  left: calc(-1 * var(--tree-indent));
+/* El ul calcula la sangría siguiente y el li la hereda ya resuelta.
+   Dos variables evitan referencias circulares y el límite de 12 niveles. */
+.sidebar-tree .p-treenode-children {
+  --child-offset: calc(var(--row-offset, 0px) - var(--tree-indent));
 }
 
-.sidebar-tree .p-treenode-children .p-treenode-children>.p-treenode>.p-treenode-content::after {
-  left: calc(-2 * var(--tree-indent));
+.sidebar-tree .p-treenode-children > .p-treenode {
+  --row-offset: var(--child-offset);
 }
 
-.sidebar-tree .p-treenode-children .p-treenode-children .p-treenode-children>.p-treenode>.p-treenode-content::after {
-  left: calc(-3 * var(--tree-indent));
+.sidebar-tree .p-treenode-children > .p-treenode > .p-treenode-content::after {
+  left: var(--row-offset);
 }
 
-.sidebar-tree .p-treenode-children .p-treenode-children .p-treenode-children .p-treenode-children>.p-treenode>.p-treenode-content::after {
-  left: calc(-4 * var(--tree-indent));
+/* Los temas no deben tapar la selección ni el foco de teclado de PrimeReact. */
+.sidebar-tree .p-treenode:focus-visible > .p-treenode-content::after,
+.sidebar-tree .p-treenode-content:focus-visible::after {
+  outline: 2px solid var(--nt-color-accent);
+  outline-offset: -2px;
 }
 
-.sidebar-tree .p-treenode-children .p-treenode-children .p-treenode-children .p-treenode-children .p-treenode-children>.p-treenode>.p-treenode-content::after {
-  left: calc(-5 * var(--tree-indent));
-}
-
-.sidebar-tree .p-treenode-children .p-treenode-children .p-treenode-children .p-treenode-children .p-treenode-children .p-treenode-children>.p-treenode>.p-treenode-content::after {
-  left: calc(-6 * var(--tree-indent));
-}
-
-.sidebar-tree .p-treenode-children .p-treenode-children .p-treenode-children .p-treenode-children .p-treenode-children .p-treenode-children .p-treenode-children>.p-treenode>.p-treenode-content::after {
-  left: calc(-7 * var(--tree-indent));
-}
-
-.sidebar-tree .p-treenode-children .p-treenode-children .p-treenode-children .p-treenode-children .p-treenode-children .p-treenode-children .p-treenode-children .p-treenode-children>.p-treenode>.p-treenode-content::after {
-  left: calc(-8 * var(--tree-indent));
-}
-
-.sidebar-tree .p-treenode-children .p-treenode-children .p-treenode-children .p-treenode-children .p-treenode-children .p-treenode-children .p-treenode-children .p-treenode-children .p-treenode-children>.p-treenode>.p-treenode-content::after {
-  left: calc(-9 * var(--tree-indent));
-}
-
-.sidebar-tree .p-treenode-children .p-treenode-children .p-treenode-children .p-treenode-children .p-treenode-children .p-treenode-children .p-treenode-children .p-treenode-children .p-treenode-children .p-treenode-children>.p-treenode>.p-treenode-content::after {
-  left: calc(-10 * var(--tree-indent));
-}
-
-.sidebar-tree .p-treenode-children .p-treenode-children .p-treenode-children .p-treenode-children .p-treenode-children .p-treenode-children .p-treenode-children .p-treenode-children .p-treenode-children .p-treenode-children .p-treenode-children>.p-treenode>.p-treenode-content::after {
-  left: calc(-11 * var(--tree-indent));
-}
-
-.sidebar-tree .p-treenode-children .p-treenode-children .p-treenode-children .p-treenode-children .p-treenode-children .p-treenode-children .p-treenode-children .p-treenode-children .p-treenode-children .p-treenode-children .p-treenode-children .p-treenode-children>.p-treenode>.p-treenode-content::after {
-  left: calc(-12 * var(--tree-indent));
-}
-
-/* Los temas pintan :hover en la fila; el highlight va en ::after */
-.sidebar-tree[class*="tree-theme-"] .p-treenode-content:hover,
-.sidebar-tree[class*="tree-theme-"] .p-treenode-content.p-highlight {
-  background: transparent !important;
-  border-radius: 0 !important;
-}
-
-.sidebar-tree[class*="tree-theme-"] .p-treenode-content:hover::after {
-  background: var(--ui-sidebar-hover) !important;
-  border-radius: 0 !important;
-}
-
-.sidebar-tree[class*="tree-theme-"] .p-treenode-content.p-highlight::after,
-.sidebar-tree[class*="tree-theme-"] .p-treenode-content.p-highlight:hover::after {
-  background: var(--ui-sidebar-selected) !important;
-  border-radius: 0 !important;
-}
-
+/* El fondo de selección lo pinta sidebar.css en ::after. */
 .sidebar-tree .p-tree-container,
-.sidebar-tree .p-treenode,
-.sidebar-tree .p-treenode-content {
+.sidebar-tree .p-treenode {
   overflow: visible !important;
 }
 
-/* Sin caja de hover en la flecha ▶: solo el highlight de la fila (::after) */
-.sidebar-tree .p-tree-toggler,
-.sidebar-tree .p-tree-toggler:hover,
-.sidebar-tree .p-tree-toggler:focus,
-.sidebar-tree .p-tree-toggler:focus:hover,
-.sidebar-tree .p-tree-toggler:active,
-.sidebar-tree .p-treenode-content:hover .p-tree-toggler,
-.sidebar-tree .p-treenode-content:hover .p-tree-toggler:hover,
-.sidebar-tree[class*="tree-theme-"] .p-tree-toggler:hover {
-  background: transparent !important;
-  border: none !important;
-  box-shadow: none !important;
-}
-
-/* ═══════════════════════════════════════════════════════════════════════════════
-   TEMA: PROTOCOLOS
-   Líneas en codo, badge de protocolo, recuento y host
-   ═══════════════════════════════════════════════════════════════════════════════ */
+/* TEMA: PROTOCOLOS Líneas en codo, badge de protocolo, recuento y host */
 
 .sidebar-tree.tree-theme-protocol {
   /* Indent mayor: si una carpeta expandida tiene hermanos debajo, el tronco
@@ -2095,7 +1326,6 @@
 }
 
 .sidebar-tree.tree-theme-protocol .p-treenode-content {
-  position: relative;
   height: var(--protocol-row-h) !important;
   min-height: var(--protocol-row-h) !important;
   max-height: var(--protocol-row-h) !important;
@@ -2105,7 +1335,6 @@
 
 .sidebar-tree.tree-theme-protocol .p-treenode-children {
   position: relative;
-  padding-left: var(--tree-indent) !important;
   margin-left: var(--tree-margin-left);
   overflow: visible !important;
 }
@@ -2150,28 +1379,21 @@
  * height 50% del content (fila), no del subárbol.
  */
 .sidebar-tree.tree-theme-protocol .p-treenode-children > .p-treenode > .p-treenode-content::before {
-  content: '' !important;
-  display: block !important;
+  content: '';
   position: absolute;
   left: calc(var(--tree-indent) * -1);
   top: 0;
-  width: var(--tree-hline-w) !important;
-  height: calc(var(--protocol-row-h) / 2) !important;
-  margin: 0 !important;
-  padding: 0 !important;
+  width: var(--tree-hline-w);
+  height: calc(var(--protocol-row-h) / 2);
+  margin: 0;
+  padding: 0;
   box-sizing: border-box;
-  background: none !important;
-  background-image: none !important;
-  border: none !important;
-  border-left: var(--tree-line-w) solid var(--tree-line-color) !important;
-  border-bottom: var(--tree-line-w) solid var(--tree-line-color) !important;
+  border-left: var(--tree-line-w) solid var(--tree-line-color);
+  border-bottom: var(--tree-line-w) solid var(--tree-line-color);
   border-bottom-left-radius: var(--tree-line-radius);
-  -webkit-mask-image: none;
-  mask-image: none;
   opacity: 1;
   pointer-events: none;
   z-index: 1;
-  transform: none;
 }
 
 .sidebar-tree.tree-theme-protocol .p-treenode-leaf > .p-treenode-content > .p-tree-toggler {
@@ -2414,10 +1636,6 @@
   font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   font-size: 12px;
   line-height: 1.45;
-}
-
-.tree-preview-container.tree-theme-protocol .tree-preview-connector {
-  display: none;
 }
 
 .tree-preview-container.tree-theme-protocol .tree-preview-children {

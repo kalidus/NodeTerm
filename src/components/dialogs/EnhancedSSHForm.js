@@ -5,6 +5,7 @@ import { InputTextarea } from 'primereact/inputtextarea';
 import { InputSwitch } from 'primereact/inputswitch';
 import { TerminalOptionHelp } from '../TerminalOptionHelp';
 import { useTranslation } from '../../i18n/hooks/useTranslation';
+import '../../styles/components/connection-terminal-form.css';
 
 function deriveSSHAuthMethod(nodeData) {
   if (!nodeData) return 'password';

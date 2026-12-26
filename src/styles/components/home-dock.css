@@ -260,34 +260,6 @@
   padding-top: 2px;
 }
 
-/* Compat: variantes compactas reutilizan el tile */
-.home-dock-btn {
-  width: 100%;
-  min-height: 62px;
-  border: 1px solid transparent;
-  border-radius: 10px;
-  background: transparent;
-  color: var(--ui-sidebar-text, #cfd8dc);
-  cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 8px 4px;
-  position: relative;
-}
-
-.home-dock-btn-label {
-  font-size: 0.65rem;
-  line-height: 1.2;
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: var(--ui-sidebar-text, #cfd8dc);
-}
-
 .home-dock-stats-overlay {
   position: fixed;
   inset: 0;

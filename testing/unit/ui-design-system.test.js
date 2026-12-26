@@ -2,6 +2,7 @@ const { describe, it } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const postcss = require('postcss');
 
 const ROOT = path.resolve(__dirname, '../..');
 
@@ -95,7 +96,7 @@ describe('Salvaguardas del sistema de diseño UI (--nt-*)', () => {
     assert.match(tokensCss, /@media\s*\(prefers-reduced-motion:\s*reduce\)/);
   });
 
-  it('todos los temas UI definen claves obligatorias y los destacados cumplen contraste AA', async () => {
+  it('los temas UI definen la paleta y cumplen AA en barras y diálogos con colores sólidos', async () => {
     const { uiThemes } = await import('../../src/themes/ui-themes.js');
     const requiredKeys = [
       'sidebarBackground',
@@ -116,16 +117,8 @@ describe('Salvaguardas del sistema de diseño UI (--nt-*)', () => {
       }
     }
 
-    const featured = [
-      'Dark',
-      'Nord',
-      'Dracula',
-      'Solarized Dark',
-      'Light'
-    ];
-    for (const name of featured) {
+    for (const name of themeNames) {
       const theme = uiThemes[name];
-      if (!theme) continue;
       const sbRatio = contrastRatio(theme.colors.sidebarText, theme.colors.sidebarBackground);
       const dlgRatio = contrastRatio(theme.colors.dialogText, theme.colors.dialogBackground);
       if (sbRatio !== null) {
@@ -161,6 +154,10 @@ describe('Salvaguardas del sistema de diseño UI (--nt-*)', () => {
       'open-webui.css',
       'anything-llm.css',
       'agent-zero.css',
+      'export-import-dialogs.css',
+      'update-notification.css',
+      'connections-layouts.css',
+      'password-vault-layouts.css',
       'libre-chat.css',
       'main.css'
     ];
@@ -215,31 +212,67 @@ describe('Salvaguardas del sistema de diseño UI (--nt-*)', () => {
     }
   });
 
-  it('ninguna hoja CSS usa transition: all y el presupuesto global de deuda CSS no retrocede', () => {
+  it('las fuentes diferidas no vuelven a registrar las caras de arranque', () => {
+    const faces = new Set();
+    for (const file of ['fonts-core.css', 'fonts.css']) {
+      const css = fs.readFileSync(path.join(ROOT, 'src/styles', file), 'utf8');
+      const previous = faces.size;
+      postcss.parse(css).walkAtRules('font-face', (rule) => {
+        const key = rule.nodes.filter(n => n.type === 'decl').map(n => `${n.prop}:${n.value}`).sort().join(';');
+        assert.ok(!faces.has(key), `Cara repetida en ${file}: ${key}`);
+        faces.add(key);
+      });
+      assert.ok(faces.size > previous, `Faltan fuentes en ${file}`);
+    }
+  });
+
+  it('el selector rápido y el CSS aplicado usan el catálogo completo de pestañas', async (t) => {
+    const { tabThemes, getTabThemeList, getTabThemePreview, applyTabTheme } =
+      await import('../../src/utils/tabThemeLoader.js');
+    const list = getTabThemeList();
+    assert.deepEqual(list.map(item => item.id).sort(), Object.keys(tabThemes).sort());
+    for (const id of ['nord', 'diamond', 'crystal', 'inkDrop', 'morphing', 'flatPills', 'hueShift']) {
+      assert.ok(Object.hasOwn(tabThemes, id), `Se perdió el tema ${id}`);
+    }
+
+    const previous = global.document;
+    t.after(() => {
+      if (previous === undefined) delete global.document;
+      else global.document = previous;
+    });
+    const element = {};
+    global.document = { getElementById: () => element, head: { appendChild() {} } };
+    for (const { id, name, preview } of list) {
+      assert.ok(name && tabThemes[id].description && preview.background, id);
+      assert.deepEqual(preview, getTabThemePreview(id));
+      applyTabTheme(id);
+      const css = postcss.parse(element.textContent);
+      const vars = {};
+      css.walkRules(':root', rule => rule.walkDecls(d => { vars[d.prop] = d.value; }));
+      assert.deepEqual(vars, tabThemes[id].styles, `Variables del tema ${id}`);
+    }
+    applyTabTheme('default');
+    assert.doesNotMatch(element.textContent, /--ui-tab-bg\s*:/);
+  });
+
+  it('el CSS propio respeta los límites de declaraciones y prioridad sin depender del formateo', () => {
     const cssFiles = walkFiles(path.join(ROOT, 'src/styles'), ['.css']);
-    let totalLines = 0;
+    let declarations = 0;
     let totalImportant = 0;
 
     for (const file of cssFiles) {
+      if (['fonts.css', 'fonts-core.css'].includes(path.basename(file))) continue;
       const raw = fs.readFileSync(file, 'utf8');
-      totalLines += raw.split('\n').length;
-      const stripped = raw.replace(/\/\*[\s\S]*?\*\//g, '');
-      const transitionAllMatch = stripped.match(/transition:\s*all\b/);
-      assert.strictEqual(
-        transitionAllMatch,
-        null,
-        `Uso prohibido de "transition: all" detectado en ${path.relative(ROOT, file)}`
-      );
-      totalImportant += (stripped.match(/!important/g) || []).length;
+      postcss.parse(raw, { from: file }).walkDecls(decl => {
+        declarations++;
+        if (decl.important) totalImportant++;
+        if (decl.prop === 'transition') {
+          assert.doesNotMatch(decl.value, /\ball\b/, `transition: all en ${path.relative(ROOT, file)}`);
+        }
+      });
     }
 
-    assert.ok(
-      totalLines <= 50500,
-      `El volumen total de src/styles/ (${totalLines} líneas) supera el presupuesto máximo (50500)`
-    );
-    assert.ok(
-      totalImportant <= 3850,
-      `El número total de !important en src/styles/ (${totalImportant}) supera el presupuesto máximo (3850)`
-    );
+    assert.ok(declarations <= 24000, `Exceso de declaraciones CSS: ${declarations}`);
+    assert.ok(totalImportant <= 2800, `Exceso de !important: ${totalImportant}`);
   });
 });

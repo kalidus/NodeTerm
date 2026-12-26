@@ -80,6 +80,8 @@ import {
   loadVaultDomainTree
 } from '../utils/extraDomainVaults';
 import ExtraVaultUnlockDialog from './vault/ExtraVaultUnlockDialog';
+import '../styles/components/unlock-screen.css';
+import '../styles/pages/dashboard.css';
 import CreateExtraVaultDialog from './vault/CreateExtraVaultDialog';
 import {
   getConnectionSearchShortcut,
@@ -90,8 +92,6 @@ import {
   insertNodesIntoVaultTree,
   buildVaultFolderOptions
 } from '../utils/importIntoVaultTree';
-// import '../assets/form-fixes.css';
-import '../styles/layout/sidebar.css';
 import connectionStore, { recordRecent, toggleFavorite, addGroupToFavorites, removeGroupFromFavorites, isGroupFavorite, recordRecentPassword, helpers as connectionHelpers } from '../utils/connectionStore';
 import {
   loadDocumentTree,
@@ -284,6 +284,14 @@ const App = () => {
         ]);
         if (typeof statusBarThemeManager.loadSavedTheme === 'function') {
           statusBarThemeManager.loadSavedTheme();
+        }
+        const { whenLayoutCssReady } = await import('../utils/appearanceLayout');
+        const { loadAnimatedThemesCss, themeNeedsAnimationCss } = await import('../utils/deferredAppStyles');
+        await whenLayoutCssReady();
+        const activeTheme = themeManager.getCurrentTheme();
+        if (themeNeedsAnimationCss(activeTheme)) {
+          await loadAnimatedThemesCss();
+          themeManager.applyAnimations(activeTheme);
         }
         if (document.body) document.body.classList.remove('theme-transitioning');
       } catch (err) {

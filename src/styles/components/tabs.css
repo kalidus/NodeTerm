@@ -6,8 +6,22 @@
 :root {
   --tab-bar-height: 34px;
 }
-:root[data-tab-layout="compact"]        { --tab-bar-height: 26px; }
-:root[data-tab-layout="spacious"]       { --tab-bar-height: 36px; }
+:root[data-tab-layout="compact"] {
+  --tab-bar-height: 26px;
+  --layout-tab-min: 102px;
+  --layout-tab-max: 180px;
+  --layout-tab-home: 36px;
+  --layout-tab-padding: 0.4rem;
+  --layout-tab-font: 0.72rem;
+}
+:root[data-tab-layout="spacious"] {
+  --tab-bar-height: 36px;
+  --layout-tab-min: 132px;
+  --layout-tab-max: 240px;
+  --layout-tab-home: 48px;
+  --layout-tab-padding: 0.7rem;
+  --layout-tab-font: 0.82rem;
+}
 :root[data-tab-layout="vscode"]         { --tab-bar-height: 28px; }
 :root[data-tab-layout="browser"]        { --tab-bar-height: 34px; }
 :root[data-tab-layout="classicBrowser"] { --tab-bar-height: 32px; }
@@ -44,7 +58,6 @@
   background: var(--ui-tab-bar-bg, var(--ui-content-bg)) !important;
   border-bottom: 1px solid var(--ui-tab-border, var(--nt-color-border)) !important;
   scrollbar-width: none !important;
-  -ms-overflow-style: none !important;
 }
 
 .p-tabview .p-tabview-nav::-webkit-scrollbar,
@@ -52,8 +65,6 @@
 .p-tabview .p-tabview-nav::-webkit-scrollbar-thumb,
 .p-tabview .p-tabview-nav::-webkit-scrollbar-corner {
   display: none !important;
-  width: 0 !important;
-  height: 0 !important;
 }
 
 .p-tabview .p-tabview-nav li {
@@ -221,7 +232,6 @@
   overflow-x: auto;
   overflow-y: hidden;
   scrollbar-width: none;
-  -ms-overflow-style: none;
   gap: inherit;
 }
 
@@ -241,7 +251,7 @@
   margin: 0 2px;
   padding: 0;
   border: none;
-  border-radius: 6px;
+  border-radius: var(--nt-radius-md);
   background: transparent;
   color: var(--ui-tabgroup-text, var(--ui-tab-text, var(--nt-color-text-muted)));
   cursor: pointer;
@@ -336,7 +346,7 @@
   padding: 0;
   justify-content: center;
   flex: 0 0 40px;
-  border-radius: 6px;
+  border-radius: var(--nt-radius-md);
   border: 1px solid var(--ui-tab-border, var(--nt-color-border-strong));
   background: var(--home-tab-theme-bg, var(--ui-tab-bg, var(--nt-color-surface-1)));
 }
@@ -392,7 +402,7 @@
   background: color-mix(in srgb, var(--primary-color, var(--nt-color-accent)) 28%, transparent);
   color: var(--ui-tab-active-text, var(--nt-color-text));
   font-size: 0.65rem;
-  font-weight: 600;
+  font-weight: var(--nt-weight-semibold);
   line-height: 1;
 }
 
@@ -432,20 +442,21 @@
    Variantes de Layout de Pestañas y Grupos (Unificadas)
    ========================================================================== */
 
-/* --- Compact --- */
-:root[data-tab-layout="compact"] :is(.p-tabview .p-tabview-nav li, .group-tab-item, .group-pill) {
-  min-width: 102px !important;
-  max-width: 180px !important;
+/* Compact y Spacious comparten geometría. Las dimensiones prevalecen
+   sobre el marco, PrimeReact y los estilos en línea de cada pestaña. */
+:root:is([data-tab-layout="compact"], [data-tab-layout="spacious"]) :is(.p-tabview .p-tabview-nav li, .group-tab-item, .group-pill) {
+  min-width: var(--layout-tab-min) !important;
+  max-width: var(--layout-tab-max) !important;
 }
-:root[data-tab-layout="compact"] :is(.p-tabview .p-tabview-nav li .p-tabview-nav-link, .group-tab-item, .group-pill) {
-  padding: 0 0.4rem !important;
-  font-size: 0.72rem !important;
+:root:is([data-tab-layout="compact"], [data-tab-layout="spacious"]) :is(.p-tabview .p-tabview-nav li .p-tabview-nav-link, .group-tab-item, .group-pill) {
+  padding: 0 var(--layout-tab-padding) !important;
+  font-size: var(--layout-tab-font) !important;
 }
-:root[data-tab-layout="compact"] :is(.p-tabview .p-tabview-nav li.home-tab, .group-tab-item--home, .group-pill--home) {
-  width: 36px !important;
-  min-width: 36px !important;
-  max-width: 36px !important;
-  flex: 0 0 36px !important;
+:root:is([data-tab-layout="compact"], [data-tab-layout="spacious"]) :is(.p-tabview .p-tabview-nav li.home-tab, .group-tab-item--home, .group-pill--home) {
+  width: var(--layout-tab-home) !important;
+  min-width: var(--layout-tab-home) !important;
+  max-width: var(--layout-tab-home) !important;
+  flex: 0 0 var(--layout-tab-home) !important;
   padding: 0 !important;
 }
 :root[data-tab-layout="compact"] .group-tab-item__badge {
@@ -457,21 +468,6 @@
 /* --- Spacious --- */
 :root[data-tab-layout="spacious"] .p-tabview .p-tabview-nav li {
   margin-right: 3px !important;
-}
-:root[data-tab-layout="spacious"] :is(.p-tabview .p-tabview-nav li, .group-tab-item, .group-pill) {
-  min-width: 132px !important;
-  max-width: 240px !important;
-}
-:root[data-tab-layout="spacious"] :is(.p-tabview .p-tabview-nav li .p-tabview-nav-link, .group-tab-item, .group-pill) {
-  padding: 0 0.7rem !important;
-  font-size: 0.82rem !important;
-}
-:root[data-tab-layout="spacious"] :is(.p-tabview .p-tabview-nav li.home-tab, .group-tab-item--home, .group-pill--home) {
-  width: 48px !important;
-  min-width: 48px !important;
-  max-width: 48px !important;
-  flex: 0 0 48px !important;
-  padding: 0 !important;
 }
 
 /* --- Underline --- */
@@ -538,7 +534,7 @@
   height: var(--tab-bar-height, 28px) !important;
   min-height: var(--tab-bar-height, 28px) !important;
   max-height: var(--tab-bar-height, 28px) !important;
-  gap: 0 !important;
+  gap: 0;
   padding: 0 !important;
   border-bottom: 0 !important;
 }
@@ -601,7 +597,7 @@
   border: 1px dashed var(--ui-tab-border, var(--nt-color-border-strong)) !important;
   box-shadow: none !important;
   font-family: var(--nt-font-mono) !important;
-  letter-spacing: 0.2px !important;
+  letter-spacing: 0.2px;
 }
 
 /* --- Arc Pills --- */
@@ -622,7 +618,7 @@
   background: var(--ui-tab-bar-bg, var(--nt-color-surface-sidebar)) !important;
   border-bottom: none !important;
   padding: 5px 6px 0 4px !important;
-  box-sizing: border-box !important;
+  box-sizing: border-box;
   overflow: visible !important;
   align-items: stretch !important;
 }
@@ -634,8 +630,8 @@
   border-top: none !important;
 }
 :root[data-tab-layout="chrome"] .p-tabview .p-tabview-nav::after {
-  content: "" !important;
-  position: absolute !important;
+  content: "";
+  position: absolute;
   bottom: 0;
   left: 0;
   right: 0;
@@ -705,12 +701,10 @@
 }
 :root[data-tab-layout="chrome"] .p-tabview .p-tabview-nav li.p-highlight .p-tabview-nav-link::before {
   left: -8px;
-  -webkit-mask-image: radial-gradient(circle at 0 0, transparent 7.5px, #000 8px);
   mask-image: radial-gradient(circle at 0 0, transparent 7.5px, #000 8px);
 }
 :root[data-tab-layout="chrome"] .p-tabview .p-tabview-nav li.p-highlight .p-tabview-nav-link::after {
   right: -8px;
-  -webkit-mask-image: radial-gradient(circle at 100% 0, transparent 7.5px, #000 8px);
   mask-image: radial-gradient(circle at 100% 0, transparent 7.5px, #000 8px);
 }
 :root[data-tab-layout="chrome"] .p-tabview .p-tabview-nav li .close-tab-btn {
@@ -841,7 +835,6 @@
   border-bottom: 1px solid var(--terminal-tab-border, rgba(255, 255, 255, 0.05));
   padding: 0 4px;
   backdrop-filter: blur(12px) saturate(180%);
-  -webkit-backdrop-filter: blur(12px) saturate(180%);
   overflow: hidden;
   position: relative;
   z-index: 10;
@@ -945,7 +938,7 @@
   border: 1px solid var(--ui-dialog-border, rgba(0, 242, 255, 0.28)) !important;
   box-shadow: var(--nt-shadow-3) !important;
   padding: 0 !important;
-  border-radius: 10px !important;
+  border-radius: var(--nt-radius-lg) !important;
 }
 .cyber-terminal-menu::before,
 .cyber-terminal-menu::after {
@@ -1008,7 +1001,7 @@
   color: var(--ui-context-text, var(--nt-color-text));
   background-color: var(--ui-content-bg, var(--nt-color-surface-dialog));
   border: 1px solid var(--ui-context-border, var(--nt-color-border-strong));
-  border-radius: 4px;
+  border-radius: var(--nt-radius-sm);
   outline: none;
   cursor: pointer;
   appearance: none;
@@ -1054,7 +1047,7 @@
   background: var(--nt-color-surface-1);
   border: 1px solid var(--nt-color-border);
   padding: 10px 12px;
-  border-radius: 6px;
+  border-radius: var(--nt-radius-md);
   cursor: pointer;
   transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
   display: flex;
@@ -1139,7 +1132,7 @@
   border: 1px solid color-mix(in srgb, var(--terminal-tab-accent, var(--nt-color-accent)) 32%, transparent);
   background: color-mix(in srgb, var(--terminal-tab-accent, var(--nt-color-accent)) 10%, transparent);
   color: var(--terminal-tab-accent, var(--nt-color-accent));
-  border-radius: 4px;
+  border-radius: var(--nt-radius-sm);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1182,7 +1175,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 4px;
+  border-radius: var(--nt-radius-sm);
   background: color-mix(in srgb, var(--action-color, var(--terminal-tab-accent, var(--nt-color-accent))) 12%, transparent);
   border: 1px solid color-mix(in srgb, var(--action-color, var(--terminal-tab-accent, var(--nt-color-accent))) 28%, transparent);
   color: var(--action-color, var(--terminal-tab-accent, var(--nt-color-accent)));
@@ -1222,7 +1215,7 @@
   margin-top: 8px;
   padding: 8px;
   border: 1px solid var(--nt-color-border);
-  border-radius: 6px;
+  border-radius: var(--nt-radius-md);
   background: var(--nt-color-surface-1);
 }
 
@@ -1245,7 +1238,7 @@
   color: inherit;
   min-height: 30px;
   padding: 5px 8px;
-  border-radius: 4px;
+  border-radius: var(--nt-radius-sm);
   display: flex;
   align-items: center;
   gap: 8px;
@@ -1302,7 +1295,7 @@
 
 :root[data-tab-layout="termius"] .tabs-bar-shell {
   display: flex !important;
-  flex-direction: row !important;
+  flex-direction: row;
   align-items: center !important;
   height: var(--tab-bar-height, 38px) !important;
   min-height: var(--tab-bar-height, 38px) !important;
@@ -1310,8 +1303,8 @@
   background: var(--ui-tab-bar-bg, #111420) !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.05) !important;
   padding: 0 6px !important;
-  gap: 0 !important;
-  box-sizing: border-box !important;
+  gap: 0;
+  box-sizing: border-box;
 }
 
 :root[data-tab-layout="termius"] .tabs-bar-shell .tabs-main-view-wrapper {
@@ -1344,7 +1337,7 @@
   border-bottom: none !important;
   align-items: center !important;
   padding: 0 2px !important;
-  gap: 0 !important;
+  gap: 0;
 }
 
 :root[data-tab-layout="termius"] :is(.groups-tab-bar, .groups-pill-bar) {
@@ -1356,7 +1349,7 @@
   min-height: var(--tab-bar-height, 38px) !important;
   max-height: var(--tab-bar-height, 38px) !important;
   padding: 0 2px !important;
-  gap: 6px !important;
+  gap: 6px;
   background: transparent !important;
   border-bottom: none !important;
 }
@@ -1385,7 +1378,7 @@
   background: rgba(255, 255, 255, 0.06) !important;
   border: 1px solid rgba(255, 255, 255, 0.06) !important;
   color: #94a3b8 !important;
-  font-weight: 500 !important;
+  font-weight: 500;
   box-shadow: none !important;
   align-self: center !important;
   transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
@@ -1503,7 +1496,7 @@
   min-width: 16px !important;
   min-height: 16px !important;
   font-size: 0.65rem !important;
-  border-radius: 4px !important;
+  border-radius: var(--nt-radius-sm) !important;
   opacity: 0.7;
   color: currentColor !important;
 }
@@ -1531,7 +1524,7 @@
 :root[data-tab-layout="termius"] :is(.terminal-frame .main-tab-view .p-tabview-nav-container, .main-tab-view) .local-terminal-buttons,
 :root[data-tab-layout="termius"] .local-terminal-buttons {
   margin-left: 2px !important;
-  gap: 2px !important;
+  gap: 2px;
   align-self: center !important;
 }
 :root[data-tab-layout="termius"] :is(.terminal-frame .main-tab-view .p-tabview-nav-container, .main-tab-view) .local-terminal-buttons .tab-action-button,
@@ -1542,7 +1535,7 @@
   height: 24px !important;
   min-height: 24px !important;
   max-height: 24px !important;
-  border-radius: 6px !important;
+  border-radius: var(--nt-radius-md) !important;
   border: none !important;
   background: transparent !important;
   color: #64748b !important;
@@ -1560,7 +1553,7 @@
 
 :root[data-groups-inline="1"]:not([data-tab-layout="termius"]) .tabs-bar-shell {
   display: flex !important;
-  flex-direction: row !important;
+  flex-direction: row;
   align-items: stretch !important;
   flex: 0 0 var(--tab-bar-height, 34px) !important;
   height: var(--tab-bar-height, 34px) !important;
@@ -1635,5 +1628,5 @@
 }
 
 :root[data-groups-inline="1"][data-tab-layout="chrome"] .p-tabview .p-tabview-nav::after {
-  content: none !important;
+  content: none;
 }

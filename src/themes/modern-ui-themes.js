@@ -799,11 +799,11 @@ export const modernUiThemes = {
     name: 'Modern Sage',
     colors: {
       // Sidebar
-      sidebarBackground: '#6b8e6b',
+      sidebarBackground: '#527552',
       sidebarBorder: '#7ba07b',
       sidebarText: '#f0f8f0',
-      sidebarHover: '#7ba07b',
-      sidebarSelected: '#5a7a5a',
+      sidebarHover: '#577957',
+      sidebarSelected: '#436543',
       sidebarGutter: '#7ba07b',
       
       // Menu Bar (top)
@@ -836,7 +836,7 @@ export const modernUiThemes = {
       contentBorder: '#7ba07b',
       
       // Dialogs
-      dialogBackground: '#6b8e6b',
+      dialogBackground: '#527552',
       dialogText: '#f0f8f0',
       dialogBorder: '#7ba07b',
       dialogShadow: 'rgba(0, 0, 0, 0.3)',
@@ -1113,7 +1113,7 @@ export const modernUiThemes = {
       // Sidebar
       sidebarBackground: '#4a7c7e',
       sidebarBorder: '#5a8a8c',
-      sidebarText: '#e8f4f4',
+      sidebarText: '#faffff',
       sidebarHover: '#5a8a8c',
       sidebarSelected: '#3a6b6d',
       sidebarGutter: '#5a8a8c',
@@ -1149,7 +1149,7 @@ export const modernUiThemes = {
       
       // Dialogs
       dialogBackground: '#4a7c7e',
-      dialogText: '#e8f4f4',
+      dialogText: '#faffff',
       dialogBorder: '#5a8a8c',
       dialogShadow: 'rgba(0, 0, 0, 0.3)',
       

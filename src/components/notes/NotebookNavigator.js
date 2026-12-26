@@ -8,6 +8,7 @@ import {
   notebookSpineColor,
   resolveNotebookNav
 } from './notesBrowse';
+import '../../styles/components/sidebar-browser-layouts.css';
 import '../../styles/components/notes-layouts.css';
 
 function labelMatches(label, query) {

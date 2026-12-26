@@ -65,7 +65,6 @@
     height: 100%;
     background: var(--explorer-bg, rgba(13, 17, 23, var(--ssh-monitor-opacity, 0.9)));
     backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
     border: none;
     border-left: 1px solid var(--explorer-border, #30363d);
     border-radius: 0;
@@ -199,7 +198,7 @@
     color: #8b949e;
     cursor: pointer;
     font-size: 10px;
-    font-weight: 600;
+    font-weight: var(--nt-weight-semibold);
     font-family: inherit;
     transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
     height: 22px;
@@ -240,7 +239,7 @@
     justify-content: center;
     width: 22px;
     height: 22px;
-    border-radius: 4px;
+    border-radius: var(--nt-radius-sm);
     border: 1px solid transparent;
     background: transparent;
     color: #8b949e;
@@ -284,7 +283,7 @@
     gap: 4px;
     background: rgba(48, 54, 61, 0.4);
     padding: 2px 6px;
-    border-radius: 4px;
+    border-radius: var(--nt-radius-sm);
     color: #c9d1d9;
 }
 
@@ -304,7 +303,7 @@
 .ssh-monitor-close {
     background: transparent;
     border: 1px solid #30363d;
-    border-radius: 4px;
+    border-radius: var(--nt-radius-sm);
     color: #8b949e;
     cursor: pointer;
     width: 22px;
@@ -370,7 +369,7 @@
     background: rgba(22, 27, 34, 0.98);
     backdrop-filter: blur(8px);
     border: 1px solid #30363d;
-    border-radius: 6px;
+    border-radius: var(--nt-radius-md);
     padding: 10px 12px;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.7);
     z-index: 1000;
@@ -558,7 +557,7 @@
 
 .ssh-monitor-disk-pct {
     color: #3fb950;
-    font-weight: 600;
+    font-weight: var(--nt-weight-semibold);
     width: 30px;
     text-align: right;
     flex-shrink: 0;
@@ -588,7 +587,7 @@
 .ssh-monitor-subtab-btn {
     background: rgba(33, 38, 45, 0.5);
     border: 1px solid #30363d;
-    border-radius: 6px;
+    border-radius: var(--nt-radius-md);
     color: #8b949e;
     cursor: pointer;
     padding: 4px 10px;
@@ -639,7 +638,7 @@
     padding: 4px 10px;
     background: rgba(22, 27, 34, 0.6);
     border: 1px solid #30363d;
-    border-radius: 6px;
+    border-radius: var(--nt-radius-md);
     color: #e6edf3;
     font-size: 12px;
     font-family: 'Consolas', monospace;
@@ -664,7 +663,7 @@
 .ssh-monitor-services-refresh-btn {
     background: rgba(33, 38, 45, 0.65);
     border: 1px solid #30363d;
-    border-radius: 6px;
+    border-radius: var(--nt-radius-md);
     color: #c9d1d9;
     cursor: pointer;
     font-size: 11px;
@@ -686,7 +685,7 @@
 .ssh-monitor-action-btn {
     background: rgba(33, 38, 45, 0.5);
     border: 1px solid #30363d;
-    border-radius: 4px;
+    border-radius: var(--nt-radius-sm);
     color: #c9d1d9;
     cursor: pointer;
     transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, opacity 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
@@ -740,7 +739,6 @@
     border-color: #f78166;
     background: rgba(247, 129, 102, 0.15);
 }
-
 
 .ssh-monitor-services-wrapper {
     flex: 1;
@@ -798,7 +796,7 @@
 .ssh-monitor-services-warning,
 .ssh-monitor-services-note {
     margin-bottom: 8px;
-    border-radius: 6px;
+    border-radius: var(--nt-radius-md);
     padding: 8px 10px;
     font-size: 11px;
     color: #d29922;
@@ -894,7 +892,7 @@
 
 .ssh-monitor-table td.cpu {
     color: #58a6ff;
-    font-weight: 600;
+    font-weight: var(--nt-weight-semibold);
     width: 60px;
 }
 
@@ -950,7 +948,7 @@
     align-items: center;
     gap: 6px;
     padding: 4px 8px;
-    border-radius: 6px;
+    border-radius: var(--nt-radius-md);
     cursor: pointer;
     transition: background-color 0.15s ease, color 0.15s ease;
     user-select: none;
@@ -978,7 +976,7 @@
     margin-bottom: 6px;
     background: rgba(22, 27, 34, 0.95);
     border: 1px solid #30363d;
-    border-radius: 6px;
+    border-radius: var(--nt-radius-md);
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6);
     padding: 6px;
     min-width: 150px;
@@ -1002,7 +1000,7 @@
     display: flex;
     align-items: center;
     padding: 8px 10px;
-    border-radius: 4px;
+    border-radius: var(--nt-radius-sm);
     font-size: 11px;
     color: #c9d1d9;
     cursor: pointer;
@@ -1017,7 +1015,7 @@
 .ssh-monitor-refresh-option.active {
     background: rgba(88, 166, 255, 0.1);
     color: #58a6ff;
-    font-weight: 600;
+    font-weight: var(--nt-weight-semibold);
 }
 
 .ssh-monitor-refresh-option.active:hover {
@@ -1052,7 +1050,7 @@
     gap: 8px;
     background: rgba(33, 38, 45, 0.6);
     border: 1px solid #30363d;
-    border-radius: 6px;
+    border-radius: var(--nt-radius-md);
     padding: 4px 10px;
     color: #8b949e;
     cursor: pointer;
@@ -1069,37 +1067,7 @@
 
 .ssh-monitor-opacity-val-text {
     font-size: 11px;
-    font-weight: 600;
-}
-
-.ssh-monitor-transfer-toggle {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: rgba(33, 38, 45, 0.6);
-    border: 1px solid #30363d;
-    border-radius: 6px;
-    padding: 4px 10px;
-    color: #8b949e;
-    cursor: pointer;
-    transition: background-color 0.2s, border-color 0.2s, color 0.2s, opacity 0.2s, box-shadow 0.2s, transform 0.2s;
-    font-family: inherit;
-    height: 28px;
-    min-width: 32px;
-}
-
-.ssh-monitor-transfer-toggle:hover,
-.ssh-monitor-transfer-toggle.active {
-    background: #21262d;
-    color: #e6edf3;
-    border-color: #58a6ff;
-}
-
-.ssh-monitor-transfer-toggle.has-active-transfer {
-    color: #58a6ff;
-    border-color: rgba(88, 166, 255, 0.5);
-    box-shadow: 0 0 8px rgba(88, 166, 255, 0.2);
-    animation: ssh-monitor-pulse-blue 2s ease infinite;
+    font-weight: var(--nt-weight-semibold);
 }
 
 /* ============================================================
@@ -1161,7 +1129,7 @@
     align-items: center;
     gap: 2px;
     background: rgba(13, 17, 23, 0.3);
-    border-radius: 6px;
+    border-radius: var(--nt-radius-md);
     padding: 1px 2px;
     border: 1px solid rgba(48, 54, 61, 0.4);
 }
@@ -1238,7 +1206,7 @@
 
 .explorer-breadcrumb-seg.last-seg {
     color: var(--explorer-text, #e6edf3);
-    font-weight: 600;
+    font-weight: var(--nt-weight-semibold);
     cursor: default;
 }
 
@@ -1313,7 +1281,7 @@
     font-size: 0.68rem;
     font-weight: 700;
     padding: 1px 7px;
-    border-radius: 10px;
+    border-radius: var(--nt-radius-lg);
 }
 
 .explorer-sel-action-btn {
@@ -1403,7 +1371,6 @@
 }
 
 .ssh-monitor-opacity-slider {
-    -webkit-appearance: none;
     appearance: none;
     width: 100px;
     height: 4px;
@@ -1413,7 +1380,6 @@
 }
 
 .ssh-monitor-opacity-slider::-webkit-slider-thumb {
-    -webkit-appearance: none;
     appearance: none;
     width: 14px;
     height: 14px;
@@ -1463,17 +1429,11 @@
     color: var(--explorer-text, #e6edf3) !important;
 }
 
-/* ---- Focus: kill all focus rings ---- */
-.ssh-monitor-panel .ssh-monitor-tree .p-treenode-content:focus,
-.ssh-monitor-panel .ssh-monitor-tree .p-treenode-content:focus-within,
-.ssh-monitor-panel .ssh-monitor-tree .p-treenode-content:focus-visible,
-.ssh-monitor-panel .ssh-monitor-tree .p-tree-node-content:focus,
-.ssh-monitor-panel .ssh-monitor-tree .p-tree-node-content:focus-within,
-.ssh-monitor-panel .ssh-monitor-tree .p-tree-node-content:focus-visible,
-.ssh-monitor-panel .ssh-monitor-tree *:focus,
-.ssh-monitor-panel .ssh-monitor-tree *:focus-visible {
-    box-shadow: none !important;
-    outline: none !important;
+/* Foco visible sin confundirlo con la selección de archivo. */
+.ssh-monitor-panel .ssh-monitor-tree .p-treenode:focus-visible > .p-treenode-content,
+.ssh-monitor-panel .ssh-monitor-tree .p-treenode-content:focus-visible {
+    outline: 2px solid var(--explorer-accent, var(--nt-color-accent)) !important;
+    outline-offset: -2px;
 }
 
 /* ---- Selected state: Remote pane (blue) ---- */
@@ -1528,7 +1488,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    border-radius: 4px;
+    border-radius: var(--nt-radius-sm);
     transition: background 0.12s ease, color 0.12s ease;
     outline: none;
     min-width: 24px;
@@ -1621,7 +1581,7 @@
     justify-content: center;
     width: 20px;
     height: 20px;
-    border-radius: 4px;
+    border-radius: var(--nt-radius-sm);
     flex-shrink: 0;
     transition: transform 0.12s ease;
 }
@@ -1733,7 +1693,7 @@
 
 .explorer-empty-state-title {
     font-size: 0.82rem;
-    font-weight: 600;
+    font-weight: var(--nt-weight-semibold);
     color: #8b949e;
     margin-bottom: 4px;
 }
@@ -1764,7 +1724,7 @@
 .explorer-skeleton-icon {
     width: 20px;
     height: 20px;
-    border-radius: 4px;
+    border-radius: var(--nt-radius-sm);
     background: #21262d;
     flex-shrink: 0;
     animation: skeleton-shimmer 1.5s infinite;
@@ -1772,7 +1732,7 @@
 
 .explorer-skeleton-label {
     height: 10px;
-    border-radius: 4px;
+    border-radius: var(--nt-radius-sm);
     background: #21262d;
     animation: skeleton-shimmer 1.5s infinite;
     animation-delay: var(--delay, 0ms);
@@ -1781,7 +1741,7 @@
 .explorer-skeleton-size {
     height: 10px;
     width: 36px;
-    border-radius: 4px;
+    border-radius: var(--nt-radius-sm);
     background: #21262d;
     animation: skeleton-shimmer 1.5s infinite;
     margin-left: auto;
@@ -1798,21 +1758,6 @@
 /* ════════════════════════════════════════════════════════
    TRANSFER STATION — Panel de progreso de transferencias
    ════════════════════════════════════════════════════════ */
-
-.transfer-station-container {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    background: #0d1117;
-    border-top: 1px solid #30363d;
-    z-index: 100;
-    display: flex;
-    flex-direction: column;
-    max-height: 85%;
-    box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.4);
-    animation: slideUp 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-}
 
 @keyframes slideUp {
     from { transform: translateY(10px); opacity: 0; }
@@ -1896,7 +1841,7 @@
     align-items: center;
     gap: 4px;
     padding: 2px 7px;
-    border-radius: 4px;
+    border-radius: var(--nt-radius-sm);
     font-size: 0.6rem;
     font-weight: 700;
     letter-spacing: 0.06em;
@@ -1935,11 +1880,11 @@
 .transfer-speed {
     color: #3fb950;
     font-size: 0.68rem;
-    font-weight: 600;
+    font-weight: var(--nt-weight-semibold);
     font-variant-numeric: tabular-nums;
     background: rgba(63, 185, 80, 0.08);
     padding: 2px 6px;
-    border-radius: 4px;
+    border-radius: var(--nt-radius-sm);
     flex-shrink: 0;
 }
 
@@ -1959,7 +1904,7 @@
     border: 1px solid #30363d;
     background: rgba(139, 148, 158, 0.12);
     color: #8b949e;
-    border-radius: 4px;
+    border-radius: var(--nt-radius-sm);
     cursor: pointer;
 }
 
@@ -2026,9 +1971,9 @@
     gap: 4px;
     background: rgba(48, 54, 61, 0.4);
     padding: 1px 6px;
-    border-radius: 4px;
+    border-radius: var(--nt-radius-sm);
     font-size: 0.65rem;
-    font-weight: 600;
+    font-weight: var(--nt-weight-semibold);
     font-variant-numeric: tabular-nums;
     color: #8b949e;
     flex-shrink: 0;
@@ -2037,14 +1982,6 @@
 .transfer-stat-chip i {
     font-size: 8px;
     opacity: 0.7;
-}
-
-.transfer-pct {
-    font-weight: 800;
-    color: #c9d1d9;
-    min-width: 40px;
-    text-align: right;
-    font-size: 0.72rem;
 }
 
 /* ---- Log toggle ---- */
@@ -2229,20 +2166,6 @@
 }
 
 /* ---- Operation status (non-transfer ops) ---- */
-.operation-status-bar {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    padding: 4px 14px;
-    background: rgba(139, 148, 158, 0.05);
-    border-top: 1px solid #21262d;
-    font-size: 0.7rem;
-    color: #6e7681;
-}
-
-.operation-status-bar i {
-    font-size: 10px;
-}
 
 .transfer-empty-state {
     flex: 1;
@@ -2260,7 +2183,7 @@
 .transfer-empty-icon {
     width: 36px;
     height: 36px;
-    border-radius: 10px;
+    border-radius: var(--nt-radius-lg);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -2321,7 +2244,7 @@
     margin-top: 6px;
     background: var(--explorer-bg, #0d1117);
     border: 1px solid var(--explorer-border, #30363d);
-    border-radius: 6px;
+    border-radius: var(--nt-radius-md);
     padding: 6px 0;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.7);
     z-index: 1000;
@@ -2385,7 +2308,11 @@
    Cyberpunk Mockup Style overrides
    ============================================================ */
 
-/* Main panel background & custom grid */
+/* La variante es más específica que la base. Se conserva la prioridad
+   para estilos en línea de FileExplorer y controles de PrimeReact. */
+.cyberpunk-style .remote-pane { --pane-neon: 0, 229, 255; }
+.cyberpunk-style .local-pane { --pane-neon: 0, 255, 136; }
+
 .cyberpunk-style.ssh-monitor-panel {
     background-color: rgba(7, 13, 25, var(--ssh-monitor-opacity, 0.95)) !important;
     background-image: linear-gradient(rgba(0, 229, 255, 0.025) 1px, transparent 1px),
@@ -2398,22 +2325,22 @@
 
 /* Header style and neon top gradient */
 .cyberpunk-style .ssh-monitor-header {
-    background: rgba(10, 14, 23, 0.75) !important;
-    border-bottom: 1px solid rgba(0, 229, 255, 0.25) !important;
+    background: rgba(10, 14, 23, 0.75);
+    border-bottom: 1px solid rgba(0, 229, 255, 0.25);
 }
 
 .cyberpunk-style .ssh-monitor-header::before {
-    height: 3px !important;
-    background: linear-gradient(90deg, #00e5ff 0%, #bd00ff 50%, #00ff66 100%) !important;
-    opacity: 1 !important;
+    height: 3px;
+    background: linear-gradient(90deg, #00e5ff 0%, #bd00ff 50%, #00ff66 100%);
+    opacity: 1;
     box-shadow: 0 1px 8px rgba(189, 0, 255, 0.4);
 }
 
 .cyberpunk-style .ssh-monitor-server-title h2 {
-    font-family: 'Consolas', monospace !important;
-    text-transform: uppercase !important;
-    letter-spacing: 1.5px !important;
-    color: #e6edf3 !important;
+    font-family: 'Consolas', monospace;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #e6edf3;
     text-shadow: 0 0 4px rgba(230, 237, 243, 0.4);
 }
 
@@ -2438,109 +2365,106 @@
 }
 
 /* Side Pane custom layouts */
-.cyberpunk-style .remote-pane {
-    border-right: 1px solid rgba(0, 229, 255, 0.2) !important;
-}
 
 /* Hide breadcrumb chevrons */
 .cyberpunk-style .explorer-breadcrumb-chevron {
-    display: none !important;
+    display: none;
 }
 
 /* Breadcrumb row & capsule pills */
 .cyberpunk-style .explorer-breadcrumb-row {
-    background: rgba(10, 14, 23, 0.6) !important;
-    border: 1px solid rgba(0, 229, 255, 0.25) !important;
-    border-radius: 20px !important;
-    padding: 2px 10px !important;
-    box-shadow: 0 0 8px rgba(0, 229, 255, 0.08) !important;
+    background: rgba(10, 14, 23, 0.6);
+    border: 1px solid rgba(0, 229, 255, 0.25);
+    border-radius: 20px;
+    padding: 2px 10px;
+    box-shadow: 0 0 8px rgba(0, 229, 255, 0.08);
 }
 
 .cyberpunk-style .local-pane .explorer-breadcrumb-row {
-    border-color: rgba(0, 255, 102, 0.25) !important;
-    box-shadow: 0 0 8px rgba(0, 255, 102, 0.08) !important;
+    border-color: rgba(0, 255, 102, 0.25);
+    box-shadow: 0 0 8px rgba(0, 255, 102, 0.08);
 }
 
 .cyberpunk-style .explorer-breadcrumb-seg {
-    border: 1.5px solid rgba(0, 229, 255, 0.4) !important;
-    border-radius: 12px !important;
-    padding: 1px 8px !important;
-    margin: 0 2px !important;
-    background: rgba(0, 229, 255, 0.03) !important;
-    color: #00e5ff !important;
-    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease !important;
+    border: 1.5px solid rgba(0, 229, 255, 0.4);
+    border-radius: 12px;
+    padding: 1px 8px;
+    margin: 0 2px;
+    background: rgba(0, 229, 255, 0.03);
+    color: #00e5ff;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
 }
 
 .cyberpunk-style .local-pane .explorer-breadcrumb-seg {
-    border-color: rgba(0, 255, 102, 0.4) !important;
-    background: rgba(0, 255, 102, 0.03) !important;
-    color: #00ff66 !important;
+    border-color: rgba(0, 255, 102, 0.4);
+    background: rgba(0, 255, 102, 0.03);
+    color: #00ff66;
 }
 
 .cyberpunk-style .explorer-breadcrumb-seg:hover {
-    box-shadow: 0 0 8px rgba(0, 229, 255, 0.5) !important;
-    background: rgba(0, 229, 255, 0.12) !important;
-    border-color: #00e5ff !important;
+    box-shadow: 0 0 8px rgba(0, 229, 255, 0.5);
+    background: rgba(0, 229, 255, 0.12);
+    border-color: #00e5ff;
 }
 
 .cyberpunk-style .local-pane .explorer-breadcrumb-seg:hover {
-    box-shadow: 0 0 8px rgba(0, 255, 102, 0.5) !important;
-    background: rgba(0, 255, 102, 0.12) !important;
-    border-color: #00ff66 !important;
+    box-shadow: 0 0 8px rgba(0, 255, 102, 0.5);
+    background: rgba(0, 255, 102, 0.12);
+    border-color: #00ff66;
 }
 
 .cyberpunk-style .explorer-breadcrumb-seg.last-seg {
-    background: #00e5ff !important;
-    border-color: #00e5ff !important;
-    color: #070d19 !important;
-    font-weight: 700 !important;
+    background: #00e5ff;
+    border-color: #00e5ff;
+    color: #070d19;
+    font-weight: 700;
 }
 
 .cyberpunk-style .local-pane .explorer-breadcrumb-seg.last-seg {
-    background: #00ff66 !important;
-    border-color: #00ff66 !important;
-    color: #070d19 !important;
-    font-weight: 700 !important;
+    background: #00ff66;
+    border-color: #00ff66;
+    color: #070d19;
+    font-weight: 700;
 }
 
 /* Toolbar button pills styling */
 .cyberpunk-style .explorer-toolbar-group {
-    background: transparent !important;
-    border: none !important;
-    padding: 0 !important;
-    gap: 4px !important;
+    background: transparent;
+    border: none;
+    padding: 0;
+    gap: 4px;
 }
 
 .cyberpunk-style .remote-pane .pane-toolbar-btn {
-    border: 1px solid rgba(0, 229, 255, 0.35) !important;
-    color: #00e5ff !important;
-    background: transparent !important;
-    border-radius: 4px !important;
-    height: 24px !important;
-    min-width: 24px !important;
-    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, opacity 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease !important;
+    border: 1px solid rgba(0, 229, 255, 0.35);
+    color: #00e5ff;
+    background: transparent;
+    border-radius: var(--nt-radius-sm);
+    height: 24px;
+    min-width: 24px;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, opacity 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
 }
 
 .cyberpunk-style .local-pane .pane-toolbar-btn {
-    border: 1px solid rgba(0, 255, 102, 0.35) !important;
-    color: #00ff66 !important;
-    background: transparent !important;
-    border-radius: 4px !important;
-    height: 24px !important;
-    min-width: 24px !important;
-    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, opacity 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease !important;
+    border: 1px solid rgba(0, 255, 102, 0.35);
+    color: #00ff66;
+    background: transparent;
+    border-radius: var(--nt-radius-sm);
+    height: 24px;
+    min-width: 24px;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, opacity 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
 }
 
 .cyberpunk-style .remote-pane .pane-toolbar-btn:hover {
-    background: #00e5ff !important;
-    color: #070d19 !important;
-    box-shadow: 0 0 8px rgba(0, 229, 255, 0.5) !important;
+    background: #00e5ff;
+    color: #070d19;
+    box-shadow: 0 0 8px rgba(0, 229, 255, 0.5);
 }
 
 .cyberpunk-style .local-pane .pane-toolbar-btn:hover {
-    background: #00ff66 !important;
-    color: #070d19 !important;
-    box-shadow: 0 0 8px rgba(0, 255, 102, 0.5) !important;
+    background: #00ff66;
+    color: #070d19;
+    box-shadow: 0 0 8px rgba(0, 255, 102, 0.5);
 }
 
 /* Tree override reset and clean colors */
@@ -2552,21 +2476,20 @@
 .cyberpunk-style .remote-pane .filesystem-node.fs-node-selected {
     border: 1.5px solid #00e5ff !important;
     background: rgba(0, 229, 255, 0.1) !important;
-    box-shadow: 0 0 10px rgba(0, 229, 255, 0.3) !important;
-    border-radius: 5px !important;
+    box-shadow: 0 0 10px rgba(0, 229, 255, 0.3);
+    border-radius: 5px;
 }
 
 .cyberpunk-style .local-pane .filesystem-node.fs-node-selected {
     border: 1.5px solid #00ff66 !important;
     background: rgba(0, 255, 102, 0.1) !important;
-    box-shadow: 0 0 10px rgba(0, 255, 102, 0.3) !important;
-    border-radius: 5px !important;
+    box-shadow: 0 0 10px rgba(0, 255, 102, 0.3);
+    border-radius: 5px;
 }
 
 /* File items left vertical neon bar */
 .cyberpunk-style .filesystem-node {
     border-left: 2px solid transparent !important;
-    transition: background-color 0.1s ease, border-color 0.1s ease, color 0.1s ease, opacity 0.1s ease, box-shadow 0.1s ease, transform 0.1s ease !important;
     padding-left: 6px !important;
 }
 
@@ -2596,9 +2519,6 @@
     background: #0f1423 !important;
     border: 1.5px solid rgba(0, 229, 255, 0.3) !important;
     color: #00e5ff !important;
-    font-size: 0.65rem !important;
-    padding: 1px 6px !important;
-    border-radius: 4px !important;
 }
 
 .cyberpunk-style .local-pane .fs-size-badge {
@@ -2608,14 +2528,8 @@
 }
 
 /* File & Folder icon neon drop shadow glow */
-.cyberpunk-style .fs-icon-badge i {
-    filter: drop-shadow(0 0 2px currentColor);
-}
 
 /* Divider stylings */
-.cyberpunk-style .fs-section-separator {
-    margin: 14px 4px 10px 4px !important;
-}
 
 .cyberpunk-style .remote-pane .fs-section-separator {
     color: rgba(0, 229, 255, 0.6);
@@ -2625,59 +2539,9 @@
     color: rgba(0, 255, 102, 0.6);
 }
 
-.cyberpunk-style .fs-section-separator-line {
-    border-bottom: 1.5px dashed currentColor !important;
-    background: transparent !important;
-    height: 0 !important;
-}
-
-.cyberpunk-style .fs-section-separator-label {
-    font-family: 'Consolas', monospace;
-    font-size: 0.65rem;
-    font-weight: 700;
-    color: currentColor !important;
-}
-
-.cyberpunk-style .fs-section-separator-badge {
-    font-family: 'Consolas', monospace;
-    font-size: 0.62rem;
-    font-weight: 700;
-    padding: 1px 6px;
-    border-radius: 4px;
-    background: rgba(10, 14, 23, 0.9);
-    border: 1px solid currentColor;
-    color: currentColor;
-    white-space: nowrap;
-}
-
 /* Transfer Station overrides */
-.cyberpunk-style .transfer-station {
-    background: #07060d !important;
-    border-top: 1.5px solid #bd00ff !important;
-    box-shadow: 0 -4px 20px rgba(189, 0, 255, 0.18) !important;
-}
-
-.cyberpunk-style .transfer-station-header {
-    border-bottom: 1px solid rgba(189, 0, 255, 0.35) !important;
-    background: rgba(189, 0, 255, 0.03) !important;
-}
-
-.cyberpunk-style .transfer-station-title {
-    color: #ff00ea !important;
-    font-family: 'Consolas', monospace;
-    font-size: 0.72rem !important;
-    letter-spacing: 1px;
-}
-
-.cyberpunk-style .transfer-station-title-dot.active {
-    background: #ff00ea !important;
-    box-shadow: 0 0 6px #ff00ea;
-}
 
 .cyberpunk-style .transfer-progress-bar.p-progressbar {
-    background: #120e1d !important;
-    border: 1.5px solid rgba(189, 0, 255, 0.4) !important;
-    border-radius: 6px !important;
     overflow: hidden;
 }
 
@@ -2688,16 +2552,16 @@
 
 /* Close action */
 .cyberpunk-style .ssh-monitor-close {
-    border: 1.5px solid rgba(255, 7, 58, 0.5) !important;
-    color: #ff073a !important;
-    background: transparent !important;
-    border-radius: 4px !important;
+    border: 1.5px solid rgba(255, 7, 58, 0.5);
+    color: #ff073a;
+    background: transparent;
+    border-radius: var(--nt-radius-sm);
     font-weight: 700;
 }
 
 .cyberpunk-style .ssh-monitor-close:hover {
-    background: #ff073a !important;
-    color: #070d19 !important;
+    background: #ff073a;
+    color: #070d19;
     box-shadow: 0 0 8px rgba(255, 7, 58, 0.6);
 }
 
@@ -2707,14 +2571,6 @@
    ============================================================ */
 
 /* ── Keyframes ─────────────────────────────────────────────── */
-@keyframes cyber-neon-pulse-cyan {
-    0%, 100% { box-shadow: 0 0 4px #00e5ff, 0 0 8px rgba(0, 229, 255, 0.3); opacity: 0.9; }
-    50%       { box-shadow: 0 0 8px #00e5ff, 0 0 18px rgba(0, 229, 255, 0.6); opacity: 1; }
-}
-@keyframes cyber-neon-pulse-green {
-    0%, 100% { box-shadow: 0 0 4px #00ff88, 0 0 8px rgba(0, 255, 136, 0.3); opacity: 0.9; }
-    50%       { box-shadow: 0 0 8px #00ff88, 0 0 18px rgba(0, 255, 136, 0.6); opacity: 1; }
-}
 @keyframes cyber-shimmer {
     0%   { left: -80%; }
     100% { left: 130%; }
@@ -2730,10 +2586,6 @@
 @keyframes cyber-dot-breathe-green {
     0%, 100% { transform: scale(1);   box-shadow: 0 0 0 0 rgba(0, 255, 136, 0.5); }
     50%       { transform: scale(1.3); box-shadow: 0 0 0 4px rgba(0, 255, 136, 0); }
-}
-@keyframes cyber-slide-in-left {
-    from { transform: translateX(-6px); opacity: 0; }
-    to   { transform: translateX(0);    opacity: 1; }
 }
 
 /* ── Scanline overlay texture ──────────────────────────────── */
@@ -2754,7 +2606,7 @@
 /* All content above scanlines */
 .cyberpunk-style .ssh-monitor-header {
     position: relative;
-    z-index: 100 !important;
+    z-index: 100;
 }
 
 .cyberpunk-style .ssh-file-explorer-content,
@@ -2765,106 +2617,92 @@
 
 /* ── Panel label header row — pane title with neon dot ────── */
 .cyberpunk-style .explorer-pane-toolbar {
-    background: rgba(7, 13, 25, 0.95) !important;
-    border-bottom: 1px solid rgba(0, 229, 255, 0.18) !important;
+    background: rgba(7, 13, 25, 0.95);
+    border-bottom: 1px solid rgba(0, 229, 255, 0.18);
 }
 
 .cyberpunk-style .local-pane .explorer-pane-toolbar {
-    border-bottom-color: rgba(0, 255, 136, 0.18) !important;
+    border-bottom-color: rgba(0, 255, 136, 0.18);
 }
 
 .cyberpunk-style .explorer-panel-label {
-    gap: 7px !important;
-    padding: 0 2px !important;
+    gap: 7px;
+    padding: 0 2px;
 }
 
 .cyberpunk-style .explorer-panel-label-text {
-    font-family: 'Consolas', 'JetBrains Mono', monospace !important;
-    font-weight: 700 !important;
-    letter-spacing: 2px !important;
-    font-size: 0.72rem !important;
-    text-shadow: 0 0 8px currentColor !important;
+    font-family: 'Consolas', 'JetBrains Mono', monospace;
+    font-weight: 700;
+    letter-spacing: 2px;
+    font-size: 0.72rem;
+    text-shadow: 0 0 8px currentColor;
 }
 
 /* Neon pulsing indicator dot — remote (cyan) */
 .cyberpunk-style .remote-pane .explorer-panel-label-dot {
-    width: 8px !important;
-    height: 8px !important;
-    border-radius: 50% !important;
-    background: #00e5ff !important;
-    animation: cyber-dot-breathe-cyan 2s ease-in-out infinite !important;
-    flex-shrink: 0 !important;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #00e5ff;
+    animation: cyber-dot-breathe-cyan 2s ease-in-out infinite;
+    flex-shrink: 0;
 }
 
 /* Neon pulsing indicator dot — local (green) */
 .cyberpunk-style .local-pane .explorer-panel-label-dot {
-    width: 8px !important;
-    height: 8px !important;
-    border-radius: 50% !important;
-    background: #00ff88 !important;
-    animation: cyber-dot-breathe-green 2s ease-in-out infinite !important;
-    flex-shrink: 0 !important;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #00ff88;
+    animation: cyber-dot-breathe-green 2s ease-in-out infinite;
+    flex-shrink: 0;
 }
 
 /* Panel label icon glow */
 .cyberpunk-style .explorer-panel-label-icon {
-    filter: drop-shadow(0 0 4px currentColor) !important;
-    font-size: 11px !important;
+    filter: drop-shadow(0 0 4px currentColor);
+    font-size: 11px;
 }
 
 /* ── Toolbar divider — neon glow version ──────────────────── */
 .cyberpunk-style .explorer-toolbar-divider {
-    width: 1px !important;
-    background: rgba(0, 229, 255, 0.18) !important;
-    align-self: stretch !important;
-    margin: 2px 4px !important;
+    width: 1px;
+    background: rgba(0, 229, 255, 0.18);
+    align-self: stretch;
+    margin: 2px 4px;
 }
 
 .cyberpunk-style .local-pane .explorer-toolbar-divider {
-    background: rgba(0, 255, 136, 0.18) !important;
+    background: rgba(0, 255, 136, 0.18);
 }
 
 /* ── Breadcrumb row — glassmorphism pill ──────────────────── */
 .cyberpunk-style .explorer-pane-toolbar-top {
-    padding: 5px 10px !important;
-    gap: 6px !important;
-    min-height: 38px !important;
+    padding: 5px 10px;
+    gap: 6px;
+    min-height: 38px;
 }
 
 /* Override the last breadcrumb segment active color */
-.cyberpunk-style .remote-pane .explorer-breadcrumb-seg.last-seg {
-    background: rgba(0, 229, 255, 0.15) !important;
-    border-color: #00e5ff !important;
-    color: #00e5ff !important;
-    font-weight: 700 !important;
-    text-shadow: 0 0 6px #00e5ff !important;
-}
-
-.cyberpunk-style .local-pane .explorer-breadcrumb-seg.last-seg {
-    background: rgba(0, 255, 136, 0.15) !important;
-    border-color: #00ff88 !important;
-    color: #00ff88 !important;
-    font-weight: 700 !important;
-    text-shadow: 0 0 6px #00ff88 !important;
+.cyberpunk-style :is(.remote-pane, .local-pane) .explorer-breadcrumb-seg.last-seg {
+    background: rgba(var(--pane-neon), 0.15);
+    border-color: rgb(var(--pane-neon));
+    color: rgb(var(--pane-neon));
+    font-weight: 700;
+    text-shadow: 0 0 6px rgb(var(--pane-neon));
 }
 
 /* Breadcrumb icon */
-.cyberpunk-style .remote-pane .explorer-breadcrumb-icon {
-    color: #00e5ff !important;
-    filter: drop-shadow(0 0 4px #00e5ff) !important;
-    font-size: 11px !important;
-}
-
-.cyberpunk-style .local-pane .explorer-breadcrumb-icon {
-    color: #00ff88 !important;
-    filter: drop-shadow(0 0 4px #00ff88) !important;
-    font-size: 11px !important;
+.cyberpunk-style :is(.remote-pane, .local-pane) .explorer-breadcrumb-icon {
+    color: rgb(var(--pane-neon));
+    filter: drop-shadow(0 0 4px rgb(var(--pane-neon)));
+    font-size: 11px;
 }
 
 /* ── File/Folder items — cyber left-bar accent ────────────── */
 .cyberpunk-style .filesystem-node {
-    border-radius: 4px !important;
-    transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease, opacity 0.12s ease, box-shadow 0.12s ease, transform 0.12s ease !important;
+    border-radius: var(--nt-radius-sm);
+    transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease, opacity 0.12s ease, box-shadow 0.12s ease, transform 0.12s ease;
     min-height: 30px !important;
 }
 
@@ -2874,75 +2712,44 @@
 }
 
 /* Folder items — bold accent left border */
-.cyberpunk-style .remote-pane .filesystem-node.fs-node-folder {
-    border-left: 3px solid rgba(0, 229, 255, 0.5) !important;
-}
-
-.cyberpunk-style .local-pane .filesystem-node.fs-node-folder {
-    border-left: 3px solid rgba(0, 255, 136, 0.5) !important;
+.cyberpunk-style :is(.remote-pane, .local-pane) .filesystem-node.fs-node-folder {
+    border-left: 3px solid rgba(var(--pane-neon), 0.5) !important;
 }
 
 /* File items — thin accent left border */
-.cyberpunk-style .remote-pane .filesystem-node.fs-node-file {
-    border-left: 2px solid rgba(0, 229, 255, 0.3) !important;
-}
-
-.cyberpunk-style .local-pane .filesystem-node.fs-node-file {
-    border-left: 2px solid rgba(0, 255, 136, 0.3) !important;
+.cyberpunk-style :is(.remote-pane, .local-pane) .filesystem-node.fs-node-file {
+    border-left: 2px solid rgba(var(--pane-neon), 0.3) !important;
 }
 
 /* Hover states */
-.cyberpunk-style .remote-pane .filesystem-node:hover {
-    background: rgba(0, 229, 255, 0.06) !important;
-    border-left-color: #00e5ff !important;
-}
-
-.cyberpunk-style .local-pane .filesystem-node:hover {
-    background: rgba(0, 255, 136, 0.06) !important;
-    border-left-color: #00ff88 !important;
+.cyberpunk-style :is(.remote-pane, .local-pane) .filesystem-node:hover {
+    background: rgba(var(--pane-neon), 0.06) !important;
+    border-left-color: rgb(var(--pane-neon)) !important;
 }
 
 /* Selected state — full neon outline glow */
-.cyberpunk-style .remote-pane .filesystem-node.fs-node-selected {
-    border: 1.5px solid #00e5ff !important;
+.cyberpunk-style :is(.remote-pane, .local-pane) .filesystem-node.fs-node-selected {
+    border: 1.5px solid rgb(var(--pane-neon)) !important;
     border-left-width: 3px !important;
-    background: rgba(0, 229, 255, 0.1) !important;
-    box-shadow: 0 0 12px rgba(0, 229, 255, 0.25), inset 0 0 8px rgba(0, 229, 255, 0.05) !important;
-    border-radius: 5px !important;
-}
-
-.cyberpunk-style .local-pane .filesystem-node.fs-node-selected {
-    border: 1.5px solid #00ff88 !important;
-    border-left-width: 3px !important;
-    background: rgba(0, 255, 136, 0.1) !important;
-    box-shadow: 0 0 12px rgba(0, 255, 136, 0.25), inset 0 0 8px rgba(0, 255, 136, 0.05) !important;
-    border-radius: 5px !important;
+    background: rgba(var(--pane-neon), 0.1) !important;
+    box-shadow: 0 0 12px rgba(var(--pane-neon), 0.25), inset 0 0 8px rgba(var(--pane-neon), 0.05);
+    border-radius: 5px;
 }
 
 /* Label color on selected */
-.cyberpunk-style .remote-pane .filesystem-node.fs-node-selected .fs-node-label {
-    color: #00e5ff !important;
-    text-shadow: 0 0 8px rgba(0, 229, 255, 0.5) !important;
-}
-
-.cyberpunk-style .local-pane .filesystem-node.fs-node-selected .fs-node-label {
-    color: #00ff88 !important;
-    text-shadow: 0 0 8px rgba(0, 255, 136, 0.5) !important;
+.cyberpunk-style :is(.remote-pane, .local-pane) .filesystem-node.fs-node-selected .fs-node-label {
+    color: rgb(var(--pane-neon)) !important;
+    text-shadow: 0 0 8px rgba(var(--pane-neon), 0.5);
 }
 
 /* Icon badge in cyberpunk mode */
 .cyberpunk-style .fs-icon-badge i {
-    filter: drop-shadow(0 0 3px currentColor) !important;
+    filter: drop-shadow(0 0 3px currentColor);
 }
 
-.cyberpunk-style .remote-pane .fs-icon-badge.directory {
-    background: rgba(0, 229, 255, 0.12) !important;
-    border: 1px solid rgba(0, 229, 255, 0.2) !important;
-}
-
-.cyberpunk-style .local-pane .fs-icon-badge.directory {
-    background: rgba(0, 255, 136, 0.12) !important;
-    border: 1px solid rgba(0, 255, 136, 0.2) !important;
+.cyberpunk-style :is(.remote-pane, .local-pane) .fs-icon-badge.directory {
+    background: rgba(var(--pane-neon), 0.12) !important;
+    border: 1px solid rgba(var(--pane-neon), 0.2) !important;
 }
 
 .cyberpunk-style .fs-icon-badge.file {
@@ -2952,74 +2759,63 @@
 
 /* ── File size badge — monospace neon pill ────────────────── */
 .cyberpunk-style .fs-size-badge {
-    font-family: 'Consolas', 'JetBrains Mono', monospace !important;
+    font-family: 'Consolas', 'JetBrains Mono', monospace;
     font-size: 0.62rem !important;
-    font-weight: 600 !important;
+    font-weight: var(--nt-weight-semibold) !important;
     padding: 1px 7px !important;
-    border-radius: 4px !important;
-    letter-spacing: 0.02em !important;
+    border-radius: var(--nt-radius-sm);
+    letter-spacing: 0.02em;
 }
 
-.cyberpunk-style .remote-pane .fs-size-badge {
+.cyberpunk-style :is(.remote-pane, .local-pane) .fs-size-badge {
     background: rgba(7, 13, 25, 0.9) !important;
-    border: 1.5px solid rgba(0, 229, 255, 0.35) !important;
-    color: #00e5ff !important;
-    text-shadow: 0 0 4px rgba(0, 229, 255, 0.5) !important;
-}
-
-.cyberpunk-style .local-pane .fs-size-badge {
-    background: rgba(7, 13, 25, 0.9) !important;
-    border: 1.5px solid rgba(0, 255, 136, 0.35) !important;
-    color: #00ff88 !important;
-    text-shadow: 0 0 4px rgba(0, 255, 136, 0.5) !important;
+    border: 1.5px solid rgba(var(--pane-neon), 0.35) !important;
+    color: rgb(var(--pane-neon)) !important;
+    text-shadow: 0 0 4px rgba(var(--pane-neon), 0.5);
 }
 
 /* ── Section separator — dashed "FOLDER ······ N FILES" ──── */
 .cyberpunk-style .fs-section-separator {
-    padding: 10px 6px 8px !important;
-    margin: 6px 0 2px 0 !important;
-    gap: 8px !important;
-    align-items: center !important;
+    padding: 10px 6px 8px;
+    margin: 6px 0 2px 0;
+    gap: 8px;
+    align-items: center;
 }
 
-.cyberpunk-style .remote-pane .fs-section-separator {
-    color: rgba(0, 229, 255, 0.55) !important;
-}
-
-.cyberpunk-style .local-pane .fs-section-separator {
-    color: rgba(0, 255, 136, 0.55) !important;
+.cyberpunk-style :is(.remote-pane, .local-pane) .fs-section-separator {
+    color: rgba(var(--pane-neon), 0.55);
 }
 
 .cyberpunk-style .fs-section-separator-line {
-    height: 0 !important;
-    border: none !important;
-    background: transparent !important;
-    border-bottom: 1.5px dashed currentColor !important;
-    opacity: 0.7 !important;
+    height: 0;
+    border: none;
+    background: transparent;
+    border-bottom: 1.5px dashed currentColor;
+    opacity: 0.7;
 }
 
 .cyberpunk-style .fs-section-separator-label {
-    font-family: 'Consolas', 'JetBrains Mono', monospace !important;
-    font-size: 0.64rem !important;
-    font-weight: 700 !important;
-    letter-spacing: 0.1em !important;
-    color: currentColor !important;
-    text-shadow: 0 0 6px currentColor !important;
-    white-space: nowrap !important;
+    font-family: 'Consolas', 'JetBrains Mono', monospace;
+    font-size: 0.64rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: currentColor;
+    text-shadow: 0 0 6px currentColor;
+    white-space: nowrap;
 }
 
 .cyberpunk-style .fs-section-separator-badge {
-    font-family: 'Consolas', 'JetBrains Mono', monospace !important;
-    font-size: 0.6rem !important;
-    font-weight: 700 !important;
-    padding: 1px 7px !important;
-    border-radius: 4px !important;
-    border: 1px solid currentColor !important;
-    color: currentColor !important;
-    background: rgba(7, 13, 25, 0.85) !important;
-    text-shadow: 0 0 4px currentColor !important;
-    letter-spacing: 0.05em !important;
-    white-space: nowrap !important;
+    font-family: 'Consolas', 'JetBrains Mono', monospace;
+    font-size: 0.6rem;
+    font-weight: 700;
+    padding: 1px 7px;
+    border-radius: var(--nt-radius-sm);
+    border: 1px solid currentColor;
+    color: currentColor;
+    background: rgba(7, 13, 25, 0.85);
+    text-shadow: 0 0 4px currentColor;
+    letter-spacing: 0.05em;
+    white-space: nowrap;
 }
 
 /* ── Pane content area scrollbar ──────────────────────────── */
@@ -3031,40 +2827,28 @@
     background: transparent;
 }
 
-.cyberpunk-style .remote-pane > div::-webkit-scrollbar-thumb {
-    background: rgba(0, 229, 255, 0.25);
-    border-radius: 2px;
-}
-
-.cyberpunk-style .local-pane > div::-webkit-scrollbar-thumb {
-    background: rgba(0, 255, 136, 0.25);
+.cyberpunk-style :is(.remote-pane, .local-pane) > div::-webkit-scrollbar-thumb {
+    background: rgba(var(--pane-neon), 0.25);
     border-radius: 2px;
 }
 
 /* ── Remote/Local pane divider ───────────────────────────── */
 .cyberpunk-style .remote-pane {
-    border-right: 1px solid rgba(0, 229, 255, 0.2) !important;
+    border-right: 1px solid rgba(0, 229, 255, 0.2);
 }
 
 /* ── Selection action bar ────────────────────────────────── */
 .cyberpunk-style .explorer-selection-bar {
-    background: rgba(7, 13, 25, 0.9) !important;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+    background: rgba(7, 13, 25, 0.9);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 /* ── Empty state ─────────────────────────────────────────── */
-.cyberpunk-style .remote-pane .explorer-empty-state-icon {
-    background: rgba(0, 229, 255, 0.08) !important;
-    border: 1px solid rgba(0, 229, 255, 0.25) !important;
-    color: #00e5ff !important;
-    filter: drop-shadow(0 0 8px rgba(0, 229, 255, 0.3)) !important;
-}
-
-.cyberpunk-style .local-pane .explorer-empty-state-icon {
-    background: rgba(0, 255, 136, 0.08) !important;
-    border: 1px solid rgba(0, 255, 136, 0.25) !important;
-    color: #00ff88 !important;
-    filter: drop-shadow(0 0 8px rgba(0, 255, 136, 0.3)) !important;
+.cyberpunk-style :is(.remote-pane, .local-pane) .explorer-empty-state-icon {
+    background: rgba(var(--pane-neon), 0.08);
+    border: 1px solid rgba(var(--pane-neon), 0.25);
+    color: rgb(var(--pane-neon));
+    filter: drop-shadow(0 0 8px rgba(var(--pane-neon), 0.3));
 }
 
 /* ── Transfer Station — triple-color neon upgrade ─────────── */
@@ -3072,7 +2856,7 @@
     background: #060810 !important;
     border-top: 2px solid transparent !important;
     border-image: linear-gradient(90deg, #00e5ff, #bd00ff, #ff00ea, #00ff88) 1 !important;
-    box-shadow: 0 -6px 28px rgba(189, 0, 255, 0.2) !important;
+    box-shadow: 0 -6px 28px rgba(189, 0, 255, 0.2);
 }
 
 .cyberpunk-style .transfer-station-resizer {
@@ -3083,7 +2867,7 @@
     ) !important;
     border-bottom: 1px solid rgba(189, 0, 255, 0.2) !important;
     height: 6px !important;
-    cursor: ns-resize !important;
+    cursor: ns-resize;
 }
 
 .cyberpunk-style .transfer-station-header {
@@ -3093,26 +2877,26 @@
 }
 
 .cyberpunk-style .transfer-station-title {
-    font-family: 'Consolas', monospace !important;
+    font-family: 'Consolas', monospace;
     font-size: 0.68rem !important;
     font-weight: 700 !important;
-    letter-spacing: 2px !important;
+    letter-spacing: 2px;
     color: #bd00ff !important;
-    text-shadow: 0 0 8px rgba(189, 0, 255, 0.6) !important;
-    text-transform: uppercase !important;
+    text-shadow: 0 0 8px rgba(189, 0, 255, 0.6);
+    text-transform: uppercase;
 }
 
 .cyberpunk-style .transfer-station-title-dot.active {
     background: #ff00ea !important;
-    box-shadow: 0 0 4px #ff00ea, 0 0 8px rgba(255, 0, 234, 0.5) !important;
-    animation: cyber-dot-breathe-cyan 1.8s ease-in-out infinite !important;
+    box-shadow: 0 0 4px #ff00ea, 0 0 8px rgba(255, 0, 234, 0.5);
+    animation: cyber-dot-breathe-cyan 1.8s ease-in-out infinite;
 }
 
 /* Dual-color gradient progress bar — the signature element */
 .cyberpunk-style .transfer-progress-bar.p-progressbar {
     background: rgba(12, 8, 22, 0.9) !important;
     border: 1.5px solid rgba(189, 0, 255, 0.4) !important;
-    border-radius: 6px !important;
+    border-radius: var(--nt-radius-md) !important;
     height: 8px !important;
     overflow: visible !important;
 }
@@ -3123,7 +2907,7 @@
 .cyberpunk-style .transfer-progress-bar.download .p-progressbar-value {
     background: linear-gradient(90deg, #00e5ff 0%, #bd00ff 50%, #ff00ea 100%) !important;
     box-shadow: 0 0 10px rgba(189, 0, 255, 0.6), 0 0 20px rgba(0, 229, 255, 0.2) !important;
-    border-radius: 4px !important;
+    border-radius: var(--nt-radius-sm) !important;
     position: relative !important;
     overflow: hidden !important;
 }
@@ -3144,180 +2928,175 @@
 
 /* Transfer badge overrides */
 .cyberpunk-style .transfer-direction-badge.upload {
-    background: rgba(0, 255, 136, 0.12) !important;
-    color: #00ff88 !important;
-    border-color: rgba(0, 255, 136, 0.4) !important;
-    text-shadow: 0 0 4px rgba(0, 255, 136, 0.5) !important;
+    background: rgba(0, 255, 136, 0.12);
+    color: #00ff88;
+    border-color: rgba(0, 255, 136, 0.4);
+    text-shadow: 0 0 4px rgba(0, 255, 136, 0.5);
 }
 
 .cyberpunk-style .transfer-direction-badge.download {
-    background: rgba(0, 229, 255, 0.12) !important;
-    color: #00e5ff !important;
-    border-color: rgba(0, 229, 255, 0.4) !important;
-    text-shadow: 0 0 4px rgba(0, 229, 255, 0.5) !important;
+    background: rgba(0, 229, 255, 0.12);
+    color: #00e5ff;
+    border-color: rgba(0, 229, 255, 0.4);
+    text-shadow: 0 0 4px rgba(0, 229, 255, 0.5);
 }
 
 .cyberpunk-style .transfer-speed {
-    color: #00ff88 !important;
-    background: rgba(0, 255, 136, 0.08) !important;
-    border: 1px solid rgba(0, 255, 136, 0.2) !important;
-    text-shadow: 0 0 4px rgba(0, 255, 136, 0.4) !important;
+    color: #00ff88;
+    background: rgba(0, 255, 136, 0.08);
+    border: 1px solid rgba(0, 255, 136, 0.2);
+    text-shadow: 0 0 4px rgba(0, 255, 136, 0.4);
 }
 
 .cyberpunk-style .transfer-filename {
-    color: #c9d1d9 !important;
-    font-family: 'Consolas', monospace !important;
+    color: #c9d1d9;
+    font-family: 'Consolas', monospace;
 }
 
 /* Action buttons in transfer station */
 .cyberpunk-style .transfer-action-btn {
-    background: rgba(12, 8, 22, 0.8) !important;
-    border: 1px solid rgba(189, 0, 255, 0.35) !important;
-    color: #bd00ff !important;
+    background: rgba(12, 8, 22, 0.8);
+    border: 1px solid rgba(189, 0, 255, 0.35);
+    color: #bd00ff;
 }
 
 .cyberpunk-style .transfer-action-btn:hover {
-    background: rgba(189, 0, 255, 0.15) !important;
-    color: #ff00ea !important;
-    border-color: rgba(255, 0, 234, 0.5) !important;
-    box-shadow: 0 0 8px rgba(189, 0, 255, 0.3) !important;
+    background: rgba(189, 0, 255, 0.15);
+    color: #ff00ea;
+    border-color: rgba(255, 0, 234, 0.5);
+    box-shadow: 0 0 8px rgba(189, 0, 255, 0.3);
 }
 
 .cyberpunk-style .transfer-action-btn.danger:hover {
-    background: rgba(255, 7, 58, 0.2) !important;
-    color: #ff073a !important;
-    border-color: rgba(255, 7, 58, 0.5) !important;
-    box-shadow: 0 0 8px rgba(255, 7, 58, 0.3) !important;
+    background: rgba(255, 7, 58, 0.2);
+    color: #ff073a;
+    border-color: rgba(255, 7, 58, 0.5);
+    box-shadow: 0 0 8px rgba(255, 7, 58, 0.3);
 }
 
 /* Transfer stats chips */
 .cyberpunk-style .transfer-stat-chip {
-    background: rgba(12, 8, 22, 0.8) !important;
-    border: 1px solid rgba(189, 0, 255, 0.25) !important;
-    color: #bd00ff !important;
+    background: rgba(12, 8, 22, 0.8);
+    border: 1px solid rgba(189, 0, 255, 0.25);
+    color: #bd00ff;
 }
 
 /* Transfer log */
 .cyberpunk-style .transfer-log-list {
-    background: rgba(6, 8, 16, 0.95) !important;
+    background: rgba(6, 8, 16, 0.95);
 }
 
 .cyberpunk-style .transfer-log-entry.success .transfer-log-status-icon {
-    color: #00ff88 !important;
-    filter: drop-shadow(0 0 3px rgba(0, 255, 136, 0.5)) !important;
+    color: #00ff88;
+    filter: drop-shadow(0 0 3px rgba(0, 255, 136, 0.5));
 }
 
 .cyberpunk-style .transfer-log-entry.error .transfer-log-status-icon {
-    color: #ff073a !important;
-    filter: drop-shadow(0 0 3px rgba(255, 7, 58, 0.4)) !important;
+    color: #ff073a;
+    filter: drop-shadow(0 0 3px rgba(255, 7, 58, 0.4));
 }
 
 .cyberpunk-style .transfer-log-toggle {
-    color: rgba(189, 0, 255, 0.6) !important;
-    border-top: 1px solid rgba(189, 0, 255, 0.15) !important;
+    color: rgba(189, 0, 255, 0.6);
+    border-top: 1px solid rgba(189, 0, 255, 0.15);
 }
 
 .cyberpunk-style .transfer-log-toggle:hover {
-    background: rgba(189, 0, 255, 0.05) !important;
-    color: #bd00ff !important;
+    background: rgba(189, 0, 255, 0.05);
+    color: #bd00ff;
 }
 
 .cyberpunk-style .transfer-log-count {
-    background: rgba(189, 0, 255, 0.15) !important;
-    color: #bd00ff !important;
-    border: 1px solid rgba(189, 0, 255, 0.3) !important;
+    background: rgba(189, 0, 255, 0.15);
+    color: #bd00ff;
+    border: 1px solid rgba(189, 0, 255, 0.3);
 }
 
 /* Transfer empty state */
 .cyberpunk-style .transfer-empty-icon {
-    background: rgba(12, 8, 22, 0.8) !important;
-    border: 1px solid rgba(189, 0, 255, 0.3) !important;
-    color: rgba(189, 0, 255, 0.5) !important;
+    background: rgba(12, 8, 22, 0.8);
+    border: 1px solid rgba(189, 0, 255, 0.3);
+    color: rgba(189, 0, 255, 0.5);
 }
 
 /* ── Global header server badge ──────────────────────────── */
 .cyberpunk-style .ssh-monitor-server-badge {
-    background: rgba(7, 13, 25, 0.8) !important;
-    border: 1px solid rgba(0, 229, 255, 0.3) !important;
-    color: #00e5ff !important;
-    font-family: 'Consolas', monospace !important;
+    background: rgba(7, 13, 25, 0.8);
+    border: 1px solid rgba(0, 229, 255, 0.3);
+    color: #00e5ff;
+    font-family: 'Consolas', monospace;
 }
 
 .cyberpunk-style .ssh-monitor-server-badge i {
     color: #00ff88 !important;
-    filter: drop-shadow(0 0 4px #00ff88) !important;
+    filter: drop-shadow(0 0 4px #00ff88);
 }
 
 /* ── Sync pill ───────────────────────────────────────────── */
 .cyberpunk-style .ssh-explorer-sync-pill {
-    background: rgba(7, 13, 25, 0.7) !important;
-    border: 1px solid rgba(0, 229, 255, 0.3) !important;
-    color: rgba(0, 229, 255, 0.7) !important;
+    background: rgba(7, 13, 25, 0.7);
+    border: 1px solid rgba(0, 229, 255, 0.3);
+    color: rgba(0, 229, 255, 0.7);
 }
 
 .cyberpunk-style .ssh-explorer-sync-pill:hover {
-    background: rgba(0, 229, 255, 0.08) !important;
-    color: #00e5ff !important;
-    border-color: #00e5ff !important;
-    box-shadow: 0 0 8px rgba(0, 229, 255, 0.25) !important;
+    background: rgba(0, 229, 255, 0.08);
+    color: #00e5ff;
+    border-color: #00e5ff;
+    box-shadow: 0 0 8px rgba(0, 229, 255, 0.25);
 }
 
 .cyberpunk-style .ssh-explorer-sync-pill.active {
-    background: rgba(0, 229, 255, 0.1) !important;
-    border-color: #00e5ff !important;
-    color: #00e5ff !important;
-    box-shadow: 0 0 10px rgba(0, 229, 255, 0.3) !important;
+    background: rgba(0, 229, 255, 0.1);
+    border-color: #00e5ff;
+    color: #00e5ff;
+    box-shadow: 0 0 10px rgba(0, 229, 255, 0.3);
 }
 
 /* ── Icon buttons in header ──────────────────────────────── */
 .cyberpunk-style .ssh-explorer-icon-btn {
-    background: rgba(7, 13, 25, 0.6) !important;
-    border: 1px solid rgba(0, 229, 255, 0.2) !important;
-    color: rgba(0, 229, 255, 0.6) !important;
+    background: rgba(7, 13, 25, 0.6);
+    border: 1px solid rgba(0, 229, 255, 0.2);
+    color: rgba(0, 229, 255, 0.6);
 }
 
 .cyberpunk-style .ssh-explorer-icon-btn:hover {
-    background: rgba(0, 229, 255, 0.1) !important;
-    border-color: rgba(0, 229, 255, 0.6) !important;
-    color: #00e5ff !important;
-    box-shadow: 0 0 8px rgba(0, 229, 255, 0.3) !important;
+    background: rgba(0, 229, 255, 0.1);
+    border-color: rgba(0, 229, 255, 0.6);
+    color: #00e5ff;
+    box-shadow: 0 0 8px rgba(0, 229, 255, 0.3);
 }
 
 .cyberpunk-style .ssh-explorer-icon-btn.active {
-    background: rgba(0, 229, 255, 0.12) !important;
-    border-color: #00e5ff !important;
-    color: #00e5ff !important;
-    box-shadow: 0 0 6px rgba(0, 229, 255, 0.25) !important;
+    background: rgba(0, 229, 255, 0.12);
+    border-color: #00e5ff;
+    color: #00e5ff;
+    box-shadow: 0 0 6px rgba(0, 229, 255, 0.25);
 }
 
 /* ── Resize handle ───────────────────────────────────────── */
 .cyberpunk-style .ssh-monitor-resize-handle:hover,
 .cyberpunk-style .ssh-monitor-resize-handle.is-resizing {
-    background: rgba(0, 229, 255, 0.25) !important;
-    box-shadow: 2px 0 12px rgba(0, 229, 255, 0.2) !important;
+    background: rgba(0, 229, 255, 0.25);
+    box-shadow: 2px 0 12px rgba(0, 229, 255, 0.2);
 }
 
 /* ── PrimeTree hover override ─────────────────────────────── */
-.cyberpunk-style .remote-pane .ssh-monitor-tree .p-treenode-content:hover,
-.cyberpunk-style .remote-pane .ssh-monitor-tree .p-tree-node-content:hover {
-    background: rgba(0, 229, 255, 0.05) !important;
-}
-
-.cyberpunk-style .local-pane .ssh-monitor-tree .p-treenode-content:hover,
-.cyberpunk-style .local-pane .ssh-monitor-tree .p-tree-node-content:hover {
-    background: rgba(0, 255, 136, 0.05) !important;
+.cyberpunk-style :is(.remote-pane, .local-pane) .ssh-monitor-tree .p-treenode-content:hover,
+.cyberpunk-style :is(.remote-pane, .local-pane) .ssh-monitor-tree .p-tree-node-content:hover {
+    background: rgba(var(--pane-neon), 0.05) !important;
 }
 
 /* ── Opacity popover ─────────────────────────────────────── */
 .cyberpunk-style .ssh-monitor-opacity-popover {
-    background: rgba(7, 13, 25, 0.98) !important;
-    border: 1px solid rgba(0, 229, 255, 0.3) !important;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.7), 0 0 20px rgba(0, 229, 255, 0.1) !important;
+    background: rgba(7, 13, 25, 0.98);
+    border: 1px solid rgba(0, 229, 255, 0.3);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.7), 0 0 20px rgba(0, 229, 255, 0.1);
 }
 
 .cyberpunk-style .ssh-monitor-opacity-slider::-webkit-slider-thumb {
-    background: #00e5ff !important;
-    box-shadow: 0 0 6px rgba(0, 229, 255, 0.5) !important;
+    background: #00e5ff;
+    box-shadow: 0 0 6px rgba(0, 229, 255, 0.5);
 }
 
 /* ── Folder dialog ───────────────────────────────────────── */
@@ -3331,8 +3110,8 @@
 .cyberpunk-style .explorer-skeleton-icon,
 .cyberpunk-style .explorer-skeleton-label,
 .cyberpunk-style .explorer-skeleton-size {
-    background: rgba(0, 229, 255, 0.06) !important;
-    animation: cyber-skeleton-shimmer 1.8s ease-in-out infinite !important;
+    background: rgba(0, 229, 255, 0.06);
+    animation: cyber-skeleton-shimmer 1.8s ease-in-out infinite;
 }
 
 @keyframes cyber-skeleton-shimmer {
@@ -3343,17 +3122,13 @@
 
 /* ── Node label font in cyberpunk ───────────────────────── */
 .cyberpunk-style .fs-node-label {
-    font-family: 'Consolas', 'JetBrains Mono', 'Courier New', monospace !important;
-    letter-spacing: 0.01em !important;
+    font-family: 'Consolas', 'JetBrains Mono', 'Courier New', monospace;
+    letter-spacing: 0.01em;
 }
 
 /* ── Folder node label — slightly brighter ──────────────── */
-.cyberpunk-style .remote-pane .filesystem-node.fs-node-folder .fs-node-label {
-    color: rgba(0, 229, 255, 0.9) !important;
-}
-
-.cyberpunk-style .local-pane .filesystem-node.fs-node-folder .fs-node-label {
-    color: rgba(0, 255, 136, 0.9) !important;
+.cyberpunk-style :is(.remote-pane, .local-pane) .filesystem-node.fs-node-folder .fs-node-label {
+    color: rgba(var(--pane-neon), 0.9) !important;
 }
 
 /* ── Service Log Modal ────────────────────────────────────── */
@@ -3410,7 +3185,7 @@
 
 .ssh-monitor-log-modal-title {
     font-size: 13px;
-    font-weight: 600;
+    font-weight: var(--nt-weight-semibold);
     color: #e6edf3;
     display: flex;
     align-items: center;
@@ -3462,7 +3237,7 @@
 .log-timestamp {
     color: #8b949e;
     margin-right: 8px;
-    font-weight: 600;
+    font-weight: var(--nt-weight-semibold);
 }
 
 .ssh-monitor-action-btn.logs {

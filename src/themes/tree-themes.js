@@ -16,27 +16,6 @@
  */
 
 export const treeThemes = {
-  default: {
-    name: 'Default',
-    description: 'Estilo explorador Cursor con espaciado vertical mínimo',
-    lineStyle: 'none',
-    lineColor: 'transparent',
-    lineOpacity: 0,
-    lineWidth: 0,
-    nodeSpacing: 'compact',
-    indentSize: 8,
-    borderRadius: 0,
-    hoverStyle: 'subtle',
-    connectorChars: {
-      vertical: '',
-      horizontal: '',
-      branch: '',
-      lastBranch: '',
-      space: ''
-    },
-    cssClass: 'tree-theme-default'
-  },
-
   minimal: {
     name: 'Minimal',
     description: 'Limpio sin líneas de conexión',
@@ -97,7 +76,7 @@ export const treeThemes = {
       lastBranch: '',
       space: ''
     },
-    cssClass: 'tree-theme-cursor-compact'
+    cssClass: 'tree-theme-cursorCompact'
   },
 
   connected: {
@@ -176,7 +155,7 @@ export const treeThemes = {
     borderRadius: 3,
     hoverStyle: 'highlight',
     connectorChars: null,
-    cssClass: 'tree-theme-connected-compact'
+    cssClass: 'tree-theme-connectedCompact'
   },
 
   modernCompact: {
@@ -191,7 +170,7 @@ export const treeThemes = {
     borderRadius: 4,
     hoverStyle: 'glow',
     connectorChars: null,
-    cssClass: 'tree-theme-modern-compact'
+    cssClass: 'tree-theme-modernCompact'
   },
 
   // ═══════════════════════════════════════════════════════════════
@@ -418,18 +397,31 @@ export const treeThemeOptions = Object.entries(treeThemes).map(([key, theme]) =>
   description: theme.description
 }));
 
-// Obtener tema por clave, con fallback a 'cursorCompact'
-export const getTreeTheme = (themeKey) => {
-  return treeThemes[themeKey] || treeThemes.cursorCompact;
-};
-
-// Clave de localStorage
 export const TREE_THEME_STORAGE_KEY = 'nodeterm_tree_theme';
+export const DEFAULT_TREE_THEME = 'cursorCompact';
+
+// «default» ya compartía las reglas de cursorCompact. El alias solo se
+// resuelve al leer: no hay que reescribir los presets guardados por el usuario.
+export function canonicalTreeTheme(key) {
+  if (key === 'default') return DEFAULT_TREE_THEME;
+  return typeof key === 'string' && Object.hasOwn(treeThemes, key) ? key : null;
+}
+
+export const getTreeTheme = (key) => treeThemes[canonicalTreeTheme(key) ?? DEFAULT_TREE_THEME];
+
+// Configuraciones antiguas usaban treeTheme en las copias y en la nube.
+export function normalizeTreeSettings(settings) {
+  const { treeTheme, ...rest } = settings;
+  const id = rest[TREE_THEME_STORAGE_KEY] || treeTheme;
+  if (typeof id === 'string' && id) rest[TREE_THEME_STORAGE_KEY] = canonicalTreeTheme(id) ?? id;
+  return rest;
+}
 
 // Guardar tema seleccionado
 export const saveTreeTheme = (themeKey) => {
   try {
-    localStorage.setItem(TREE_THEME_STORAGE_KEY, themeKey);
+    const id = canonicalTreeTheme(themeKey);
+    if (id) localStorage.setItem(TREE_THEME_STORAGE_KEY, id);
   } catch (e) {
     console.warn('No se pudo guardar el tema del árbol:', e);
   }
@@ -438,10 +430,11 @@ export const saveTreeTheme = (themeKey) => {
 // Cargar tema guardado
 export const loadTreeTheme = () => {
   try {
-    return localStorage.getItem(TREE_THEME_STORAGE_KEY) || 'cursorCompact';
+    const stored = localStorage.getItem(TREE_THEME_STORAGE_KEY) || localStorage.getItem('treeTheme');
+    return canonicalTreeTheme(stored) ?? DEFAULT_TREE_THEME;
   } catch (e) {
     console.warn('No se pudo cargar el tema del árbol:', e);
-    return 'cursorCompact';
+    return DEFAULT_TREE_THEME;
   }
 };
 

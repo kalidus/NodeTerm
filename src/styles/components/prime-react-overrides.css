@@ -1,78 +1,153 @@
-/* ===== SOBRESCRIBIR COLORES DE PRIMEREACT PARA USAR COLOR DEL TEMA ===== */
-/* Este archivo sobrescribe específicamente los colores indigo/lila del tema lara-light-indigo */
-/* Usar máxima especificidad para sobrescribir el tema de PrimeReact */
+/* Excepciones globales de PrimeReact. El tema cambia variables en :root;
+   los estados no deben depender del orden de montaje ni de estilos en línea. */
+body .p-checkbox:is(.p-highlight, .p-checkbox-checked, [aria-checked="true"]) .p-checkbox-box,
+body .p-checkbox .p-checkbox-box:is(.p-highlight, .p-checkbox-checked),
+body .p-checkbox input:checked ~ .p-checkbox-box {
+  background: var(--nt-color-accent) !important;
+  border-color: var(--nt-color-accent) !important;
+  color: var(--nt-color-accent-fg) !important;
 
-/* Sobrescribir colores indigo/lila específicos de PrimeReact */
-.p-checkbox .p-checkbox-box.p-highlight[style*="6366f1"],
-.p-checkbox .p-checkbox-box.p-highlight[style*="9333ea"],
-.p-checkbox .p-checkbox-box.p-highlight[style*="a855f7"],
-.p-checkbox .p-checkbox-box.p-highlight[style*="8b5cf6"],
-.p-checkbox .p-checkbox-box.p-checkbox-checked[style*="6366f1"],
-.p-checkbox .p-checkbox-box.p-checkbox-checked[style*="9333ea"],
-.p-checkbox .p-checkbox-box.p-checkbox-checked[style*="a855f7"],
-.p-checkbox .p-checkbox-box.p-checkbox-checked[style*="8b5cf6"] {
-  background: var(--primary-color, var(--ui-button-primary)) !important;
-  background-color: var(--primary-color, var(--ui-button-primary)) !important;
-  border-color: var(--primary-color, var(--ui-button-primary)) !important;
+  & :is(.p-checkbox-icon, .pi) {
+    color: inherit !important;
+  }
 }
 
-/* Checkboxes - Sobrescribir color indigo con color del tema - MÁXIMA ESPECIFICIDAD */
-body .p-checkbox .p-checkbox-box.p-highlight,
-body .p-checkbox .p-checkbox-box.p-checkbox-checked,
-body .p-checkbox.p-checkbox-checked .p-checkbox-box,
-body .p-checkbox.p-highlight .p-checkbox-box,
-body .p-checkbox[aria-checked="true"] .p-checkbox-box,
-body .p-checkbox input[type="checkbox"]:checked + .p-checkbox-box,
-body .p-checkbox input[type="checkbox"]:checked ~ .p-checkbox-box,
-html body .p-checkbox .p-checkbox-box.p-highlight,
-html body .p-checkbox .p-checkbox-box.p-checkbox-checked {
-  background: var(--primary-color, var(--ui-button-primary)) !important;
-  background-color: var(--primary-color, var(--ui-button-primary)) !important;
-  border-color: var(--primary-color, var(--ui-button-primary)) !important;
+.p-checkbox:not(.p-disabled):hover .p-checkbox-box {
+  border-color: var(--nt-color-accent);
 }
 
-/* Checkboxes específicos de general-settings */
-body .general-setting-control .p-checkbox .p-checkbox-box.p-highlight,
-body .general-setting-control .p-checkbox .p-checkbox-box.p-checkbox-checked,
-body .general-setting-control .p-checkbox.p-checkbox-checked .p-checkbox-box {
-  background: var(--primary-color, var(--ui-button-primary)) !important;
-  background-color: var(--primary-color, var(--ui-button-primary)) !important;
-  border-color: var(--primary-color, var(--ui-button-primary)) !important;
+.p-checkbox:has(input:focus-visible) .p-checkbox-box,
+.p-checkbox .p-checkbox-box:focus-visible {
+  outline: 2px solid var(--nt-color-accent);
+  outline-offset: var(--nt-space-0-5);
 }
 
-/* Checkboxes específicos de security-settings */
-body .security-checkbox-wrapper .p-checkbox .p-checkbox-box.p-highlight,
-body .security-checkbox-wrapper .p-checkbox .p-checkbox-box.p-checkbox-checked,
-body .security-checkbox-wrapper .p-checkbox.p-checkbox-checked .p-checkbox-box {
-  background: var(--primary-color, var(--ui-button-primary)) !important;
-  background-color: var(--primary-color, var(--ui-button-primary)) !important;
-  border-color: var(--primary-color, var(--ui-button-primary)) !important;
+/* Superficies de portales y controles: Lara y los estilos en línea tienen
+   prioridad propia. Los diálogos especializados completan su geometría en dialogs.css. */
+.p-dialog,
+.p-toast .p-toast-message {
+  background: var(--ui-dialog-bg) !important;
+  color: var(--ui-dialog-text) !important;
+  border: 1px solid var(--ui-dialog-border) !important;
+  box-shadow: 0 4px 12px var(--ui-dialog-shadow) !important;
 }
 
-/* Iconos de checkboxes */
-body .p-checkbox .p-checkbox-box.p-highlight .p-checkbox-icon,
-body .p-checkbox .p-checkbox-box.p-checkbox-checked .p-checkbox-icon,
-body .p-checkbox .p-checkbox-box.p-highlight .pi,
-body .p-checkbox .p-checkbox-box.p-checkbox-checked .pi {
-  color: var(--primary-color-text, var(--ui-button-primary-text)) !important;
+.p-toast-message-success { --toast-accent: var(--nt-color-success); }
+.p-toast-message-info { --toast-accent: var(--nt-color-accent); }
+.p-toast-message-warn { --toast-accent: var(--nt-color-warning); }
+.p-toast-message-error { --toast-accent: var(--nt-color-danger); }
+
+.p-toast .p-toast-message {
+  border-left: 4px solid var(--toast-accent, var(--nt-color-accent)) !important;
+
+  & :is(.p-toast-icon, .p-toast-message-icon) {
+    color: var(--toast-accent, var(--nt-color-accent)) !important;
+  }
+
+  & :is(.p-toast-message-content, .p-toast-message-text, .p-toast-summary, .p-toast-detail, .p-toast-icon-close) {
+    color: inherit !important;
+  }
+
+  & .p-toast-icon-close:hover {
+    background: var(--ui-sidebar-hover) !important;
+  }
 }
 
-/* Hover de checkboxes */
-body .p-checkbox .p-checkbox-box:hover {
-  border-color: var(--primary-color, var(--ui-button-primary)) !important;
+.p-card,
+.p-inputtext,
+.p-dropdown {
+  background: var(--ui-content-bg) !important;
+  color: var(--ui-dialog-text) !important;
+  border: 1px solid var(--ui-content-border) !important;
 }
 
-/* Focus de checkboxes */
-body .p-checkbox .p-checkbox-box:focus,
-body .p-checkbox .p-checkbox-box:focus-visible {
-  outline-color: var(--primary-color, var(--ui-button-primary)) !important;
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-color, var(--ui-button-primary)) 20%, transparent) !important;
+.p-card .p-card-header {
+  background: var(--ui-content-bg) !important;
+  color: var(--ui-dialog-text) !important;
+  border-bottom: 1px solid var(--ui-content-border) !important;
 }
 
-/* Sobrescribir cualquier estilo inline o del tema */
-body .p-checkbox .p-checkbox-box[style*="background"] {
-  background: var(--primary-color, var(--ui-button-primary)) !important;
-  background-color: var(--primary-color, var(--ui-button-primary)) !important;
+/* El portal se monta en body, fuera del formulario que define la paleta. */
+body > .p-dropdown-panel {
+  background: var(--ui-dialog-bg);
+  color: var(--ui-dialog-text);
+  border: 1px solid var(--ui-dialog-border);
+
+  & .p-dropdown-items .p-dropdown-item {
+    color: inherit;
+    background: transparent;
+  }
+
+  & .p-dropdown-items .p-dropdown-item.p-highlight {
+    background: color-mix(in srgb, currentColor 12%, transparent);
+    color: inherit;
+  }
+
+  & .p-dropdown-items .p-dropdown-item:not(.p-disabled):is(:hover, .p-focus) {
+    background: color-mix(in srgb, currentColor 18%, transparent);
+    color: inherit;
+    outline: 1px solid currentColor;
+    outline-offset: -2px;
+  }
+}
+
+/* === MENU BAR STYLES === */
+.p-menubar {
+  background: var(--ui-menubar-bg) !important;
+  border-bottom: 1px solid var(--ui-menubar-border) !important;
+  color: var(--ui-menubar-text) !important;
+}
+
+.p-menubar .p-menuitem-link {
+  color: var(--ui-menubar-text) !important;
+}
+
+.p-menubar .p-menuitem-link:hover {
+  background: var(--ui-menubar-hover) !important;
+}
+
+/* Los botones de texto y contorno mantienen la paleta secundaria. */
+.p-button {
+  background: var(--ui-button-secondary) !important;
+  color: var(--ui-button-secondary-text) !important;
+  border: 1px solid var(--ui-button-secondary) !important;
+}
+
+.p-button:not(.p-button-text):not(.p-button-outlined) {
+  background: var(--nt-color-accent) !important;
+  color: var(--nt-color-accent-fg) !important;
+  border-color: var(--nt-color-accent) !important;
+}
+
+.p-button:enabled:hover {
+  background: var(--ui-button-hover) !important;
+  border-color: var(--ui-button-hover) !important;
+}
+
+.p-button:focus-visible,
+.p-tabview .p-tabview-nav .p-tabview-nav-link:focus-visible {
+  outline: 2px solid var(--nt-color-accent);
+  outline-offset: -2px;
+}
+
+/* === SPLITTER STYLES === */
+.p-splitter-panel {
+  background: transparent !important;
+}
+
+/* === GUTTER SPLITTER === */
+.p-splitter-gutter {
+  background-color: transparent !important;
+  border: none !important;
+}
+
+/* === DIVIDER STYLES === */
+.p-divider {
+  border-color: var(--ui-sidebar-border) !important;
+}
+
+.p-divider.p-divider-horizontal:before {
+  border-top-color: var(--ui-sidebar-border) !important;
 }
 
 /* ===== UNIFICACIÓN TIPOGRÁFICA Y DE ESCALA EN COMPONENTES PRIMEREACT ===== */
@@ -98,7 +173,7 @@ body .p-checkbox .p-checkbox-box[style*="background"] {
 .p-overlaypanel,
 .p-sidebar,
 .p-toast {
-  font-family: var(--ui-font-family, inherit) !important;
+  font-family: var(--nt-font-ui) !important;
 }
 
 /* Overlays flotantes con alta prioridad de z-index */
@@ -124,7 +199,7 @@ body .p-checkbox .p-checkbox-box[style*="background"] {
 .p-card,
 .p-badge,
 .p-tag {
-  font-family: var(--ui-font-family, inherit) !important;
+  font-family: var(--nt-font-ui) !important;
 }
 
 /* Escala dinámica global de tamaño de fuente para controles y diálogos PrimeReact */
@@ -148,25 +223,25 @@ body .p-checkbox .p-checkbox-box[style*="background"] {
 .p-tooltip .p-tooltip-text,
 .p-overlaypanel,
 .p-toast-message-text {
-  font-size: var(--ui-font-size, 14px) !important;
+  font-size: var(--ui-font-size, var(--nt-text-md)) !important;
 }
 
 .p-dialog-title {
-  font-family: var(--ui-font-family, inherit) !important;
-  font-size: calc(var(--ui-font-size, 14px) + 2px) !important;
+  font-family: var(--nt-font-ui) !important;
+  font-size: calc(var(--ui-font-size, var(--nt-text-md)) + 2px) !important;
 }
 
 .p-button:not(.p-button-icon-only) {
-  font-family: var(--ui-font-family, inherit) !important;
-  font-size: var(--ui-font-size, 14px) !important;
+  font-family: var(--nt-font-ui) !important;
+  font-size: var(--ui-font-size, var(--nt-text-md)) !important;
 }
 
 .p-button.p-button-sm {
-  font-size: calc(var(--ui-font-size, 14px) - 2px) !important;
+  font-size: calc(var(--ui-font-size, var(--nt-text-md)) - 2px) !important;
 }
 
 .p-button.p-button-lg {
-  font-size: calc(var(--ui-font-size, 14px) + 2px) !important;
+  font-size: calc(var(--ui-font-size, var(--nt-text-md)) + 2px) !important;
 }
 
 /* En el diálogo de configuración y sus vistas, asegurar herencia */
@@ -175,8 +250,8 @@ body .p-checkbox .p-checkbox-box[style*="background"] {
 .settings-dialog-vertical,
 .settings-content-wrapper,
 .nt-settings-page {
-  font-family: var(--ui-font-family, inherit) !important;
-  font-size: var(--ui-font-size, 14px);
+  font-family: var(--nt-font-ui) !important;
+  font-size: var(--ui-font-size, var(--nt-text-md));
 }
 
 /* Asegurar que los iconos de PrimeIcons conserven SIEMPRE su propia fuente */
@@ -207,76 +282,60 @@ body .p-checkbox .p-checkbox-box[style*="background"] {
   height: 1em;
   background-color: currentColor;
   vertical-align: -0.125em;
-  -webkit-mask-repeat: no-repeat;
   mask-repeat: no-repeat;
-  -webkit-mask-position: center;
   mask-position: center;
-  -webkit-mask-size: contain;
   mask-size: contain;
 }
 
 .pi-folder-plus::before {
-  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z'/%3E%3Cline x1='12' y1='11' x2='12' y2='17'/%3E%3Cline x1='9' y1='14' x2='15' y2='14'/%3E%3C/svg%3E");
   mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z'/%3E%3Cline x1='12' y1='11' x2='12' y2='17'/%3E%3Cline x1='9' y1='14' x2='15' y2='14'/%3E%3C/svg%3E");
 }
 
 .pi-clipboard::before {
-  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2'/%3E%3Crect x='8' y='2' width='8' height='4' rx='1' ry='1'/%3E%3C/svg%3E");
   mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2'/%3E%3Crect x='8' y='2' width='8' height='4' rx='1' ry='1'/%3E%3C/svg%3E");
 }
 
 .pi-file-plus::before {
-  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z'/%3E%3Cpolyline points='14 2 14 8 20 8'/%3E%3Cline x1='12' y1='18' x2='12' y2='12'/%3E%3Cline x1='9' y1='15' x2='15' y2='15'/%3E%3C/svg%3E");
   mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z'/%3E%3Cpolyline points='14 2 14 8 20 8'/%3E%3Cline x1='12' y1='18' x2='12' y2='12'/%3E%3Cline x1='9' y1='15' x2='15' y2='15'/%3E%3C/svg%3E");
 }
 
 .pi-scissors::before {
-  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='6' cy='6' r='3'/%3E%3Ccircle cx='6' cy='18' r='3'/%3E%3Cline x1='20' y1='4' x2='8.12' y2='15.88'/%3E%3Cline x1='14.47' y1='14.48' x2='20' y2='20'/%3E%3Cline x1='8.12' y1='8.12' x2='12' y2='12'/%3E%3C/svg%3E");
   mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='6' cy='6' r='3'/%3E%3Ccircle cx='6' cy='18' r='3'/%3E%3Cline x1='20' y1='4' x2='8.12' y2='15.88'/%3E%3Cline x1='14.47' y1='14.48' x2='20' y2='20'/%3E%3Cline x1='8.12' y1='8.12' x2='12' y2='12'/%3E%3C/svg%3E");
 }
 
 .pi-terminal::before {
-  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='4 17 10 11 4 5'/%3E%3Cline x1='12' y1='19' x2='20' y2='19'/%3E%3C/svg%3E");
   mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='4 17 10 11 4 5'/%3E%3Cline x1='12' y1='19' x2='20' y2='19'/%3E%3C/svg%3E");
 }
 
 .pi-sparkles::before {
-  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3L12 3z'/%3E%3C/svg%3E");
   mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3L12 3z'/%3E%3C/svg%3E");
 }
 
 .pi-expand::before {
-  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='15 3 21 3 21 9'/%3E%3Cpolyline points='9 21 3 21 3 15'/%3E%3Cline x1='21' y1='3' x2='14' y2='10'/%3E%3Cline x1='3' y1='21' x2='10' y2='14'/%3E%3C/svg%3E");
   mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='15 3 21 3 21 9'/%3E%3Cpolyline points='9 21 3 21 3 15'/%3E%3Cline x1='21' y1='3' x2='14' y2='10'/%3E%3Cline x1='3' y1='21' x2='10' y2='14'/%3E%3C/svg%3E");
 }
 
 .pi-compress::before {
-  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='4 14 10 14 10 20'/%3E%3Cpolyline points='20 10 14 10 14 4'/%3E%3Cline x1='14' y1='10' x2='21' y2='3'/%3E%3Cline x1='3' y1='21' x2='10' y2='14'/%3E%3C/svg%3E");
   mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='4 14 10 14 10 20'/%3E%3Cpolyline points='20 10 14 10 14 4'/%3E%3Cline x1='14' y1='10' x2='21' y2='3'/%3E%3Cline x1='3' y1='21' x2='10' y2='14'/%3E%3C/svg%3E");
 }
 
 .pi-square::before {
-  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='3' width='18' height='18' rx='2' ry='2'/%3E%3C/svg%3E");
   mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='3' width='18' height='18' rx='2' ry='2'/%3E%3C/svg%3E");
 }
 
 .pi-cloud-lock::before {
-  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z'/%3E%3C/svg%3E");
   mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z'/%3E%3C/svg%3E");
 }
 
 .pi-file-zip::before {
-  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z'/%3E%3Cpolyline points='14 2 14 8 20 8'/%3E%3Cpath d='M10 12h2v2h-2v2h2'/%3E%3C/svg%3E");
   mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z'/%3E%3Cpolyline points='14 2 14 8 20 8'/%3E%3Cpath d='M10 12h2v2h-2v2h2'/%3E%3C/svg%3E");
 }
 
 .pi-hdd::before {
-  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cline x1='22' y1='12' x2='2' y2='12'/%3E%3Cpath d='M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z'/%3E%3Cline x1='6' y1='16' x2='6.01' y2='16'/%3E%3Cline x1='10' y1='16' x2='10.01' y2='16'/%3E%3C/svg%3E");
   mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cline x1='22' y1='12' x2='2' y2='12'/%3E%3Cpath d='M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z'/%3E%3Cline x1='6' y1='16' x2='6.01' y2='16'/%3E%3Cline x1='10' y1='16' x2='10.01' y2='16'/%3E%3C/svg%3E");
 }
 
 .pi-shield-ban::before {
-  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z'/%3E%3Cline x1='9' y1='9' x2='15' y2='15'/%3E%3Cline x1='15' y1='9' x2='9' y2='15'/%3E%3C/svg%3E");
   mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z'/%3E%3Cline x1='9' y1='9' x2='15' y2='15'/%3E%3Cline x1='15' y1='9' x2='9' y2='15'/%3E%3C/svg%3E");
 }
 
@@ -289,5 +348,3 @@ body .p-checkbox .p-checkbox-box[style*="background"] {
 }
 
 /* ===== FIN DE SOBRESCRITURA DE PRIMEREACT ===== */
-
-

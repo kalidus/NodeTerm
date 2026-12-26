@@ -9,6 +9,7 @@
  */
 
 import { getVersionInfo } from '../version-info';
+import { normalizeTreeSettings, TREE_THEME_STORAGE_KEY } from '../themes/tree-themes';
 import { helpers as connectionHelpers } from '../utils/connectionStore';
 
 class ExportImportService {
@@ -334,7 +335,7 @@ class ExportImportService {
           iconThemeSidebar: this.safeGetItem('iconThemeSidebar'),
           actionBarIconTheme: this.safeGetItem('actionBarIconTheme'),
           sessionActionIconTheme: this.safeGetItem('sessionActionIconTheme'),
-          treeTheme: this.safeGetItem('treeTheme'),
+          [TREE_THEME_STORAGE_KEY]: this.safeGetItem(TREE_THEME_STORAGE_KEY) ?? this.safeGetItem('treeTheme'),
           sidebarSectionAppearance: this.safeGetItem('sidebarSectionAppearance'),
           
           // === TEMAS DE TERMINAL ===
@@ -874,7 +875,7 @@ class ExportImportService {
       'iconThemeSidebar',
       'actionBarIconTheme',
       'sessionActionIconTheme',
-      'treeTheme',
+      TREE_THEME_STORAGE_KEY,
       'sidebarSectionAppearance',
       'localLinuxTerminalTheme',
       'localPowerShellTheme',
@@ -1300,6 +1301,7 @@ class ExportImportService {
    * Importa configuraciones
    */
   async importConfig(configData, options) {
+    configData = normalizeTreeSettings(configData);
     const { TOOL_BACKUP_KEYS } = require('../shared/sync-keys');
     const toolKeys = new Set(TOOL_BACKUP_KEYS);
     const isBlank = (value) => {

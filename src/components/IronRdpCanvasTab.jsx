@@ -7,6 +7,7 @@ import { ProgressSpinner } from 'primereact/progressspinner';
 import { Toast } from 'primereact/toast';
 import * as IronRdpRdp from '@devolutions/iron-remote-desktop-rdp';
 import { ensureIronRdpInitialized } from '../utils/ironRdpWarmup';
+import '../styles/components/iron-rdp-toolbar.css';
 import { resolveCredsspPolicy } from '../utils/rdpSecurityPolicy';
 import { parseResolutionValue, mapPointerToInputSpace } from '../utils/rdpScreenConfig';
 import { mapTerminationReason } from '../utils/rdpTerminationReasons';

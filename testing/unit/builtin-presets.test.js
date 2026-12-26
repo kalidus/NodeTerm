@@ -33,6 +33,34 @@ function familyName(value) {
 }
 
 describe('Presets de apariencia integrados', () => {
+  it('resuelve el antiguo árbol default sin alterar los demás catálogos ni el preset original', async () => {
+    const { treeThemeOptions, getTreeTheme, canonicalTreeTheme, normalizeTreeSettings, TREE_THEME_STORAGE_KEY } =
+      await import('../../src/themes/tree-themes.js');
+    const legacy = Object.freeze({ treeTheme: 'default', nodeterm_tab_theme: 'default', ui_layout: 'default' });
+    const migrated = normalizeTreeSettings(legacy);
+    assert.deepEqual(migrated, {
+      [TREE_THEME_STORAGE_KEY]: 'cursorCompact', nodeterm_tab_theme: 'default', ui_layout: 'default'
+    });
+    assert.deepEqual(normalizeTreeSettings(migrated), migrated);
+    assert.equal(normalizeTreeSettings({ ...legacy, [TREE_THEME_STORAGE_KEY]: 'modern' })[TREE_THEME_STORAGE_KEY], 'modern');
+    assert.equal(normalizeTreeSettings({ ...legacy, [TREE_THEME_STORAGE_KEY]: 'future' })[TREE_THEME_STORAGE_KEY], 'future');
+    assert.equal(normalizeTreeSettings({ treeTheme: 'future' })[TREE_THEME_STORAGE_KEY], 'future');
+    assert.equal(normalizeTreeSettings({ [TREE_THEME_STORAGE_KEY]: 'default' })[TREE_THEME_STORAGE_KEY], 'cursorCompact');
+    assert.equal(getTreeTheme('default'), getTreeTheme('cursorCompact'));
+    assert.notEqual(getTreeTheme('cursor'), getTreeTheme('cursorCompact'));
+    assert.equal(canonicalTreeTheme('constructor'), null);
+    assert.ok(!treeThemeOptions.some(option => option.value === 'default'));
+  });
+
+  it('todos los temas de árbol comparten identificador con su clase CSS real', async () => {
+    const { treeThemes } = await import('../../src/themes/tree-themes.js');
+    const css = read('src/styles/components/tree-themes.css');
+    for (const [id, theme] of Object.entries(treeThemes)) {
+      assert.equal(theme.cssClass, `tree-theme-${id}`);
+      assert.match(css, new RegExp(`\\.${theme.cssClass}(?![\\w-])`));
+    }
+  });
+
   it('cada preset rellena claves reales de tema, fuente, pestaña y ventana', async () => {
     const { builtinPresets, PRESET_SETTINGS_KEYS } = await import('../../src/themes/presets/index.js');
     const catalog = (await import('../../src/utils/fontCatalog.js')).default;
