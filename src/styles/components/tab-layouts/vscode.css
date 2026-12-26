@@ -1,0 +1,54 @@
+/*  Layout de pestañas: vscode  */
+:root[data-tab-layout="vscode"]         { --tab-bar-height: 28px; }
+:root[data-tab-layout="vscode"] .main-tab-view .p-tabview-nav-container {
+  padding-top: 0 !important;
+}
+:root[data-tab-layout="vscode"] .p-tabview .p-tabview-nav {
+  align-items: stretch !important;
+  margin-bottom: -1px !important;
+}
+:root[data-tab-layout="vscode"] .p-tabview .p-tabview-nav :is(li, li.home-tab) {
+  margin-right: 0 !important;
+  align-self: stretch !important;
+}
+:root[data-tab-layout="vscode"] :is(.groups-tab-bar, .groups-pill-bar) {
+  align-items: stretch !important;
+  height: var(--tab-bar-height, 28px) !important;
+  min-height: var(--tab-bar-height, 28px) !important;
+  max-height: var(--tab-bar-height, 28px) !important;
+  gap: 0;
+  padding: 0 !important;
+  border-bottom: 0 !important;
+}
+:root[data-tab-layout="vscode"] :is(.p-tabview .p-tabview-nav li .p-tabview-nav-link, .p-tabview .p-tabview-nav li.home-tab .p-tabview-nav-link, .group-tab-item, .group-pill, .group-tab-item--home, .group-pill--home) {
+  height: 100% !important;
+  align-self: stretch !important;
+  border-radius: 0 !important;
+  border: none !important;
+  border-right: 1px solid var(--ui-tab-border, var(--nt-color-border-strong)) !important;
+  border-top: 2px solid transparent !important;
+  box-shadow: none !important;
+  margin: 0 !important;
+}
+:root[data-tab-layout="vscode"] .p-tabview .p-tabview-nav li.home-tab .p-tabview-nav-link {
+  padding: 0 0.55rem !important;
+}
+:root[data-tab-layout="vscode"] :is(.p-tabview .p-tabview-nav li.p-highlight .p-tabview-nav-link, .group-tab-item--active, .group-pill--active, .group-tab-item--home.group-tab-item--active, .group-pill--home.group-pill--active) {
+  border-right: 1px solid var(--ui-tab-border, var(--nt-color-border-strong)) !important;
+  border-top: 2px solid var(--ui-tab-border, var(--primary-color, var(--nt-color-accent))) !important;
+  box-shadow: none !important;
+}
+
+:root[data-groups-inline="1"][data-tab-layout="vscode"] .tabs-bar-shell {
+  border-bottom: 0 !important;
+}
+
+:root[data-groups-inline="1"][data-tab-layout="vscode"] :is(.groups-tab-bar, .groups-pill-bar) {
+  align-items: stretch !important;
+}
+
+:root[data-groups-inline="1"][data-tab-layout="vscode"] :is(.group-tab-item, .group-pill) {
+  flex: 0 0 auto !important;
+  width: auto !important;
+  max-width: 180px !important;
+}

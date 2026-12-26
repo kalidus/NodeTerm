@@ -1,0 +1,24 @@
+/*  Layout de pestañas: classicBrowser  */
+:root[data-tab-layout="classicBrowser"] { --tab-bar-height: 32px; }
+:root[data-tab-layout="classicBrowser"] .p-tabview .p-tabview-nav {
+  padding-left: 4px !important;
+  padding-top: 4px !important;
+  padding-bottom: 0 !important;
+  align-items: stretch !important;
+}
+:root[data-tab-layout="classicBrowser"] .p-tabview .p-tabview-nav li {
+  margin-right: 0 !important;
+  margin-bottom: -1px !important;
+  height: 100% !important;
+}
+:root[data-tab-layout="classicBrowser"] .p-tabview .p-tabview-nav li.home-tab {
+  margin-right: 4px !important;
+  height: 100% !important;
+}
+:root[data-tab-layout="classicBrowser"] :is(.p-tabview .p-tabview-nav li .p-tabview-nav-link, .p-tabview .p-tabview-nav li.home-tab .p-tabview-nav-link, .group-tab-item, .group-pill) {
+  border-radius: 6px 6px 0 0 !important;
+  border: 1px solid var(--ui-tab-border, var(--nt-color-border-strong)) !important;
+  border-bottom: none !important;
+  height: 100% !important;
+  margin-top: 0 !important;
+}

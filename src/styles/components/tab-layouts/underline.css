@@ -1,0 +1,17 @@
+/*  Layout de pestañas: underline  */
+:root[data-tab-layout="underline"] :is(.p-tabview .p-tabview-nav li .p-tabview-nav-link, .group-tab-item, .group-pill, .group-tab-item--home, .group-pill--home) {
+  border: none !important;
+  border-bottom: 2px solid transparent !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+:root[data-tab-layout="underline"] .p-tabview .p-tabview-nav li .p-tabview-nav-link:hover {
+  background: var(--ui-tab-hover-bg, var(--nt-color-hover)) !important;
+}
+:root[data-tab-layout="underline"] :is(.p-tabview .p-tabview-nav li.p-highlight .p-tabview-nav-link, .group-tab-item--active, .group-pill--active) {
+  background: transparent !important;
+  border: none !important;
+  border-bottom: 2px solid var(--primary-color, var(--nt-color-accent)) !important;
+  box-shadow: none !important;
+}

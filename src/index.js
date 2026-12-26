@@ -26,6 +26,7 @@ const warmSettingsUi = () => Promise.all([
   import('./styles/components/ui/settings-page.css'),
   import('./components/SettingsSidebar')
 ]).catch(() => {});
+const warmFrameSkins = () => import('./styles/components/terminal-frame-skins.css').catch(() => {});
 // Prime sync: trees (conexiones/notas/pass/tools) need it on first paint — no FOUC gate
 import 'primereact/resources/themes/lara-light-indigo/theme.css';
 import 'primereact/resources/primereact.min.css';
@@ -109,7 +110,10 @@ const applyEarlyBootTheme = () => {
     const savedTheme = uiThemes[localStorage.getItem('ui_theme')];
     ensureStartupAppearanceCss({
       layoutId: localStorage.getItem('ui_layout') || 'unified',
-      theme: savedTheme
+      theme: savedTheme,
+      tabLayoutId: localStorage.getItem('nodeterm_tab_layout') || 'default',
+      frameStyle: localStorage.getItem('nodeterm_terminal_frame_style') || 'default',
+      homeFrameStyle: localStorage.getItem('nodeterm_home_frame_style') || ''
     }).catch((err) => {
       console.warn('[Index] CSS de apariencia de arranque:', err);
     });
@@ -294,6 +298,7 @@ const paintApp = () => {
       setTimeout(fn, 0);
     };
     idleCss(warmSettingsUi, 0);
+    idleCss(warmFrameSkins, 1500);
     idleCss(loadPrimeFlex, 3000);
     idleCss(loadLocalFonts, 3500);
   });

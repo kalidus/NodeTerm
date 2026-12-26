@@ -21,7 +21,6 @@ import { presetManager } from '../utils/presetManager';
 import { requestAppExit } from '../utils/appMenuUtils';
 import UiLayoutStyleOption from './UiLayoutStyleOption';
 import PresetStyleOption from './PresetStyleOption';
-import '../styles/components/terminal-frame.css';
 
 const TitleBarIconButton = ({
   title,

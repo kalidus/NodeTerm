@@ -1,0 +1,12 @@
+/*  Layout de pestañas: boxed  */
+:root[data-tab-layout="boxed"] .p-tabview .p-tabview-nav li {
+  margin-right: 4px !important;
+}
+:root[data-tab-layout="boxed"] :is(.p-tabview .p-tabview-nav li .p-tabview-nav-link, .group-tab-item, .group-pill) {
+  margin: 3px 0 !important;
+  border-radius: 8px !important;
+  border: 1px solid var(--ui-tab-border, var(--nt-color-border-strong)) !important;
+}
+:root[data-tab-layout="boxed"] :is(.group-tab-item, .group-pill) {
+  height: auto !important;
+}

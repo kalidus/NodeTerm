@@ -286,8 +286,13 @@ const App = () => {
           statusBarThemeManager.loadSavedTheme();
         }
         const { whenLayoutCssReady } = await import('../utils/appearanceLayout');
-        const { loadAnimatedThemesCss, themeNeedsAnimationCss } = await import('../utils/deferredAppStyles');
-        await whenLayoutCssReady();
+        const { whenTabLayoutCssReady } = await import('../utils/tabThemeLoader');
+        const { loadAnimatedThemesCss, themeNeedsAnimationCss, frameStyleNeedsSkinCss, loadTerminalFrameSkinCss } = await import('../utils/deferredAppStyles');
+        const { getCurrentTerminalFrameStyle, getCurrentHomeTabFrameStyle } = await import('../utils/terminalFrameStyle');
+        await Promise.all([whenLayoutCssReady(), whenTabLayoutCssReady()]);
+        if (frameStyleNeedsSkinCss(getCurrentTerminalFrameStyle()) || frameStyleNeedsSkinCss(getCurrentHomeTabFrameStyle())) {
+          await loadTerminalFrameSkinCss();
+        }
         const activeTheme = themeManager.getCurrentTheme();
         if (themeNeedsAnimationCss(activeTheme)) {
           await loadAnimatedThemesCss();

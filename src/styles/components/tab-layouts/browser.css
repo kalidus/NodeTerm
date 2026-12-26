@@ -1,0 +1,10 @@
+/*  Layout de pestañas: browser  */
+:root[data-tab-layout="browser"]        { --tab-bar-height: 34px; }
+:root[data-tab-layout="browser"] .p-tabview .p-tabview-nav li {
+  margin-right: 4px !important;
+}
+:root[data-tab-layout="browser"] :is(.p-tabview .p-tabview-nav li .p-tabview-nav-link, .p-tabview .p-tabview-nav li.home-tab .p-tabview-nav-link, .group-tab-item, .group-pill) {
+  margin-top: 3px !important;
+  border-radius: 10px 10px 0 0 !important;
+  border: 1px solid var(--ui-tab-border, var(--nt-color-border-strong)) !important;
+}

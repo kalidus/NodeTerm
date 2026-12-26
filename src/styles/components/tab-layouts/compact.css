@@ -1,0 +1,29 @@
+/*  Layout de pestañas: compact  */
+:root[data-tab-layout="compact"] {
+  --tab-bar-height: 26px;
+  --layout-tab-min: 102px;
+  --layout-tab-max: 180px;
+  --layout-tab-home: 36px;
+  --layout-tab-padding: 0.4rem;
+  --layout-tab-font: 0.72rem;
+}
+:root:is([data-tab-layout="compact"], [data-tab-layout="spacious"]) :is(.p-tabview .p-tabview-nav li, .group-tab-item, .group-pill) {
+  min-width: var(--layout-tab-min) !important;
+  max-width: var(--layout-tab-max) !important;
+}
+:root:is([data-tab-layout="compact"], [data-tab-layout="spacious"]) :is(.p-tabview .p-tabview-nav li .p-tabview-nav-link, .group-tab-item, .group-pill) {
+  padding: 0 var(--layout-tab-padding) !important;
+  font-size: var(--layout-tab-font) !important;
+}
+:root:is([data-tab-layout="compact"], [data-tab-layout="spacious"]) :is(.p-tabview .p-tabview-nav li.home-tab, .group-tab-item--home, .group-pill--home) {
+  width: var(--layout-tab-home) !important;
+  min-width: var(--layout-tab-home) !important;
+  max-width: var(--layout-tab-home) !important;
+  flex: 0 0 var(--layout-tab-home) !important;
+  padding: 0 !important;
+}
+:root[data-tab-layout="compact"] .group-tab-item__badge {
+  min-width: 14px;
+  height: 14px;
+  font-size: 0.58rem;
+}

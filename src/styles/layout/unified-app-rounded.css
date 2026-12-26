@@ -1,0 +1,18 @@
+
+
+/*  Distribución unified-app-rounded  */
+
+html:has(body.layout-unified-app-rounded),
+body.layout-unified-app-rounded,
+body.layout-unified-app-rounded #root {
+  background: transparent !important;
+  background-color: transparent !important;
+}
+
+body.layout-unified-app-rounded .app-container {
+  background: var(--ui-sidebar-bg, #0e1116) !important;
+  border-radius: 12px !important;
+  overflow: hidden !important;
+  border: 1px solid var(--ui-sidebar-border, rgba(255, 255, 255, 0.08)) !important;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5) !important;
+}

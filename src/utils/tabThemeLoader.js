@@ -1,6 +1,7 @@
 // Utilidad para cargar y aplicar el tema de pestañas al iniciar la aplicación
 
 import { generateAdvancedCSS } from './tabThemeStyles.js';
+import { loadTabLayoutCss } from './deferredAppStyles.js';
 
 const TAB_THEME_STORAGE_KEY = 'nodeterm_tab_theme';
 const TAB_LAYOUT_STORAGE_KEY = 'nodeterm_tab_layout';
@@ -2251,16 +2252,47 @@ export const getTabLayoutList = () =>
     preview: layout.preview
   }));
 
-export const applyTabLayout = (layoutName) => {
-  const selectedLayout = tabLayouts[layoutName] ? layoutName : 'default';
+let tabLayoutSeq = 0;
+
+function commitTabLayout(selectedLayout) {
   document.documentElement.setAttribute('data-tab-layout', selectedLayout);
   try {
     window.dispatchEvent(new CustomEvent('tab-layout-changed', { detail: selectedLayout }));
   } catch (_) {
     // ignore
   }
+}
+
+export const applyTabLayout = (layoutName) => {
+  const selectedLayout = tabLayouts[layoutName] ? layoutName : 'default';
+  const seq = ++tabLayoutSeq;
+  if (selectedLayout === 'default') {
+    commitTabLayout(selectedLayout);
+    return selectedLayout;
+  }
+  loadTabLayoutCss(selectedLayout).then(() => {
+    if (seq !== tabLayoutSeq) return;
+    commitTabLayout(selectedLayout);
+  }).catch((err) => {
+    console.warn('[TAB-LAYOUT] No se pudo cargar el CSS de', selectedLayout, err);
+  });
   return selectedLayout;
 };
+
+export function whenTabLayoutCssReady() {
+  let savedLayout = 'default';
+  try {
+    savedLayout = localStorage.getItem(TAB_LAYOUT_STORAGE_KEY) || 'default';
+  } catch (_) {
+    savedLayout = 'default';
+  }
+  const selectedLayout = tabLayouts[savedLayout] ? savedLayout : 'default';
+  const seq = ++tabLayoutSeq;
+  return loadTabLayoutCss(selectedLayout).then(() => {
+    if (seq === tabLayoutSeq) commitTabLayout(selectedLayout);
+    return selectedLayout;
+  });
+}
 
 export const loadSavedTabLayout = () => {
   try {

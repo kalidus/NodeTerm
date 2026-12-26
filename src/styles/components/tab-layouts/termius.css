@@ -1,0 +1,230 @@
+/*  Layout de pestañas: termius  */
+:root[data-tab-layout="termius"]        { --tab-bar-height: 38px; }
+
+:root[data-tab-layout="termius"] .tabs-bar-shell {
+  display: flex !important;
+  flex-direction: row;
+  align-items: center !important;
+  height: var(--tab-bar-height, 38px) !important;
+  min-height: var(--tab-bar-height, 38px) !important;
+  max-height: var(--tab-bar-height, 38px) !important;
+  background: var(--ui-tab-bar-bg, #111420) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05) !important;
+  padding: 0 6px !important;
+  gap: 0;
+  box-sizing: border-box;
+}
+
+:root[data-tab-layout="termius"] .tabs-bar-shell .tabs-main-view-wrapper {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  align-items: center;
+}
+
+:root[data-tab-layout="termius"] .tabs-bar-shell .main-tab-view {
+  flex: 1 1 auto !important;
+  min-width: 0;
+  width: 100%;
+  height: 100%;
+}
+
+:root[data-tab-layout="termius"] :is(.terminal-frame.main-content-frame, .main-tab-view) .p-tabview-nav-container {
+  height: var(--tab-bar-height, 38px) !important;
+  min-height: var(--tab-bar-height, 38px) !important;
+  background: transparent !important;
+  border-bottom: none !important;
+  padding: 0 !important;
+}
+
+:root[data-tab-layout="termius"] .p-tabview .p-tabview-nav {
+  height: var(--tab-bar-height, 38px) !important;
+  min-height: var(--tab-bar-height, 38px) !important;
+  background: transparent !important;
+  border-bottom: none !important;
+  align-items: center !important;
+  padding: 0 2px !important;
+  gap: 0;
+}
+
+:root[data-tab-layout="termius"] :is(.groups-tab-bar, .groups-pill-bar) {
+  display: inline-flex !important;
+  align-items: center !important;
+  flex: 0 1 auto !important;
+  max-width: 55% !important;
+  height: var(--tab-bar-height, 38px) !important;
+  min-height: var(--tab-bar-height, 38px) !important;
+  max-height: var(--tab-bar-height, 38px) !important;
+  padding: 0 2px !important;
+  gap: 6px;
+  background: transparent !important;
+  border-bottom: none !important;
+}
+:root[data-tab-layout="termius"] .termius-segment-divider {
+  display: inline-block !important;
+  width: 1px;
+  min-width: 1px;
+  height: 16px;
+  background: rgba(255, 255, 255, 0.14);
+  margin: 0 4px;
+  align-self: center;
+  flex-shrink: 0;
+  pointer-events: none;
+}
+:root[data-tab-layout="termius"] :is(.group-tab-item, .group-pill, .p-tabview .p-tabview-nav li.home-tab .p-tabview-nav-link, .p-tabview .p-tabview-nav li:not(.home-tab) .p-tabview-nav-link) {
+  height: 26px !important;
+  min-height: 26px !important;
+  max-height: 26px !important;
+  margin: 0 !important;
+  padding: 0 10px !important;
+  border-radius: 8px !important;
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(255, 255, 255, 0.06) !important;
+  color: #94a3b8 !important;
+  font-weight: 500;
+  box-shadow: none !important;
+  align-self: center !important;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+:root[data-tab-layout="termius"] :is(.group-tab-item, .group-pill) {
+  flex: 0 0 auto !important;
+  width: auto !important;
+  min-width: auto !important;
+  max-width: 180px !important;
+  gap: 6px;
+}
+
+:root[data-tab-layout="termius"] :is(.group-tab-item:hover, .group-pill:hover, .p-tabview .p-tabview-nav li:not(.p-highlight) .p-tabview-nav-link:hover) {
+  background: rgba(255, 255, 255, 0.1) !important;
+  border-color: rgba(255, 255, 255, 0.13) !important;
+  color: #e2e8f0 !important;
+}
+
+:root[data-tab-layout="termius"] :is(.group-tab-item--active, .group-pill--active) {
+  background: color-mix(in srgb, var(--gp-color, #10b981) 18%, rgba(20, 24, 38, 0.92)) !important;
+  border: 1px solid color-mix(in srgb, var(--gp-color, #10b981) 42%, transparent) !important;
+  color: #f8fafc !important;
+}
+
+:root[data-tab-layout="termius"] .p-tabview .p-tabview-nav li.home-tab {
+  width: auto !important;
+  min-width: auto !important;
+  max-width: none !important;
+  flex: 0 0 auto !important;
+  height: 26px !important;
+  margin-right: 6px !important;
+  align-self: center !important;
+}
+
+:root[data-tab-layout="termius"] :is(.p-tabview .p-tabview-nav li.home-tab .p-tabview-nav-link, .group-tab-item--home, .group-pill--home) {
+  width: auto !important;
+  min-width: auto !important;
+  max-width: none !important;
+  flex: 0 0 auto !important;
+  padding: 0 11px !important;
+}
+
+:root[data-tab-layout="termius"] :is(.p-tabview .p-tabview-nav li.home-tab.p-highlight .p-tabview-nav-link, .group-tab-item--home.group-tab-item--active, .group-pill--home.group-pill--active, .p-tabview .p-tabview-nav li.termius-utility-tab.p-highlight .p-tabview-nav-link) {
+  background: rgba(255, 255, 255, 0.12) !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  color: #f8fafc !important;
+}
+
+:root[data-tab-layout="termius"] .p-tabview .p-tabview-nav li.termius-segment-end {
+  margin-right: 13px !important;
+  position: relative;
+  overflow: visible !important;
+}
+:root[data-tab-layout="termius"] .p-tabview .p-tabview-nav li.termius-segment-end::after {
+  content: "";
+  position: absolute;
+  right: -7px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 1px;
+  height: 16px;
+  background: rgba(255, 255, 255, 0.14);
+  pointer-events: none;
+  z-index: 2;
+}
+
+:root[data-tab-layout="termius"] .p-tabview .p-tabview-nav li:not(.home-tab) {
+  flex: 0 0 220px !important;
+  min-width: 110px !important;
+  max-width: 240px !important;
+  height: 26px !important;
+  margin-right: 6px !important;
+  align-self: center !important;
+}
+:root[data-tab-layout="termius"] .p-tabview .p-tabview-nav li.termius-utility-tab {
+  flex: 0 0 auto !important;
+  min-width: 90px !important;
+  max-width: 180px !important;
+}
+
+:root[data-tab-layout="termius"] .p-tabview .p-tabview-nav li.termius-session-tab.p-highlight .p-tabview-nav-link {
+  background: color-mix(in srgb, var(--tab-group-color, #10b981) 16%, rgba(13, 28, 25, 0.88)) !important;
+  border: 1px solid color-mix(in srgb, var(--tab-group-color, #10b981) 34%, transparent) !important;
+  color: var(--tab-group-color, #10b981) !important;
+}
+:root[data-tab-layout="termius"] .p-tabview .p-tabview-nav li.termius-session-tab .close-tab-btn {
+  order: -1;
+  margin: 0 6px 0 0 !important;
+  padding: 0 !important;
+  width: 16px !important;
+  height: 16px !important;
+  min-width: 16px !important;
+  min-height: 16px !important;
+  font-size: 0.65rem !important;
+  border-radius: var(--nt-radius-sm) !important;
+  opacity: 0.7;
+  color: currentColor !important;
+}
+:root[data-tab-layout="termius"] .p-tabview .p-tabview-nav li.termius-session-tab.p-highlight .close-tab-btn {
+  opacity: 0.95;
+  color: var(--tab-group-color, #10b981) !important;
+}
+:root[data-tab-layout="termius"] .p-tabview .p-tabview-nav li.termius-session-tab .close-tab-btn:hover {
+  opacity: 1 !important;
+  background: rgba(255, 255, 255, 0.14) !important;
+  color: var(--tab-group-color, #34d399) !important;
+}
+:root[data-tab-layout="termius"] .p-tabview .p-tabview-nav li.termius-session-tab .tab-header-label-slot {
+  order: 1;
+  margin-right: 0 !important;
+}
+:root[data-tab-layout="termius"] .p-tabview .p-tabview-nav li.termius-session-tab .tab-header-icon-slot {
+  order: 2;
+  margin: 0 0 0 6px !important;
+}
+:root[data-tab-layout="termius"] .p-tabview .p-tabview-nav li.termius-session-tab .tab-header-icon-slot > * {
+  margin-right: 0 !important;
+}
+
+:root[data-tab-layout="termius"] :is(.terminal-frame .main-tab-view .p-tabview-nav-container, .main-tab-view) .local-terminal-buttons,
+:root[data-tab-layout="termius"] .local-terminal-buttons {
+  margin-left: 2px !important;
+  gap: 2px;
+  align-self: center !important;
+}
+:root[data-tab-layout="termius"] :is(.terminal-frame .main-tab-view .p-tabview-nav-container, .main-tab-view) .local-terminal-buttons .tab-action-button,
+:root[data-tab-layout="termius"] .local-terminal-buttons .tab-action-button {
+  width: 24px !important;
+  min-width: 24px !important;
+  max-width: 24px !important;
+  height: 24px !important;
+  min-height: 24px !important;
+  max-height: 24px !important;
+  border-radius: var(--nt-radius-md) !important;
+  border: none !important;
+  background: transparent !important;
+  color: #64748b !important;
+}
+:root[data-tab-layout="termius"] :is(.terminal-frame .main-tab-view .p-tabview-nav-container, .main-tab-view) .local-terminal-buttons .tab-action-button:hover,
+:root[data-tab-layout="termius"] .local-terminal-buttons .tab-action-button:hover {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: none !important;
+  color: #e2e8f0 !important;
+}

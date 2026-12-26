@@ -1,0 +1,121 @@
+/*  Layout de pestañas: chrome  */
+:root[data-tab-layout="chrome"]         { --tab-bar-height: 36px; }
+:root[data-tab-layout="chrome"] .p-tabview .p-tabview-nav {
+  background: var(--ui-tab-bar-bg, var(--nt-color-surface-sidebar)) !important;
+  border-bottom: none !important;
+  padding: 5px 6px 0 4px !important;
+  box-sizing: border-box;
+  overflow: visible !important;
+  align-items: stretch !important;
+}
+:root[data-tab-layout="chrome"] .terminal-frame.main-content-frame .p-tabview-nav-container {
+  border-bottom: none !important;
+  margin-bottom: 0 !important;
+}
+:root[data-tab-layout="chrome"] .terminal-frame .main-tab-view .p-tabview-panels {
+  border-top: none !important;
+}
+:root[data-tab-layout="chrome"] .p-tabview .p-tabview-nav::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background-color: var(--ui-tab-border, var(--nt-color-border));
+  z-index: 1;
+  pointer-events: none;
+}
+:root[data-tab-layout="chrome"] .p-tabview .p-tabview-nav li {
+  margin-right: -6px !important;
+  margin-left: 0 !important;
+  position: relative;
+  border: none !important;
+  background: transparent !important;
+  overflow: visible !important;
+}
+:root[data-tab-layout="chrome"] .terminal-frame .main-tab-view .p-tabview-nav li.home-tab {
+  flex: 0 0 50px !important;
+  width: 50px !important;
+  min-width: 50px !important;
+  max-width: 50px !important;
+  align-self: auto !important;
+}
+:root[data-tab-layout="chrome"] .p-tabview .p-tabview-nav li .p-tabview-nav-link {
+  height: 100% !important;
+  border-radius: 8px 8px 0 0 !important;
+  border: none !important;
+  background: transparent !important;
+  padding: 0 16px !important;
+  color: var(--ui-tab-text, var(--nt-color-text-muted)) !important;
+  font-size: 0.8rem;
+  margin-top: 0 !important;
+  position: relative;
+  overflow: visible !important;
+  z-index: 1;
+  box-shadow: none !important;
+}
+:root[data-tab-layout="chrome"] .terminal-frame .main-tab-view .p-tabview-nav li.home-tab .p-tabview-nav-link {
+  padding: 0 !important;
+  justify-content: center;
+}
+:root[data-tab-layout="chrome"] .p-tabview .p-tabview-nav li:not(.p-highlight) .p-tabview-nav-link:hover {
+  background: var(--ui-tab-hover-bg, var(--nt-color-hover)) !important;
+  color: var(--ui-tab-text-hover, var(--nt-color-text)) !important;
+  z-index: 2;
+}
+:root[data-tab-layout="chrome"] .p-tabview .p-tabview-nav li.p-highlight {
+  z-index: 5 !important;
+}
+:root[data-tab-layout="chrome"] .p-tabview .p-tabview-nav li.p-highlight .p-tabview-nav-link {
+  background: var(--ui-tab-active-bg, var(--ui-content-bg, var(--nt-color-bg))) !important;
+  color: var(--ui-tab-active-text, var(--nt-color-text)) !important;
+  z-index: 5;
+}
+:root[data-tab-layout="chrome"] .p-tabview .p-tabview-nav li.p-highlight .p-tabview-nav-link::before,
+:root[data-tab-layout="chrome"] .p-tabview .p-tabview-nav li.p-highlight .p-tabview-nav-link::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  width: 8px;
+  height: 8px;
+  background: var(--ui-tab-active-bg, var(--ui-content-bg, var(--nt-color-bg)));
+  pointer-events: none;
+  z-index: 5;
+  border: none;
+}
+:root[data-tab-layout="chrome"] .p-tabview .p-tabview-nav li.p-highlight .p-tabview-nav-link::before {
+  left: -8px;
+  mask-image: radial-gradient(circle at 0 0, transparent 7.5px, #000 8px);
+}
+:root[data-tab-layout="chrome"] .p-tabview .p-tabview-nav li.p-highlight .p-tabview-nav-link::after {
+  right: -8px;
+  mask-image: radial-gradient(circle at 100% 0, transparent 7.5px, #000 8px);
+}
+:root[data-tab-layout="chrome"] .p-tabview .p-tabview-nav li .close-tab-btn {
+  opacity: 0.6;
+}
+:root[data-tab-layout="chrome"] .p-tabview .p-tabview-nav li:is(:hover, .p-highlight) .close-tab-btn {
+  opacity: 1 !important;
+}
+:root[data-tab-layout="chrome"] .local-terminal-buttons {
+  margin-left: 12px !important;
+}
+:root[data-tab-layout="chrome"] .local-terminal-buttons .tab-action-button {
+  border-radius: 50% !important;
+  border: none !important;
+  background: transparent !important;
+}
+:root[data-tab-layout="chrome"] .local-terminal-buttons .tab-action-button:hover {
+  background: var(--nt-color-hover) !important;
+}
+:root[data-tab-layout="chrome"] :is(.groups-tab-bar, .groups-pill-bar) {
+  padding-top: 5px !important;
+}
+:root[data-tab-layout="chrome"] :is(.group-tab-item, .group-pill) {
+  border-radius: 8px 8px 0 0 !important;
+}
+
+:root[data-groups-inline="1"][data-tab-layout="chrome"] .p-tabview .p-tabview-nav::after {
+  content: none;
+}

@@ -59,8 +59,18 @@ export function getTerminalFrameStyleLabel(styleId) {
   return opt?.label || id;
 }
 
+function ensureFrameSkinCss(styleId) {
+  import('./deferredAppStyles').then(({ frameStyleNeedsSkinCss, loadTerminalFrameSkinCss }) => {
+    if (frameStyleNeedsSkinCss(styleId)) return loadTerminalFrameSkinCss();
+    return undefined;
+  }).catch((err) => {
+    console.warn('[FrameStyle] CSS del marco:', err);
+  });
+}
+
 export function setTerminalFrameStyle(styleId) {
   const id = styleId || TERMINAL_FRAME_STYLE_DEFAULT;
+  ensureFrameSkinCss(id);
   persistHomeTabSetting(STORAGE_KEYS.TERMINAL_FRAME_STYLE, id);
   try {
     window.dispatchEvent(new CustomEvent('terminal-frame-style-changed', {
@@ -88,6 +98,7 @@ export function getCurrentHomeTabFrameStyle() {
 
 export function setHomeTabFrameStyle(styleId) {
   const id = styleId || TERMINAL_FRAME_STYLE_DEFAULT;
+  ensureFrameSkinCss(id);
   persistHomeTabSetting(STORAGE_KEYS.HOME_TAB_FRAME_STYLE, id);
   try {
     window.dispatchEvent(new CustomEvent('home-frame-style-changed', {

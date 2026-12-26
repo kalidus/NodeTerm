@@ -5,6 +5,12 @@
  */
 
 const LAYOUT_LOADERS = {
+  default: () => import('../styles/layout/default.css'),
+  'modern-custom': () => import('../styles/layout/modern-custom.css'),
+  cyberpunk: () => import('../styles/layout/cyberpunk.css'),
+  'unified-rounded': () => import('../styles/layout/unified-rounded.css'),
+  'unified-app-rounded': () => import('../styles/layout/unified-app-rounded.css'),
+  'unified-compact': () => import('../styles/layout/unified-compact.css'),
   atelier: () => import('../styles/layout/atelier.css'),
   mux: () => import('../styles/layout/mux.css'),
   islas: () => import('../styles/layout/islas.css'),
@@ -12,6 +18,23 @@ const LAYOUT_LOADERS = {
   tablero: () => import('../styles/layout/tablero.css'),
   studio: () => import('../styles/layout/studio.css')
 };
+
+const TAB_LAYOUT_LOADERS = {
+  compact: () => import('../styles/components/tab-layouts/compact.css'),
+  spacious: () => import('../styles/components/tab-layouts/spacious.css'),
+  underline: () => import('../styles/components/tab-layouts/underline.css'),
+  boxed: () => import('../styles/components/tab-layouts/boxed.css'),
+  minimal: () => import('../styles/components/tab-layouts/minimal.css'),
+  vscode: () => import('../styles/components/tab-layouts/vscode.css'),
+  browser: () => import('../styles/components/tab-layouts/browser.css'),
+  classicBrowser: () => import('../styles/components/tab-layouts/classicBrowser.css'),
+  retroTerminal: () => import('../styles/components/tab-layouts/retroTerminal.css'),
+  arcPills: () => import('../styles/components/tab-layouts/arcPills.css'),
+  chrome: () => import('../styles/components/tab-layouts/chrome.css'),
+  termius: () => import('../styles/components/tab-layouts/termius.css')
+};
+
+const BASE_FRAME_STYLES = new Set(['default', 'macos', 'gnome', 'kde', 'windows', 'minimal']);
 
 const LAYOUT_ALIASES = {
   brutal: 'atelier',
@@ -50,6 +73,20 @@ export function loadLayoutCss(layoutId) {
   return loadOnce(`layout:${id}`, loader).then(() => id);
 }
 
+export function loadTabLayoutCss(layoutId) {
+  const loader = TAB_LAYOUT_LOADERS[layoutId];
+  if (!loader) return Promise.resolve(layoutId || 'default');
+  return loadOnce(`tab-layout:${layoutId}`, loader).then(() => layoutId);
+}
+
+export function frameStyleNeedsSkinCss(styleId) {
+  return Boolean(styleId) && !BASE_FRAME_STYLES.has(styleId);
+}
+
+export function loadTerminalFrameSkinCss() {
+  return loadOnce('terminal-frame-skins', () => import('../styles/components/terminal-frame-skins.css'));
+}
+
 export function loadAnimatedThemesCss() {
   return loadOnce('animated-themes', () => import('../styles/components/animated-themes.css'));
 }
@@ -58,9 +95,12 @@ export function themeNeedsAnimationCss(theme) {
   return Boolean(theme?.colors?.animationType);
 }
 
-export async function ensureStartupAppearanceCss({ layoutId, theme } = {}) {
-  const tasks = [loadLayoutCss(layoutId)];
+export async function ensureStartupAppearanceCss({ layoutId, theme, tabLayoutId, frameStyle, homeFrameStyle } = {}) {
+  const tasks = [loadLayoutCss(layoutId), loadTabLayoutCss(tabLayoutId || 'default')];
   if (themeNeedsAnimationCss(theme)) tasks.push(loadAnimatedThemesCss());
+  if (frameStyleNeedsSkinCss(frameStyle) || frameStyleNeedsSkinCss(homeFrameStyle)) {
+    tasks.push(loadTerminalFrameSkinCss());
+  }
   await Promise.all(tasks);
 }
 

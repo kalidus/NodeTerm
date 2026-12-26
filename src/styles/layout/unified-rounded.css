@@ -1,0 +1,42 @@
+
+
+/*  Distribución unified-rounded  */
+
+body.layout-unified-rounded {
+  --layout-border-radius-main: 10px !important;
+  --layout-border-radius-sm: 5px !important;
+  --layout-border-radius-lg: 14px !important;
+  --border-radius: 10px !important;
+  --layout-panel-shadow: 0 4px 20px rgba(0, 0, 0, 0.2) !important;
+  --layout-border-width: 1px !important;
+  --layout-font-family: var(--ui-font-family, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif) !important;
+}
+
+body.layout-unified-rounded .terminal-frame-container {
+  padding: 6px !important;
+}
+
+body.layout-unified-rounded .terminal-frame {
+  border-radius: 10px !important;
+  border: 1px solid var(--ui-sidebar-border, rgba(255, 255, 255, 0.05)) !important;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25) !important;
+}
+
+body.layout-unified-rounded .main-splitter > .p-splitter-panel:first-child:has(.sidebar-collapsed) {
+  flex: 0 0 58px !important;
+  flex-basis: 58px !important;
+  width: 58px !important;
+  min-width: 58px !important;
+  max-width: 58px !important;
+  padding: 6px 0 6px 6px !important;
+}
+
+body.layout-unified-rounded .main-splitter .terminal-frame.sidebar-collapsed {
+  border-color: transparent !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+}
+
+body.layout-unified-rounded .main-splitter .terminal-frame.sidebar-hidden {
+  display: none !important;
+}

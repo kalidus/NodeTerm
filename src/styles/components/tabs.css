@@ -1,34 +1,11 @@
-/* ==========================================================================
-   Tabs & Tab Group Bars (src/styles/components/tabs.css)
-   Soporta los 13 layouts de data-tab-layout + temas dinámicos (tabThemeLoader)
-   ========================================================================== */
+/* 
+  Tabs & Tab Group Bars (src/styles/components/tabs.css)
+  El layout de pestañas por defecto vive aquí. El resto entra desde tab-layouts/.
+ */
 
 :root {
   --tab-bar-height: 34px;
 }
-:root[data-tab-layout="compact"] {
-  --tab-bar-height: 26px;
-  --layout-tab-min: 102px;
-  --layout-tab-max: 180px;
-  --layout-tab-home: 36px;
-  --layout-tab-padding: 0.4rem;
-  --layout-tab-font: 0.72rem;
-}
-:root[data-tab-layout="spacious"] {
-  --tab-bar-height: 36px;
-  --layout-tab-min: 132px;
-  --layout-tab-max: 240px;
-  --layout-tab-home: 48px;
-  --layout-tab-padding: 0.7rem;
-  --layout-tab-font: 0.82rem;
-}
-:root[data-tab-layout="vscode"]         { --tab-bar-height: 28px; }
-:root[data-tab-layout="browser"]        { --tab-bar-height: 34px; }
-:root[data-tab-layout="classicBrowser"] { --tab-bar-height: 32px; }
-:root[data-tab-layout="retroTerminal"]  { --tab-bar-height: 30px; }
-:root[data-tab-layout="arcPills"]       { --tab-bar-height: 34px; }
-:root[data-tab-layout="chrome"]         { --tab-bar-height: 36px; }
-:root[data-tab-layout="termius"]        { --tab-bar-height: 38px; }
 
 .main-tab-view {
   flex-shrink: 0 !important;
@@ -444,292 +421,27 @@
 
 /* Compact y Spacious comparten geometría. Las dimensiones prevalecen
    sobre el marco, PrimeReact y los estilos en línea de cada pestaña. */
-:root:is([data-tab-layout="compact"], [data-tab-layout="spacious"]) :is(.p-tabview .p-tabview-nav li, .group-tab-item, .group-pill) {
-  min-width: var(--layout-tab-min) !important;
-  max-width: var(--layout-tab-max) !important;
-}
-:root:is([data-tab-layout="compact"], [data-tab-layout="spacious"]) :is(.p-tabview .p-tabview-nav li .p-tabview-nav-link, .group-tab-item, .group-pill) {
-  padding: 0 var(--layout-tab-padding) !important;
-  font-size: var(--layout-tab-font) !important;
-}
-:root:is([data-tab-layout="compact"], [data-tab-layout="spacious"]) :is(.p-tabview .p-tabview-nav li.home-tab, .group-tab-item--home, .group-pill--home) {
-  width: var(--layout-tab-home) !important;
-  min-width: var(--layout-tab-home) !important;
-  max-width: var(--layout-tab-home) !important;
-  flex: 0 0 var(--layout-tab-home) !important;
-  padding: 0 !important;
-}
-:root[data-tab-layout="compact"] .group-tab-item__badge {
-  min-width: 14px;
-  height: 14px;
-  font-size: 0.58rem;
-}
 
 /* --- Spacious --- */
-:root[data-tab-layout="spacious"] .p-tabview .p-tabview-nav li {
-  margin-right: 3px !important;
-}
 
 /* --- Underline --- */
-:root[data-tab-layout="underline"] :is(.p-tabview .p-tabview-nav li .p-tabview-nav-link, .group-tab-item, .group-pill, .group-tab-item--home, .group-pill--home) {
-  border: none !important;
-  border-bottom: 2px solid transparent !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
-  background: transparent !important;
-}
-:root[data-tab-layout="underline"] .p-tabview .p-tabview-nav li .p-tabview-nav-link:hover {
-  background: var(--ui-tab-hover-bg, var(--nt-color-hover)) !important;
-}
-:root[data-tab-layout="underline"] :is(.p-tabview .p-tabview-nav li.p-highlight .p-tabview-nav-link, .group-tab-item--active, .group-pill--active) {
-  background: transparent !important;
-  border: none !important;
-  border-bottom: 2px solid var(--primary-color, var(--nt-color-accent)) !important;
-  box-shadow: none !important;
-}
 
 /* --- Boxed --- */
-:root[data-tab-layout="boxed"] .p-tabview .p-tabview-nav li {
-  margin-right: 4px !important;
-}
-:root[data-tab-layout="boxed"] :is(.p-tabview .p-tabview-nav li .p-tabview-nav-link, .group-tab-item, .group-pill) {
-  margin: 3px 0 !important;
-  border-radius: 8px !important;
-  border: 1px solid var(--ui-tab-border, var(--nt-color-border-strong)) !important;
-}
-:root[data-tab-layout="boxed"] :is(.group-tab-item, .group-pill) {
-  height: auto !important;
-}
 
 /* --- Minimal --- */
-:root[data-tab-layout="minimal"] :is(.p-tabview .p-tabview-nav li .p-tabview-nav-link, .group-tab-item, .group-pill, .group-tab-item--home, .group-pill--home) {
-  border: none !important;
-  box-shadow: none !important;
-  border-radius: 0 !important;
-  background: transparent !important;
-}
-:root[data-tab-layout="minimal"] .p-tabview .p-tabview-nav li .p-tabview-nav-link:hover {
-  background: var(--ui-tab-hover-bg, var(--nt-color-hover)) !important;
-}
-:root[data-tab-layout="minimal"] :is(.p-tabview .p-tabview-nav li.p-highlight .p-tabview-nav-link, .group-tab-item--active, .group-pill--active) {
-  background: var(--ui-tab-active-bg, var(--nt-color-surface-2)) !important;
-  border: none !important;
-  box-shadow: none !important;
-}
 
 /* --- VSCode --- */
-:root[data-tab-layout="vscode"] .main-tab-view .p-tabview-nav-container {
-  padding-top: 0 !important;
-}
-:root[data-tab-layout="vscode"] .p-tabview .p-tabview-nav {
-  align-items: stretch !important;
-  margin-bottom: -1px !important;
-}
-:root[data-tab-layout="vscode"] .p-tabview .p-tabview-nav :is(li, li.home-tab) {
-  margin-right: 0 !important;
-  align-self: stretch !important;
-}
-:root[data-tab-layout="vscode"] :is(.groups-tab-bar, .groups-pill-bar) {
-  align-items: stretch !important;
-  height: var(--tab-bar-height, 28px) !important;
-  min-height: var(--tab-bar-height, 28px) !important;
-  max-height: var(--tab-bar-height, 28px) !important;
-  gap: 0;
-  padding: 0 !important;
-  border-bottom: 0 !important;
-}
-:root[data-tab-layout="vscode"] :is(.p-tabview .p-tabview-nav li .p-tabview-nav-link, .p-tabview .p-tabview-nav li.home-tab .p-tabview-nav-link, .group-tab-item, .group-pill, .group-tab-item--home, .group-pill--home) {
-  height: 100% !important;
-  align-self: stretch !important;
-  border-radius: 0 !important;
-  border: none !important;
-  border-right: 1px solid var(--ui-tab-border, var(--nt-color-border-strong)) !important;
-  border-top: 2px solid transparent !important;
-  box-shadow: none !important;
-  margin: 0 !important;
-}
-:root[data-tab-layout="vscode"] .p-tabview .p-tabview-nav li.home-tab .p-tabview-nav-link {
-  padding: 0 0.55rem !important;
-}
-:root[data-tab-layout="vscode"] :is(.p-tabview .p-tabview-nav li.p-highlight .p-tabview-nav-link, .group-tab-item--active, .group-pill--active, .group-tab-item--home.group-tab-item--active, .group-pill--home.group-pill--active) {
-  border-right: 1px solid var(--ui-tab-border, var(--nt-color-border-strong)) !important;
-  border-top: 2px solid var(--ui-tab-border, var(--primary-color, var(--nt-color-accent))) !important;
-  box-shadow: none !important;
-}
 
 /* --- Browser --- */
-:root[data-tab-layout="browser"] .p-tabview .p-tabview-nav li {
-  margin-right: 4px !important;
-}
-:root[data-tab-layout="browser"] :is(.p-tabview .p-tabview-nav li .p-tabview-nav-link, .p-tabview .p-tabview-nav li.home-tab .p-tabview-nav-link, .group-tab-item, .group-pill) {
-  margin-top: 3px !important;
-  border-radius: 10px 10px 0 0 !important;
-  border: 1px solid var(--ui-tab-border, var(--nt-color-border-strong)) !important;
-}
 
 /* --- Classic Browser --- */
-:root[data-tab-layout="classicBrowser"] .p-tabview .p-tabview-nav {
-  padding-left: 4px !important;
-  padding-top: 4px !important;
-  padding-bottom: 0 !important;
-  align-items: stretch !important;
-}
-:root[data-tab-layout="classicBrowser"] .p-tabview .p-tabview-nav li {
-  margin-right: 0 !important;
-  margin-bottom: -1px !important;
-  height: 100% !important;
-}
-:root[data-tab-layout="classicBrowser"] .p-tabview .p-tabview-nav li.home-tab {
-  margin-right: 4px !important;
-  height: 100% !important;
-}
-:root[data-tab-layout="classicBrowser"] :is(.p-tabview .p-tabview-nav li .p-tabview-nav-link, .p-tabview .p-tabview-nav li.home-tab .p-tabview-nav-link, .group-tab-item, .group-pill) {
-  border-radius: 6px 6px 0 0 !important;
-  border: 1px solid var(--ui-tab-border, var(--nt-color-border-strong)) !important;
-  border-bottom: none !important;
-  height: 100% !important;
-  margin-top: 0 !important;
-}
 
 /* --- Retro Terminal --- */
-:root[data-tab-layout="retroTerminal"] :is(.p-tabview .p-tabview-nav li .p-tabview-nav-link, .group-tab-item, .group-pill) {
-  border-radius: 0 !important;
-  border: 1px dashed var(--ui-tab-border, var(--nt-color-border-strong)) !important;
-  box-shadow: none !important;
-  font-family: var(--nt-font-mono) !important;
-  letter-spacing: 0.2px;
-}
 
 /* --- Arc Pills --- */
-:root[data-tab-layout="arcPills"] .p-tabview .p-tabview-nav li {
-  margin-right: 4px !important;
-}
-:root[data-tab-layout="arcPills"] :is(.p-tabview .p-tabview-nav li .p-tabview-nav-link, .p-tabview .p-tabview-nav li.home-tab .p-tabview-nav-link, .group-tab-item, .group-pill, .group-tab-item--home, .group-pill--home) {
-  margin: 2px 0 !important;
-  border-radius: 999px !important;
-  border: 1px solid var(--ui-tab-border, var(--nt-color-border-strong)) !important;
-}
-:root[data-tab-layout="arcPills"] :is(.group-tab-item, .group-pill, .group-tab-item--home, .group-pill--home) {
-  height: auto !important;
-}
 
 /* --- Chrome --- */
-:root[data-tab-layout="chrome"] .p-tabview .p-tabview-nav {
-  background: var(--ui-tab-bar-bg, var(--nt-color-surface-sidebar)) !important;
-  border-bottom: none !important;
-  padding: 5px 6px 0 4px !important;
-  box-sizing: border-box;
-  overflow: visible !important;
-  align-items: stretch !important;
-}
-:root[data-tab-layout="chrome"] .terminal-frame.main-content-frame .p-tabview-nav-container {
-  border-bottom: none !important;
-  margin-bottom: 0 !important;
-}
-:root[data-tab-layout="chrome"] .terminal-frame .main-tab-view .p-tabview-panels {
-  border-top: none !important;
-}
-:root[data-tab-layout="chrome"] .p-tabview .p-tabview-nav::after {
-  content: "";
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 1px;
-  background-color: var(--ui-tab-border, var(--nt-color-border));
-  z-index: 1;
-  pointer-events: none;
-}
-:root[data-tab-layout="chrome"] .p-tabview .p-tabview-nav li {
-  margin-right: -6px !important;
-  margin-left: 0 !important;
-  position: relative;
-  border: none !important;
-  background: transparent !important;
-  overflow: visible !important;
-}
-:root[data-tab-layout="chrome"] .terminal-frame .main-tab-view .p-tabview-nav li.home-tab {
-  flex: 0 0 50px !important;
-  width: 50px !important;
-  min-width: 50px !important;
-  max-width: 50px !important;
-  align-self: auto !important;
-}
-:root[data-tab-layout="chrome"] .p-tabview .p-tabview-nav li .p-tabview-nav-link {
-  height: 100% !important;
-  border-radius: 8px 8px 0 0 !important;
-  border: none !important;
-  background: transparent !important;
-  padding: 0 16px !important;
-  color: var(--ui-tab-text, var(--nt-color-text-muted)) !important;
-  font-size: 0.8rem;
-  margin-top: 0 !important;
-  position: relative;
-  overflow: visible !important;
-  z-index: 1;
-  box-shadow: none !important;
-}
-:root[data-tab-layout="chrome"] .terminal-frame .main-tab-view .p-tabview-nav li.home-tab .p-tabview-nav-link {
-  padding: 0 !important;
-  justify-content: center;
-}
-:root[data-tab-layout="chrome"] .p-tabview .p-tabview-nav li:not(.p-highlight) .p-tabview-nav-link:hover {
-  background: var(--ui-tab-hover-bg, var(--nt-color-hover)) !important;
-  color: var(--ui-tab-text-hover, var(--nt-color-text)) !important;
-  z-index: 2;
-}
-:root[data-tab-layout="chrome"] .p-tabview .p-tabview-nav li.p-highlight {
-  z-index: 5 !important;
-}
-:root[data-tab-layout="chrome"] .p-tabview .p-tabview-nav li.p-highlight .p-tabview-nav-link {
-  background: var(--ui-tab-active-bg, var(--ui-content-bg, var(--nt-color-bg))) !important;
-  color: var(--ui-tab-active-text, var(--nt-color-text)) !important;
-  z-index: 5;
-}
 /* Curvas inferiores (ears) Chrome para pestaña activa (incluyendo Home) */
-:root[data-tab-layout="chrome"] .p-tabview .p-tabview-nav li.p-highlight .p-tabview-nav-link::before,
-:root[data-tab-layout="chrome"] .p-tabview .p-tabview-nav li.p-highlight .p-tabview-nav-link::after {
-  content: "";
-  position: absolute;
-  bottom: 0;
-  width: 8px;
-  height: 8px;
-  background: var(--ui-tab-active-bg, var(--ui-content-bg, var(--nt-color-bg)));
-  pointer-events: none;
-  z-index: 5;
-  border: none;
-}
-:root[data-tab-layout="chrome"] .p-tabview .p-tabview-nav li.p-highlight .p-tabview-nav-link::before {
-  left: -8px;
-  mask-image: radial-gradient(circle at 0 0, transparent 7.5px, #000 8px);
-}
-:root[data-tab-layout="chrome"] .p-tabview .p-tabview-nav li.p-highlight .p-tabview-nav-link::after {
-  right: -8px;
-  mask-image: radial-gradient(circle at 100% 0, transparent 7.5px, #000 8px);
-}
-:root[data-tab-layout="chrome"] .p-tabview .p-tabview-nav li .close-tab-btn {
-  opacity: 0.6;
-}
-:root[data-tab-layout="chrome"] .p-tabview .p-tabview-nav li:is(:hover, .p-highlight) .close-tab-btn {
-  opacity: 1 !important;
-}
-:root[data-tab-layout="chrome"] .local-terminal-buttons {
-  margin-left: 12px !important;
-}
-:root[data-tab-layout="chrome"] .local-terminal-buttons .tab-action-button {
-  border-radius: 50% !important;
-  border: none !important;
-  background: transparent !important;
-}
-:root[data-tab-layout="chrome"] .local-terminal-buttons .tab-action-button:hover {
-  background: var(--nt-color-hover) !important;
-}
-:root[data-tab-layout="chrome"] :is(.groups-tab-bar, .groups-pill-bar) {
-  padding-top: 5px !important;
-}
-:root[data-tab-layout="chrome"] :is(.group-tab-item, .group-pill) {
-  border-radius: 8px 8px 0 0 !important;
-}
 
 /* ==========================================================================
    Flechas de navegación y botones de acción (+ y ▾)
@@ -1293,146 +1005,15 @@
    Termius Tab Layout (Píldoras Flotantes + Grupos Segmentados Inline)
    ========================================================================== */
 
-:root[data-tab-layout="termius"] .tabs-bar-shell {
-  display: flex !important;
-  flex-direction: row;
-  align-items: center !important;
-  height: var(--tab-bar-height, 38px) !important;
-  min-height: var(--tab-bar-height, 38px) !important;
-  max-height: var(--tab-bar-height, 38px) !important;
-  background: var(--ui-tab-bar-bg, #111420) !important;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05) !important;
-  padding: 0 6px !important;
-  gap: 0;
-  box-sizing: border-box;
-}
-
-:root[data-tab-layout="termius"] .tabs-bar-shell .tabs-main-view-wrapper {
-  flex: 1 1 auto;
-  min-width: 0;
-  height: 100%;
-  display: flex;
-  align-items: center;
-}
-
-:root[data-tab-layout="termius"] .tabs-bar-shell .main-tab-view {
-  flex: 1 1 auto !important;
-  min-width: 0;
-  width: 100%;
-  height: 100%;
-}
-
-:root[data-tab-layout="termius"] :is(.terminal-frame.main-content-frame, .main-tab-view) .p-tabview-nav-container {
-  height: var(--tab-bar-height, 38px) !important;
-  min-height: var(--tab-bar-height, 38px) !important;
-  background: transparent !important;
-  border-bottom: none !important;
-  padding: 0 !important;
-}
-
-:root[data-tab-layout="termius"] .p-tabview .p-tabview-nav {
-  height: var(--tab-bar-height, 38px) !important;
-  min-height: var(--tab-bar-height, 38px) !important;
-  background: transparent !important;
-  border-bottom: none !important;
-  align-items: center !important;
-  padding: 0 2px !important;
-  gap: 0;
-}
-
-:root[data-tab-layout="termius"] :is(.groups-tab-bar, .groups-pill-bar) {
-  display: inline-flex !important;
-  align-items: center !important;
-  flex: 0 1 auto !important;
-  max-width: 55% !important;
-  height: var(--tab-bar-height, 38px) !important;
-  min-height: var(--tab-bar-height, 38px) !important;
-  max-height: var(--tab-bar-height, 38px) !important;
-  padding: 0 2px !important;
-  gap: 6px;
-  background: transparent !important;
-  border-bottom: none !important;
-}
-
 .termius-segment-divider { display: none; }
-:root[data-tab-layout="termius"] .termius-segment-divider {
-  display: inline-block !important;
-  width: 1px;
-  min-width: 1px;
-  height: 16px;
-  background: rgba(255, 255, 255, 0.14);
-  margin: 0 4px;
-  align-self: center;
-  flex-shrink: 0;
-  pointer-events: none;
-}
 
 /* Píldoras base en modo Termius (grupos, Workspace y pestañas) */
-:root[data-tab-layout="termius"] :is(.group-tab-item, .group-pill, .p-tabview .p-tabview-nav li.home-tab .p-tabview-nav-link, .p-tabview .p-tabview-nav li:not(.home-tab) .p-tabview-nav-link) {
-  height: 26px !important;
-  min-height: 26px !important;
-  max-height: 26px !important;
-  margin: 0 !important;
-  padding: 0 10px !important;
-  border-radius: 8px !important;
-  background: rgba(255, 255, 255, 0.06) !important;
-  border: 1px solid rgba(255, 255, 255, 0.06) !important;
-  color: #94a3b8 !important;
-  font-weight: 500;
-  box-shadow: none !important;
-  align-self: center !important;
-  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
-}
-
-:root[data-tab-layout="termius"] :is(.group-tab-item, .group-pill) {
-  flex: 0 0 auto !important;
-  width: auto !important;
-  min-width: auto !important;
-  max-width: 180px !important;
-  gap: 6px;
-}
-
-:root[data-tab-layout="termius"] :is(.group-tab-item:hover, .group-pill:hover, .p-tabview .p-tabview-nav li:not(.p-highlight) .p-tabview-nav-link:hover) {
-  background: rgba(255, 255, 255, 0.1) !important;
-  border-color: rgba(255, 255, 255, 0.13) !important;
-  color: #e2e8f0 !important;
-}
-
-:root[data-tab-layout="termius"] :is(.group-tab-item--active, .group-pill--active) {
-  background: color-mix(in srgb, var(--gp-color, #10b981) 18%, rgba(20, 24, 38, 0.92)) !important;
-  border: 1px solid color-mix(in srgb, var(--gp-color, #10b981) 42%, transparent) !important;
-  color: #f8fafc !important;
-}
 
 .group-tab-item--drop-target {
   outline: 2px dashed var(--gp-color, #10b981) !important;
   outline-offset: 1px;
   background: color-mix(in srgb, var(--gp-color, #10b981) 24%, rgba(20, 24, 38, 0.95)) !important;
   color: #ffffff !important;
-}
-
-:root[data-tab-layout="termius"] .p-tabview .p-tabview-nav li.home-tab {
-  width: auto !important;
-  min-width: auto !important;
-  max-width: none !important;
-  flex: 0 0 auto !important;
-  height: 26px !important;
-  margin-right: 6px !important;
-  align-self: center !important;
-}
-
-:root[data-tab-layout="termius"] :is(.p-tabview .p-tabview-nav li.home-tab .p-tabview-nav-link, .group-tab-item--home, .group-pill--home) {
-  width: auto !important;
-  min-width: auto !important;
-  max-width: none !important;
-  flex: 0 0 auto !important;
-  padding: 0 11px !important;
-}
-
-:root[data-tab-layout="termius"] :is(.p-tabview .p-tabview-nav li.home-tab.p-highlight .p-tabview-nav-link, .group-tab-item--home.group-tab-item--active, .group-pill--home.group-pill--active, .p-tabview .p-tabview-nav li.termius-utility-tab.p-highlight .p-tabview-nav-link) {
-  background: rgba(255, 255, 255, 0.12) !important;
-  border: 1px solid rgba(255, 255, 255, 0.18) !important;
-  color: #f8fafc !important;
 }
 
 .termius-home-pill-content {
@@ -1448,104 +1029,7 @@
   opacity: 0.9;
 }
 
-:root[data-tab-layout="termius"] .p-tabview .p-tabview-nav li.termius-segment-end {
-  margin-right: 13px !important;
-  position: relative;
-  overflow: visible !important;
-}
-:root[data-tab-layout="termius"] .p-tabview .p-tabview-nav li.termius-segment-end::after {
-  content: "";
-  position: absolute;
-  right: -7px;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 1px;
-  height: 16px;
-  background: rgba(255, 255, 255, 0.14);
-  pointer-events: none;
-  z-index: 2;
-}
-
-:root[data-tab-layout="termius"] .p-tabview .p-tabview-nav li:not(.home-tab) {
-  flex: 0 0 220px !important;
-  min-width: 110px !important;
-  max-width: 240px !important;
-  height: 26px !important;
-  margin-right: 6px !important;
-  align-self: center !important;
-}
-:root[data-tab-layout="termius"] .p-tabview .p-tabview-nav li.termius-utility-tab {
-  flex: 0 0 auto !important;
-  min-width: 90px !important;
-  max-width: 180px !important;
-}
-
-:root[data-tab-layout="termius"] .p-tabview .p-tabview-nav li.termius-session-tab.p-highlight .p-tabview-nav-link {
-  background: color-mix(in srgb, var(--tab-group-color, #10b981) 16%, rgba(13, 28, 25, 0.88)) !important;
-  border: 1px solid color-mix(in srgb, var(--tab-group-color, #10b981) 34%, transparent) !important;
-  color: var(--tab-group-color, #10b981) !important;
-}
-
 /* Orden en pestañas de sesión Termius: [ × nombre-host icono ] */
-:root[data-tab-layout="termius"] .p-tabview .p-tabview-nav li.termius-session-tab .close-tab-btn {
-  order: -1;
-  margin: 0 6px 0 0 !important;
-  padding: 0 !important;
-  width: 16px !important;
-  height: 16px !important;
-  min-width: 16px !important;
-  min-height: 16px !important;
-  font-size: 0.65rem !important;
-  border-radius: var(--nt-radius-sm) !important;
-  opacity: 0.7;
-  color: currentColor !important;
-}
-:root[data-tab-layout="termius"] .p-tabview .p-tabview-nav li.termius-session-tab.p-highlight .close-tab-btn {
-  opacity: 0.95;
-  color: var(--tab-group-color, #10b981) !important;
-}
-:root[data-tab-layout="termius"] .p-tabview .p-tabview-nav li.termius-session-tab .close-tab-btn:hover {
-  opacity: 1 !important;
-  background: rgba(255, 255, 255, 0.14) !important;
-  color: var(--tab-group-color, #34d399) !important;
-}
-:root[data-tab-layout="termius"] .p-tabview .p-tabview-nav li.termius-session-tab .tab-header-label-slot {
-  order: 1;
-  margin-right: 0 !important;
-}
-:root[data-tab-layout="termius"] .p-tabview .p-tabview-nav li.termius-session-tab .tab-header-icon-slot {
-  order: 2;
-  margin: 0 0 0 6px !important;
-}
-:root[data-tab-layout="termius"] .p-tabview .p-tabview-nav li.termius-session-tab .tab-header-icon-slot > * {
-  margin-right: 0 !important;
-}
-
-:root[data-tab-layout="termius"] :is(.terminal-frame .main-tab-view .p-tabview-nav-container, .main-tab-view) .local-terminal-buttons,
-:root[data-tab-layout="termius"] .local-terminal-buttons {
-  margin-left: 2px !important;
-  gap: 2px;
-  align-self: center !important;
-}
-:root[data-tab-layout="termius"] :is(.terminal-frame .main-tab-view .p-tabview-nav-container, .main-tab-view) .local-terminal-buttons .tab-action-button,
-:root[data-tab-layout="termius"] .local-terminal-buttons .tab-action-button {
-  width: 24px !important;
-  min-width: 24px !important;
-  max-width: 24px !important;
-  height: 24px !important;
-  min-height: 24px !important;
-  max-height: 24px !important;
-  border-radius: var(--nt-radius-md) !important;
-  border: none !important;
-  background: transparent !important;
-  color: #64748b !important;
-}
-:root[data-tab-layout="termius"] :is(.terminal-frame .main-tab-view .p-tabview-nav-container, .main-tab-view) .local-terminal-buttons .tab-action-button:hover,
-:root[data-tab-layout="termius"] .local-terminal-buttons .tab-action-button:hover {
-  background: rgba(255, 255, 255, 0.08) !important;
-  border: none !important;
-  color: #e2e8f0 !important;
-}
 
 /* ==========================================================================
    Grupos Inline (data-groups-inline="1")
@@ -1562,10 +1046,6 @@
   background: var(--ui-tab-bar-bg, var(--ui-sidebar-bg, var(--nt-color-surface-sidebar))) !important;
   border-bottom: 1px solid var(--ui-tabgroup-border, var(--nt-color-border)) !important;
   box-sizing: border-box;
-}
-
-:root[data-groups-inline="1"][data-tab-layout="vscode"] .tabs-bar-shell {
-  border-bottom: 0 !important;
 }
 
 :root[data-groups-inline="1"]:not([data-tab-layout="termius"]) .tabs-bar-shell .tabs-main-view-wrapper {
@@ -1607,10 +1087,6 @@
   height: 100%;
 }
 
-:root[data-groups-inline="1"][data-tab-layout="vscode"] :is(.groups-tab-bar, .groups-pill-bar) {
-  align-items: stretch !important;
-}
-
 :root[data-groups-inline="1"]:not([data-tab-layout="termius"]):not([data-tab-layout="vscode"]) :is(.group-tab-item, .group-pill) {
   flex: 0 0 auto !important;
   align-self: center !important;
@@ -1619,14 +1095,4 @@
   height: var(--group-chip-height, 25px) !important;
   min-height: var(--group-chip-height, 25px) !important;
   max-height: var(--group-chip-height, 25px) !important;
-}
-
-:root[data-groups-inline="1"][data-tab-layout="vscode"] :is(.group-tab-item, .group-pill) {
-  flex: 0 0 auto !important;
-  width: auto !important;
-  max-width: 180px !important;
-}
-
-:root[data-groups-inline="1"][data-tab-layout="chrome"] .p-tabview .p-tabview-nav::after {
-  content: none;
 }

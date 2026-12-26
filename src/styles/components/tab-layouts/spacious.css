@@ -1,0 +1,27 @@
+/*  Layout de pestañas: spacious  */
+:root[data-tab-layout="spacious"] {
+  --tab-bar-height: 36px;
+  --layout-tab-min: 132px;
+  --layout-tab-max: 240px;
+  --layout-tab-home: 48px;
+  --layout-tab-padding: 0.7rem;
+  --layout-tab-font: 0.82rem;
+}
+:root:is([data-tab-layout="compact"], [data-tab-layout="spacious"]) :is(.p-tabview .p-tabview-nav li, .group-tab-item, .group-pill) {
+  min-width: var(--layout-tab-min) !important;
+  max-width: var(--layout-tab-max) !important;
+}
+:root:is([data-tab-layout="compact"], [data-tab-layout="spacious"]) :is(.p-tabview .p-tabview-nav li .p-tabview-nav-link, .group-tab-item, .group-pill) {
+  padding: 0 var(--layout-tab-padding) !important;
+  font-size: var(--layout-tab-font) !important;
+}
+:root:is([data-tab-layout="compact"], [data-tab-layout="spacious"]) :is(.p-tabview .p-tabview-nav li.home-tab, .group-tab-item--home, .group-pill--home) {
+  width: var(--layout-tab-home) !important;
+  min-width: var(--layout-tab-home) !important;
+  max-width: var(--layout-tab-home) !important;
+  flex: 0 0 var(--layout-tab-home) !important;
+  padding: 0 !important;
+}
+:root[data-tab-layout="spacious"] .p-tabview .p-tabview-nav li {
+  margin-right: 3px !important;
+}

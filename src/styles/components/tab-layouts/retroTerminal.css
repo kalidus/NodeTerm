@@ -1,0 +1,9 @@
+/*  Layout de pestañas: retroTerminal  */
+:root[data-tab-layout="retroTerminal"]  { --tab-bar-height: 30px; }
+:root[data-tab-layout="retroTerminal"] :is(.p-tabview .p-tabview-nav li .p-tabview-nav-link, .group-tab-item, .group-pill) {
+  border-radius: 0 !important;
+  border: 1px dashed var(--ui-tab-border, var(--nt-color-border-strong)) !important;
+  box-shadow: none !important;
+  font-family: var(--nt-font-mono) !important;
+  letter-spacing: 0.2px;
+}

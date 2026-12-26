@@ -1,0 +1,18 @@
+
+
+/*  Distribución default  */
+
+body.layout-default {
+  --layout-border-radius-main: 8px;
+  --layout-border-radius-sm: 4px;
+  --layout-border-radius-lg: 12px;
+  --layout-border-width: 1px;
+  --layout-panel-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+  --layout-font-family: inherit; /* Use theme font */
+}
+
+body.layout-default .main-splitter .terminal-frame.sidebar-collapsed {
+  border-color: var(--ui-sidebar-border, rgba(255, 255, 255, 0.08)) !important;
+  border-radius: var(--layout-border-radius-main, 8px) !important;
+  box-shadow: var(--layout-panel-shadow) !important;
+}

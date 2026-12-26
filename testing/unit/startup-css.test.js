@@ -14,7 +14,9 @@ describe('Carga selectiva de CSS de arranque', () => {
     assert.equal(canonicalLayoutId('kiosk'), 'studio');
     assert.equal(canonicalLayoutId('modern-custom'), 'unified-rounded');
     assert.equal(layoutNeedsExtraCss('unified'), false);
-    assert.equal(layoutNeedsExtraCss('cyberpunk'), false);
+    assert.equal(layoutNeedsExtraCss('cyberpunk'), true);
+    assert.equal(layoutNeedsExtraCss('default'), true);
+    assert.equal(layoutNeedsExtraCss('unified-compact'), true);
     assert.equal(layoutNeedsExtraCss('islas'), true);
     assert.equal(layoutNeedsExtraCss('atelier'), true);
     assert.equal(themeNeedsAnimationCss({ colors: { animationType: 'space-station' } }), true);
@@ -29,6 +31,8 @@ describe('Carga selectiva de CSS de arranque', () => {
     assert.doesNotMatch(index, /warmDeferredFeatureCss|features\.css/);
     assert.doesNotMatch(deferred, /features\.css|dialogs\.css/);
     assert.match(deferred, /layout:\$\{id\}/);
+    assert.match(deferred, /tab-layout:\$\{layoutId\}/);
+    assert.match(deferred, /terminal-frame-skins/);
     assert.doesNotMatch(shell, /connection-terminal-form\.css/);
     assert.equal(fs.existsSync(path.join(ROOT, 'src/styles/features.css')), false);
   });

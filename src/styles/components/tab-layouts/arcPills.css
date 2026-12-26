@@ -1,0 +1,13 @@
+/*  Layout de pestañas: arcPills  */
+:root[data-tab-layout="arcPills"]       { --tab-bar-height: 34px; }
+:root[data-tab-layout="arcPills"] .p-tabview .p-tabview-nav li {
+  margin-right: 4px !important;
+}
+:root[data-tab-layout="arcPills"] :is(.p-tabview .p-tabview-nav li .p-tabview-nav-link, .p-tabview .p-tabview-nav li.home-tab .p-tabview-nav-link, .group-tab-item, .group-pill, .group-tab-item--home, .group-pill--home) {
+  margin: 2px 0 !important;
+  border-radius: 999px !important;
+  border: 1px solid var(--ui-tab-border, var(--nt-color-border-strong)) !important;
+}
+:root[data-tab-layout="arcPills"] :is(.group-tab-item, .group-pill, .group-tab-item--home, .group-pill--home) {
+  height: auto !important;
+}
