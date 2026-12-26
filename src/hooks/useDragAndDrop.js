@@ -1,32 +1,58 @@
 import { useState } from 'react';
 import { requestTabDetach } from '../utils/tabDragDetach';
-import { pointerLeftWindow } from '../utils/tabDragExit';
+import { pointerLeftOrReachedEdge, pointerInsideViewport, shouldForceOutside } from '../utils/tabDragExit';
 
 function isLinuxDragHost() {
   return typeof window !== 'undefined' && window.electron?.platform === 'linux';
 }
 
-let linuxExitListener = null;
-
-function clearLinuxExitWatch() {
-  if (typeof document !== 'undefined' && linuxExitListener) {
-    document.removeEventListener('dragleave', linuxExitListener, true);
-  }
-  linuxExitListener = null;
+function currentViewport() {
+  return {
+    width: window.innerWidth,
+    height: window.innerHeight
+  };
 }
 
-function watchLinuxTabExit() {
-  clearLinuxExitWatch();
-  if (!isLinuxDragHost() || typeof document === 'undefined') return;
-  linuxExitListener = (event) => {
-    const exit = pointerLeftWindow(event, {
-      width: window.innerWidth,
-      height: window.innerHeight
-    });
+let tabDragWatch = null;
+
+function clearTabDragWatch() {
+  if (typeof document !== 'undefined' && tabDragWatch) {
+    document.removeEventListener('drop', tabDragWatch.onDrop, true);
+    document.removeEventListener('dragover', tabDragWatch.onDragOver, true);
+    document.removeEventListener('dragleave', tabDragWatch.onDragLeave, true);
+  }
+  tabDragWatch = null;
+}
+
+function watchTabDrag() {
+  clearTabDragWatch();
+  if (typeof document === 'undefined') return;
+
+  const onDrop = () => {
+    if (!window._nodetermDraggedTabKey) return;
+    // Soltar dentro de esta ventana: la pestaña se queda, aunque no caiga en la barra.
+    window._nodetermTabDropHandled = true;
+    window._nodetermTabExit = null;
+  };
+
+  const onDragOver = (event) => {
+    if (!isLinuxDragHost()) return;
+    if (pointerInsideViewport(event, currentViewport())) {
+      window._nodetermTabExit = null;
+    }
+  };
+
+  const onDragLeave = (event) => {
+    if (!isLinuxDragHost()) return;
+    const exit = pointerLeftOrReachedEdge(event, currentViewport());
     if (!exit) return;
     window._nodetermTabExit = exit;
   };
-  document.addEventListener('dragleave', linuxExitListener, true);
+
+  tabDragWatch = { onDrop, onDragOver, onDragLeave };
+  document.addEventListener('drop', onDrop, true);
+  document.addEventListener('dragover', onDragOver, true);
+  document.addEventListener('dragleave', onDragLeave, true);
 }
 
 // Almacenamiento global para el nodo SSH que se está arrastrando desde la sidebar
@@ -49,7 +75,7 @@ export const useDragAndDrop = (tabManagementProps = {}) => {
 
   // Funciones para drag & drop de pestañas
   const handleTabDragStart = (e, tabIndex) => {
-    clearLinuxExitWatch();
+    clearTabDragWatch();
     window._nodetermTabExit = null;
     if (!getFilteredTabs) return;
 
@@ -80,7 +106,7 @@ export const useDragAndDrop = (tabManagementProps = {}) => {
       // Escudo fullscreen en Windows/macOS: cursor "move" fuera de NodeTerm.
       // En Linux el drag muere al cruzar el borde; la salida se anota en dragleave.
       try { window.electron?.tabViews?.beginExternalDrag?.(); } catch (_) { /* noop */ }
-      watchLinuxTabExit();
+      watchTabDrag();
     }
   };
 
@@ -139,7 +165,9 @@ export const useDragAndDrop = (tabManagementProps = {}) => {
 
     // Verificar si el drop ocurrió sobre una pestaña válida y no en otro componente
     // Esto es crucial para evitar que drops en la sidebar (carpetas) sean procesados aquí
-    const isTabElement = e.target.closest('.p-tabview-nav-link') || e.target.closest('li[role="presentation"]');
+    const isTabElement = e.target.closest('.p-tabview-nav-link')
+      || e.target.closest('[role="tab"]')
+      || e.target.closest('li[role="presentation"]');
     if (!isTabElement) {
       return;
     }
@@ -300,13 +328,14 @@ export const useDragAndDrop = (tabManagementProps = {}) => {
     setDragOverTabIndex(null);
   };
 
-  const handleTabDragEnd = () => {
+  const handleTabDragEnd = (event) => {
     const tabKey = window._nodetermDraggedTabKey;
     const dropHandled = !!window._nodetermTabDropHandled;
     const exit = window._nodetermTabExit;
+    const viewport = typeof window !== 'undefined' ? currentViewport() : null;
     window._nodetermTabDropHandled = false;
     window._nodetermTabExit = null;
-    clearLinuxExitWatch();
+    clearTabDragWatch();
     if (dragStartTimer) {
       clearTimeout(dragStartTimer);
       setDragStartTimer(null);
@@ -317,7 +346,8 @@ export const useDragAndDrop = (tabManagementProps = {}) => {
     window._nodetermDraggedTabKey = null;
     try { window.electron?.tabViews?.endExternalDrag?.(); } catch (_) { /* noop */ }
     if (tabKey && !dropHandled) {
-      requestTabDetach(tabKey, exit ? {
+      const forceOutside = shouldForceOutside(exit, event, viewport, isLinuxDragHost());
+      requestTabDetach(tabKey, forceOutside ? {
         forceOutside: true,
         edge: exit.edge,
         clientX: exit.clientX,

@@ -4,7 +4,10 @@ const assert = require('node:assert');
 const {
   DETACH_NUDGE_PX,
   pointerLeftWindow,
-  resolveDetachPoint
+  pointerLeftOrReachedEdge,
+  pointerInsideViewport,
+  resolveDetachPoint,
+  shouldForceOutside
 } = require('../../src/utils/tabDragExit');
 
 const view = { width: 800, height: 600 };
@@ -24,9 +27,21 @@ describe('pointerLeftWindow', () => {
     assert.strictEqual(exit, null);
   });
 
-  it('marca el borde superior', () => {
-    const exit = pointerLeftWindow({ relatedTarget: null, clientX: 120, clientY: 0 }, view);
-    assert.deepStrictEqual(exit, { edge: 'top', clientX: 120, clientY: 0 });
+  it('ignora el borde interior del viewport', () => {
+    assert.strictEqual(pointerLeftWindow({ relatedTarget: null, clientX: 120, clientY: 0 }, view), null);
+    assert.strictEqual(pointerLeftWindow({ relatedTarget: null, clientX: 0, clientY: 40 }, view), null);
+    assert.strictEqual(pointerLeftWindow({ relatedTarget: null, clientX: 800, clientY: 200 }, view), null);
+    assert.strictEqual(pointerLeftWindow({ relatedTarget: null, clientX: 120, clientY: 600 }, view), null);
+  });
+
+  it('ignora coordenadas (0, 0) sin posición real', () => {
+    const exit = pointerLeftWindow({ relatedTarget: null, clientX: 0, clientY: 0 }, view);
+    assert.strictEqual(exit, null);
+  });
+
+  it('marca el borde superior cuando el puntero lo rebasa', () => {
+    const exit = pointerLeftWindow({ relatedTarget: null, clientX: 120, clientY: -1 }, view);
+    assert.deepStrictEqual(exit, { edge: 'top', clientX: 120, clientY: -1 });
   });
 
   it('marca el borde derecho cuando el puntero lo rebasa', () => {
@@ -41,6 +56,57 @@ describe('pointerLeftWindow', () => {
 
   it('rechaza un viewport inválido', () => {
     assert.strictEqual(pointerLeftWindow({ relatedTarget: null, clientX: 0, clientY: 0 }, null), null);
+  });
+});
+
+describe('pointerLeftOrReachedEdge', () => {
+  it('en Linux cuenta el píxel interior del borde', () => {
+    const exit = pointerLeftOrReachedEdge({ relatedTarget: null, clientX: 120, clientY: 0 }, view);
+    assert.deepStrictEqual(exit, { edge: 'top', clientX: 120, clientY: 0 });
+  });
+
+  it('sigue ignorando un punto interior y las coordenadas (0, 0)', () => {
+    assert.strictEqual(pointerLeftOrReachedEdge({ relatedTarget: null, clientX: 40, clientY: 20 }, view), null);
+    assert.strictEqual(pointerLeftOrReachedEdge({ relatedTarget: null, clientX: 0, clientY: 0 }, view), null);
+  });
+});
+
+describe('pointerInsideViewport', () => {
+  it('acepta un punto claramente interior', () => {
+    assert.strictEqual(pointerInsideViewport({ clientX: 40, clientY: 20 }, view), true);
+  });
+
+  it('no trata el borde como interior', () => {
+    assert.strictEqual(pointerInsideViewport({ clientX: 0, clientY: 10 }, view), false);
+    assert.strictEqual(pointerInsideViewport({ clientX: 40, clientY: 0 }, view), false);
+    assert.strictEqual(pointerInsideViewport({ clientX: 800, clientY: 600 }, view), false);
+  });
+
+  it('rechaza un punto fuera y las coordenadas (0, 0) sin posición real', () => {
+    assert.strictEqual(pointerInsideViewport({ clientX: -1, clientY: 10 }, view), false);
+    assert.strictEqual(pointerInsideViewport({ clientX: 0, clientY: 0 }, view), false);
+  });
+});
+
+describe('shouldForceOutside', () => {
+  const exit = { edge: 'top', clientX: 120, clientY: -1 };
+
+  it('no fuerza si no hubo salida', () => {
+    assert.strictEqual(shouldForceOutside(null, { clientX: 10, clientY: 10 }, view, true), false);
+  });
+
+  it('en Linux conserva la salida aunque dragend caiga dentro', () => {
+    assert.strictEqual(
+      shouldForceOutside(exit, { clientX: 40, clientY: 20 }, view, true),
+      true
+    );
+  });
+
+  it('fuera de Linux no fuerza si dragend sigue dentro', () => {
+    assert.strictEqual(
+      shouldForceOutside(exit, { clientX: 40, clientY: 20 }, view, false),
+      false
+    );
   });
 });
 
