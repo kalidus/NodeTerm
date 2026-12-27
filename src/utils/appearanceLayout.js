@@ -1,6 +1,6 @@
 import { themeManager } from './themeManager';
 import { persistSyncedSetting } from './persistSyncedSetting';
-import { canonicalLayoutId, layoutNeedsExtraCss, loadLayoutCss } from './deferredAppStyles';
+import { canonicalLayoutId, isLayoutCssReady, layoutNeedsExtraCss, loadLayoutCss } from './deferredAppStyles';
 
 /** Clave localStorage del estilo de apariencia (layout global de la UI). */
 export const UI_LAYOUT_STORAGE_KEY = 'ui_layout';
@@ -98,7 +98,7 @@ export function applyUILayoutFromStorage() {
 
   const layoutId = readStoredLayoutId();
   const seq = ++layoutApplySeq;
-  if (!layoutNeedsExtraCss(layoutId)) {
+  if (!layoutNeedsExtraCss(layoutId) || isLayoutCssReady(layoutId)) {
     commitLayoutClass(layoutId);
     return layoutId;
   }
@@ -115,7 +115,7 @@ export function applyUILayoutFromStorage() {
 export function whenLayoutCssReady() {
   if (typeof document === 'undefined') return Promise.resolve('unified');
   const layoutId = readStoredLayoutId();
-  if (!layoutNeedsExtraCss(layoutId)) {
+  if (!layoutNeedsExtraCss(layoutId) || isLayoutCssReady(layoutId)) {
     commitLayoutClass(layoutId);
     return Promise.resolve(layoutId);
   }

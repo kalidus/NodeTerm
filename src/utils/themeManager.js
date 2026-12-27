@@ -1,6 +1,6 @@
 import { uiThemes } from '../themes/ui-themes';
 import { initSimpleMatrixAnimation, initSimpleMatrixBlueAnimation, cleanupMatrixAnimation } from './simpleMatrixAnimation';
-import { loadAnimatedThemesCss, themeNeedsAnimationCss } from './deferredAppStyles';
+import { isAnimatedThemeCssReady, loadAnimatedThemesCss, themeNeedsAnimationCss } from './deferredAppStyles';
 
 // Convierte un color hex a rgba con opacidad
 function hexToRgba(hex, alpha) {
@@ -377,7 +377,7 @@ class ThemeManager {
     }
 
     if (typeof document !== 'undefined' && document.body) {
-      if (options.skipTransition) {
+      if (options.skipTransition || this._suppressThemeTransition) {
         document.body.classList.remove('theme-transitioning');
         if (this.themeTransitionTimer) clearTimeout(this.themeTransitionTimer);
       } else {
@@ -713,14 +713,28 @@ class ThemeManager {
     this.styleElement.textContent = css;
   }
 
+  markAnimationCssReady(animationType) {
+    if (animationType) this._animatedThemesCssReady = animationType;
+  }
+
+  /** Evita que un settings-updated posterior reactive la transición de color. */
+  suppressThemeTransitions(durationMs = 300) {
+    this._suppressThemeTransition = true;
+    if (this._suppressThemeTransitionTimer) clearTimeout(this._suppressThemeTransitionTimer);
+    this._suppressThemeTransitionTimer = setTimeout(() => {
+      this._suppressThemeTransition = false;
+      this._suppressThemeTransitionTimer = null;
+    }, durationMs);
+  }
+
   applyAnimations(theme) {
-    // Siempre limpiar todas las animaciones existentes primero
-    this.cleanupAutumnLeaves();
-    this.cleanupForestMist();
-    cleanupMatrixAnimation();
+    // Quitar ya el fondo !important y data-animation del tema anterior.
+    this.removeAnimations();
 
     const animationType = theme?.colors?.animationType;
-    if (themeNeedsAnimationCss(theme) && this._animatedThemesCssReady !== animationType) {
+    const animationCssReady =
+      this._animatedThemesCssReady === animationType || isAnimatedThemeCssReady(animationType);
+    if (themeNeedsAnimationCss(theme) && !animationCssReady) {
       const token = (this._animationCssToken = (this._animationCssToken || 0) + 1);
       loadAnimatedThemesCss(animationType).then(() => {
         this._animatedThemesCssReady = animationType;
@@ -731,6 +745,7 @@ class ThemeManager {
       });
       return;
     }
+    if (animationType) this._animatedThemesCssReady = animationType;
 
     // Verificar si el tema tiene animaciones
     if (theme.colors && theme.colors.animationType) {

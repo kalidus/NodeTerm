@@ -690,14 +690,14 @@ export const useThemeManagement = () => {
       // Temas
       statusBarThemeManager.applyTheme(updatedStatusBarTheme);
       const themeSource = options.source || 'sync';
+      applyUILayoutFromStorage();
       if (themeManager && updatedUiTheme) {
         themeManager._applyThemeInternal(updatedUiTheme, false, {
           preserveSidebarFontColor: true,
           source: themeSource,
-          skipTransition: themeSource === 'preset'
+          skipTransition: themeSource === 'preset' || themeManager._suppressThemeTransition === true
         });
       }
-      applyUILayoutFromStorage();
       themeManager?.refreshTitlebarForCurrentLayout?.();
       // Aplicar tema de iconos si cambió
       window.dispatchEvent(new Event('icon-theme-changed'));

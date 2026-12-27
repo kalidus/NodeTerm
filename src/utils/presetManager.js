@@ -33,7 +33,11 @@ function preloadPresetAppearance(settings) {
   if (settings.nodeterm_tree_theme) tasks.push(loadTreeThemeCss(settings.nodeterm_tree_theme));
   const theme = settings.ui_theme ? uiThemes[settings.ui_theme] : null;
   if (themeNeedsAnimationCss(theme)) {
-    tasks.push(loadAnimatedThemesCss(theme.colors.animationType));
+    tasks.push(
+      loadAnimatedThemesCss(theme.colors.animationType).then(() => {
+        themeManager.markAnimationCssReady(theme.colors.animationType);
+      })
+    );
   }
   return Promise.all(tasks);
 }
@@ -231,6 +235,7 @@ class PresetManager {
   }
 
   _commitPreset(preset) {
+    themeManager.suppressThemeTransitions();
     clearSidebarSectionAppearance();
     unifyPresetTypography(preset.settings);
     forceMainFrameHeaderCollapsed(preset.settings);
@@ -279,7 +284,14 @@ class PresetManager {
     // 2. Mark this preset as active
     localStorage.setItem(ACTIVE_PRESET_STORAGE_KEY, preset.id);
 
-    // 3. Apply UI theme via ThemeManager (handles CSS custom properties + animations)
+    // 3. Confirmar layout antes del tema: la titlebar no debe pintar vars nuevas
+    // con la clase del estilo anterior.
+    const windowLayout = preset.settings['ui_layout'];
+    if (windowLayout) {
+      applyUILayoutFromStorage();
+    }
+
+    // 4. Apply UI theme via ThemeManager (handles CSS custom properties + animations)
     const uiTheme = preset.settings['ui_theme'];
     if (uiTheme && themeManager) {
       themeManager.applyTheme(uiTheme, {
@@ -290,13 +302,13 @@ class PresetManager {
       localStorage.setItem('ui_theme', uiTheme);
     }
 
-    // 4. Apply status bar theme via StatusBarThemeManager
+    // 5. Apply status bar theme via StatusBarThemeManager
     const statusBarTheme = preset.settings['basicapp_statusbar_theme'];
     if (statusBarTheme && statusBarThemeManager) {
       statusBarThemeManager.applyTheme(statusBarTheme);
     }
 
-    // 5. Apply tab theme and layout (también se reaplica al final tras theme-changed)
+    // 6. Apply tab theme and layout (también se reaplica al final tras theme-changed)
     const tabTheme = preset.settings['nodeterm_tab_theme'];
     const tabLayout = preset.settings['nodeterm_tab_layout'];
     if (tabTheme) {
@@ -306,14 +318,13 @@ class PresetManager {
       applyTabLayout(tabLayout);
     }
 
-    const windowLayout = preset.settings['ui_layout'];
     if (windowLayout) {
-      applyUILayoutFromStorage();
       themeManager.refreshTitlebarForCurrentLayout();
+      // applyUILayoutFromStorage ya confirmó la clase si el CSS estaba listo.
       window.dispatchEvent(new Event('layout-changed'));
     }
 
-    // 6. Fire global events so all React components re-read from localStorage
+    // 7. Fire global events so all React components re-read from localStorage
 
     // General settings-updated event (triggers useThemeManagement.updateThemesFromSync)
     window.dispatchEvent(new CustomEvent('settings-updated', {

@@ -47,6 +47,8 @@ const LAYOUT_ALIASES = {
 };
 
 const pending = new Map();
+const loadedLayoutCss = new Set();
+const loadedAnimationCss = new Set();
 
 function loadOnce(key, loader) {
   if (!pending.has(key)) {
@@ -67,11 +69,20 @@ export function layoutNeedsExtraCss(layoutId) {
   return Object.hasOwn(LAYOUT_LOADERS, canonicalLayoutId(layoutId));
 }
 
+/** True si el layout no necesita hoja extra o esa hoja ya está inyectada. */
+export function isLayoutCssReady(layoutId) {
+  const id = canonicalLayoutId(layoutId);
+  return !layoutNeedsExtraCss(id) || loadedLayoutCss.has(id);
+}
+
 export function loadLayoutCss(layoutId) {
   const id = canonicalLayoutId(layoutId);
   const loader = LAYOUT_LOADERS[id];
   if (!loader) return Promise.resolve(id);
-  return loadOnce(`layout:${id}`, loader).then(() => id);
+  return loadOnce(`layout:${id}`, loader).then(() => {
+    loadedLayoutCss.add(id);
+    return id;
+  });
 }
 
 export function loadTabLayoutCss(layoutId) {
@@ -173,7 +184,16 @@ export function loadStoredTreeThemeCss() {
 }
 
 export function loadAnimatedThemesCss(animationType) {
-  return import('./animatedThemeCss').then((mod) => mod.loadAnimatedThemeCss(animationType));
+  return import('./animatedThemeCss')
+    .then((mod) => mod.loadAnimatedThemeCss(animationType))
+    .then((id) => {
+      if (id) loadedAnimationCss.add(id);
+      return id;
+    });
+}
+
+export function isAnimatedThemeCssReady(animationType) {
+  return Boolean(animationType) && loadedAnimationCss.has(animationType);
 }
 
 export function themeNeedsAnimationCss(theme) {
