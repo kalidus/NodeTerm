@@ -2,11 +2,15 @@ const path = require('path');
 const fs = require('fs');
 const HtmlWebpackPlugin = require('html-webpack-plugin');
 const CopyWebpackPlugin = require('copy-webpack-plugin');
+const MiniCssExtractPlugin = require('mini-css-extract-plugin');
 const webpack = require('webpack');
 const packageJson = require('./package.json');
 
 module.exports = (env, argv = {}) => {
   const isProd = argv.mode === 'production' || process.env.NODE_ENV === 'production';
+  const outputPath = process.env.NODETERM_WEBPACK_OUT
+    ? path.resolve(process.env.NODETERM_WEBPACK_OUT)
+    : path.resolve(__dirname, 'dist');
   return {
   mode: isProd ? 'production' : 'development',
   // 🚀 Limpiar consola: solo mostrar compilación y avisos/errores, sin volcar la lista de todos los assets
@@ -26,7 +30,7 @@ module.exports = (env, argv = {}) => {
   output: {
     filename: '[name].bundle.js',
     chunkFilename: '[name].chunk.js',
-    path: path.resolve(__dirname, 'dist'),
+    path: outputPath,
     clean: true,
     // electron-renderer no define `global`; sin esto el runtime de chunks falla al cargar
     globalObject: 'globalThis',
@@ -106,7 +110,7 @@ module.exports = (env, argv = {}) => {
       },
       {
         test: /\.css$/,
-        use: ['style-loader', 'css-loader']
+        use: [isProd ? MiniCssExtractPlugin.loader : 'style-loader', 'css-loader']
       },
       {
         test: /\.wasm$/i,
@@ -129,6 +133,10 @@ module.exports = (env, argv = {}) => {
     ]
   },
   plugins: [
+    ...(isProd ? [new MiniCssExtractPlugin({
+      filename: '[name].css',
+      chunkFilename: '[name].css'
+    })] : []),
     new HtmlWebpackPlugin({
       template: './src/index.html'
     }),

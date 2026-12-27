@@ -2152,7 +2152,10 @@ export const applyTabTheme = (themeName) => {
     tabStyleElement = document.createElement('style');
     tabStyleElement.id = 'tab-theme-styles';
   }
-  document.head.appendChild(tabStyleElement);
+  // Mover el nodo solo si aún no gana la cascada: recolocar la hoja ya aplicada parpadea.
+  if (tabStyleElement.parentNode !== document.head || document.head.lastElementChild !== tabStyleElement) {
+    document.head.appendChild(tabStyleElement);
+  }
 
   let css = TAB_SURFACE_CSS;
   if (themeName !== 'default') {

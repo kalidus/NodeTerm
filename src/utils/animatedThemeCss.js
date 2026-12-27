@@ -1,5 +1,7 @@
 /** Carga ordenada del CSS de la animación activa. Generado al partir animated-themes.css. */
 
+import { orderAnimationCssMarkers } from './cssSheetOrder.js';
+
 const pending = new Map();
 function loadOnce(key, loader) {
   if (!pending.has(key)) {
@@ -346,10 +348,7 @@ const STEPS = [
 
 function orderMarkers(markers) {
   if (typeof document === 'undefined') return;
-  for (const marker of markers) {
-    const tag = [...document.querySelectorAll('style')].find((style) => style.textContent && style.textContent.includes(marker));
-    if (tag) document.head.appendChild(tag);
-  }
+  orderAnimationCssMarkers(markers, document);
 }
 
 export function animationCssIds() {

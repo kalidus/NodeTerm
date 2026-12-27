@@ -4,6 +4,8 @@
  * El resto entra con el componente que lo usa.
  */
 
+import { pinTreeThemeCssOrder as pinLoadedTreeThemeCssOrder } from './cssSheetOrder.js';
+
 const LAYOUT_LOADERS = {
   default: () => import('../styles/layout/default.css'),
   cyberpunk: () => import('../styles/layout/cyberpunk.css'),
@@ -122,13 +124,7 @@ export function loadTreeThemeSharedCss() {
 
 function pinTreeThemeCssOrder() {
   if (typeof document === 'undefined') return;
-  const styles = [...document.querySelectorAll('style')];
-  const shared = styles.find((style) => style.textContent && style.textContent.includes('--_row-h') && style.textContent.includes('.sidebar-tree .p-tree-toggler'));
-  if (shared) document.head.appendChild(shared);
-  const themeTags = styles.filter((style) => style.textContent && style.textContent.includes('/* tree-theme:'));
-  themeTags
-    .sort((a, b) => Number(a.textContent.includes('tree-theme: protocol')) - Number(b.textContent.includes('tree-theme: protocol')))
-    .forEach((tag) => document.head.appendChild(tag));
+  pinLoadedTreeThemeCssOrder(document);
 }
 
 export function loadTreeThemeCss(themeId) {

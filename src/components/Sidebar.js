@@ -37,10 +37,38 @@ const LazyImportDialog = React.lazy(() => import('./ImportDialog'));
 const LazyFolderDialog = React.lazy(() =>
   import('./Dialogs').then((m) => ({ default: m.FolderDialog }))
 );
-const LazyPasswordManagerSidebar = React.lazy(() => import('./PasswordManagerSidebar'));
-const LazyDocumentsSidebar = React.lazy(() => import('./DocumentsSidebar'));
-const LazyLocalFileExplorerSidebar = React.lazy(() => import('./LocalFileExplorerSidebar'));
-const LazySettingsSidebar = React.lazy(() => import('./SettingsSidebar'));
+const SIDEBAR_VIEW_LOADERS = {
+  passwords: () => import('./PasswordManagerSidebar'),
+  documents: () => import('./DocumentsSidebar'),
+  localExplorer: () => import('./LocalFileExplorerSidebar'),
+  settings: () => import('./SettingsSidebar')
+};
+const sidebarViewPromises = new Map();
+
+function loadSidebarView(viewMode) {
+  const loader = SIDEBAR_VIEW_LOADERS[viewMode];
+  if (!loader) return Promise.resolve(null);
+  if (!sidebarViewPromises.has(viewMode)) {
+    sidebarViewPromises.set(viewMode, loader().catch((err) => {
+      sidebarViewPromises.delete(viewMode);
+      throw err;
+    }));
+  }
+  return sidebarViewPromises.get(viewMode);
+}
+
+function sidebarViewIsReady(viewMode) {
+  if (typeof document === 'undefined') return false;
+  const root = document.querySelector(`[data-sidebar-view="${viewMode}"]`);
+  if (!root) return false;
+  if (root.querySelector('.nt-skeleton-group')) return false;
+  return (root.textContent || '').trim().length > 0;
+}
+
+const LazyPasswordManagerSidebar = React.lazy(() => loadSidebarView('passwords'));
+const LazyDocumentsSidebar = React.lazy(() => loadSidebarView('documents'));
+const LazyLocalFileExplorerSidebar = React.lazy(() => loadSidebarView('localExplorer'));
+const LazySettingsSidebar = React.lazy(() => loadSidebarView('settings'));
 import { getFavorites, helpers as connectionHelpers, isFavorite, onUpdate as onFavoritesUpdate, removeFavorite, removeFavoritesForTreeNode, toggleFavorite } from '../utils/connectionStore';
 import favoriteGroupsStore from '../utils/favoriteGroupsStore';
 import { buildSidebarFontStack } from '../utils/sidebarFontStack';
@@ -284,6 +312,7 @@ const Sidebar = React.memo(({
 
   // Estado para modo de visualización (conexiones, passwords, localExplorer, tools)
   const [viewMode, setViewMode] = useState('connections'); // 'connections' | 'passwords' | 'documents' | 'localExplorer' | 'tools' | 'settings'
+  const sidebarViewRequestRef = useRef(0);
   const [showFavoritesView, setShowFavoritesView] = useState(false);
   const [connectionsLayout, setConnectionsLayout] = useState(readSavedConnectionsLayout);
   const [connectionsBrowseStack, setConnectionsBrowseStack] = useState([]);
@@ -403,6 +432,50 @@ const Sidebar = React.memo(({
   const [favoritesRevision, setFavoritesRevision] = useState(0);
   // Keep-alive: once visited (or idle-warmed), keep mounted with display:none — instant like connections
   const [mountedSidebarViews, setMountedSidebarViews] = useState(() => new Set());
+
+  const cancelPendingSidebarView = useCallback(() => {
+    sidebarViewRequestRef.current += 1;
+  }, []);
+
+  const revealSidebarView = useCallback((nextMode) => {
+    const request = ++sidebarViewRequestRef.current;
+    const show = () => {
+      if (sidebarViewRequestRef.current !== request) return;
+      setViewMode(nextMode);
+      setSidebarCollapsed(false);
+    };
+
+    if (!SIDEBAR_VIEW_LOADERS[nextMode]) {
+      show();
+      return;
+    }
+
+    loadSidebarView(nextMode).then(() => {
+      if (sidebarViewRequestRef.current !== request) return;
+      setMountedSidebarViews((prev) => {
+        if (prev.has(nextMode)) return prev;
+        const next = new Set(prev);
+        next.add(nextMode);
+        return next;
+      });
+      if (sidebarViewIsReady(nextMode)) {
+        show();
+        return;
+      }
+      const started = performance.now();
+      const tick = () => {
+        if (sidebarViewRequestRef.current !== request) return;
+        if (sidebarViewIsReady(nextMode) || performance.now() - started > 1500) {
+          show();
+          return;
+        }
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }).catch(() => {
+      show();
+    });
+  }, [setSidebarCollapsed]);
 
   useEffect(() => {
     setSidebarView(viewMode);
@@ -583,31 +656,39 @@ const Sidebar = React.memo(({
       firstExpandSettledRef.current = true;
     }
     if (isLoading || hasWarmedUpRef.current) {
-      return;
+      return undefined;
     }
-    hasWarmedUpRef.current = true;
 
     const warmSecondarySidebars = () => {
-      import('./PasswordManagerSidebar').catch(() => {});
-      import('./DocumentsSidebar').catch(() => {});
-      import('./LocalFileExplorerSidebar').catch(() => {});
-      import('./SettingsSidebar').catch(() => {});
-      setMountedSidebarViews((prev) => {
-        const next = new Set(prev);
-        next.add('passwords');
-        next.add('documents');
-        next.add('localExplorer');
-        next.add('settings');
-        return next;
-      });
+      if (hasWarmedUpRef.current) return;
+      hasWarmedUpRef.current = true;
+      Promise.all([
+        loadSidebarView('passwords'),
+        loadSidebarView('documents'),
+        loadSidebarView('localExplorer'),
+        loadSidebarView('settings')
+      ]).then(() => {
+        setMountedSidebarViews((prev) => {
+          const next = new Set(prev);
+          next.add('passwords');
+          next.add('documents');
+          next.add('localExplorer');
+          next.add('settings');
+          return next;
+        });
+      }).catch(() => {});
     };
 
     if (typeof requestIdleCallback === 'function') {
       const id = requestIdleCallback(warmSecondarySidebars, { timeout: 800 });
-      return () => cancelIdleCallback(id);
+      return () => {
+        if (!hasWarmedUpRef.current) cancelIdleCallback(id);
+      };
     }
     const t = setTimeout(warmSecondarySidebars, 0);
-    return () => clearTimeout(t);
+    return () => {
+      if (!hasWarmedUpRef.current) clearTimeout(t);
+    };
   }, [sidebarCollapsed, isLoading]);
 
   // 🔗 Sincronizar conexiones SSH a window para que AIChatPanel las acceda
@@ -736,6 +817,7 @@ const Sidebar = React.memo(({
   useEffect(() => {
     if (embedded) return undefined;
     const handleSwitchToConnections = () => {
+      cancelPendingSidebarView();
       setViewMode('connections');
     };
 
@@ -744,21 +826,20 @@ const Sidebar = React.memo(({
     return () => {
       window.removeEventListener('switch-to-connections', handleSwitchToConnections);
     };
-  }, []);
+  }, [cancelPendingSidebarView]);
 
   // Mantener el panel de configuración visible al elegir una sección
   useEffect(() => {
     if (embedded) return undefined;
     const handleOpenSettingsTab = () => {
-      setViewMode('settings');
-      setSidebarCollapsed(false);
+      revealSidebarView('settings');
     };
 
     window.addEventListener('open-settings-tab', handleOpenSettingsTab);
     return () => {
       window.removeEventListener('open-settings-tab', handleOpenSettingsTab);
     };
-  }, [setSidebarCollapsed]);
+  }, [revealSidebarView]);
 
   // Listener simple para mostrar explorador local en sidebar
   useEffect(() => {
@@ -768,15 +849,14 @@ const Sidebar = React.memo(({
       if (!path) return;
 
       setLocalExplorerPath(path);
-      setViewMode('localExplorer');
-      setSidebarCollapsed(false);
+      revealSidebarView('localExplorer');
     };
 
     window.addEventListener('show-local-file-explorer', handleShowLocalExplorer);
     return () => {
       window.removeEventListener('show-local-file-explorer', handleShowLocalExplorer);
     };
-  }, []);
+  }, [revealSidebarView]);
 
   const [showImportDialog, setShowImportDialog] = useState(false);
   const [folderName, setFolderName] = useState('');
@@ -2147,11 +2227,10 @@ const Sidebar = React.memo(({
         } catch (_) { /* noop */ }
         window.dispatchEvent(new CustomEvent('focus-master-key-setup'));
       }
-      setViewMode('passwords');
+      revealSidebarView('passwords');
     };
     const handleOpenDocuments = () => {
-      setViewMode('documents');
-      setSidebarCollapsed(false);
+      revealSidebarView('documents');
     };
     const handleOpenSettings = () => setShowSettingsDialog(true);
     const handleOpenExplorerDialog = () => {
@@ -2167,7 +2246,7 @@ const Sidebar = React.memo(({
       window.removeEventListener('open-settings-dialog', handleOpenSettings);
       window.removeEventListener('open-explorer-dialog', handleOpenExplorerDialog);
     };
-  }, [setShowSettingsDialog, setShowUnifiedConnectionDialog, setSidebarCollapsed]);
+  }, [setShowSettingsDialog, setShowUnifiedConnectionDialog, revealSidebarView]);
 
 
   // Escuchar evento para abrir el diálogo de crear grupo desde la vista de passwords
@@ -3506,6 +3585,7 @@ const Sidebar = React.memo(({
     const key = node?.key;
     if (!key) return;
 
+    cancelPendingSidebarView();
     setViewMode('connections');
     setShowFavoritesView(false);
     explorerDismissedRef.current = true;
@@ -3519,7 +3599,7 @@ const Sidebar = React.memo(({
     }
     setSelectedNodeKey(key);
     pendingRevealKeyRef.current = key;
-  }, [nodes, setExpandedKeys, setSelectedNodeKey]);
+  }, [nodes, setExpandedKeys, setSelectedNodeKey, cancelPendingSidebarView]);
 
   useEffect(() => {
     const key = pendingRevealKeyRef.current;
@@ -4073,7 +4153,7 @@ const Sidebar = React.memo(({
       </div>
 
       {(viewMode === 'passwords' || mountedSidebarViews.has('passwords')) && (
-      <div style={{ display: viewMode === 'passwords' ? 'flex' : 'none', flexDirection: 'column', flex: 1, minHeight: 0 }}>
+      <div data-sidebar-view="passwords" style={{ display: viewMode === 'passwords' ? 'flex' : 'none', flexDirection: 'column', flex: 1, minHeight: 0 }}>
         {vaultLocked ? (
           <SidebarVaultLocked
             title="Contraseñas cifradas"
@@ -4087,7 +4167,10 @@ const Sidebar = React.memo(({
             showToast={showToast}
             confirmDialog={confirmDialog}
             uiTheme={uiTheme}
-            onBackToConnections={() => setViewMode('connections')}
+            onBackToConnections={() => {
+              cancelPendingSidebarView();
+              setViewMode('connections');
+            }}
             sidebarCollapsed={sidebarCollapsed}
             setSidebarCollapsed={setSidebarCollapsed}
             iconTheme={passwordsAppearance.iconTheme}
@@ -4115,7 +4198,7 @@ const Sidebar = React.memo(({
       )}
 
       {(viewMode === 'documents' || mountedSidebarViews.has('documents')) && (
-      <div style={{ display: viewMode === 'documents' ? 'flex' : 'none', flexDirection: 'column', flex: 1, minHeight: 0 }}>
+      <div data-sidebar-view="documents" style={{ display: viewMode === 'documents' ? 'flex' : 'none', flexDirection: 'column', flex: 1, minHeight: 0 }}>
         {vaultLocked ? (
           <SidebarVaultLocked
             title="Notas cifradas"
@@ -4127,8 +4210,11 @@ const Sidebar = React.memo(({
             showToast={showToast}
             confirmDialog={confirmDialog}
             uiTheme={uiTheme}
-            onBackToConnections={() => setViewMode('connections')}
-            onOpenPasswords={() => setViewMode('passwords')}
+            onBackToConnections={() => {
+              cancelPendingSidebarView();
+              setViewMode('connections');
+            }}
+            onOpenPasswords={() => revealSidebarView('passwords')}
             showFavoritesView={showFavoritesView}
             onToggleFavoritesView={toggleFavoritesView}
             sidebarCollapsed={sidebarCollapsed}
@@ -4156,11 +4242,12 @@ const Sidebar = React.memo(({
 
       {/* Keep-alive: same pattern as connections (display:none) after first visit / idle warm */}
       {(viewMode === 'localExplorer' || mountedSidebarViews.has('localExplorer')) && (
-        <div style={{ display: viewMode === 'localExplorer' ? 'flex' : 'none', flexDirection: 'column', flex: 1, minHeight: 0 }}>
+        <div data-sidebar-view="localExplorer" style={{ display: viewMode === 'localExplorer' ? 'flex' : 'none', flexDirection: 'column', flex: 1, minHeight: 0 }}>
         <Suspense fallback={<TabChunkFallback />}>
           <LazyLocalFileExplorerSidebar
             initialPath={localExplorerPath}
             onBackToConnections={() => {
+              cancelPendingSidebarView();
               setViewMode('connections');
               setLocalExplorerPath(null);
             }}
@@ -4181,7 +4268,7 @@ const Sidebar = React.memo(({
       )}
 
       {(viewMode === 'settings' || mountedSidebarViews.has('settings')) && (
-        <div style={{ display: viewMode === 'settings' ? 'flex' : 'none', flexDirection: 'column', flex: 1, minHeight: 0 }}>
+        <div data-sidebar-view="settings" style={{ display: viewMode === 'settings' ? 'flex' : 'none', flexDirection: 'column', flex: 1, minHeight: 0 }}>
         <Suspense fallback={<TabChunkFallback />}>
           <LazySettingsSidebar
             iconTheme={settingsAppearance.iconTheme}
@@ -4203,6 +4290,7 @@ const Sidebar = React.memo(({
 
   const handleIconRailSectionClick = useCallback((sectionId) => {
     if (sectionId === 'favorites') {
+      cancelPendingSidebarView();
       if (!sidebarCollapsed && showFavoritesView && viewMode === 'connections') {
         setSidebarCollapsed(true);
       } else {
@@ -4219,6 +4307,7 @@ const Sidebar = React.memo(({
     }
 
     if (sectionId === 'connections') {
+      cancelPendingSidebarView();
       if (!sidebarCollapsed && viewMode === 'connections' && !showFavoritesView) {
         if (connectionsPane === 'explorer') {
           explorerDismissedRef.current = true;
@@ -4246,12 +4335,12 @@ const Sidebar = React.memo(({
       && viewMode === targetViewMode
       && sectionId !== 'settings'
     ) {
+      cancelPendingSidebarView();
       setSidebarCollapsed(true);
     } else {
-      setViewMode(targetViewMode);
-      setSidebarCollapsed(false);
+      revealSidebarView(targetViewMode);
     }
-  }, [sidebarCollapsed, viewMode, showFavoritesView, connectionsPane, setSidebarCollapsed]);
+  }, [sidebarCollapsed, viewMode, showFavoritesView, connectionsPane, setSidebarCollapsed, cancelPendingSidebarView, revealSidebarView]);
 
   const handleOpenAIClient = useCallback((clientId) => {
     openAIClientById(clientId);

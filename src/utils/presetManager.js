@@ -14,8 +14,29 @@ import { applyUILayoutFromStorage } from './appearanceLayout';
 import { clearSidebarSectionAppearance } from './sidebarSectionAppearance';
 import { STORAGE_KEYS } from './constants';
 import { readyBundledFontFamily, readyTerminalFontFamily } from './resolveTerminalFontFamily';
+import { uiThemes } from '../themes/ui-themes';
+import {
+  loadAnimatedThemesCss,
+  loadLayoutCss,
+  loadTabLayoutCss,
+  loadTreeThemeCss,
+  themeNeedsAnimationCss
+} from './deferredAppStyles';
 
 const MAIN_FRAME_HEADER_KEY = STORAGE_KEYS.MAIN_FRAME_HEADER_START_COLLAPSED;
+
+function preloadPresetAppearance(settings) {
+  if (!settings || typeof settings !== 'object') return Promise.resolve();
+  const tasks = [];
+  if (settings.ui_layout) tasks.push(loadLayoutCss(settings.ui_layout));
+  tasks.push(loadTabLayoutCss(settings.nodeterm_tab_layout || 'default'));
+  if (settings.nodeterm_tree_theme) tasks.push(loadTreeThemeCss(settings.nodeterm_tree_theme));
+  const theme = settings.ui_theme ? uiThemes[settings.ui_theme] : null;
+  if (themeNeedsAnimationCss(theme)) {
+    tasks.push(loadAnimatedThemesCss(theme.colors.animationType));
+  }
+  return Promise.all(tasks);
+}
 
 /** Los presets siempre ocultan el marco superior; el toggle manual en General sigue existiendo. */
 function forceMainFrameHeaderCollapsed(settings) {
@@ -198,8 +219,18 @@ class PresetManager {
    * @param {Object} preset
    */
   applyPreset(preset) {
-    if (!preset || !preset.settings) return;
+    if (!preset || !preset.settings) return Promise.resolve();
 
+    const seq = (this._applySeq = (this._applySeq || 0) + 1);
+    return preloadPresetAppearance(preset.settings)
+      .catch(() => undefined)
+      .then(() => {
+        if (seq !== this._applySeq) return;
+        this._commitPreset(preset);
+      });
+  }
+
+  _commitPreset(preset) {
     clearSidebarSectionAppearance();
     unifyPresetTypography(preset.settings);
     forceMainFrameHeaderCollapsed(preset.settings);
@@ -251,7 +282,11 @@ class PresetManager {
     // 3. Apply UI theme via ThemeManager (handles CSS custom properties + animations)
     const uiTheme = preset.settings['ui_theme'];
     if (uiTheme && themeManager) {
-      themeManager.applyTheme(uiTheme, { source: 'preset', preserveSidebarFontColor: true });
+      themeManager.applyTheme(uiTheme, {
+        source: 'preset',
+        preserveSidebarFontColor: true,
+        skipTransition: true
+      });
       localStorage.setItem('ui_theme', uiTheme);
     }
 

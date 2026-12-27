@@ -376,14 +376,19 @@ class ThemeManager {
       localStorage.setItem(TITLEBAR_COLOR_MODE_KEY, 'theme');
     }
 
-    if (!options.skipTransition && typeof document !== 'undefined' && document.body) {
-      document.body.classList.add('theme-transitioning');
-      if (this.themeTransitionTimer) clearTimeout(this.themeTransitionTimer);
-      this.themeTransitionTimer = setTimeout(() => {
-        if (document.body) {
-          document.body.classList.remove('theme-transitioning');
-        }
-      }, 250);
+    if (typeof document !== 'undefined' && document.body) {
+      if (options.skipTransition) {
+        document.body.classList.remove('theme-transitioning');
+        if (this.themeTransitionTimer) clearTimeout(this.themeTransitionTimer);
+      } else {
+        document.body.classList.add('theme-transitioning');
+        if (this.themeTransitionTimer) clearTimeout(this.themeTransitionTimer);
+        this.themeTransitionTimer = setTimeout(() => {
+          if (document.body) {
+            document.body.classList.remove('theme-transitioning');
+          }
+        }, 250);
+      }
     }
 
     this.currentTheme = theme;

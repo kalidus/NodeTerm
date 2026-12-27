@@ -693,7 +693,8 @@ export const useThemeManagement = () => {
       if (themeManager && updatedUiTheme) {
         themeManager._applyThemeInternal(updatedUiTheme, false, {
           preserveSidebarFontColor: true,
-          source: themeSource
+          source: themeSource,
+          skipTransition: themeSource === 'preset'
         });
       }
       applyUILayoutFromStorage();
@@ -718,9 +719,10 @@ export const useThemeManagement = () => {
    */
   const applyPreset = (preset) => {
     clearSidebarSectionAppearance();
-    presetManager.applyPreset(preset);
-    setActivePresetId(preset.id);
-    updateThemesFromSync({ source: 'preset' });
+    return Promise.resolve(presetManager.applyPreset(preset)).then(() => {
+      setActivePresetId(preset.id);
+      updateThemesFromSync({ source: 'preset' });
+    });
   };
 
   /**
