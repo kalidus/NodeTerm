@@ -15,20 +15,6 @@ body.layout-islas .app-container {
   background: color-mix(in srgb, var(--ui-content-bg, #0c0e12) 86%, black);
 }
 
-html[data-custom-titlebar="true"] body.layout-islas .title-bar {
-  background: var(--ui-titlebar-accent) !important;
-  color: var(--ui-titlebar-text) !important;
-}
-
-html[data-custom-titlebar="true"] body.layout-islas .title-bar span,
-html[data-custom-titlebar="true"] body.layout-islas .title-bar svg {
-  color: var(--ui-titlebar-text) !important;
-}
-
-html[data-custom-titlebar="true"] body.layout-islas .title-bar svg:not(.nt-icon):not([fill="none"]) {
-  fill: var(--ui-titlebar-text) !important;
-}
-
 body.layout-islas .title-bar {
   margin: var(--islas-gap) var(--islas-gap) 0 var(--islas-gap) !important;
   border-radius: var(--layout-border-radius-main) !important;

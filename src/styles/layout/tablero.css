@@ -16,20 +16,6 @@ body.layout-tablero .app-container {
   background: var(--ui-content-bg, #1a1c1e);
 }
 
-html[data-custom-titlebar="true"] body.layout-tablero .title-bar {
-  background: var(--ui-titlebar-accent) !important;
-  color: var(--ui-titlebar-text) !important;
-}
-
-html[data-custom-titlebar="true"] body.layout-tablero .title-bar span,
-html[data-custom-titlebar="true"] body.layout-tablero .title-bar svg {
-  color: var(--ui-titlebar-text) !important;
-}
-
-html[data-custom-titlebar="true"] body.layout-tablero .title-bar svg:not(.nt-icon):not([fill="none"]) {
-  fill: var(--ui-titlebar-text) !important;
-}
-
 body.layout-tablero .title-bar {
   margin: 0 !important;
   border-radius: 0 !important;

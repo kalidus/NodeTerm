@@ -84,4 +84,20 @@ describe('Carga selectiva de CSS de arranque', () => {
     assert.doesNotMatch(chrome, /transition:\s*['"]?all\b/);
     assert.doesNotMatch(history, /transition:\s*['"]?all\b/);
   });
+
+  it('la titlebar personalizada de los layouts extra vive en una sola regla', () => {
+    const layouts = fs.readFileSync(path.join(ROOT, 'src/styles/layout/layouts.css'), 'utf8');
+    const extraLayouts = ['atelier', 'mux', 'islas', 'dock', 'tablero', 'studio'];
+    const extraSelector = 'html[data-custom-titlebar="true"] body:is(.layout-atelier, .layout-mux, .layout-islas, .layout-dock, .layout-tablero, .layout-studio)';
+
+    assert.match(layouts, new RegExp(`${extraSelector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} \\.title-bar \\{\\s*background: var\\(--ui-titlebar-accent\\) !important;`));
+    assert.match(layouts, /layout-studio\) \.title-bar svg:not\(\.nt-icon\):not\(\[fill="none"\]\)/);
+    assert.doesNotMatch(layouts, /layout-studio\) \.title-bar svg path/);
+
+    for (const layout of extraLayouts) {
+      const css = fs.readFileSync(path.join(ROOT, `src/styles/layout/${layout}.css`), 'utf8');
+      assert.doesNotMatch(css, /data-custom-titlebar/);
+      assert.match(css, new RegExp(`body\\.layout-${layout} \\.title-bar`));
+    }
+  });
 });

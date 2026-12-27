@@ -159,6 +159,21 @@ html[data-custom-titlebar="true"] body:is(.layout-default, .layout-cyberpunk, .l
   stroke: var(--ui-titlebar-text) !important;
 }
 
+/* Layouts extra: misma fuerza que el bloque que vivía en cada hoja. Sin trazo de svg path. */
+html[data-custom-titlebar="true"] body:is(.layout-atelier, .layout-mux, .layout-islas, .layout-dock, .layout-tablero, .layout-studio) .title-bar {
+  background: var(--ui-titlebar-accent) !important;
+  color: var(--ui-titlebar-text) !important;
+}
+
+html[data-custom-titlebar="true"] body:is(.layout-atelier, .layout-mux, .layout-islas, .layout-dock, .layout-tablero, .layout-studio) .title-bar span,
+html[data-custom-titlebar="true"] body:is(.layout-atelier, .layout-mux, .layout-islas, .layout-dock, .layout-tablero, .layout-studio) .title-bar svg {
+  color: var(--ui-titlebar-text) !important;
+}
+
+html[data-custom-titlebar="true"] body:is(.layout-atelier, .layout-mux, .layout-islas, .layout-dock, .layout-tablero, .layout-studio) .title-bar svg:not(.nt-icon):not([fill="none"]) {
+  fill: var(--ui-titlebar-text) !important;
+}
+
 /* Splitter pane divider: completely seamless in unified layout */
 body:is(.layout-unified, .layout-unified-rounded, .layout-unified-app-rounded) .p-splitter-gutter {
   background: transparent !important;

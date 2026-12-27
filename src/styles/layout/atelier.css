@@ -14,20 +14,6 @@ body.layout-atelier .app-container {
   background: var(--ui-content-bg, #0e1116);
 }
 
-html[data-custom-titlebar="true"] body.layout-atelier .title-bar {
-  background: var(--ui-titlebar-accent) !important;
-  color: var(--ui-titlebar-text) !important;
-}
-
-html[data-custom-titlebar="true"] body.layout-atelier .title-bar span,
-html[data-custom-titlebar="true"] body.layout-atelier .title-bar svg {
-  color: var(--ui-titlebar-text) !important;
-}
-
-html[data-custom-titlebar="true"] body.layout-atelier .title-bar svg:not(.nt-icon):not([fill="none"]) {
-  fill: var(--ui-titlebar-text) !important;
-}
-
 body.layout-atelier .title-bar {
   margin: 0 !important;
   border-radius: 0 !important;

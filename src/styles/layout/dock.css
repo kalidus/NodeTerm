@@ -14,20 +14,6 @@ body.layout-dock .app-container {
   background: var(--ui-content-bg);
 }
 
-html[data-custom-titlebar="true"] body.layout-dock .title-bar {
-  background: var(--ui-titlebar-accent) !important;
-  color: var(--ui-titlebar-text) !important;
-}
-
-html[data-custom-titlebar="true"] body.layout-dock .title-bar span,
-html[data-custom-titlebar="true"] body.layout-dock .title-bar svg {
-  color: var(--ui-titlebar-text) !important;
-}
-
-html[data-custom-titlebar="true"] body.layout-dock .title-bar svg:not(.nt-icon):not([fill="none"]) {
-  fill: var(--ui-titlebar-text) !important;
-}
-
 body.layout-dock .title-bar {
   margin: 0 !important;
   border: none !important;

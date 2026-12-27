@@ -56,20 +56,6 @@ body.layout-mux .main-splitter > .p-splitter-panel:first-child:has(.sidebar-hidd
 }
 
 /* ---------- Title bar: barra de sesión ---------- */
-html[data-custom-titlebar="true"] body.layout-mux .title-bar {
-  background: var(--ui-titlebar-accent) !important;
-  color: var(--ui-titlebar-text) !important;
-}
-
-html[data-custom-titlebar="true"] body.layout-mux .title-bar span,
-html[data-custom-titlebar="true"] body.layout-mux .title-bar svg {
-  color: var(--ui-titlebar-text) !important;
-}
-
-html[data-custom-titlebar="true"] body.layout-mux .title-bar svg:not(.nt-icon):not([fill="none"]) {
-  fill: var(--ui-titlebar-text) !important;
-}
-
 body.layout-mux .title-bar {
   margin: 6px 6px 0 6px !important;
   border-radius: var(--layout-border-radius-main) !important;
