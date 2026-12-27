@@ -108,7 +108,7 @@ const ConnectionHistoryStyles = ({
 					box-shadow: 0 4px 20px rgba(0,0,0,0.3), inset 0 1px 1px rgba(255,255,255,0.02) !important;
 					backdrop-filter: ${backdropFilter};
 					-webkit-backdrop-filter: ${backdropFilter};
-					transition: all 0.2s ease;
+					transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
 				}
 				.hero-search-input::placeholder {
 					color: ${terminalTheme.foreground || '#fff'};
@@ -144,7 +144,7 @@ const ConnectionHistoryStyles = ({
 					justify-content: center;
 					cursor: pointer;
 					z-index: 10;
-					transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+					transition: background-color 0.2s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.2s cubic-bezier(0.4, 0, 0.2, 1), transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 					backdrop-filter: ${backdropFilter};
 					-webkit-backdrop-filter: ${backdropFilter};
 					box-shadow: 0 2px 8px rgba(0,0,0,0.3);
@@ -210,7 +210,7 @@ const ConnectionHistoryStyles = ({
 					justify-content: center;
 					gap: 6px;
 					cursor: pointer;
-					transition: all 0.2s;
+					transition: background-color 0.2s, color 0.2s, border-color 0.2s, box-shadow 0.2s;
 					white-space: nowrap;
 					overflow: hidden;
 					text-overflow: ellipsis;
@@ -497,7 +497,7 @@ const ConnectionHistoryStyles = ({
 					color: ${themeColors.textPrimary || '#fff'};
 					cursor: pointer;
 					border-radius: 4px;
-					transition: all 0.2s;
+					transition: background-color 0.2s, color 0.2s, border-color 0.2s, box-shadow 0.2s;
 				}
 				.kde-dot:hover { background: rgba(255,255,255,0.1); }
 				.kde-dot.close:hover { background: #e81123; color: #fff !important; }
@@ -563,7 +563,7 @@ const ConnectionHistoryStyles = ({
 					justify-content: center;
 					color: ${themeColors.textPrimary || '#fff'};
 					cursor: pointer;
-					transition: all 0.15s;
+					transition: background-color 0.15s, color 0.15s;
 				}
 				.win-dot:hover { background: rgba(255,255,255,0.1); }
 				.win-dot.close:hover { background: #e81123; color: #fff !important; }
@@ -585,7 +585,7 @@ const ConnectionHistoryStyles = ({
 					font-size: 10px; color: #00f2ff; cursor: pointer;
 					text-shadow: 0 0 5px #00f2ff;
 					transform: skew(-15deg);
-					transition: all 0.2s;
+					transition: background-color 0.2s, color 0.2s, border-color 0.2s, box-shadow 0.2s;
 				}
 				.cyber-dot:hover { background: #00f2ff; color: #000; box-shadow: 0 0 10px #00f2ff; }
 
@@ -607,7 +607,7 @@ const ConnectionHistoryStyles = ({
 					background: rgba(255,255,255,0.05);
 					border: 1px solid rgba(255,255,255,0.1);
 					color: #fff; cursor: pointer;
-					transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+					transition: background-color 0.3s cubic-bezier(0.4, 0, 0.2, 1), transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 				}
 				.glass-dot:hover { background: rgba(255,255,255,0.15); transform: translateY(-1px); }
 
@@ -1017,7 +1017,7 @@ const ConnectionHistoryStyles = ({
 					font-size: 0.7rem;
 					cursor: pointer;
 					z-index: 10;
-					transition: all 0.15s ease;
+					transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
 				}
 				.cyber-search-clear-btn:hover {
 					background: rgba(255, 80, 80, 0.25);
@@ -1034,7 +1034,7 @@ const ConnectionHistoryStyles = ({
 					border-radius: 50%;
 					background: rgba(255, 255, 255, 0.2);
 					margin-left: 4px;
-					transition: all 0.15s;
+					transition: background-color 0.15s, color 0.15s;
 				}
 				.cyber-filter-reset-badge:hover {
 					background: #ff5252;
@@ -1070,7 +1070,7 @@ const ConnectionHistoryStyles = ({
 					color: var(--chip-color, rgba(255,255,255,0.7));
 					white-space: nowrap;
 					flex-shrink: 0;
-					transition: all 0.15s ease;
+					transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
 				}
 				.cyber-protocol-chip:hover {
 					background: rgba(255, 255, 255, 0.08);
@@ -1286,7 +1286,7 @@ const ConnectionHistoryStyles = ({
 					background: ${terminalTheme.green ? terminalTheme.green + '15' : 'rgba(39, 201, 63, 0.08)'};
 					cursor: pointer;
 					margin: 4px 0;
-					transition: all 0.15s;
+					transition: background-color 0.15s, border-color 0.15s, box-shadow 0.15s;
 					font-family: 'Fira Code', monospace;
 				}
 				.cyber-direct-connect-row:hover {
@@ -1620,7 +1620,7 @@ const ConnectionHistoryStyles = ({
 				}
 
 				/* Hero Chips */
-				.hero-chip { display: flex; align-items: center; background: ${themeColors.itemBackground || 'rgba(22, 27, 34, 0.4)'}; border: 1px solid transparent; border-radius: 16px; padding: 8px 24px 8px 8px; width: 220px; height: 70px; cursor: pointer; transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1); backdrop-filter: ${backdropFilter}; -webkit-backdrop-filter: ${backdropFilter}; flex-shrink: 0; text-align: left; }
+				.hero-chip { display: flex; align-items: center; background: ${themeColors.itemBackground || 'rgba(22, 27, 34, 0.4)'}; border: 1px solid transparent; border-radius: 16px; padding: 8px 24px 8px 8px; width: 220px; height: 70px; cursor: pointer; transition: background-color 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s cubic-bezier(0.16, 1, 0.3, 1), transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1); backdrop-filter: ${backdropFilter}; -webkit-backdrop-filter: ${backdropFilter}; flex-shrink: 0; text-align: left; }
 				.hero-chip:hover { background: ${themeColors.hoverBackground || 'rgba(30, 36, 45, 0.6)'}; transform: translateY(-4px); border-color: ${themeColors.borderColor || 'rgba(255,255,255,0.05)'}; box-shadow: 0 8px 24px rgba(0,0,0,0.2); }
 				.hero-chip.active { border-color: var(--card-accent); background: linear-gradient(135deg, ${themeColors.itemBackground || 'rgba(22, 27, 34, 0.4)'}, ${themeColors.hoverBackground || 'rgba(30,36,45,0.6)'}); box-shadow: 0 0 0 1px var(--card-accent) inset;}
 				.hero-chip-icon { width: 54px; height: 54px; min-width: 54px; border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-right: 16px; }
@@ -1647,7 +1647,7 @@ const ConnectionHistoryStyles = ({
 				}
 
 				/* Hero Chips */
-				.hero-chip { display: flex; align-items: center; background: ${themeColors.itemBackground || 'rgba(22, 27, 34, 0.4)'}; border: 1px solid transparent; border-radius: 16px; padding: 8px 24px 8px 8px; width: 220px; height: 70px; cursor: pointer; transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1); backdrop-filter: ${backdropFilter}; -webkit-backdrop-filter: ${backdropFilter}; flex-shrink: 0; text-align: left; }
+				.hero-chip { display: flex; align-items: center; background: ${themeColors.itemBackground || 'rgba(22, 27, 34, 0.4)'}; border: 1px solid transparent; border-radius: 16px; padding: 8px 24px 8px 8px; width: 220px; height: 70px; cursor: pointer; transition: background-color 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s cubic-bezier(0.16, 1, 0.3, 1), transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1); backdrop-filter: ${backdropFilter}; -webkit-backdrop-filter: ${backdropFilter}; flex-shrink: 0; text-align: left; }
 				.hero-chip:hover { background: ${themeColors.hoverBackground || 'rgba(30, 36, 45, 0.6)'}; transform: translateY(-4px); border-color: ${themeColors.borderColor || 'rgba(255,255,255,0.05)'}; box-shadow: 0 8px 24px rgba(0,0,0,0.2); }
 				.hero-chip.active { border-color: var(--card-accent); background: linear-gradient(135deg, ${themeColors.itemBackground || 'rgba(22, 27, 34, 0.4)'}, ${themeColors.hoverBackground || 'rgba(30,36,45,0.6)'}); box-shadow: 0 0 0 1px var(--card-accent) inset;}
 				.hero-chip-icon { width: 54px; height: 54px; min-width: 54px; border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-right: 16px; }

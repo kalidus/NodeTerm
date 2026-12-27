@@ -201,7 +201,7 @@ export function useTabBarChrome({
       align-items: center !important;
       justify-content: center !important;
       cursor: pointer !important;
-      transition: all 0.2s ease !important;
+      transition: background-color 0.2s ease, color 0.2s ease, opacity 0.2s ease, box-shadow 0.2s ease !important;
       box-sizing: border-box !important;
       -webkit-app-region: no-drag !important;
       pointer-events: auto !important;
@@ -260,7 +260,7 @@ export function useTabBarChrome({
       align-items: center !important;
       justify-content: center !important;
       cursor: pointer !important;
-      transition: all 0.2s ease !important;
+      transition: background-color 0.2s ease, color 0.2s ease, opacity 0.2s ease, box-shadow 0.2s ease !important;
       box-sizing: border-box !important;
       -webkit-app-region: no-drag !important;
       pointer-events: auto !important;
@@ -689,7 +689,7 @@ export function useTabBarChrome({
           align-items: center;
           justify-content: space-between;
           gap: 10px;
-          transition: all 0.2s cubic-bezier(0.25, 0.8, 0.25, 1);
+          transition: background-color 0.2s cubic-bezier(0.25, 0.8, 0.25, 1), border-color 0.2s cubic-bezier(0.25, 0.8, 0.25, 1), transform 0.2s cubic-bezier(0.25, 0.8, 0.25, 1), box-shadow 0.2s cubic-bezier(0.25, 0.8, 0.25, 1);
           position: relative;
           overflow: hidden;
           border-radius: 0;
@@ -721,7 +721,7 @@ export function useTabBarChrome({
           background: rgba(0, 243, 255, 0.08);
           border: 1px solid rgba(0, 243, 255, 0.25);
           border-radius: 0;
-          transition: all 0.2s;
+          transition: background-color 0.2s, border-color 0.2s;
         `;
         const iconRoot = createRoot(iconBadge);
         iconRoot.render(resolveLauncherIconElement(item, groupLabel, accent));
@@ -749,7 +749,7 @@ export function useTabBarChrome({
 
         const arrow = document.createElement('i');
         arrow.className = 'pi pi-angle-right';
-        arrow.style.cssText = `position:relative;z-index:1;font-size:12px;opacity:0.7;flex-shrink:0;color:${isDark ? '#00f3ff' : 'var(--primary-color, #007acc)'};transition:all 0.2s;text-shadow:${isDark ? '0 0 5px currentColor' : 'none'};`;
+        arrow.style.cssText = `position:relative;z-index:1;font-size:12px;opacity:0.7;flex-shrink:0;color:${isDark ? '#00f3ff' : 'var(--primary-color, #007acc)'};transition:color 0.2s, transform 0.2s;text-shadow:${isDark ? '0 0 5px currentColor' : 'none'};`;
 
         left.appendChild(iconBadge);
         left.appendChild(labelWrap);
@@ -835,7 +835,7 @@ export function useTabBarChrome({
             padding: 4px 6px;
             border-radius: 4px;
             margin-bottom: 4px;
-            transition: all 0.2s;
+            transition: background-color 0.2s;
             user-select: none;
           `;
           
@@ -876,7 +876,7 @@ export function useTabBarChrome({
             grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
             gap: 6px;
             padding: 4px 2px 10px 2px;
-            transition: all 0.3s;
+            transition: opacity 0.3s;
           `;
           
           filteredItems.forEach((item) => {
@@ -954,7 +954,7 @@ export function useTabBarChrome({
       cursor: pointer;
       padding: 4px;
       border-radius: 4px;
-      transition: all 0.2s;
+      transition: opacity 0.2s;
     `;
     appearanceButton.appendChild(appearanceIcon);
     appearanceButton.style.cssText = `
@@ -999,7 +999,7 @@ export function useTabBarChrome({
       cursor: pointer;
       padding: 4px;
       border-radius: 4px;
-      transition: all 0.2s;
+      transition: opacity 0.2s;
     `;
     frameToggleButton.appendChild(frameIcon);
     frameToggleButton.style.cssText = `

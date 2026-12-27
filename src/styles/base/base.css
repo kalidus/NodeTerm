@@ -85,6 +85,31 @@ html[data-ui-lite-effects="true"] .title-bar[data-animation] {
   will-change: auto !important;
 }
 
+/* Temas animados: congelar al ocultar la ventana; lite-effects las deja quietas. */
+html[data-ui-window-hidden="true"] [data-animation],
+html[data-ui-window-hidden="true"] [data-animation]::before,
+html[data-ui-window-hidden="true"] [data-animation]::after,
+html[data-ui-window-hidden="true"] .title-bar[data-animation],
+html[data-ui-window-hidden="true"] .title-bar[data-animation]::before,
+html[data-ui-window-hidden="true"] .title-bar[data-animation]::after,
+html[data-ui-window-hidden="true"] .title-bar[data-animation] > :is([class^="star-"], [class^="snowflake-"], [class^="raindrop-"], [class^="lightning-"], [class^="sand-"]),
+html[data-ui-window-hidden="true"] .search-input[data-animation],
+html[data-ui-window-hidden="true"] .matrix-char {
+  animation-play-state: paused !important;
+}
+
+html[data-ui-lite-effects="true"] [data-animation],
+html[data-ui-lite-effects="true"] [data-animation]::before,
+html[data-ui-lite-effects="true"] [data-animation]::after,
+html[data-ui-lite-effects="true"] .title-bar[data-animation],
+html[data-ui-lite-effects="true"] .title-bar[data-animation]::before,
+html[data-ui-lite-effects="true"] .title-bar[data-animation]::after,
+html[data-ui-lite-effects="true"] .title-bar[data-animation] > :is([class^="star-"], [class^="snowflake-"], [class^="raindrop-"], [class^="lightning-"], [class^="sand-"]),
+html[data-ui-lite-effects="true"] .search-input[data-animation],
+html[data-ui-lite-effects="true"] .matrix-char {
+  animation: none !important;
+}
+
 /* Layout / terminal-frame leftovers con blur hardcodeado */
 html[data-ui-lite-effects="true"] .main-content-area,
 html[data-ui-lite-effects="true"] .terminal-container,

@@ -113,10 +113,11 @@ select {
   border-color: var(--nt-color-danger) !important;
 }
 
-/* app-ui.css declara .search-dropdown más tarde; conserva allí el ancho thin. */
+/* app-ui.css declara .search-dropdown más tarde y deja el ancho en thin. */
 body .search-dropdown {
   --nt-search-thumb: var(--scrollbar-thumb, var(--ui-sidebar-selected, var(--nt-color-accent)));
   --nt-search-track: var(--scrollbar-track, var(--ui-dialog-bg, var(--nt-color-surface-dialog)));
+  scrollbar-width: thin;
   scrollbar-color: var(--nt-search-thumb) var(--nt-search-track);
 }
 

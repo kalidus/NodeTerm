@@ -2113,7 +2113,7 @@ const HomeTab = ({
             color: ${themeColors?.textPrimary || '#fff'};
             cursor: pointer;
             border-radius: 4px;
-            transition: all 0.2s;
+            transition: background-color 0.2s, color 0.2s;
           }
           .kde-dot:hover { background: rgba(255,255,255,0.1); }
           .kde-dot.close:hover { background: #e81123; color: #fff !important; }
@@ -2179,7 +2179,7 @@ const HomeTab = ({
             justify-content: center;
             color: ${themeColors?.textPrimary || '#fff'};
             cursor: pointer;
-            transition: all 0.15s;
+            transition: background-color 0.15s, color 0.15s;
           }
           .win-dot:hover { background: rgba(255,255,255,0.1); }
           .win-dot.close:hover { background: #e81123; color: #fff !important; }
@@ -2200,7 +2200,7 @@ const HomeTab = ({
             font-size: 10px; color: #00f2ff; cursor: pointer;
             text-shadow: 0 0 5px #00f2ff;
             transform: skew(-15deg);
-            transition: all 0.2s;
+            transition: background-color 0.2s, color 0.2s, box-shadow 0.2s;
           }
           .cyber-dot:hover { background: #00f2ff; color: #000; box-shadow: 0 0 10px #00f2ff; }
 
@@ -2221,7 +2221,7 @@ const HomeTab = ({
             background: rgba(255,255,255,0.08);
             border: 1px solid rgba(255,255,255,0.1);
             color: #fff; cursor: pointer;
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            transition: background-color 0.3s cubic-bezier(0.4, 0, 0.2, 1), transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
           }
           .glass-dot:hover { background: rgba(255,255,255,0.2); transform: translateY(-1px); }
 
@@ -2256,7 +2256,7 @@ const HomeTab = ({
             width: 24px; height: 24px; border-radius: 50%;
             display: flex; align-items: center; justify-content: center;
             background: rgba(255,255,255,0.05); color: #fff;
-            font-size: 10px; cursor: pointer; transition: all 0.2s;
+            font-size: 10px; cursor: pointer; transition: background-color 0.2s;
           }
           .orchis-dot:hover { background: rgba(255,255,255,0.1); }
 
@@ -2347,7 +2347,7 @@ const HomeTab = ({
             padding: 8px 12px;
             margin: 0 -8px;
             border-radius: 12px;
-            transition: all 0.2s ease;
+            transition: background-color 0.2s ease, transform 0.2s ease;
             cursor: pointer;
           }
           .menu-item-row:hover {
@@ -2483,7 +2483,7 @@ const HomeTab = ({
                     cursor: 'pointer',
                     borderRadius: '8px',
                     marginBottom: '2px',
-                    transition: 'all 0.2s ease',
+                    transition: 'background 0.2s ease, border-color 0.2s ease',
                     background: isSelected
                       ? `linear-gradient(90deg, ${(preview.background || '#111')}cc 0%, rgba(255,255,255,0.08) 100%)`
                       : 'transparent',

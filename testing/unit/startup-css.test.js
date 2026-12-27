@@ -65,4 +65,23 @@ describe('Carga selectiva de CSS de arranque', () => {
     assert.equal(fs.existsSync(path.join(ROOT, 'src/styles/components/animated-themes/particle-rain-2.css')), true);
     assert.equal(fs.existsSync(path.join(ROOT, 'src/styles/components/animated-themes/fire-storm-2.css')), false);
   });
+
+  it('pausa las animaciones de tema y no fuerza la fuente cyberpunk nodo a nodo', () => {
+    const base = fs.readFileSync(path.join(ROOT, 'src/styles/base/base.css'), 'utf8');
+    const cyberpunk = fs.readFileSync(path.join(ROOT, 'src/styles/layout/cyberpunk.css'), 'utf8');
+    const index = fs.readFileSync(path.join(ROOT, 'src/index.js'), 'utf8');
+    const home = fs.readFileSync(path.join(ROOT, 'src/components/HomeTab.js'), 'utf8');
+    const chrome = fs.readFileSync(path.join(ROOT, 'src/hooks/useTabBarChrome.js'), 'utf8');
+    const history = fs.readFileSync(path.join(ROOT, 'src/components/home/connection-history/components/ConnectionHistoryStyles.jsx'), 'utf8');
+
+    assert.match(index, /bindWindowHiddenAnimationPause/);
+    assert.match(base, /data-ui-window-hidden="true"/);
+    assert.match(base, /animation-play-state:\s*paused/);
+    assert.match(base, /data-ui-lite-effects="true"[\s\S]*animation:\s*none/);
+    assert.doesNotMatch(cyberpunk, /layout-cyberpunk \*:not/);
+    assert.match(cyberpunk, /body\.layout-cyberpunk \{\s*font-family:/);
+    assert.doesNotMatch(home, /transition:\s*['"]?all\b/);
+    assert.doesNotMatch(chrome, /transition:\s*['"]?all\b/);
+    assert.doesNotMatch(history, /transition:\s*['"]?all\b/);
+  });
 });

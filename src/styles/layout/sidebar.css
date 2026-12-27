@@ -91,6 +91,8 @@ body.theme-transitioning .content-main {
 /* Filtro del árbol */
 .sidebar-tree .p-tree-filter-container {
   background: var(--ui-sidebar-bg) !important;
+  border: 1px solid var(--surface-d) !important;
+  border-radius: var(--nt-radius-md);
 }
 
 .sidebar-tree .p-tree-filter-container .p-inputtext {
@@ -358,12 +360,6 @@ body.theme-transitioning .content-main {
 
 .p-splitter-panel .sidebar-action-button .p-button-icon {
   font-size: 1.0rem !important;
-}
-
-/* Borde para el buscador del arbol */
-.sidebar-tree .p-tree-filter-container {
-  border: 1px solid var(--surface-d) !important;
-  border-radius: var(--nt-radius-md);
 }
 
 /* Sin hueco extra entre filas (como el explorador de Cursor) */

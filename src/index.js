@@ -13,7 +13,7 @@ import { applyFirstRunHomeTabDefaults, migrateMainFrameHeaderCollapsed } from '.
 import { applyUILayoutFromStorage } from './utils/appearanceLayout';
 import { applySidebarTypographyCssVariables, migratePersistedFonts } from './utils/sidebarFontStack';
 import { applyUiFontColor, readPersistedUiFontColor } from './utils/themeManager';
-import { applyLiteEffectsFromStorage } from './utils/uiLiteEffects';
+import { applyLiteEffectsFromStorage, bindWindowHiddenAnimationPause } from './utils/uiLiteEffects';
 
 markStartup('index.js evaluado');
 
@@ -104,6 +104,7 @@ const applyEarlyBootTheme = () => {
       root.setAttribute('data-tab-reduced-motion', tabMotion);
     }
     applyLiteEffectsFromStorage();
+    bindWindowHiddenAnimationPause();
 
     // Fondo base acorde para evitar flash (blanco o oscuro)
     // Esto debe coincidir con el color de fondo del tema para ser imperceptible

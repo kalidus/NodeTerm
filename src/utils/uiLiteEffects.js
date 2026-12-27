@@ -50,6 +50,21 @@ export function applyLiteEffectsFromStorage() {
   applyLiteEffectsAttribute(resolveLiteEffectsEnabled());
 }
 
+const WINDOW_HIDDEN_ATTR = 'data-ui-window-hidden';
+
+function syncWindowHiddenAttribute() {
+  if (typeof document === 'undefined') return;
+  document.documentElement.setAttribute(WINDOW_HIDDEN_ATTR, document.hidden ? 'true' : 'false');
+}
+
+/** Pausa las animaciones de tema mientras la ventana no se ve. */
+export function bindWindowHiddenAnimationPause() {
+  if (typeof document === 'undefined' || bindWindowHiddenAnimationPause.bound) return;
+  bindWindowHiddenAnimationPause.bound = true;
+  syncWindowHiddenAttribute();
+  document.addEventListener('visibilitychange', syncWindowHiddenAttribute);
+}
+
 export function isLiteEffectsEnabled() {
   if (typeof document === 'undefined') return false;
   return document.documentElement.getAttribute('data-ui-lite-effects') === 'true';

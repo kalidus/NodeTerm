@@ -58,8 +58,23 @@ body.layout-cyberpunk *::-webkit-scrollbar-thumb:hover {
   box-shadow: 0 0 10px var(--ui-button-primary, #6366f1) !important;
 }
 
-body.layout-cyberpunk *:not(.pi):not(.status-bar):not(.status-bar *):not(.sidebar-container):not(.sidebar-container *):not(.tree-container):not(.tree-container *):not(.tree-preview-container):not(.tree-preview-container *):not(.explorer-preview-container):not(.explorer-preview-container *):not(.p-dropdown-item):not(.p-dropdown-item *) {
+body.layout-cyberpunk {
   font-family: var(--ui-font-family, var(--layout-font-family)) !important;
+}
+
+body.layout-cyberpunk .status-bar {
+  font-family: var(--nt-font-ui, var(--ui-font-family, system-ui, -apple-system, sans-serif)) !important;
+}
+
+body.layout-cyberpunk .sidebar-container,
+body.layout-cyberpunk .tree-container,
+body.layout-cyberpunk .tree-preview-container,
+body.layout-cyberpunk .explorer-preview-container {
+  font-family: var(--sidebar-font-family, var(--ui-font-family, system-ui, sans-serif));
+}
+
+body.layout-cyberpunk .p-dropdown-panel {
+  font-family: var(--nt-font-ui, var(--ui-font-family, system-ui, sans-serif));
 }
 
 body.layout-cyberpunk .pi {
