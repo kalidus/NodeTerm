@@ -15,6 +15,12 @@
   font-size-adjust: from-font;
 }
 
+/* font-size-adjust se hereda. En un canvas conectado, Chromium reescala
+   los glifos de fallback (el ❯ del prompt) y quedan más pequeños que el resto. */
+canvas {
+  font-size-adjust: none;
+}
+
 html {
   font-size: calc(var(--ui-font-size, 14px) * 1.142857);
 }

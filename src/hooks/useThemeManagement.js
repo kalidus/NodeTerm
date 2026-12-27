@@ -22,6 +22,7 @@ import {
   UI_FONT_SIZE_DEFAULT
 } from '../utils/sidebarFontStack';
 import { persistSyncedSetting } from '../utils/persistSyncedSetting';
+import { resolveTerminalFontFamily } from '../utils/resolveTerminalFontFamily';
 
 
 export const useThemeManagement = () => {
@@ -380,7 +381,7 @@ export const useThemeManagement = () => {
     localStorage.setItem(FONT_FAMILY_STORAGE_KEY, fontFamily);
     localStorage.setItem('basicapp_terminal_font_family', fontFamily);
     try {
-      document.documentElement.style.setProperty('--terminal-font-family', fontFamily);
+      document.documentElement.style.setProperty('--terminal-font-family', resolveTerminalFontFamily(fontFamily));
     } catch { /* ignore */ }
     localStorageSyncService.debouncedSync({
       [FONT_FAMILY_STORAGE_KEY]: fontFamily,
@@ -673,7 +674,7 @@ export const useThemeManagement = () => {
       const root = document.documentElement;
       // Fuentes
       root.style.setProperty('--ui-font-family', buildAppFontStack(updatedUiFont));
-      root.style.setProperty('--terminal-font-family', updatedFontFamily);
+      root.style.setProperty('--terminal-font-family', resolveTerminalFontFamily(updatedFontFamily));
       if (updatedFontSize) root.style.setProperty('--terminal-font-size', `${updatedFontSize}px`);
 
       applyAppTypography({

@@ -37,7 +37,8 @@
   flex-wrap: nowrap;
   white-space: nowrap;
   /* Sigue la altura elegida. El desborde horizontal lo resuelve el fitScale de StatusBar. */
-  font-size: clamp(9px, var(--statusbar-font-size, 12px), 18px);
+  /* Conserva el tamaño previo en barras bajas y sigue creciendo con la altura. */
+  font-size: clamp(10.5px, max(min(1.05cqi, 12px), var(--statusbar-font-size, 12px)), 18px);
   gap: 1.05em;
 }
 

@@ -435,7 +435,7 @@
   padding: 0 var(--nt-space-3);
   border-radius: var(--nt-radius-md);
   border: 1px solid;
-  font-size: clamp(9px, calc(var(--statusbar-height, 32px) * 0.375), 18px);
+  font-size: clamp(10.5px, max(min(1.05cqi, 12px), calc(var(--statusbar-height, 32px) * 0.375)), 18px);
   overflow: hidden;
 }
 

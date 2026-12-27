@@ -71,6 +71,9 @@ import './styles/shell.css';
 import './styles/layout/layouts.css';
 // Arranque: Inter, Plus Jakarta Sans, JetBrains Mono, Fira Code y Victor Mono. El resto entra en idle.
 import './styles/fonts-core.css';
+// El ❯ del prompt tiene que estar registrado antes de abrir un terminal.
+import './styles/terminal-prompt-font.css';
+import { preloadPromptFont } from './utils/resolveTerminalFontFamily';
 
 // Aplicar tema mínimo lo antes posible: evita destello blanco
 const applyEarlyBootTheme = () => {
@@ -284,6 +287,7 @@ const paintApp = () => {
     root.render(<DetachedShell />);
   } else root.render(<App />);
   markStartup('React root.render');
+  preloadPromptFont();
 
   // La ventana sigue oculta. app:renderer-ready sale de App cuando el shell real está pintado.
   requestAnimationFrame(() => {

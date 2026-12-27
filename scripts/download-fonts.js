@@ -242,7 +242,9 @@ function referencedFontFiles(css) {
 }
 
 function removeUnreferencedFonts(css) {
-  const referenced = referencedFontFiles(css);
+  const promptCssPath = path.join(__dirname, '../src/styles/terminal-prompt-font.css');
+  const promptCss = fs.existsSync(promptCssPath) ? fs.readFileSync(promptCssPath, 'utf8') : '';
+  const referenced = referencedFontFiles(`${css}\n${promptCss}`);
   for (const entry of fs.readdirSync(fontsDir)) {
     if (entry === '.gitkeep') continue;
     if (!/\.(woff2?|ttf|otf|eot)$/i.test(entry)) continue;

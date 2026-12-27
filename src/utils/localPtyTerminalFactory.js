@@ -22,7 +22,7 @@ import { useLocalTelemetrySubscription } from '../hooks/useLocalTelemetrySubscri
 import { setupTerminalClipboard, pasteToTerminal } from './terminalClipboard';
 import { useLogColorizer } from '../hooks/useLogColorizer';
 import { sendPtyUserInput } from './terminalInputSend';
-import { resolveTerminalFontFamily, ensureTerminalFontsLoaded, readyTerminalFontFamily } from './resolveTerminalFontFamily';
+import { resolveTerminalFontFamily, ensureTerminalFontsLoaded, readyTerminalFontFamily, applyReadyTerminalFont, registerTerminalFontTarget } from './resolveTerminalFontFamily';
 import { useResumeTerminalFit } from '../hooks/useResumeTerminalFit';
 import { publishBroadcastInput } from './localPtyChannel';
 import {
@@ -226,6 +226,8 @@ export function createLocalPtyTerminal(kind) {
     sessionInfoRef.current = sessionInfo;
     useResumeTerminalFit(layoutSuspended, fitStable);
     const [xtermLib, setXtermLib] = useState(() => getCachedXtermModules());
+    const [terminalEpoch, setTerminalEpoch] = useState(0);
+    const fontTargetCleanupRef = useRef(null);
     const rendererRef = useTerminalMemoryGuards(term, xtermLib, active, writeBufferRef);
     const { statusStats, isLoadingStats, telemetryDisabled } = useLocalTelemetrySubscription({
       active,
@@ -394,6 +396,13 @@ export function createLocalPtyTerminal(kind) {
       }
       rendererRef.current = attachVisibleTerminalRenderer(term.current, { WebglAddon, CanvasAddon }, !!active);
       term.current.open(terminalRef.current);
+      fontTargetCleanupRef.current?.();
+      fontTargetCleanupRef.current = registerTerminalFontTarget(term.current);
+      setTerminalEpoch((value) => value + 1);
+      readyTerminalFontFamily(fontFamily, fontSize).then((resolved) => {
+        if (disposed || !term.current) return;
+        applyReadyTerminalFont(term.current, resolved);
+      });
       fitStable();
       term.current.focus();
 
@@ -500,6 +509,8 @@ export function createLocalPtyTerminal(kind) {
         if (visibilityTimer) clearTimeout(visibilityTimer);
         try { detachSearch?.(); } catch (_) { /* noop */ }
         endMount(stableFit);
+        fontTargetCleanupRef.current?.();
+        fontTargetCleanupRef.current = null;
         term.current?.dispose();
       };
 
@@ -611,15 +622,12 @@ export function createLocalPtyTerminal(kind) {
       let cancelled = false;
       readyTerminalFontFamily(fontFamily, fontSize).then((resolved) => {
         if (cancelled || !term.current) return;
-        term.current.options.fontFamily = resolved;
-        try {
-          term.current.refresh(0, Math.max(0, (term.current.rows || 1) - 1));
-        } catch { /* ignore */ }
+        applyReadyTerminalFont(term.current, resolved);
         invalidate();
         fitStable();
       });
       return () => { cancelled = true; };
-    }, [fontFamily, fontSize]);
+    }, [fontFamily, fontSize, xtermLib, terminalEpoch]);
 
     useEffect(() => {
       if (term.current && fontSize) {

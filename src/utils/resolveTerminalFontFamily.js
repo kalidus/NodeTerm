@@ -8,11 +8,110 @@
 const NERD_FONT_RE = /FiraCode\s+Nerd\s+Font/i;
 const NERD_SYMBOLS_FAMILY = 'Symbols Nerd Font';
 const NERD_SYMBOLS = `"${NERD_SYMBOLS_FAMILY}"`;
+const PROMPT_SYMBOL_FAMILY = 'NodeTerm Prompt';
+const PROMPT_SYMBOL = `"${PROMPT_SYMBOL_FAMILY}"`;
 const EMBEDDED_PRIMARY = '"Fira Code", "JetBrains Mono"';
 const SYMBOLS_FAMILY_RE = /^symbols\s+nerd\s+font(\s+mono)?$/i;
+const PROMPT_FAMILY_RE = /^nodeterm\s+prompt$/i;
 
 let nerdFontAvailableCache = null;
 let fontsCssLoadPromise = null;
+let promptFontPreloadPromise = null;
+let promptFontWatchStarted = false;
+let promptFontWasReady = false;
+const liveTerminals = new Set();
+
+function promptFontReady() {
+  if (typeof document === 'undefined' || !document.fonts?.check) return false;
+  try {
+    return document.fonts.check('16px "NodeTerm Prompt"', '❯');
+  } catch {
+    return false;
+  }
+}
+
+let promptFontRefreshQueued = false;
+
+function refreshLiveTerminalFonts() {
+  if (!promptFontReady() || promptFontRefreshQueued) return;
+  promptFontRefreshQueued = true;
+  queueMicrotask(() => {
+    promptFontRefreshQueued = false;
+    if (!promptFontReady()) return;
+    for (const term of [...liveTerminals]) {
+      try {
+        applyReadyTerminalFont(term, term.options?.fontFamily);
+      } catch { /* ignore */ }
+    }
+  });
+}
+
+function startPromptFontWatch() {
+  if (promptFontWatchStarted || typeof document === 'undefined' || !document.fonts) return;
+  promptFontWatchStarted = true;
+  document.fonts.addEventListener?.('loadingdone', refreshLiveTerminalFonts);
+  document.fonts.ready?.then(refreshLiveTerminalFonts).catch(() => {});
+  // Otras hojas pueden volver a registrar la cara y dejar el ❯ sin cargar.
+  // Si eso pasa, se vuelve a pedir y los terminales abiertos repintan el glifo.
+  setInterval(() => {
+    const ready = promptFontReady();
+    if (!ready) {
+      promptFontWasReady = false;
+      preloadPromptFont();
+      return;
+    }
+    if (!promptFontWasReady) {
+      promptFontWasReady = true;
+      refreshLiveTerminalFonts();
+    }
+  }, 250);
+}
+
+/**
+ * Carga el ❯ recortado. Es un archivo mínimo y se registra al arrancar,
+ * así una pestaña nueva no dibuja el fallback pequeño.
+ * @returns {Promise<void>}
+ */
+export function preloadPromptFont() {
+  if (typeof document === 'undefined') return Promise.resolve();
+  startPromptFontWatch();
+  if (promptFontReady()) return Promise.resolve();
+  if (promptFontPreloadPromise) return promptFontPreloadPromise;
+  promptFontPreloadPromise = (async () => {
+    if (!document.fonts?.load) return;
+    // La cara puede registrarse un instante después del primer intento,
+    // o volver a quedar descargada si otra hoja reinicia las fuentes.
+    for (let attempt = 0; attempt < 12; attempt += 1) {
+      try {
+        await document.fonts.load('16px "NodeTerm Prompt"', '❯');
+      } catch { /* reintento */ }
+      if (promptFontReady()) {
+        refreshLiveTerminalFonts();
+        return;
+      }
+      await new Promise((resolve) => setTimeout(resolve, 40));
+    }
+  })().catch(() => undefined).finally(() => {
+    promptFontPreloadPromise = null;
+  });
+  return promptFontPreloadPromise;
+}
+
+/**
+ * Un terminal vivo vuelve a pintar el ❯ cuando la fuente del prompt termina de cargar.
+ * @param {{ options?: { fontFamily?: string } } | null | undefined} term
+ * @returns {() => void}
+ */
+export function registerTerminalFontTarget(term) {
+  if (!term) return () => {};
+  liveTerminals.add(term);
+  startPromptFontWatch();
+  if (promptFontReady()) {
+    try { applyReadyTerminalFont(term, term.options?.fontFamily); } catch { /* ignore */ }
+  }
+  preloadPromptFont();
+  return () => { liveTerminals.delete(term); };
+}
 
 function probeNerdFontAvailable() {
   if (typeof document === 'undefined') return false;
@@ -107,25 +206,57 @@ export async function readyBundledFontFamily(fontFamily, size = 14) {
  */
 export async function readyTerminalFontFamily(fontFamily, size = 14) {
   const resolved = resolveTerminalFontFamily(fontFamily);
+  await preloadPromptFont();
   await readyBundledFontFamily(resolved, size);
+  // fonts.css puede haber reiniciado la cara del ❯ al inyectarse.
+  await preloadPromptFont();
+  const px = Math.max(8, Number(size) || 14);
+  try {
+    if (typeof document !== 'undefined' && document.fonts?.load) {
+      // El prompt ❯ no está en los subconjuntos latin de las mono empaquetadas.
+      await document.fonts.load(`${px}px "NodeTerm Prompt"`, '❯');
+      await document.fonts.load(`${px}px "Symbols Nerd Font"`, '❯');
+      await document.fonts.load(`${px}px "Symbols Nerd Font"`);
+    }
+  } catch { /* ignore */ }
   return resolved;
 }
 
 /**
- * Inserta "Symbols Nerd Font" antes de monospace / al final de la pila.
+ * Aplica la pila ya cargada y rehace el atlas de glifos.
+ * Si la cadena no cambia, xterm conserva el ❯ dibujado con el fallback pequeño.
+ * @param {{ options: { fontFamily?: string }, rows?: number, refresh?: Function, clearTextureAtlas?: Function } | null | undefined} term
+ * @param {string} resolved
+ */
+export function applyReadyTerminalFont(term, resolved) {
+  if (!term || !resolved) return;
+  if (term.options.fontFamily !== resolved) {
+    term.options.fontFamily = resolved;
+  }
+  try {
+    term.clearTextureAtlas?.();
+  } catch { /* ignore */ }
+  try {
+    const rows = term.rows || 0;
+    if (rows > 0) term.refresh?.(0, rows - 1);
+  } catch { /* ignore */ }
+}
+
+/**
+ * Inserta el ❯ escalado y "Symbols Nerd Font" antes de monospace / al final.
  * @param {string} stack
  * @returns {string}
  */
 export function withNerdSymbols(stack) {
   const raw = (stack || '').trim();
   if (!raw) {
-    return `${EMBEDDED_PRIMARY}, ${NERD_SYMBOLS}, monospace`;
+    return `${EMBEDDED_PRIMARY}, ${PROMPT_SYMBOL}, ${NERD_SYMBOLS}, monospace`;
   }
 
   const parts = raw.split(',').map((part) => part.trim()).filter(Boolean);
   const filtered = parts.filter((part) => {
     const name = part.replace(/^["']|["']$/g, '');
-    return !SYMBOLS_FAMILY_RE.test(name);
+    return !SYMBOLS_FAMILY_RE.test(name) && !PROMPT_FAMILY_RE.test(name);
   });
 
   const monoIdx = filtered.findIndex((part) => {
@@ -134,9 +265,9 @@ export function withNerdSymbols(stack) {
   });
 
   if (monoIdx === -1) {
-    filtered.push(NERD_SYMBOLS, 'monospace');
+    filtered.push(PROMPT_SYMBOL, NERD_SYMBOLS, 'monospace');
   } else {
-    filtered.splice(monoIdx, 0, NERD_SYMBOLS);
+    filtered.splice(monoIdx, 0, PROMPT_SYMBOL, NERD_SYMBOLS);
   }
 
   return filtered.join(', ');

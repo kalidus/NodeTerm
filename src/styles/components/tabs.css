@@ -325,7 +325,7 @@
   flex: 0 0 40px;
   border-radius: var(--nt-radius-md);
   border: 1px solid var(--ui-tab-border, var(--nt-color-border-strong));
-  background: var(--home-tab-theme-bg, var(--ui-tab-bg, var(--nt-color-surface-1)));
+  background: var(--ui-tab-bg, var(--home-tab-theme-bg, var(--nt-color-surface-1)));
 }
 
 .group-tab-item--home.group-tab-item--active,
@@ -993,11 +993,11 @@
   color: var(--ui-sidebar-text, var(--ui-tab-text, var(--nt-color-text-muted))) !important;
 }
 
-:root :is(.p-tabview .p-tabview-nav li:not(.home-tab).p-highlight .p-tabview-nav-link, .group-tab-item--active, .group-pill--active) {
+:root :is(.p-tabview .p-tabview-nav li.p-highlight .p-tabview-nav-link, .group-tab-item--active, .group-pill--active) {
   color: var(--ui-tab-active-text, var(--ui-sidebar-text, var(--nt-color-text))) !important;
 }
 
-:root .p-tabview .p-tabview-nav li:not(.home-tab):not(.p-highlight) .p-tabview-nav-link:hover {
+:root .p-tabview .p-tabview-nav li:not(.p-highlight) .p-tabview-nav-link:hover {
   color: var(--ui-sidebar-text, var(--ui-tab-text-hover, var(--nt-color-text))) !important;
 }
 

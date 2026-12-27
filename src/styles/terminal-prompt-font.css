@@ -1,0 +1,12 @@
+/* El ❯ del prompt no está en Victor Mono ni en las otras mono empaquetadas.
+   Recorte de un solo glifo: carga al arrancar, sin esperar a fonts.css.
+   size-adjust acerca la altura a las letras y lo deja en la línea base. */
+@font-face {
+  font-family: 'NodeTerm Prompt';
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url('../assets/fonts/NodeTermPrompt-Regular.ttf') format('truetype');
+  unicode-range: U+276F;
+  size-adjust: 118%;
+}

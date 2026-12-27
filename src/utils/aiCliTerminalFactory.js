@@ -23,7 +23,10 @@ import { setupTerminalClipboard, pasteToTerminal } from './terminalClipboard';
 import TerminalSearchBar from '../components/TerminalSearchBar';
 import {
   resolveTerminalFontFamily,
-  ensureTerminalFontsLoaded
+  ensureTerminalFontsLoaded,
+  readyTerminalFontFamily,
+  applyReadyTerminalFont,
+  registerTerminalFontTarget
 } from './resolveTerminalFontFamily';
 
 /**
@@ -75,6 +78,8 @@ export function createAiCliTerminalComponent(config) {
     const activeRef = useRef(active);
     activeRef.current = active;
     const [xtermLib, setXtermLib] = useState(() => getCachedXtermModules());
+    const [terminalEpoch, setTerminalEpoch] = useState(0);
+    const fontTargetCleanupRef = useRef(null);
     const rendererRef = useTerminalMemoryGuards(term, xtermLib, active, writeBufferRef);
     const terminalBg = theme?.background || defaultBackground;
 
@@ -137,6 +142,13 @@ export function createAiCliTerminalComponent(config) {
       attachUnicode11(term.current, Unicode11Addon);
       const detachSearch = attachTerminalSearch(term.current, tabId, SearchAddon);
       term.current.open(terminalRef.current);
+      fontTargetCleanupRef.current?.();
+      fontTargetCleanupRef.current = registerTerminalFontTarget(term.current);
+      setTerminalEpoch((value) => value + 1);
+      readyTerminalFontFamily(fontFamily, fontSize).then((resolved) => {
+        if (!term.current) return;
+        applyReadyTerminalFont(term.current, resolved);
+      });
       fitAndSyncSize();
       // Heal solo al recuperar viewport (pestaña/visibility/scroll catch-up).
       // No en cada paint: Antigravity redibuja el spinner a alta frecuencia y
@@ -282,6 +294,8 @@ export function createAiCliTerminalComponent(config) {
         if (onErrorUnsubscribe) onErrorUnsubscribe();
         dataHandler.dispose();
         resizeHandler.dispose();
+        fontTargetCleanupRef.current?.();
+        fontTargetCleanupRef.current = null;
         term.current?.dispose();
       };
     }, [tabId, xtermLib]);
@@ -289,6 +303,16 @@ export function createAiCliTerminalComponent(config) {
     useEffect(() => {
       return registerScrollbackSync(term);
     }, []);
+
+    useEffect(() => {
+      if (!term.current || !fontFamily) return undefined;
+      let cancelled = false;
+      readyTerminalFontFamily(fontFamily, fontSize).then((resolved) => {
+        if (cancelled || !term.current) return;
+        applyReadyTerminalFont(term.current, resolved);
+      });
+      return () => { cancelled = true; };
+    }, [fontFamily, fontSize, xtermLib, terminalEpoch]);
 
     useEffect(() => {
       if (!active) return undefined;

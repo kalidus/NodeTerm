@@ -38,7 +38,9 @@ import {
     resolveTerminalFontFamily,
     getDefaultLocalTerminalFontFamily,
     ensureTerminalFontsLoaded,
-    readyTerminalFontFamily
+    readyTerminalFontFamily,
+    applyReadyTerminalFont,
+    registerTerminalFontTarget
 } from '../utils/resolveTerminalFontFamily';
 import { getAvailableFonts } from '../utils/fontsList';
 import { isSessionHandoff } from '../utils/sessionHandoff';
@@ -223,6 +225,8 @@ const TerminalComponent = forwardRef(({
     };
     const { push: pushColored, flushPending } = useLogColorizer(term, writeBufferRef, activeRef);
     const [xtermLib, setXtermLib] = useState(() => getCachedXtermModules());
+    const [terminalEpoch, setTerminalEpoch] = useState(0);
+    const fontTargetCleanupRef = useRef(null);
     const effectivePreferWebgl = preferWebgl !== false;
     const rendererRef = useTerminalMemoryGuards(term, xtermLib, active, writeBufferRef, effectivePreferWebgl);
 
@@ -541,6 +545,13 @@ const TerminalComponent = forwardRef(({
 
         // Abrir el DOM primero; el renderer GPU después (evita canvas en blanco al remount)
         term.current.open(terminalRef.current);
+        fontTargetCleanupRef.current?.();
+        fontTargetCleanupRef.current = registerTerminalFontTarget(term.current);
+        setTerminalEpoch((value) => value + 1);
+        readyTerminalFontFamily(defaultFont, defaultFontSize).then((resolved) => {
+            if (disposed || !term.current) return;
+            applyReadyTerminalFont(term.current, resolved);
+        });
         fitStable();
 
         // preferWebgl=false en splits densos: Canvas (sigue pintando) sin WebGL extra
@@ -966,6 +977,8 @@ const TerminalComponent = forwardRef(({
                 if (stableFitRef.current === stableFit) {
                     stableFitRef.current = null;
                 }
+                fontTargetCleanupRef.current?.();
+                fontTargetCleanupRef.current = null;
                 if (term.current) {
                     term.current?.dispose();
                 }
@@ -982,6 +995,8 @@ const TerminalComponent = forwardRef(({
                 if (stableFitRef.current === stableFit) {
                     stableFitRef.current = null;
                 }
+                fontTargetCleanupRef.current?.();
+                fontTargetCleanupRef.current = null;
                 if (term.current) {
                     term.current?.dispose();
                 }
@@ -1022,7 +1037,7 @@ const TerminalComponent = forwardRef(({
         let cancelled = false;
         readyTerminalFontFamily(effectiveFontFamily, effectiveFontSize).then((resolved) => {
             if (cancelled || !term.current) return;
-            term.current.options.fontFamily = resolved;
+            applyReadyTerminalFont(term.current, resolved);
 
             // CR??TICO: Re-aplicar opciones de nitidez al cambiar de fuente
             // xterm.js a veces resetea o recalcula el renderizado internamente
@@ -1031,15 +1046,11 @@ const TerminalComponent = forwardRef(({
             term.current.options.minimumContrastRatio = 1;
             term.current.options.letterSpacing = 0;
             term.current.options.lineHeight = 1.0;
-
-            try {
-                term.current.refresh(0, Math.max(0, (term.current.rows || 1) - 1));
-            } catch { /* ignore */ }
             stableFitRef.current?.reset();
             fitStable();
         });
         return () => { cancelled = true; };
-    }, [effectiveFontFamily, effectiveFontSize]);
+    }, [effectiveFontFamily, effectiveFontSize, xtermLib, terminalEpoch]);
 
     // Effect to update font size dynamically
     useEffect(() => {
