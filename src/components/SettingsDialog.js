@@ -104,6 +104,18 @@ const SettingsContent = ({
   setTreeTheme,
   sessionActionIconTheme = 'modern',
   setSessionActionIconTheme,
+  iconThemeSidebarColorMode,
+  setIconThemeSidebarColorMode,
+  iconThemeSidebarColor,
+  setIconThemeSidebarColor,
+  iconThemeColorMode,
+  setIconThemeColorMode,
+  iconThemeColor,
+  setIconThemeColor,
+  sessionActionIconColorMode,
+  setSessionActionIconColorMode,
+  sessionActionIconColor,
+  setSessionActionIconColor,
   nodes = [],
   onUpdateUserPassword,
   onEditConnection,
@@ -680,6 +692,18 @@ const SettingsContent = ({
                 setIconThemeSidebar={setIconThemeSidebar}
                 sessionActionIconTheme={sessionActionIconTheme}
                 setSessionActionIconTheme={setSessionActionIconTheme}
+                iconThemeSidebarColorMode={iconThemeSidebarColorMode}
+                setIconThemeSidebarColorMode={setIconThemeSidebarColorMode}
+                iconThemeSidebarColor={iconThemeSidebarColor}
+                setIconThemeSidebarColor={setIconThemeSidebarColor}
+                iconThemeColorMode={iconThemeColorMode}
+                setIconThemeColorMode={setIconThemeColorMode}
+                iconThemeColor={iconThemeColor}
+                setIconThemeColor={setIconThemeColor}
+                sessionActionIconColorMode={sessionActionIconColorMode}
+                setSessionActionIconColorMode={setSessionActionIconColorMode}
+                sessionActionIconColor={sessionActionIconColor}
+                setSessionActionIconColor={setSessionActionIconColor}
                 sidebarFont={sidebarFont}
                 setSidebarFont={setSidebarFont}
                 uiFont={uiFont}

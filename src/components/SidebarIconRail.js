@@ -2,6 +2,8 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import AIClientBrandIcon from './AIClientBrandIcon';
 import { railIcons } from '../themes/rail-icons';
+import { applyGeneratedRailTint } from './sidebar/tintIconSvg';
+import { useIconColorTick } from '../hooks/useIconColorTick';
 import { useTranslation } from '../i18n/hooks/useTranslation';
 import { createAppMenu, createContextMenu } from '../utils/appMenuUtils';
 import { isIntegratedBrowserEnabled } from '../utils/browserWebview';
@@ -69,6 +71,8 @@ const SidebarIconRail = React.memo(({
   panelOpen = true,
 }) => {
   const { t } = useTranslation('common');
+  const iconColorTick = useIconColorTick();
+  void iconColorTick;
   const [tip, setTip] = useState(null);
   const [favDragOver, setFavDragOver] = useState(false);
   const tipTimer = useRef(null);
@@ -228,7 +232,10 @@ const SidebarIconRail = React.memo(({
             ? Boolean(toolsHubActive)
             : activeSection === section.id;
           const label = section.labelKey ? t(section.labelKey) : section.label;
-          const customIcon = railIcons[sessionActionIconTheme]?.[section.id];
+          const rawRailIcon = railIcons[sessionActionIconTheme]?.[section.id];
+          const customIcon = rawRailIcon
+            ? applyGeneratedRailTint(rawRailIcon, sessionActionIconTheme, section.id)
+            : rawRailIcon;
           const isFavDropTarget = section.id === 'favorites' && typeof onDropFavorite === 'function';
           return (
             <button

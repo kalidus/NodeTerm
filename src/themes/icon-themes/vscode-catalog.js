@@ -303,9 +303,32 @@ export const vscodeActionCatalog = [
   ...vscodeCatalog
 ];
 
-export const vscodeIconMeta = vscodeCatalog.map(({ id, name, group }) => ({
-  id,
-  name,
-  group
-}));
+const VSCODE_VISIBLE = {
+  monokaiPro: 'VS Code Duotone',
+  andromeda: 'VS Code Neon',
+  ariakeDark: 'VS Code Horizon',
+  celestial: 'VS Code Studio',
+  pinkCatBoo: 'VS Code Kawaii'
+};
+
+const VSCODE_CANONICAL = {
+  duotone: 'monokaiPro',
+  neon: 'andromeda',
+  horizon: 'ariakeDark',
+  studio: 'celestial',
+  kawaii: 'pinkCatBoo'
+};
+
+export const vscodeIconMeta = vscodeCatalog.map((spec) => {
+  const visibleName = VSCODE_VISIBLE[spec.id];
+  return {
+    id: spec.id,
+    name: visibleName || spec.name,
+    group: spec.group,
+    hidden: !visibleName,
+    styleFamily: spec.style,
+    cloneOf: VSCODE_CANONICAL[spec.style] || spec.id,
+    cloneColor: spec.stroke || spec.glow || ''
+  };
+});
 

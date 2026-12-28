@@ -17,15 +17,26 @@ import {
   notifySettingSaved
 } from '../../../ui/SettingsPage';
 import Icon from '../../../ui/Icon';
+import IconColorControls from './IconColorControls';
+import { canonicalVisibleIconThemeId } from '../../../../utils/iconThemeColor';
+import { applySurfaceTint } from '../../../sidebar/tintIconSvg';
+import { useIconColorTick } from '../../../../hooks/useIconColorTick';
 
 export const FileExplorerSubTab = ({
   explorerColorTheme,
   setExplorerColorTheme,
   iconTheme,
-  setIconTheme
+  setIconTheme,
+  iconThemeColorMode,
+  setIconThemeColorMode,
+  iconThemeColor,
+  setIconThemeColor
 }) => {
   const { t } = useTranslation('settings');
+  const iconColorTick = useIconColorTick();
+  void iconColorTick;
   const [iconPackTick, setIconPackTick] = useState(0);
+  const visibleIconTheme = canonicalVisibleIconThemeId(iconTheme, { surface: 'file' });
 
   useEffect(() => {
     ensureIconTheme(iconTheme);
@@ -117,7 +128,7 @@ export const FileExplorerSubTab = ({
           control={
             <Dropdown
               id="icon-theme"
-              value={iconTheme}
+              value={visibleIconTheme}
               options={iconThemeGroupedOptions}
               optionGroupLabel="label"
               optionGroupChildren="items"
@@ -130,12 +141,21 @@ export const FileExplorerSubTab = ({
               style={{ minWidth: '210px' }}
               itemTemplate={(option) => (
                 <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  {iconThemes[option.value]?.icons?.folder}
+                  {applySurfaceTint(iconThemes[option.value]?.icons?.folder, 'file', option.value)}
                   {option.label}
                 </span>
               )}
             />
           }
+        />
+
+        <IconColorControls
+          surface="file"
+          mode={iconThemeColorMode}
+          color={iconThemeColor}
+          onModeChange={setIconThemeColorMode}
+          onColorChange={setIconThemeColor}
+          htmlId="icon-theme-color-mode"
         />
 
         <SettingRow

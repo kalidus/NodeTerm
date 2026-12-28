@@ -430,6 +430,8 @@ class SyncManager {
     // Agregar todas las configuraciones con sus nombres exactos de LocalStorage para sincronización completa
     const configKeys = [
       'ui_theme', 'iconTheme', 'iconThemeSidebar', 'actionBarIconTheme', 'sessionActionIconTheme',
+      'iconThemeColorMode', 'iconThemeColor', 'iconThemeSidebarColorMode', 'iconThemeSidebarColor',
+      'sessionActionIconColorMode', 'sessionActionIconColor',
       TREE_THEME_STORAGE_KEY, 'treeTheme', 'sidebarSectionAppearance',
       'localLinuxTerminalTheme', 'localPowerShellTheme', 'localDockerTerminalTheme',
       'basicapp_statusbar_theme', 'basicapp_terminal_theme', 'basicapp_statusbar_icon_theme',

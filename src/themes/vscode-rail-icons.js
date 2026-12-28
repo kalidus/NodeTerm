@@ -1,5 +1,6 @@
 import React from 'react';
 import { vscodeActionCatalog } from './icon-themes/vscode-catalog';
+import { registerGeneratedBuilder } from './generatedIconRuntime';
 
 function railWrap(spec, key, children) {
   const pid = `vsc-${spec.id}-${key}`;
@@ -71,4 +72,8 @@ function buildVsCodeRail(spec) {
 export const vscodeRailIcons = Object.fromEntries(
   vscodeActionCatalog.map((spec) => [spec.id, buildVsCodeRail(spec)])
 );
+
+vscodeActionCatalog.forEach((spec) => {
+  registerGeneratedBuilder('rail', spec.id, buildVsCodeRail);
+});
 

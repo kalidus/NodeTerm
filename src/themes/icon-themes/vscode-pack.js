@@ -1,5 +1,6 @@
 import React from 'react';
 import { vscodeCatalog } from './vscode-catalog';
+import { registerGeneratedBuilder } from '../generatedIconRuntime';
 
 const FOLDER_BODY = 'M3 7.5A2 2 0 0 1 5 5.5h4.2l1.8 2H19a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-10z';
 const FOLDER_TAB = 'M3 7.5A2 2 0 0 1 5 5.5h4.2l1.8 2H19a2 2 0 0 1 2 2v.8H3v-2.8z';
@@ -514,4 +515,8 @@ function buildVsCodeTreeTheme(spec) {
 export const vscodeIconThemes = Object.fromEntries(
   vscodeCatalog.map((spec) => [spec.id, buildVsCodeTreeTheme(spec)])
 );
+
+vscodeCatalog.forEach((spec) => {
+  registerGeneratedBuilder('tree', spec.id, buildVsCodeTreeTheme);
+});
 

@@ -1,5 +1,6 @@
 import React from 'react';
 import { futuristCatalog } from './futurist-catalog';
+import { registerGeneratedBuilder } from '../generatedIconRuntime';
 
 const FOLDER = 'M3.2 8.4 6.4 5.2h4.1l1.7 2h6.4c.8 0 1.4.6 1.4 1.4v9.2c0 .8-.6 1.4-1.4 1.4H4.6c-.8 0-1.4-.6-1.4-1.4V8.4z';
 const FOLDER_BACK = 'M2.4 8A2 2 0 0 1 4.4 6h4.6l1.6 1.8h8.2c.7 0 1.2.5 1.2 1.2V11H3.2L2.4 18V8z';
@@ -587,3 +588,7 @@ function buildTreeTheme(spec) {
 export const futuristIconThemes = Object.fromEntries(
   futuristCatalog.map((spec) => [spec.id, buildTreeTheme(spec)])
 );
+
+futuristCatalog.forEach((spec) => {
+  registerGeneratedBuilder('tree', spec.id, buildTreeTheme);
+});

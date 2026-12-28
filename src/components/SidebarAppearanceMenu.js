@@ -4,6 +4,7 @@ import { treeThemes, treeThemeOptions } from '../themes/tree-themes';
 import {
   iconThemes,
   iconThemeMeta,
+  visibleIconThemeMeta,
   ensureIconTheme,
   preloadIconThemes,
   onIconThemeLoaded
@@ -11,10 +12,15 @@ import {
 import {
   sessionActionIconThemes,
   sessionActionIconThemeMeta,
+  visibleSessionActionIconThemeMeta,
   ensureSessionActionIconTheme,
   preloadSessionActionIconThemes,
   onSessionActionIconThemeLoaded
 } from '../themes/session-action-icons';
+import IconColorControls from './settings/tabs/appearance/IconColorControls';
+import { canonicalVisibleIconThemeId, visibleIconThemeLabel } from '../utils/iconThemeColor';
+import { applySurfaceTint, getTintedSessionActionIcons } from './sidebar/tintIconSvg';
+import { useIconColorTick } from '../hooks/useIconColorTick';
 import SidebarLayoutMiniPreview from './sidebar/SidebarLayoutMiniPreview';
 import SidebarTreeLivePreview from './sidebar/SidebarTreeLivePreview';
 import '../styles/components/tree-themes.css';
@@ -87,7 +93,9 @@ const SidebarAppearanceMenu = ({
   const [groupFilter, setGroupFilter] = useState('all');
   const [iconPackTick, setIconPackTick] = useState(0);
   const [actionPackTick, setActionPackTick] = useState(0);
-  const themeIcons = sessionActionIconThemes[sessionActionIconTheme || 'modern']?.icons;
+  const iconColorTick = useIconColorTick();
+  void iconColorTick;
+  const themeIcons = getTintedSessionActionIcons(sessionActionIconThemes, sessionActionIconTheme || 'modern');
 
   useEffect(() => {
     ensureSessionActionIconTheme(sessionActionIconTheme);
@@ -128,15 +136,15 @@ const SidebarAppearanceMenu = ({
   };
 
   const treeThemeLabel = treeThemes[treeTheme]?.name || treeTheme || '—';
-  const iconMeta = iconThemeMeta.find((m) => m.id.toLowerCase() === String(iconTheme || '').toLowerCase());
-  const iconThemeLabel = iconMeta?.name || iconTheme || '—';
-  const actionMeta = sessionActionIconThemeMeta.find((m) => m.id === sessionActionIconTheme);
-  const actionThemeLabel = actionMeta?.name || sessionActionIconTheme || '—';
-  const folderThumb = iconThemes[iconTheme]?.icons?.folder;
-  const actionThumb = sessionActionIconThemes[sessionActionIconTheme]?.icons?.newConnection;
+  const visibleIconTheme = canonicalVisibleIconThemeId(iconTheme, { surface: 'sidebar' });
+  const visibleActionTheme = canonicalVisibleIconThemeId(sessionActionIconTheme, { surface: 'action' });
+  const iconThemeLabel = visibleIconThemeLabel(iconTheme, iconThemeMeta, 'sidebar');
+  const actionThemeLabel = visibleIconThemeLabel(sessionActionIconTheme, sessionActionIconThemeMeta, 'action');
+  const folderThumb = applySurfaceTint(iconThemes[iconTheme]?.icons?.folder, 'sidebar', iconTheme);
+  const actionThumb = themeIcons?.newConnection;
 
-  const iconGroups = useMemo(() => uniqueGroups(iconThemeMeta), []);
-  const actionGroups = useMemo(() => uniqueGroups(sessionActionIconThemeMeta), []);
+  const iconGroups = useMemo(() => uniqueGroups(visibleIconThemeMeta), []);
+  const actionGroups = useMemo(() => uniqueGroups(visibleSessionActionIconThemeMeta), []);
 
   const filteredTreeThemes = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -148,7 +156,7 @@ const SidebarAppearanceMenu = ({
 
   const filteredIconThemes = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return iconThemeMeta.filter((item) => {
+    return visibleIconThemeMeta.filter((item) => {
       if (groupFilter !== 'all' && item.group !== groupFilter) return false;
       return matchesQuery(item.name, q) || matchesQuery(item.group, q);
     });
@@ -156,7 +164,7 @@ const SidebarAppearanceMenu = ({
 
   const filteredActionThemes = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return sessionActionIconThemeMeta.filter((item) => {
+    return visibleSessionActionIconThemeMeta.filter((item) => {
       if (groupFilter !== 'all' && item.group !== groupFilter) return false;
       return matchesQuery(item.name, q) || matchesQuery(item.description, q) || matchesQuery(item.group, q);
     });
@@ -200,8 +208,8 @@ const SidebarAppearanceMenu = ({
     if (picker === 'treeIcons') {
       return filteredIconThemes.map(({ id, name }) => {
         const theme = iconThemes[id];
-        const isActive = (iconTheme || 'nord').toLowerCase() === id.toLowerCase();
-        const previewIcon = theme?.icons?.folder;
+        const isActive = String(visibleIconTheme || 'nord').toLowerCase() === id.toLowerCase();
+        const previewIcon = applySurfaceTint(theme?.icons?.folder, 'sidebar', id);
         return (
           <button
             key={id}
@@ -225,8 +233,8 @@ const SidebarAppearanceMenu = ({
 
     if (picker === 'actionIcons') {
       return filteredActionThemes.map(({ id, name, description }) => {
-        const theme = sessionActionIconThemes[id];
-        const isActive = sessionActionIconTheme === id;
+        const themeIconsForRow = getTintedSessionActionIcons(sessionActionIconThemes, id);
+        const isActive = visibleActionTheme === id;
         return (
           <button
             key={id}
@@ -239,7 +247,7 @@ const SidebarAppearanceMenu = ({
             }}
           >
             <span className="sap-picker-thumb">
-              {theme?.icons?.newConnection || <i className="pi pi-plus-circle" />}
+              {themeIconsForRow?.newConnection || <i className="pi pi-plus-circle" />}
             </span>
             <span className="sap-picker-name">{name}</span>
             {isActive && <i className="pi pi-check sap-picker-check" aria-hidden="true" />}
@@ -446,6 +454,7 @@ const SidebarAppearanceMenu = ({
                       </span>
                       <i className="pi pi-chevron-right sap-value-chevron" aria-hidden="true" />
                     </button>
+                    <IconColorControls surface="sidebar" compact />
                     <button type="button" className="sap-value-row" onClick={() => openPicker('actionIcons')}>
                       <span className="sap-value-label">Barra (global)</span>
                       <span className="sap-value-current">
@@ -454,6 +463,7 @@ const SidebarAppearanceMenu = ({
                       </span>
                       <i className="pi pi-chevron-right sap-value-chevron" aria-hidden="true" />
                     </button>
+                    <IconColorControls surface="action" compact />
                     <div className="sap-value-row sap-value-row--static">
                       <span className="sap-value-label">Color</span>
                       <span className="sap-color-controls">

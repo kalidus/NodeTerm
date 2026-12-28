@@ -123,6 +123,10 @@ import {
   isDefaultThemeColor,
   getThemeDefaultColor
 } from './sidebar/svgColorUtils';
+import { applySurfaceTint, getSurfaceThemeIcons, getTintedSessionActionIcons } from './sidebar/tintIconSvg';
+import { resolveIconTint } from '../utils/iconThemeColor';
+import { getRebuiltGeneratedTheme } from '../themes/generatedIconRuntime';
+import { useIconColorTick } from '../hooks/useIconColorTick';
 import { openAIClientById } from './sidebar/openAIClientTabs';
 import { useSidebarTrash } from './sidebar/useSidebarTrash';
 import SidebarTrashModal from './sidebar/SidebarTrashModal';
@@ -248,6 +252,7 @@ const Sidebar = React.memo(({
 }) => {
   // Hook de internacionalización
   const { t } = useTranslation('common');
+  const iconColorTick = useIconColorTick();
   const sectionAppearance = useSidebarSectionAppearance({ treeTheme, iconTheme });
   const noopSetSidebarCollapsed = useCallback(() => {}, []);
   const sidebarCollapsed = embedded ? false : sidebarCollapsedProp;
@@ -256,7 +261,7 @@ const Sidebar = React.memo(({
   // Limpiar caché de iconos cuando cambian temas o tamaños de iconos para evitar fugas de memoria o iconos obsoletos
   useEffect(() => {
     clearSidebarIconCaches();
-  }, [sectionAppearance.resolve, folderIconSize, connectionIconSize]);
+  }, [sectionAppearance.resolve, folderIconSize, connectionIconSize, iconColorTick]);
 
   // Lazy icon packs: ensure each section's theme chunk, then re-render trees when it arrives
   const [iconThemePackVersion, setIconThemePackVersion] = useState(0);
@@ -2656,7 +2661,7 @@ const Sidebar = React.memo(({
     let icon = null;
     let folderBadge = false;
     const themeKey = (activeTreeAppearance.iconTheme || 'nord').toLowerCase();
-    const themeIcons = iconThemes[themeKey]?.icons || iconThemes['nord'].icons;
+    const themeIcons = getSurfaceThemeIcons(iconThemes, themeKey, 'sidebar');
 
     // Helper para unificar el tamaño óptico de los iconos según el tema
     const getNormalizedIcon = (rawIcon, size, key) => {
@@ -2690,7 +2695,7 @@ const Sidebar = React.memo(({
       const scale = SCALES[key] || (typeof key === 'string' && key.startsWith('ghost') ? 1.18 : 1.0);
       const finalSize = Math.round(size * scale);
 
-      return React.cloneElement(rawIcon, {
+      const sized = React.cloneElement(rawIcon, {
         width: finalSize,
         height: finalSize,
         style: {
@@ -2701,10 +2706,13 @@ const Sidebar = React.memo(({
           display: 'block'
         }
       });
+      const tint = resolveIconTint('sidebar', key);
+      if (tint && getRebuiltGeneratedTheme('tree', key, tint)) return sized;
+      return applySurfaceTint(sized, 'sidebar', key);
     };
     if (isVaultRootNode) {
       const locked = !!node.data?.locked;
-      const cacheKey = `vault-root-${themeKey}-${locked}-${connectionIconSize}`;
+      const cacheKey = `vault-root-${themeKey}-${locked}-${connectionIconSize}-${iconColorTick}`;
       icon = getCachedIcon(cacheKey, () => {
         if (locked) {
           return (
@@ -2733,14 +2741,14 @@ const Sidebar = React.memo(({
         icon = getCachedIcon(cacheKey, () => <SSHIconRenderer preset={preset} pixelSize={connectionIconSize} />);
       } else {
         // Usar icono del tema unificado
-        const cacheKey = `ssh-default-${connectionIconSize}-${themeKey}`;
+        const cacheKey = `ssh-default-${connectionIconSize}-${themeKey}-${iconColorTick}`;
         icon = getCachedIcon(cacheKey, () => getNormalizedIcon(themeIcons.ssh, connectionIconSize, themeKey));
       }
     } else if (isRDP) {
-      const cacheKey = `rdp-${connectionIconSize}-${themeKey}`;
+      const cacheKey = `rdp-${connectionIconSize}-${themeKey}-${iconColorTick}`;
       icon = getCachedIcon(cacheKey, () => getNormalizedIcon(themeIcons.rdp, connectionIconSize, themeKey) || '🖥️');
     } else if (isVNC) {
-      const cacheKey = `vnc-${connectionIconSize}-${themeKey}`;
+      const cacheKey = `vnc-${connectionIconSize}-${themeKey}-${iconColorTick}`;
       icon = getCachedIcon(cacheKey, () => getNormalizedIcon(themeIcons.vnc || themeIcons.rdp, connectionIconSize, themeKey) || '🖥️');
     } else if (isPassword) {
       const cacheKey = `password-${connectionIconSize}`;
@@ -2774,12 +2782,13 @@ const Sidebar = React.memo(({
       });
     } else if (isFileConnection) {
       const protocol = node.data?.protocol || node.data?.type || 'sftp';
-      const cacheKey = `file-${protocol}-${connectionIconSize}-${themeKey}`;
+      const cacheKey = `file-${protocol}-${connectionIconSize}-${themeKey}-${iconColorTick}`;
       icon = getCachedIcon(cacheKey, () => {
         const themeIcon = themeIcons[protocol] || iconThemes['material']?.icons?.[protocol];
         if (themeIcon) {
           const connectionColor = getThemeDefaultColor(themeKey);
           const normalizedIcon = getNormalizedIcon(themeIcon, connectionIconSize, themeKey);
+          if (resolveIconTint('sidebar', themeKey)) return normalizedIcon;
           return modifySVGColors(normalizedIcon, connectionColor, themeKey);
         } else {
           return <span className="pi pi-folder" style={{ color: '#89b4fa', fontSize: `${connectionIconSize}px` }} />;
@@ -2802,11 +2811,12 @@ const Sidebar = React.memo(({
       } else {
         const hasCustomColor = node.color && !isDefaultThemeColor(node.color);
         const folderColor = hasCustomColor ? node.color : getThemeDefaultColor(themeKey);
-        const cacheKey = `folder-default-${themeKey}-${folderColor}-${folderIconSize}-${options.expanded ? 'open' : 'closed'}`;
+        const cacheKey = `folder-default-${themeKey}-${folderColor}-${folderIconSize}-${options.expanded ? 'open' : 'closed'}-${iconColorTick}`;
         icon = getCachedIcon(cacheKey, () => {
           const baseIcon = options.expanded ? themeIcons.folderOpen : themeIcons.folder;
           if (baseIcon) {
             const normalizedIcon = getNormalizedIcon(baseIcon, folderIconSize, themeKey);
+            if (!hasCustomColor && resolveIconTint('sidebar', themeKey)) return normalizedIcon;
             return modifySVGColors(normalizedIcon, folderColor, themeKey, 0);
           } else {
             return <span 
@@ -3349,7 +3359,8 @@ const Sidebar = React.memo(({
       command: () => window.dispatchEvent(new CustomEvent('documents-sidebar:paste'))
     }
   ]), []);
-  const sessionIcons = sessionActionIconThemes[sessionActionIconTheme || 'modern']?.icons;
+  const sessionIcons = getTintedSessionActionIcons(sessionActionIconThemes, sessionActionIconTheme || 'modern');
+  void iconColorTick;
 
   const [documentsTreeAllExpanded, setDocumentsTreeAllExpanded] = useState(true);
   const [documentsNotesLayout, setDocumentsNotesLayout] = useState(readSavedNotesLayout);

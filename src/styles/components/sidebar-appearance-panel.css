@@ -9,7 +9,7 @@
   flex-direction: column;
   gap: 8px;
   padding: 10px;
-  max-height: 460px;
+  max-height: 540px;
   overflow: hidden;
 }
 
@@ -431,6 +431,19 @@
   gap: 6px;
   flex: 1;
   min-width: 0;
+}
+
+.sap-mode-select {
+  max-width: 148px;
+  min-width: 0;
+  height: 22px;
+  padding: 0 4px;
+  border: 1px solid var(--ui-dialog-border);
+  border-radius: 4px;
+  background: var(--ui-content-background, transparent);
+  color: var(--ui-sidebar-text);
+  font: inherit;
+  font-size: 0.7rem;
 }
 
 .sap-swatch {

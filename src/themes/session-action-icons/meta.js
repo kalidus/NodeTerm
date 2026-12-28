@@ -13,12 +13,22 @@ const ACTION_COPY = {
   stealthOps: 'Synthwave mate, con el glow contenido'
 };
 
+const FUTURIST_ACTION_VISIBLE = {
+  holoCyan: 'Holográfico',
+  synthSunset: 'Synthwave',
+  cyberpunkPro: 'Cyberpunk Pro',
+  tronBlue: 'Tron',
+  terminalHud: 'Terminal'
+};
+
 const futuristActionMeta = futuristCatalog.map((spec) => ({
   id: spec.id,
-  name: spec.name,
+  name: FUTURIST_ACTION_VISIBLE[spec.id] || spec.name,
   group: spec.group,
   description: ACTION_COPY[spec.id] || ACTION_COPY[spec.style] || '',
-  premium: false
+  premium: false,
+  hidden: !FUTURIST_ACTION_VISIBLE[spec.id],
+  styleFamily: spec.style
 }));
 
 const baseSessionActionIconThemeMeta = [
@@ -198,12 +208,27 @@ const baseSessionActionIconThemeMeta = [
   }
 ];
 
+const VSCODE_ACTION_VISIBLE = new Set([
+  'material', 'dracula', 'onedark', 'palenight', 'tokyonight',
+  'monokaiPro', 'andromeda', 'ariakeDark', 'celestial', 'pinkCatBoo'
+]);
+
+const VSCODE_ACTION_NAMES = {
+  monokaiPro: 'VS Code Duotone',
+  andromeda: 'VS Code Neon',
+  ariakeDark: 'VS Code Horizon',
+  celestial: 'VS Code Studio',
+  pinkCatBoo: 'VS Code Kawaii'
+};
+
 const vscodeActionMeta = vscodeActionCatalog.map((spec) => ({
   id: spec.id,
-  name: spec.name,
+  name: VSCODE_ACTION_NAMES[spec.id] || spec.name,
   group: spec.group,
   description: spec.description || '',
-  premium: false
+  premium: false,
+  hidden: !VSCODE_ACTION_VISIBLE.has(spec.id),
+  styleFamily: spec.style
 }));
 
 const hqActionMeta = hqIconCatalog.map((spec) => ({
@@ -223,7 +248,9 @@ export const sessionActionIconThemeMeta = [
 
 export const sessionActionIconThemeIds = sessionActionIconThemeMeta.map((t) => t.id);
 
-export const sessionActionIconThemeOptions = sessionActionIconThemeMeta.map((t) => ({
+export const visibleSessionActionIconThemeMeta = sessionActionIconThemeMeta.filter((t) => !t.hidden);
+
+export const sessionActionIconThemeOptions = visibleSessionActionIconThemeMeta.map((t) => ({
   label: t.name,
   value: t.id,
   description: t.description || '',

@@ -1,5 +1,6 @@
 import React from 'react';
 import { ghostCatalog } from './ghost-catalog';
+import { registerGeneratedBuilder } from '../generatedIconRuntime';
 
 /** viewBox más cerrado = el trazo ghost ocupa más el recuadro óptico. */
 const VB = '1.5 1.5 21 21';
@@ -99,3 +100,8 @@ export function buildGhostTheme(spec) {
 export const ghostIconThemes = Object.fromEntries(
   ghostCatalog.map((spec) => [spec.id, buildGhostTheme(spec)])
 );
+
+ghostCatalog.forEach((spec) => {
+  registerGeneratedBuilder('tree', spec.id, buildGhostTheme);
+});
+registerGeneratedBuilder('tree', 'ghost_ui', buildGhostTheme);

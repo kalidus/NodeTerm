@@ -5,6 +5,10 @@ import { ProgressSpinner } from 'primereact/progressspinner';
 import { Divider } from 'primereact/divider';
 import { uiThemes } from '../themes/ui-themes';
 import { iconThemes, ensureIconTheme, onIconThemeLoaded } from '../themes/icon-themes';
+import { applySurfaceTint, getSurfaceThemeIcons } from './sidebar/tintIconSvg';
+import { resolveIconTint } from '../utils/iconThemeColor';
+import { getRebuiltGeneratedTheme } from '../themes/generatedIconRuntime';
+import { useIconColorTick } from '../hooks/useIconColorTick';
 import { useTranslation } from '../i18n/hooks/useTranslation';
 import { 
   FaFolder, FaFolderOpen, FaFile, FaFilePdf, FaFileWord, FaFileExcel, 
@@ -27,9 +31,9 @@ const LocalFileExplorerSidebar = ({
   sessionActionIconTheme = 'modern',
   iconTheme: propIconTheme,
   iconSize: propIconSize,
-  folderIconSize: propFolderIconSize
-}) => {
+  folderIconSize: propFolderIconSize}) => {
   const { t } = useTranslation('common');
+  const iconColorTick = useIconColorTick();
   const theme = uiThemes[uiTheme] || uiThemes['Light'];
   const colors = theme?.colors || {};
   
@@ -369,12 +373,11 @@ const LocalFileExplorerSidebar = ({
 
     if (isDirectory) {
       const folderColor = getThemeDefaultColor(iconTheme);
-      const themeIcon = isExpanded
-        ? iconThemes[iconTheme]?.icons?.folderOpen
-        : iconThemes[iconTheme]?.icons?.folder;
+      const fileIcons = getSurfaceThemeIcons(iconThemes, iconTheme, 'file', 'material');
+      const themeIcon = isExpanded ? fileIcons?.folderOpen : fileIcons?.folder;
 
       if (themeIcon) {
-        icon = React.cloneElement(themeIcon, {
+        const sized = React.cloneElement(themeIcon, {
           style: {
             ...themeIcon.props.style,
             color: folderColor,
@@ -385,6 +388,10 @@ const LocalFileExplorerSidebar = ({
           },
           'data-folder-color': folderColor
         });
+        const tint = resolveIconTint('file', iconTheme);
+        icon = (tint && getRebuiltGeneratedTheme('tree', iconTheme, tint))
+          ? sized
+          : applySurfaceTint(sized, 'file', iconTheme);
       } else {
         icon = isExpanded
           ? <span 
@@ -455,7 +462,7 @@ const LocalFileExplorerSidebar = ({
         </span>
       </div>
     );
-  }, [expandedKeys, iconTheme, iconSize, folderIconSize, getThemeDefaultColor, getFileIcon]);
+  }, [expandedKeys, iconTheme, iconSize, folderIconSize, getThemeDefaultColor, getFileIcon, iconColorTick]);
 
   const panelBorder = colors?.contentBorder || 'rgba(255,255,255,0.08)';
   const textPrimary = colors?.sidebarText || '#e5ecff';

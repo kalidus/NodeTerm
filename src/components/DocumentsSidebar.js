@@ -34,6 +34,8 @@ import {
   moveNodeFromTreeEvent
 } from '../utils/treeDragDrop';
 import { useTreeDragHoverExpand } from '../hooks/useTreeDragHoverExpand';
+import { getTintedSessionActionIcons } from './sidebar/tintIconSvg';
+import { useIconColorTick } from '../hooks/useIconColorTick';
 import localStorageSyncService from '../services/LocalStorageSyncService';
 import connectionStore from '../utils/connectionStore';
 import { setFavoriteSourceTrees } from '../utils/favoritesSidebarTree';
@@ -428,6 +430,9 @@ const DocumentsSidebar = ({
   onSessionOpened
 }) => {
   const { t: tCommon } = useTranslation('common');
+  const iconColorTick = useIconColorTick();
+  void iconColorTick;
+  const sessionIcons = getTintedSessionActionIcons(sessionActionIconThemes, sessionActionIconTheme || 'modern');
   const [documentNodes, setDocumentNodes] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [actionPackVersion, setActionPackVersion] = useState(0);
@@ -2364,8 +2369,8 @@ const DocumentsSidebar = ({
               opacity: 0.9
             }}>
               {sidebarCollapsed
-                ? sessionActionIconThemes[sessionActionIconTheme || 'modern']?.icons.expandRight
-                : sessionActionIconThemes[sessionActionIconTheme || 'modern']?.icons.collapseLeft}
+                ? sessionIcons?.expandRight
+                : sessionIcons?.collapseLeft}
             </span>
           </Button>
 
@@ -2456,7 +2461,7 @@ const DocumentsSidebar = ({
               style={DOC_HEADER_GLASS_BTN}
             >
               <span style={{ ...DOC_HEADER_ICON_WRAP, color: '#ffc107' }}>
-                {sessionActionIconThemes[sessionActionIconTheme || 'modern']?.icons.passwordManager}
+                {sessionIcons?.passwordManager}
               </span>
             </Button>
 

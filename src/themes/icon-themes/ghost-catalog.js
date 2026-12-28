@@ -17,4 +17,12 @@ export const ghostCatalog = [
   { id: 'ghostLagoon', name: 'Ghost Laguna', group: 'Ghost', color: '#2dd4bf' }
 ];
 
-export const ghostIconMeta = ghostCatalog.map(({ id, name, group }) => ({ id, name, group }));
+export const ghostIconMeta = ghostCatalog.map(({ id, name, group, color }) => ({
+  id,
+  name,
+  group,
+  hidden: true,
+  styleFamily: 'ghost',
+  cloneOf: 'ghost_ui',
+  cloneColor: color
+}));

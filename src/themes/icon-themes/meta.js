@@ -210,7 +210,9 @@ export const iconThemeMeta = [
 
 export const iconThemeIds = iconThemeMeta.map((t) => t.id);
 
-export const iconThemeOptions = iconThemeMeta.map((t) => ({
+export const visibleIconThemeMeta = iconThemeMeta.filter((t) => !t.hidden);
+
+export const iconThemeOptions = visibleIconThemeMeta.map((t) => ({
   label: t.name,
   value: t.id,
   group: t.group || 'Catálogo actual'
@@ -220,6 +222,7 @@ export function buildGroupedThemeOptions(meta, fallbackGroup = 'Catálogo actual
   const order = [];
   const buckets = new Map();
   meta.forEach((item) => {
+    if (item.hidden) return;
     const group = item.group || fallbackGroup;
     if (!buckets.has(group)) {
       buckets.set(group, []);

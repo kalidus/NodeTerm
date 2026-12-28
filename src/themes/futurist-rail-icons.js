@@ -1,5 +1,6 @@
 import React from 'react';
 import { futuristCatalog } from './icon-themes/futurist-catalog';
+import { registerGeneratedBuilder } from './generatedIconRuntime';
 
 function frame(pid, glow, blur = 0.7, opacity = 0.6) {
   return (
@@ -216,3 +217,7 @@ function railFor(spec) {
 export const futuristRailIcons = Object.fromEntries(
   futuristCatalog.map((spec) => [spec.id, railFor(spec)])
 );
+
+futuristCatalog.forEach((spec) => {
+  registerGeneratedBuilder('rail', spec.id, railFor);
+});

@@ -304,6 +304,18 @@ const DialogsManager = ({
   setTreeTheme,
   sessionActionIconTheme,
   setSessionActionIconTheme,
+  iconThemeSidebarColorMode,
+  setIconThemeSidebarColorMode,
+  iconThemeSidebarColor,
+  setIconThemeSidebarColor,
+  iconThemeColorMode,
+  setIconThemeColorMode,
+  iconThemeColor,
+  setIconThemeColor,
+  sessionActionIconColorMode,
+  setSessionActionIconColorMode,
+  sessionActionIconColor,
+  setSessionActionIconColor,
   statusBarIconTheme,
   setStatusBarIconTheme,
   statusBarPollingInterval,
@@ -524,6 +536,18 @@ const DialogsManager = ({
             setTreeTheme={setTreeTheme}
             sessionActionIconTheme={sessionActionIconTheme}
             setSessionActionIconTheme={setSessionActionIconTheme}
+            iconThemeSidebarColorMode={iconThemeSidebarColorMode}
+            setIconThemeSidebarColorMode={setIconThemeSidebarColorMode}
+            iconThemeSidebarColor={iconThemeSidebarColor}
+            setIconThemeSidebarColor={setIconThemeSidebarColor}
+            iconThemeColorMode={iconThemeColorMode}
+            setIconThemeColorMode={setIconThemeColorMode}
+            iconThemeColor={iconThemeColor}
+            setIconThemeColor={setIconThemeColor}
+            sessionActionIconColorMode={sessionActionIconColorMode}
+            setSessionActionIconColorMode={setSessionActionIconColorMode}
+            sessionActionIconColor={sessionActionIconColor}
+            setSessionActionIconColor={setSessionActionIconColor}
             statusBarIconTheme={statusBarIconTheme}
             setStatusBarIconTheme={setStatusBarIconTheme}
             statusBarPollingInterval={statusBarPollingInterval}

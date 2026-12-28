@@ -1,6 +1,7 @@
 import React from 'react';
 import { iconThemes } from '../../themes/icon-themes';
 import { FolderIconRenderer, FolderIconPresets } from '../FolderIconSelector';
+import { applySurfaceTint } from '../sidebar/tintIconSvg';
 
 const STANDARD_ICON_IDS = [
   'pi-key',
@@ -95,9 +96,9 @@ function renderStandardIcon(id, sizePx) {
   return <span className={`pi ${cls}`} style={{ color, fontSize: `${glyphPx}px`, lineHeight: 1 }} />;
 }
 
-function cloneThemeIcon(themeIcon, sizePx, color) {
+function cloneThemeIcon(themeIcon, sizePx, color, themeKey) {
   if (!React.isValidElement(themeIcon)) return null;
-  return React.cloneElement(themeIcon, {
+  return applySurfaceTint(React.cloneElement(themeIcon, {
     width: sizePx,
     height: sizePx,
     style: {
@@ -108,7 +109,7 @@ function cloneThemeIcon(themeIcon, sizePx, color) {
       flexShrink: 0,
       display: 'block'
     }
-  });
+  }), 'sidebar', themeKey);
 }
 
 function isSecretNode(node) {
@@ -159,7 +160,7 @@ export function renderPasswordNodeIcon(node, { iconTheme = 'nord', size = 20, ex
       );
     }
     if (secretType === 'secure_note') {
-      return cloneThemeIcon(themeIcons.file, secretSize, themeColor) || (
+      return cloneThemeIcon(themeIcons.file, secretSize, themeColor, themeKey) || (
         <svg width={secretSize} height={secretSize} viewBox="0 0 24 24" fill="none" stroke={themeColor} strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0, display: 'block' }}>
           <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
           <polyline points="14 2 14 8 20 8" />
@@ -168,7 +169,7 @@ export function renderPasswordNodeIcon(node, { iconTheme = 'nord', size = 20, ex
         </svg>
       );
     }
-    return cloneThemeIcon(themeIcons.password, secretSize, themeColor) || (
+    return cloneThemeIcon(themeIcons.password, secretSize, themeColor, themeKey) || (
       <svg width={secretSize} height={secretSize} viewBox="0 0 24 24" fill="none" stroke={themeColor} strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0, display: 'block' }}>
         <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
         <path d="M7 11V7a5 5 0 0 1 10 0v4" />
@@ -198,7 +199,7 @@ export function renderPasswordNodeIcon(node, { iconTheme = 'nord', size = 20, ex
     tintColor = FOLDER_TINTS[id % FOLDER_TINTS.length];
   }
   const themeIcon = expanded ? themeIcons.folderOpen : themeIcons.folder;
-  return cloneThemeIcon(themeIcon, size, tintColor) || (
+  return cloneThemeIcon(themeIcon, size, tintColor, themeKey) || (
     <span className={expanded ? 'pi pi-folder-open' : 'pi pi-folder'} style={{ color: tintColor, fontSize: `${Math.max(13, Math.round(size * 0.8))}px` }} />
   );
 }

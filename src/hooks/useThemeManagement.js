@@ -22,6 +22,13 @@ import {
   UI_FONT_SIZE_DEFAULT
 } from '../utils/sidebarFontStack';
 import { persistSyncedSetting } from '../utils/persistSyncedSetting';
+import {
+  ICON_COLOR_MODES,
+  persistIconColorSetting,
+  readIconColorMode,
+  readIconCustomColor,
+  bumpIconColorSnapshot
+} from '../utils/iconThemeColor';
 import { resolveTerminalFontFamily } from '../utils/resolveTerminalFontFamily';
 
 
@@ -376,6 +383,41 @@ export const useThemeManagement = () => {
     }
   });
 
+  const [iconThemeSidebarColorMode, setIconThemeSidebarColorModeState] = useState(() => readIconColorMode('sidebar'));
+  const [iconThemeSidebarColor, setIconThemeSidebarColorState] = useState(() => readIconCustomColor('sidebar'));
+  const [iconThemeColorMode, setIconThemeColorModeState] = useState(() => readIconColorMode('file'));
+  const [iconThemeColor, setIconThemeColorState] = useState(() => readIconCustomColor('file'));
+  const [sessionActionIconColorMode, setSessionActionIconColorModeState] = useState(() => readIconColorMode('action'));
+  const [sessionActionIconColor, setSessionActionIconColorState] = useState(() => readIconCustomColor('action'));
+
+  const setIconThemeSidebarColorMode = useCallback((value) => {
+    const mode = ICON_COLOR_MODES.includes(value) ? value : 'pack';
+    setIconThemeSidebarColorModeState(mode);
+    persistIconColorSetting('iconThemeSidebarColorMode', mode);
+  }, []);
+  const setIconThemeSidebarColor = useCallback((value) => {
+    setIconThemeSidebarColorState(value || '');
+    persistIconColorSetting('iconThemeSidebarColor', value || null);
+  }, []);
+  const setIconThemeColorMode = useCallback((value) => {
+    const mode = ICON_COLOR_MODES.includes(value) ? value : 'pack';
+    setIconThemeColorModeState(mode);
+    persistIconColorSetting('iconThemeColorMode', mode);
+  }, []);
+  const setIconThemeColor = useCallback((value) => {
+    setIconThemeColorState(value || '');
+    persistIconColorSetting('iconThemeColor', value || null);
+  }, []);
+  const setSessionActionIconColorMode = useCallback((value) => {
+    const mode = ICON_COLOR_MODES.includes(value) ? value : 'pack';
+    setSessionActionIconColorModeState(mode);
+    persistIconColorSetting('sessionActionIconColorMode', mode);
+  }, []);
+  const setSessionActionIconColor = useCallback((value) => {
+    setSessionActionIconColorState(value || '');
+    persistIconColorSetting('sessionActionIconColor', value || null);
+  }, []);
+
   // Auto-save effects
   useEffect(() => {
     localStorage.setItem(FONT_FAMILY_STORAGE_KEY, fontFamily);
@@ -549,6 +591,10 @@ export const useThemeManagement = () => {
     } catch { }
   }, [sessionActionIconTheme]);
 
+  useEffect(() => {
+    bumpIconColorSnapshot();
+  }, [uiTheme]);
+
   // Initial theme loading effect
   useEffect(() => {
     // Función para inicializar temas de forma robusta
@@ -629,6 +675,12 @@ export const useThemeManagement = () => {
     const updatedTreeTheme = loadTreeTheme();
     const updatedSessionActionIconTheme = localStorage.getItem('sessionActionIconTheme') || 'classic';
     const updatedUiTheme = localStorage.getItem('ui_theme') || 'Light';
+    const updatedIconThemeSidebarColorMode = readIconColorMode('sidebar');
+    const updatedIconThemeSidebarColor = readIconCustomColor('sidebar');
+    const updatedIconThemeColorMode = readIconColorMode('file');
+    const updatedIconThemeColor = readIconCustomColor('file');
+    const updatedSessionActionIconColorMode = readIconColorMode('action');
+    const updatedSessionActionIconColor = readIconCustomColor('action');
 
     // Actualizar estados
     setUiTheme(updatedUiTheme);
@@ -661,6 +713,12 @@ export const useThemeManagement = () => {
     setIconThemeSidebar(updatedIconThemeSidebar);
     setTreeThemeState(updatedTreeTheme);
     setSessionActionIconTheme(updatedSessionActionIconTheme);
+    setIconThemeSidebarColorModeState(updatedIconThemeSidebarColorMode);
+    setIconThemeSidebarColorState(updatedIconThemeSidebarColor);
+    setIconThemeColorModeState(updatedIconThemeColorMode);
+    setIconThemeColorState(updatedIconThemeColor);
+    setSessionActionIconColorModeState(updatedSessionActionIconColorMode);
+    setSessionActionIconColorState(updatedSessionActionIconColor);
 
     // Actualizar tema de terminal SSH
     // FIX: Usar THEME_STORAGE_KEY para SSH, no LOCAL_TERMINAL_THEME_STORAGE_KEY
@@ -886,6 +944,18 @@ export const useThemeManagement = () => {
     // Session action icons theme
     sessionActionIconTheme,
     setSessionActionIconTheme,
+    iconThemeSidebarColorMode,
+    setIconThemeSidebarColorMode,
+    iconThemeSidebarColor,
+    setIconThemeSidebarColor,
+    iconThemeColorMode,
+    setIconThemeColorMode,
+    iconThemeColor,
+    setIconThemeColor,
+    sessionActionIconColorMode,
+    setSessionActionIconColorMode,
+    sessionActionIconColor,
+    setSessionActionIconColor,
 
     // Utility functions
     reloadThemes: updateThemesFromSync,

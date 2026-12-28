@@ -13,5 +13,6 @@ export {
   iconThemeMeta,
   iconThemeIds,
   iconThemeOptions,
-  iconThemeGroupedOptions
+  iconThemeGroupedOptions,
+  visibleIconThemeMeta
 } from './icon-themes/index';

@@ -317,4 +317,31 @@ export const futuristCatalog = [
   }
 ];
 
-export const futuristIconMeta = futuristCatalog.map(({ id, name, group }) => ({ id, name, group }));
+const FUTURIST_VISIBLE = {
+  holoCyan: 'Holográfico',
+  synthSunset: 'Synthwave',
+  cyberpunkPro: 'Cyberpunk Pro',
+  tronBlue: 'Tron',
+  terminalHud: 'Terminal'
+};
+
+const FUTURIST_CANONICAL = {
+  holo: 'holoCyan',
+  synth: 'synthSunset',
+  cyber: 'cyberpunkPro',
+  tron: 'tronBlue',
+  terminal: 'terminalHud'
+};
+
+export const futuristIconMeta = futuristCatalog.map((spec) => {
+  const visibleName = FUTURIST_VISIBLE[spec.id];
+  return {
+    id: spec.id,
+    name: visibleName || spec.name,
+    group: spec.group,
+    hidden: !visibleName,
+    styleFamily: spec.style,
+    cloneOf: FUTURIST_CANONICAL[spec.style] || spec.id,
+    cloneColor: spec.stroke || spec.c2 || spec.glow || ''
+  };
+});

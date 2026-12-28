@@ -1,5 +1,6 @@
 import React from 'react';
 import { futuristCatalog } from '../icon-themes/futurist-catalog';
+import { registerGeneratedBuilder } from '../generatedIconRuntime';
 
 function prism(cx, cy, s = 1.7) {
   return `M${cx} ${cy - s} L${cx + s * 0.9} ${cy + s * 0.68} L${cx - s * 0.9} ${cy + s * 0.68} Z`;
@@ -554,6 +555,10 @@ export const futuristActionIconThemes = Object.fromEntries(
     return [spec.id, theme];
   })
 );
+
+futuristCatalog.forEach((spec) => {
+  registerGeneratedBuilder('action', spec.id, buildActionTheme);
+});
 
 export const futuristActionMeta = futuristCatalog.map((spec) => ({
   id: spec.id,

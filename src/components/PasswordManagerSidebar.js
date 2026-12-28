@@ -42,6 +42,8 @@ import {
   moveNodeFromTreeEvent
 } from '../utils/treeDragDrop';
 import { useTreeDragHoverExpand } from '../hooks/useTreeDragHoverExpand';
+import { getTintedSessionActionIcons } from './sidebar/tintIconSvg';
+import { useIconColorTick } from '../hooks/useIconColorTick';
 import connectionStore from '../utils/connectionStore';
 import { setFavoriteSourceTrees } from '../utils/favoritesSidebarTree';
 import { writeText as clipboardWriteText } from '../utils/clipboard';
@@ -97,6 +99,9 @@ const PasswordManagerSidebar = ({
   // Hook de internacionalización
   const { t } = useTranslation('dialogs');
   const { t: tCommon } = useTranslation('common');
+  const iconColorTick = useIconColorTick();
+  void iconColorTick;
+  const sessionIcons = getTintedSessionActionIcons(sessionActionIconThemes, sessionActionIconTheme || 'modern');
 
   // Estado separado para passwords - no usar el árbol principal de conexiones
   const [passwordNodes, setPasswordNodes] = useState([]);
@@ -1945,8 +1950,8 @@ const PasswordManagerSidebar = ({
             opacity: 0.9
           }}>
             {sidebarCollapsed 
-              ? sessionActionIconThemes[sessionActionIconTheme || 'modern']?.icons.expandRight
-              : sessionActionIconThemes[sessionActionIconTheme || 'modern']?.icons.collapseLeft}
+              ? sessionIcons?.expandRight
+              : sessionIcons?.collapseLeft}
           </span>
         </Button>
 
@@ -2003,7 +2008,7 @@ const PasswordManagerSidebar = ({
               height: '20px',
               color: 'var(--ui-sidebar-text)'
             }}>
-              {sessionActionIconThemes[sessionActionIconTheme || 'modern']?.icons.newConnection}
+              {sessionIcons?.newConnection}
             </span>
           </Button>
           <Button 
@@ -2033,7 +2038,7 @@ const PasswordManagerSidebar = ({
               height: '20px',
               color: 'var(--ui-sidebar-text)'
             }}>
-              {sessionActionIconThemes[sessionActionIconTheme || 'modern']?.icons.newFolder}
+              {sessionIcons?.newFolder}
             </span>
           </Button>
           <Button 
@@ -2070,7 +2075,7 @@ const PasswordManagerSidebar = ({
               height: '20px',
               color: 'var(--ui-sidebar-text)'
             }}>
-              {sessionActionIconThemes[sessionActionIconTheme || 'modern']?.icons.newGroup}
+              {sessionIcons?.newGroup}
             </span>
           </Button>
 

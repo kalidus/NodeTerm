@@ -8,6 +8,7 @@ import {
   sessionActionIconThemeIds,
   sessionActionIconThemeOptions,
   sessionActionIconThemeGroupedOptions,
+  visibleSessionActionIconThemeMeta,
   PREMIUM_SESSION_ACTION_IDS
 } from './meta';
 import { futuristCatalog } from '../icon-themes/futurist-catalog';
@@ -19,6 +20,7 @@ export {
   sessionActionIconThemeIds,
   sessionActionIconThemeOptions,
   sessionActionIconThemeGroupedOptions,
+  visibleSessionActionIconThemeMeta,
   PREMIUM_SESSION_ACTION_IDS
 };
 

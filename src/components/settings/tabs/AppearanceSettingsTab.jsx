@@ -55,6 +55,14 @@ export const AppearanceSettingsTab = ({
   setIconThemeSidebar,
   sessionActionIconTheme,
   setSessionActionIconTheme,
+  iconThemeSidebarColorMode,
+  setIconThemeSidebarColorMode,
+  iconThemeSidebarColor,
+  setIconThemeSidebarColor,
+  sessionActionIconColorMode,
+  setSessionActionIconColorMode,
+  sessionActionIconColor,
+  setSessionActionIconColor,
   uiFont,
   uiFontSize,
   sidebarFontColor,
@@ -65,7 +73,11 @@ export const AppearanceSettingsTab = ({
   explorerColorTheme,
   setExplorerColorTheme,
   iconTheme,
-  setIconTheme
+  setIconTheme,
+  iconThemeColorMode,
+  setIconThemeColorMode,
+  iconThemeColor,
+  setIconThemeColor
 }) => {
   const colorTimeoutRef = useRef(null);
 
@@ -148,6 +160,14 @@ export const AppearanceSettingsTab = ({
           setIconThemeSidebar={setIconThemeSidebar}
           sessionActionIconTheme={sessionActionIconTheme}
           setSessionActionIconTheme={setSessionActionIconTheme}
+          iconThemeSidebarColorMode={iconThemeSidebarColorMode}
+          setIconThemeSidebarColorMode={setIconThemeSidebarColorMode}
+          iconThemeSidebarColor={iconThemeSidebarColor}
+          setIconThemeSidebarColor={setIconThemeSidebarColor}
+          sessionActionIconColorMode={sessionActionIconColorMode}
+          setSessionActionIconColorMode={setSessionActionIconColorMode}
+          sessionActionIconColor={sessionActionIconColor}
+          setSessionActionIconColor={setSessionActionIconColor}
           sidebarFontColor={sidebarFontColor}
           handleSidebarFontColorChange={handleSidebarFontColorChange}
           folderIconSize={folderIconSize}
@@ -161,6 +181,10 @@ export const AppearanceSettingsTab = ({
           setExplorerColorTheme={setExplorerColorTheme}
           iconTheme={iconTheme}
           setIconTheme={setIconTheme}
+          iconThemeColorMode={iconThemeColorMode}
+          setIconThemeColorMode={setIconThemeColorMode}
+          iconThemeColor={iconThemeColor}
+          setIconThemeColor={setIconThemeColor}
         />
       )}
 

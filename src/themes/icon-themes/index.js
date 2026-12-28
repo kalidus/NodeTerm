@@ -3,13 +3,13 @@
  */
 import nord from './nord';
 import material from './material';
-import { iconThemeMeta, iconThemeIds, iconThemeOptions, iconThemeGroupedOptions } from './meta';
+import { iconThemeMeta, iconThemeIds, iconThemeOptions, iconThemeGroupedOptions, visibleIconThemeMeta } from './meta';
 import { futuristCatalog } from './futurist-catalog';
 import { ghostCatalog } from './ghost-catalog';
 import { vscodeCatalog } from './vscode-catalog';
 import { ensureThemeVaultIcon } from './vault-theme-icon';
 
-export { iconThemeMeta, iconThemeIds, iconThemeOptions, iconThemeGroupedOptions };
+export { iconThemeMeta, iconThemeIds, iconThemeOptions, iconThemeGroupedOptions, visibleIconThemeMeta };
 
 const FALLBACK_ID = 'nord';
 
@@ -141,6 +141,9 @@ export function isIconThemeLoaded(id) {
  */
 export function ensureIconTheme(id) {
   const key = resolveKey(id);
+  if (String(key).toLowerCase() === 'ghost_ui' || String(key).toLowerCase().startsWith('ghost')) {
+    loadGhostPack();
+  }
   if (cache[key]) return Promise.resolve(cache[key]);
 
   const loader = loaders[key];
@@ -216,6 +219,9 @@ function loadGhostPack() {
       .then((mod) => {
         const themes = mod.ghostIconThemes;
         Object.keys(themes).forEach((id) => putTheme(id, themes[id]));
+        listeners.forEach((fn) => {
+          try { fn('ghost_ui'); } catch (_) { /* ignore */ }
+        });
         return themes;
       })
       .catch((err) => {

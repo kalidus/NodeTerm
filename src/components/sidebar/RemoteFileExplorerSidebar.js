@@ -15,6 +15,10 @@ import {
 import { appConfirm } from '../ui/AppConfirm';
 import { appPrompt } from '../ui/AppPrompt';
 import { CONNECTION_STATUS } from '../../utils/constants';
+import { applySurfaceTint, getSurfaceThemeIcons, getTintedSessionActionIcons } from './tintIconSvg';
+import { resolveIconTint } from '../../utils/iconThemeColor';
+import { getRebuiltGeneratedTheme } from '../../themes/generatedIconRuntime';
+import { useIconColorTick } from '../../hooks/useIconColorTick';
 
 const HIDDEN_FILES_KEY = 'remoteExplorer_showHiddenFiles';
 
@@ -162,6 +166,8 @@ export default function RemoteFileExplorerSidebar({
   sessionActionIconTheme = 'modern'
 }) {
   const { t } = useTranslation('common');
+  const iconColorTick = useIconColorTick();
+  void iconColorTick;
   const sshConfigRef = useRef(sshConfig);
   sshConfigRef.current = sshConfig;
   const fallbackPathMemory = useRef(new Map());
@@ -207,7 +213,7 @@ export default function RemoteFileExplorerSidebar({
   void iconPackVersion;
   void sessionActionPackVersion;
 
-  const sessionIcons = sessionActionIconThemes[actionThemeKey]?.icons;
+  const sessionIcons = getTintedSessionActionIcons(sessionActionIconThemes, actionThemeKey);
   const newFolderIcon = sessionIcons?.newFolder;
 
   const getThemeDefaultColor = useCallback((themeName) => {
@@ -243,23 +249,27 @@ export default function RemoteFileExplorerSidebar({
     if (['zip', 'rar', '7z', 'tar', 'gz', 'bz2', 'xz'].includes(extension)) return <FaArchive style={style} />;
     if (['exe', 'msi', 'deb', 'rpm', 'dmg', 'app', 'sh', 'bat', 'cmd'].includes(extension)) return <FaCog style={style} />;
     if (['sql', 'db', 'sqlite', 'mdb'].includes(extension)) return <FaDatabase style={style} />;
-    const themeFile = iconThemes[themeKey]?.icons?.file;
+    const themeFile = getSurfaceThemeIcons(iconThemes, themeKey, 'sidebar')?.file;
     if (themeFile) {
-      return React.cloneElement(themeFile, {
+      const sized = React.cloneElement(themeFile, {
         style: { ...themeFile.props?.style, fontSize: `${iconSize}px`, width: `${iconSize}px`, height: `${iconSize}px` }
       });
+      const tint = resolveIconTint('sidebar', themeKey);
+      return (tint && getRebuiltGeneratedTheme('tree', themeKey, tint))
+        ? sized
+        : applySurfaceTint(sized, 'sidebar', themeKey);
     }
     return <FaFile style={style} />;
-  }, [iconSize, themeKey]);
+  }, [iconSize, themeKey, iconColorTick]);
 
   const renderEntryIcon = useCallback((entry) => {
     const isDir = entry.type === 'directory';
     const isLink = entry.type === 'symlink';
     if (isDir) {
       const folderColor = getThemeDefaultColor(themeKey);
-      const themeIcon = iconThemes[themeKey]?.icons?.folder;
+      const themeIcon = getSurfaceThemeIcons(iconThemes, themeKey, 'sidebar')?.folder;
       if (themeIcon) {
-        return React.cloneElement(themeIcon, {
+        const sized = React.cloneElement(themeIcon, {
           style: {
             ...themeIcon.props?.style,
             color: folderColor,
@@ -269,6 +279,10 @@ export default function RemoteFileExplorerSidebar({
             height: `${folderIconSize}px`
           }
         });
+        const tint = resolveIconTint('sidebar', themeKey);
+        return (tint && getRebuiltGeneratedTheme('tree', themeKey, tint))
+          ? sized
+          : applySurfaceTint(sized, 'sidebar', themeKey);
       }
       return <i className="pi pi-folder" style={{ color: folderColor, fontSize: `${folderIconSize}px` }} />;
     }
@@ -276,7 +290,7 @@ export default function RemoteFileExplorerSidebar({
       return <FaLink style={{ fontSize: `${iconSize}px`, width: `${iconSize}px`, height: `${iconSize}px`, opacity: 0.85 }} />;
     }
     return getFileIcon(entry.name);
-  }, [folderIconSize, getFileIcon, getThemeDefaultColor, iconSize, themeKey]);
+  }, [folderIconSize, getFileIcon, getThemeDefaultColor, iconSize, themeKey, iconColorTick]);
 
   const notify = useCallback((severity, summary, detail) => {
     if (typeof showToast !== 'function') return;

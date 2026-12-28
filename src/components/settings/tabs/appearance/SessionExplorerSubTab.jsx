@@ -26,6 +26,10 @@ import {
 } from '../../../ui/SettingsPage';
 import Icon from '../../../ui/Icon';
 import Toggle from '../../../ui/Toggle';
+import IconColorControls from './IconColorControls';
+import { canonicalVisibleIconThemeId } from '../../../../utils/iconThemeColor';
+import { applySurfaceTint, getTintedSessionActionIcons } from '../../../sidebar/tintIconSvg';
+import { useIconColorTick } from '../../../../hooks/useIconColorTick';
 
 export const SessionExplorerSubTab = ({
   treeTheme,
@@ -34,6 +38,14 @@ export const SessionExplorerSubTab = ({
   setIconThemeSidebar,
   sessionActionIconTheme,
   setSessionActionIconTheme,
+  iconThemeSidebarColorMode,
+  setIconThemeSidebarColorMode,
+  iconThemeSidebarColor,
+  setIconThemeSidebarColor,
+  sessionActionIconColorMode,
+  setSessionActionIconColorMode,
+  sessionActionIconColor,
+  setSessionActionIconColor,
   sidebarFontColor,
   handleSidebarFontColorChange,
   folderIconSize,
@@ -41,6 +53,8 @@ export const SessionExplorerSubTab = ({
 }) => {
   const { t } = useTranslation('settings');
   const treeCssReady = useTreeThemeCss(treeTheme);
+  const iconColorTick = useIconColorTick();
+  void iconColorTick;
   const [iconPackTick, setIconPackTick] = useState(0);
   const [actionPackTick, setActionPackTick] = useState(0);
   const [autoSwitchRemoteExplorer, setAutoSwitchRemoteExplorer] = useState(() => {
@@ -85,7 +99,12 @@ export const SessionExplorerSubTab = ({
   };
 
   const currentPack = iconThemes[iconThemeSidebar]?.icons;
-  const actionPack = sessionActionIconThemes[sessionActionIconTheme || 'modern']?.icons;
+  const actionPack = getTintedSessionActionIcons(sessionActionIconThemes, sessionActionIconTheme || 'modern');
+  const previewFolder = applySurfaceTint(currentPack?.folder, 'sidebar', iconThemeSidebar);
+  const previewSsh = applySurfaceTint(currentPack?.ssh, 'sidebar', iconThemeSidebar);
+  const previewRdp = applySurfaceTint(currentPack?.rdp, 'sidebar', iconThemeSidebar);
+  const visibleIconTheme = canonicalVisibleIconThemeId(iconThemeSidebar, { surface: 'sidebar' });
+  const visibleActionTheme = canonicalVisibleIconThemeId(sessionActionIconTheme || 'modern', { surface: 'action' });
 
   return (
     <SettingsPage
@@ -103,25 +122,25 @@ export const SessionExplorerSubTab = ({
             style={{ color: sidebarFontColor || 'var(--nt-color-text)', visibility: treeCssReady ? 'visible' : 'hidden' }}
           >
             <div className="tree-preview-node" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-              {renderPreviewIcon(currentPack?.folder, folderIconSize)}
+              {renderPreviewIcon(previewFolder, folderIconSize)}
               <span style={{ fontWeight: 600 }}>Producción</span>
             </div>
             <div className="tree-preview-children">
               <div className="tree-preview-child">
                 <div className="tree-preview-node" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                  {renderPreviewIcon(currentPack?.folder, folderIconSize)}
+                  {renderPreviewIcon(previewFolder, folderIconSize)}
                   <span>Servidores Web</span>
                 </div>
                 <div className="tree-preview-children">
                   <div className="tree-preview-child">
                     <div className="tree-preview-node" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                      {renderPreviewIcon(currentPack?.ssh, connectionIconSize)}
+                      {renderPreviewIcon(previewSsh, connectionIconSize)}
                       <span>Apache-Server-01</span>
                     </div>
                   </div>
                   <div className="tree-preview-child">
                     <div className="tree-preview-node" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                      {renderPreviewIcon(currentPack?.ssh, connectionIconSize)}
+                      {renderPreviewIcon(previewSsh, connectionIconSize)}
                       <span>Nginx-Proxy</span>
                     </div>
                   </div>
@@ -129,13 +148,13 @@ export const SessionExplorerSubTab = ({
               </div>
               <div className="tree-preview-child">
                 <div className="tree-preview-node" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                  {renderPreviewIcon(currentPack?.folder, folderIconSize)}
+                  {renderPreviewIcon(previewFolder, folderIconSize)}
                   <span>Bases de Datos</span>
                 </div>
                 <div className="tree-preview-children">
                   <div className="tree-preview-child">
                     <div className="tree-preview-node" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                      {renderPreviewIcon(currentPack?.rdp, connectionIconSize)}
+                      {renderPreviewIcon(previewRdp, connectionIconSize)}
                       <span>SQL-Server-Main</span>
                     </div>
                   </div>
@@ -179,7 +198,7 @@ export const SessionExplorerSubTab = ({
           control={
             <Dropdown
               id="icon-theme-sidebar"
-              value={iconThemeSidebar}
+              value={visibleIconTheme}
               options={iconThemeGroupedOptions}
               optionGroupLabel="label"
               optionGroupChildren="items"
@@ -192,12 +211,21 @@ export const SessionExplorerSubTab = ({
               style={{ minWidth: '210px' }}
               itemTemplate={(option) => (
                 <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  {iconThemes[option.value]?.icons?.folder}
+                  {applySurfaceTint(iconThemes[option.value]?.icons?.folder, 'sidebar', option.value)}
                   {option.label}
                 </span>
               )}
             />
           }
+        />
+
+        <IconColorControls
+          surface="sidebar"
+          mode={iconThemeSidebarColorMode}
+          color={iconThemeSidebarColor}
+          onModeChange={setIconThemeSidebarColorMode}
+          onColorChange={setIconThemeSidebarColor}
+          htmlId="icon-theme-sidebar-color-mode"
         />
 
         <SettingRow
@@ -248,7 +276,7 @@ export const SessionExplorerSubTab = ({
           control={
             <Dropdown
               id="session-action-icon-theme"
-              value={sessionActionIconTheme || 'modern'}
+              value={visibleActionTheme}
               options={sessionActionIconThemeGroupedOptions}
               optionGroupLabel="label"
               optionGroupChildren="items"
@@ -301,6 +329,14 @@ export const SessionExplorerSubTab = ({
             </div>
           )}
         </SettingRow>
+        <IconColorControls
+          surface="action"
+          mode={sessionActionIconColorMode}
+          color={sessionActionIconColor}
+          onModeChange={setSessionActionIconColorMode}
+          onColorChange={setSessionActionIconColor}
+          htmlId="session-action-icon-color-mode"
+        />
       </SettingsSection>
       <SettingsSection title="Comportamiento">
         <SettingRow

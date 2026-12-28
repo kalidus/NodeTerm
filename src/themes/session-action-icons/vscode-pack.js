@@ -1,5 +1,6 @@
 import React from 'react';
 import { vscodeActionCatalog } from '../icon-themes/vscode-catalog';
+import { registerGeneratedBuilder } from '../generatedIconRuntime';
 
 const FOLDER_SHAPE = 'M3.2 8.2A1.8 1.8 0 0 1 5 6.4h4l1.6 1.8h8.4A1.8 1.8 0 0 1 20.8 10v8.2A1.8 1.8 0 0 1 19 20H5a1.8 1.8 0 0 1-1.8-1.8v-10z';
 
@@ -130,10 +131,15 @@ function buildNeonActions(spec) {
   };
 }
 
+function buildVsCodeActionTheme(spec) {
+  return spec.style === 'neon' ? buildNeonActions(spec) : buildDuotoneActions(spec);
+}
+
 export const vscodeActionIconThemes = Object.fromEntries(
-  vscodeActionCatalog.map((spec) => [
-    spec.id,
-    spec.style === 'neon' ? buildNeonActions(spec) : buildDuotoneActions(spec)
-  ])
+  vscodeActionCatalog.map((spec) => [spec.id, buildVsCodeActionTheme(spec)])
 );
+
+vscodeActionCatalog.forEach((spec) => {
+  registerGeneratedBuilder('action', spec.id, buildVsCodeActionTheme);
+});
 
