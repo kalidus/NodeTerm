@@ -66,6 +66,7 @@ const SidebarIconRail = React.memo(({
   onShowImportWizard,
   onIntegratedBrowserOpen,
   orientation = 'vertical',
+  panelOpen = true,
 }) => {
   const { t } = useTranslation('common');
   const [tip, setTip] = useState(null);
@@ -218,7 +219,7 @@ const SidebarIconRail = React.memo(({
       className={`sidebar-icon-rail${isHorizontal ? ' sidebar-icon-rail--horizontal' : ''}`}
       role="navigation"
       aria-label="Secciones principales"
-      style={isHorizontal ? undefined : { width: RAIL_WIDTH }}
+      style={isHorizontal ? undefined : (panelOpen ? { width: RAIL_WIDTH } : { width: '100%', minWidth: 0, maxWidth: 'none' })}
       onScroll={hideTip}
     >
       <div className="sidebar-icon-rail-sections">

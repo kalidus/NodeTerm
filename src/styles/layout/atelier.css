@@ -60,7 +60,10 @@ body.layout-atelier .main-splitter .terminal-frame {
 }
 
 body.layout-atelier .main-splitter .terminal-frame.sidebar-collapsed {
+  box-sizing: border-box !important;
   border-radius: var(--layout-border-radius-main, 10px) !important;
+  border-color: var(--ui-border-subtle, rgba(127, 127, 127, 0.16)) !important;
+  box-shadow: none !important;
 }
 
 /* Colapsada: pad + rail 48 + borde 2; sin pad derecho (marco al gutter) */
@@ -71,6 +74,19 @@ body.layout-atelier .main-splitter > .p-splitter-panel:first-child:has(.sidebar-
   min-width: 58px !important;
   max-width: 58px !important;
   padding: 8px 0 8px 8px !important;
+}
+
+/* El rail llena la tarjeta colapsada para que los iconos queden al centro. */
+body.layout-atelier .main-splitter .sidebar-collapsed .sidebar-icon-rail:not(.sidebar-icon-rail--horizontal) {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  align-items: center;
+}
+
+body.layout-atelier .main-splitter .sidebar-collapsed .sidebar-icon-rail:not(.sidebar-icon-rail--horizontal) .sidebar-icon-rail-item {
+  width: 100%;
+  justify-content: center;
 }
 
 /* Home: launcher, sin glow ni scanlines */
