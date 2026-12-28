@@ -16,5 +16,6 @@ export {
   sessionActionIconThemeMeta,
   sessionActionIconThemeIds,
   sessionActionIconThemeOptions,
+  sessionActionIconThemeGroupedOptions,
   PREMIUM_SESSION_ACTION_IDS
 } from './session-action-icons/index';

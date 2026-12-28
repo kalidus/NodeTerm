@@ -3,13 +3,13 @@
  */
 import nord from './nord';
 import material from './material';
-import { iconThemeMeta, iconThemeIds, iconThemeOptions } from './meta';
+import { iconThemeMeta, iconThemeIds, iconThemeOptions, iconThemeGroupedOptions } from './meta';
 import { futuristCatalog } from './futurist-catalog';
 import { ghostCatalog } from './ghost-catalog';
 import { vscodeCatalog } from './vscode-catalog';
 import { ensureThemeVaultIcon } from './vault-theme-icon';
 
-export { iconThemeMeta, iconThemeIds, iconThemeOptions };
+export { iconThemeMeta, iconThemeIds, iconThemeOptions, iconThemeGroupedOptions };
 
 const FALLBACK_ID = 'nord';
 
@@ -72,7 +72,15 @@ const loaders = {
   ghost_ui: () => import(/* webpackChunkName: "icon-theme-ghost_ui" */ './ghost_ui'),
   neon_matrix: () => import(/* webpackChunkName: "icon-theme-neon_matrix" */ './neon_matrix'),
   obsidian_glass: () => import(/* webpackChunkName: "icon-theme-obsidian_glass" */ './obsidian_glass'),
-  crimson_tech: () => import(/* webpackChunkName: "icon-theme-crimson_tech" */ './crimson_tech')
+  crimson_tech: () => import(/* webpackChunkName: "icon-theme-crimson_tech" */ './crimson_tech'),
+  lucideNative: () => import(/* webpackChunkName: "icon-theme-lucideNative" */ './lucideNative'),
+  phosphorDuotone: () => import(/* webpackChunkName: "icon-theme-phosphorDuotone" */ './phosphorDuotone'),
+  fluentSystem: () => import(/* webpackChunkName: "icon-theme-fluentSystem" */ './fluentSystem'),
+  materialIcons: () => import(/* webpackChunkName: "icon-theme-materialIcons" */ './materialIcons'),
+  symbols: () => import(/* webpackChunkName: "icon-theme-symbols" */ './symbols'),
+  catppuccin: () => import(/* webpackChunkName: "icon-theme-catppuccin" */ './catppuccin'),
+  tabler: () => import(/* webpackChunkName: "icon-theme-tabler" */ './tabler'),
+  iconoir: () => import(/* webpackChunkName: "icon-theme-iconoir" */ './iconoir')
 };
 
 /** @type {Map<string, Promise<{ name: string, icons: Record<string, unknown> }>>} */

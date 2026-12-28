@@ -2,8 +2,10 @@ import React from 'react';
 import { premiumRailIcons } from './rail-icons-premium';
 import { futuristRailIcons } from './futurist-rail-icons';
 import { vscodeRailIcons } from './vscode-rail-icons';
+import { hqRailIcons } from './hq-rail-icons';
 
 export const railIcons = {
+  ...hqRailIcons,
   ...premiumRailIcons,
   ...futuristRailIcons,
   ...vscodeRailIcons,

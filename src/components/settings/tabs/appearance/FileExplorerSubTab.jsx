@@ -5,7 +5,7 @@ import { useTranslation } from '../../../../i18n/hooks/useTranslation';
 import { uiThemes } from '../../../../themes/ui-themes';
 import {
   iconThemes,
-  iconThemeOptions,
+  iconThemeGroupedOptions,
   ensureIconTheme,
   preloadIconThemes,
   onIconThemeLoaded
@@ -118,7 +118,9 @@ export const FileExplorerSubTab = ({
             <Dropdown
               id="icon-theme"
               value={iconTheme}
-              options={iconThemeOptions}
+              options={iconThemeGroupedOptions}
+              optionGroupLabel="label"
+              optionGroupChildren="items"
               onChange={(e) => {
                 ensureIconTheme(e.value);
                 setIconTheme?.(e.value);

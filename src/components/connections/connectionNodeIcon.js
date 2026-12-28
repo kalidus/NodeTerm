@@ -26,7 +26,15 @@ const SCALES = {
   vscode: 1.05,
   linea: 1.06,
   fluent: 1.0,
-  ghost_ui: 1.18
+  ghost_ui: 1.18,
+  lucidenative: 1.0,
+  phosphorduotone: 1.02,
+  fluentsystem: 1.0,
+  materialicons: 1.08,
+  symbols: 1.02,
+  catppuccin: 1.08,
+  tabler: 1.0,
+  iconoir: 1.02
 };
 
 function normalizeIcon(rawIcon, size, themeKey) {

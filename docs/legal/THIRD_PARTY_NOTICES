@@ -52,4 +52,44 @@ Copyright (c) Bas Milius
 License: MIT
 https://github.com/basmilius/weather-icons
 
+Lucide icons (vendored SVG subset)
+Copyright (c) Lucide Contributors
+License: ISC
+https://github.com/lucide-icons/lucide
+
+Phosphor Icons Duotone (vendored SVG subset)
+Copyright (c) 2023 Phosphor Icons
+License: MIT
+https://github.com/phosphor-icons/core
+
+Fluent UI System Icons (vendored SVG subset)
+Copyright (c) Microsoft Corporation
+License: MIT
+https://github.com/microsoft/fluentui-system-icons
+
+Material Icon Theme (vendored SVG subset)
+Copyright (c) Philipp Kief
+License: MIT
+https://github.com/material-extensions/vscode-material-icon-theme
+
+Symbols icon theme (vendored SVG subset)
+Copyright (c) Miguel Solorio
+License: MIT
+https://github.com/miguelsolorio/vscode-symbols
+
+Catppuccin Icons, flavour Mocha (vendored SVG subset)
+Copyright (c) Catppuccin
+License: MIT
+https://github.com/catppuccin/vscode-icons
+
+Tabler Icons (vendored SVG subset)
+Copyright (c) 2020-2026 Paweł Kuna
+License: MIT
+https://github.com/tabler/tabler-icons
+
+Iconoir (vendored SVG subset)
+Copyright (c) Luca Burgio
+License: MIT
+https://github.com/iconoir-icons/iconoir
+
 Copies of those license texts are in node_modules/<package>/ when installed.

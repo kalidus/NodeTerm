@@ -2,6 +2,7 @@
 import { futuristIconMeta } from './futurist-catalog';
 import { ghostIconMeta } from './ghost-catalog';
 import { vscodeIconMeta } from './vscode-catalog';
+import { hqIconMeta } from './hq-catalog';
 
 const baseIconThemeMeta = [
   {
@@ -199,6 +200,7 @@ const iconThemesAfterGhostVariants = ghostAnchor === -1
   : baseIconThemeMeta.slice(ghostAnchor + 1);
 
 export const iconThemeMeta = [
+  ...hqIconMeta,
   ...iconThemesBeforeGhostVariants,
   ...ghostIconMeta,
   ...iconThemesAfterGhostVariants,
@@ -208,4 +210,29 @@ export const iconThemeMeta = [
 
 export const iconThemeIds = iconThemeMeta.map((t) => t.id);
 
-export const iconThemeOptions = iconThemeMeta.map((t) => ({ label: t.name, value: t.id }));
+export const iconThemeOptions = iconThemeMeta.map((t) => ({
+  label: t.name,
+  value: t.id,
+  group: t.group || 'Catálogo actual'
+}));
+
+export function buildGroupedThemeOptions(meta, fallbackGroup = 'Catálogo actual') {
+  const order = [];
+  const buckets = new Map();
+  meta.forEach((item) => {
+    const group = item.group || fallbackGroup;
+    if (!buckets.has(group)) {
+      buckets.set(group, []);
+      order.push(group);
+    }
+    buckets.get(group).push({
+      label: item.name,
+      value: item.id,
+      description: item.description || '',
+      group
+    });
+  });
+  return order.map((group) => ({ label: group, items: buckets.get(group) }));
+}
+
+export const iconThemeGroupedOptions = buildGroupedThemeOptions(iconThemeMeta);

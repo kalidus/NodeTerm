@@ -3,7 +3,7 @@ import { Dropdown } from 'primereact/dropdown';
 import { useTranslation } from '../../../../i18n/hooks/useTranslation';
 import {
   iconThemes,
-  iconThemeOptions,
+  iconThemeGroupedOptions,
   ensureIconTheme,
   preloadIconThemes,
   onIconThemeLoaded
@@ -12,7 +12,7 @@ import { treeThemeOptions } from '../../../../themes/tree-themes';
 import { useTreeThemeCss } from '../../../../hooks/useTreeThemeCss';
 import {
   sessionActionIconThemes,
-  sessionActionIconThemeOptions,
+  sessionActionIconThemeGroupedOptions,
   ensureSessionActionIconTheme,
   preloadSessionActionIconThemes,
   onSessionActionIconThemeLoaded
@@ -180,7 +180,9 @@ export const SessionExplorerSubTab = ({
             <Dropdown
               id="icon-theme-sidebar"
               value={iconThemeSidebar}
-              options={iconThemeOptions}
+              options={iconThemeGroupedOptions}
+              optionGroupLabel="label"
+              optionGroupChildren="items"
               onChange={(e) => {
                 ensureIconTheme(e.value);
                 setIconThemeSidebar?.(e.value);
@@ -247,7 +249,9 @@ export const SessionExplorerSubTab = ({
             <Dropdown
               id="session-action-icon-theme"
               value={sessionActionIconTheme || 'modern'}
-              options={sessionActionIconThemeOptions}
+              options={sessionActionIconThemeGroupedOptions}
+              optionGroupLabel="label"
+              optionGroupChildren="items"
               onChange={(e) => {
                 ensureSessionActionIconTheme(e.value);
                 setSessionActionIconTheme?.(e.value);

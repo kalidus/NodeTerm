@@ -48,7 +48,8 @@ export const modifySVGColors = (element, newColor, themeKey, index = 0) => {
     'fire', 'ice', 'forest', 'sunset', 'matrix', 'neon', 'gradient',
     'rainbow', 'metallic', 'holographic', 'glitch',
     'vaporwave', 'minimalist', 'geometric', 'organic', 'tech', 'gaming', 'professional',
-    'acrylic', 'neumorphic'
+    'acrylic', 'neumorphic',
+    'materialicons', 'catppuccin'
   ];
 
   if (preserveOriginalColorsThemes.includes(themeKey)) {

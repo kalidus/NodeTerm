@@ -7,15 +7,18 @@ import {
   sessionActionIconThemeMeta,
   sessionActionIconThemeIds,
   sessionActionIconThemeOptions,
+  sessionActionIconThemeGroupedOptions,
   PREMIUM_SESSION_ACTION_IDS
 } from './meta';
 import { futuristCatalog } from '../icon-themes/futurist-catalog';
 import { vscodeActionCatalog } from '../icon-themes/vscode-catalog';
+import { HQ_ICON_IDS } from '../icon-themes/hq-catalog';
 
 export {
   sessionActionIconThemeMeta,
   sessionActionIconThemeIds,
   sessionActionIconThemeOptions,
+  sessionActionIconThemeGroupedOptions,
   PREMIUM_SESSION_ACTION_IDS
 };
 
@@ -230,6 +233,33 @@ function loadVsCodeActionPack() {
 
 vscodeActionCatalog.forEach(({ id }) => {
   baseLoaders[id] = () => loadVsCodeActionPack().then((themes) => {
+    const theme = themes[id];
+    if (!theme) throw new Error(`missing action icon theme ${id}`);
+    return { default: theme };
+  });
+});
+
+let hqActionPromise = null;
+
+function loadHqActionPack() {
+  if (!hqActionPromise) {
+    hqActionPromise = import(/* webpackChunkName: "session-action-hq" */ './hq-pack')
+      .then((mod) => {
+        const themes = mod.hqSessionActionIconThemes;
+        Object.keys(themes).forEach((themeId) => putTheme(themeId, themes[themeId]));
+        return themes;
+      })
+      .catch((err) => {
+        hqActionPromise = null;
+        console.warn('[session-action-icons] failed to load hq pack', err);
+        throw err;
+      });
+  }
+  return hqActionPromise;
+}
+
+HQ_ICON_IDS.forEach((id) => {
+  baseLoaders[id] = () => loadHqActionPack().then((themes) => {
     const theme = themes[id];
     if (!theme) throw new Error(`missing action icon theme ${id}`);
     return { default: theme };

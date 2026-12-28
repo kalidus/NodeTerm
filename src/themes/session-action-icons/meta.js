@@ -1,6 +1,8 @@
 /** Lightweight session-action icon catalog (no SVG). */
 import { futuristCatalog } from '../icon-themes/futurist-catalog';
 import { vscodeActionCatalog } from '../icon-themes/vscode-catalog';
+import { hqIconCatalog } from '../icon-themes/hq-catalog';
+import { buildGroupedThemeOptions } from '../icon-themes/meta';
 
 const ACTION_COPY = {
   holo: 'Cristal iridiscente con prisma y brillo especular',
@@ -204,7 +206,16 @@ const vscodeActionMeta = vscodeActionCatalog.map((spec) => ({
   premium: false
 }));
 
+const hqActionMeta = hqIconCatalog.map((spec) => ({
+  id: spec.id,
+  name: spec.name,
+  group: spec.group,
+  description: spec.description || '',
+  premium: false
+}));
+
 export const sessionActionIconThemeMeta = [
+  ...hqActionMeta,
   ...baseSessionActionIconThemeMeta,
   ...vscodeActionMeta,
   ...futuristActionMeta
@@ -215,7 +226,10 @@ export const sessionActionIconThemeIds = sessionActionIconThemeMeta.map((t) => t
 export const sessionActionIconThemeOptions = sessionActionIconThemeMeta.map((t) => ({
   label: t.name,
   value: t.id,
-  description: t.description || ''
+  description: t.description || '',
+  group: t.group || 'Catálogo actual'
 }));
+
+export const sessionActionIconThemeGroupedOptions = buildGroupedThemeOptions(sessionActionIconThemeMeta);
 
 export const PREMIUM_SESSION_ACTION_IDS = ["studio","lucide","aurora","noir","carbon","quartz","solar","geist"];

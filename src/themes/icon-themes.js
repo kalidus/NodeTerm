@@ -12,5 +12,6 @@ export {
   warmIconThemesFromStorage,
   iconThemeMeta,
   iconThemeIds,
-  iconThemeOptions
+  iconThemeOptions,
+  iconThemeGroupedOptions
 } from './icon-themes/index';
