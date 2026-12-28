@@ -165,6 +165,9 @@ const initializeGlobalThemes = () => {
 
     // Antes de React: presets antiguos no deben reabrir el marco superior
     migrateMainFrameHeaderCollapsed();
+    import('./utils/iconThemeColor').then(({ migrateRemovedIconThemeSettings }) => {
+      migrateRemovedIconThemeSettings();
+    }).catch(() => {});
 
     if (!hasUITheme && !isSecondaryInstance) {
       applyFirstRunHomeTabDefaults();

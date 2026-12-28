@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import AIClientBrandIcon from './AIClientBrandIcon';
 import { railIcons } from '../themes/rail-icons';
 import { applyGeneratedRailTint } from './sidebar/tintIconSvg';
+import { resolveRemovedIconThemeId } from '../utils/iconThemeColor';
 import { useIconColorTick } from '../hooks/useIconColorTick';
 import { useTranslation } from '../i18n/hooks/useTranslation';
 import { createAppMenu, createContextMenu } from '../utils/appMenuUtils';
@@ -232,9 +233,10 @@ const SidebarIconRail = React.memo(({
             ? Boolean(toolsHubActive)
             : activeSection === section.id;
           const label = section.labelKey ? t(section.labelKey) : section.label;
-          const rawRailIcon = railIcons[sessionActionIconTheme]?.[section.id];
+          const actionThemeId = resolveRemovedIconThemeId(sessionActionIconTheme, 'action');
+          const rawRailIcon = railIcons[actionThemeId]?.[section.id];
           const customIcon = rawRailIcon
-            ? applyGeneratedRailTint(rawRailIcon, sessionActionIconTheme, section.id)
+            ? applyGeneratedRailTint(rawRailIcon, actionThemeId, section.id)
             : rawRailIcon;
           const isFavDropTarget = section.id === 'favorites' && typeof onDropFavorite === 'function';
           return (

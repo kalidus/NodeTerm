@@ -11,6 +11,7 @@ import {
   loadHomeTabIconCatalog
 } from '../themes/homeTabIconSelection';
 import { iconThemes, ensureIconTheme, onIconThemeLoaded } from '../themes/icon-themes';
+import { resolveRemovedIconThemeId } from '../utils/iconThemeColor';
 import { SSHIconRenderer, SSHIconPresets } from './SSHIconSelector';
 import { themeManager } from '../utils/themeManager';
 import { uiThemes } from '../themes/ui-themes';
@@ -183,7 +184,7 @@ const TabHeader = React.memo(({
   useEffect(() => {
     const handleSidebarIconThemeUpdate = () => {
       try {
-        ensureIconTheme(localStorage.getItem('iconThemeSidebar') || 'nord');
+        ensureIconTheme(resolveRemovedIconThemeId(localStorage.getItem('iconThemeSidebar') || 'nord', 'sidebar'));
       } catch (_) {
         ensureIconTheme('nord');
       }
@@ -425,7 +426,7 @@ const TabHeader = React.memo(({
 
   const getSidebarThemeKey = () => {
     try {
-      return (localStorage.getItem('iconThemeSidebar') || 'nord').toLowerCase();
+      return resolveRemovedIconThemeId(localStorage.getItem('iconThemeSidebar') || 'nord', 'sidebar').toLowerCase();
     } catch {
       return 'nord';
     }

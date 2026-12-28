@@ -6,7 +6,7 @@ import { Divider } from 'primereact/divider';
 import { uiThemes } from '../themes/ui-themes';
 import { iconThemes, ensureIconTheme, onIconThemeLoaded } from '../themes/icon-themes';
 import { applySurfaceTint, getSurfaceThemeIcons } from './sidebar/tintIconSvg';
-import { resolveIconTint } from '../utils/iconThemeColor';
+import { migrateRemovedIconThemeSettings, resolveIconTint, resolveRemovedIconThemeId } from '../utils/iconThemeColor';
 import { getRebuiltGeneratedTheme } from '../themes/generatedIconRuntime';
 import { useIconColorTick } from '../hooks/useIconColorTick';
 import { useTranslation } from '../i18n/hooks/useTranslation';
@@ -40,7 +40,8 @@ const LocalFileExplorerSidebar = ({
   // Leer tema de iconos del explorador de archivos directamente del localStorage
   const [iconTheme, setIconTheme] = useState(() => {
     try {
-      return localStorage.getItem('iconTheme') || propIconTheme || 'material';
+      migrateRemovedIconThemeSettings();
+      return resolveRemovedIconThemeId(localStorage.getItem('iconTheme') || propIconTheme || 'material', 'file');
     } catch {
       return propIconTheme || 'material';
     }
@@ -69,7 +70,8 @@ const LocalFileExplorerSidebar = ({
   useEffect(() => {
     const handleStorageChange = () => {
       try {
-        const storedIconTheme = localStorage.getItem('iconTheme');
+        migrateRemovedIconThemeSettings();
+        const storedIconTheme = resolveRemovedIconThemeId(localStorage.getItem('iconTheme'), 'file');
         const storedIconSize = localStorage.getItem('iconSize');
         const storedFolderIconSize = localStorage.getItem('folderIconSize');
         

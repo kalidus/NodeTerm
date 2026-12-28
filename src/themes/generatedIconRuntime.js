@@ -1,6 +1,6 @@
-import { ghostCatalog } from './icon-themes/ghost-catalog';
 import { futuristCatalog } from './icon-themes/futurist-catalog';
 import { vscodeActionCatalog, vscodeCatalog } from './icon-themes/vscode-catalog';
+import { resolveRemovedIconThemeId } from '../utils/iconThemeColor';
 
 const builders = {
   tree: new Map(),
@@ -89,14 +89,16 @@ function sameId(left, right) {
 }
 
 function lookupSpec(themeId) {
-  const id = String(themeId || '');
-  if (sameId(id, 'ghost_ui')) {
+  const id = resolveRemovedIconThemeId(
+    resolveRemovedIconThemeId(themeId, 'sidebar'),
+    'action'
+  );
+  if (sameId(id, 'ghost_ui') || sameId(themeId, 'ghost_ui')) {
     return { id: 'ghost_ui', name: 'Ghost UI', color: '#ffffff' };
   }
-  return ghostCatalog.find((item) => sameId(item.id, id))
-    || futuristCatalog.find((item) => sameId(item.id, id))
-    || vscodeActionCatalog.find((item) => sameId(item.id, id))
-    || vscodeCatalog.find((item) => sameId(item.id, id))
+  return futuristCatalog.find((item) => sameId(item.id, id) || sameId(item.id, themeId))
+    || vscodeActionCatalog.find((item) => sameId(item.id, id) || sameId(item.id, themeId))
+    || vscodeCatalog.find((item) => sameId(item.id, id) || sameId(item.id, themeId))
     || null;
 }
 

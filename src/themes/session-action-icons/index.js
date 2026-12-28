@@ -14,6 +14,7 @@ import {
 import { futuristCatalog } from '../icon-themes/futurist-catalog';
 import { vscodeActionCatalog } from '../icon-themes/vscode-catalog';
 import { HQ_ICON_IDS } from '../icon-themes/hq-catalog';
+import { migrateRemovedIconThemeSettings, resolveRemovedIconThemeId } from '../../utils/iconThemeColor';
 
 export {
   sessionActionIconThemeMeta,
@@ -69,7 +70,7 @@ const listeners = new Set();
 const idByLower = new Map(sessionActionIconThemeIds.map((id) => [id.toLowerCase(), id]));
 
 function resolveKey(id) {
-  const raw = (id || FALLBACK_ID).toString();
+  const raw = resolveRemovedIconThemeId((id || FALLBACK_ID).toString(), 'action');
   if (cache[raw]) return raw;
   const canonical = idByLower.get(raw.toLowerCase());
   if (canonical) return canonical;
@@ -173,7 +174,8 @@ export const newDocumentToolbarIcon = modern.icons.newDocument;
 
 export const getDefaultSessionActionIconTheme = () => {
   try {
-    return localStorage.getItem('sessionActionIconTheme') || 'classic';
+    migrateRemovedIconThemeSettings();
+    return resolveRemovedIconThemeId(localStorage.getItem('sessionActionIconTheme') || 'classic', 'action');
   } catch {
     return 'classic';
   }
@@ -270,6 +272,7 @@ HQ_ICON_IDS.forEach((id) => {
 
 export function warmSessionActionIconThemesFromStorage() {
   try {
+    migrateRemovedIconThemeSettings();
     const id = localStorage.getItem('sessionActionIconTheme');
     if (id) ensureSessionActionIconTheme(id);
   } catch (_) {

@@ -1,6 +1,6 @@
 import React from 'react';
 import { hexToHsl } from './svgColorUtils';
-import { normalizeHexColor, resolveIconTint } from '../../utils/iconThemeColor';
+import { normalizeHexColor, resolveIconTint, resolveRemovedIconThemeId } from '../../utils/iconThemeColor';
 import { getRebuiltGeneratedIcons, getRebuiltGeneratedTheme } from '../../themes/generatedIconRuntime';
 
 function clamp(value, min, max) {
@@ -115,22 +115,24 @@ export function shouldTintNeutrals(themeId) {
 }
 
 export function applySurfaceTint(icon, surface, themeId) {
+  const id = resolveRemovedIconThemeId(themeId, surface === 'action' ? 'action' : surface === 'file' ? 'file' : 'sidebar');
   const tint = resolveIconTint(surface, themeId);
   if (!tint) return icon;
-  return tintIconSvg(icon, tint, { tintNeutrals: shouldTintNeutrals(themeId) });
+  return tintIconSvg(icon, tint, { tintNeutrals: shouldTintNeutrals(id) });
 }
 
 export function applySurfaceTintMap(icons, surface, themeId) {
+  const id = resolveRemovedIconThemeId(themeId, surface === 'action' ? 'action' : surface === 'file' ? 'file' : 'sidebar');
   const tint = resolveIconTint(surface, themeId);
   if (!tint || !icons) return icons;
   const kind = surface === 'action' ? 'action' : 'tree';
-  const rebuilt = getRebuiltGeneratedIcons(kind, themeId, tint);
+  const rebuilt = getRebuiltGeneratedIcons(kind, id, tint);
   if (rebuilt) return rebuilt;
-  return tintIconMap(icons, tint, { tintNeutrals: shouldTintNeutrals(themeId) });
+  return tintIconMap(icons, tint, { tintNeutrals: shouldTintNeutrals(id) });
 }
 
 export function getTintedSessionActionIcons(sessionActionIconThemes, themeId) {
-  const id = themeId || 'modern';
+  const id = resolveRemovedIconThemeId(themeId || 'modern', 'action');
   const icons = sessionActionIconThemes?.[id]?.icons
     || sessionActionIconThemes?.modern?.icons
     || sessionActionIconThemes?.classic?.icons;
@@ -138,21 +140,23 @@ export function getTintedSessionActionIcons(sessionActionIconThemes, themeId) {
 }
 
 export function getSurfaceThemeIcons(iconThemesMap, themeId, surface, fallbackId = 'nord') {
+  const id = resolveRemovedIconThemeId(themeId, surface === 'file' ? 'file' : 'sidebar');
   const tint = resolveIconTint(surface, themeId);
   if (tint) {
-    const rebuilt = getRebuiltGeneratedTheme('tree', themeId, tint);
+    const rebuilt = getRebuiltGeneratedTheme('tree', id, tint);
     if (rebuilt?.icons) return rebuilt.icons;
   }
-  return iconThemesMap?.[themeId]?.icons
-    || iconThemesMap?.[String(themeId || '').toLowerCase()]?.icons
+  return iconThemesMap?.[id]?.icons
+    || iconThemesMap?.[String(id || '').toLowerCase()]?.icons
     || iconThemesMap?.[fallbackId]?.icons
     || {};
 }
 
 export function applyGeneratedRailTint(icon, themeId, iconKey) {
+  const id = resolveRemovedIconThemeId(themeId, 'action');
   const tint = resolveIconTint('action', themeId);
   if (!tint) return icon;
-  const rebuilt = getRebuiltGeneratedIcons('rail', themeId, tint);
+  const rebuilt = getRebuiltGeneratedIcons('rail', id, tint);
   if (rebuilt?.[iconKey]) return rebuilt[iconKey];
-  return tintIconSvg(icon, tint, { tintNeutrals: shouldTintNeutrals(themeId) });
+  return tintIconSvg(icon, tint, { tintNeutrals: shouldTintNeutrals(id) });
 }

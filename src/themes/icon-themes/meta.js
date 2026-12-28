@@ -1,6 +1,5 @@
 /** Lightweight icon-theme catalog (no SVG). */
 import { futuristIconMeta } from './futurist-catalog';
-import { ghostIconMeta } from './ghost-catalog';
 import { vscodeIconMeta } from './vscode-catalog';
 import { hqIconMeta } from './hq-catalog';
 
@@ -191,19 +190,9 @@ const baseIconThemeMeta = [
   }
 ];
 
-const ghostAnchor = baseIconThemeMeta.findIndex((theme) => theme.id === 'ghost_ui');
-const iconThemesBeforeGhostVariants = ghostAnchor === -1
-  ? baseIconThemeMeta
-  : baseIconThemeMeta.slice(0, ghostAnchor + 1);
-const iconThemesAfterGhostVariants = ghostAnchor === -1
-  ? []
-  : baseIconThemeMeta.slice(ghostAnchor + 1);
-
 export const iconThemeMeta = [
   ...hqIconMeta,
-  ...iconThemesBeforeGhostVariants,
-  ...ghostIconMeta,
-  ...iconThemesAfterGhostVariants,
+  ...baseIconThemeMeta,
   ...vscodeIconMeta,
   ...futuristIconMeta
 ];

@@ -65,6 +65,10 @@ export const PRESET_SETTINGS_KEYS = [
   // Icon themes and sizes
   'iconTheme',
   'iconThemeSidebar',
+  'iconThemeColorMode',
+  'iconThemeColor',
+  'iconThemeSidebarColorMode',
+  'iconThemeSidebarColor',
   'iconSize',
   'folderIconSize',
   'connectionIconSize',
@@ -155,6 +159,12 @@ function definePreset(spec) {
     nodeterm_cursor_blink: 'true',
     iconTheme: spec.iconTheme,
     iconThemeSidebar: spec.iconTheme,
+    ...(spec.iconColor ? {
+      iconThemeColorMode: 'custom',
+      iconThemeColor: spec.iconColor,
+      iconThemeSidebarColorMode: 'custom',
+      iconThemeSidebarColor: spec.iconColor
+    } : {}),
     iconSize: ICON_SIZE,
     folderIconSize: ICON_SIZE,
     connectionIconSize: ICON_SIZE,
@@ -193,7 +203,8 @@ const presetSpecs = [
     uiFontSize: '13',
     monoFont: 'Victor Mono',
     monoFontSize: '13',
-    iconTheme: 'ghostOcean',
+    iconTheme: 'ghost_ui',
+    iconColor: '#38bdf8',
     sessionIcons: 'classic',
     actionBar: 'glass'
   },

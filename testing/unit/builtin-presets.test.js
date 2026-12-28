@@ -82,7 +82,6 @@ describe('Presets de apariencia integrados', () => {
     const icons = readIconIds([
       'src/themes/icon-themes/meta.js',
       'src/themes/icon-themes/futurist-catalog.js',
-      'src/themes/icon-themes/ghost-catalog.js',
       'src/themes/icon-themes/vscode-catalog.js'
     ]);
     const sessionIcons = readIconIds([
@@ -92,7 +91,13 @@ describe('Presets de apariencia integrados', () => {
     ]);
     const actionBars = readActionBarIds();
     const ids = new Set();
-    const optionalKey = 'sidebarFontColor';
+    const optionalKeys = new Set([
+      'sidebarFontColor',
+      'iconThemeColorMode',
+      'iconThemeColor',
+      'iconThemeSidebarColorMode',
+      'iconThemeSidebarColor'
+    ]);
 
     const expectedIds = [
       'pro-ocean', 'mux', 'atelier', 'ion-storm', 'default-dark', 'dracula', 'nord',
@@ -107,10 +112,10 @@ describe('Presets de apariencia integrados', () => {
       assert.ok(preset.id && !ids.has(preset.id), `id duplicado o vacío: ${preset.id}`);
       ids.add(preset.id);
       assert.strictEqual(preset.isBuiltin, true, preset.id);
-      assert.strictEqual(optionalKey in preset.settings, false, `${preset.id} no debe forzar sidebarFontColor`);
+      assert.strictEqual('sidebarFontColor' in preset.settings, false, `${preset.id} no debe forzar sidebarFontColor`);
 
       for (const key of PRESET_SETTINGS_KEYS) {
-        if (key === optionalKey) continue;
+        if (optionalKeys.has(key)) continue;
         assert.ok(preset.settings[key], `${preset.id} no define ${key}`);
       }
 

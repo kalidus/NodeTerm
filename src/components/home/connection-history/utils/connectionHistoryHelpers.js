@@ -1,4 +1,5 @@
 import { iconThemes } from '../../../../themes/icon-themes';
+import { resolveRemovedIconThemeId } from '../../../../utils/iconThemeColor';
 import { SSHIconPresets } from '../../../SSHIconSelector';
 import { helpers } from '../../../../utils/connectionStore';
 
@@ -306,7 +307,7 @@ export const getConnectionTypeIconSVG = (type, customIcon = null) => {
 		return null;
 	}
 
-	const theme = localStorage.getItem('iconThemeSidebar') || 'nord';
+	const theme = resolveRemovedIconThemeId(localStorage.getItem('iconThemeSidebar') || 'nord', 'sidebar');
 	const icons = (iconThemes[theme] || iconThemes['nord']).icons || {};
 	switch (type) {
 		case 'ssh': return icons.ssh;

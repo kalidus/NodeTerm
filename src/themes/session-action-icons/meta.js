@@ -10,7 +10,6 @@ const ACTION_COPY = {
   cyber: 'Chaflán hexagonal, visor HUD y tarjeta de acceso',
   tron: 'Nodos y pistas de circuito',
   terminal: 'Marco CRT, prompt y cursor de bloque',
-  stealthOps: 'Synthwave mate, con el glow contenido'
 };
 
 const FUTURIST_ACTION_VISIBLE = {
@@ -27,7 +26,6 @@ const futuristActionMeta = futuristCatalog.map((spec) => ({
   group: spec.group,
   description: ACTION_COPY[spec.id] || ACTION_COPY[spec.style] || '',
   premium: false,
-  hidden: !FUTURIST_ACTION_VISIBLE[spec.id],
   styleFamily: spec.style
 }));
 
@@ -208,11 +206,6 @@ const baseSessionActionIconThemeMeta = [
   }
 ];
 
-const VSCODE_ACTION_VISIBLE = new Set([
-  'material', 'dracula', 'onedark', 'palenight', 'tokyonight',
-  'monokaiPro', 'andromeda', 'ariakeDark', 'celestial', 'pinkCatBoo'
-]);
-
 const VSCODE_ACTION_NAMES = {
   monokaiPro: 'VS Code Duotone',
   andromeda: 'VS Code Neon',
@@ -227,7 +220,6 @@ const vscodeActionMeta = vscodeActionCatalog.map((spec) => ({
   group: spec.group,
   description: spec.description || '',
   premium: false,
-  hidden: !VSCODE_ACTION_VISIBLE.has(spec.id),
   styleFamily: spec.style
 }));
 

@@ -5,9 +5,9 @@ import nord from './nord';
 import material from './material';
 import { iconThemeMeta, iconThemeIds, iconThemeOptions, iconThemeGroupedOptions, visibleIconThemeMeta } from './meta';
 import { futuristCatalog } from './futurist-catalog';
-import { ghostCatalog } from './ghost-catalog';
 import { vscodeCatalog } from './vscode-catalog';
 import { ensureThemeVaultIcon } from './vault-theme-icon';
+import { migrateRemovedIconThemeSettings, resolveRemovedIconThemeId } from '../../utils/iconThemeColor';
 
 export { iconThemeMeta, iconThemeIds, iconThemeOptions, iconThemeGroupedOptions, visibleIconThemeMeta };
 
@@ -93,7 +93,7 @@ const listeners = new Set();
 const idByLower = new Map(iconThemeIds.map((id) => [id.toLowerCase(), id]));
 
 function resolveKey(id) {
-  const raw = (id || FALLBACK_ID).toString();
+  const raw = resolveRemovedIconThemeId((id || FALLBACK_ID).toString(), 'sidebar');
   if (cache[raw]) return raw;
   const canonical = idByLower.get(raw.toLowerCase());
   if (canonical && cache[canonical]) return canonical;
@@ -233,13 +233,7 @@ function loadGhostPack() {
   return ghostPackPromise;
 }
 
-ghostCatalog.forEach(({ id }) => {
-  loaders[id] = () => loadGhostPack().then((themes) => {
-    const theme = themes[id];
-    if (!theme) throw new Error(`missing icon theme ${id}`);
-    return { default: theme };
-  });
-});
+loaders.ghost_ui = () => loadGhostPack().then(() => import(/* webpackChunkName: "icon-theme-ghost_ui" */ './ghost_ui'));
 
 let vscodePackPromise = null;
 
@@ -271,6 +265,7 @@ vscodeCatalog.forEach(({ id }) => {
 /** Kick off load for themes saved in localStorage (non-blocking). */
 export function warmIconThemesFromStorage() {
   try {
+    migrateRemovedIconThemeSettings();
     const a = localStorage.getItem('iconTheme');
     const b = localStorage.getItem('iconThemeSidebar');
     if (a) ensureIconTheme(a);

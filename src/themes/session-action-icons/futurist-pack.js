@@ -544,8 +544,7 @@ function buildActionTheme(spec) {
 const COPY = {
   terminalHud: 'Marco CRT, prompt y cursor de bloque',
   cyberpunkPro: 'Chaflán hexagonal, visor HUD y tarjeta de acceso',
-  tronBlue: 'Nodos y pistas de circuito',
-  stealthOps: 'Synthwave mate, con el glow contenido'
+  tronBlue: 'Nodos y pistas de circuito'
 };
 
 export const futuristActionIconThemes = Object.fromEntries(

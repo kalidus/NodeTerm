@@ -27,12 +27,15 @@ import {
   persistIconColorSetting,
   readIconColorMode,
   readIconCustomColor,
-  bumpIconColorSnapshot
+  bumpIconColorSnapshot,
+  migrateRemovedIconThemeSettings,
+  resolveRemovedIconThemeId
 } from '../utils/iconThemeColor';
 import { resolveTerminalFontFamily } from '../utils/resolveTerminalFontFamily';
 
 
 export const useThemeManagement = () => {
+  migrateRemovedIconThemeSettings();
   // Storage keys
   const FONT_FAMILY_STORAGE_KEY = 'basicapp_font_family';
   const FONT_SIZE_STORAGE_KEY = 'basicapp_font_size';
@@ -174,7 +177,7 @@ export const useThemeManagement = () => {
   // Icon and explorer theme states
   const [iconTheme, setIconTheme] = useState(() => {
     try {
-      return localStorage.getItem('iconTheme') || 'nord';
+      return resolveRemovedIconThemeId(localStorage.getItem('iconTheme') || 'nord', 'file');
     } catch {
       return 'nord';
     }
@@ -182,7 +185,7 @@ export const useThemeManagement = () => {
 
   const [iconThemeSidebar, setIconThemeSidebar] = useState(() => {
     try {
-      return localStorage.getItem('iconThemeSidebar') || 'nord';
+      return resolveRemovedIconThemeId(localStorage.getItem('iconThemeSidebar') || 'nord', 'sidebar');
     } catch {
       return 'nord';
     }
@@ -191,8 +194,9 @@ export const useThemeManagement = () => {
   // Forzar actualización de temas de iconos después de la inicialización global
   useEffect(() => {
     const checkAndUpdateIconThemes = () => {
-      const storedIconTheme = localStorage.getItem('iconTheme');
-      const storedIconThemeSidebar = localStorage.getItem('iconThemeSidebar');
+      migrateRemovedIconThemeSettings();
+      const storedIconTheme = resolveRemovedIconThemeId(localStorage.getItem('iconTheme'), 'file');
+      const storedIconThemeSidebar = resolveRemovedIconThemeId(localStorage.getItem('iconThemeSidebar'), 'sidebar');
 
       if (storedIconTheme && storedIconTheme !== iconTheme) {
         console.log('[THEME] Actualizando iconTheme desde localStorage:', storedIconTheme);
@@ -377,7 +381,7 @@ export const useThemeManagement = () => {
   // Session action icons theme state
   const [sessionActionIconTheme, setSessionActionIconTheme] = useState(() => {
     try {
-      return localStorage.getItem('sessionActionIconTheme') || 'classic';
+      return resolveRemovedIconThemeId(localStorage.getItem('sessionActionIconTheme') || 'classic', 'action');
     } catch {
       return 'classic';
     }
@@ -670,10 +674,11 @@ export const useThemeManagement = () => {
     const updatedUiFontSize = localStorage.getItem('uiFontSize') || localStorage.getItem('sidebarFontSize') || localStorage.getItem('explorerFontSize');
     const updatedExplorerColorTheme = localStorage.getItem('explorerColorTheme') || 'Light';
     const updatedSidebarFontColor = readPersistedUiFontColor();
-    const updatedIconTheme = localStorage.getItem('iconTheme') || 'nord';
-    const updatedIconThemeSidebar = localStorage.getItem('iconThemeSidebar') || 'nord';
+    migrateRemovedIconThemeSettings();
+    const updatedIconTheme = resolveRemovedIconThemeId(localStorage.getItem('iconTheme') || 'nord', 'file');
+    const updatedIconThemeSidebar = resolveRemovedIconThemeId(localStorage.getItem('iconThemeSidebar') || 'nord', 'sidebar');
     const updatedTreeTheme = loadTreeTheme();
-    const updatedSessionActionIconTheme = localStorage.getItem('sessionActionIconTheme') || 'classic';
+    const updatedSessionActionIconTheme = resolveRemovedIconThemeId(localStorage.getItem('sessionActionIconTheme') || 'classic', 'action');
     const updatedUiTheme = localStorage.getItem('ui_theme') || 'Light';
     const updatedIconThemeSidebarColorMode = readIconColorMode('sidebar');
     const updatedIconThemeSidebarColor = readIconCustomColor('sidebar');

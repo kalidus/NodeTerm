@@ -1,6 +1,7 @@
 import { canonicalTreeTheme, DEFAULT_TREE_THEME } from '../themes/tree-themes';
 import { iconThemeIds } from '../themes/icon-themes/meta';
 import { persistSyncedSetting } from './persistSyncedSetting';
+import { resolveRemovedIconThemeId } from './iconThemeColor';
 
 export const SIDEBAR_SECTION_APPEARANCE_KEY = 'sidebarSectionAppearance';
 
@@ -26,9 +27,10 @@ const iconThemeIdSet = new Set(iconThemeIds.map((id) => id.toLowerCase()));
 
 function canonicalIconTheme(value) {
   if (typeof value !== 'string') return null;
-  const match = iconThemeIds.find((id) => id.toLowerCase() === value.toLowerCase());
+  const resolved = resolveRemovedIconThemeId(value, 'sidebar');
+  const match = iconThemeIds.find((id) => id.toLowerCase() === resolved.toLowerCase());
   if (match) return match;
-  return iconThemeIdSet.has(value.toLowerCase()) ? value.toLowerCase() : null;
+  return iconThemeIdSet.has(resolved.toLowerCase()) ? resolved.toLowerCase() : null;
 }
 
 function sanitizeEntry(entry) {
