@@ -33,6 +33,7 @@ const { terminalIpcBatcher }       = require('./TerminalIpcBatcher');
 const {
   buildSshConnectOptions,
   buildShellOptions,
+  SSH_PTY_ENV,
   isProxyJumpEnabled,
   requiresDedicatedSshSession,
   applyHostKeyPolicy,
@@ -422,6 +423,7 @@ function registerSshConnectSession(deps) {
                 term: 'xterm-256color',
                 cols: 80,
                 rows: 24,
+                env: { ...SSH_PTY_ENV },
                 modes: {
                   ECHO: 1,
                   TTY_OP_ISPEED: 14400,
@@ -430,7 +432,10 @@ function registerSshConnectSession(deps) {
               });
             } catch (shellError) {
               // Fallback con configuración mínima
-              stream = await ssh.shell('xterm-256color');
+              stream = await ssh.shell({
+                term: 'xterm-256color',
+                env: { ...SSH_PTY_ENV }
+              });
             }
 
             // Enviar comando para verificar hostname

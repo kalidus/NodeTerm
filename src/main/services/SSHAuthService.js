@@ -15,7 +15,8 @@ const {
   buildSshConnectOptions,
   buildShellOptions,
   setupX11ForwardingListener,
-  isHandshakeOrKexError
+  isHandshakeOrKexError,
+  SSH_PTY_ENV
 } = require('../../utils/sshConnectOptions');
 const {
   shouldUseTmuxPersist,
@@ -312,7 +313,9 @@ class SSHAuthService {
         cols: shellOptions.cols,
         rows: shellOptions.rows
       };
-      const extraOpts = {};
+      const extraOpts = {
+        env: shellOptions.env || { ...SSH_PTY_ENV }
+      };
       if (shellOptions.x11) {
         extraOpts.x11 = shellOptions.x11;
       }
@@ -435,7 +438,8 @@ class SSHAuthService {
             term: wndOpts.term,
             cols: wndOpts.cols,
             rows: wndOpts.rows
-          }
+          },
+          env: extraOpts.env || { ...SSH_PTY_ENV }
         };
         if (extraOpts.x11) {
           execOpts.x11 = extraOpts.x11;

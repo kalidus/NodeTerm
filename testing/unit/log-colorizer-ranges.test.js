@@ -82,4 +82,16 @@ describe('log colorizer URLs y fechas', () => {
     assert.ok(hasColored(out, 'https://ubuntu.com/workshop', STYLE_URL));
     assert.strictEqual(out.includes(`${STYLE_URL}https://ubuntu.com/workshop.`), false);
   });
+
+  it('no pisa el color SGR que ya mando el servidor', () => {
+    const line = `${ESC}[32mMar  3 10:00:00 host systemd[1]: Started service.${ESC}[0m\n`;
+    assert.strictEqual(colorizeLogLine(line), line);
+  });
+
+  it('sigue resaltando la misma linea de journal cuando llega sin color', () => {
+    const line = 'Mar  3 10:00:00 host systemd[1]: Started service.\n';
+    const out = colorizeLogLine(line);
+    assert.notStrictEqual(out, line);
+    assert.ok(out.includes(`${ESC}[`));
+  });
 });

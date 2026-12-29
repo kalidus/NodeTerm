@@ -1,4 +1,4 @@
-const { buildSshAlgorithms, isHandshakeOrKexError } = require('../utils/sshConnectOptions');
+const { buildSshAlgorithms, isHandshakeOrKexError, SSH_PTY_ENV } = require('../utils/sshConnectOptions');
 const { Client } = require('ssh2');
 
 /**
@@ -121,6 +121,8 @@ function createBastionShell(config, onData, onClose, onError, onShellReady) {
       term: 'xterm-256color',
       // Optimizaciones para reducir latencia en Wallix
       allowHalfOpen: false
+    }, {
+      env: { ...SSH_PTY_ENV }
     }, (err, stream) => {
       if (err) {
         if (onError) onError(err);

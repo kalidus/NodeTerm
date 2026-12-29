@@ -384,11 +384,17 @@ function buildSshConnectOptions(config, options = {}) {
   };
 }
 
+const SSH_PTY_ENV = {
+  TERM: 'xterm-256color',
+  COLORTERM: 'truecolor'
+};
+
 function buildShellOptions(config, overrides = {}) {
   const shellOptions = {
     term: 'xterm-256color',
     cols: 80,
     rows: 24,
+    env: { ...SSH_PTY_ENV },
     ...overrides
   };
 
@@ -461,6 +467,7 @@ module.exports = {
   resolveSshAgentPath,
   parseDisplayEndpoint,
   setupX11ForwardingListener,
+  SSH_PTY_ENV,
   buildSshConnectOptions,
   buildShellOptions,
   appendForwardingFlagsToCacheKey,

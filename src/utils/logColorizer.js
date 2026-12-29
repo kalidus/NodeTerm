@@ -1,7 +1,7 @@
 /**
  * Colorea salida tipo log inyectando SGR ANSI.
- * No toca TUI reales (vim/less). Si la linea parece log, quita SGR/OSC 8
- * de systemd y aplica las reglas de NodeTerm.
+ * No toca TUI reales (vim/less) ni líneas que ya traen color del servidor.
+ * El resaltado de NodeTerm solo aplica a líneas planas, sin SGR significativo.
  */
 
 const ESC = '\x1b';
@@ -452,6 +452,8 @@ export function colorizeLogLine(line) {
     suffix = '\r';
   }
   if (!body || body.length > MAX_LINE_LEN) return line;
+  // Terminal moderna: el color del servidor manda. No strip ni recolorear.
+  if (hasMeaningfulSgr(body)) return line;
   if (hasHardTuiEscapes(body)) return line;
   // Readline Tab redraw: CSI K/G/P (etc.) must stay; stripping them stacks folder names.
   if (hasInteractiveEscapes(body)) return line;
@@ -459,6 +461,7 @@ export function colorizeLogLine(line) {
   if (looksLikeTuiChrome(body)) return line;
 
   const peeled = peelWraps(body);
+  if (hasMeaningfulSgr(peeled.mid)) return line;
   if (hasHardTuiEscapes(peeled.mid)) return line;
   if (hasInteractiveEscapes(peeled.mid)) return line;
   if (looksLikeTuiChrome(peeled.mid)) return line;
@@ -471,7 +474,6 @@ export function colorizeLogLine(line) {
       visible = stripAllSoftEscapes(visible);
     }
     if (visible.indexOf(ESC) !== -1) return line;
-    if (hasMeaningfulSgr(peeled.mid) && !shouldHighlight(visible)) return line;
   }
 
   if (looksLikeProcessRow(visible)) return line;
@@ -501,6 +503,62 @@ function colorizeCompleteText(text) {
 const RE_ALT_ENTER = /\x1b\[\?(?:1049|1048|1047|47)h/;
 const RE_ALT_LEAVE = /\x1b\[\?(?:1049|1048|1047|47)l/;
 
+/** True si la secuencia ESC que empieza en `esc` aún no tiene final. */
+function escapeSequenceOpen(text, esc) {
+  const next = text.charCodeAt(esc + 1);
+  if (Number.isNaN(next)) return true;
+  if (next === 91) {
+    for (let i = esc + 2; i < text.length; i++) {
+      const code = text.charCodeAt(i);
+      if (code >= 0x40 && code <= 0x7e) return false;
+    }
+    return true;
+  }
+  if (next === 93) {
+    for (let i = esc + 2; i < text.length; i++) {
+      const code = text.charCodeAt(i);
+      if (code === 7) return false;
+      if (code === 27 && text.charCodeAt(i + 1) === 92) return false;
+    }
+    return true;
+  }
+  return false;
+}
+
+function sequenceEndExclusive(text, esc) {
+  const next = text.charCodeAt(esc + 1);
+  if (Number.isNaN(next)) return text.length;
+  if (next === 91) {
+    for (let i = esc + 2; i < text.length; i++) {
+      const code = text.charCodeAt(i);
+      if (code >= 0x40 && code <= 0x7e) return i + 1;
+    }
+    return text.length;
+  }
+  if (next === 93) {
+    for (let i = esc + 2; i < text.length; i++) {
+      const code = text.charCodeAt(i);
+      if (code === 7) return i + 1;
+      if (code === 27 && text.charCodeAt(i + 1) === 92) return i + 2;
+    }
+    return text.length;
+  }
+  return Math.min(text.length, esc + 2);
+}
+
+/** Índice del ESC de una secuencia aún abierta, o -1. */
+function indexOfOpenEscape(text) {
+  if (!text || text.indexOf(ESC) === -1) return -1;
+  let i = 0;
+  while (i < text.length) {
+    const esc = text.indexOf(ESC, i);
+    if (esc === -1) return -1;
+    if (escapeSequenceOpen(text, esc)) return esc;
+    i = sequenceEndExclusive(text, esc);
+  }
+  return -1;
+}
+
 export function createLogColorizer(options = {}) {
   const timeoutMs = options.pendingTimeoutMs != null ? options.pendingTimeoutMs : DEFAULT_PENDING_MS;
   const onPending = options.onPending;
@@ -508,6 +566,7 @@ export function createLogColorizer(options = {}) {
   let timer = null;
   let enabled = options.enabled !== false;
   let tuiMode = false;
+  let openEscapeWaits = 0;
 
   const clearTimer = () => {
     if (timer != null) {
@@ -538,6 +597,7 @@ export function createLogColorizer(options = {}) {
       return out;
     }
     pending += data;
+    openEscapeWaits = 0;
     if (tuiMode) {
       // Salir con alt-screen leave o reset completo — NO con ?25h (htop lo usa dentro de TUI).
       const leaveAt = indexOfTuiLeaveSignal(pending);
@@ -586,22 +646,38 @@ export function createLogColorizer(options = {}) {
         const out = pending;
         pending = '';
         clearTimer();
+        openEscapeWaits = 0;
         return out;
       }
-      // Eco de tecleo / prompt corto: no diferir 24ms (LAN SSH).
-      // Tras quitar CSI inocuos (?25/?2004/…) si no queda ESC y cabe en 64 → al instante.
-      if (pending.length <= 64 && pending.indexOf(ESC) === -1) {
+      // No pintar una SGR/CSI partida: esperar al resto del chunk.
+      if (indexOfOpenEscape(pending) !== -1) {
+        schedulePending();
+        return '';
+      }
+      // Salida ya coloreada por el servidor: passthrough inmediato.
+      if (hasMeaningfulSgr(pending)) {
         const out = pending;
         pending = '';
         clearTimer();
+        openEscapeWaits = 0;
         return out;
       }
-      if (pending.length <= 96 && pending.indexOf(ESC) !== -1) {
+      // Eco de tecleo (1-2 caracteres): no diferir 24ms (LAN SSH).
+      // No emitir trozos de hasta 64: un syslog partido quedaría a medias sin color.
+      if (pending.length <= 2 && pending.indexOf(ESC) === -1) {
+        const out = pending;
+        pending = '';
+        clearTimer();
+        openEscapeWaits = 0;
+        return out;
+      }
+      if (pending.indexOf(ESC) !== -1) {
         const stripped = pending.replace(RE_HARMLESS_CSI, '');
-        if (stripped.length <= 64 && stripped.indexOf(ESC) === -1) {
+        if (stripped.length <= 2 && stripped.indexOf(ESC) === -1) {
           const out = pending;
           pending = '';
           clearTimer();
+          openEscapeWaits = 0;
           return out;
         }
       }
@@ -623,12 +699,42 @@ export function createLogColorizer(options = {}) {
     clearTimer();
     if (!pending) return '';
     const text = pending;
+    if (!enabled || tuiMode) {
+      pending = '';
+      openEscapeWaits = 0;
+      return text;
+    }
+    const openAt = indexOfOpenEscape(text);
+    if (openAt !== -1) {
+      if (openAt === 0) {
+        // Secuencia aún abierta: reintentar una vez; si no cierra, passthrough crudo.
+        if (openEscapeWaits < 1) {
+          openEscapeWaits += 1;
+          schedulePending();
+          return '';
+        }
+        pending = '';
+        openEscapeWaits = 0;
+        return text;
+      }
+      pending = text.slice(openAt);
+      openEscapeWaits = 0;
+      schedulePending();
+      const complete = text.slice(0, openAt);
+      if (complete.indexOf('\r') !== -1 && complete.indexOf('\n') === -1) {
+        return complete;
+      }
+      if (hasInteractiveEscapes(complete) || hasMeaningfulSgr(complete)) {
+        return complete;
+      }
+      return colorizeLogLine(complete);
+    }
     pending = '';
-    if (!enabled || tuiMode) return text;
+    openEscapeWaits = 0;
     if (text.indexOf('\r') !== -1 && text.indexOf('\n') === -1) {
       return text;
     }
-    if (hasInteractiveEscapes(text)) return text;
+    if (hasInteractiveEscapes(text) || hasMeaningfulSgr(text)) return text;
     return colorizeLogLine(text);
   };
 
@@ -639,6 +745,7 @@ export function createLogColorizer(options = {}) {
   const destroy = () => {
     clearTimer();
     pending = '';
+    openEscapeWaits = 0;
   };
 
   return { push, flush, setEnabled, destroy };

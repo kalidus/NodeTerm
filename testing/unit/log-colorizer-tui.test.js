@@ -105,7 +105,18 @@ describe('log colorizer TUI / htop', () => {
     const colorizer = createLogColorizer({ enabled: true });
     assert.strictEqual(colorizer.push('a'), 'a');
     assert.strictEqual(colorizer.push('xy'), 'xy');
-    assert.strictEqual(colorizer.push('x'.repeat(64)), 'x'.repeat(64));
+  });
+
+  it('linea incompleta de log no se emite en crudo solo por medir <= 64', () => {
+    const colorizer = createLogColorizer({ enabled: true, pendingTimeoutMs: 5000 });
+    const partial = 'Mar  3 10:00:00 host systemd[1]: Started service.';
+    assert.ok(partial.length <= 64);
+    assert.strictEqual(colorizer.push(partial), '');
+    const rest = colorizer.push('\n');
+    assert.ok(rest.includes(`${ESC}[`));
+    assert.notStrictEqual(rest, '\n');
+    assert.ok(rest.includes('Started service.'));
+    assert.strictEqual(colorizer.flush(), '');
   });
 
   it('eco con CSI inocuos (?25/?2004) no se difiere 24ms', () => {
@@ -159,6 +170,29 @@ describe('log colorizer TUI / htop', () => {
     assert.ok(journal.includes(`${ESC}[`));
     const pathLine = colorizeLogLine('tailing /var/log/syslog\n');
     assert.ok(pathLine.includes(`${ESC}[2;36m/var/log/syslog${ESC}[0m`));
+  });
+
+  it('SGR partido a mitad se reensambla y sale intacto', () => {
+    const colorizer = createLogColorizer({ enabled: true, pendingTimeoutMs: 5000 });
+    assert.strictEqual(colorizer.push(`${ESC}[3`), '');
+    const rest = colorizer.push(`2mok${ESC}[0m\n`);
+    assert.strictEqual(rest, `${ESC}[32mok${ESC}[0m\n`);
+    assert.strictEqual(colorizer.flush(), '');
+  });
+
+  it('IP partida a mitad se colorea en la linea completa', () => {
+    const colorizer = createLogColorizer({ enabled: true, pendingTimeoutMs: 5000 });
+    assert.strictEqual(colorizer.push('Last login: from 192.168.'), '');
+    const rest = colorizer.push('10.221\n');
+    assert.ok(rest.includes('192.168.10.221'));
+    assert.ok(rest.includes(`${ESC}[`));
+    assert.strictEqual(colorizer.flush(), '');
+  });
+
+  it('salida con SGR del servidor sale al instante sin recolorear', () => {
+    const colorizer = createLogColorizer({ enabled: true, pendingTimeoutMs: 5000 });
+    const colored = `${ESC}[32mok${ESC}[0m`;
+    assert.strictEqual(colorizer.push(colored), colored);
   });
 
   it('looksLikeTuiSnapshot detecta pantallas htop planas (translateToString)', () => {
