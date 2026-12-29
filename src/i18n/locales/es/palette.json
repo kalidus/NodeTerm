@@ -55,7 +55,8 @@
     "vaultLocked": "Desbloquea la caja fuerte para buscar contraseñas y notas",
     "quickPlaceholder": "Buscar conexiones…",
     "quickEmpty": "Sin resultados",
-    "quickHint": "Escribe para buscar"
+    "quickHint": "Escribe para buscar",
+    "quickClear": "Limpiar"
   },
   "dockHint": "Arrastra para reordenar. Clic derecho en un icono para quitarlo. Pinea un host desde Favoritos.",
   "stats": {

@@ -145,8 +145,8 @@ const SidebarQuickSearch = ({
             type="button"
             className="sidebar-quick-search-clear"
             onClick={() => setQuery('')}
-            title="Limpiar"
-            aria-label="Limpiar"
+            title={t('search.quickClear')}
+            aria-label={t('search.quickClear')}
           >
             <i className="pi pi-times" aria-hidden="true" />
           </button>

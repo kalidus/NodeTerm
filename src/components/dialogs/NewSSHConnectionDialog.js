@@ -110,7 +110,7 @@ export function NewSSHConnectionDialog({
           type="button"
           onClick={() => setShowIconSelector(true)}
           className="app-dialog-header-icon-btn"
-          title="Cambiar Icono"
+          title={t('ssh.changeIcon')}
         >
           {renderSSHDialogHeaderIconContent(currentIconPreset, themeSSHIcon)}
         </button>

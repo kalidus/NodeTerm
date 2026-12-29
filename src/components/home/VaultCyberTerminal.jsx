@@ -304,7 +304,7 @@ export function VaultCyberDetail({ entry }) {
     <div
       className="vault-cyber"
       role="region"
-      aria-label="Detalle del secreto"
+      aria-label={t('details.secretDetail')}
       style={{
         display: 'flex',
         flexDirection: 'column',

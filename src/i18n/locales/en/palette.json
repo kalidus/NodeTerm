@@ -55,7 +55,8 @@
     "vaultLocked": "Unlock the vault to search passwords and notes",
     "quickPlaceholder": "Search connections…",
     "quickEmpty": "No results",
-    "quickHint": "Type to search"
+    "quickHint": "Type to search",
+    "quickClear": "Clear"
   },
   "dockHint": "Drag to reorder. Right-click an icon to remove it. Pin a host from Favorites.",
   "stats": {

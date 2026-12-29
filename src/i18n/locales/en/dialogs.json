@@ -4,6 +4,7 @@
       "new": "New SSH Connection",
       "edit": "Edit SSH Connection"
     },
+    "changeIcon": "Change icon",
     "sections": {
       "connection": "Connection",
       "authentication": "Authentication",

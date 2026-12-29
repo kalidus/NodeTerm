@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from '../i18n/hooks/useTranslation';
 
 function exitMinimalMode() {
   try {
@@ -9,6 +10,8 @@ function exitMinimalMode() {
 }
 
 export default function MinimalModeExitButton({ isMinimalMode }) {
+  const { t } = useTranslation('home');
+  const { t: tCommon } = useTranslation('common');
   const [isHovered, setIsHovered] = useState(false);
   const [isPinned, setIsPinned] = useState(false);
 
@@ -25,9 +28,9 @@ export default function MinimalModeExitButton({ isMinimalMode }) {
       onMouseLeave={() => setIsHovered(false)}
     >
       <div className="minimal-mode-toolbar-bar">
-        <span className="minimal-mode-toolbar-badge" title="Modo minimalista activo">
+        <span className="minimal-mode-toolbar-badge" title={t('titleBar.minimalModeActive')}>
           <i className="pi pi-eye-slash" />
-          <span>Modo minimalista</span>
+          <span>{t('titleBar.minimalMode')}</span>
         </span>
 
         <span className="minimal-mode-toolbar-divider" aria-hidden="true" />
@@ -36,19 +39,19 @@ export default function MinimalModeExitButton({ isMinimalMode }) {
           type="button"
           className="minimal-mode-toolbar-btn"
           onClick={exitMinimalMode}
-          title="Salir del modo minimalista (Esc / Ctrl+Shift+M)"
-          aria-label="Salir del modo minimalista"
+          title={t('titleBar.minimalModeExitHint')}
+          aria-label={t('titleBar.minimalModeExit')}
         >
           <i className="pi pi-window-maximize" />
-          <span>Salir</span>
+          <span>{tCommon('appMenu.exit')}</span>
         </button>
 
         <button
           type="button"
           className={`minimal-mode-toolbar-btn minimal-mode-toolbar-btn-pin${isPinned ? ' is-active' : ''}`}
           onClick={() => setIsPinned((prev) => !prev)}
-          title={isPinned ? 'Desfijar barra' : 'Fijar barra siempre visible'}
-          aria-label={isPinned ? 'Desfijar barra' : 'Fijar barra'}
+          title={isPinned ? t('titleBar.minimalModeUnpin') : t('titleBar.minimalModePin')}
+          aria-label={isPinned ? t('titleBar.minimalModeUnpin') : t('titleBar.minimalModePin')}
           aria-pressed={isPinned}
         >
           <i className={isPinned ? 'pi pi-bookmark-fill' : 'pi pi-bookmark'} />
@@ -60,8 +63,8 @@ export default function MinimalModeExitButton({ isMinimalMode }) {
           type="button"
           className="minimal-mode-toolbar-handle"
           onClick={() => setIsPinned(true)}
-          title="Mostrar barra del modo minimalista"
-          aria-label="Mostrar barra del modo minimalista"
+          title={t('titleBar.minimalModeShowBar')}
+          aria-label={t('titleBar.minimalModeShowBar')}
         >
           <i className="pi pi-chevron-down" />
         </button>

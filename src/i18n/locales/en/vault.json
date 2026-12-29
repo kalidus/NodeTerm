@@ -242,6 +242,7 @@
     "content": "Content",
     "close": "Close",
     "title": "Details",
+    "secretDetail": "Secret detail",
     "removeFavorite": "Remove from favorites",
     "addFavorite": "Add to favorites"
   },
