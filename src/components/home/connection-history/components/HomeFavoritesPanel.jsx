@@ -1,6 +1,7 @@
 import React from 'react';
 import FilterBadge from '../../../FilterBadge';
 import { CyberConnectionList, usePanelBreakpoints } from './CyberConnectionList';
+import { useTranslation } from '../../../../i18n/hooks/useTranslation';
 
 export const HomeFavoritesPanel = ({
 	activeFavFilters = { protocols: [], groups: [], states: [] },
@@ -17,6 +18,7 @@ export const HomeFavoritesPanel = ({
 	onOpenFilter,
 	filterOpen = false
 }) => {
+	const { t } = useTranslation('home');
 	const activeCount = getActiveFilterCount ? getActiveFilterCount(activeFavFilters) : 0;
 	const { ref, className: breakpointClass } = usePanelBreakpoints();
 	const count = filteredFavorites.length;
@@ -66,8 +68,8 @@ export const HomeFavoritesPanel = ({
 			<CyberConnectionList
 				connections={filteredFavorites}
 				accent="#FFD700"
-				title={`FAVORITES // ${count.toString().padStart(2, '0')}`}
-				subtitle="ACCESOS FAVORITOS"
+				title={t('search.favoritesTitle', { count: count.toString().padStart(2, '0') })}
+				subtitle={t('search.favoriteAccess')}
 				headerRight={onOpenFilter ? (
 					<button
 						type="button"
@@ -76,13 +78,13 @@ export const HomeFavoritesPanel = ({
 							e.stopPropagation();
 							onOpenFilter(e);
 						}}
-						title={filterOpen ? 'Cerrar panel de filtros' : 'Filtrar favoritos'}
+						title={filterOpen ? t('search.closeFilters') : t('search.filterFavorites')}
 					>
 						<i className={`pi ${activeCount > 0 ? 'pi-filter-fill' : 'pi-filter'}`} />
 						{activeCount > 0 && <span>{activeCount}</span>}
 					</button>
 				) : null}
-				emptyMessage="// NO HAY CONEXIONES MARCADAS COMO FAVORITAS"
+				emptyMessage={t('search.noFavorites')}
 				activeIds={activeIds}
 				onConnect={onConnectToHistory}
 				onEdit={onEdit}

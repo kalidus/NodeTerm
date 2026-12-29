@@ -7,6 +7,7 @@ import Button from '../../ui/Button';
 import Badge from '../../ui/Badge';
 import Icon from '../../ui/Icon';
 import { findToolMetadata } from '../toolRegistry';
+import { useTranslation } from '../../../i18n/hooks/useTranslation';
 import { useSyncedJsonArray } from '../../../hooks/useSyncedJsonArray';
 import { useNetworkToolHistory } from '../../../hooks/useNetworkToolHistory';
 import {
@@ -59,22 +60,24 @@ const clampInt = (value, min, max, def) => {
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const STATUS_META = {
-  online: { variant: 'success', label: 'Activo' },
-  offline: { variant: 'danger', label: 'Inactivo' },
-  checking: { variant: 'accent', label: 'Verificando' }
+  online: { variant: 'success', key: 'common.active' },
+  offline: { variant: 'danger', key: 'common.inactive' },
+  checking: { variant: 'accent', key: 'wol.checking' }
 };
 
 const StatusBadge = ({ status }) => {
+  const { t } = useTranslation('tools');
   const meta = STATUS_META[status];
-  if (!meta) return <span className="nt-local-wol-muted">Sin verificar</span>;
+  if (!meta) return <span className="nt-local-wol-muted">{t('wol.unverified')}</span>;
   return (
     <span className={`nt-local-wol-status nt-local-wol-status--${status}`}>
-      <Badge variant={meta.variant} dot>{meta.label}</Badge>
+      <Badge variant={meta.variant} dot>{t(meta.key)}</Badge>
     </span>
   );
 };
 
 const WakeOnLanPanel = ({ isMobile = false }) => {
+  const { t } = useTranslation('tools');
   const tool = findToolMetadata('wake-on-lan');
   const history = useNetworkToolHistory('wake-on-lan');
   const run = useToolRun({ tool: 'wake-on-lan', channel: 'network-tools:wake-on-lan', history });
@@ -245,7 +248,7 @@ const WakeOnLanPanel = ({ isMobile = false }) => {
   const sendWol = async (params) => {
     const mac = String(params.mac ?? wolMac).trim();
     if (!mac) {
-      setLocalError('Por favor, introduce una dirección MAC.');
+      setLocalError(t('wol.needMac'));
       return;
     }
     const broadcast = String(params.broadcast ?? wolBroadcast).trim() || DEFAULT_BROADCAST;
@@ -270,9 +273,9 @@ const WakeOnLanPanel = ({ isMobile = false }) => {
     const response = await run.execute(payload, {
       target: name === mac ? mac : `${name} (${mac})`,
       historyParams: { mac, broadcast, port: sendPort, ip, repeat: sendRepeat, interfaceAddress: sendIface },
-      summary: () => `Puerto ${sendPort}${sendRepeat > 1 ? ` · ×${sendRepeat}` : ''} · ${broadcast}`,
+      summary: () => `${t('wol.portSummary', { port: sendPort })}${sendRepeat > 1 ? ` · ×${sendRepeat}` : ''} · ${broadcast}`,
       isError: (r) => !r || r.success === false,
-      errorMessage: (r) => r?.error || 'No se pudo enviar el magic packet'
+      errorMessage: (r) => r?.error || t('wol.sendFailed')
     });
 
     if (response) {
@@ -301,11 +304,11 @@ const WakeOnLanPanel = ({ isMobile = false }) => {
   const handleSaveDevice = () => {
     const name = saveName.trim();
     if (!name) {
-      setLocalError('Introduce un nombre para el equipo.');
+      setLocalError(t('wol.needName'));
       return;
     }
     if (!isValidMac(wolMac)) {
-      setLocalError('Formato de MAC inválido. Use XX:XX:XX:XX:XX:XX');
+      setLocalError(t('wol.badMac'));
       setSaving(false);
       return;
     }
@@ -326,7 +329,7 @@ const WakeOnLanPanel = ({ isMobile = false }) => {
     setLocalError(null);
     setSaving(false);
     setSaveName('');
-    setNotice({ tone: 'success', text: `Equipo «${name}» guardado.` });
+    setNotice({ tone: 'success', text: t('wol.saved', { name }) });
   };
 
   // Cargar un dispositivo guardado en el formulario
@@ -352,7 +355,7 @@ const WakeOnLanPanel = ({ isMobile = false }) => {
   const handleExport = () => {
     const stamp = new Date().toISOString().slice(0, 10).replace(/-/g, '');
     downloadText(`nodeterm-wol-equipos-${stamp}.json`, JSON.stringify(wolDevices, null, 2), 'application/json;charset=utf-8');
-    setNotice({ tone: 'success', text: `${wolDevices.length} equipos exportados.` });
+    setNotice({ tone: 'success', text: t('wol.exported', { count: wolDevices.length }) });
   };
 
   const handleImportFile = async (event) => {
@@ -362,7 +365,7 @@ const WakeOnLanPanel = ({ isMobile = false }) => {
     try {
       const parsed = JSON.parse(await file.text());
       const list = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.devices) ? parsed.devices : null);
-      if (!list) throw new Error('el fichero no contiene una lista de equipos');
+      if (!list) throw new Error(t('wol.notList'));
 
       const valid = [];
       let skipped = 0;
@@ -380,7 +383,7 @@ const WakeOnLanPanel = ({ isMobile = false }) => {
           skipped += 1;
         }
       });
-      if (!valid.length) throw new Error('no hay ningún equipo con una MAC válida');
+      if (!valid.length) throw new Error(t('wol.noValidMac'));
 
       let updated = 0;
       let added = 0;
@@ -398,10 +401,10 @@ const WakeOnLanPanel = ({ isMobile = false }) => {
       setWolDevices(merged);
       setNotice({
         tone: skipped ? 'warning' : 'success',
-        text: `Importados: ${added} nuevos, ${updated} actualizados${skipped ? `, ${skipped} omitidos (MAC inválida)` : ''}.`
+        text: t('wol.imported', { added, updated, skipped: skipped ? t('wol.skipped', { count: skipped }) : '' })
       });
     } catch (err) {
-      setNotice({ tone: 'danger', text: `No se pudo importar el fichero: ${err.message || 'JSON inválido'}.` });
+      setNotice({ tone: 'danger', text: t('wol.importFailed', { error: err.message || t('wol.invalidJson') }) });
     }
   };
 
@@ -415,10 +418,10 @@ const WakeOnLanPanel = ({ isMobile = false }) => {
   };
 
   // --- Opciones de interfaz ------------------------------------------------------------
-  const interfaceOptions = [{ label: 'Automático (todas las interfaces)', value: 'auto' }];
+  const interfaceOptions = [{ label: t('wol.autoIfaces'), value: 'auto' }];
   interfaces.forEach((i) => interfaceOptions.push({ label: `${i.name} · ${i.address}`, value: i.address }));
   if (interfaceAddress && !interfaces.some((i) => i.address === interfaceAddress)) {
-    interfaceOptions.push({ label: `${interfaceAddress} (no disponible)`, value: interfaceAddress });
+    interfaceOptions.push({ label: t('wol.unavailable', { address: interfaceAddress }), value: interfaceAddress });
   }
   const selectedInterface = interfaces.find((i) => i.address === interfaceAddress);
   const interfaceBroadcast = selectedInterface?.cidr ? broadcastOfCidr(selectedInterface.cidr) : null;
@@ -427,20 +430,20 @@ const WakeOnLanPanel = ({ isMobile = false }) => {
   const query = saving ? (
     <ToolQueryBar
       onRun={handleSaveDevice}
-      runLabel="Guardar"
+      runLabel={t('kit.save')}
       runIcon="Check"
-      extra={<Button icon="X" variant="ghost" onClick={() => { setSaving(false); setLocalError(null); }}>Cancelar</Button>}
+      extra={<Button icon="X" variant="ghost" onClick={() => { setSaving(false); setLocalError(null); }}>{t('kit.cancel')}</Button>}
     >
-      <ToolField label="Nombre del equipo" grow hint={`MAC: ${wolMac.trim()}`}>
-        <ToolInput value={saveName} onChange={setSaveName} placeholder="Ej: Servidor NAS" autoFocus />
+      <ToolField label={t('wol.deviceName')} grow hint={`MAC: ${wolMac.trim()}`}>
+        <ToolInput value={saveName} onChange={setSaveName} placeholder={t('wol.namePh')} autoFocus />
       </ToolField>
     </ToolQueryBar>
   ) : (
     <ToolQueryBar
       onRun={executeWol}
       running={run.running}
-      runLabel="Despertar"
-      runningLabel="Enviando…"
+      runLabel={t('wol.wake')}
+      runningLabel={t('wol.sending')}
       runIcon="Power"
       extra={(
         <Button
@@ -449,11 +452,11 @@ const WakeOnLanPanel = ({ isMobile = false }) => {
           disabled={run.running || !wolMac.trim()}
           onClick={() => { setSaveName(''); setLocalError(null); setSaving(true); }}
         >
-          Guardar
+          {t('kit.save')}
         </Button>
       )}
     >
-      <ToolField label="MAC" grow>
+      <ToolField label={t('common.mac')} grow>
         <ToolInput
           mono
           value={wolMac}
@@ -462,10 +465,10 @@ const WakeOnLanPanel = ({ isMobile = false }) => {
           autoFocus
         />
       </ToolField>
-      <ToolField label="Broadcast" width="160px">
+      <ToolField label={t('wol.broadcast')} width="160px">
         <ToolInput mono value={wolBroadcast} onChange={setWolBroadcast} placeholder={DEFAULT_BROADCAST} />
       </ToolField>
-      <ToolField label="IP (opcional)" width="150px" hint="Para comprobar el arranque">
+      <ToolField label={t('wol.ipOptional')} width="150px" hint={t('wol.ipHint')}>
         <ToolInput mono value={wolIp} onChange={setWolIp} placeholder="192.168.1.50" />
       </ToolField>
     </ToolQueryBar>
@@ -473,7 +476,7 @@ const WakeOnLanPanel = ({ isMobile = false }) => {
 
   const advanced = (
     <ToolAdvanced toolId="wake-on-lan" changed={changed} onReset={() => { reset(); setCustomPort(false); }}>
-      <ToolField label="Puerto UDP">
+      <ToolField label={t('wol.udpPort')}>
         <ToolSelect
           value={customPort ? 'custom' : port}
           onChange={(v) => {
@@ -485,21 +488,21 @@ const WakeOnLanPanel = ({ isMobile = false }) => {
             }
           }}
           options={[
-            { label: '9 (Discard, habitual)', value: 9 },
-            { label: '7 (Echo)', value: 7 },
-            { label: 'Personalizado…', value: 'custom' }
+            { label: t('wol.port9'), value: 9 },
+            { label: t('wol.port7'), value: 7 },
+            { label: t('common.customEllipsis'), value: 'custom' }
           ]}
         />
       </ToolField>
       {customPort ? (
-        <ToolField label="Puerto personalizado" hint="1 - 65535">
+        <ToolField label={t('wol.customPort')} hint="1 - 65535">
           <ToolNumber value={options.port} onChange={(v) => set('port', v)} min={1} max={65535} />
         </ToolField>
       ) : null}
-      <ToolField label="Repetir envío" hint="1-10 paquetes (pausa de 100 ms)">
+      <ToolField label={t('wol.repeat')} hint={t('wol.repeatHint')}>
         <ToolNumber value={options.repeat} onChange={(v) => set('repeat', v)} min={1} max={10} />
       </ToolField>
-      <ToolField label="Interfaz de salida">
+      <ToolField label={t('wol.outIface')}>
         <ToolSelect
           value={options.interfaceAddress || 'auto'}
           onChange={(v) => set('interfaceAddress', v)}
@@ -508,16 +511,16 @@ const WakeOnLanPanel = ({ isMobile = false }) => {
       </ToolField>
       {interfaceBroadcast ? (
         <div className="nt-adv__full nt-local-wol-inline">
-          <span className="nt-local-wol-muted">Broadcast de la subred de esta interfaz:</span>
+          <span className="nt-local-wol-muted">{t('wol.broadcastHint')}</span>
           <code>{interfaceBroadcast}</code>
-          <Button size="sm" variant="ghost" onClick={() => setWolBroadcast(interfaceBroadcast)}>Usar</Button>
+          <Button size="sm" variant="ghost" onClick={() => setWolBroadcast(interfaceBroadcast)}>{t('wol.use')}</Button>
         </div>
       ) : null}
       <ToolSwitch
         checked={options.verify}
         onChange={(v) => set('verify', v)}
-        label="Comprobar que el equipo despierta"
-        hint="Ping cada 3 s hasta 60 s tras enviar"
+        label={t('wol.verify')}
+        hint={t('wol.verifyHint')}
       />
     </ToolAdvanced>
   );
@@ -530,18 +533,18 @@ const WakeOnLanPanel = ({ isMobile = false }) => {
         <ToolResultHead
           icon="CircleCheck"
           tone="success"
-          title="Magic Packet enviado"
+          title={t('wol.sentTitle')}
           badges={[{ label: name, tone: 'accent' }]}
           meta={run.duration ? formatDuration(run.duration) : null}
         />
         <ToolKeyValue
           rows={[
-            { label: 'MAC', value: response.mac || payload.mac, mono: true, copy: true },
-            { label: 'Broadcast', value: response.broadcast || payload.broadcast, mono: true, copy: true },
-            { label: 'Puerto', value: response.port || payload.port, mono: true },
-            { label: 'Envíos', value: payload.repeat || 1, mono: true },
-            { label: 'Interfaz de salida', value: payload.interfaceAddress || 'Automático', mono: true },
-            { label: 'Detalle', value: response.message, hide: !response.message }
+            { label: t('common.mac'), value: response.mac || payload.mac, mono: true, copy: true },
+            { label: t('wol.broadcast'), value: response.broadcast || payload.broadcast, mono: true, copy: true },
+            { label: t('common.port'), value: response.port || payload.port, mono: true },
+            { label: t('wol.sends'), value: payload.repeat || 1, mono: true },
+            { label: t('wol.outIface'), value: payload.interfaceAddress || t('common.auto'), mono: true },
+            { label: t('common.detail'), value: response.message, hide: !response.message }
           ]}
         />
       </>
@@ -556,32 +559,32 @@ const WakeOnLanPanel = ({ isMobile = false }) => {
         icon: 'LoaderCircle',
         spin: true,
         tone: 'accent',
-        title: 'Despertando…',
-        detail: `${verify.ip ? `Sondeando ${verify.ip}` : 'Resolviendo la IP por ARP'} · ${seconds} s / ${VERIFY_MAX_MS / 1000} s`
+        title: t('wol.waking'),
+        detail: t('wol.verifyClock', { status: verify.ip ? t('wol.probing', { ip: verify.ip }) : t('wol.resolvingArp'), seconds, max: VERIFY_MAX_MS / 1000 })
       },
       online: {
         icon: 'CircleCheck',
         tone: 'success',
-        title: 'En línea',
-        detail: `${verify.name} responde a ping en ${verify.ip} (${seconds} s tras el envío).`
+        title: t('wol.online'),
+        detail: t('wol.onlineDetail', { name: verify.name, ip: verify.ip, seconds })
       },
       timeout: {
         icon: 'CircleX',
         tone: 'warning',
-        title: 'Sin respuesta',
-        detail: `${verify.ip} no respondió en ${VERIFY_MAX_MS / 1000} s. Revisa que WoL esté activado en BIOS/NIC y el broadcast/puerto.`
+        title: t('common.noResponse'),
+        detail: t('wol.noReply', { ip: verify.ip, seconds: VERIFY_MAX_MS / 1000 })
       },
       noip: {
         icon: 'CircleAlert',
         tone: 'warning',
-        title: 'Sin respuesta',
-        detail: 'No se pudo determinar la IP del equipo (ARP). Indica su IP en el formulario para poder comprobarlo.'
+        title: t('common.noResponse'),
+        detail: t('wol.noArp')
       },
       stopped: {
         icon: 'Ban',
         tone: 'muted',
-        title: 'Comprobación detenida',
-        detail: 'Has cancelado el sondeo del equipo.'
+        title: t('wol.checkStopped'),
+        detail: t('wol.checkCancelled')
       }
     };
     const meta = META[verify.state];
@@ -593,7 +596,7 @@ const WakeOnLanPanel = ({ isMobile = false }) => {
           <span className="nt-local-wol-muted">{meta.detail}</span>
         </div>
         {verify.state === 'waking' ? (
-          <Button variant="danger" size="sm" icon="Square" onClick={stopVerify}>Detener</Button>
+          <Button variant="danger" size="sm" icon="Square" onClick={stopVerify}>{t('kit.stop')}</Button>
         ) : null}
       </ToolCard>
     );
@@ -604,38 +607,38 @@ const WakeOnLanPanel = ({ isMobile = false }) => {
       <div className="nt-local-wol-device__head">
         <Icon name="Monitor" size={15} className="nt-tone--accent" />
         <span className="nt-local-wol-device__name" title={device.name}>{device.name}</span>
-        <Button variant="ghost" size="sm" iconOnly icon="Pencil" title="Cargar en el formulario" onClick={() => handleLoadDevice(device)} />
-        <Button variant="ghost" size="sm" iconOnly icon="Trash2" title="Eliminar" onClick={() => handleDeleteDevice(device.mac)} />
+        <Button variant="ghost" size="sm" iconOnly icon="Pencil" title={t('wol.loadForm')} onClick={() => handleLoadDevice(device)} />
+        <Button variant="ghost" size="sm" iconOnly icon="Trash2" title={t('common.delete')} onClick={() => handleDeleteDevice(device.mac)} />
       </div>
       <div className="nt-local-wol-device__status">
-        <span className="nt-local-wol-muted">Estado</span>
+        <span className="nt-local-wol-muted">{t('common.status')}</span>
         <StatusBadge status={deviceStatuses[device.mac]} />
       </div>
       <dl className="nt-local-wol-meta">
         <div className="nt-local-wol-meta__row">
-          <dt>MAC</dt>
+          <dt>{t('common.mac')}</dt>
           <dd>
             <span>{device.mac}</span>
-            <CopyButton text={device.mac} title="Copiar MAC" />
+            <CopyButton text={device.mac} title={t('wol.copyMac')} />
           </dd>
         </div>
         {device.ip ? (
           <div className="nt-local-wol-meta__row">
-            <dt>IP/Host</dt>
+            <dt>{t('wol.ipHost')}</dt>
             <dd><span>{device.ip}</span></dd>
           </div>
         ) : null}
         <div className="nt-local-wol-meta__row">
-          <dt>Broadcast</dt>
+          <dt>{t('wol.broadcast')}</dt>
           <dd><span>{device.broadcast || DEFAULT_BROADCAST}</span></dd>
         </div>
         <div className="nt-local-wol-meta__row">
-          <dt>Puerto</dt>
+          <dt>{t('common.port')}</dt>
           <dd><span>{device.port || 9}</span></dd>
         </div>
       </dl>
       <Button variant="secondary" icon="Power" disabled={run.running} onClick={() => handleQuickWake(device)}>
-        Despertar
+        {t('wol.wake')}
       </Button>
     </div>
   );
@@ -683,16 +686,16 @@ const WakeOnLanPanel = ({ isMobile = false }) => {
       {verify ? renderVerify() : null}
 
       <ToolSection
-        title="Equipos guardados"
+        title={t('wol.savedDevices')}
         actions={(
           <>
             <Badge variant="accent">{wolDevices.length}</Badge>
-            <Button variant="ghost" size="sm" iconOnly icon="RefreshCw" title="Refrescar estados" onClick={checkAllDevicesStatus} disabled={wolDevices.length === 0} />
-            <Button variant="ghost" size="sm" icon="Upload" title="Importar equipos desde un fichero JSON" onClick={() => fileInputRef.current && fileInputRef.current.click()}>
-              Importar
+            <Button variant="ghost" size="sm" iconOnly icon="RefreshCw" title={t('wol.refreshStatus')} onClick={checkAllDevicesStatus} disabled={wolDevices.length === 0} />
+            <Button variant="ghost" size="sm" icon="Upload" title={t('wol.importJson')} onClick={() => fileInputRef.current && fileInputRef.current.click()}>
+              {t('wol.import')}
             </Button>
-            <Button variant="ghost" size="sm" icon="Download" title="Exportar equipos a JSON" onClick={handleExport} disabled={wolDevices.length === 0}>
-              Exportar
+            <Button variant="ghost" size="sm" icon="Download" title={t('wol.exportJson')} onClick={handleExport} disabled={wolDevices.length === 0}>
+              {t('wol.export')}
             </Button>
             <input
               ref={fileInputRef}
@@ -707,8 +710,8 @@ const WakeOnLanPanel = ({ isMobile = false }) => {
         {wolDevices.length === 0 ? (
           <ToolEmpty
             icon="Server"
-            title="No hay equipos guardados"
-            description='Introduce una MAC, IP y broadcast arriba y pulsa "Guardar" para conservarlos, o importa una lista JSON.'
+            title={t('wol.emptyTitle')}
+            description={t('wol.emptyDesc')}
           />
         ) : (
           <div className="nt-item-grid">

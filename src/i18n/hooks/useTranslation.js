@@ -13,10 +13,10 @@ export function useTranslation(namespace = null) {
   // Inicializar con un valor seguro
   const getInitialLocale = () => {
     try {
-      return i18n?.getLocale?.() || 'es';
+      return i18n?.getLocale?.() || 'en';
     } catch (error) {
       console.warn('[useTranslation] Error obteniendo locale inicial:', error);
-      return 'es';
+      return 'en';
     }
   };
   
@@ -31,9 +31,8 @@ export function useTranslation(namespace = null) {
     try {
       const unsubscribe = i18n.subscribe((newLocale) => {
         if (mountedRef.current) {
-          console.log(`[useTranslation] Locale cambió a: ${newLocale}`);
           setLocaleState(newLocale);
-          forceUpdate(n => n + 1); // Forzar re-render
+          forceUpdate(n => n + 1);
         }
       });
 
@@ -54,18 +53,21 @@ export function useTranslation(namespace = null) {
    * @param {string} key - Clave de traducción
    * @param {object} params - Parámetros para interpolación
    */
-  const t = useCallback((key, params = {}) => {
+  const t = useCallback((key, paramsOrFallback = {}, maybeParams) => {
     try {
-      // Si hay namespace, prefijarlo a la clave
       const fullKey = namespace ? `${namespace}.${key}` : key;
       if (!i18n || typeof i18n.t !== 'function') {
         console.warn('[useTranslation] i18n no está disponible, devolviendo clave');
-        return key;
+        return typeof paramsOrFallback === 'string' ? paramsOrFallback : key;
       }
-      return i18n.t(fullKey, params);
+      const fallback = typeof paramsOrFallback === 'string' ? paramsOrFallback : null;
+      const params = fallback ? (maybeParams || {}) : (paramsOrFallback || {});
+      const value = i18n.t(fullKey, params);
+      if (fallback && (!value || value === fullKey || value === key)) return fallback;
+      return value;
     } catch (error) {
       console.error('[useTranslation] Error en traducción:', error, 'key:', key);
-      return key;
+      return typeof paramsOrFallback === 'string' ? paramsOrFallback : key;
     }
   }, [namespace, locale]); // locale en deps para recalcular t cuando cambie
 

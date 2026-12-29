@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { useTranslation } from '../../i18n/hooks/useTranslation';
 import Button from '../ui/Button';
 import EmptyState from '../ui/EmptyState';
 import { ToolInput, ToolTextarea, ToolAlert, ToolSwitch } from '../network-tools/kit';
@@ -11,6 +12,7 @@ import { FxField, FxSelect } from './FxControls';
 // ---------------------------------------------------------------------------
 
 export const AiPanel = ({ caseId, aiSummary, onSummary }) => {
+  const { t } = useTranslation('tools');
   const [settings, setSettings] = useState(null);
   const [apiKey, setApiKey] = useState('');
   const [prompt, setPrompt] = useState('');
@@ -30,7 +32,7 @@ export const AiPanel = ({ caseId, aiSummary, onSummary }) => {
       const res = await invoke('forensics:ai-save-settings', { settings: payload });
       setSettings(res.settings);
       setApiKey('');
-      notify('success', 'IA', 'Configuración guardada');
+      notify('success', t('forensics.aiNotify'), t('forensics.aiSaved'));
     } catch (e) { setError(e.message); }
   };
 
@@ -63,74 +65,74 @@ export const AiPanel = ({ caseId, aiSummary, onSummary }) => {
   const copyPrompt = async () => {
     try {
       await navigator.clipboard.writeText(prompt);
-      notify('success', 'IA', 'Prompt copiado al portapapeles');
-    } catch (_) { notify('warn', 'IA', 'No se pudo copiar'); }
+      notify('success', t('forensics.aiNotify'), t('forensics.promptCopied'));
+    } catch (_) { notify('warn', t('forensics.aiNotify'), t('forensics.copyFailed')); }
   };
 
-  if (!settings) return <div className="fx-muted">Cargando...</div>;
+  if (!settings) return <div className="fx-muted">{t('forensics.loading')}</div>;
   const set = (k, v) => setSettings((s) => ({ ...s, [k]: v }));
 
   return (
     <div>
       <div className="nt-card fx-card">
-        <h4 className="fx-card-title">Endpoint compatible con la API de OpenAI</h4>
+        <h4 className="fx-card-title">{t('forensics.aiEndpoint')}</h4>
         <p className="fx-muted" style={{ marginTop: 0 }}>
-          Ollama, LM Studio, AnythingLLM, LiteLLM u OpenAI. Los datos se envían <b>siempre redactados</b> (sin contraseñas, tokens ni claves) y solo tras tu confirmación.
+          {t('forensics.aiHint')}
         </p>
         <div className="fx-grid">
-          <FxField label="URL base">
+          <FxField label={t('forensics.baseUrl')}>
             <ToolInput value={settings.baseUrl || ''} onChange={(v) => set('baseUrl', v)} placeholder="http://localhost:11434/v1" />
           </FxField>
-          <FxField label="Modelo">
+          <FxField label={t('forensics.model')}>
             <ToolInput value={settings.model || ''} onChange={(v) => set('model', v)} placeholder="llama3.1, gpt-4o-mini..." />
           </FxField>
-          <FxField label={`API key ${settings.hasApiKey ? '(guardada, cifrada)' : '(opcional)'}`}>
+          <FxField label={settings.hasApiKey ? t('forensics.apiKeySaved') : t('forensics.apiKeyOptional')}>
             <ToolInput type="password" value={apiKey} onChange={setApiKey} placeholder={settings.hasApiKey ? '••••••••' : ''} autoComplete="off" />
           </FxField>
-          <FxField label="Máx. caracteres del prompt">
+          <FxField label={t('forensics.maxPrompt')}>
             <ToolInput type="number" value={settings.maxPromptChars || 24000} onChange={(v) => set('maxPromptChars', Number(v))} />
           </FxField>
         </div>
         <div className="fx-row" style={{ marginTop: 8 }}>
-          <Button variant="primary" size="sm" icon="Save" onClick={save}>Guardar configuración</Button>
-          {settings.hasApiKey && <Button variant="danger" size="sm" icon="Trash2" onClick={clearKey}>Borrar API key</Button>}
+          <Button variant="primary" size="sm" icon="Save" onClick={save}>{t('forensics.saveSettings')}</Button>
+          {settings.hasApiKey && <Button variant="danger" size="sm" icon="Trash2" onClick={clearKey}>{t('forensics.clearKey')}</Button>}
         </div>
       </div>
 
       {error && <ToolAlert tone="danger">{error}</ToolAlert>}
 
       <div className="nt-card fx-card">
-        <h4 className="fx-card-title">Resumen del caso</h4>
+        <h4 className="fx-card-title">{t('forensics.caseSummary')}</h4>
         <div className="fx-row">
-          <Button size="sm" icon="Eye" onClick={loadPrompt}>Previsualizar datos a enviar</Button>
-          {prompt && <Button size="sm" icon="Copy" onClick={copyPrompt}>Copiar prompt</Button>}
+          <Button size="sm" icon="Eye" onClick={loadPrompt}>{t('forensics.previewSend')}</Button>
+          {prompt && <Button size="sm" icon="Copy" onClick={copyPrompt}>{t('forensics.copyPrompt')}</Button>}
         </div>
         {prompt && (
           <>
             <pre className="nt-code fx-pre" style={{ maxHeight: 280, marginTop: 8 }}>{prompt}</pre>
             <p className="fx-muted" style={{ margin: '4px 0' }}>
-              Puedes copiar este prompt y usarlo con cualquier asistente (chat, MCP). {prompt.length} caracteres.
+              {t('forensics.promptHint', { count: prompt.length })}
             </p>
             <div style={{ margin: '6px 0' }}>
               <ToolSwitch
                 checked={confirm}
                 onChange={setConfirm}
-                label={`He revisado los datos y autorizo enviarlos a ${settings.baseUrl}`}
+                label={t('forensics.authorizeSend', { url: settings.baseUrl })}
               />
             </div>
-            <Button variant="primary" size="sm" icon="Sparkles" disabled={!confirm || !settings.model} loading={busy} onClick={send}>Generar resumen con IA</Button>
-            {!settings.model && <span className="fx-muted" style={{ marginLeft: 8 }}>Indica un modelo.</span>}
+            <Button variant="primary" size="sm" icon="Sparkles" disabled={!confirm || !settings.model} loading={busy} onClick={send}>{t('forensics.generateAi')}</Button>
+            {!settings.model && <span className="fx-muted" style={{ marginLeft: 8 }}>{t('forensics.needModel')}</span>}
           </>
         )}
       </div>
 
       {aiSummary && (
         <div className="nt-card fx-card">
-          <h4 className="fx-card-title">Resumen generado</h4>
+          <h4 className="fx-card-title">{t('forensics.generated')}</h4>
           <div className="fx-muted" style={{ marginBottom: 6 }}>
-            {formatDate(aiSummary.generatedAt)} · modelo {aiSummary.model} · {aiSummary.endpoint}
+            {t('forensics.aiMeta', { date: formatDate(aiSummary.generatedAt), model: aiSummary.model, endpoint: aiSummary.endpoint })}
           </div>
-          <ToolAlert tone="warning">Contenido generado por IA: verifícalo antes de actuar. No sustituye al análisis forense.</ToolAlert>
+          <ToolAlert tone="warning">{t('forensics.aiWarning')}</ToolAlert>
           <div className="fx-ai-text">{aiSummary.text}</div>
         </div>
       )}
@@ -142,17 +144,18 @@ export const AiPanel = ({ caseId, aiSummary, onSummary }) => {
 // IOCs
 // ---------------------------------------------------------------------------
 
-const IOC_FIELDS = [
-  { key: 'ips', label: 'IPs / CIDR', placeholder: '203.0.113.7' },
-  { key: 'domains', label: 'Dominios', placeholder: 'evil.example.com' },
-  { key: 'hashes', label: 'Hashes (MD5/SHA1/SHA256)', placeholder: 'e3b0c442...' },
-  { key: 'strings', label: 'Cadenas / rutas', placeholder: '/tmp/.x/miner' }
-];
-
 export const IocsPanel = ({ onChanged }) => {
+  const { t } = useTranslation('tools');
   const [iocs, setIocs] = useState(null);
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
+
+  const IOC_FIELDS = [
+    { key: 'ips', label: t('forensics.iocIps'), placeholder: '203.0.113.7' },
+    { key: 'domains', label: t('forensics.iocDomains'), placeholder: 'evil.example.com' },
+    { key: 'hashes', label: t('forensics.iocHashes'), placeholder: 'e3b0c442...' },
+    { key: 'strings', label: t('forensics.iocStrings'), placeholder: '/tmp/.x/miner' }
+  ];
 
   useEffect(() => {
     invoke('forensics:get-iocs').then((r) => setIocs(r.iocs)).catch((e) => setError(e.message));
@@ -167,7 +170,7 @@ export const IocsPanel = ({ onChanged }) => {
     try {
       const res = await invoke('forensics:save-iocs', { iocs });
       setIocs(res.iocs);
-      notify('success', 'IOCs', 'Lista guardada. Usa "Re-analizar" para aplicarla al caso actual.');
+      notify('success', t('forensics.tab.iocs'), t('forensics.iocSaved'));
       onChanged && onChanged();
     } catch (e) { setError(e.message); } finally { setBusy(false); }
   };
@@ -178,15 +181,15 @@ export const IocsPanel = ({ onChanged }) => {
       const res = await invoke('forensics:import-iocs');
       if (res.canceled) return;
       setIocs(res.iocs);
-      notify('success', 'IOCs', `${res.imported} indicadores importados`);
+      notify('success', t('forensics.tab.iocs'), t('forensics.iocImported', { count: res.imported }));
     } catch (e) { setError(e.message); }
   };
 
-  if (!iocs) return <div className="fx-muted">Cargando...</div>;
+  if (!iocs) return <div className="fx-muted">{t('forensics.loading')}</div>;
   return (
     <div>
       <p className="fx-muted" style={{ marginTop: 0 }}>
-        Un indicador por línea. Se buscan en todos los artefactos recolectados. Puedes importar ficheros JSON, CSV o TXT.
+        {t('forensics.iocHint')}
       </p>
       {error && <ToolAlert tone="danger">{error}</ToolAlert>}
       <div className="fx-grid">
@@ -197,8 +200,8 @@ export const IocsPanel = ({ onChanged }) => {
         ))}
       </div>
       <div className="fx-row" style={{ marginTop: 10 }}>
-        <Button variant="primary" size="sm" icon="Save" loading={busy} onClick={save}>Guardar</Button>
-        <Button size="sm" icon="Upload" onClick={importFile}>Importar fichero...</Button>
+        <Button variant="primary" size="sm" icon="Save" loading={busy} onClick={save}>{t('kit.save')}</Button>
+        <Button size="sm" icon="Upload" onClick={importFile}>{t('forensics.importFile')}</Button>
       </div>
     </div>
   );
@@ -209,6 +212,7 @@ export const IocsPanel = ({ onChanged }) => {
 // ---------------------------------------------------------------------------
 
 export const UploadToolsPanel = ({ target, platform, caseId, onFinished, running, setRunning }) => {
+  const { t } = useTranslation('tools');
   const [tools, setTools] = useState([]);
   const [toolId, setToolId] = useState(null);
   const [file, setFile] = useState(null);
@@ -231,8 +235,8 @@ export const UploadToolsPanel = ({ target, platform, caseId, onFinished, running
   }, []);
 
   const effPlatform = platform === 'windows' ? 'windows' : 'linux';
-  const available = tools.filter((t) => t.platforms.includes(effPlatform));
-  const tool = tools.find((t) => t.id === toolId);
+  const available = tools.filter((item) => item.platforms.includes(effPlatform));
+  const tool = tools.find((item) => item.id === toolId);
   const sshOk = target && (target.kind === 'ssh-session' || target.kind === 'ssh-direct');
   const hashMatches = file && expected.trim().toLowerCase() === file.sha256;
 
@@ -258,7 +262,7 @@ export const UploadToolsPanel = ({ target, platform, caseId, onFinished, running
         expectedSha256: expected.trim().toLowerCase(),
         confirmModify: true
       });
-      notify('success', 'Herramienta', 'Ejecución completada');
+      notify('success', t('forensics.toolNotify'), t('forensics.uploadDone'));
       setFile(null);
       setExpected('');
       setConfirm(false);
@@ -268,39 +272,38 @@ export const UploadToolsPanel = ({ target, platform, caseId, onFinished, running
 
   return (
     <div>
-      <ToolAlert tone="warning" title="Este modo modifica el host objetivo.">
-        Copia un binario a un directorio temporal, lo ejecuta y lo elimina al terminar.
-        Usa únicamente herramientas descargadas de su fuente oficial y verifica su hash. Quedará registrado en la cadena de custodia.
+      <ToolAlert tone="warning" title={t('forensics.uploadWarn')}>
+        {t('forensics.uploadWarnBody')}
       </ToolAlert>
-      {!sshOk && <ToolAlert tone="danger">Selecciona un objetivo SSH (sesión abierta o conexión manual) en "Nuevo análisis" para usar este modo.</ToolAlert>}
+      {!sshOk && <ToolAlert tone="danger">{t('forensics.uploadNeedSsh')}</ToolAlert>}
       {error && <ToolAlert tone="danger">{error}</ToolAlert>}
       <div className="fx-grid" style={{ marginTop: 10 }}>
-        <FxField label={`Herramienta (${effPlatform === 'windows' ? 'Windows' : 'Linux'})`}>
-          <FxSelect value={toolId} options={available.map((t) => ({ label: t.label, value: t.id }))} onChange={setToolId} placeholder="Elige una herramienta" />
+        <FxField label={t('forensics.toolFor', { platform: effPlatform === 'windows' ? 'Windows' : 'Linux' })}>
+          <FxSelect value={toolId} options={available.map((item) => ({ label: item.label, value: item.id }))} onChange={setToolId} placeholder={t('forensics.pickTool')} />
         </FxField>
-        <FxField label="Fichero local">
+        <FxField label={t('forensics.localFile')}>
           <div className="fx-row">
-            <Button size="sm" icon="FolderOpen" onClick={pick}>Seleccionar...</Button>
+            <Button size="sm" icon="FolderOpen" onClick={pick}>{t('forensics.selectFile')}</Button>
             {file && <span className="fx-mono">{file.path.split(/[\\/]/).pop()} · {formatBytes(file.size)}</span>}
           </div>
         </FxField>
       </div>
       {tool && (
         <p className="fx-muted">
-          {tool.description} · Fichero esperado: <span className="fx-mono">{tool.fileHint}</span> ·{' '}
-          <a href={tool.homepage} target="_blank" rel="noreferrer">sitio oficial</a>
+          {tool.description} · {t('forensics.expectedFile')} <span className="fx-mono">{tool.fileHint}</span> ·{' '}
+          <a href={tool.homepage} target="_blank" rel="noreferrer">{t('forensics.officialSite')}</a>
         </p>
       )}
       {file && (
         <div className="fx-hash-block">
-          <FxField label="SHA-256 calculado del fichero">
+          <FxField label={t('forensics.shaComputed')}>
             <div className="fx-mono nt-code fx-hash">{file.sha256}</div>
           </FxField>
-          <FxField label="SHA-256 esperado (cópialo de la página oficial)">
-            <ToolInput mono value={expected} onChange={setExpected} placeholder="64 caracteres hexadecimales" />
+          <FxField label={t('forensics.shaExpected')}>
+            <ToolInput mono value={expected} onChange={setExpected} placeholder={t('forensics.shaPh')} />
             {expected.trim() && (
               <span className={hashMatches ? 'nt-tone--success' : 'nt-tone--danger'}>
-                {hashMatches ? 'Coincide' : 'No coincide'}
+                {hashMatches ? t('forensics.hashMatch') : t('forensics.hashMismatch')}
               </span>
             )}
           </FxField>
@@ -310,11 +313,11 @@ export const UploadToolsPanel = ({ target, platform, caseId, onFinished, running
         <ToolSwitch
           checked={confirm}
           onChange={setConfirm}
-          label="Entiendo que se modificará el host y acepto ejecutar esta herramienta"
+          label={t('forensics.uploadConfirm')}
         />
       </div>
       <Button variant="danger" size="sm" icon="Play" loading={running}
-        disabled={!sshOk || !tool || !hashMatches || !confirm} onClick={run}>Subir y ejecutar</Button>
+        disabled={!sshOk || !tool || !hashMatches || !confirm} onClick={run}>{t('forensics.uploadRun')}</Button>
       {running && progress && <span className="fx-muted" style={{ marginLeft: 8 }}>{progress}...</span>}
     </div>
   );
@@ -325,6 +328,7 @@ export const UploadToolsPanel = ({ target, platform, caseId, onFinished, running
 // ---------------------------------------------------------------------------
 
 export const ComparePanel = ({ baseId, currentId }) => {
+  const { t } = useTranslation('tools');
   const [diff, setDiff] = useState(null);
   const [error, setError] = useState(null);
 
@@ -340,25 +344,30 @@ export const ComparePanel = ({ baseId, currentId }) => {
   useEffect(() => { load(); }, [load]);
 
   if (error) return <ToolAlert tone="danger">{error}</ToolAlert>;
-  if (!diff) return <div className="fx-muted">Comparando...</div>;
+  if (!diff) return <div className="fx-muted">{t('forensics.comparing')}</div>;
   return (
     <div>
-      {!diff.sameHost && <ToolAlert tone="warning">Los casos pertenecen a hosts distintos ({diff.base.host} / {diff.current.host}).</ToolAlert>}
+      {!diff.sameHost && <ToolAlert tone="warning">{t('forensics.diffHosts', { a: diff.base.host, b: diff.current.host })}</ToolAlert>}
       <div className="fx-muted" style={{ marginBottom: 8 }}>
-        Base: {diff.base.host} ({formatDate(diff.base.createdAt)}) → Actual: {diff.current.host} ({formatDate(diff.current.createdAt)})
+        {t('forensics.diffMeta', {
+          base: diff.base.host,
+          baseDate: formatDate(diff.base.createdAt),
+          current: diff.current.host,
+          currentDate: formatDate(diff.current.createdAt)
+        })}
       </div>
       <div className="nt-card fx-card">
-        <h4 className="fx-card-title">Hallazgos</h4>
-        <div>{diff.findings.unchanged} sin cambios</div>
+        <h4 className="fx-card-title">{t('forensics.findings')}</h4>
+        <div>{t('forensics.unchanged', { count: diff.findings.unchanged })}</div>
         {diff.findings.new.map((f, i) => (
-          <div key={`n${i}`}><span className="fx-diff-add nt-tone--success">+ nuevo</span> <SeverityBadge severity={f.severity} /> {f.title}</div>
+          <div key={`n${i}`}><span className="fx-diff-add nt-tone--success">{t('forensics.diffNew')}</span> <SeverityBadge severity={f.severity} /> {f.title}</div>
         ))}
         {diff.findings.resolved.map((f, i) => (
-          <div key={`r${i}`}><span className="fx-diff-del nt-tone--danger">− desaparecido</span> <SeverityBadge severity={f.severity} /> {f.title}</div>
+          <div key={`r${i}`}><span className="fx-diff-del nt-tone--danger">{t('forensics.diffGone')}</span> <SeverityBadge severity={f.severity} /> {f.title}</div>
         ))}
       </div>
       {diff.sections.length === 0 && (
-        <EmptyState compact icon="CircleCheck" title="Sin diferencias" description="Sin diferencias en las secciones comparables." />
+        <EmptyState compact icon="CircleCheck" title={t('forensics.noDiff')} description={t('forensics.noDiffDesc')} />
       )}
       {diff.sections.map((s) => (
         <div className="nt-card fx-card" key={s.collectorId}>

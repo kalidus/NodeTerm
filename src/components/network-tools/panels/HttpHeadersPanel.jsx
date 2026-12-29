@@ -4,6 +4,7 @@ import Badge from '../../ui/Badge';
 import { findToolMetadata } from '../toolRegistry';
 import { httpHeadersReportService } from '../../../services/reports/HttpHeadersReportService';
 import { useNetworkToolHistory } from '../../../hooks/useNetworkToolHistory';
+import { useTranslation } from '../../../i18n/hooks/useTranslation';
 import {
   ToolPage,
   ToolQueryBar,
@@ -68,6 +69,7 @@ const buildPayload = (url, o) => {
 const isHeadersError = (r) => !r || (r.success === false && !r.statusCode);
 
 const HttpHeadersPanel = ({ isMobile = false, views = null }) => {
+  const { t, locale } = useTranslation('tools');
   const tool = findToolMetadata('http-headers');
   const history = useNetworkToolHistory('http-headers');
   const run = useToolRun({ tool: 'http-headers', channel: 'network-tools:http-headers', history });
@@ -110,11 +112,11 @@ const HttpHeadersPanel = ({ isMobile = false, views = null }) => {
     const res = await exportPdfReport({
       html,
       suggestedName: `http-headers-${safeName(hostFromUrl(result.finalUrl || result.url))}-${todayStamp()}.pdf`,
-      title: 'Guardar informe HTTP Headers (PDF)'
+      title: t('http.savePdf')
     });
     if (mountedRef.current) {
       setExportingPdf(false);
-      if (res.ok) notify(true, 'Informe PDF exportado');
+      if (res.ok) notify(true, t('common.pdfExported'));
       else if (!res.cancelled) notify(false, null, res.error);
     }
   };
@@ -130,18 +132,18 @@ const HttpHeadersPanel = ({ isMobile = false, views = null }) => {
   const headerColumns = useMemo(() => [
     {
       field: 'name',
-      header: 'Cabecera',
+      header: t('http.header'),
       sortable: true,
       width: '220px',
       body: (r) => <span className="nt-tone--accent" style={{ wordBreak: 'break-all' }}>{r.name}</span>
     },
     {
       field: 'value',
-      header: 'Valor',
+      header: t('common.value'),
       mono: true,
       style: { wordBreak: 'break-word', overflowWrap: 'anywhere' }
     }
-  ], []);
+  ], [t, locale]);
 
   const query = (
     <>
@@ -149,20 +151,20 @@ const HttpHeadersPanel = ({ isMobile = false, views = null }) => {
       <ToolQueryBar
         onRun={() => execute()}
         running={run.running}
-        runLabel="Analizar"
-        runningLabel="Analizando…"
+        runLabel={t('http.analyze')}
+        runningLabel={t('http.analyzing')}
         runIcon="FileSearch"
       >
-        <ToolField label="URL" grow>
+        <ToolField label={t('common.url')} grow>
           <ToolInput
             value={url}
             onChange={(v) => { setUrl(v); setUrlError(false); }}
-            placeholder="https://ejemplo.com"
+            placeholder={t('http.exampleUrl')}
             error={urlError}
             autoFocus
           />
         </ToolField>
-        <ToolField label="Método" width="120px">
+        <ToolField label={t('common.method')} width="120px">
           <ToolSelect
             value={options.method}
             onChange={(v) => set('method', v)}
@@ -178,10 +180,10 @@ const HttpHeadersPanel = ({ isMobile = false, views = null }) => {
 
   const advanced = (
     <ToolAdvanced toolId="http-headers" changed={changed} onReset={reset}>
-      <ToolField label="Timeout (s)">
+      <ToolField label={t('common.timeoutS')}>
         <ToolNumber value={options.timeout} onChange={(v) => set('timeout', v ?? DEFAULTS.timeout)} min={1} max={120} />
       </ToolField>
-      <ToolField label="Máx. redirecciones" hint="Solo si se siguen redirecciones">
+      <ToolField label={t('common.maxRedirects')} hint={t('http.maxRedirectsHint')}>
         <ToolNumber
           value={options.maxRedirects}
           onChange={(v) => set('maxRedirects', v ?? DEFAULTS.maxRedirects)}
@@ -199,14 +201,14 @@ const HttpHeadersPanel = ({ isMobile = false, views = null }) => {
       <ToolSwitch
         checked={options.followRedirects}
         onChange={(v) => set('followRedirects', v)}
-        label="Seguir redirecciones"
-        hint="Analiza la respuesta final de la cadena"
+        label={t('common.followRedirects')}
+        hint={t('http.followHint')}
       />
       <ToolSwitch
         checked={options.verifyTls}
         onChange={(v) => set('verifyTls', v)}
-        label="Verificar certificado TLS"
-        hint="Falla si el certificado no es confiable"
+        label={t('common.verifyTls')}
+        hint={t('common.verifyTlsFail')}
       />
       <HeadersEditor rows={options.headers} onChange={(rows) => set('headers', rows)} />
     </ToolAdvanced>
@@ -214,9 +216,9 @@ const HttpHeadersPanel = ({ isMobile = false, views = null }) => {
 
   const actions = result ? (
     <>
-      <CopyButton text={() => JSON.stringify(result, null, 2)} title="Copiar informe JSON" />
-      <Button variant="ghost" size="sm" iconOnly icon="FileDown" title="Exportar PDF" onClick={handleExportPdf} loading={exportingPdf} />
-      <Button variant="ghost" size="sm" iconOnly icon="Trash2" title="Limpiar resultados" onClick={() => { run.reset(); clearNotice(); }} />
+      <CopyButton text={() => JSON.stringify(result, null, 2)} title={t('common.copyJsonReport')} />
+      <Button variant="ghost" size="sm" iconOnly icon="FileDown" title={t('common.exportPdf')} onClick={handleExportPdf} loading={exportingPdf} />
+      <Button variant="ghost" size="sm" iconOnly icon="Trash2" title={t('kit.clearResults')} onClick={() => { run.reset(); clearNotice(); }} />
     </>
   ) : null;
 
@@ -245,8 +247,8 @@ const HttpHeadersPanel = ({ isMobile = false, views = null }) => {
       {!result && !run.running && run.status !== 'error' ? (
         <ToolEmpty
           icon="FileText"
-          title="Inspecciona las cabeceras de respuesta"
-          description="Introduce una URL HTTP/HTTPS para ver sus cabeceras y evaluar las de seguridad. En opciones avanzadas puedes cambiar el método, el User-Agent o añadir cabeceras."
+          title={t('http.emptyTitle')}
+          description={t('http.emptyDesc')}
         />
       ) : null}
 
@@ -258,30 +260,30 @@ const HttpHeadersPanel = ({ isMobile = false, views = null }) => {
             title={result.statusCode != null ? `HTTP ${result.statusCode}` : 'HTTP'}
             badges={[
               result.statusCode != null
-                ? { label: result.statusMessage || (statusOk ? 'OK' : 'Error'), tone: badgeVariant(statusTone(result.statusCode)) }
+                ? { label: result.statusMessage || (statusOk ? t('common.ok') : t('kit.error')), tone: badgeVariant(statusTone(result.statusCode)) }
                 : null,
               result.method ? { label: result.method, tone: 'neutral' } : null,
               totalCount > 0
-                ? { label: `${presentCount}/${totalCount} seguridad`, tone: badgeVariant(ratioTone(presentCount, totalCount)) }
+                ? { label: t('http.securityCount', { present: presentCount, total: totalCount }), tone: badgeVariant(ratioTone(presentCount, totalCount)) }
                 : null
             ]}
             meta={result.timing?.responseTime != null ? `${result.timing.responseTime} ms` : null}
           />
 
-          {result.error ? <ToolAlert tone="danger" title="Error:">{result.error}</ToolAlert> : null}
+          {result.error ? <ToolAlert tone="danger" title={t('kit.errorColon')}>{result.error}</ToolAlert> : null}
 
           {result.finalUrl && result.finalUrl !== result.url ? (
             <ToolKeyValue
               rows={[
-                { label: 'URL solicitada', value: result.url, mono: true, copy: true },
-                { label: 'URL final', value: result.finalUrl, mono: true, copy: true }
+                { label: t('http.requestedUrl'), value: result.url, mono: true, copy: true },
+                { label: t('http.finalUrl'), value: result.finalUrl, mono: true, copy: true }
               ]}
             />
           ) : null}
 
-          <ToolSection title="Cabeceras de seguridad">
+          <ToolSection title={t('http.securityHeaders')}>
             {securityEntries.length === 0 ? (
-              <span className="nt-web-muted">No hay cabeceras de seguridad para mostrar.</span>
+              <span className="nt-web-muted">{t('http.noSecurity')}</span>
             ) : (
               <div className="nt-web-grid">
                 {securityEntries.map(([key, value]) => {
@@ -290,11 +292,11 @@ const HttpHeadersPanel = ({ isMobile = false, views = null }) => {
                     <div
                       key={key}
                       className={`nt-web-item nt-web-tone--${present ? 'success' : 'warning'}`}
-                      title={present ? String(value) : `${key} ausente`}
+                      title={present ? String(value) : t('http.absent', { name: key })}
                     >
                       <div className="nt-web-item__head">
                         <span className="nt-web-item__title">{key}</span>
-                        <Badge variant={present ? 'success' : 'warning'}>{present ? 'Presente' : 'Ausente'}</Badge>
+                        <Badge variant={present ? 'success' : 'warning'}>{present ? t('http.present') : t('http.missing')}</Badge>
                       </div>
                       {present ? <div className="nt-web-value">{String(value)}</div> : null}
                     </div>
@@ -304,13 +306,13 @@ const HttpHeadersPanel = ({ isMobile = false, views = null }) => {
             )}
           </ToolSection>
 
-          <ToolSection title="Todas las cabeceras HTTP">
+          <ToolSection title={t('http.allHeaders')}>
             <ToolTable
               value={headerRows}
               columns={headerColumns}
               filter
               exportName="nodeterm-http-headers"
-              emptyText="No se recibieron cabeceras HTTP."
+              emptyText={t('http.noneReceived')}
             />
           </ToolSection>
         </>

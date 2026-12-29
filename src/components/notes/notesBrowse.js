@@ -1,12 +1,13 @@
 import { viewerKindFor, formatFileSize } from '../../shared/library-mime';
 import { getVaultRootId, isVaultRoot, DEFAULT_VAULT_ID } from '../../shared/vault-connection-trees';
+import { translate } from '../../i18n/translate';
 
 const NOTE_TYPES = ['document', 'quick-note'];
 
 export const TIMELINE_SECTIONS = [
-  { id: 'today', title: 'Hoy' },
-  { id: 'week', title: 'Esta semana' },
-  { id: 'older', title: 'Anterior' }
+  { id: 'today', titleKey: 'browser.today' },
+  { id: 'week', titleKey: 'browser.thisWeek' },
+  { id: 'older', titleKey: 'browser.older' }
 ];
 
 export function isQuickNotesGroup(node) {
@@ -69,12 +70,12 @@ export function noteSnippet(node, maxLen = 120) {
   if (isLibraryFile(node)) {
     const size = formatFileSize(node.data?.size);
     const ext = (node.data?.ext || '').toUpperCase();
-    return [ext, size].filter(Boolean).join(' · ') || 'Archivo';
+    return [ext, size].filter(Boolean).join(' · ') || translate('notes.defaults.file');
   }
   const md = (node.data?.markdownSource || '').replace(/\s+/g, ' ').trim();
   const html = htmlToSearchText(node.data?.content || '');
   const text = md || html;
-  if (!text) return 'Sin contenido';
+  if (!text) return translate('notes.defaults.noContent');
   return text.length > maxLen ? `${text.slice(0, maxLen).trim()}…` : text;
 }
 
@@ -129,7 +130,7 @@ export function findFolderPath(nodes, key, trail = []) {
 }
 
 export function resolveBrowse(nodes, stack) {
-  const crumbs = [{ key: null, label: 'Biblioteca' }];
+  const crumbs = [{ key: null, label: translate('notes.defaults.library') }];
   let children = nodes || [];
   const nextStack = [];
 
@@ -137,7 +138,7 @@ export function resolveBrowse(nodes, stack) {
     const folder = children.find((node) => node && node.key === key && isNotebook(node));
     if (!folder) break;
     nextStack.push(key);
-    crumbs.push({ key: folder.key, label: folder.label || 'Carpeta' });
+    crumbs.push({ key: folder.key, label: folder.label || translate('notes.defaults.folder') });
     children = folder.children || [];
   }
 
@@ -174,10 +175,10 @@ export function relativeNoteDate(ts) {
   const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
   const startOfThat = new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
   const dayDiff = Math.round((startOfToday - startOfThat) / 86400000);
-  if (dayDiff === 0) return 'Hoy';
-  if (dayDiff === 1) return 'Ayer';
-  if (dayDiff > 1 && dayDiff < 7) return `Hace ${dayDiff} días`;
-  return date.toLocaleDateString('es', { day: 'numeric', month: 'short' });
+  if (dayDiff === 0) return translate('notes.browser.today');
+  if (dayDiff === 1) return translate('notes.browser.yesterday');
+  if (dayDiff > 1 && dayDiff < 7) return translate('notes.browser.daysAgo', { count: dayDiff });
+  return date.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
 }
 
 export function timelineBucket(ts) {
@@ -223,7 +224,7 @@ export function groupNotesByTag(notes) {
     });
   });
   const sections = [...groups.values()].sort((a, b) => a.title.localeCompare(b.title, 'es'));
-  if (untagged.length) sections.push({ title: 'Sin etiqueta', items: untagged });
+  if (untagged.length) sections.push({ title: translate('notes.browser.untagged'), items: untagged });
   return sections;
 }
 
@@ -318,7 +319,7 @@ function notebooksFromLevel(children, pagesParentKey, looseLabel, looseKey) {
     if (isUserFolder(node)) {
       notebooks.push({
         key: node.key,
-        label: node.label || 'Cuaderno',
+        label: node.label || translate('notes.notebook.notebook'),
         synthetic: false,
         node,
         pagesParentKey: null
@@ -351,7 +352,7 @@ export function listNotebookMenu(nodes) {
       key: null,
       label: null,
       locked: false,
-      notebooks: notebooksFromLevel(list, null, 'Sueltas', NOTEBOOK_LOOSE_KEY)
+      notebooks: notebooksFromLevel(list, null, translate('notes.defaults.loose'), NOTEBOOK_LOOSE_KEY)
     }];
   }
   const groups = vaults.map((vault) => {
@@ -362,7 +363,7 @@ export function listNotebookMenu(nodes) {
       locked,
       notebooks: locked
         ? []
-        : notebooksFromLevel(vault.children, vault.key, 'Páginas', notebookPagesKey(vault.key))
+        : notebooksFromLevel(vault.children, vault.key, translate('notes.defaults.pages'), notebookPagesKey(vault.key))
     };
   });
   const stray = list.filter((node) => node && !isVaultRoot(node));
@@ -371,7 +372,7 @@ export function listNotebookMenu(nodes) {
       key: null,
       label: null,
       locked: false,
-      notebooks: notebooksFromLevel(stray, null, 'Sueltas', NOTEBOOK_LOOSE_KEY)
+      notebooks: notebooksFromLevel(stray, null, translate('notes.defaults.loose'), NOTEBOOK_LOOSE_KEY)
     });
   }
   return groups;
@@ -388,7 +389,7 @@ function collectFolderSections(children, depth, ancestors, out) {
     const hasChildren = (node.children || []).some(isUserFolder);
     out.push({
       key: node.key,
-      label: node.label || 'Sección',
+      label: node.label || translate('notes.defaults.section'),
       depth,
       synthetic: false,
       hasChildren,
@@ -402,7 +403,7 @@ function collectFolderSections(children, depth, ancestors, out) {
 function pagesSection(depth = 0) {
   return {
     key: NOTEBOOK_PAGES_KEY,
-    label: 'Páginas',
+    label: translate('notes.defaults.pages'),
     depth,
     synthetic: true,
     hasChildren: false,
@@ -518,20 +519,20 @@ export function notebookVaultKey(nodes, saved) {
 export function notesSubtitle(node) {
   if (isQuickNotesGroup(node)) {
     const count = (node.children || []).filter(isNote).length;
-    return count === 1 ? '1 nota rápida' : `${count} notas rápidas`;
+    return count === 1 ? translate('notes.browser.quickNoteCount') : translate('notes.browser.quickNotesCount', { count });
   }
   if (isLinkedFolder(node)) {
-    return node.data?.absPath || 'Carpeta enlazada';
+    return node.data?.absPath || translate('notes.browser.linkedFolder');
   }
   if (isCloudFolder(node)) {
-    return node.data?.remotePath ? `Nextcloud · ${node.data.remotePath}` : 'Carpeta de Nextcloud';
+    return node.data?.remotePath ? `Nextcloud · ${node.data.remotePath}` : translate('notes.browser.cloudFolder');
   }
   if (isNotebook(node)) {
     const count = countNotesInFolder(node);
-    return count === 1 ? '1 elemento' : `${count} elementos`;
+    return count === 1 ? translate('notes.browser.oneItem') : translate('notes.browser.itemsCount', { count });
   }
   if (isLibraryFile(node)) {
-    return formatFileSize(node.data?.size) || (node.data?.ext || '').toUpperCase() || 'Archivo';
+    return formatFileSize(node.data?.size) || (node.data?.ext || '').toUpperCase() || translate('notes.defaults.file');
   }
-  return relativeNoteDate(node.data?.updatedAt || node.data?.createdAt) || 'Nota';
+  return relativeNoteDate(node.data?.updatedAt || node.data?.createdAt) || translate('notes.defaults.note');
 }

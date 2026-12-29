@@ -180,7 +180,7 @@ function registerForensicsHandlers(dependencies = {}) {
   ipcMain.handle('forensics:import-iocs', async (event) => {
     try {
       const res = await dialog.showOpenDialog(getParentWindow(event, dependencies), {
-        title: 'Importar IOCs (JSON, CSV o TXT)',
+        title: require('../utils/app-locale').nativeT('importIocs'),
         properties: ['openFile'],
         filters: [{ name: 'IOCs', extensions: ['json', 'csv', 'txt'] }]
       });
@@ -208,7 +208,7 @@ function registerForensicsHandlers(dependencies = {}) {
       if (!data) return { success: false, error: 'Caso no encontrado' };
       const host = (data.case?.target?.host || 'host').replace(/[^A-Za-z0-9.-]/g, '_');
       const res = await dialog.showSaveDialog(getParentWindow(event, dependencies), {
-        title: 'Guardar informe forense',
+        title: require('../utils/app-locale').nativeT('saveForensicReport'),
         defaultPath: `informe-forense-${host}-${caseId.slice(0, 15)}.${info.ext}`,
         filters: [{ name: info.name, extensions: [info.ext] }]
       });
@@ -231,7 +231,7 @@ function registerForensicsHandlers(dependencies = {}) {
   ipcMain.handle('forensics:export-evidence', async (event, { caseId, redactReport = true } = {}) => {
     try {
       const res = await dialog.showSaveDialog(getParentWindow(event, dependencies), {
-        title: 'Exportar paquete de evidencias',
+        title: require('../utils/app-locale').nativeT('exportEvidence'),
         defaultPath: `evidencias-${caseId}.zip`,
         filters: [{ name: 'ZIP', extensions: ['zip'] }]
       });
@@ -301,7 +301,7 @@ function registerForensicsHandlers(dependencies = {}) {
   ipcMain.handle('forensics:upload-tools-pick', async (event) => {
     try {
       const res = await dialog.showOpenDialog(getParentWindow(event, dependencies), {
-        title: 'Seleccionar binario/script de la herramienta',
+        title: require('../utils/app-locale').nativeT('selectToolBinary'),
         properties: ['openFile']
       });
       if (res.canceled || !res.filePaths[0]) return ok({ canceled: true });

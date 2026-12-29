@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from '../i18n/hooks/useTranslation';
 
 function showTitleBar() {
   try {
@@ -9,6 +10,7 @@ function showTitleBar() {
 }
 
 export default function TabBarRestoreButton({ visible }) {
+  const { t } = useTranslation('session');
   if (!visible) {
     return null;
   }
@@ -23,8 +25,8 @@ export default function TabBarRestoreButton({ visible }) {
           event.stopPropagation();
           showTitleBar();
         }}
-        title="Mostrar barra de título"
-        aria-label="Mostrar barra de título"
+        title={t('tabs.showTitleBar')}
+        aria-label={t('tabs.showTitleBar')}
       >
         <i className="pi pi-window-maximize" />
       </button>

@@ -1,6 +1,8 @@
 import React, { useMemo, useRef, useLayoutEffect } from 'react';
 import { findNodeByKey } from '../../utils/favoritesSidebarTree';
 import { applyFixedMenuPosition } from '../ui/AppMenu';
+import { translateOr } from '../../i18n/translate';
+import { useTranslation } from '../../i18n/hooks/useTranslation';
 
 /**
  * Obtiene el nodo de conexión asociado a una pestaña para poder editarlo.
@@ -129,7 +131,7 @@ const getConnectionNodeForTab = (tab, nodes = []) => {
     if (tab.tunnelConfig) {
       return {
         key: tab.originalKey || tab.key,
-        label: tab.label || tab.tunnelConfig.name || 'Túnel SSH',
+        label: tab.label || tab.tunnelConfig.name || translateOr('session.terminal.sshTunnel', 'Túnel SSH'),
         type: 'ssh-tunnel',
         data: {
           type: 'ssh-tunnel',
@@ -166,6 +168,7 @@ const TabContextMenu = ({
   onEditConnection,
   nodes = []
 }) => {
+  const { t: tr } = useTranslation('session');
   const menuRef = useRef(null);
 
   const allTabs = getAllTabs ? getAllTabs() : [];
@@ -210,7 +213,7 @@ const TabContextMenu = ({
   const section = getTabSection(currentTab);
   const matchingTabs = section ? allTabs.filter(t => getTabSection(t) === section) : [];
   const hasMoreTabsOfSameSection = matchingTabs.length > 1;
-  const sectionLabel = section === 'password' ? 'contraseñas' : (section === 'biblioteca' ? 'biblioteca' : 'sesiones');
+  const sectionLabel = section === 'password' ? tr('tabMenu.sectionPasswords') : (section === 'biblioteca' ? tr('tabMenu.sectionLibrary') : tr('tabMenu.sectionSessions'));
 
 
 
@@ -223,8 +226,8 @@ const TabContextMenu = ({
       setTabContextMenu(null);
       toast.current.show({
         severity: 'info',
-        summary: 'Grupo quitado de favoritos',
-        detail: `El grupo "${tabContextMenu.group.name}" ha sido quitado de favoritos`,
+        summary: tr('tabMenu.favoriteRemoved'),
+        detail: tr('tabMenu.favoriteRemovedDetail', { name: tabContextMenu.group.name }),
         life: 3000
       });
     } else {
@@ -261,8 +264,8 @@ const TabContextMenu = ({
       setTabContextMenu(null);
       toast.current.show({
         severity: 'success',
-        summary: 'Grupo añadido a favoritos',
-        detail: `El grupo "${tabContextMenu.group.name}" ha sido añadido a favoritos`,
+        summary: tr('tabMenu.favoriteAdded'),
+        detail: tr('tabMenu.favoriteAddedDetail', { name: tabContextMenu.group.name }),
         life: 3000
       });
     }
@@ -295,7 +298,7 @@ const TabContextMenu = ({
           // Menú contextual para grupos
           <>
             <div className="menu-header" style={{ padding: '8px 12px', fontWeight: 'bold', borderBottom: '1px solid var(--ui-context-border)', fontSize: 'calc(var(--ui-font-size, 14px) - 2px)', color: 'var(--ui-context-text)', opacity: 0.7 }}>
-              Opciones del grupo "{tabContextMenu.group.name}":
+              {tr('tabMenu.groupOptions', { name: tabContextMenu.group.name })}
             </div>
             <div
               className="menu-item"
@@ -309,7 +312,7 @@ const TabContextMenu = ({
               onClick={handleAddToFavorites}
             >
               <i className={isGroupFavorite(tabContextMenu.group.id, tabContextMenu.group.name) ? 'pi pi-star-fill' : 'pi pi-star'} style={{ width: '16px' }}></i>
-              {isGroupFavorite(tabContextMenu.group.id, tabContextMenu.group.name) ? 'Quitar de favoritos' : 'Añadir a favoritos'}
+              {isGroupFavorite(tabContextMenu.group.id, tabContextMenu.group.name) ? tr('tabMenu.removeFavorite') : tr('tabMenu.addFavorite')}
             </div>
             <div className="menu-separator" style={{ height: '1px', margin: '4px 0' }}></div>
             <div
@@ -325,7 +328,7 @@ const TabContextMenu = ({
               onClick={handleDeleteGroup}
             >
               <i className="pi pi-trash" style={{ width: '16px' }}></i>
-              Eliminar grupo
+              {tr('tabMenu.deleteGroup')}
             </div>
           </>
         ) : (
@@ -334,7 +337,7 @@ const TabContextMenu = ({
             {tabGroups.length > 0 && (
               <>
                 <div className="menu-header" style={{ padding: '8px 12px', fontWeight: 'bold', borderBottom: '1px solid var(--ui-context-border)', fontSize: 'calc(var(--ui-font-size, 14px) - 2px)', color: 'var(--ui-context-text)', opacity: 0.7 }}>
-                  Mover a grupo:
+                  {tr('tabMenu.moveToGroup')}
                 </div>
                 <div
                   className="menu-item"
@@ -400,7 +403,7 @@ const TabContextMenu = ({
                   }}
                 >
                   <i className="pi pi-tags" style={{ width: '16px' }}></i>
-                  Agrupar {sectionLabel}
+                  {tr('tabMenu.groupSection', { section: sectionLabel })}
                 </div>
                 <div className="menu-separator" style={{ height: '1px', margin: '4px 0' }}></div>
               </>
@@ -420,7 +423,7 @@ const TabContextMenu = ({
               }}
             >
               <i className="pi pi-plus" style={{ width: '16px' }}></i>
-              Crear nuevo grupo
+              {tr('tabMenu.createGroup')}
             </div>
 
             {connectionNode && (
@@ -443,7 +446,7 @@ const TabContextMenu = ({
                   }}
                 >
                   <i className="pi pi-pencil" style={{ width: '16px' }}></i>
-                  Editar conexión
+                  {tr('tabMenu.editConnection')}
                 </div>
               </>
             )}

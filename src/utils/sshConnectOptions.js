@@ -449,7 +449,7 @@ function getBastionForwardingWarning(config) {
     return null;
   }
 
-  return 'El reenvío X11/Agent no se aplica en conexiones Bastion/Wallix en esta versión.';
+  return require('../main/utils/app-locale').nativeT('bastionForwardingWarning');
 }
 
 module.exports = {

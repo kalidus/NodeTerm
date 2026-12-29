@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { AppDialogHeader } from './ui/AppDialog';
 import { themeManager } from '../utils/themeManager';
 import { uiThemes } from '../themes/ui-themes';
+import { useTranslation } from '../i18n/hooks/useTranslation';
 
 /** Catálogo corto de iconos de línea para carpetas de conexiones. */
 export const FOLDER_LINE_ICONS = [
@@ -713,6 +714,7 @@ export const FolderIconRenderer = ({ preset, size = 'medium', pixelSize = null, 
 
 // Modal selector de iconos
 export const FolderIconSelectorModal = ({ visible, onHide, selectedIconId, onSelectIcon, theme, defaultCategory = 'general' }) => {
+  const { t } = useTranslation('settings');
   const [hoveredId, setHoveredId] = useState(null);
   const [themeVersion, setThemeVersion] = useState(0);
   
@@ -780,8 +782,8 @@ export const FolderIconSelectorModal = ({ visible, onHide, selectedIconId, onSel
         style={{ width: '700px', maxHeight: '90vh', overflowY: 'auto' }}
       >
           <div className="app-dialog-portal-header">
-            <AppDialogHeader icon="pi pi-palette" title="Selecciona el icono de la carpeta" />
-            <button type="button" className="app-dialog-portal-close" onClick={onHide} aria-label="Cerrar">
+            <AppDialogHeader icon="pi pi-palette" title={t('folderIconUi.title')} />
+            <button type="button" className="app-dialog-portal-close" onClick={onHide} aria-label={t('folderIconUi.close')}>
               <i className="pi pi-times" />
             </button>
           </div>
@@ -830,7 +832,7 @@ export const FolderIconSelectorModal = ({ visible, onHide, selectedIconId, onSel
                   }}
                 >
                   <span style={{ fontSize: '1.2rem' }}>{category.icon}</span>
-                  <span>{category.name}</span>
+                  <span>{t(`folderIconUi.categories.${category.id}.name`)}</span>
                 </button>
               );
             })}
@@ -880,10 +882,10 @@ export const FolderIconSelectorModal = ({ visible, onHide, selectedIconId, onSel
                       <FolderIconRenderer preset={preset} size="large" />
                     </div>
                     <div style={{ fontSize: '0.85rem', fontWeight: '600', color: themeColors.dialogText, textAlign: 'center', width: '100%', pointerEvents: 'none' }}>
-                      {preset.name}
+                      {t(`folderIconUi.presets.${preset.id}.name`)}
                     </div>
                     <div style={{ fontSize: '0.7rem', color: 'rgba(255, 255, 255, 0.6)', textAlign: 'center', width: '100%', pointerEvents: 'none' }}>
-                      {preset.description}
+                      {t(`folderIconUi.presets.${preset.id}.description`)}
                     </div>
                     {isSelected && (
                       <div style={{ position: 'absolute', top: '0.5rem', right: '0.5rem', width: '24px', height: '24px', borderRadius: '50%', backgroundColor: themeColors.buttonPrimary, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white', fontSize: '0.9rem', fontWeight: 'bold', pointerEvents: 'none' }}>
@@ -898,7 +900,7 @@ export const FolderIconSelectorModal = ({ visible, onHide, selectedIconId, onSel
 
           <div style={{ display: 'flex', justifyContent: 'flex-end', padding: '1rem 1.5rem', borderTop: `1px solid ${themeColors.border}` }}>
             <button onClick={onHide} style={{ padding: '0.75rem 1.5rem', backgroundColor: 'transparent', border: `1px solid ${themeColors.border}`, color: themeColors.dialogText, borderRadius: '8px', cursor: 'pointer', fontSize: '0.95rem', fontWeight: '600' }}>
-              Cerrar
+              {t('folderIconUi.close')}
             </button>
           </div>
       </div>

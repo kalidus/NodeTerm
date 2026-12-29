@@ -5,6 +5,7 @@ import { FaSearch } from 'react-icons/fa';
 import { iconThemes } from '../themes/icon-themes';
 import { toggleFavorite, helpers } from '../utils/connectionStore';
 import { writeText as clipboardWriteText } from '../utils/clipboard';
+import { useTranslation } from '../i18n/hooks/useTranslation';
 
 const VARIANT_STYLES = {
   titlebar: {
@@ -94,6 +95,7 @@ const ConnectionSearchBar = ({
   autoFocus = false,
   onRequestClose,
 }) => {
+  const { t } = useTranslation('palette');
   const [showDropdown, setShowDropdown] = useState(false);
   const [filteredConnections, setFilteredConnections] = useState([]);
   const [activeIndex, setActiveIndex] = useState(-1);
@@ -385,13 +387,13 @@ const ConnectionSearchBar = ({
       await clipboardWriteText(text);
 
       if (window.toast?.current?.show) {
-        const message = fieldName === 'Contraseña' || fieldName === 'Password'
-          ? 'Password copiado'
-          : `${fieldName} copiado al portapapeles`;
+        const message = fieldName === t('searchBar.password') || fieldName === 'Password' || fieldName === 'Contraseña'
+          ? t('searchBar.passwordCopied')
+          : t('searchBar.fieldCopied', { field: fieldName });
 
         window.toast.current.show({
           severity: 'success',
-          summary: 'Copiado',
+          summary: t('searchBar.copied'),
           detail: message,
           life: 1500
         });
@@ -567,7 +569,7 @@ const ConnectionSearchBar = ({
             const isPassword = node.data && node.data.type === 'password';
 
             let protocolColor = '#4fc3f7';
-            let protocolName = 'Conexión';
+            let protocolName = t('searchBar.connection');
 
             if (isPassword) {
               protocolColor = '#ffc107';
@@ -581,7 +583,7 @@ const ConnectionSearchBar = ({
             }
 
             const folderPath = getNodeFolderPath(allNodes, node);
-            const folderPathString = folderPath && folderPath.length > 0 ? folderPath.join(' / ') : 'Raíz';
+            const folderPathString = folderPath && folderPath.length > 0 ? folderPath.join(' / ') : t('searchBar.root');
             const connection = helpers.fromSidebarNode(node);
             const favorites = JSON.parse(localStorage.getItem('nodeterm_favorite_connections') || '[]');
             const isFavorite = favorites.some((fav) => fav.id === connection?.id);
@@ -708,7 +710,7 @@ const ConnectionSearchBar = ({
                   node.data?.password && (
                     <div style={{ display: 'flex', alignItems: 'flex-start', paddingTop: '2px', marginLeft: '4px' }}>
                       <span
-                        title="Copiar contraseña"
+                        title={t('searchBar.copyPassword')}
                         style={{
                           width: '24px',
                           height: '24px',
@@ -725,7 +727,7 @@ const ConnectionSearchBar = ({
                         }}
                         onClick={(e) => {
                           e.stopPropagation();
-                          copyToClipboard(node.data.password, 'Contraseña');
+                          copyToClipboard(node.data.password, t('searchBar.password'));
                         }}
                       >
                         <i className="pi pi-key" style={{ fontSize: '12px' }} />
@@ -736,7 +738,7 @@ const ConnectionSearchBar = ({
                   <div style={{ display: 'flex', alignItems: 'flex-start', gap: 4, paddingTop: '2px' }}>
                     {node.data?.password && (
                       <span
-                        title="Copiar contraseña"
+                        title={t('searchBar.copyPassword')}
                         style={{
                           width: '24px',
                           height: '24px',
@@ -753,7 +755,7 @@ const ConnectionSearchBar = ({
                         }}
                         onClick={(e) => {
                           e.stopPropagation();
-                          copyToClipboard(node.data.password, 'Contraseña');
+                          copyToClipboard(node.data.password, t('searchBar.password'));
                         }}
                       >
                         <i className="pi pi-key" style={{ fontSize: '12px' }} />
@@ -778,7 +780,7 @@ const ConnectionSearchBar = ({
                         e.stopPropagation();
                         handleToggleFavorite(node);
                       }}
-                      title={isFavorite ? 'Quitar de favoritos' : 'Agregar a favoritos'}
+                      title={isFavorite ? t('search.removeFavorite') : t('search.addFavorite')}
                     >
                       <i className="pi pi-star" />
                     </button>
@@ -801,7 +803,7 @@ const ConnectionSearchBar = ({
                         e.stopPropagation();
                         handleEditConnection(node);
                       }}
-                      title="Editar conexión"
+                      title={t('search.editConnection')}
                     >
                       <i className="pi pi-pencil" />
                     </button>
@@ -817,7 +819,7 @@ const ConnectionSearchBar = ({
               fontSize: 13,
               textAlign: 'center',
               fontFamily: 'inherit'
-            }}>Sin resultados</div>
+            }}>{t('searchBar.noResults')}</div>
           )}
           {filteredConnections.length >= 50 && (
             <div style={{
@@ -829,7 +831,7 @@ const ConnectionSearchBar = ({
               fontStyle: 'italic',
               borderTop: '1px solid var(--ui-dialog-border)'
             }}>
-              Mostrando primeros 50 resultados. Refina tu búsqueda para ver más.
+              {t('searchBar.limitHint')}
             </div>
           )}
         </div>,

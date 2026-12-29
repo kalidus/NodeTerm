@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from '../../i18n/hooks/useTranslation';
 import { renderDocumentNodeIcon } from './documentNodeIcon';
 import {
   TIMELINE_SECTIONS,
@@ -100,6 +101,7 @@ const NotesBrowser = ({
   onActivate,
   onContextMenu
 }) => {
+  const { t } = useTranslation('notes');
   const browse = resolveBrowse(nodes, browseStack);
   const items = searching ? collectSearchHits(nodes, searchTerm) : browse.children;
   const fontStyle = {
@@ -124,10 +126,10 @@ const NotesBrowser = ({
   let body;
   if (items.length === 0) {
     const message = searching
-      ? 'Sin resultados.'
+      ? t('empty.noResultsDot')
       : browse.stack.length === 0
-        ? 'La biblioteca está vacía. Usa el botón + o arrastra archivos aquí.'
-        : 'Esta carpeta está vacía.';
+        ? t('empty.libraryEmptyHint')
+        : t('empty.folderEmpty');
     body = <div className="notes-browser-empty">{message}</div>;
   } else if (layout === 'timeline') {
     const folders = items.filter((node) => isNotebook(node) || isQuickNotesGroup(node));
@@ -136,7 +138,7 @@ const NotesBrowser = ({
       <div className="notes-layout-sections">
         {folders.length > 0 && (
           <section className="notes-section">
-            <h3 className="notes-section-title">Carpetas</h3>
+            <h3 className="notes-section-title">{t('browser.folders')}</h3>
             <div className="notes-section-items">
               {folders.map((node) => renderItem(node))}
             </div>
@@ -147,7 +149,7 @@ const NotesBrowser = ({
           if (sectionItems.length === 0) return null;
           return (
             <section key={section.id} className="notes-section">
-              <h3 className="notes-section-title">{section.title}</h3>
+              <h3 className="notes-section-title">{t(section.titleKey)}</h3>
               <div className="notes-section-items">
                 {sectionItems.map((node) => renderItem(node))}
               </div>
@@ -164,7 +166,7 @@ const NotesBrowser = ({
       <div className="notes-layout-sections">
         {folders.length > 0 && (
           <section className="notes-section">
-            <h3 className="notes-section-title">Carpetas</h3>
+            <h3 className="notes-section-title">{t('browser.folders')}</h3>
             <div className="notes-section-items">
               {folders.map((node) => renderItem(node))}
             </div>
@@ -204,9 +206,9 @@ const NotesBrowser = ({
   return (
     <div className="notes-browser" style={fontStyle}>
       {searching ? (
-        <div className="notes-browser-search">Resultados de «{searchTerm.trim()}»</div>
+        <div className="notes-browser-search">{t('browser.searchResults', { query: searchTerm.trim() })}</div>
       ) : (
-        <nav className="notes-browser-crumbs" aria-label="Ruta de la biblioteca">
+        <nav className="notes-browser-crumbs" aria-label={t('browser.pathAria')}>
           {browse.crumbs.map((crumb, index) => {
             const last = index === browse.crumbs.length - 1;
             return (

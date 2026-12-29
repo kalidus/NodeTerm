@@ -1,11 +1,13 @@
 import React, { useMemo } from 'react';
 import { flattenVaultNodes, VAULT_SECRET_TYPES } from '../../../../utils/homeWidgets';
+import { useTranslation } from '../../../../i18n/hooks/useTranslation';
 
 export const HomeVaultPanel = ({
   passwordNodes = [],
   onOpenVault,
   needsMasterKeySetup = false
 }) => {
+  const { t } = useTranslation('home');
   const secrets = useMemo(
     () => flattenVaultNodes(passwordNodes, VAULT_SECRET_TYPES).slice(0, 12),
     [passwordNodes]
@@ -24,8 +26,8 @@ export const HomeVaultPanel = ({
       try {
         window.toast?.current?.show?.({
           severity: 'info',
-          summary: 'Clave maestra',
-          detail: 'Crea la clave maestra en Home para usar el vault.',
+          summary: t('widgets.masterKeySummary'),
+          detail: t('widgets.masterKeyDetail'),
           life: 4000
         });
       } catch (_) { /* noop */ }
@@ -42,11 +44,11 @@ export const HomeVaultPanel = ({
         {secrets.length === 0 && (
           <div className="home-widget-empty">
             {needsSetup
-              ? 'Crea la clave maestra para cifrar tus secretos.'
-              : 'No hay secretos recientes.'}
+              ? t('widgets.createMasterKey')
+              : t('widgets.noRecentSecrets')}
             <div>
               <button type="button" onClick={openVaultOrSetup}>
-                {needsSetup ? 'Configurar clave' : 'Abrir Vault'}
+                {needsSetup ? t('widgets.setupKey') : t('widgets.openVault')}
               </button>
             </div>
           </div>
@@ -61,7 +63,7 @@ export const HomeVaultPanel = ({
           >
             <i className="pi pi-key" style={{ color: '#E91E63' }} />
             <div style={{ minWidth: 0, flex: 1 }}>
-              <div className="home-fav-name">{item.name || item.label || 'Secreto'}</div>
+              <div className="home-fav-name">{item.name || item.label || t('widgets.secretFallback')}</div>
               <div className="home-widget-meta">{item.username || item.url || item.type}</div>
             </div>
           </button>

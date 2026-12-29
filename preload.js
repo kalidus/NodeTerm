@@ -348,6 +348,7 @@ contextBridge.exposeInMainWorld('electron', {
     send: (channel, ...args) => {
       const validSendChannels = [
         'app:renderer-ready',
+        'app:locale-changed',
         'register-tab-events',
         'ssh:connect',
         'ssh:data',

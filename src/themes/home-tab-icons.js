@@ -1,5 +1,6 @@
 import React from 'react';
 import { getHomeTabIconKey } from './homeTabIconSelection';
+import { translateOr } from '../i18n/translate.js';
 
 export { setHomeTabIcon } from './homeTabIconSelection';
 
@@ -3039,6 +3040,20 @@ const HOME_ICON_CATEGORIES = {
 /**
  * Devuelve una lista de opciones agrupadas para usar en el selector (PrimeReact optionGroup)
  */
+const HOME_TAB_ICON_NAME_FALLBACK = Object.fromEntries(
+  Object.entries(homeTabIcons).map(([id, item]) => [id, item.name])
+);
+
+for (const [id, item] of Object.entries(homeTabIcons)) {
+  Object.defineProperty(item, 'name', {
+    enumerable: true,
+    configurable: true,
+    get() {
+      return translateOr(`settings.appearance.homeTabIcons.${id}`, HOME_TAB_ICON_NAME_FALLBACK[id]);
+    }
+  });
+}
+
 export function getHomeTabIconGroups() {
   const makeItem = (key) => {
     const data = homeTabIcons[key];
@@ -3046,7 +3061,7 @@ export function getHomeTabIconGroups() {
     return { label: data.name, value: key, icon: data.icon(20) };
   };
   const groups = Object.entries(HOME_ICON_CATEGORIES).map(([label, keys]) => ({
-    label,
+    label: translateOr(`settings.appearance.homeTabIconCategories.${label}`, label),
     items: keys.map(makeItem).filter(Boolean)
   })).filter(g => g.items && g.items.length > 0);
   return groups;

@@ -184,7 +184,11 @@
         "name": "Midnight",
         "desc": "Deep indigo with a quiet, elegant finish."
       }
-    }
+    },
+    "previewStarting": "Starting NodeTerm",
+    "previewPreparing": "Preparing window",
+    "previewLoadingUi": "Loading interface",
+    "previewReady": "Ready"
   },
   "quickPanel": {
     "themes": "Themes",
@@ -248,6 +252,9 @@
   },
   "general": {
     "title": "General Settings",
+    "defaultTerminal": "Default local terminal",
+    "defaultTerminalDescription": "Terminal opened when creating a new local tab.",
+    "selectTerminal": "Select terminal",
     "sections": {
       "behavior": {
         "title": "Application Behavior",
@@ -327,7 +334,39 @@
         "changing": "Changing...",
         "change": "Change Password",
         "delete": "Delete"
-      }
+      },
+      "pageTitle": "Master key",
+      "pageDescription": "Protect local connections, passwords, and notes with AES-256 encryption.",
+      "configured": "Configured",
+      "notConfigured": "Not configured",
+      "statusTitle": "Encryption status",
+      "statusActive": "Local encryption is on",
+      "statusMissing": "You have not set a master key yet",
+      "statusActiveHint": "Credentials are encrypted automatically before they are written to disk or synced.",
+      "statusMissingHint": "Set a master key below to enable encryption and secure sync.",
+      "configureHint": "Choose a password of at least 6 characters. If you forget it, encrypted data cannot be recovered.",
+      "changeHint": "Re-encrypt all of your data with a different key.",
+      "dangerTitle": "Danger zone",
+      "resetLabel": "Reset vault and delete encrypted data",
+      "resetDescription": "Irreversibly deletes the master key and all local connections, passwords, and notes.",
+      "resetButton": "Delete vault",
+      "mismatch": "Passwords must be at least 6 characters and match",
+      "alreadyEncrypted": "Encrypted data already exists. Use \"Change master key\" with the current key.",
+      "savedTitle": "Key configured",
+      "savedDetail": "Master key configured successfully",
+      "saveFailed": "Could not save the master key",
+      "changeInvalid": "Check that the passwords are valid and different",
+      "changedTitle": "Key updated",
+      "changedDetail": "Master key updated successfully",
+      "changeFailed": "Could not change the master key",
+      "wipeConfirm": "The master key and all local encrypted data (connections, passwords, notes, and sessions) will be permanently deleted. They cannot be recovered. Continue?",
+      "wipeHeader": "Delete vault",
+      "wipeAccept": "Delete everything",
+      "wipeFailed": "Could not delete the master key",
+      "prefUpdated": "Preference updated",
+      "rememberOn": "The key will be remembered securely on this device",
+      "rememberOff": "The master key will be requested when the app starts",
+      "errorTitle": "Error"
     },
     "audit": {
       "title": "Audit Configuration",
@@ -441,7 +480,8 @@
     "downloadingTooltip": "Downloading update… {percent}%",
     "later": "Later",
     "restartAndUpdate": "Restart and update",
-    "managedDetail": "New version {version} is available. Update it from your application manager."
+    "managedDetail": "New version {version} is available. Update it from your application manager.",
+    "newVersion": "New version"
   },
   "guacdOptions": {
     "dockerDesktop": "Docker Desktop",
@@ -471,7 +511,56 @@
       "selectTheme": "Select a theme",
       "selectFont": "Select a font",
       "treeColor": "Tree color",
-      "restoreColor": "Restore default color"
+      "restoreColor": "Restore default color",
+      "treeSection": "Connection tree",
+      "preview": "Preview",
+      "treeStyle": "Tree style",
+      "treeStyleDescription": "Density, indent guides, and selection highlight in the explorer.",
+      "folderIcons": "Folder and protocol icons",
+      "folderIconsDescription": "Icon pack shown next to folders and SSH/RDP/VNC connections.",
+      "treeColorDescription": "Override the explorer text color, or leave it automatic based on the theme.",
+      "automatic": "Automatic",
+      "headerActions": "Header actions",
+      "quickActionIcons": "Quick action icons",
+      "quickActionIconsDescription": "Style of the new connection, folder, and group buttons in the sidebar.",
+      "collapse": "Collapse",
+      "connection": "Connection",
+      "folder": "Folder",
+      "group": "Group",
+      "passwords": "Passwords",
+      "behavior": "Behavior",
+      "openRemoteOnSsh": "Open remote explorer when connecting over SSH",
+      "openRemoteOnSshDescription": "Automatically switches the sidebar to the remote directory when an SSH connection is established. Turn it off to stay in the session explorer.",
+      "previewProduction": "Production",
+      "previewWeb": "Web servers",
+      "previewDb": "Databases",
+      "previewWebShort": "Web"
+    },
+    "fileExplorer": {
+      "description": "Customize the icon pack and color scheme of the remote and local explorer.",
+      "visual": "Visual preferences",
+      "preview": "Preview",
+      "iconPack": "Icon pack",
+      "iconPackDescription": "Style of folders and file types shown in lists.",
+      "colorScheme": "Color scheme",
+      "colorSchemeDescription": "Palette applied to the background and text of the files panel.",
+      "previewFolder": "Notes",
+      "folderToday": "Folder · Modified today",
+      "pdfYesterday": "PDF · 2.4 MB · Modified yesterday",
+      "docTwoDays": "Document · 1.8 MB · 2 days ago",
+      "sheetThreeDays": "Spreadsheet · 856 KB · 3 days ago"
+    },
+    "iconColor": {
+      "fromPack": "From pack",
+      "fromTheme": "From theme",
+      "custom": "Custom",
+      "compactLabel": "Icon color",
+      "modeAria": "Icon color mode",
+      "ownColor": "Custom color",
+      "title": "Icon color",
+      "description": "Use pack colors, the interface theme accent, or a custom color.",
+      "customLabel": "Custom color",
+      "customDescription": "Applied to the selected pack."
     },
     "homePage": {
       "description": "Customize home page icons, terminal and status bar",
@@ -504,6 +593,911 @@
         "unreadable": "Could not read the file",
         "unavailable": "Wallpaper import is not available"
       }
+    },
+    "themeUi": {
+      "title": "Theme and interface",
+      "description": "Choose the NodeTerm color palette, interface font, and visual effects level.",
+      "activeSection": "Active theme and interface preferences",
+      "catalogSection": "Theme catalog",
+      "animated": "Animated",
+      "typography": "Interface typography",
+      "typographyDesc": "Current: {font} · {size}px. We recommend a sans font (Inter or system) for menus, tree, and panels.",
+      "changeTypography": "Change typography…",
+      "titlebarColor": "Title bar color",
+      "titlebarColorDesc": "Use the theme automatic color, its accent color, or pick a custom tone.",
+      "theme": "Theme",
+      "accent": "Accent",
+      "customColor": "Custom color",
+      "glass": "Translucent effects (Glass / Blur)",
+      "glassDesc": "Applies background blur on compatible panels. Off by default on Linux for maximum sharpness and smoothness.",
+      "animations": "Interface animations and animated themes",
+      "animationsDesc": "Enables smooth transitions and effects on animated themes (optional).",
+      "categoriesAria": "Theme categories",
+      "searchPlaceholder": "Search theme…",
+      "clearSearch": "Clear search",
+      "columnsPerRow": "Columns per row",
+      "addFavorite": "Add to favorites",
+      "removeFavorite": "Remove from favorites",
+      "emptyFavorites": "You have no favorite themes yet",
+      "emptyFavoritesDesc": "Click the star on any theme card to save it here.",
+      "emptySearch": "No theme matches the search",
+      "emptySearchDesc": "Try another term or switch category.",
+      "speed": {
+        "slow": "Slow",
+        "normal": "Normal",
+        "fast": "Fast",
+        "turbo": "Instant"
+      },
+      "categories": {
+        "featured": "Featured",
+        "favorites": "Favorites",
+        "all": "All",
+        "classic": "Classic",
+        "modern": "Modern",
+        "nature": "Nature",
+        "futuristic": "Futuristic",
+        "animated": "Animated"
+      },
+      "descriptions": {
+        "Light": "Clean light surfaces for brightly lit environments.",
+        "Dark": "Balanced dark contrast for long sessions.",
+        "Solarized Light": "Warm low-contrast palette on an ivory background.",
+        "Solarized Dark": "Petrol-blue tones designed to reduce eye strain.",
+        "Dracula": "Violet and cyan accents on dark slate.",
+        "Monokai": "Code-editor classic on warm charcoal.",
+        "Gruvbox Dark": "Retro earth tones with excellent readability.",
+        "Nord": "Sober arctic palette in gray-blues.",
+        "One Dark": "Technical neutral gray inspired by Atom and VS Code.",
+        "Pro Moonlight": "Calm slate blue with indigo accents.",
+        "Pro Catppuccin": "Soft pastel tones on a mocha background.",
+        "Pro Cobalt": "Deep navy with a professional feel.",
+        "Pro Everforest": "Soft forest tones for continuous focus.",
+        "default": "Complete color scheme for panels, tabs, and dialogs."
+      },
+      "preview": {
+        "production": "Production",
+        "vaults": "Vaults",
+        "connected": "SSH · Connected"
+      }
+    },
+    "tabThemeUi": {
+      "title": "Tabs",
+      "description": "Configure the tab bar geometry and its color style.",
+      "layoutSection": "Layout and behavior",
+      "stylesSection": "Tab styles",
+      "preview": "Preview — {name}",
+      "production": "Production",
+      "layoutLabel": "Tab bar layout",
+      "layoutDesc": "Choose how open tabs are aligned and spaced.",
+      "animations": "Tab animations",
+      "animationsDesc": "Enables transitions and dynamic effects on animated tab styles.",
+      "searchPlaceholder": "Search style…",
+      "clear": "Clear",
+      "columnsPerRow": "Columns per row",
+      "speed": {
+        "slow": "Slow",
+        "normal": "Normal",
+        "fast": "Fast",
+        "turbo": "Instant"
+      },
+      "categories": {
+        "destacados": "Featured",
+        "clasicos": "Classic",
+        "modernos": "Modern",
+        "minimal": "Minimal",
+        "futuristas": "Futuristic",
+        "animados": "Animated",
+        "otros": "Other"
+      },
+      "themes": {
+        "default": {
+          "name": "Default",
+          "description": "Follows the selected interface theme"
+        },
+        "termius": {
+          "name": "Termius",
+          "description": "Dark floating pills with inline segmented groups and an emerald active session"
+        },
+        "futuristic": {
+          "name": "Futuristic",
+          "description": "Tabs with cyber and neon effects"
+        },
+        "minimalist": {
+          "name": "Minimalist",
+          "description": "Clean and simple design"
+        },
+        "retro80s": {
+          "name": "Retro 80s",
+          "description": "Nostalgic neon colors"
+        },
+        "material": {
+          "name": "Material Design",
+          "description": "Modern design with elevation"
+        },
+        "nord": {
+          "name": "Nord Style",
+          "description": "Cool, minimal Nord-style tabs"
+        },
+        "glass": {
+          "name": "Glass",
+          "description": "Transparent glass effect"
+        },
+        "diamond": {
+          "name": "Diamond",
+          "description": "Bright diamond-shaped tabs"
+        },
+        "neonCity": {
+          "name": "Neon City",
+          "description": "Night-city neon lights"
+        },
+        "galaxy": {
+          "name": "Galaxy",
+          "description": "Galactic colors with stars"
+        },
+        "holographic": {
+          "name": "Holographic",
+          "description": "Iridescent holographic effect"
+        },
+        "vhs": {
+          "name": "VHS Retro",
+          "description": "VHS style with scanlines and glitch"
+        },
+        "carbon": {
+          "name": "Carbon Fiber",
+          "description": "Carbon fiber texture"
+        },
+        "lavaLamp": {
+          "name": "Lava Lamp",
+          "description": "Moving lava bubbles"
+        },
+        "crystal": {
+          "name": "Crystal Style",
+          "description": "Translucent crystals with refractions"
+        },
+        "cyberpunk2077": {
+          "name": "Cyberpunk 2077",
+          "description": "Style from the Cyberpunk 2077 game"
+        },
+        "discord": {
+          "name": "Discord Style",
+          "description": "Discord-like style"
+        },
+        "rainbow": {
+          "name": "Rainbow",
+          "description": "Bright animated rainbow"
+        },
+        "terminal": {
+          "name": "Terminal Hacker",
+          "description": "Hacker terminal style"
+        },
+        "terminalBlue": {
+          "name": "Neon Blue Terminal",
+          "description": "Hacker terminal in neon blue"
+        },
+        "terminalOrange": {
+          "name": "Neon Orange Terminal",
+          "description": "Hacker terminal in neon orange"
+        },
+        "neonPink": {
+          "name": "Neon Pink",
+          "description": "Vibrant neon pink"
+        },
+        "vintage": {
+          "name": "Vintage Paper",
+          "description": "Aged vintage paper"
+        },
+        "ocean": {
+          "name": "Ocean Depths",
+          "description": "Ocean depths"
+        },
+        "fire": {
+          "name": "Fire Element",
+          "description": "Blazing fire element"
+        },
+        "steam": {
+          "name": "Steam Punk",
+          "description": "Industrial steampunk style"
+        },
+        "steamBlue": {
+          "name": "Blue Steam Punk",
+          "description": "Industrial steampunk in metallic blue"
+        },
+        "steamGreen": {
+          "name": "Green Steam Punk",
+          "description": "Industrial steampunk in metallic green"
+        },
+        "space": {
+          "name": "Space Station",
+          "description": "Futuristic space station"
+        },
+        "vscode": {
+          "name": "VS Code Style",
+          "description": "Visual Studio Code style tabs"
+        },
+        "dracula": {
+          "name": "Dracula Style",
+          "description": "Dracula-style tabs with dark purple"
+        },
+        "synthwave": {
+          "name": "Synthwave Style",
+          "description": "Synthwave 84 retro neon tabs"
+        },
+        "cyberpunk": {
+          "name": "Cyberpunk Style",
+          "description": "Futuristic Cyberpunk-style tabs"
+        },
+        "matrix": {
+          "name": "Matrix Style",
+          "description": "Matrix green hacker tabs"
+        },
+        "hologram": {
+          "name": "Hologram Style",
+          "description": "Translucent holographic tabs"
+        },
+        "plasma": {
+          "name": "Plasma Style",
+          "description": "Energetic plasma-style tabs"
+        },
+        "origami": {
+          "name": "Origami Style",
+          "description": "Folded paper with geometric shadows"
+        },
+        "liquidMetal": {
+          "name": "Liquid Metal",
+          "description": "Liquid metal effect with reflections"
+        },
+        "paperStack": {
+          "name": "Paper Stack",
+          "description": "Tabs stacked like sheets of paper"
+        },
+        "inkDrop": {
+          "name": "Ink Drop",
+          "description": "Expanding ink-drop effect"
+        },
+        "fabric": {
+          "name": "Fabric Style",
+          "description": "Cloth texture with stitching"
+        },
+        "vintageFilm": {
+          "name": "Vintage Film",
+          "description": "Old film style with grain"
+        },
+        "magnetic": {
+          "name": "Magnetic Style",
+          "description": "Tabs that magnetically attract"
+        },
+        "watercolor": {
+          "name": "Watercolor Style",
+          "description": "Watercolor effect with color stains"
+        },
+        "mechanical": {
+          "name": "Mechanical Style",
+          "description": "Industrial style with screws and metal"
+        },
+        "particleSystem": {
+          "name": "Particle System",
+          "description": "Particles orbiting around"
+        },
+        "morphing": {
+          "name": "Morphing Style",
+          "description": "Tabs that change shape"
+        },
+        "soundWave": {
+          "name": "Sound Wave",
+          "description": "Sound wave visualization"
+        },
+        "dnaHelix": {
+          "name": "DNA Helix",
+          "description": "Animated double helix"
+        },
+        "terminalStatic": {
+          "name": "Green Hacker Terminal",
+          "description": "Green hacker terminal style (static)"
+        },
+        "terminalBlueStatic": {
+          "name": "Blue Hacker Terminal",
+          "description": "Hacker terminal in neon blue (static)"
+        },
+        "terminalOrangeStatic": {
+          "name": "Orange Hacker Terminal",
+          "description": "Hacker terminal in neon orange (static)"
+        },
+        "uiLight": {
+          "name": "UI Light",
+          "description": "Based on the Light interface theme"
+        },
+        "uiDark": {
+          "name": "UI Dark",
+          "description": "Based on the Dark interface theme"
+        },
+        "uiDracula": {
+          "name": "UI Dracula",
+          "description": "Based on the Dracula interface theme"
+        },
+        "uiNord": {
+          "name": "UI Nord",
+          "description": "Based on the Nord interface theme"
+        },
+        "uiCyberpunk": {
+          "name": "UI Cyberpunk",
+          "description": "Based on the Cyberpunk interface theme"
+        },
+        "uiMatrix": {
+          "name": "UI Matrix",
+          "description": "Based on the Matrix interface theme"
+        },
+        "uiSolarizedLight": {
+          "name": "UI Solarized Light",
+          "description": "Based on the Solarized Light interface theme"
+        },
+        "uiSolarizedDark": {
+          "name": "UI Solarized Dark",
+          "description": "Based on the Solarized Dark interface theme"
+        },
+        "uiTokyoNight": {
+          "name": "UI Tokyo Night",
+          "description": "Based on the Tokyo Night interface theme"
+        },
+        "uiSynthwave84": {
+          "name": "UI Synthwave 84",
+          "description": "Based on the Synthwave 84 interface theme"
+        },
+        "uiPalenight": {
+          "name": "UI Palenight",
+          "description": "Based on the Palenight interface theme"
+        },
+        "uiAyuDark": {
+          "name": "UI Ayu Dark",
+          "description": "Based on the Ayu Dark interface theme"
+        },
+        "uiZenburn": {
+          "name": "UI Zenburn",
+          "description": "Based on the Zenburn interface theme"
+        },
+        "uiTomorrowNight": {
+          "name": "UI Tomorrow Night",
+          "description": "Based on the Tomorrow Night interface theme"
+        },
+        "uiOceanicNext": {
+          "name": "UI Oceanic Next",
+          "description": "Based on the Oceanic Next interface theme"
+        },
+        "neonAurora": {
+          "name": "Neon Aurora",
+          "description": "Polar gradients with neon glow"
+        },
+        "quantumFlux": {
+          "name": "Quantum Flux",
+          "description": "Quantum energy in cyan and violet"
+        },
+        "laserWave": {
+          "name": "Laser Wave",
+          "description": "Magenta and cyan laser bursts"
+        },
+        "prismTrail": {
+          "name": "Prism Trail",
+          "description": "Multicolor prism trail"
+        },
+        "hyperdrive": {
+          "name": "Hyperdrive",
+          "description": "Electric-blue hyperspace boost"
+        },
+        "ionStorm": {
+          "name": "Ion Storm",
+          "description": "Green/blue ion storm"
+        },
+        "neonOrbit": {
+          "name": "Neon Orbit",
+          "description": "Cyan/violet orbits"
+        },
+        "cyberGrid": {
+          "name": "Cyber Grid",
+          "description": "Turquoise cyber grid"
+        },
+        "pulseMagenta": {
+          "name": "Pulse Magenta",
+          "description": "Bright magenta pulse"
+        },
+        "neonLime": {
+          "name": "Neon Lime",
+          "description": "Acid lime green"
+        },
+        "scanlineBlue": {
+          "name": "Scanline Blue",
+          "description": "Retro scanner blue"
+        },
+        "tronBlue": {
+          "name": "Tron Blue",
+          "description": "Tron-style blue edges"
+        },
+        "proSlate": {
+          "name": "Pro Slate",
+          "description": "Sober professional slate"
+        },
+        "proOcean": {
+          "name": "Pro Ocean",
+          "description": "Elegant corporate blues"
+        },
+        "proForest": {
+          "name": "Pro Forest",
+          "description": "Sober professional greens"
+        },
+        "proIndigo": {
+          "name": "Pro Indigo",
+          "description": "Modern business indigo"
+        },
+        "graphite": {
+          "name": "Graphite",
+          "description": "Clean graphite gray"
+        },
+        "obsidianGlass": {
+          "name": "Obsidian Glass",
+          "description": "Elegant dark glass"
+        },
+        "azureGlass": {
+          "name": "Azure Glass",
+          "description": "Light bluish glass"
+        },
+        "slateGlass": {
+          "name": "Slate Glass",
+          "description": "Soft slate glass"
+        },
+        "sandstone": {
+          "name": "Sandstone",
+          "description": "Soft sandstone"
+        },
+        "midnightBlue": {
+          "name": "Midnight Blue",
+          "description": "Professional midnight blue"
+        },
+        "elegantTaupe": {
+          "name": "Elegant Taupe",
+          "description": "Elegant neutral taupe"
+        },
+        "mutedTeal": {
+          "name": "Muted Teal",
+          "description": "Soft teal"
+        },
+        "borderless": {
+          "name": "Borderless",
+          "description": "No border, minimal focus"
+        },
+        "softTouch": {
+          "name": "Soft Touch",
+          "description": "Soft matte surface"
+        },
+        "roundedPill": {
+          "name": "Rounded Pill",
+          "description": "Rounded pills"
+        },
+        "macTabs": {
+          "name": "Mac Tabs",
+          "description": "Soft macOS style"
+        },
+        "flatPills": {
+          "name": "Flat Pills",
+          "description": "Flat tabs with rounded ends"
+        },
+        "pastelCandy": {
+          "name": "Pastel Candy",
+          "description": "Soft pastels with contrast"
+        },
+        "auroraFlow": {
+          "name": "Aurora Flow",
+          "description": "Flowing auroras in motion"
+        },
+        "circuitFlow": {
+          "name": "Circuit Flow",
+          "description": "Animated electronic traces"
+        },
+        "meteorShower": {
+          "name": "Meteor Shower",
+          "description": "Subtle meteor shower"
+        },
+        "parallaxGrid": {
+          "name": "Parallax Grid",
+          "description": "Grid with parallax"
+        },
+        "rippleInk": {
+          "name": "Ripple Ink",
+          "description": "Ink ripples on activate"
+        },
+        "hueShift": {
+          "name": "Hue Shift",
+          "description": "Gradual hue shift on the active tab"
+        },
+        "cyberpunkPro": {
+          "name": "Cyberpunk Pro",
+          "description": "Tactical cyberpunk yellow and cyan with cut edges"
+        },
+        "holoCyan": {
+          "name": "Hologram Cyan",
+          "description": "Cyan holographic projection with quantum glow"
+        },
+        "holoAmber": {
+          "name": "Hologram Amber",
+          "description": "Amber/gold holographic projection, tactical terminal style"
+        },
+        "holoEmerald": {
+          "name": "Hologram Emerald",
+          "description": "Emerald and mint bioluminescent holographic projection"
+        },
+        "holoCrimson": {
+          "name": "Hologram Crimson",
+          "description": "Crimson holographic projection with combat alert"
+        },
+        "holoViolet": {
+          "name": "Hologram Violet",
+          "description": "Violet and magenta quantum holographic projection"
+        },
+        "plasmaCore": {
+          "name": "Plasma Core",
+          "description": "High-energy plasma reactor with violet and cyan flashes"
+        },
+        "synthwave80s": {
+          "name": "Synthwave 80s",
+          "description": "80s retro-futuristic look with pink, cyan, and violet neon"
+        },
+        "auroraGlass": {
+          "name": "Aurora Glass",
+          "description": "Translucent boreal glass with green and cyan aurora gradient"
+        },
+        "stealthOps": {
+          "name": "Stealth Ops",
+          "description": "Dark tactical operations with orange combat accent and graphite gray"
+        }
+      },
+      "layouts": {
+        "default": {
+          "name": "Default",
+          "description": "Base tab layout"
+        },
+        "compact": {
+          "name": "Compact",
+          "description": "Narrower, denser tabs"
+        },
+        "spacious": {
+          "name": "Spacious",
+          "description": "Taller with more spacing"
+        },
+        "underline": {
+          "name": "Underline",
+          "description": "Minimal with a bottom indicator"
+        },
+        "boxed": {
+          "name": "Boxed",
+          "description": "Capsule tabs with a box"
+        },
+        "minimal": {
+          "name": "Minimal",
+          "description": "Very clean, no ornaments"
+        },
+        "vscode": {
+          "name": "VSCode",
+          "description": "Modern editor style"
+        },
+        "browser": {
+          "name": "Web browser",
+          "description": "Browser-style tabs"
+        },
+        "retroTerminal": {
+          "name": "Retro Terminal",
+          "description": "Classic retro terminal look"
+        },
+        "arcPills": {
+          "name": "Arc Pills",
+          "description": "Modern floating pills"
+        },
+        "classicBrowser": {
+          "name": "Classic Browser",
+          "description": "Classic browser with borders"
+        },
+        "chrome": {
+          "name": "Google Chrome",
+          "description": "Google Chrome style with fluid curves"
+        },
+        "termius": {
+          "name": "Termius",
+          "description": "Floating pills with inline segmented groups and an emerald session"
+        }
+      }
+    },
+    "layoutUi": {
+      "title": "Layout styles",
+      "description": "Define how the top bar, sidebar, and central session area are assembled.",
+      "section": "Window layouts",
+      "layouts": {
+        "unified": {
+          "name": "Unified",
+          "description": "Continuous surfaces with 1px dividers between the top bar, sidebar, and content."
+        },
+        "atelier": {
+          "name": "Atelier",
+          "description": "Sober console with soft radii, a single accent, and uniform surfaces across the app."
+        },
+        "default": {
+          "name": "Modern rounded",
+          "description": "Panels with subtle margins, rounded corners, and floating separation."
+        },
+        "unified-rounded": {
+          "name": "Continuous with rounded frame",
+          "description": "Integrates header and sidebar, rounding only the central session area."
+        },
+        "unified-app-rounded": {
+          "name": "Rounded window",
+          "description": "Continuous design with no inner margins and soft outer window corners."
+        },
+        "studio": {
+          "name": "Studio",
+          "description": "Sidebar placed to the right of the workspace, like technical editors."
+        },
+        "mux": {
+          "name": "Mux",
+          "description": "Inspired by console multiplexers (tmux/zellij): clean panels with defined borders."
+        },
+        "islas": {
+          "name": "Islands",
+          "description": "Each region floats as an independent card with wide spacing on the canvas."
+        },
+        "dock": {
+          "name": "Dock",
+          "description": "Minimal header and a prominent bottom bar with pill tabs and actions."
+        },
+        "tablero": {
+          "name": "Board",
+          "description": "Solid top band and structured cards on a flat canvas."
+        },
+        "cyberpunk": {
+          "name": "Angular Cyberpunk",
+          "description": "Square corners and high contrast with accented borders."
+        },
+        "unified-compact": {
+          "name": "Compact unified",
+          "description": "A denser variant of the unified layout."
+        }
+      }
+    },
+    "treeThemeUi": {
+      "minimal": {
+        "name": "Minimal",
+        "description": "Clean, with no connection lines"
+      },
+      "cursor": {
+        "name": "Cursor",
+        "description": "Compact with no lines, Cursor/VS Code explorer style"
+      },
+      "cursorCompact": {
+        "name": "Compact Cursor",
+        "description": "Cursor explorer style with minimal vertical spacing"
+      },
+      "connected": {
+        "name": "Connected lines",
+        "description": "Continuous CSS lines in VS Code style"
+      },
+      "compact": {
+        "name": "Compact",
+        "description": "Minimal spacing for many nodes"
+      },
+      "dotted": {
+        "name": "Dotted",
+        "description": "Elegant dotted lines"
+      },
+      "modern": {
+        "name": "Modern",
+        "description": "Accent-colored lines and soft edges"
+      },
+      "connectedCompact": {
+        "name": "Compact connected",
+        "description": "Connected lines with minimal spacing"
+      },
+      "modernCompact": {
+        "name": "Compact modern",
+        "description": "Modern style with reduced spacing"
+      },
+      "neon": {
+        "name": "Neon",
+        "description": "Bright lines with a neon glow"
+      },
+      "cyber": {
+        "name": "Cyberpunk",
+        "description": "Cyberpunk style with pink and blue"
+      },
+      "circuit": {
+        "name": "Circuit",
+        "description": "L-shaped connectors with nodes, network topology style"
+      },
+      "terminal": {
+        "name": "Terminal",
+        "description": "├─ └─ lines with monospace type"
+      },
+      "matrix": {
+        "name": "Matrix",
+        "description": "Digital green Matrix style"
+      },
+      "hologram": {
+        "name": "Hologram",
+        "description": "Translucent holographic effect"
+      },
+      "gradient": {
+        "name": "Gradient",
+        "description": "Lines with colorful gradients"
+      },
+      "aurora": {
+        "name": "Aurora",
+        "description": "Northern lights colors"
+      },
+      "frost": {
+        "name": "Frost",
+        "description": "Cold crystalline ice effect"
+      },
+      "double": {
+        "name": "Double line",
+        "description": "Parallel double lines"
+      },
+      "explorer": {
+        "name": "Explorer",
+        "description": "Classic Windows Explorer style with dotted lines"
+      },
+      "windowsClassic": {
+        "name": "Classic Windows",
+        "description": "Boxes with + and - like classic Windows Explorer"
+      },
+      "protocol": {
+        "name": "Protocols",
+        "description": "Elbow lines, protocol badge, count, and host"
+      }
+    },
+    "homeTabIcons": {
+      "wifiHeartHome": "Connected futuristic home",
+      "cyberHouse": "Cyber house",
+      "neonHome": "Neon home",
+      "hologramHouse": "Holographic house",
+      "matrixHome": "Matrix home",
+      "quantumHome": "Quantum home",
+      "cyberpunkHouse": "Cyberpunk house",
+      "modernMansion": "Modern mansion",
+      "luxuryVilla": "Luxury villa",
+      "contemporaryHome": "Contemporary house",
+      "colonialHouse": "Colonial house",
+      "victorianHouse": "Victorian house",
+      "mediterraneanVilla": "Mediterranean villa",
+      "tudorHouse": "Tudor house",
+      "modernFarmhouse": "Modern farmhouse",
+      "modernPenthouse": "Modern penthouse",
+      "artDecoMansion": "Art Deco mansion",
+      "beachHouse": "Beach house",
+      "mountainLodge": "Mountain lodge",
+      "industrialLoft": "Industrial loft",
+      "gothicCastle": "Gothic castle",
+      "modernChalet": "Alpine chalet",
+      "luxuryEstate": "Luxury estate",
+      "rusticCabin": "Rustic cabin",
+      "contemporaryVilla": "Contemporary villa",
+      "japaneseHouse": "Japanese house",
+      "tropicalVilla": "Tropical villa",
+      "scandinavianHome": "Scandinavian house",
+      "frenchChateau": "French château",
+      "spanishHacienda": "Spanish hacienda",
+      "modernSkyscraper": "Modern skyscraper",
+      "ecoGreenHome": "Eco house",
+      "desertAdobeHouse": "Desert adobe house",
+      "skylineApartment": "Urban apartment",
+      "gardenCottage": "Garden cottage",
+      "californianModern": "Californian house",
+      "luxuryPalace": "Luxury palace",
+      "controlCenter": "Control center",
+      "operationsHub": "Operations hub",
+      "commandConsole": "Command console",
+      "radarSweep": "Radar",
+      "satelliteUplink": "Satellite uplink",
+      "networkHub": "Network hub",
+      "analyticsDashboard": "Analytics dashboard",
+      "systemMonitor": "System monitor",
+      "slidersControl": "Slider controls",
+      "serverRack": "Server rack",
+      "globeGrid": "Globe grid",
+      "waveformScope": "Oscilloscope",
+      "shieldOps": "Security (Ops)",
+      "holoConsole": "Holographic console",
+      "cockpitHUD": "Cockpit HUD",
+      "opsTimeline": "Timeline (Ops)",
+      "opsGrid": "Operations grid",
+      "opCenterNeon": "Neon control center",
+      "controlMatrixGrid": "Control matrix",
+      "multiPanelCockpit": "Multi-panel cockpit",
+      "cyberOpsShield": "Cyber ops shield",
+      "alertCenter": "Alert center",
+      "commandPalette": "Command palette",
+      "telemetryRings": "Telemetry rings",
+      "meshNetwork": "Mesh network",
+      "kpiGauges": "KPI gauges",
+      "pipelineFlow": "Pipeline flow",
+      "securityVault": "Security vault",
+      "quantumConsole": "Quantum console",
+      "holographicHome": "Holographic home",
+      "energyHouse": "Energy house",
+      "digitalHome": "Digital home",
+      "laserHouse": "Laser house",
+      "plasmaHome": "Plasma home",
+      "neonMatrix": "Neon Matrix",
+      "cyberGlow": "Cyber glow",
+      "energyCore": "Energy core",
+      "energyCoreBlue": "Blue core",
+      "energyCoreRed": "Red core",
+      "energyCoreGreen": "Green core",
+      "energyCorePurple": "Purple core",
+      "energyCoreCyan": "Cyan core",
+      "energyCoreOrange": "Orange core",
+      "energyCorePink": "Pink core",
+      "energyCoreMagenta": "Magenta core",
+      "neonCircuit": "Neon circuit",
+      "brainPlugHome": "AI home",
+      "purplePlugHome": "Smart energy",
+      "chipSecurityHex": "Secure chip",
+      "colorLayers": "Color layers",
+      "upArrow": "Upload",
+      "cloudHeart": "Cloud and heart",
+      "gearFuture": "Future gear",
+      "soundHome": "Sound house",
+      "brainHome": "AI house",
+      "leafHome": "Eco house",
+      "lockHome": "Secure house",
+      "tempHome": "Thermostat",
+      "lightningHome": "Energy house",
+      "battery": "Battery",
+      "groupGrid": "Groups grid",
+      "groupLayers": "Groups layers",
+      "groupNetwork": "Groups network",
+      "groupFolders": "Groups folders",
+      "groupTabs": "Groups tabs",
+      "groupCollection": "Groups collection",
+      "groupMatrix": "Groups Matrix",
+      "groupHexagon": "Groups hexagon",
+      "secureHouse": "Secure house",
+      "modernHouseWindow": "Modern house with window",
+      "modernHouseWindowFilled": "Modern house with window (filled)",
+      "modernHouseChimney": "Modern house with chimney"
+    },
+    "homeTabIconCategories": {
+      "Casas": "Houses",
+      "Control / Operaciones": "Control / Operations",
+      "Futuristas": "Futuristic"
+    },
+    "groupTabIcons": {
+      "groupGrid": "Groups grid",
+      "groupLayers": "Groups layers",
+      "groupNetwork": "Groups network",
+      "groupFolders": "Groups folders",
+      "groupTabs": "Groups tabs",
+      "groupCollection": "Groups collection",
+      "groupMatrix": "Groups Matrix",
+      "groupHexagon": "Groups hexagon",
+      "groupCircle": "Groups circle",
+      "groupSquare": "Groups square",
+      "groupDiamond": "Groups diamond"
+    },
+    "statusBarIconThemes": {
+      "classic": "Classic",
+      "minimal": "Minimal",
+      "performance": "Performance",
+      "modern": "Modern",
+      "neon": "Neon",
+      "network": "Network",
+      "cyberpunk": "Cyberpunk",
+      "thermal": "Thermal",
+      "signals": "Signals",
+      "energy": "Energy",
+      "monitoring": "Monitoring",
+      "scientific": "Scientific",
+      "geometric": "Geometric",
+      "security": "Security",
+      "retro": "Retro",
+      "industrial": "Industrial",
+      "devices": "Devices",
+      "medical": "Medical",
+      "dark": "Dark",
+      "colorful": "Colorful",
+      "pastel": "Pastel"
     }
   },
   "rdp": {
@@ -534,7 +1528,15 @@
     "title": "Sync",
     "configure": "Configure Sync",
     "cloudTitle": "Cloud Sync",
-    "description": "Sync your personal settings across all your devices using Nextcloud. Never lose your themes, fonts and custom configurations."
+    "description": "Sync your personal settings across all your devices using Nextcloud. Never lose your themes, fonts and custom configurations.",
+    "pageDescription": "Sync your settings and encrypted vaults across all your devices using Nextcloud.",
+    "nextcloudConnection": "Nextcloud connection",
+    "featureE2eTitle": "End-to-end encryption",
+    "featureE2eDescription": "Your connections, passwords, and notes are encrypted locally before they are sent to your server.",
+    "featureAutoTitle": "Automatic or on demand",
+    "featureAutoDescription": "Periodic background sync every few minutes, or manual when you need it.",
+    "featureMultiTitle": "Cross-platform",
+    "featureMultiDescription": "Keep the same workspace on Windows, Linux, and macOS using your own Nextcloud."
   },
   "info": {
     "title": "NodeTerm Information",
@@ -552,7 +1554,9 @@
   "common": {
     "select": "Select",
     "loading": "Loading...",
-    "selectIcon": "Select"
+    "selectIcon": "Select",
+    "selectCategory": "Select a category",
+    "cancel": "Cancel"
   },
   "presets": {
     "title": "Appearance Presets",
@@ -645,5 +1649,1489 @@
     "unlock": "Lock",
     "theme": "Theme & interface",
     "styles": "Styles"
+  },
+  "vaultsUi": {
+    "title": "Vaults",
+    "description": "Organize connections, passwords, and notes in separate vaults, each with its own master key.",
+    "enable": "Enable additional vaults",
+    "enableDescription": "Lets you mount independent vaults in the sidebar explorer and switch them from the top bar.",
+    "enabledToast": "On: you can create additional vaults.",
+    "disabledToast": "Off: additional vaults are not mounted in the tree.",
+    "toastTitle": "Vault",
+    "renamed": "Name updated",
+    "renameFailed": "Could not rename",
+    "deleteTitle": "Delete vault",
+    "deleteMessage": "Permanently delete “{name}” and all of its connections? This cannot be undone.",
+    "deleted": "“{name}” deleted",
+    "deleteFailed": "Could not delete",
+    "saveName": "Save name",
+    "rename": "Rename",
+    "principal": "Primary vault",
+    "principalSubtitle": "Protected by NodeTerm's primary master key",
+    "principalBadge": "Primary",
+    "additional": "Additional vaults",
+    "newVault": "New vault",
+    "emptyTitle": "There are no additional vaults yet",
+    "emptyDetail": "Create a vault to isolate client, work, or lab environments with another key.",
+    "unlocked": "Unlocked in this session",
+    "locked": "Locked",
+    "open": "Open",
+    "defaultName": "Primary"
+  },
+  "users": {
+    "detected": "Detected users",
+    "search": "Search user…",
+    "noMatches": "No matches",
+    "none": "No users detected",
+    "inSessions": "Users in sessions",
+    "connectionOne": "connection",
+    "connectionMany": "connections",
+    "uniqueOne": "unique user",
+    "uniqueMany": "unique users",
+    "pick": "Select a user to inspect or rotate their password",
+    "associatedOne": "associated connection",
+    "associatedMany": "associated connections",
+    "changePassword": "Change password ({count})",
+    "updated": "Password updated successfully on the selected connections.",
+    "connections": "Connections ({count})",
+    "filter": "Filter by name, host, or port…",
+    "clearFilter": "Clear filter",
+    "removePage": "Clear page",
+    "page": "Page ({count})",
+    "removeFilter": "Clear filter",
+    "filtered": "Filtered ({count})",
+    "deselectAll": "Deselect all",
+    "selectAll": "Select all",
+    "noMatchingConnections": "No matching connections",
+    "noHost": "No host",
+    "passwordSaved": "Password saved",
+    "noPassword": "No password",
+    "editConnection": "Edit connection",
+    "showing": "Showing {from}–{to} of {total}",
+    "previous": "Previous",
+    "next": "Next",
+    "pageOf": "Page {page} / {total}",
+    "dialogTitle": "Change password — {user}",
+    "apply": "Apply",
+    "willUpdate": "The password will be updated on {count} {noun} for user {user}.",
+    "newPassword": "New password",
+    "confirmPassword": "Confirm password",
+    "enterNew": "Enter the new password",
+    "repeat": "Repeat the password",
+    "empty": "The password cannot be empty.",
+    "mismatch": "The passwords do not match.",
+    "toastTitle": "Password updated",
+    "toastDetail": "Password updated for \"{user}\"",
+    "tunnel": "Tunnel"
+  },
+  "terminalUi": {
+    "title": "Terminal",
+    "description": "Configure the cursor, history, and typographic appearance of each terminal environment.",
+    "profiles": "Profiles by environment",
+    "typeAria": "Terminal type",
+    "colorScheme": "Color scheme ({name})",
+    "colorSchemeDesc": "ANSI palette and background/text colors applied to this session type.",
+    "fontFamily": "Font family",
+    "fontFamilyDesc": "Monospace font used to render terminal characters.",
+    "fontSize": "Font size: {size}px",
+    "fontSizeDesc": "Adjust text scale between 8px and 32px for this environment.",
+    "behavior": "Global behavior",
+    "cursorShape": "Cursor shape",
+    "cursorShapeDesc": "Visual appearance of the cursor in all interactive sessions.",
+    "cursorBlink": "Cursor blink",
+    "cursorBlinkDesc": "Animates the cursor when the terminal window has focus.",
+    "scrollback": "History lines (scrollback)",
+    "scrollbackDesc": "Maximum lines kept in memory per tab (very high values use more RAM).",
+    "localEcho": "SSH local echo",
+    "localEchoDesc": "Paints the key instantly and removes matching remote echo (WAN). Turns off automatically for passwords, TUIs (vim/htop), and Antigravity thinking.",
+    "logHighlight": "Automatic log highlighting",
+    "logHighlightDesc": "Colors WARN/ERROR levels, IP addresses, and timestamps without altering TUI programs such as vim or htop.",
+    "cursor": {
+      "bar": "Bar",
+      "block": "Block",
+      "underline": "Underline"
+    },
+    "scrollbackOptions": {
+      "n1000": "1,000 lines",
+      "n2000": "2,000 lines",
+      "n5000": "5,000 lines",
+      "n10000": "10,000 lines",
+      "n20000": "20,000 lines",
+      "n50000": "50,000 lines (high usage)",
+      "n100000": "100,000 lines (high usage)",
+      "n200000": "200,000 lines (high usage)"
+    }
+  },
+  "statusBarUi": {
+    "description": "Control visible metrics, sampling interval, and the palette for each terminal environment.",
+    "appearanceSection": "Appearance by environment",
+    "environmentAria": "Environment",
+    "preview": "Preview ({height}px)",
+    "palette": "Color palette ({name})",
+    "paletteDesc": "Background, text, and usage indicator colors for this tab type.",
+    "iconStyle": "Telemetry icon style",
+    "iconStyleDesc": "Iconography used for CPU, memory, and disks in the bottom bar.",
+    "itemsSection": "Visible items and order",
+    "itemsHint": "Click a metric to show or hide it and use the arrows to change its position.",
+    "resetOrder": "Reset order",
+    "globalSection": "Global preferences",
+    "showOnHome": "Show on the home tab",
+    "showOnHomeDesc": "Keeps the bottom status bar visible on the main screen as well.",
+    "height": "Bar height: {height}px",
+    "heightDesc": "Adjust the vertical thickness of the status bar between 20px and 48px.",
+    "polling": "Sampling interval",
+    "pollingDesc": "How often system metrics are queried, in seconds.",
+    "previewLocal": "Local {pct}%",
+    "previewNetwork": "Net {pct}%"
+  },
+  "auditUi": {
+    "storageTitle": "Current storage",
+    "locationCustom": "Custom location.",
+    "confirmCleanup": "Run manual cleanup of old recordings now?",
+    "confirmCleanupHeader": "Confirm cleanup",
+    "cleanupAccept": "Clean up",
+    "cleanupReject": "Cancel",
+    "cleanupDone": "Cleanup completed",
+    "cleanupDoneDetail": "Deleted {count} files ({size} freed)",
+    "cleanupError": "Cleanup error",
+    "unknownError": "Unknown error",
+    "cleanupManualError": "Error running manual cleanup",
+    "noRecordings": "No recordings",
+    "noRecordingsDetail": "There are no recordings available yet.",
+    "loadRecordingsError": "Could not load recordings",
+    "globalAuditTitle": "Global Audit",
+    "filesLabel": "Files",
+    "spaceUsed": "Space used"
+  },
+  "updatesUi": {
+    "readyToInstall": "Ready to install",
+    "newVersion": "New version v{version}",
+    "connectionError": "Connection error",
+    "availableDetail": "A new version is available ({version}).",
+    "checkFailedDetail": "Could not reach the update server. Check your connection and try again.",
+    "installedVersion": "Installed version: v{version}",
+    "downloading": "Downloading update…",
+    "prefsTitle": "Update preferences",
+    "channel": "Distribution channel",
+    "autoCheck": "Check for updates automatically",
+    "autoCheckDesc": "Periodically checks for new versions on GitHub Releases.",
+    "autoDownload": "Download in the background",
+    "autoDownloadDesc": "Automatically downloads new versions when they are available.",
+    "autoInstall": "Install on quit",
+    "autoInstallDesc": "Applies the downloaded update automatically when NodeTerm closes.",
+    "verifiedNote": "Official releases are distributed in a verified way through GitHub Releases.",
+    "newVersionPlain": "New version",
+    "saved": "Saved",
+    "installing": "Installing",
+    "error": "Error"
+  },
+  "integrationsUi": {
+    "saveError": "Could not save MCP configuration",
+    "copied": "Copied",
+    "localServer": "Local MCP server",
+    "enabledDesc": "Exposes an authenticated local endpoint for agents compatible with the Model Context Protocol.",
+    "allowRemoteExec": "Allow remote execution (SSH / terminal)",
+    "allowRemoteExecDesc": "Off by default. Lets MCP clients run commands in open sessions.",
+    "confirmRisk": "MCP agents will be able to run SSH commands and commands in open terminals. Continue?",
+    "confirmRiskHeader": "Confirm risk",
+    "enable": "Enable",
+    "cancel": "Cancel",
+    "portDesc": "Loopback TCP port where the MCP server listens.",
+    "apiKeyDesc": "Secret credential required by any MCP client to authenticate.",
+    "noKey": "No key generated",
+    "copy": "Copy",
+    "apiKeyCopied": "API Key copied to clipboard",
+    "regenConfirm": "Generate a new key? You will need to update it in your MCP clients.",
+    "regenHeader": "Regenerate API key",
+    "regenerate": "Regenerate",
+    "snippetDesc": "Paste this block into the MCP configuration of your editor or agent (Cursor, Claude Desktop, Antigravity).",
+    "copyJson": "Copy JSON",
+    "snippetCopied": "Configuration copied to clipboard",
+    "liveActivity": "Live activity",
+    "uptime": "Uptime",
+    "requests": "Requests",
+    "sshSessions": "SSH sessions",
+    "generateFirst": "GENERATE_KEY_FIRST",
+    "error": "Error"
+  },
+  "infoUi": {
+    "featuresTitle": "Main capabilities",
+    "featureSsh": "Integrated SSH, RDP, and VNC sessions",
+    "featureSftp": "Remote and local SFTP file explorer",
+    "featureVaults": "AES-256 encrypted vaults for credentials and notes",
+    "featureTools": "Network, audit, and DFIR tool suite",
+    "featureSync": "Encrypted cloud sync with Nextcloud",
+    "featureMcp": "MCP integration for AI agents",
+    "supportTitle": "Support the project",
+    "openSource": "NodeTerm is open source",
+    "supportDesc": "Your support on GitHub Sponsors helps keep the project active, fund security improvements, and develop new tools.",
+    "sponsor": "Sponsor on GitHub"
+  },
+  "colorSelectorUi": {
+    "folderColor": "Folder color",
+    "theme": "Theme",
+    "blue": "Blue",
+    "green": "Green",
+    "red": "Red",
+    "orange": "Orange",
+    "purple": "Purple",
+    "pink": "Pink",
+    "yellow": "Yellow",
+    "cyan": "Cyan",
+    "gray": "Gray",
+    "indigo": "Indigo",
+    "turquoise": "Turquoise",
+    "coral": "Coral",
+    "custom": "Custom color",
+    "selectColor": "Select color {name}",
+    "selectCustom": "Select custom color"
+  },
+  "folderIconUi": {
+    "title": "Select the folder icon",
+    "close": "Close",
+    "line": {
+      "server": "Server",
+      "desktop": "Desktop",
+      "database": "Database",
+      "cloud": "Cloud",
+      "globe": "Network",
+      "sitemap": "Topology",
+      "shield": "Security",
+      "lock": "Private",
+      "key": "Key",
+      "cog": "Settings",
+      "code": "Code",
+      "bolt": "Automation",
+      "box": "Container",
+      "sync": "Sync",
+      "chart-bar": "Reports",
+      "star": "Favorites",
+      "book": "Documentation",
+      "file": "Files"
+    },
+    "categories": {
+      "notes": {
+        "name": "Notebooks and Notes",
+        "description": "Icons for your notebooks"
+      },
+      "general": {
+        "name": "General",
+        "description": "General-purpose icons"
+      },
+      "sysadmin": {
+        "name": "System Administrator",
+        "description": "Icons for system administration"
+      }
+    },
+    "presets": {
+      "books": {
+        "name": "Books",
+        "description": "Library or general topics"
+      },
+      "open_book": {
+        "name": "Open Book",
+        "description": "Reading or study"
+      },
+      "notebook_1": {
+        "name": "Closed Notebook",
+        "description": "Daily notes"
+      },
+      "notebook_2": {
+        "name": "Notes Notebook",
+        "description": "Quick notes"
+      },
+      "spiral_pad": {
+        "name": "Notepad",
+        "description": "Tasks and lists"
+      },
+      "writing": {
+        "name": "Writing",
+        "description": "Writing or journal"
+      },
+      "idea": {
+        "name": "Ideas",
+        "description": "Inspiration"
+      },
+      "brain": {
+        "name": "Study/Mind",
+        "description": "Knowledge"
+      },
+      "pencil": {
+        "name": "Sketches",
+        "description": "Drawing or quick notes"
+      },
+      "work": {
+        "name": "Projects/Work",
+        "description": "Professional documents"
+      },
+      "secret": {
+        "name": "Private",
+        "description": "Protected notes"
+      },
+      "rocket": {
+        "name": "Goals/Launches",
+        "description": "Goals"
+      },
+      "general": {
+        "name": "General",
+        "description": "Standard folder"
+      },
+      "security": {
+        "name": "Security",
+        "description": "Secure data"
+      },
+      "network": {
+        "name": "Networks",
+        "description": "Connections"
+      },
+      "database": {
+        "name": "Database",
+        "description": "Storage"
+      },
+      "analytics": {
+        "name": "Analytics",
+        "description": "Reports and data"
+      },
+      "settings": {
+        "name": "Settings",
+        "description": "Settings"
+      },
+      "projects": {
+        "name": "Projects",
+        "description": "Work"
+      },
+      "documents": {
+        "name": "Documents",
+        "description": "Files"
+      },
+      "design": {
+        "name": "Design",
+        "description": "Creativity"
+      },
+      "media": {
+        "name": "Media",
+        "description": "Videos and images"
+      },
+      "favorites": {
+        "name": "Favorites",
+        "description": "Starred"
+      },
+      "sync": {
+        "name": "Sync",
+        "description": "Updates"
+      },
+      "servers": {
+        "name": "Servers",
+        "description": "Servers and hosts"
+      },
+      "connections": {
+        "name": "Connections",
+        "description": "Remote connections"
+      },
+      "databases_sys": {
+        "name": "Databases",
+        "description": "General databases"
+      },
+      "windows": {
+        "name": "Windows",
+        "description": "Windows systems"
+      },
+      "linux": {
+        "name": "Linux",
+        "description": "Linux systems"
+      },
+      "scripts": {
+        "name": "Scripts",
+        "description": "Scripts and automation"
+      },
+      "logs": {
+        "name": "Logs",
+        "description": "Log files"
+      },
+      "monitoring": {
+        "name": "Monitoring",
+        "description": "Monitoring systems"
+      },
+      "backup": {
+        "name": "Backup",
+        "description": "Backups"
+      },
+      "system_security": {
+        "name": "System Security",
+        "description": "Firewall and security"
+      },
+      "virtualization": {
+        "name": "Virtualization",
+        "description": "General virtualization"
+      },
+      "containers": {
+        "name": "Containers",
+        "description": "General containers"
+      },
+      "cloud": {
+        "name": "Cloud",
+        "description": "General cloud"
+      },
+      "devops": {
+        "name": "DevOps",
+        "description": "CI/CD and automation"
+      },
+      "config_servers": {
+        "name": "Configuration",
+        "description": "Server configuration"
+      },
+      "terminal": {
+        "name": "Terminal",
+        "description": "Terminal access"
+      },
+      "vmware": {
+        "name": "VMware",
+        "description": "VMware vSphere/ESXi"
+      },
+      "hyperv": {
+        "name": "Hyper-V",
+        "description": "Microsoft Hyper-V"
+      },
+      "virtualbox": {
+        "name": "VirtualBox",
+        "description": "Oracle VirtualBox"
+      },
+      "kvm": {
+        "name": "KVM",
+        "description": "Kernel-based VM"
+      },
+      "docker": {
+        "name": "Docker",
+        "description": "Docker containers"
+      },
+      "kubernetes": {
+        "name": "Kubernetes",
+        "description": "Kubernetes (K8s)"
+      },
+      "mysql": {
+        "name": "MySQL",
+        "description": "MySQL Database"
+      },
+      "mariadb": {
+        "name": "MariaDB",
+        "description": "MariaDB Database"
+      },
+      "postgresql": {
+        "name": "PostgreSQL",
+        "description": "PostgreSQL Database"
+      },
+      "mongodb": {
+        "name": "MongoDB",
+        "description": "MongoDB Database"
+      },
+      "redis": {
+        "name": "Redis",
+        "description": "Redis Cache"
+      },
+      "elasticsearch": {
+        "name": "Elasticsearch",
+        "description": "Elasticsearch"
+      },
+      "aws": {
+        "name": "AWS",
+        "description": "Amazon Web Services"
+      },
+      "azure": {
+        "name": "Azure",
+        "description": "Microsoft Azure"
+      },
+      "gcp": {
+        "name": "GCP",
+        "description": "Google Cloud Platform"
+      },
+      "prometheus": {
+        "name": "Prometheus",
+        "description": "Prometheus Monitoring"
+      },
+      "grafana": {
+        "name": "Grafana",
+        "description": "Grafana Dashboards"
+      },
+      "nagios": {
+        "name": "Nagios",
+        "description": "Nagios Monitoring"
+      },
+      "zabbix": {
+        "name": "Zabbix",
+        "description": "Zabbix Monitoring"
+      },
+      "elk": {
+        "name": "ELK Stack",
+        "description": "Elasticsearch, Logstash, Kibana"
+      },
+      "jenkins": {
+        "name": "Jenkins",
+        "description": "Jenkins CI/CD"
+      },
+      "gitlab": {
+        "name": "GitLab",
+        "description": "GitLab CI/CD"
+      },
+      "github_actions": {
+        "name": "GitHub Actions",
+        "description": "GitHub CI/CD"
+      },
+      "ansible": {
+        "name": "Ansible",
+        "description": "Ansible Automation"
+      },
+      "terraform": {
+        "name": "Terraform",
+        "description": "Terraform IaC"
+      },
+      "nginx": {
+        "name": "Nginx",
+        "description": "Nginx Web Server"
+      },
+      "apache": {
+        "name": "Apache",
+        "description": "Apache HTTP Server"
+      },
+      "puppet": {
+        "name": "Puppet",
+        "description": "Puppet Configuration"
+      },
+      "chef": {
+        "name": "Chef",
+        "description": "Chef Automation"
+      },
+      "saltstack": {
+        "name": "SaltStack",
+        "description": "SaltStack Automation"
+      }
+    }
+  },
+  "sshIconUi": {
+    "title": "Select the SSH connection icon",
+    "close": "Close",
+    "useThemeIcon": "Use theme icon",
+    "categories": {
+      "general": {
+        "name": "General",
+        "description": "General-purpose servers"
+      },
+      "os": {
+        "name": "Operating Systems",
+        "description": "Specific operating systems"
+      },
+      "cloud": {
+        "name": "Cloud/Hosting",
+        "description": "Cloud and hosting providers"
+      },
+      "containers": {
+        "name": "Containers",
+        "description": "Containers and virtualization"
+      },
+      "databases": {
+        "name": "Databases",
+        "description": "Database servers"
+      },
+      "services": {
+        "name": "Services",
+        "description": "Web and network services"
+      },
+      "devops": {
+        "name": "DevOps",
+        "description": "CI/CD and DevOps tools"
+      },
+      "network": {
+        "name": "Network Devices",
+        "description": "Routers, switches, and network hardware"
+      },
+      "iot": {
+        "name": "IoT / Embedded",
+        "description": "Raspberry Pi, Arduino, and IoT devices"
+      },
+      "storage": {
+        "name": "NAS / Storage",
+        "description": "NAS, distributed storage, and SAN"
+      }
+    },
+    "presets": {
+      "default": {
+        "name": "Default",
+        "description": "Theme icon"
+      },
+      "server": {
+        "name": "Server",
+        "description": "Generic server"
+      },
+      "production": {
+        "name": "Production",
+        "description": "Production server"
+      },
+      "development": {
+        "name": "Development",
+        "description": "Development server"
+      },
+      "testing": {
+        "name": "Testing",
+        "description": "Test server"
+      },
+      "staging": {
+        "name": "Staging",
+        "description": "Staging server"
+      },
+      "homeserver": {
+        "name": "Home Server",
+        "description": "Home server"
+      },
+      "backup": {
+        "name": "Backup",
+        "description": "Backup server"
+      },
+      "monitoring": {
+        "name": "Monitoring",
+        "description": "Monitoring system"
+      },
+      "gateway": {
+        "name": "Gateway",
+        "description": "Gateway"
+      },
+      "bastion": {
+        "name": "Bastion",
+        "description": "Bastion/jump server"
+      },
+      "linux": {
+        "name": "Linux",
+        "description": "Generic Linux server"
+      },
+      "ubuntu": {
+        "name": "Ubuntu",
+        "description": "Ubuntu Server"
+      },
+      "debian": {
+        "name": "Debian",
+        "description": "Debian Server"
+      },
+      "centos": {
+        "name": "CentOS/RHEL",
+        "description": "CentOS/Red Hat"
+      },
+      "fedora": {
+        "name": "Fedora",
+        "description": "Fedora Server"
+      },
+      "arch": {
+        "name": "Arch Linux",
+        "description": "Arch Linux"
+      },
+      "suse": {
+        "name": "SUSE/openSUSE",
+        "description": "SUSE Linux"
+      },
+      "alpine": {
+        "name": "Alpine",
+        "description": "Alpine Linux"
+      },
+      "windows": {
+        "name": "Windows Server",
+        "description": "Windows Server"
+      },
+      "macos": {
+        "name": "macOS",
+        "description": "macOS Server"
+      },
+      "bsd": {
+        "name": "FreeBSD",
+        "description": "FreeBSD/OpenBSD"
+      },
+      "rocky": {
+        "name": "Rocky Linux",
+        "description": "Rocky Linux"
+      },
+      "aws": {
+        "name": "AWS",
+        "description": "Amazon Web Services"
+      },
+      "azure": {
+        "name": "Azure",
+        "description": "Microsoft Azure"
+      },
+      "gcp": {
+        "name": "Google Cloud",
+        "description": "Google Cloud Platform"
+      },
+      "digitalocean": {
+        "name": "DigitalOcean",
+        "description": "DigitalOcean Droplet"
+      },
+      "linode": {
+        "name": "Linode",
+        "description": "Linode/Akamai"
+      },
+      "vultr": {
+        "name": "Vultr",
+        "description": "Vultr VPS"
+      },
+      "ovh": {
+        "name": "OVH",
+        "description": "OVHcloud"
+      },
+      "hetzner": {
+        "name": "Hetzner",
+        "description": "Hetzner Cloud"
+      },
+      "oracle": {
+        "name": "Oracle Cloud",
+        "description": "Oracle Cloud"
+      },
+      "ibm": {
+        "name": "IBM Cloud",
+        "description": "IBM Cloud"
+      },
+      "cloudflare": {
+        "name": "Cloudflare",
+        "description": "Cloudflare CDN/Tunnel"
+      },
+      "docker": {
+        "name": "Docker",
+        "description": "Docker Host"
+      },
+      "kubernetes": {
+        "name": "Kubernetes",
+        "description": "K8s Node"
+      },
+      "podman": {
+        "name": "Podman",
+        "description": "Podman Host"
+      },
+      "lxc": {
+        "name": "LXC/LXD",
+        "description": "Linux Containers"
+      },
+      "proxmox": {
+        "name": "Proxmox",
+        "description": "Proxmox VE"
+      },
+      "vmware": {
+        "name": "VMware",
+        "description": "VMware ESXi/vSphere"
+      },
+      "hyperv": {
+        "name": "Hyper-V",
+        "description": "Microsoft Hyper-V"
+      },
+      "kvm": {
+        "name": "KVM/QEMU",
+        "description": "KVM Hypervisor"
+      },
+      "mysql": {
+        "name": "MySQL",
+        "description": "MySQL Server"
+      },
+      "mariadb": {
+        "name": "MariaDB",
+        "description": "MariaDB Server"
+      },
+      "postgresql": {
+        "name": "PostgreSQL",
+        "description": "PostgreSQL Server"
+      },
+      "mongodb": {
+        "name": "MongoDB",
+        "description": "MongoDB Server"
+      },
+      "redis": {
+        "name": "Redis",
+        "description": "Redis Server"
+      },
+      "elasticsearch": {
+        "name": "Elasticsearch",
+        "description": "Elasticsearch Node"
+      },
+      "cassandra": {
+        "name": "Cassandra",
+        "description": "Apache Cassandra"
+      },
+      "mssql": {
+        "name": "SQL Server",
+        "description": "Microsoft SQL Server"
+      },
+      "oracle_db": {
+        "name": "Oracle DB",
+        "description": "Oracle Database"
+      },
+      "influxdb": {
+        "name": "InfluxDB",
+        "description": "Time-Series Database"
+      },
+      "clickhouse": {
+        "name": "ClickHouse",
+        "description": "OLAP Database"
+      },
+      "neo4j": {
+        "name": "Neo4j",
+        "description": "Graph Database"
+      },
+      "nginx": {
+        "name": "Nginx",
+        "description": "Nginx Web Server"
+      },
+      "apache": {
+        "name": "Apache",
+        "description": "Apache HTTP Server"
+      },
+      "haproxy": {
+        "name": "HAProxy",
+        "description": "Load Balancer"
+      },
+      "traefik": {
+        "name": "Traefik",
+        "description": "Traefik Proxy"
+      },
+      "api": {
+        "name": "API Server",
+        "description": "API server"
+      },
+      "mail": {
+        "name": "Mail Server",
+        "description": "Mail server"
+      },
+      "dns": {
+        "name": "DNS Server",
+        "description": "DNS server"
+      },
+      "ftp": {
+        "name": "FTP Server",
+        "description": "FTP/SFTP server"
+      },
+      "vpn": {
+        "name": "VPN Server",
+        "description": "VPN server"
+      },
+      "firewall": {
+        "name": "Firewall",
+        "description": "Firewall/Security"
+      },
+      "jenkins": {
+        "name": "Jenkins",
+        "description": "Jenkins CI/CD"
+      },
+      "gitlab": {
+        "name": "GitLab",
+        "description": "GitLab Server"
+      },
+      "github": {
+        "name": "GitHub",
+        "description": "GitHub Actions Runner"
+      },
+      "ansible": {
+        "name": "Ansible",
+        "description": "Ansible Control Node"
+      },
+      "terraform": {
+        "name": "Terraform",
+        "description": "Terraform/IaC"
+      },
+      "prometheus": {
+        "name": "Prometheus",
+        "description": "Prometheus Monitoring"
+      },
+      "grafana": {
+        "name": "Grafana",
+        "description": "Grafana Dashboards"
+      },
+      "sonarqube": {
+        "name": "SonarQube",
+        "description": "Code Quality"
+      },
+      "nexus": {
+        "name": "Nexus",
+        "description": "Artifact Repository"
+      },
+      "harbor": {
+        "name": "Harbor",
+        "description": "Container Registry"
+      },
+      "vault": {
+        "name": "Vault",
+        "description": "HashiCorp Vault"
+      },
+      "consul": {
+        "name": "Consul",
+        "description": "HashiCorp Consul"
+      },
+      "argocd": {
+        "name": "ArgoCD",
+        "description": "Argo CD GitOps"
+      },
+      "router": {
+        "name": "Router",
+        "description": "Router with antennas"
+      },
+      "switch_hw": {
+        "name": "Switch",
+        "description": "Network switch"
+      },
+      "access_point": {
+        "name": "Access Point",
+        "description": "WiFi access point"
+      },
+      "cisco": {
+        "name": "Cisco",
+        "description": "Cisco device"
+      },
+      "juniper": {
+        "name": "Juniper",
+        "description": "Juniper Networks"
+      },
+      "mikrotik": {
+        "name": "MikroTik",
+        "description": "MikroTik RouterOS"
+      },
+      "ubiquiti": {
+        "name": "Ubiquiti/UniFi",
+        "description": "UniFi / Ubiquiti"
+      },
+      "pfsense": {
+        "name": "pfSense",
+        "description": "pfSense Firewall"
+      },
+      "opnsense": {
+        "name": "OPNsense",
+        "description": "OPNsense Firewall"
+      },
+      "fortinet": {
+        "name": "FortiGate",
+        "description": "Fortinet FortiGate"
+      },
+      "ids": {
+        "name": "IDS/IPS",
+        "description": "Intrusion detection"
+      },
+      "vlan": {
+        "name": "VLAN",
+        "description": "Segmented VLAN network"
+      },
+      "raspberrypi": {
+        "name": "Raspberry Pi",
+        "description": "Raspberry Pi SBC"
+      },
+      "arduino": {
+        "name": "Arduino",
+        "description": "Arduino Board"
+      },
+      "esp32": {
+        "name": "ESP32",
+        "description": "ESP32 / ESP8266"
+      },
+      "orangepi": {
+        "name": "Orange Pi",
+        "description": "Orange Pi SBC"
+      },
+      "jetson": {
+        "name": "NVIDIA Jetson",
+        "description": "Jetson GPU Module"
+      },
+      "nodemcu": {
+        "name": "NodeMCU",
+        "description": "NodeMCU Dev Board"
+      },
+      "rock_pi": {
+        "name": "Rock Pi",
+        "description": "Rock Pi / Radxa SBC"
+      },
+      "balena": {
+        "name": "balenaOS",
+        "description": "balenaOS IoT Fleet"
+      },
+      "synology": {
+        "name": "Synology",
+        "description": "Synology NAS"
+      },
+      "qnap": {
+        "name": "QNAP",
+        "description": "QNAP NAS"
+      },
+      "truenas": {
+        "name": "TrueNAS",
+        "description": "TrueNAS / FreeNAS"
+      },
+      "unraid": {
+        "name": "Unraid",
+        "description": "Unraid Server"
+      },
+      "ceph": {
+        "name": "Ceph",
+        "description": "Ceph Distributed Storage"
+      },
+      "minio": {
+        "name": "MinIO",
+        "description": "MinIO Object Storage"
+      },
+      "glusterfs": {
+        "name": "GlusterFS",
+        "description": "GlusterFS Cluster"
+      },
+      "longhorn": {
+        "name": "Longhorn",
+        "description": "Rancher Longhorn (K8s)"
+      }
+    }
+  },
+  "appsUi": {
+    "service": "Service",
+    "methodDockerWin": "Docker Desktop (Recommended)",
+    "methodWsl": "WSL (Windows Subsystem for Linux)",
+    "methodDocker": "Docker (Container)",
+    "methodNative": "Native (System service)",
+    "cygwinMedium": "Cygwin Medium (~150-300 MB) - + git, vim, tar, rsync...",
+    "cygwinFull": "Cygwin Full (~500-800 MB) - + gcc, make, cmake",
+    "verifyClaude": "Could not verify Claude CLI",
+    "installClaude": "Could not install Claude CLI",
+    "verifyOpenCode": "Could not verify OpenCode CLI",
+    "installOpenCode": "Could not install OpenCode CLI",
+    "verifyCodex": "Could not verify Codex CLI",
+    "installCodex": "Could not install Codex CLI",
+    "saveApiKey": "Could not save the API key",
+    "verifyAntigravity": "Could not verify Antigravity CLI",
+    "installAntigravity": "Could not install Antigravity CLI",
+    "verifyHermes": "Could not verify Hermes CLI",
+    "installHermes": "Could not install Hermes CLI",
+    "verifyCygwin": "Could not verify NodeTerm Terminal",
+    "expandCygwin": "Could not expand NodeTerm Terminal",
+    "cygwinExpanded": "NodeTerm (cygwin) expanded",
+    "cygwinExpandedDetail": "Cygwin {tier} in {root}",
+    "expandError": "Error expanding NodeTerm (cygwin)",
+    "unknownError": "Unknown error",
+    "removeUpgrade": "Could not remove the upgrade",
+    "upgradeRemoved": "Upgrade removed",
+    "upgradeRemovedDetail": "AppData was removed; NodeTerm (cygwin) LITE remains available",
+    "invalidConfig": "Invalid configuration",
+    "saveError": "Could not save",
+    "methodChanged": "Method changed to {method}",
+    "methodChangeFailed": "Could not change the method",
+    "methodChangeError": "Error changing method",
+    "guacRestarted": "Guacamole service restarted successfully",
+    "restartFailed": "Restart failed",
+    "restartGuacError": "Error restarting Guacamole",
+    "valuesRestored": "Values restored",
+    "valuesRestoredDetail": "Guacamole parameters restored to defaults.",
+    "guacStarted": "Apache Guacamole service started successfully.",
+    "guacStartFailed": "Could not start the service",
+    "guacStopped": "Apache Guacamole service stopped.",
+    "guacToggleError": "Error changing Guacamole state",
+    "windowsOnly": "Available on Windows only.",
+    "antigravityEnabled": "Antigravity CLI enabled",
+    "hermesEnabled": "Hermes Agent enabled",
+    "autoInstallFailed": "The client was enabled, but automatic installation failed. Expand the configuration and click \"Install CLI\".",
+    "statusCheckError": "Could not check status",
+    "connectionError": "Connection error",
+    "updateDetected": "Update detected",
+    "updateDetectedDetail": "A new version is available for {service}",
+    "updated": "Updated",
+    "alreadyLatest": "{service} is already on the latest version",
+    "verifyFailed": "Could not verify {service}: {error}",
+    "completed": "Completed",
+    "updatedRestarted": "{service} was updated and restarted",
+    "updateError": "Update error",
+    "startServiceError": "Error starting service",
+    "startError": "Error starting",
+    "guacamoleOff": "Guacamole disabled",
+    "restarting": "Restarting...",
+    "guacamoleOn": "Guacamole active",
+    "guacdOff": "Guacd inactive",
+    "installing": "Installing...",
+    "verifying": "Checking...",
+    "installed": "Installed",
+    "notInstalled": "Not installed",
+    "enabledF": "Enabled",
+    "disabledF": "Disabled",
+    "running": "Running",
+    "stopped": "Stopped",
+    "inactive": "Inactive",
+    "active": "Active",
+    "installingPct": "Installing {pct}%",
+    "installedTier": "Installed{tier}",
+    "ready": "Ready",
+    "readyVersion": "Ready (v{version})",
+    "statusActiveRunning": "Active (Running)",
+    "statusStartingStopped": "Starting / Stopped",
+    "statusDisabled": "Disabled",
+    "backendTitle": "Guacamole backend (guacd)",
+    "backendSubtitle": "Tunnel and protocol proxy service",
+    "statusLabel": "Status:",
+    "address": "Address:",
+    "preferredMethod": "Preferred method:",
+    "startService": "Start service",
+    "stopService": "Stop service",
+    "paramsTitle": "Guacamole parameters",
+    "paramsSubtitle": "Performance, optimization, and timeouts",
+    "restoreDefaultsAria": "Restore default values",
+    "cygwinDownloading": "Downloading setup-x86_64.exe (cygwin.com)",
+    "cygwinInstalling": "Installing packages from the official mirror (this may take several minutes)",
+    "cygwinFinalizing": "Finishing installation",
+    "cygwinCompleted": "Completed",
+    "cygwinPreparing": "Preparing",
+    "expandingPct": "expanding ({pct}%)",
+    "liteEmbedded": "Embedded LITE",
+    "appDataUpgrade": "AppData ({tier})",
+    "notAvailable": "Unavailable",
+    "cygwinStatusTitle": "NodeTerm (cygwin) status",
+    "cygwinStatusSubtitle": "Embedded Cygwin LITE runtime; optional Medium/Full from Cygwin mirrors in AppData",
+    "path": "Path:",
+    "expandPackages": "Expand Cygwin packages (download)",
+    "reinstallChangeTier": "Reinstall / change tier",
+    "expandMediumFull": "Expand to Medium/Full",
+    "removeUpgradeLite": "Remove upgrade (return to LITE)",
+    "checkStatus": "Check status",
+    "cygwinHint": "Cygwin LITE (bash, coreutils, ssh, curl) ships with the installer. Expanding downloads setup-x86_64.exe from cygwin.com into AppData and takes priority over the embedded runtime. Medium: 5-10 min.",
+    "cliStatusTitle": "CLI status",
+    "cliStatusSubtitle": "Binary verification and installation",
+    "binary": "Binary:",
+    "installCli": "Install CLI",
+    "reinstall": "Reinstall",
+    "verifyingLower": "checking...",
+    "antigravityHint": "Authentication happens inside the CLI with your Google account. After installing, restart NodeTerm if the binary is not detected.",
+    "hermesHint": "Hermes on native Windows is in beta. After installing, run hermes model or hermes setup. Multiline: Ctrl+J.",
+    "configTitle": "Configuration",
+    "configSubtitle": "Process parameters and credentials",
+    "binaryPath": "Binary path",
+    "defaultModel": "Default model",
+    "extraArgs": "Extra arguments",
+    "optionalToken": "Optional token",
+    "openaiApiKey": "OpenAI API key",
+    "apiKeySavedReplace": "API key saved (type to replace)",
+    "pasteOpenaiKey": "Paste OpenAI API key",
+    "saveApiKeyBtn": "Save API key",
+    "deleteApiKey": "Delete API key",
+    "saved": "Saved",
+    "saveConfig": "Save configuration",
+    "dockerServer": "Docker server",
+    "dockerSubtitle": "Image management and container updates",
+    "containerStatus": "Container status:",
+    "image": "Image:",
+    "updateAvailable": "Update available",
+    "upToDateImage": "Updated to the latest version",
+    "checkUpdate": "Check for update",
+    "updateNow": "Update now",
+    "dockerUpdateHint": "Updates download the latest image from Docker Hub and restart the container automatically.",
+    "newVersion": "New version",
+    "updatedBadge": "Updated",
+    "cliReady": "CLI ready",
+    "runtimeReady": "Runtime ready",
+    "restartingEllipsis": "Restarting…",
+    "open": "Open",
+    "browserTab": "Browser",
+    "install": "Install",
+    "start": "Start",
+    "stop": "Stop",
+    "verify": "Check",
+    "advancedGuac": "Backend and connection",
+    "advancedCygwin": "Cygwin installation and runtime",
+    "advancedDocker": "Docker and updates",
+    "advancedOptions": "Advanced options",
+    "pillAll": "All",
+    "pillServices": "Services",
+    "pillCli": "AI CLI",
+    "pillWeb": "AI WEB",
+    "explore": "Explore applications",
+    "activeCount": "{active}/{total} active",
+    "guacamoleActive": "Guacamole active",
+    "guacamoleInactive": "Guacamole inactive",
+    "emptyCategory": "There are no applications in this category",
+    "browserName": "Web browser",
+    "browserShort": "Browser",
+    "clients": {
+      "guacamole": {
+        "description": "Apache Guacamole (guacd) proxy and tunnel for remote RDP and VNC sessions that need web intermediation via Docker or WSL. (Note: NodeTerm already includes native RDP Web with no external dependencies).",
+        "features": [
+          "RDP / VNC proxy",
+          "Docker / WSL / Native backend",
+          "Configurable watchdog",
+          "Audio and clipboard"
+        ]
+      },
+      "cygwinWin": {
+        "description": "Embedded Cygwin LITE runtime (bash, coreutils, ssh, curl). Enabled by default. From here you can expand to Medium/Full (Cygwin) in AppData.",
+        "features": [
+          "Cygwin LITE",
+          "ssh + curl",
+          "Medium/Full upgrade",
+          "No admin"
+        ]
+      },
+      "cygwinOther": {
+        "description": "NodeTerm (cygwin) is available on Windows only."
+      },
+      "browser": {
+        "description": "Web browser integrated in NodeTerm tabs. Open URLs, autofill credentials, and preview terminal links without leaving the app.",
+        "features": [
+          "Integrated tabs",
+          "Persistent webview",
+          "Password autofill",
+          "No Docker"
+        ]
+      },
+      "claude": {
+        "description": "Integrates Claude Code as a local terminal in NodeTerm. Automatic CLI installation included.",
+        "features": [
+          "Automatic install",
+          "Dedicated local terminal",
+          "Multi-model"
+        ]
+      },
+      "opencode": {
+        "description": "Open-source AI agent for terminal coding. Supports 75+ model providers.",
+        "features": [
+          "Open Source",
+          "75+ providers",
+          "Dedicated terminal"
+        ]
+      },
+      "codexcli": {
+        "description": "OpenAI Codex CLI. Lightweight open-source coding agent that runs commands and reads files.",
+        "features": [
+          "OpenAI Codex",
+          "Lightweight",
+          "Dedicated terminal"
+        ]
+      },
+      "antigravitycli": {
+        "description": "Google Antigravity CLI. Parallel execution, subagents, and conversation state sync.",
+        "features": [
+          "Google Antigravity",
+          "Subagents",
+          "Dedicated terminal"
+        ]
+      },
+      "hermescli": {
+        "description": "Autonomous AI agent from Nous Research with persistent memory, skills, and TUI. Configure the model with hermes model or hermes setup.",
+        "features": [
+          "Persistent memory",
+          "Skills",
+          "Interactive TUI"
+        ]
+      },
+      "anythingllm": {
+        "description": "Complete AI platform with RAG, documents, embeddings, and multi-model support.",
+        "features": [
+          "Advanced RAG",
+          "Multiple LLMs",
+          "Documents"
+        ]
+      },
+      "openwebui": {
+        "description": "Modern ChatGPT-like web UI for Ollama and local language models.",
+        "features": [
+          "Native Ollama",
+          "History",
+          "Plugins/Modelfiles"
+        ]
+      },
+      "librechat": {
+        "description": "Advanced customizable chat UI. Supports multiple providers (OpenAI, Anthropic).",
+        "features": [
+          "Multi-provider",
+          "Advanced history",
+          "Agent presets"
+        ]
+      },
+      "agentzero": {
+        "description": "Agent AI framework for interacting with autonomous agents using local or cloud models.",
+        "features": [
+          "Autonomous agents",
+          "Code execution",
+          "Web search"
+        ]
+      },
+      "openclaw": {
+        "description": "AI agent gateway with Docker sandboxing, multi-model, and messaging support.",
+        "features": [
+          "Secure sandbox",
+          "Multi-provider",
+          "Concurrent agents"
+        ]
+      },
+      "opennotebook": {
+        "description": "Self-hosted local alternative to Google NotebookLM. Analyzes PDFs and documents.",
+        "features": [
+          "Google Gemini RAG",
+          "Local privacy",
+          "Smart notes"
+        ]
+      }
+    },
+    "error": "Error",
+    "badgeIntegrated": "INTEGRATED"
+  },
+  "aiWebUi": {
+    "ready": "Ready",
+    "preparing": "Preparing",
+    "retry": "Retry",
+    "reloadUi": "Reload UI",
+    "goToSettings": "Go to Settings",
+    "initializing": "Initializing local service",
+    "initializingDocker": "Initializing Docker services",
+    "image": "Image",
+    "data": "Data",
+    "database": "Database",
+    "dockerHint": "Make sure Docker Desktop is running.",
+    "internetHint": "Confirm your Internet connection to download the image.",
+    "retryHint": "Retry with the button below.",
+    "disabledDetail": "This service is disabled in settings. To use it, enable it first in AI client management.",
+    "disabledShort": "This service is disabled in settings.",
+    "uiLoadError": "Error loading the UI",
+    "unknownError": "Unknown error",
+    "ipcUnavailable": "IPC unavailable.",
+    "configCheckError": "Could not verify AI client configuration",
+    "configCheckErrorShort": "Could not verify configuration",
+    "preparingNamed": "Preparing {name}…",
+    "startProblem": "Problem starting {name}",
+    "disabledNamed": "{name} Disabled",
+    "loadingUi": "Loading {name} interface…",
+    "disabledMessage": "{name} is disabled. Enable it in Settings → AI Clients",
+    "apiUnavailable": "{name} API is not available in this environment.",
+    "communicateFailed": "Could not communicate with {name}.",
+    "startFailed": "Could not start {name}.",
+    "startingContainer": "Starting {name} container...",
+    "anythingllm": {
+      "preparing": "Preparing AnythingLLM...",
+      "mcpTitle": "AnythingLLM MCP configuration",
+      "popularTab": "⭐ Popular servers",
+      "popularHint": "Select a popular server to add it automatically to your configuration:",
+      "installed": "Installed",
+      "reinstall": "Reinstall",
+      "add": "Add",
+      "customTab": "➕ Add custom",
+      "serverName": "Server name *",
+      "serverNamePh": "e.g. my-mcp-server",
+      "command": "Command *",
+      "commandPh": "e.g. npx, node, python, uvx",
+      "args": "Arguments (comma-separated)",
+      "argsPh": "e.g. -y, @modelcontextprotocol/server-filesystem, /path",
+      "argsHint": "Separate arguments with commas",
+      "env": "Environment variables (KEY=value, comma-separated)",
+      "envPh": "e.g. API_KEY=my-key,TOKEN=my-token",
+      "envHint": "Format: KEY1=value1,KEY2=value2",
+      "addServer": "Add server",
+      "diagTab": "🔍 Diagnostics",
+      "runDiag": "Run diagnostics",
+      "diagHint": "Click the button to see detailed MCP configuration information, including file locations and contents.",
+      "editorTab": "⚙️ Advanced editor",
+      "jsonLabel": "MCP Servers JSON configuration",
+      "formatJson": "Format JSON",
+      "expectedFormat": "💡 Expected format:",
+      "saveChanges": "Save changes",
+      "saveNote": "After saving, go to the AnythingLLM UI → \"Agent Skills\" → \"MCP Servers\" and click \"Refresh\" so the changes take effect.",
+      "note": "Note:",
+      "close": "Close",
+      "pathTitle": "Configure path",
+      "continue": "Continue",
+      "enterPath": "Enter the path:",
+      "recommendation": "Recommendation:",
+      "recBody": "For better Docker compatibility, use a folder inside the AnythingLLM data directory:",
+      "recMounted": "This folder is already mounted in the container as /app/server/storage/documents",
+      "volumeMap": "Automatic volume mapping (like Guacamole):",
+      "volumeMapBody": "If you use an external path (e.g. C:\\Users\\kalid\\Documents), the system will automatically map that folder as a volume in the Docker container.",
+      "volumeMount": "The folder will be mounted as /mnt/host/documents inside the container",
+      "volumeRestart": "The container will restart automatically to apply the new volume.",
+      "afterPathEnv": "After the path, you will be asked for the required API key or token.",
+      "envTitle": "Configure environment variable",
+      "envVar": "Environment variable:",
+      "envValuePh": "Enter the value for {label}",
+      "envStored": "This value will be stored securely in the configuration.",
+      "diagTitle": "MCP diagnostics",
+      "copyReport": "Copy report",
+      "copied": "Copied",
+      "reportCopied": "Diagnostic report copied to the clipboard.",
+      "mcpReadError": "Could not read MCP configuration",
+      "configReadError": "Could not read configuration",
+      "configReadFailed": "Could not read configuration",
+      "volumeAdded": "Volume added",
+      "volumeAddedDetail": "A new volume was added. The container will restart automatically.",
+      "serverAdded": "Server added",
+      "serverAddedDetail": "{name} was added successfully. Go to \"Agent Skills\" → \"MCP Servers\" and click \"Refresh\" to see the changes.",
+      "saveFailed": "Could not save configuration",
+      "addServerError": "Error adding the server",
+      "addServerFailed": "Could not add the server",
+      "jsonMustBeObject": "Configuration must be a JSON object",
+      "configSaved": "Configuration saved",
+      "configSavedDetail": "MCP configuration was saved successfully. Go to \"Agent Skills\" → \"MCP Servers\" and click \"Refresh\" to see the changes.",
+      "jsonSyntax": "JSON syntax error: {error}",
+      "saveConfigError": "Error saving configuration",
+      "diagFailed": "Could not run diagnostics",
+      "diagError": "Error running diagnostics",
+      "error": "Error",
+      "servers": {
+        "filesystem": {
+          "description": "Secure access to the local filesystem",
+          "pathLabel": "Allowed path (e.g. C:\\Users\\kalid\\Documents)"
+        },
+        "memory": {
+          "description": "Long-term memory storage for the agent"
+        },
+        "git": {
+          "description": "Git repository operations",
+          "pathLabel": "Git repository path"
+        },
+        "github": {
+          "description": "GitHub API interaction"
+        },
+        "postgres": {
+          "description": "Access to PostgreSQL databases",
+          "pathLabel": "Connection string (e.g. postgresql://localhost/mydb)"
+        },
+        "brave-search": {
+          "description": "Web search using the Brave Search API"
+        }
+      },
+      "diag": {
+        "dataDir": "📁 Data directory: {path}",
+        "plugins": "📂 Plugins directory exists: {yes}",
+        "mcpFile": "📄 Main MCP file exists: {yes}",
+        "mcpPath": "📄 Main file path: {path}",
+        "container": "🐳 Container running: {yes}",
+        "files": "📋 Files in data directory:",
+        "none": "None",
+        "mcpContent": "📝 Contents of anythingllm_mcp_servers.json:\n{content}",
+        "mcpEmpty": "❌ File is empty or does not exist",
+        "mcpJson": "📝 Contents of mcp.json (root):\n{content}",
+        "mcpJsonEmpty": "❌ mcp.json does not exist or is empty",
+        "altFiles": "📄 Alternative files found:\n{content}",
+        "yes": "✅ Yes",
+        "no": "❌ No"
+      },
+      "jsonFormatted": "JSON formatted",
+      "jsonFormattedDetail": "The JSON was formatted successfully",
+      "jsonPlaceholder": "{\n  \"mcpServers\": {\n    \"my-server\": {\n      \"command\": \"node\",\n      \"args\": [\"/path/to/server.js\"],\n      \"env\": {}\n    }\n  }\n}",
+      "pathPlaceholder": "e.g. C:\\Users\\kalid\\Documents",
+      "restartNeeded": "Restart required",
+      "restartNeededDetail": "Restart AnythingLLM manually to apply the new volume.",
+      "pathRequired": "The path is required",
+      "valueRequired": "The value is required",
+      "nameCommandRequired": "The name and command are required",
+      "altContent": "    Content: {content}",
+      "volumeMapFailed": "Could not map the volume",
+      "containerPathFailed": "Could not determine the container path for the specified path"
+    },
+    "openclaw": {
+      "tokenTimeout": "Timed out while fetching the token",
+      "tokenMissing": "Token was not obtained",
+      "tokenError": "Error fetching token",
+      "copied": "Copied",
+      "copiedDetail": "Paste it in Control UI settings if needed.",
+      "clipboard": "Clipboard",
+      "clipboardDetail": "Select the token in the logs or in openclaw-data and copy it manually.",
+      "connecting": "Connecting to Control UI…",
+      "connectingDetail": "Fetching credentials to sign in automatically (stored in this tab).",
+      "tokenInjectFailed": "Could not inject the token automatically ({error}). Use “Copy token” in the toolbar and paste it in Control UI settings, or click Retry service.",
+      "copyToken": "Copy gateway token (if automatic sign-in fails)"
+    },
+    "editMcpConfig": "Edit MCP configuration",
+    "startingLibreChat": "Starting containers (App + Mongo)...",
+    "volumeMapFailed": "Could not map the volume",
+    "containerPathFailed": "Could not determine the container path for the specified path"
+  },
+  "importExportPage": {
+    "description": "Create encrypted backups or import sessions and passwords from other tools.",
+    "wizardTitle": "Import and export wizard",
+    "wizardDescription": "Guided flow to back up local data or migrate from external managers."
   }
 }

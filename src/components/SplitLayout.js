@@ -5,6 +5,7 @@ import SplitRectLayout from './SplitRectLayout';
 import { setUiDragging } from '../utils/uiDragPerformance';
 import { cycleIndex, neighborIndex, parseSplitShortcut, resizeGrid } from '../utils/splitGridActions';
 import { neighborByRect, resizeFocusedPane } from '../utils/splitTreeLayout';
+import { useTranslation } from '../i18n/hooks/useTranslation';
 
 // Utilidad para ajustar brillo de un color hex
 function adjustColorBrightness(hex, percent) {
@@ -172,6 +173,7 @@ const SplitLayout = ({
   /** Mapa key→preferWebgl precalculado en la raíz (splits densos) */
   webglByKey = null
 }) => {
+  const { t } = useTranslation('session');
   const leftTerminalRef = useRef(null);
   const rightTerminalRef = useRef(null);
   const verticalDragRafRef = useRef(0);
@@ -406,7 +408,7 @@ const SplitLayout = ({
                 e.currentTarget.style.opacity = '0.7';
                 e.currentTarget.style.transform = 'scale(1)';
               }}
-              title="Cerrar terminal"
+              title={t('terminal.closeTerminal')}
             >
               ×
             </button>
@@ -916,7 +918,7 @@ const SplitLayout = ({
                   <button
                     type="button"
                     style={splitActionButtonStyle}
-                    title={zoomedKey === terminal.key ? 'Restaurar (Alt+Mayús+Intro)' : 'Ampliar panel (Alt+Mayús+Intro)'}
+                    title={zoomedKey === terminal.key ? t('terminal.restorePanel') : t('terminal.zoomPanel')}
                     onMouseDown={(e) => e.preventDefault()}
                     onClick={(e) => {
                       e.stopPropagation();
@@ -929,7 +931,7 @@ const SplitLayout = ({
                     <button
                       type="button"
                       style={splitActionButtonStyle}
-                      title="Igualar paneles (Alt+Mayús+=)"
+                      title={t('terminal.equalizePanels')}
                       onMouseDown={(e) => e.preventDefault()}
                       onClick={(e) => {
                         e.stopPropagation();
@@ -993,7 +995,7 @@ const SplitLayout = ({
                 e.currentTarget.style.opacity = '0.7';
                 e.currentTarget.style.transform = 'scale(1)';
               }}
-              title="Cerrar terminal"
+              title={t('terminal.closeTerminal')}
             >
               ×
             </button>
@@ -1528,7 +1530,7 @@ const SplitLayout = ({
             }
             e.currentTarget.style.filter = 'brightness(1)';
           }}
-          title="Arrastra para redimensionar"
+          title={t('split.resizeHint')}
         />
 
         <div style={secondPaneStyle}>
@@ -1862,7 +1864,7 @@ const SplitLayout = ({
               onMouseLeave={(e) => {
                 e.currentTarget.style.filter = 'brightness(1)';
               }}
-              title="Arrastra para redimensionar"
+              title={t('split.resizeHint')}
             />
           )}
 
@@ -2057,7 +2059,7 @@ const SplitLayout = ({
           onMouseLeave={(e) => {
             e.currentTarget.style.filter = 'brightness(1)';
           }}
-          title="Arrastra para redimensionar"
+          title={t('split.resizeHint')}
         >
           {/* línea se dibuja con backgroundImage */}
         </div>

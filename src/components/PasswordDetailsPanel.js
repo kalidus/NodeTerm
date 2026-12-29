@@ -4,10 +4,12 @@ import TerminalFrame from './TerminalFrame';
 import { getNetworkById } from '../utils/cryptoNetworks';
 import { isFavorite, toggleFavorite } from '../utils/connectionStore';
 import '../styles/components/connection-details-panel.css';
+import { useTranslation } from '../i18n/hooks/useTranslation';
 
 const SECRET_TYPES = ['password', 'crypto_wallet', 'api_key', 'secure_note'];
 
 const CopyableDetailRow = ({ label, value, copyValue, masked = false, onCopy, multiline = false }) => {
+  const { t: tCommon } = useTranslation('common');
   if (!value && !copyValue) return null;
 
   const displayValue = masked && copyValue ? '••••••••' : (value || copyValue);
@@ -41,7 +43,7 @@ const CopyableDetailRow = ({ label, value, copyValue, masked = false, onCopy, mu
             onClick={handleCopy}
             onMouseEnter={(e) => { e.currentTarget.style.opacity = '1'; }}
             onMouseLeave={(e) => { e.currentTarget.style.opacity = '0.5'; }}
-            title="Copiar"
+            title={tCommon('buttons.copy')}
           />
         )}
       </div>
@@ -70,6 +72,7 @@ const PasswordDetailsPanel = ({
   onCollapseChange,
   onClose
 }) => {
+  const { t } = useTranslation('vault');
   const [localCollapsed, setLocalCollapsed] = useState(false);
   const isControlled = controlledCollapsed !== undefined;
   const collapsed = isControlled ? controlledCollapsed : localCollapsed;
@@ -183,32 +186,32 @@ const PasswordDetailsPanel = ({
         return (
           <>
             <CopyableDetailRow
-              label="Usuario"
+              label={t('details.user')}
               value={data.username}
               copyValue={data.username}
               onCopy={onCopy}
             />
             <CopyableDetailRow
-              label="Contraseña"
+              label={t('details.password')}
               value={data.password ? '••••••••' : ''}
               copyValue={data.password}
               masked
               onCopy={onCopy}
             />
             <CopyableDetailRow
-              label="URL"
+              label={t('details.url')}
               value={data.url}
               copyValue={data.url}
               onCopy={onCopy}
             />
             {data.group && (
               <div className="detail-row">
-                <div className="detail-label">Grupo</div>
+                <div className="detail-label">{t('details.group')}</div>
                 <div className="detail-value">{data.group}</div>
               </div>
             )}
             <CopyableDetailRow
-              label="Notas"
+              label={t('details.notes')}
               value={data.notes}
               copyValue={data.notes}
               onCopy={onCopy}
@@ -216,7 +219,7 @@ const PasswordDetailsPanel = ({
             />
             {!data.username && !data.password && !data.url && !data.group && !data.notes && (
               <div className="detail-row">
-                <div className="detail-label">Nombre</div>
+                <div className="detail-label">{t('details.name')}</div>
                 <div className="detail-value">{label}</div>
               </div>
             )}
@@ -228,39 +231,39 @@ const PasswordDetailsPanel = ({
           <>
             {network && (
               <div className="detail-row">
-                <div className="detail-label">Red</div>
+                <div className="detail-label">{t('details.network')}</div>
                 <div className="detail-value">{network.name} ({network.symbol})</div>
               </div>
             )}
             <CopyableDetailRow
-              label="Dirección"
+              label={t('details.address')}
               value={data.address}
               copyValue={data.address}
               onCopy={onCopy}
             />
             <CopyableDetailRow
-              label="Seed phrase"
+              label={t('details.seedPhrase')}
               value={data.seedPhrase ? '••••••••' : ''}
               copyValue={data.seedPhrase}
               masked
               onCopy={onCopy}
             />
             <CopyableDetailRow
-              label="Clave privada"
+              label={t('details.privateKey')}
               value={data.privateKey ? '••••••••' : ''}
               copyValue={data.privateKey}
               masked
               onCopy={onCopy}
             />
             <CopyableDetailRow
-              label="Passphrase"
+              label={t('details.passphrase')}
               value={data.passphrase ? '••••••••' : ''}
               copyValue={data.passphrase}
               masked
               onCopy={onCopy}
             />
             <CopyableDetailRow
-              label="Notas"
+              label={t('details.notes')}
               value={data.notes}
               copyValue={data.notes}
               onCopy={onCopy}
@@ -274,32 +277,32 @@ const PasswordDetailsPanel = ({
           <>
             {data.serviceName && (
               <div className="detail-row">
-                <div className="detail-label">Servicio</div>
+                <div className="detail-label">{t('details.service')}</div>
                 <div className="detail-value">{data.serviceName}</div>
               </div>
             )}
             <CopyableDetailRow
-              label="API Key"
+              label={t('details.apiKey')}
               value={data.apiKey ? '••••••••' : ''}
               copyValue={data.apiKey}
               masked
               onCopy={onCopy}
             />
             <CopyableDetailRow
-              label="API Secret"
+              label={t('details.apiSecret')}
               value={data.apiSecret ? '••••••••' : ''}
               copyValue={data.apiSecret}
               masked
               onCopy={onCopy}
             />
             <CopyableDetailRow
-              label="Endpoint"
+              label={t('details.endpoint')}
               value={data.endpoint}
               copyValue={data.endpoint}
               onCopy={onCopy}
             />
             <CopyableDetailRow
-              label="Notas"
+              label={t('details.notes')}
               value={data.notes}
               copyValue={data.notes}
               onCopy={onCopy}
@@ -311,14 +314,14 @@ const PasswordDetailsPanel = ({
         return (
           <>
             <CopyableDetailRow
-              label="Contenido"
+              label={t('details.content')}
               value={data.noteContent}
               copyValue={data.noteContent}
               onCopy={onCopy}
               multiline
             />
             <CopyableDetailRow
-              label="Notas"
+              label={t('details.notes')}
               value={data.notes}
               copyValue={data.notes}
               onCopy={onCopy}
@@ -336,7 +339,7 @@ const PasswordDetailsPanel = ({
       icon="pi pi-times"
       className="p-button-text p-button-sm panel-toggle-button"
       onClick={(e) => { e.stopPropagation(); if (onClose) onClose(); else setCollapsed(true); }}
-      tooltip="Cerrar"
+      tooltip={t('details.close')}
       tooltipOptions={{ showDelay: 500, position: 'bottom' }}
     />
   );
@@ -375,7 +378,7 @@ const PasswordDetailsPanel = ({
               className="p-button-text p-button-sm panel-toggle-button"
               onClick={handleToggleFav}
               style={{ color: favStatus ? '#ffd700' : undefined }}
-              tooltip={favStatus ? "Quitar de favoritos" : "Añadir a favoritos"}
+              tooltip={favStatus ? t('details.removeFavorite') : t('details.addFavorite')}
             />
             {chevronBtn}
           </div>
@@ -387,7 +390,7 @@ const PasswordDetailsPanel = ({
         {!collapsed && (
           <div className="details-content">
             <div className="details-section">
-              <div className="section-title">Detalles</div>
+              <div className="section-title">{t('details.title')}</div>
               {renderFields()}
             </div>
           </div>

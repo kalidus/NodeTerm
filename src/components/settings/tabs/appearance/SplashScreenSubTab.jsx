@@ -15,6 +15,7 @@ import {
 
 export const SplashScreenSubTab = () => {
   const { t } = useTranslation('settings');
+  const { t: tHome } = useTranslation('home');
   const [splashStyle, setSplashStyle] = useState('classic');
   const [previewOpen, setPreviewOpen] = useState(false);
   const [previewStyleId, setPreviewStyleId] = useState('classic');
@@ -53,13 +54,13 @@ export const SplashScreenSubTab = () => {
   return (
     <SettingsPage
       wide
-      title={t('sidebar.splashScreen') || 'Pantalla de arranque'}
+      title={t('sidebar.splashScreen') || tHome('settingsHome.splashTitle')}
       description={t(
         'splashScreen.description',
-        'Elige el diseño mostrado mientras NodeTerm inicializa sus servicios al arrancar.'
+        tHome('settingsHome.splashDescription')
       )}
     >
-      <SettingsSection title={t('splashScreen.selectionTitle', 'Estilo visual')} padded>
+      <SettingsSection title={t('splashScreen.selectionTitle', tHome('settingsHome.styleVisual'))} padded>
         <div className="style-picker-grid">
           {SPLASH_STYLE_META.map((opt) => {
             const isSelected = splashStyle === opt.id;
@@ -99,11 +100,11 @@ export const SplashScreenSubTab = () => {
                   </div>
                   <Button
                     type="button"
-                    label={t('splashScreen.cardPreviewButton', 'Vista previa')}
+                    label={t('splashScreen.cardPreviewButton', tHome('settingsHome.preview'))}
                     icon="pi pi-eye"
                     className="p-button-sm p-button-outlined unlock-style-preview-btn"
                     onClick={(e) => openPreview(opt.id, e)}
-                    aria-label={`${t('splashScreen.cardPreviewButton', 'Vista previa')}: ${name}`}
+                    aria-label={`${t('splashScreen.cardPreviewButton', tHome('settingsHome.preview'))}: ${name}`}
                   />
                 </div>
                 <p className="style-picker-card-desc">{desc}</p>

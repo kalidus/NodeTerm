@@ -2,6 +2,7 @@ import { canonicalTreeTheme, DEFAULT_TREE_THEME } from '../themes/tree-themes';
 import { iconThemeIds } from '../themes/icon-themes/meta';
 import { persistSyncedSetting } from './persistSyncedSetting';
 import { resolveRemovedIconThemeId } from './iconThemeColor';
+import { translateOr } from '../i18n/translate';
 
 export const SIDEBAR_SECTION_APPEARANCE_KEY = 'sidebarSectionAppearance';
 
@@ -22,6 +23,22 @@ export const SIDEBAR_SECTION_LABELS = {
   tools: 'Herramientas',
   settings: 'Ajustes'
 };
+
+const SIDEBAR_SECTION_LABEL_KEYS = {
+  connections: 'home.sidebar.connections',
+  favorites: 'home.sidebar.favorites',
+  passwords: 'home.sidebar.secrets',
+  documents: 'home.sidebar.library',
+  tools: 'home.sidebar.tools',
+  settings: 'home.sidebar.settings'
+};
+
+export function getSidebarSectionLabel(sectionId) {
+  const fallback = SIDEBAR_SECTION_LABELS[sectionId] || sectionId;
+  const key = SIDEBAR_SECTION_LABEL_KEYS[sectionId];
+  if (!key) return fallback;
+  return translateOr(key, fallback);
+}
 
 const iconThemeIdSet = new Set(iconThemeIds.map((id) => id.toLowerCase()));
 

@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import Badge from '../../ui/Badge';
 import { findToolMetadata } from '../toolRegistry';
 import { useNetworkToolHistory } from '../../../hooks/useNetworkToolHistory';
+import { useTranslation } from '../../../i18n/hooks/useTranslation';
 import {
   ToolPage,
   ToolQueryBar,
@@ -60,12 +61,6 @@ const DEFAULTS = {
 
 const IS_WINDOWS = PLATFORM === 'win32';
 
-const PROTOCOLS = [
-  { label: 'UDP (por defecto)', value: 'udp' },
-  { label: 'ICMP', value: 'icmp' },
-  { label: 'TCP', value: 'tcp' }
-];
-
 const fmtMs = (v) => (v == null || Number.isNaN(Number(v)) ? '—' : `${Number(v).toFixed(2)} ms`);
 const latencyVariant = (ms) => (ms < 30 ? 'success' : ms < 150 ? 'accent' : 'warning');
 
@@ -114,50 +109,8 @@ const parseHopLine = (line) => {
   };
 };
 
-const hopColumns = [
-  { field: 'hop', header: '#', width: '64px', sortable: true },
-  {
-    field: 'host',
-    header: 'Host / IP',
-    exportValue: (r) => r.host || r.ip || '*',
-    body: (r) => (
-      <>
-        <span>{r.host || r.ip || '*'}</span>
-        {r.ip && r.host && r.ip !== r.host ? <span className="nt-conn-cell-sub">{r.ip}</span> : null}
-      </>
-    )
-  },
-  {
-    field: 'times',
-    header: 'Tiempos',
-    exportValue: (r) => (r.times || []).join(' / '),
-    body: (r) => (
-      r.timeout || !r.times?.length
-        ? <span className="nt-tone--danger">* * *</span>
-        : (
-          <div className="nt-conn-times">
-            {r.times.map((t, i) => (
-              <Badge key={i} variant={latencyVariant(t)}>{Number(t).toFixed(2)} ms</Badge>
-            ))}
-          </div>
-        )
-    )
-  },
-  {
-    field: 'avgTime',
-    header: 'Promedio',
-    width: '120px',
-    sortable: true,
-    exportValue: (r) => (r.avgTime != null ? Number(r.avgTime).toFixed(2) : ''),
-    body: (r) => (
-      r.avgTime != null
-        ? <strong className="nt-tone--accent">{fmtMs(r.avgTime)}</strong>
-        : <span className="nt-tone--danger">*</span>
-    )
-  }
-];
-
 const TraceroutePanel = ({ isMobile = false }) => {
+  const { t, locale } = useTranslation('tools');
   const tool = findToolMetadata('traceroute');
   const history = useNetworkToolHistory('traceroute');
   const run = useToolRun({ tool: 'traceroute', channel: 'network-tools:traceroute', history });
@@ -165,11 +118,60 @@ const TraceroutePanel = ({ isMobile = false }) => {
   const [host, setHost] = useState('');
   const [formError, setFormError] = useState(null);
 
+  const PROTOCOLS = useMemo(() => [
+    { label: t('trace.udpDefault'), value: 'udp' },
+    { label: 'ICMP', value: 'icmp' },
+    { label: 'TCP', value: 'tcp' }
+  ], [t, locale]);
+
+  const hopColumns = useMemo(() => [
+    { field: 'hop', header: '#', width: '64px', sortable: true },
+    {
+      field: 'host',
+      header: t('common.hostIp'),
+      exportValue: (r) => r.host || r.ip || '*',
+      body: (r) => (
+        <>
+          <span>{r.host || r.ip || '*'}</span>
+          {r.ip && r.host && r.ip !== r.host ? <span className="nt-conn-cell-sub">{r.ip}</span> : null}
+        </>
+      )
+    },
+    {
+      field: 'times',
+      header: t('trace.times'),
+      exportValue: (r) => (r.times || []).join(' / '),
+      body: (r) => (
+        r.timeout || !r.times?.length
+          ? <span className="nt-tone--danger">* * *</span>
+          : (
+            <div className="nt-conn-times">
+              {r.times.map((time, i) => (
+                <Badge key={i} variant={latencyVariant(time)}>{Number(time).toFixed(2)} ms</Badge>
+              ))}
+            </div>
+          )
+      )
+    },
+    {
+      field: 'avgTime',
+      header: t('trace.avg'),
+      width: '120px',
+      sortable: true,
+      exportValue: (r) => (r.avgTime != null ? Number(r.avgTime).toFixed(2) : ''),
+      body: (r) => (
+        r.avgTime != null
+          ? <strong className="nt-tone--accent">{fmtMs(r.avgTime)}</strong>
+          : <span className="nt-tone--danger">*</span>
+      )
+    }
+  ], [t, locale]);
+
   const execute = async (overrides) => {
     const target = String(overrides?.host ?? host).trim();
     if (overrides?.host != null) setHost(target);
     if (!target) {
-      setFormError('Por favor, introduce un host o dirección IP.');
+      setFormError(t('trace.needHost'));
       return;
     }
     setFormError(null);
@@ -178,7 +180,7 @@ const TraceroutePanel = ({ isMobile = false }) => {
     await run.execute(buildPayload(target, opts), {
       target,
       historyParams: { host: target, ...pickOptions(opts) },
-      summary: (r) => (r.hops?.length ? `${r.hops.length} saltos` : (r.success === false ? 'Error' : 'OK')),
+      summary: (r) => (r.hops?.length ? t('trace.hops', { count: r.hops.length }) : (r.success === false ? t('kit.error') : t('common.ok'))),
       isError: (r) => !r || (r.success === false && !r.hops?.length && !r.rawOutput)
     });
   };
@@ -211,17 +213,17 @@ const TraceroutePanel = ({ isMobile = false }) => {
   const nonUdp = options.protocol !== 'udp';
 
   const query = (
-    <ToolQueryBar onRun={() => execute()} running={run.running} runLabel="Trazar" runningLabel="Trazando…" runIcon="Route">
-      <ToolField label="Host o IP" grow>
+    <ToolQueryBar onRun={() => execute()} running={run.running} runLabel={t('trace.run')} runningLabel={t('trace.running')} runIcon="Route">
+      <ToolField label={t('common.hostOrIp')} grow>
         <ToolInput
           value={host}
           onChange={(v) => { setHost(v); setFormError(null); }}
-          placeholder="ejemplo.com o 8.8.8.8"
+          placeholder={t('common.exampleHostIp')}
           error={!!formError}
           autoFocus
         />
       </ToolField>
-      <ToolField label="Saltos máx." width="104px">
+      <ToolField label={t('trace.maxHops')} width="104px">
         <ToolNumber value={options.maxHops} onChange={(v) => set('maxHops', v)} min={1} max={64} />
       </ToolField>
     </ToolQueryBar>
@@ -229,15 +231,15 @@ const TraceroutePanel = ({ isMobile = false }) => {
 
   const advanced = (
     <ToolAdvanced toolId="traceroute" changed={changed} onReset={reset}>
-      <ToolField label="Timeout por salto (s)" hint="Espera por respuesta de cada salto">
+      <ToolField label={t('trace.timeoutHop')} hint={t('trace.timeoutHopHint')}>
         <ToolNumber value={options.hopTimeout} onChange={(v) => set('hopTimeout', v)} min={1} max={30} />
       </ToolField>
-      <ToolField label="Sondas por salto" hint={IS_WINDOWS ? 'No aplica en Windows' : 'Consultas por salto (por defecto 3)'}>
+      <ToolField label={t('trace.probesHop')} hint={IS_WINDOWS ? t('common.windowsNa') : t('trace.probesHopHint')}>
         <ToolNumber value={options.queries} onChange={(v) => set('queries', v)} min={1} max={10} disabled={IS_WINDOWS} />
       </ToolField>
       <ToolField
-        label="Protocolo"
-        hint={IS_WINDOWS ? 'No aplica en Windows (siempre ICMP)' : 'TCP e ICMP pueden requerir privilegios de administrador'}
+        label={t('common.protocol')}
+        hint={IS_WINDOWS ? t('trace.protoHintWin') : t('trace.protoHintPriv')}
       >
         <ToolSelect
           value={options.protocol}
@@ -246,7 +248,7 @@ const TraceroutePanel = ({ isMobile = false }) => {
           disabled={IS_WINDOWS}
         />
       </ToolField>
-      <ToolField label="Puerto destino" hint="Solo TCP/UDP; vacío = por defecto">
+      <ToolField label={t('trace.destPort')} hint={t('trace.destPortHint')}>
         <ToolNumber
           value={options.port}
           onChange={(v) => set('port', v)}
@@ -256,45 +258,45 @@ const TraceroutePanel = ({ isMobile = false }) => {
           disabled={!TRACE_CAPS.port || options.protocol === 'icmp'}
         />
       </ToolField>
-      <ToolField label="Primer salto" hint={TRACE_CAPS.firstHop ? 'Vacío = empezar en 1' : 'No aplica en Windows'}>
+      <ToolField label={t('trace.firstHop')} hint={TRACE_CAPS.firstHop ? t('trace.firstHopHint') : t('common.windowsNa')}>
         <ToolNumber value={options.firstHop} onChange={(v) => set('firstHop', v)} min={1} max={options.maxHops || 64} placeholder="1" disabled={!TRACE_CAPS.firstHop} />
       </ToolField>
-      <ToolField label="Tamaño (bytes)" hint={TRACE_CAPS.size ? 'Vacío = por defecto' : 'No aplica en Windows'}>
+      <ToolField label={t('ping.size')} hint={TRACE_CAPS.size ? t('common.emptyDefault') : t('common.windowsNa')}>
         <ToolNumber value={options.size} onChange={(v) => set('size', v)} min={28} max={65000} placeholder="60" disabled={!TRACE_CAPS.size} />
       </ToolField>
-      <ToolField label="Protocolo IP">
+      <ToolField label={t('ping.protocol')}>
         <ToolSelect
           value={options.ipVersion}
           onChange={(v) => set('ipVersion', v)}
           options={[
-            { label: 'Automático', value: 'auto' },
-            { label: 'Solo IPv4', value: '4' },
-            { label: 'Solo IPv6', value: '6' }
+            { label: t('common.auto'), value: 'auto' },
+            { label: t('common.ipv4Only'), value: '4' },
+            { label: t('common.ipv6Only'), value: '6' }
           ]}
         />
       </ToolField>
-      <ToolField label="Origen" wide hint={IS_WINDOWS ? 'Solo una dirección IPv6 de este equipo' : 'Interfaz o dirección de este equipo'}>
-        <ToolInput value={options.source || ''} onChange={(v) => set('source', v)} placeholder={PLATFORM === 'linux' ? 'eth0 o 192.168.1.10' : '192.168.1.10'} />
+      <ToolField label={t('ping.source')} wide hint={IS_WINDOWS ? t('trace.sourceV6') : t('common.localAddressHint')}>
+        <ToolInput value={options.source || ''} onChange={(v) => set('source', v)} placeholder={PLATFORM === 'linux' ? t('common.sourcePh') : '192.168.1.10'} />
       </ToolField>
       <ToolSwitch
         checked={options.dontFragment}
         onChange={(v) => set('dontFragment', v)}
-        label="No fragmentar (DF)"
-        hint={TRACE_CAPS.dontFragment ? 'Bit DF en las sondas' : 'Solo disponible en Linux'}
+        label={t('ping.df')}
+        hint={TRACE_CAPS.dontFragment ? t('trace.dfHint') : t('common.linuxOnly')}
         disabled={!TRACE_CAPS.dontFragment}
       />
       <ToolSwitch
         checked={options.resolveAs}
         onChange={(v) => set('resolveAs', v)}
-        label="Resolver sistema autónomo"
-        hint={TRACE_CAPS.resolveAs ? 'Alarga la prueba. No forma parte del modo por defecto.' : 'Solo disponible en Linux'}
+        label={t('trace.asn')}
+        hint={TRACE_CAPS.resolveAs ? t('trace.asnHint') : t('common.linuxOnly')}
         disabled={!TRACE_CAPS.resolveAs}
       />
       <ToolSwitch
         checked={options.noDns}
         onChange={(v) => set('noDns', v)}
-        label="No resolver nombres (DNS)"
-        hint="Más rápido: muestra solo IPs"
+        label={t('trace.noDns')}
+        hint={t('trace.noDnsHint')}
       />
     </ToolAdvanced>
   );
@@ -322,20 +324,20 @@ const TraceroutePanel = ({ isMobile = false }) => {
     >
       {nonUdp && TRACE_CAPS.tcp !== false && !IS_WINDOWS && options.protocol !== 'udp' && !result && !run.running ? (
         <ToolAlert tone="warning">
-          El modo {options.protocol.toUpperCase()} puede requerir permisos de administrador (root) en este sistema.
+          {t('trace.protoWarn', { proto: options.protocol.toUpperCase() })}
         </ToolAlert>
       ) : null}
 
       {showEmpty ? (
         <ToolEmpty
           icon="Route"
-          title="Traza la ruta hasta un host"
-          description='Introduce un host o IP y pulsa "Trazar" para ver cada salto intermedio. En opciones avanzadas puedes cambiar el protocolo, el timeout o desactivar la resolución DNS.'
+          title={t('trace.emptyTitle')}
+          description={t('trace.emptyDesc')}
         />
       ) : null}
 
       {run.running && liveHops.length > 0 ? (
-        <ToolSection title="Saltos detectados (en vivo)">
+        <ToolSection title={t('trace.liveHops')}>
           <ToolTable value={liveHops} columns={hopColumns} dataKey="hop" />
         </ToolSection>
       ) : null}
@@ -345,21 +347,21 @@ const TraceroutePanel = ({ isMobile = false }) => {
           <ToolResultHead
             icon={hops.length ? 'Route' : 'TriangleAlert'}
             tone={hops.length ? 'accent' : 'warning'}
-            title={`Traceroute a ${result.host || host}`}
+            title={t('trace.title', { host: result.host || host })}
             badges={[
-              { label: `${hops.length} saltos`, tone: result.success ? 'accent' : 'warning' },
-              !result.success && result.error ? { label: 'Error', tone: 'danger' } : null
+              { label: t('trace.hops', { count: hops.length }), tone: result.success ? 'accent' : 'warning' },
+              !result.success && result.error ? { label: t('kit.error'), tone: 'danger' } : null
             ]}
             meta={result.duration ? formatDuration(result.duration) : null}
           />
 
           {result.ignored?.length ? (
             <ToolAlert tone="info">
-              {`Opciones no aplicadas en este sistema: ${result.ignored.map((item) => `${item.option} (${item.reason})`).join('; ')}.`}
+              {t('common.ignored', { list: result.ignored.map((item) => `${item.option} (${item.reason})`).join('; ') })}
             </ToolAlert>
           ) : null}
           {result.commandLine ? (
-            <ToolDetails summary="Comando ejecutado">
+            <ToolDetails summary={t('common.command')}>
               <ToolCode>{result.commandLine}</ToolCode>
             </ToolDetails>
           ) : null}
@@ -368,13 +370,13 @@ const TraceroutePanel = ({ isMobile = false }) => {
             <>
               <ToolStatGrid
                 items={[
-                  { label: 'Saltos', value: hops.length },
-                  { label: 'Sin respuesta', value: stats.timeouts, tone: stats.timeouts > 0 ? 'warning' : 'success' },
-                  { label: 'Último salto', value: fmtMs(stats.final), tone: 'accent' },
-                  { label: 'Latencia media', value: fmtMs(stats.avg) }
+                  { label: t('trace.hopsLabel'), value: hops.length },
+                  { label: t('common.noResponse'), value: stats.timeouts, tone: stats.timeouts > 0 ? 'warning' : 'success' },
+                  { label: t('trace.lastHop'), value: fmtMs(stats.final), tone: 'accent' },
+                  { label: t('trace.avgLatency'), value: fmtMs(stats.avg) }
                 ]}
               />
-              <ToolSection title="Saltos">
+              <ToolSection title={t('trace.hopsLabel')}>
                 <ToolTable
                   value={hops}
                   columns={hopColumns}
@@ -383,16 +385,16 @@ const TraceroutePanel = ({ isMobile = false }) => {
                 />
               </ToolSection>
               {result.rawOutput && result.rawOutput.trim() ? (
-                <ToolDetails summary="Ver salida completa">
+                <ToolDetails summary={t('common.fullOutput')}>
                   <ToolCode>{result.rawOutput}</ToolCode>
                 </ToolDetails>
               ) : null}
             </>
           ) : (
             <>
-              <ToolAlert tone="warning">{result.error || 'No se pudieron obtener saltos'}</ToolAlert>
+              <ToolAlert tone="warning">{result.error || t('trace.noHops')}</ToolAlert>
               {result.rawOutput && result.rawOutput.trim() ? (
-                <ToolDetails summary="Ver salida del comando (útil para depuración)" open={!result.success}>
+                <ToolDetails summary={t('trace.debugOutput')} open={!result.success}>
                   <ToolCode>{result.rawOutput}</ToolCode>
                 </ToolDetails>
               ) : null}

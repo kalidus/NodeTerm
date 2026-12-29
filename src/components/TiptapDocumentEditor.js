@@ -35,6 +35,8 @@ import NoteTagsBar from './notes/NoteTagsBar';
 import NoteBubbleMenu from './notes/NoteBubbleMenu';
 import NoteSearchHighlight, { collectSearchMatches } from '../extensions/NoteSearchHighlight';
 import connectionStore from '../utils/connectionStore';
+import { useTranslation } from '../i18n/hooks/useTranslation';
+import { translate } from '../i18n/translate';
 
 /** Bold con toDOM clásico + clase visible (el JSX de TipTap 3 a veces no pinta en Electron). */
 const NoteBold = Bold.extend({
@@ -198,7 +200,7 @@ function extractHeadingsFromEditor(editorInstance) {
 }
 
 /** Nueva instancia de extensiones por editor (nunca reutilizar singletons entre pestañas). */
-function createNoteEditorExtensions() {
+function createNoteEditorExtensions(placeholder) {
   return [
     StarterKit.configure({
       codeBlock: false,
@@ -208,7 +210,7 @@ function createNoteEditorExtensions() {
     }),
     NoteBold.configure({}),
     Placeholder.configure({
-      placeholder: 'Empieza a escribir tu nota... (Presiona el botón de Plantillas para empezar rápido)',
+      placeholder: placeholder || translate('notes.editor.placeholder'),
     }),
     Underline.configure({}),
     Highlight.configure({ multicolor: false }),
@@ -228,73 +230,14 @@ function createNoteEditorExtensions() {
   ];
 }
 
-// Preset Rich Templates for developers and administrators
-const NOTE_TEMPLATES = {
-  meeting: `<h1>🗓️ Minuta de Reunión: [Tema de la Reunión]</h1>
-<p><strong>Fecha:</strong> ${new Date().toLocaleDateString()} | <strong>Facilitador:</strong> [Nombre del Organizador]</p>
-<hr />
-<h2>👥 Asistentes</h2>
-<ul>
-  <li>[Asistente 1]</li>
-  <li>[Asistente 2]</li>
-</ul>
-<h2>📝 Puntos Clave Tratados</h2>
-<ul>
-  <li><strong>Punto 1:</strong> Revisión del despliegue y arquitectura actual de terminales.</li>
-  <li><strong>Punto 2:</strong> Integración y rendimiento del módulo de túneles SSH.</li>
-</ul>
-<h2>🚀 Acciones a Tomar (Acciones)</h2>
-<ul data-type="taskList">
-  <li data-checked="false"><label><input type="checkbox" /><span> Probar el nuevo asistente de Inteligencia Artificial.</span></label></li>
-  <li data-checked="false"><label><input type="checkbox" /><span> Realizar una copia de seguridad del árbol de conexiones.</span></label></li>
-</ul>`,
-
-  bug: `<h1>🐛 Reporte de Incidencia: [Breve descripción del error]</h1>
-<p><strong>Severidad:</strong> Alta | <strong>Estado:</strong> Abierto | <strong>Reportado por:</strong> Administrador</p>
-<hr />
-<h2>🔍 Descripción del Problema</h2>
-<p>Se ha observado un comportamiento anómalo al conectar múltiples terminales simultáneamente bajo la misma red...</p>
-<h2>🛠️ Pasos para Reproducir</h2>
-<ol>
-  <li>Abrir el Gestor de Conexiones en la barra lateral.</li>
-  <li>Conectar a dos servidores SSH al mismo tiempo.</li>
-  <li>Observar el lag de renderizado en el panel SSHSystemMonitor.</li>
-</ol>
-<h2>📋 Comportamiento Esperado vs. Encontrado</h2>
-<p><strong>Esperado:</strong> Flujo constante a 60 FPS sin pérdida de paquetes.</p>
-<p><strong>Encontrado:</strong> Picos de CPU superiores al 90% y congelamiento temporal.</p>
-<h2>💻 Logs y Código Relacionado</h2>
-<pre><code>Error: Guacamole tunnel connection timeout
-at GuacamoleTunnel.connect (guac-tunnel.js:84)
-at process.processTicksAndRejections (node:internal/process/task_queues:95)</code></pre>`,
-
-  ssh: `<h1>💻 Bitácora de Servidor: [Nombre o Host del Servidor]</h1>
-<p><strong>Dirección IP:</strong> 192.168.1.150 | <strong>Usuario principal:</strong> admin-sys</p>
-<hr />
-<h2>⚡ Comandos y Tareas Ejecutadas</h2>
-<p>Registro de actividades de mantenimiento del sistema de contenedores:</p>
-<pre><code># 1. Comprobar espacio libre en disco principal
-df -h
-
-# 2. Monitorear procesos con alto consumo
-htop
-
-# 3. Reiniciar el servicio del servidor web Apache
-systemctl restart apache2</code></pre>
-<h2>📌 Notas del Administrador</h2>
-<blockquote>Recuerda siempre ejecutar las bitácoras con privilegios mínimos y registrar cada cambio de configuración de firewall IPtables.</blockquote>`,
-
-  todo: `<h1>📅 Planificador de Tareas y Objetivos</h1>
-<p><em>"Enfócate en lo importante, automatiza el resto."</em></p>
-<hr />
-<h2>🚀 Objetivos Principales del Día</h2>
-<ul data-type="taskList">
-  <li data-checked="true"><label><input type="checkbox" checked /><span> Auditar claves del gestor de contraseñas de NodeTerm.</span></label></li>
-  <li data-checked="false"><label><input type="checkbox" /><span> Configurar túnel de reenvío SSH inverso.</span></label></li>
-  <li data-checked="false"><label><input type="checkbox" /><span> Realizar limpieza de cachés y temporales del servidor de pruebas.</span></label></li>
-  <li data-checked="false"><label><input type="checkbox" /><span> Redactar documentación técnica en Markdown.</span></label></li>
-</ul>`
-};
+function getNoteTemplate(kind, t) {
+  if (kind === 'meeting') {
+    return t('editor.templateMeetingHtml', { date: new Date().toLocaleDateString() });
+  }
+  if (kind === 'bug') return t('editor.templateBugHtml');
+  if (kind === 'ssh') return t('editor.templateSshHtml');
+  return t('editor.templateTodoHtml');
+}
 
 const ToolbarButton = ({ onClick, isActive, disabled, title, children }) => (
   <button
@@ -317,6 +260,7 @@ const ToolbarButton = ({ onClick, isActive, disabled, title, children }) => (
 const ToolbarSeparator = () => <div className="toolbar-separator" />;
 
 const EditorToolbar = ({ editor, formatPainter, onCopyFormat, onCancelFormat }) => {
+  const { t } = useTranslation('notes');
   const [activeDropdown, setActiveDropdown] = useState(null);
 
   useEffect(() => {
@@ -335,8 +279,8 @@ const EditorToolbar = ({ editor, formatPainter, onCopyFormat, onCancelFormat }) 
 
   const addImage = async () => {
     const url = await appPrompt({
-      header: 'Insertar imagen',
-      message: 'URL de la imagen:',
+      header: t('dialog.insertImage'),
+      message: t('dialog.imageUrl'),
       defaultValue: 'https://',
       placeholder: 'https://...'
     });
@@ -346,8 +290,8 @@ const EditorToolbar = ({ editor, formatPainter, onCopyFormat, onCancelFormat }) 
   const addLink = async () => {
     const prev = editor.getAttributes('link').href || 'https://';
     const url = await appPrompt({
-      header: 'Insertar enlace',
-      message: 'URL del enlace (vacío para quitar):',
+      header: t('dialog.insertLink'),
+      message: t('dialog.linkUrl'),
       defaultValue: prev,
       placeholder: 'https://...'
     });
@@ -360,10 +304,10 @@ const EditorToolbar = ({ editor, formatPainter, onCopyFormat, onCancelFormat }) 
   };
 
   const getActiveHeadingLabel = () => {
-    if (editor.isActive('heading', { level: 1 })) return 'Título 1';
-    if (editor.isActive('heading', { level: 2 })) return 'Título 2';
-    if (editor.isActive('heading', { level: 3 })) return 'Título 3';
-    return 'Normal';
+    if (editor.isActive('heading', { level: 1 })) return t('editor.heading1');
+    if (editor.isActive('heading', { level: 2 })) return t('editor.heading2');
+    if (editor.isActive('heading', { level: 3 })) return t('editor.heading3');
+    return t('editor.normal');
   };
 
   const getActiveAlignIcon = () => {
@@ -386,7 +330,7 @@ const EditorToolbar = ({ editor, formatPainter, onCopyFormat, onCancelFormat }) 
             }
           }}
           isActive={editor.isActive('bold')}
-          title="Negrita (Ctrl+B)"
+          title={t('editor.bold')}
         >
           <FaBold size={11} />
         </ToolbarButton>
@@ -396,7 +340,7 @@ const EditorToolbar = ({ editor, formatPainter, onCopyFormat, onCancelFormat }) 
             toggleSchemaMark(editor, 'italic');
           }}
           isActive={editor.isActive('italic')}
-          title="Cursiva (Ctrl+I)"
+          title={t('editor.italic')}
         >
           <FaItalic size={11} />
         </ToolbarButton>
@@ -406,7 +350,7 @@ const EditorToolbar = ({ editor, formatPainter, onCopyFormat, onCancelFormat }) 
             toggleSchemaMark(editor, 'underline');
           }}
           isActive={editor.isActive('underline')}
-          title="Subrayado (Ctrl+U)"
+          title={t('editor.underline')}
         >
           <FaUnderline size={11} />
         </ToolbarButton>
@@ -416,21 +360,21 @@ const EditorToolbar = ({ editor, formatPainter, onCopyFormat, onCancelFormat }) 
             toggleSchemaMark(editor, 'strike');
           }}
           isActive={editor.isActive('strike')}
-          title="Tachado"
+          title={t('editor.strike')}
         >
           <i className="pi pi-minus" style={{ fontSize: '0.75rem' }} />
         </ToolbarButton>
         <ToolbarButton
           onClick={() => editor.chain().focus().toggleHighlight().run()}
           isActive={editor.isActive('highlight')}
-          title="Resaltar"
+          title={t('editor.highlight')}
         >
           <i className="pi pi-sun" style={{ fontSize: '0.75rem' }} />
         </ToolbarButton>
         <div className="toolbar-template-dropdown" style={{ position: 'relative' }}>
           <button
             className="toolbar-dropdown-btn"
-            title="Color de texto"
+            title={t('editor.textColor')}
             type="button"
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => setActiveDropdown(activeDropdown === 'color' ? null : 'color')}
@@ -473,7 +417,7 @@ const EditorToolbar = ({ editor, formatPainter, onCopyFormat, onCancelFormat }) 
                 setActiveDropdown(null);
               }}
             >
-              Quitar color
+              {t('editor.removeColor')}
             </button>
           </div>
         </div>
@@ -491,8 +435,8 @@ const EditorToolbar = ({ editor, formatPainter, onCopyFormat, onCancelFormat }) 
           }}
           isActive={!!formatPainter}
           title={formatPainter?.sticky
-            ? 'Copiar formato activo. Pulsa Esc para salir'
-            : 'Copiar formato. Doble clic para usarlo varias veces'}
+            ? t('editor.copyFormatSticky')
+            : t('editor.copyFormat')}
         >
           <svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true">
             <path fill="currentColor" d="M18.37 3.29a1 1 0 0 0-1.41 0L15.5 4.75l3.75 3.75 1.46-1.46a1 1 0 0 0 0-1.41zM14.09 6.16 4.5 15.75V19.5h3.75l9.59-9.59z" />
@@ -507,7 +451,7 @@ const EditorToolbar = ({ editor, formatPainter, onCopyFormat, onCancelFormat }) 
         <div className="toolbar-template-dropdown" style={{ position: 'relative' }}>
           <button
             className="toolbar-dropdown-btn"
-            title="Estilos de texto"
+            title={t('editor.textStyles')}
             type="button"
             onClick={() => setActiveDropdown(activeDropdown === 'styles' ? null : 'styles')}
             style={{ display: 'flex', gap: '2px', width: '30px' }}
@@ -516,10 +460,10 @@ const EditorToolbar = ({ editor, formatPainter, onCopyFormat, onCancelFormat }) 
             <i className="pi pi-chevron-down" style={{ fontSize: '0.55rem', opacity: 0.7 }} />
           </button>
           <div className={`template-dropdown-menu ${activeDropdown === 'styles' ? 'show' : ''}`} style={{ minWidth: '130px', left: 0 }}>
-            <div onMouseDown={(e) => { e.preventDefault(); editor.chain().focus().setParagraph().run(); setActiveDropdown(null); }} className={!editor.isActive('heading') ? 'active-item' : ''}>Normal</div>
-            <div onMouseDown={(e) => { e.preventDefault(); editor.chain().focus().toggleHeading({ level: 1 }).run(); setActiveDropdown(null); }} className={editor.isActive('heading', { level: 1 }) ? 'active-item' : ''} style={{ fontWeight: 'bold' }}>Título 1</div>
-            <div onMouseDown={(e) => { e.preventDefault(); editor.chain().focus().toggleHeading({ level: 2 }).run(); setActiveDropdown(null); }} className={editor.isActive('heading', { level: 2 }) ? 'active-item' : ''} style={{ fontWeight: 'bold' }}>Título 2</div>
-            <div onMouseDown={(e) => { e.preventDefault(); editor.chain().focus().toggleHeading({ level: 3 }).run(); setActiveDropdown(null); }} className={editor.isActive('heading', { level: 3 }) ? 'active-item' : ''} style={{ fontWeight: 'bold' }}>Título 3</div>
+            <div onMouseDown={(e) => { e.preventDefault(); editor.chain().focus().setParagraph().run(); setActiveDropdown(null); }} className={!editor.isActive('heading') ? 'active-item' : ''}>{t('editor.normal')}</div>
+            <div onMouseDown={(e) => { e.preventDefault(); editor.chain().focus().toggleHeading({ level: 1 }).run(); setActiveDropdown(null); }} className={editor.isActive('heading', { level: 1 }) ? 'active-item' : ''} style={{ fontWeight: 'bold' }}>{t('editor.heading1')}</div>
+            <div onMouseDown={(e) => { e.preventDefault(); editor.chain().focus().toggleHeading({ level: 2 }).run(); setActiveDropdown(null); }} className={editor.isActive('heading', { level: 2 }) ? 'active-item' : ''} style={{ fontWeight: 'bold' }}>{t('editor.heading2')}</div>
+            <div onMouseDown={(e) => { e.preventDefault(); editor.chain().focus().toggleHeading({ level: 3 }).run(); setActiveDropdown(null); }} className={editor.isActive('heading', { level: 3 }) ? 'active-item' : ''} style={{ fontWeight: 'bold' }}>{t('editor.heading3')}</div>
           </div>
         </div>
       </div>
@@ -531,21 +475,21 @@ const EditorToolbar = ({ editor, formatPainter, onCopyFormat, onCancelFormat }) 
         <ToolbarButton
           onClick={() => editor.chain().focus().toggleBulletList().run()}
           isActive={editor.isActive('bulletList')}
-          title="Lista de viñetas"
+          title={t('editor.bulletList')}
         >
           <i className="pi pi-list" style={{ fontSize: '0.75rem' }} />
         </ToolbarButton>
         <ToolbarButton
           onClick={() => editor.chain().focus().toggleOrderedList().run()}
           isActive={editor.isActive('orderedList')}
-          title="Lista numerada"
+          title={t('editor.orderedList')}
         >
           <i className="pi pi-sort-numeric-up" style={{ fontSize: '0.75rem' }} />
         </ToolbarButton>
         <ToolbarButton
           onClick={() => editor.chain().focus().toggleTaskList().run()}
           isActive={editor.isActive('taskList')}
-          title="Lista de tareas"
+          title={t('editor.taskList')}
         >
           <i className="pi pi-check-square" style={{ fontSize: '0.75rem' }} />
         </ToolbarButton>
@@ -558,20 +502,20 @@ const EditorToolbar = ({ editor, formatPainter, onCopyFormat, onCancelFormat }) 
         <ToolbarButton
           onClick={() => editor.chain().focus().toggleBlockquote().run()}
           isActive={editor.isActive('blockquote')}
-          title="Cita"
+          title={t('editor.quote')}
         >
           <i className="pi pi-comment" style={{ fontSize: '0.75rem' }} />
         </ToolbarButton>
         <ToolbarButton
           onClick={() => editor.chain().focus().toggleCodeBlock().run()}
           isActive={editor.isActive('codeBlock')}
-          title="Bloque de código"
+          title={t('editor.codeBlock')}
         >
           <i className="pi pi-code" style={{ fontSize: '0.75rem' }} />
         </ToolbarButton>
         <ToolbarButton
           onClick={() => editor.chain().focus().setHorizontalRule().run()}
-          title="Línea horizontal"
+          title={t('editor.horizontalRule')}
         >
           <i className="pi pi-minus" style={{ transform: 'scaleX(1.3)', fontSize: '0.75rem' }} />
         </ToolbarButton>
@@ -583,14 +527,14 @@ const EditorToolbar = ({ editor, formatPainter, onCopyFormat, onCancelFormat }) 
       <div className="toolbar-group">
         <ToolbarButton
           onClick={() => editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()}
-          title="Insertar tabla"
+          title={t('editor.insertTable')}
         >
           <i className="pi pi-table" style={{ fontSize: '0.75rem' }} />
         </ToolbarButton>
-        <ToolbarButton onClick={addImage} title="Insertar imagen">
+        <ToolbarButton onClick={addImage} title={t('editor.insertImage')}>
           <i className="pi pi-image" style={{ fontSize: '0.75rem' }} />
         </ToolbarButton>
-        <ToolbarButton onClick={addLink} isActive={editor.isActive('link')} title="Insertar enlace">
+        <ToolbarButton onClick={addLink} isActive={editor.isActive('link')} title={t('editor.insertLink')}>
           <i className="pi pi-link" style={{ fontSize: '0.75rem' }} />
         </ToolbarButton>
       </div>
@@ -602,7 +546,7 @@ const EditorToolbar = ({ editor, formatPainter, onCopyFormat, onCancelFormat }) 
         <div className="toolbar-template-dropdown" style={{ position: 'relative' }}>
           <button
             className="toolbar-dropdown-btn"
-            title="Alineación"
+            title={t('editor.align')}
             type="button"
             onClick={() => setActiveDropdown(activeDropdown === 'align' ? null : 'align')}
             style={{
@@ -621,9 +565,9 @@ const EditorToolbar = ({ editor, formatPainter, onCopyFormat, onCancelFormat }) 
             <i className="pi pi-chevron-down" style={{ fontSize: '0.55rem', opacity: 0.7 }} />
           </button>
           <div className={`template-dropdown-menu ${activeDropdown === 'align' ? 'show' : ''}`} style={{ minWidth: '120px', left: 0 }}>
-            <div onMouseDown={(e) => { e.preventDefault(); editor.chain().focus().setTextAlign('left').run(); setActiveDropdown(null); }} className={editor.isActive({ textAlign: 'left' }) || (!editor.isActive({ textAlign: 'center' }) && !editor.isActive({ textAlign: 'right' })) ? 'active-item' : ''}><i className="pi pi-align-left" style={{ marginRight: '6px' }} /> Izquierda</div>
-            <div onMouseDown={(e) => { e.preventDefault(); editor.chain().focus().setTextAlign('center').run(); setActiveDropdown(null); }} className={editor.isActive({ textAlign: 'center' }) ? 'active-item' : ''}><i className="pi pi-align-center" style={{ marginRight: '6px' }} /> Centro</div>
-            <div onMouseDown={(e) => { e.preventDefault(); editor.chain().focus().setTextAlign('right').run(); setActiveDropdown(null); }} className={editor.isActive({ textAlign: 'right' }) ? 'active-item' : ''}><i className="pi pi-align-right" style={{ marginRight: '6px' }} /> Derecha</div>
+            <div onMouseDown={(e) => { e.preventDefault(); editor.chain().focus().setTextAlign('left').run(); setActiveDropdown(null); }} className={editor.isActive({ textAlign: 'left' }) || (!editor.isActive({ textAlign: 'center' }) && !editor.isActive({ textAlign: 'right' })) ? 'active-item' : ''}><i className="pi pi-align-left" style={{ marginRight: '6px' }} /> {t('editor.alignLeft')}</div>
+            <div onMouseDown={(e) => { e.preventDefault(); editor.chain().focus().setTextAlign('center').run(); setActiveDropdown(null); }} className={editor.isActive({ textAlign: 'center' }) ? 'active-item' : ''}><i className="pi pi-align-center" style={{ marginRight: '6px' }} /> {t('editor.alignCenter')}</div>
+            <div onMouseDown={(e) => { e.preventDefault(); editor.chain().focus().setTextAlign('right').run(); setActiveDropdown(null); }} className={editor.isActive({ textAlign: 'right' }) ? 'active-item' : ''}><i className="pi pi-align-right" style={{ marginRight: '6px' }} /> {t('editor.alignRight')}</div>
           </div>
         </div>
       </div>
@@ -635,14 +579,14 @@ const EditorToolbar = ({ editor, formatPainter, onCopyFormat, onCancelFormat }) 
         <ToolbarButton
           onClick={() => editor.chain().focus().undo().run()}
           disabled={!editor.can().undo()}
-          title="Deshacer (Ctrl+Z)"
+          title={t('editor.undo')}
         >
           <i className="pi pi-undo" style={{ fontSize: '0.75rem' }} />
         </ToolbarButton>
         <ToolbarButton
           onClick={() => editor.chain().focus().redo().run()}
           disabled={!editor.can().redo()}
-          title="Rehacer (Ctrl+Y)"
+          title={t('editor.redo')}
         >
           <i className="pi pi-replay" style={{ fontSize: '0.75rem' }} />
         </ToolbarButton>
@@ -1189,6 +1133,8 @@ const markedToSafeHtml = (markdown) => {
 };
 
 const TiptapDocumentEditor = ({ documentKey, documentData, onSave }) => {
+  const { t } = useTranslation('notes');
+  const { t: tCommon } = useTranslation('common');
   const [viewMode, setViewMode] = useState('wysiwyg');
   const [markdownSource, setMarkdownSource] = useState(sanitizeContent(documentData?.markdownSource || ''));
   const [saveStatus, setSaveStatus] = useState('saved');
@@ -1204,7 +1150,7 @@ const TiptapDocumentEditor = ({ documentKey, documentData, onSave }) => {
 
   // Title & Icon Editing State
   const [isEditingTitle, setIsEditingTitle] = useState(false);
-  const [tempTitle, setTempTitle] = useState(documentData?.label || 'Sin título');
+  const [tempTitle, setTempTitle] = useState(documentData?.label || translate('notes.defaults.untitled'));
   const [showIconPicker, setShowIconPicker] = useState(false);
 
   // Find / outline / tags / context menu
@@ -1277,7 +1223,7 @@ const TiptapDocumentEditor = ({ documentKey, documentData, onSave }) => {
         }
       }));
     } else {
-      setTempTitle(documentData?.label || 'Sin título');
+      setTempTitle(documentData?.label || t('defaults.untitled'));
     }
   };
 
@@ -1287,7 +1233,7 @@ const TiptapDocumentEditor = ({ documentKey, documentData, onSave }) => {
       handleTitleBlur();
     } else if (e.key === 'Escape') {
       e.preventDefault();
-      setTempTitle(documentData?.label || 'Sin título');
+      setTempTitle(documentData?.label || t('defaults.untitled'));
       setIsEditingTitle(false);
     }
   };
@@ -1440,7 +1386,7 @@ const TiptapDocumentEditor = ({ documentKey, documentData, onSave }) => {
 
     const items = [
       {
-        label: 'Cortar',
+        label: t('menu.cut'),
         icon: 'pi pi-scissors',
         shortcut: 'Ctrl+X',
         command: () => {
@@ -1463,7 +1409,7 @@ const TiptapDocumentEditor = ({ documentKey, documentData, onSave }) => {
         }
       },
       {
-        label: 'Copiar',
+        label: t('menu.copy'),
         icon: 'pi pi-copy',
         shortcut: 'Ctrl+C',
         command: () => {
@@ -1473,7 +1419,7 @@ const TiptapDocumentEditor = ({ documentKey, documentData, onSave }) => {
         }
       },
       {
-        label: 'Pegar',
+        label: t('menu.paste'),
         icon: 'pi pi-clone',
         shortcut: 'Ctrl+V',
         command: () => {
@@ -1498,7 +1444,7 @@ const TiptapDocumentEditor = ({ documentKey, documentData, onSave }) => {
         }
       },
       {
-        label: 'Seleccionar todo',
+        label: t('menu.selectAll'),
         icon: 'pi pi-stop',
         shortcut: 'Ctrl+A',
         command: () => {
@@ -1521,7 +1467,7 @@ const TiptapDocumentEditor = ({ documentKey, documentData, onSave }) => {
       items.push(
         { separator: true },
         {
-          label: 'Negrita',
+          label: t('menu.bold'),
           icon: 'pi pi-minus',
           command: () => {
             const s = savedSelectionRef.current;
@@ -1531,7 +1477,7 @@ const TiptapDocumentEditor = ({ documentKey, documentData, onSave }) => {
           }
         },
         {
-          label: 'Cursiva',
+          label: t('menu.italic'),
           icon: 'pi pi-info-circle',
           command: () => {
             const s = savedSelectionRef.current;
@@ -1539,7 +1485,7 @@ const TiptapDocumentEditor = ({ documentKey, documentData, onSave }) => {
           }
         },
         {
-          label: 'Subrayado',
+          label: t('menu.underline'),
           icon: 'pi pi-underline',
           command: () => {
             const s = savedSelectionRef.current;
@@ -1547,7 +1493,7 @@ const TiptapDocumentEditor = ({ documentKey, documentData, onSave }) => {
           }
         },
         {
-          label: 'Resaltar',
+          label: t('menu.highlight'),
           icon: 'pi pi-sun',
           command: () => {
             const s = savedSelectionRef.current;
@@ -1555,12 +1501,12 @@ const TiptapDocumentEditor = ({ documentKey, documentData, onSave }) => {
           }
         },
         {
-          label: 'Copiar formato',
+          label: t('menu.copyFormat'),
           icon: 'pi pi-palette',
           command: () => copyNoteFormatRef.current?.()
         },
         {
-          label: 'Enlace',
+          label: t('menu.link'),
           icon: 'pi pi-link',
           command: async () => {
             const s = savedSelectionRef.current;
@@ -1575,8 +1521,8 @@ const TiptapDocumentEditor = ({ documentKey, documentData, onSave }) => {
             if (!ed || ed.isDestroyed) return;
             const prev = ed.getAttributes('link').href || 'https://';
             const url = await appPrompt({
-              header: 'Insertar enlace',
-              message: 'URL del enlace (vacío para quitar):',
+              header: t('dialog.insertLink'),
+              message: t('dialog.linkUrl'),
               defaultValue: prev,
               placeholder: 'https://...'
             });
@@ -1592,7 +1538,7 @@ const TiptapDocumentEditor = ({ documentKey, documentData, onSave }) => {
         },
         { separator: true },
         {
-          label: 'Copiar como Markdown',
+          label: t('menu.copyMarkdown'),
           icon: 'pi pi-file',
           command: () => {
             const current = editorRef.current;
@@ -1601,7 +1547,7 @@ const TiptapDocumentEditor = ({ documentKey, documentData, onSave }) => {
           }
         },
         {
-          label: 'Buscar...',
+          label: t('menu.find'),
           icon: 'pi pi-search',
           shortcut: 'Ctrl+F',
           command: () => {
@@ -1614,7 +1560,7 @@ const TiptapDocumentEditor = ({ documentKey, documentData, onSave }) => {
       items.push(
         { separator: true },
         {
-          label: 'Buscar...',
+          label: t('menu.find'),
           icon: 'pi pi-search',
           shortcut: 'Ctrl+F',
           command: () => {
@@ -1641,7 +1587,7 @@ const TiptapDocumentEditor = ({ documentKey, documentData, onSave }) => {
     // React 19 / Electron: evita warnings y estados a medias al montar
     immediatelyRender: false,
     shouldRerenderOnTransaction: true,
-    extensions: createNoteEditorExtensions(),
+    extensions: createNoteEditorExtensions(t('editor.placeholder')),
     content: sanitizeContent(documentData?.content || ''),
     editable: true,
     editorProps: {
@@ -1708,10 +1654,10 @@ const TiptapDocumentEditor = ({ documentKey, documentData, onSave }) => {
       if (previous?.sticky && current.sticky) return;
       window.toast.current.show({
         severity: 'info',
-        summary: 'Formato copiado',
+        summary: t('toast.formatCopied'),
         detail: current.sticky
-          ? 'Se aplicará a cada selección hasta que pulses Esc'
-          : 'Selecciona el texto al que quieres copiar el formato',
+          ? t('toast.formatCopiedSticky')
+          : t('toast.formatCopiedOnce'),
         life: 1800
       });
     }, 220);
@@ -2121,14 +2067,14 @@ const TiptapDocumentEditor = ({ documentKey, documentData, onSave }) => {
   const handleInsertTemplate = async (templateHtml) => {
     if (!editor || editor.isDestroyed || !editor.schema) return;
     
-    const confirmText = '¿Estás seguro de insertar la plantilla? Esto reemplazará el contenido actual de tu nota.';
+    const confirmText = t('dialog.confirmTemplate');
     if (editor.getText().trim().length > 0) {
       const ok = await appConfirm({
         message: confirmText,
-        header: 'Confirmar',
+        header: t('editor.confirm'),
         severity: 'warn',
-        acceptLabel: 'Aceptar',
-        rejectLabel: 'Cancelar'
+        acceptLabel: tCommon('buttons.accept'),
+        rejectLabel: tCommon('buttons.cancel')
       });
       if (!ok) return;
     }
@@ -2144,8 +2090,8 @@ const TiptapDocumentEditor = ({ documentKey, documentData, onSave }) => {
     if (window.toast?.current?.show) {
       window.toast.current.show({
         severity: 'success',
-        summary: 'Plantilla insertada',
-        detail: 'Contenido cargado correctamente',
+        summary: t('toast.templateInserted'),
+        detail: t('toast.templateInsertedDetail'),
         life: 2000
       });
     }
@@ -2166,8 +2112,8 @@ const TiptapDocumentEditor = ({ documentKey, documentData, onSave }) => {
       if (window.toast?.current?.show) {
         window.toast.current.show({
           severity: 'warn',
-          summary: 'Texto vacío',
-          detail: 'No hay texto en la nota para leer',
+          summary: t('toast.emptyText'),
+          detail: t('toast.emptyTextDetail'),
           life: 2000
         });
       }
@@ -2225,13 +2171,13 @@ const TiptapDocumentEditor = ({ documentKey, documentData, onSave }) => {
     setShowAiPanel(true);
 
     const plainText = editor.getText().trim();
-    const title = documentData?.label || 'Nota Técnica';
+    const title = documentData?.label || t('defaults.technicalNote');
 
     setTimeout(() => {
       let result = '';
 
       if (!plainText) {
-        setAiResult('### ⚠️ Nota vacía\n\nPor favor, escribe algo de contenido en tu nota primero para que el Asistente de IA pueda analizarlo.');
+        setAiResult(t('editor.aiEmpty'));
         setAiLoading(false);
         return;
       }
@@ -2239,7 +2185,7 @@ const TiptapDocumentEditor = ({ documentKey, documentData, onSave }) => {
       if (actionType === 'summary' || actionType === 'rewrite') {
         const sections = buildNoteSections(editor);
         if (!sections.length) {
-          result = '### Sin apartados\n\nNo se ha podido separar la nota en secciones.';
+          result = t('editor.aiNoSections');
         } else if (actionType === 'summary') {
           result = buildSummaryMarkdown(title, sections);
         } else {
@@ -2261,23 +2207,23 @@ const TiptapDocumentEditor = ({ documentKey, documentData, onSave }) => {
           }
         });
 
-        result = `### 🚀 Tareas y Action Items Extraídos\n\n`;
+        result = t('editor.aiTasksTitle');
         if (listItems.length > 0) {
-          result += `He analizado tu nota y he encontrado las siguientes tareas de ingeniería listas para tu checklist:\n\n`;
+          result += t('editor.aiTasksFound');
           listItems.forEach(item => {
             result += `- [ ] **${item.charAt(0).toUpperCase() + item.slice(1)}**\n`;
           });
         } else {
-          result += `No se han detectado verbos de acción explícitos. Aquí tienes una lista de tareas de ingeniería propuesta:\n\n`;
-          result += `- [ ] Realizar una auditoría técnica de los servidores descritos en la nota.\n`;
-          result += `- [ ] Compartir estos apuntes técnicos con el resto de administradores.\n`;
-          result += `- [ ] Archivar de forma segura bajo el árbol cifrado de NodeTerm.\n`;
+          result += t('editor.aiTasksFallback');
+          result += t('editor.aiTaskAudit');
+          result += t('editor.aiTaskShare');
+          result += t('editor.aiTaskArchive');
         }
       } 
       else if (actionType === 'translate') {
         const paragraphs = plainText.split('\n').map(p => p.trim()).filter(p => p.length > 0);
         
-        result = `### 🌐 Traducción Técnica (ES ➔ EN)\n\n`;
+        result = t('editor.aiTranslateTitle');
         result += `**Document Title:** ${title}\n\n`;
         
         paragraphs.forEach(para => {
@@ -2340,10 +2286,10 @@ const TiptapDocumentEditor = ({ documentKey, documentData, onSave }) => {
     if (window.toast?.current?.show) {
       window.toast.current.show({
         severity: 'success',
-        summary: 'IA Aplicada',
+        summary: t('toast.aiApplied'),
         detail: replaceNote
-          ? 'Nota reestructurada en apartados'
-          : 'Análisis IA insertado al final de la nota',
+          ? t('toast.aiRestructured')
+          : t('toast.aiInserted'),
         life: 2000
       });
     }
@@ -2435,7 +2381,7 @@ const TiptapDocumentEditor = ({ documentKey, documentData, onSave }) => {
     }
     navigator.clipboard.writeText(md);
     if (window.toast?.current?.show) {
-      window.toast.current.show({ severity: 'success', summary: 'Copiado', detail: 'Nota copiada en formato Markdown', life: 1500 });
+      window.toast.current.show({ severity: 'success', summary: t('toast.copied'), detail: t('toast.copiedMarkdown'), life: 1500 });
     }
   };
 
@@ -2443,7 +2389,7 @@ const TiptapDocumentEditor = ({ documentKey, documentData, onSave }) => {
     if (!editor || editor.isDestroyed || !editor.schema) return;
     navigator.clipboard.writeText(editor.getHTML());
     if (window.toast?.current?.show) {
-      window.toast.current.show({ severity: 'success', summary: 'Copiado', detail: 'Código HTML copiado', life: 1500 });
+      window.toast.current.show({ severity: 'success', summary: t('toast.copied'), detail: t('toast.copiedHtml'), life: 1500 });
     }
   };
 
@@ -2474,7 +2420,7 @@ const TiptapDocumentEditor = ({ documentKey, documentData, onSave }) => {
                 }}
                 onMouseOver={(e) => e.currentTarget.style.background = 'rgba(255, 255, 255, 0.1)'}
                 onMouseOut={(e) => e.currentTarget.style.background = 'rgba(255, 255, 255, 0.05)'}
-                title="Cambiar icono de nota"
+                title={t('editor.changeIcon')}
               >
                 {documentData?.icon && documentData.icon.length <= 4 ? documentData.icon : '📄'}
               </span>
@@ -2573,15 +2519,15 @@ const TiptapDocumentEditor = ({ documentKey, documentData, onSave }) => {
               <span
                 className="title-text"
                 onClick={() => setIsEditingTitle(true)}
-                title="Haga clic para editar el título"
+                title={t('editor.editTitle')}
                 style={{ cursor: 'pointer' }}
               >
-                {documentData?.label || 'Sin título'}
+                {documentData?.label || t('defaults.untitled')}
               </span>
             )}
           </div>
           <div className={`document-editor-status-dot ${saveStatus}`} title={
-            saveStatus === 'saved' ? 'Guardado' : saveStatus === 'saving' ? 'Guardando...' : 'Sin guardar'
+            saveStatus === 'saved' ? t('editor.saved') : saveStatus === 'saving' ? t('editor.saving') : t('editor.unsaved')
           }>
             <span className="dot" />
           </div>
@@ -2604,7 +2550,7 @@ const TiptapDocumentEditor = ({ documentKey, documentData, onSave }) => {
           {/* Lector TTS Rate Slider (Solo se muestra cuando está hablando) */}
           {isPlayingSpeech && (
             <div className="tts-rate-control">
-              <span className="tts-label">Velocidad:</span>
+              <span className="tts-label">{t('editor.speed')}</span>
               <select
                 value={speechRate}
                 onChange={(e) => handleSpeechRateChange(parseFloat(e.target.value))}
@@ -2625,22 +2571,22 @@ const TiptapDocumentEditor = ({ documentKey, documentData, onSave }) => {
               <button
                 className={`theme-badge charcoal ${zenTheme === 'dark-charcoal' ? 'active' : ''}`}
                 onClick={() => setZenTheme('dark-charcoal')}
-                title="Gris Carbón"
+                title={t('editor.themeCarbon')}
               />
               <button
                 className={`theme-badge nebula ${zenTheme === 'deep-nebula' ? 'active' : ''}`}
                 onClick={() => setZenTheme('deep-nebula')}
-                title="Deep Nebula"
+                title={t('editor.themeNebula')}
               />
               <button
                 className={`theme-badge sepia ${zenTheme === 'solar-sepia' ? 'active' : ''}`}
                 onClick={() => setZenTheme('solar-sepia')}
-                title="Solarized Sepia"
+                title={t('editor.themeSepia')}
               />
               <button
                 className={`theme-badge cyber ${zenTheme === 'clean-cyber' ? 'active' : ''}`}
                 onClick={() => setZenTheme('clean-cyber')}
-                title="Clean Cyber"
+                title={t('editor.themeCyber')}
               />
             </div>
           )}
@@ -2652,14 +2598,14 @@ const TiptapDocumentEditor = ({ documentKey, documentData, onSave }) => {
               onClick={switchToWysiwyg}
               type="button"
             >
-              Visual
+              {t('editor.visual')}
             </button>
             <button
               className={viewMode === 'markdown' ? 'active' : ''}
               onClick={switchToMarkdown}
               type="button"
             >
-              Markdown
+              {t('editor.markdown')}
             </button>
           </div>
 
@@ -2669,19 +2615,19 @@ const TiptapDocumentEditor = ({ documentKey, documentData, onSave }) => {
             <div className="toolbar-template-dropdown">
               <button
                 className="toolbar-premium-btn"
-                title="Insertar Plantilla Técnica"
+                title={t('editor.insertTemplate')}
                 type="button"
                 onClick={() => setActiveDropdown(activeDropdown === 'templates' ? null : 'templates')}
                 style={{ border: '1px solid rgba(16, 185, 129, 0.3)', color: '#10b981', background: 'rgba(16, 185, 129, 0.05)' }}
               >
                 <i className="pi pi-clone" />
-                <span className="premium-btn-text">Plantillas</span>
+                <span className="premium-btn-text">{t('editor.templates')}</span>
               </button>
               <div className={`template-dropdown-menu ${activeDropdown === 'templates' ? 'show' : ''}`}>
-                <div onClick={() => { handleInsertTemplate(NOTE_TEMPLATES.meeting); setActiveDropdown(null); }}><i className="pi pi-calendar" /> Minuta de Reunión</div>
-                <div onClick={() => { handleInsertTemplate(NOTE_TEMPLATES.bug); setActiveDropdown(null); }}><i className="pi pi-exclamation-triangle" /> Reporte de Bug (QA)</div>
-                <div onClick={() => { handleInsertTemplate(NOTE_TEMPLATES.ssh); setActiveDropdown(null); }}><i className="pi pi-desktop" /> Bitácora SSH / Comandos</div>
-                <div onClick={() => { handleInsertTemplate(NOTE_TEMPLATES.todo); setActiveDropdown(null); }}><i className="pi pi-list" /> Planificador de Objetivos</div>
+                <div onClick={() => { handleInsertTemplate(getNoteTemplate('meeting', t)); setActiveDropdown(null); }}><i className="pi pi-calendar" /> {t('editor.templateMeeting')}</div>
+                <div onClick={() => { handleInsertTemplate(getNoteTemplate('bug', t)); setActiveDropdown(null); }}><i className="pi pi-exclamation-triangle" /> {t('editor.templateBug')}</div>
+                <div onClick={() => { handleInsertTemplate(getNoteTemplate('ssh', t)); setActiveDropdown(null); }}><i className="pi pi-desktop" /> {t('editor.templateSsh')}</div>
+                <div onClick={() => { handleInsertTemplate(getNoteTemplate('todo', t)); setActiveDropdown(null); }}><i className="pi pi-list" /> {t('editor.templateTodo')}</div>
               </div>
             </div>
 
@@ -2689,7 +2635,7 @@ const TiptapDocumentEditor = ({ documentKey, documentData, onSave }) => {
             <button
               className="toolbar-premium-btn"
               onClick={() => setShowAiPanel(!showAiPanel)}
-              title="Asistente de Escritura IA"
+              title={t('editor.aiAssistant')}
               type="button"
               style={{
                 border: '1px solid rgba(156, 39, 176, 0.4)',
@@ -2708,7 +2654,7 @@ const TiptapDocumentEditor = ({ documentKey, documentData, onSave }) => {
             <button
               className={`toolbar-premium-btn ${outlineOpen ? 'zen-active' : ''}`}
               onClick={() => setOutlineOpen((v) => !v)}
-              title="Outline / índice (H1–H3)"
+              title={t('editor.outline')}
               type="button"
               style={{
                 border: outlineOpen ? '1px solid #64b5f6' : '1px solid rgba(255, 255, 255, 0.15)',
@@ -2730,7 +2676,7 @@ const TiptapDocumentEditor = ({ documentKey, documentData, onSave }) => {
                 setFindVisible(true);
                 setFindReplaceMode(false);
               }}
-              title="Buscar en la nota (Ctrl+F)"
+              title={t('editor.find')}
               type="button"
               style={{
                 border: findVisible ? '1px solid #f59e0b' : '1px solid rgba(255, 255, 255, 0.15)',
@@ -2749,7 +2695,7 @@ const TiptapDocumentEditor = ({ documentKey, documentData, onSave }) => {
             <button
               className={`toolbar-premium-btn ${isZenMode ? 'zen-active' : ''}`}
               onClick={() => setIsZenMode(!isZenMode)}
-              title={isZenMode ? "Salir de Modo Zen" : "Modo Concentración Zen"}
+              title={isZenMode ? t('editor.zenExit') : t('editor.zenEnter')}
               type="button"
               style={{
                 border: isZenMode ? '1px solid #10b981' : '1px solid rgba(255, 255, 255, 0.15)',
@@ -2770,7 +2716,7 @@ const TiptapDocumentEditor = ({ documentKey, documentData, onSave }) => {
           {/* Menú de Más Acciones (...) */}
           <div className="toolbar-template-dropdown">
             <button
-              title="Más opciones..."
+              title={t('editor.more')}
               type="button"
               className="toolbar-header-action-btn"
               onClick={() => setActiveDropdown(activeDropdown === 'more' ? null : 'more')}
@@ -2781,33 +2727,33 @@ const TiptapDocumentEditor = ({ documentKey, documentData, onSave }) => {
             <div className={`template-dropdown-menu ${activeDropdown === 'more' ? 'show' : ''}`} style={{ right: 0, left: 'auto', minWidth: '200px' }}>
               <div onClick={() => { handleToggleSpeech(); setActiveDropdown(null); }}>
                 <i className={isPlayingSpeech ? "pi pi-volume-off" : "pi pi-volume-up"} style={{ color: '#ff9800', marginRight: '6px' }} />
-                <span>{isPlayingSpeech ? "Detener lector" : "Leer en voz alta (TTS)"}</span>
+                <span>{isPlayingSpeech ? t('editor.ttsStop') : t('editor.ttsRead')}</span>
               </div>
               <div onClick={() => { handlePrint(); setActiveDropdown(null); }}>
                 <i className="pi pi-print" style={{ color: '#64b5f6', marginRight: '6px' }} />
-                <span>Imprimir / PDF</span>
+                <span>{t('editor.print')}</span>
               </div>
               <hr style={{ border: 'none', borderTop: '1px solid rgba(255, 255, 255, 0.08)', margin: '4px 0' }} />
               <div onClick={() => { handleCopyMarkdown(); setActiveDropdown(null); }}>
                 <i className="pi pi-copy" style={{ marginRight: '6px' }} />
-                <span>Copiar Markdown</span>
+                <span>{t('editor.copyMarkdown')}</span>
               </div>
               <div onClick={() => { handleCopyHtml(); setActiveDropdown(null); }}>
                 <i className="pi pi-code" style={{ marginRight: '6px' }} />
-                <span>Copiar HTML</span>
+                <span>{t('editor.copyHtml')}</span>
               </div>
               <hr style={{ border: 'none', borderTop: '1px solid rgba(255, 255, 255, 0.08)', margin: '4px 0' }} />
               <div onClick={() => { handleImportMarkdown(); setActiveDropdown(null); }}>
                 <i className="pi pi-upload" style={{ marginRight: '6px' }} />
-                <span>Importar Markdown</span>
+                <span>{t('editor.importMarkdown')}</span>
               </div>
               <div onClick={() => { handleExportMarkdown(); setActiveDropdown(null); }}>
                 <i className="pi pi-download" style={{ marginRight: '6px' }} />
-                <span>Exportar Markdown (.md)</span>
+                <span>{t('editor.exportMarkdown')}</span>
               </div>
               <div onClick={() => { handleExportHtml(); setActiveDropdown(null); }}>
                 <i className="pi pi-file" style={{ marginRight: '6px' }} />
-                <span>Exportar Web HTML (.html)</span>
+                <span>{t('editor.exportHtml')}</span>
               </div>
             </div>
           </div>
@@ -2883,7 +2829,7 @@ const TiptapDocumentEditor = ({ documentKey, documentData, onSave }) => {
                 };
               }}
               onContextMenu={(e) => openEditorContextMenu(e, 'markdown')}
-              placeholder="Escribe en Markdown..."
+              placeholder={t('editor.markdownPlaceholder')}
               spellCheck={false}
             />
           </div>
@@ -2926,35 +2872,35 @@ const TiptapDocumentEditor = ({ documentKey, documentData, onSave }) => {
               <i className="glow-purple" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
                 <HiSparkles size={15} />
               </i>
-              <span>Asistente de Escritura IA</span>
+              <span>{t('editor.aiAssistant')}</span>
             </div>
             <button className="ai-panel-close" onClick={() => setShowAiPanel(false)}>&times;</button>
           </div>
           
           <div className="ai-panel-body">
             <p className="ai-intro-text">
-              Analiza localmente la nota activa para resumir, formatear comandos o corregir sintaxis.
+              {t('editor.aiIntro')}
             </p>
             
             <div className="ai-actions-grid">
               <button onClick={() => handleAiAction('summary')} className="ai-action-card">
                 <i className="pi pi-file-edit text-blue" />
-                <span>Resumir Nota</span>
+                <span>{t('editor.aiSummarize')}</span>
               </button>
               
               <button onClick={() => handleAiAction('tasks')} className="ai-action-card">
                 <i className="pi pi-check-square text-green" />
-                <span>Extraer Tareas</span>
+                <span>{t('editor.aiTasks')}</span>
               </button>
               
               <button onClick={() => handleAiAction('rewrite')} className="ai-action-card">
                 <i className="pi pi-pencil text-purple" />
-                <span>Pulir estilo</span>
+                <span>{t('editor.aiRewrite')}</span>
               </button>
               
               <button onClick={() => handleAiAction('translate')} className="ai-action-card">
                 <i className="pi pi-globe text-orange" />
-                <span>Traducir (EN)</span>
+                <span>{t('editor.aiTranslate')}</span>
               </button>
             </div>
 
@@ -2962,14 +2908,14 @@ const TiptapDocumentEditor = ({ documentKey, documentData, onSave }) => {
             {(aiLoading || aiResult) && (
               <div className="ai-result-container">
                 <div className="ai-result-header">
-                  <span>Resultado del análisis:</span>
+                  <span>{t('editor.aiResult')}</span>
                   {aiLoading && <i className="pi pi-spin pi-spinner text-purple" />}
                 </div>
                 
                 <div className="ai-result-content">
                   {aiLoading ? (
                     <div className="ai-loading-placeholder">
-                      <span className="pulse-glow">Procesando estructura del documento...</span>
+                      <span className="pulse-glow">{t('editor.aiProcessing')}</span>
                     </div>
                   ) : (
                     <div className="ai-formatted-markdown" style={{ whiteSpace: 'pre-wrap', fontSize: '0.85rem' }}>
@@ -2982,7 +2928,7 @@ const TiptapDocumentEditor = ({ documentKey, documentData, onSave }) => {
                   <div className="ai-result-footer">
                     <button onClick={handleInsertAiResult} className="ai-insert-btn">
                       <i className={aiActionType === 'rewrite' ? 'pi pi-check' : 'pi pi-plus'} />
-                      {aiActionType === 'rewrite' ? 'Aplicar a la nota' : 'Insertar en la nota'}
+                      {aiActionType === 'rewrite' ? t('editor.applyToNote') : t('editor.insertInNote')}
                     </button>
                   </div>
                 )}
@@ -2996,34 +2942,34 @@ const TiptapDocumentEditor = ({ documentKey, documentData, onSave }) => {
       <div className="document-editor-footer-metrics">
         <div className="metric-item">
           <i className="pi pi-align-justify" />
-          <span><strong>{metrics.words}</strong> palabras</span>
+          <span><strong>{metrics.words}</strong> {t('editor.words')}</span>
         </div>
         <div className="metric-separator" />
         <div className="metric-item">
           <i className="pi pi-info-circle" />
-          <span><strong>{metrics.characters}</strong> caracteres</span>
+          <span><strong>{metrics.characters}</strong> {t('editor.characters')}</span>
         </div>
         <div className="metric-separator" />
         <div className="metric-item">
           <i className="pi pi-book" />
-          <span><strong>{metrics.paragraphs}</strong> párrafos</span>
+          <span><strong>{metrics.paragraphs}</strong> {t('editor.paragraphs')}</span>
         </div>
         <div className="metric-separator" />
         <div className="metric-item reading-time">
           <i className="pi pi-clock" />
-          <span>Lectura: <strong>~{metrics.readTime}</strong> min</span>
+          <span>{t('editor.readingTime', { count: metrics.readTime })}</span>
         </div>
 
         {isZenMode && (
           <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center' }}>
             <span style={{ fontSize: '0.75rem', color: '#10b981', marginRight: '8px', display: 'flex', alignItems: 'center', gap: '4px' }}>
-              <i className="pi pi-circle-fill" style={{ fontSize: '0.5rem', animation: 'pulse 1.5s infinite' }} /> Modo Zen
+              <i className="pi pi-circle-fill" style={{ fontSize: '0.5rem', animation: 'pulse 1.5s infinite' }} /> {t('editor.zenMode')}
             </span>
             <button
               onClick={() => setIsZenMode(false)}
               className="exit-zen-btn"
             >
-              Salir
+              {t('editor.exit')}
             </button>
           </div>
         )}

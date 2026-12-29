@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { viewerKindFor, formatFileSize } from '../../shared/library-mime';
-import { useLibraryFile } from './useLibraryFile';
+import { useTranslation } from '../../i18n/hooks/useTranslation';
+import { describeLibraryError, useLibraryFile } from './useLibraryFile';
 import ImageViewer from './viewers/ImageViewer';
 import TextViewer from './viewers/TextViewer';
 import MarkdownViewer from './viewers/MarkdownViewer';
@@ -34,6 +35,7 @@ function ViewerState({ icon, title, text, children }) {
  * protocolo nodeterm-library:// (ver src/main/utils/library-protocol.js).
  */
 const LibraryFileViewer = ({ fileData }) => {
+  const { t } = useTranslation('notes');
   const [extraControls, setExtraControls] = useState([]);
   const [contentError, setContentError] = useState(false);
 
@@ -84,21 +86,21 @@ const LibraryFileViewer = ({ fileData }) => {
     if (fileData?.ext) parts.push(fileData.ext.toUpperCase());
     const size = formatFileSize(fileData?.size);
     if (size) parts.push(size);
-    if (descriptor.storage === 'linked') parts.push('enlazado');
+    if (descriptor.storage === 'linked') parts.push(t('viewer.linked'));
     if (descriptor.storage === 'webdav') parts.push('Nextcloud');
     return parts.join(' · ');
-  }, [fileData?.ext, fileData?.size, descriptor.storage]);
+  }, [fileData?.ext, fileData?.size, descriptor.storage, t]);
 
   const renderBody = () => {
     if (status === 'loading') {
-      return <ViewerState icon="pi pi-spin pi-spinner" title="Abriendo archivo…" />;
+      return <ViewerState icon="pi pi-spin pi-spinner" title={t('viewer.opening')} />;
     }
     if (status === 'error' || contentError) {
       return (
         <ViewerState
           icon={code === 'LIBRARY_LOCKED' ? 'pi pi-lock' : 'pi pi-exclamation-triangle'}
-          title="No se puede mostrar"
-          text={contentError ? 'El archivo no se ha podido cargar.' : error}
+          title={t('viewer.cannotShow')}
+          text={contentError ? t('viewer.loadFailed') : (code ? describeLibraryError({ code, error }) : error)}
         >
           <button
             type="button"
@@ -109,7 +111,7 @@ const LibraryFileViewer = ({ fileData }) => {
             }}
           >
             <i className="pi pi-refresh" />
-            Reintentar
+            {t('viewer.retry')}
           </button>
         </ViewerState>
       );
@@ -149,12 +151,12 @@ const LibraryFileViewer = ({ fileData }) => {
         return (
           <ViewerState
             icon="pi pi-box"
-            title="Vista previa no disponible"
-            text={`NodeTerm todavía no sabe mostrar archivos ${fileData?.ext ? `.${fileData.ext}` : 'de este tipo'} dentro de la aplicación.`}
+            title={t('viewer.previewUnavailable')}
+            text={t('viewer.unsupported', { type: fileData?.ext ? `.${fileData.ext}` : t('viewer.thisType') })}
           >
             <button type="button" className="library-viewer__btn" onClick={handleOpenExternal}>
               <i className="pi pi-external-link" />
-              Abrir con aplicación externa
+              {t('viewer.openExternal')}
             </button>
           </ViewerState>
         );
@@ -184,16 +186,16 @@ const LibraryFileViewer = ({ fileData }) => {
           ))}
           {descriptor.storage !== 'webdav' && (
             <>
-              <button type="button" className="library-viewer__btn" title="Guardar una copia" onClick={handleExport}>
+              <button type="button" className="library-viewer__btn" title={t('viewer.saveCopy')} onClick={handleExport}>
                 <i className="pi pi-download" />
               </button>
-              <button type="button" className="library-viewer__btn" title="Mostrar en el explorador" onClick={handleReveal}>
+              <button type="button" className="library-viewer__btn" title={t('viewer.showInExplorer')} onClick={handleReveal}>
                 <i className="pi pi-folder-open" />
               </button>
               <button
                 type="button"
                 className="library-viewer__btn"
-                title="Abrir con aplicación externa"
+                title={t('viewer.openExternal')}
                 onClick={handleOpenExternal}
               >
                 <i className="pi pi-external-link" />

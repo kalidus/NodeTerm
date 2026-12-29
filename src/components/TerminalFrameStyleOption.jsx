@@ -1,5 +1,6 @@
 import React from 'react';
 import '../styles/components/terminal-frame-style-option.css';
+import { getTerminalFrameStyleLabel } from '../utils/terminalFrameStyle';
 
 function FramePreviewChrome({ style }) {
   if (style.id === 'default') {
@@ -166,7 +167,7 @@ export default function TerminalFrameStyleOption({ style, selected = false, onSe
       <div className="frame-preview" style={previewStyle}>
         <FramePreviewChrome style={style} />
       </div>
-      <span className="frame-style-option-label">{style.label}</span>
+      <span className="frame-style-option-label">{getTerminalFrameStyleLabel(style.id)}</span>
     </>
   );
 

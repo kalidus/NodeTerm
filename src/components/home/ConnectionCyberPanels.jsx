@@ -4,6 +4,7 @@ import { findNodeInTree } from '../../utils/treeDragDrop';
 import connectionStore from '../../utils/connectionStore';
 import { allocHomePanelZ } from '../../utils/homePanelStack';
 import ConnectionCyberPanel from './ConnectionCyberPanel';
+import { useTranslation } from '../../i18n/hooks/useTranslation';
 
 const PANEL_BOX = {
   x: 48,
@@ -52,6 +53,7 @@ export default function ConnectionCyberPanels({
   smartSnap = true,
   frameBackground = null
 }) {
+  const { t } = useTranslation('home');
   const [node, setNode] = useState(null);
   const [box, setBox] = useState(PANEL_BOX);
   const nodesRef = useRef(sidebarNodes);
@@ -122,7 +124,7 @@ export default function ConnectionCyberPanels({
     <HomePanelWrapper
       id="connection-cyber"
       title="~/conn"
-      path={`conn · ${node.label || 'sesión'}`}
+      path={`conn · ${node.label || t('cyber.sessionFallback')}`}
       panelState={box}
       terminalFrameStyle={terminalFrameStyle}
       snapToGrid={snapToGrid}

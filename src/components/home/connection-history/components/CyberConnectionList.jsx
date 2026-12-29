@@ -10,6 +10,8 @@ import {
 	formatRelativeTimeShort,
 	activeKey
 } from '../utils/connectionHistoryHelpers';
+import { useTranslation } from '../../../../i18n/hooks/useTranslation';
+import { translateOr } from '../../../../i18n/translate';
 
 const SECRET_TYPES = ['password', 'secret', 'crypto_wallet', 'api_key', 'secure_note', 'document', 'quick-note'];
 const NOTE_TYPES = ['document', 'quick-note'];
@@ -80,6 +82,7 @@ export const CyberConnectionCard = React.memo(({
 	timeVerbose = false,
 	showFav = true
 }) => {
+	const { t } = useTranslation('home');
 	if (!connection) return null;
 
 	const isSecret = SECRET_TYPES.includes(connection.type);
@@ -137,7 +140,7 @@ export const CyberConnectionCard = React.memo(({
 								e.stopPropagation();
 								onPinToDock(connection);
 							}}
-							title="Pinear en Acciones"
+							title={t('search.pinToActions')}
 						>
 							<i className="pi pi-plus" />
 						</button>
@@ -150,7 +153,7 @@ export const CyberConnectionCard = React.memo(({
 								e.stopPropagation();
 								onToggleFav?.(connection);
 							}}
-							title={fav ? 'Quitar de Favoritos' : 'Marcar como Favorito'}
+							title={fav ? t('search.removeFavorite') : t('search.markFavorite')}
 						>
 							<i className={fav ? 'pi pi-star-fill' : 'pi pi-star'} />
 						</button>
@@ -171,7 +174,7 @@ const CyberEmptyState = ({ message }) => (
 
 export const CyberConnectionList = ({
 	connections = [],
-	emptyMessage = '// NO SE REGISTRARON SESIONES',
+	emptyMessage = translateOr('home.search.noSessions', '// NO SE REGISTRARON SESIONES'),
 	accent = '#2196F3',
 	title,
 	titleExtra = null,

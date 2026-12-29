@@ -5,8 +5,10 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { appConfirm } from './ui/AppConfirm';
 import EmptyState from './ui/EmptyState';
 import Skeleton from './ui/Skeleton';
+import { useTranslation } from '../i18n/hooks/useTranslation';
 
 const GlobalAuditTab = ({ recordings: initialRecordings = [], onPlayRecording }) => {
+  const { t, locale } = useTranslation('session');
   const [recordings, setRecordings] = useState(initialRecordings);
   const [groupedRecordings, setGroupedRecordings] = useState({});
   const [selectedGroup, setSelectedGroup] = useState(null);
@@ -114,7 +116,7 @@ const GlobalAuditTab = ({ recordings: initialRecordings = [], onPlayRecording })
 
   const formatDate = (timestamp) => {
     const date = new Date(timestamp);
-    return date.toLocaleString('es-ES', {
+    return date.toLocaleString(locale === 'es' ? 'es-ES' : 'en-US', {
       year: 'numeric',
       month: 'short',
       day: 'numeric',
@@ -132,11 +134,11 @@ const GlobalAuditTab = ({ recordings: initialRecordings = [], onPlayRecording })
 
   const handleDeleteRecording = async (recordingId) => {
     const confirmed = await appConfirm({
-      header: 'Eliminar grabación',
-      message: '¿Seguro que quieres eliminar esta grabación de sesión?',
+      header: t('audit.deleteHeader'),
+      message: t('audit.deleteMessage'),
       severity: 'danger',
-      acceptLabel: 'Eliminar',
-      rejectLabel: 'Cancelar'
+      acceptLabel: t('audit.delete'),
+      rejectLabel: t('tabs.cancel')
     });
     if (!confirmed) {
       return;
@@ -148,13 +150,13 @@ const GlobalAuditTab = ({ recordings: initialRecordings = [], onPlayRecording })
       
       if (result.success) {
         await loadRecordings();
-        showToast('success', 'Grabación eliminada', 'La grabación se eliminó correctamente');
+        showToast('success', t('audit.deleted'), t('audit.deletedDetail'));
       } else {
-        showToast('error', 'Error', 'Error al eliminar la grabación');
+        showToast('error', t('audit.deleteFailed'), t('audit.globalDeleteError'));
       }
     } catch (error) {
       console.error('Error eliminando grabación:', error);
-      showToast('error', 'Error', 'Error al eliminar la grabación');
+      showToast('error', t('audit.deleteFailed'), t('audit.globalDeleteError'));
     } finally {
       setLoading(false);
     }
@@ -182,10 +184,10 @@ const GlobalAuditTab = ({ recordings: initialRecordings = [], onPlayRecording })
           <span className="pi pi-video" style={{ fontSize: '32px', color: 'var(--ui-button-primary)' }}></span>
           <div>
             <h2 style={{ margin: 0, color: 'var(--ui-dialog-text)', fontSize: '24px' }}>
-              Auditoría Global
+              {t('audit.globalTitle')}
             </h2>
             <p style={{ margin: '4px 0 0 0', color: 'var(--ui-dialog-text)', opacity: 0.7, fontSize: '14px' }}>
-              {recordings.length} grabaciones de {groups.length} conexiones
+              {t('audit.globalSubtitle', { recordings: recordings.length, connections: groups.length })}
             </p>
           </div>
           <button
@@ -206,7 +208,7 @@ const GlobalAuditTab = ({ recordings: initialRecordings = [], onPlayRecording })
             }}
           >
             <span className={`pi ${loading ? 'pi-spin pi-spinner' : 'pi-refresh'}`}></span>
-            Actualizar
+            {t('audit.refresh')}
           </button>
         </div>
 
@@ -224,7 +226,7 @@ const GlobalAuditTab = ({ recordings: initialRecordings = [], onPlayRecording })
               {recordings.length}
             </div>
             <div style={{ fontSize: '12px', color: 'var(--ui-dialog-text)', opacity: 0.7 }}>
-              Total Grabaciones
+              {t('audit.totalRecordings')}
             </div>
           </div>
           <div style={{ flex: 1, textAlign: 'center' }}>
@@ -232,7 +234,7 @@ const GlobalAuditTab = ({ recordings: initialRecordings = [], onPlayRecording })
               {formatDuration(recordings.reduce((sum, r) => sum + (r.duration || 0), 0))}
             </div>
             <div style={{ fontSize: '12px', color: 'var(--ui-dialog-text)', opacity: 0.7 }}>
-              Duración Total
+              {t('audit.totalDuration')}
             </div>
           </div>
           <div style={{ flex: 1, textAlign: 'center' }}>
@@ -240,7 +242,7 @@ const GlobalAuditTab = ({ recordings: initialRecordings = [], onPlayRecording })
               {formatBytes(recordings.reduce((sum, r) => sum + (r.bytesRecorded || 0), 0))}
             </div>
             <div style={{ fontSize: '12px', color: 'var(--ui-dialog-text)', opacity: 0.7 }}>
-              Tamaño Total
+              {t('audit.totalSize')}
             </div>
           </div>
         </div>
@@ -252,9 +254,9 @@ const GlobalAuditTab = ({ recordings: initialRecordings = [], onPlayRecording })
         <EmptyState
           surface="content"
           icon="Video"
-          title="Sin grabaciones de sesión"
-          description="Las grabaciones de sesiones SSH aparecerán aquí automáticamente cuando actives la auditoría."
-          actionLabel="Configurar auditoría"
+          title={t('audit.globalEmptyTitle')}
+          description={t('audit.globalEmptyDesc')}
+          actionLabel={t('audit.globalEmptyAction')}
           actionIcon="Settings"
           onAction={() => window.dispatchEvent(new CustomEvent('open-settings-dialog', { detail: { tab: 'security', subTab: 'audit' } }))}
         />
@@ -270,7 +272,7 @@ const GlobalAuditTab = ({ recordings: initialRecordings = [], onPlayRecording })
           }}>
             <div style={{ padding: '16px', borderBottom: '1px solid var(--ui-content-border)' }}>
               <h3 style={{ margin: 0, color: 'var(--ui-dialog-text)', fontSize: '16px' }}>
-                Conexiones ({groups.length})
+                {t('audit.connections', { count: groups.length })}
               </h3>
             </div>
             <div>
@@ -300,10 +302,10 @@ const GlobalAuditTab = ({ recordings: initialRecordings = [], onPlayRecording })
                     {group.connection}
                   </div>
                   <div style={{ fontSize: '12px', color: 'var(--ui-dialog-text)', opacity: 0.7 }}>
-                    {group.recordings.length} grabaciones • {formatDuration(group.totalDuration)}
+                    {t('audit.groupMeta', { count: group.recordings.length, duration: formatDuration(group.totalDuration) })}
                   </div>
                   <div style={{ fontSize: '11px', color: 'var(--ui-dialog-text)', opacity: 0.5 }}>
-                    Última: {formatDate(group.lastRecording.createdAt)}
+                    {t('audit.last', { date: formatDate(group.lastRecording.createdAt) })}
                   </div>
                 </div>
               ))}
@@ -319,13 +321,13 @@ const GlobalAuditTab = ({ recordings: initialRecordings = [], onPlayRecording })
                     {selectedGroupData.connection}
                   </h3>
                   <div style={{ fontSize: '14px', color: 'var(--ui-dialog-text)', opacity: 0.7 }}>
-                    {selectedGroupData.recordings.length} grabaciones • {formatDuration(selectedGroupData.totalDuration)} • {formatBytes(selectedGroupData.totalSize)}
+                    {t('audit.groupDetail', { count: selectedGroupData.recordings.length, duration: formatDuration(selectedGroupData.totalDuration), size: formatBytes(selectedGroupData.totalSize) })}
                   </div>
                 </div>
 
                 <div style={{ background: 'var(--ui-dialog-bg)', borderRadius: '8px', border: '1px solid var(--ui-content-border)' }}>
                   <div style={{ padding: '16px', borderBottom: '1px solid var(--ui-content-border)' }}>
-                    <h4 style={{ margin: 0, color: 'var(--ui-dialog-text)' }}>Grabaciones</h4>
+                    <h4 style={{ margin: 0, color: 'var(--ui-dialog-text)' }}>{t('audit.recordings')}</h4>
                   </div>
                   <div style={{ maxHeight: '400px', overflow: 'auto' }}>
                     {selectedGroupData.recordings.map((recording, index) => (
@@ -348,7 +350,7 @@ const GlobalAuditTab = ({ recordings: initialRecordings = [], onPlayRecording })
                               fontWeight: '500',
                               color: 'var(--ui-dialog-text)'
                             }}>
-                              {recording.title || `Sesión ${index + 1}`}
+                              {recording.title || t('audit.sessionN', { n: index + 1 })}
                             </span>
                             {recording.useBastionWallix && (
                               <span style={{
@@ -384,10 +386,10 @@ const GlobalAuditTab = ({ recordings: initialRecordings = [], onPlayRecording })
                               gap: '6px',
                               fontWeight: '500'
                             }}
-                            title="Reproducir"
+                            title={t('audit.play')}
                           >
                             <span className="pi pi-play"></span>
-                            Reproducir
+                            {t('audit.play')}
                           </button>
                           
                           <button
@@ -401,7 +403,7 @@ const GlobalAuditTab = ({ recordings: initialRecordings = [], onPlayRecording })
                               color: '#d32f2f',
                               cursor: 'pointer'
                             }}
-                            title="Eliminar"
+                            title={t('audit.delete')}
                           >
                             <span className="pi pi-trash"></span>
                           </button>

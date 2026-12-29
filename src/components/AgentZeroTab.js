@@ -7,12 +7,12 @@ import '../styles/components/ai-webview-tabs.css';
 
 const INITIAL_STATUS = {
   phase: 'init',
-  message: 'Preparando Agent Zero...',
+  message: '',
   isRunning: false
 };
 
 const AgentZeroTab = () => {
-  const { t } = useTranslation('common');
+  const { t } = useTranslation('settings');
   
   const [status, setStatus] = useState(INITIAL_STATUS);
   const [error, setError] = useState(null);
@@ -34,11 +34,11 @@ const AgentZeroTab = () => {
 
   const invokeAgentZero = useCallback(async (method) => {
     if (!window.electron?.ipcRenderer) {
-      throw new Error('IPC no disponible.');
+      throw new Error(t('aiWebUi.ipcUnavailable'));
     }
     const response = await window.electron.ipcRenderer.invoke(`agentzero:${method}`);
     if (!response || response.success === false) {
-      throw new Error(response?.error || 'No se pudo comunicar con Agent Zero.');
+      throw new Error(response?.error || t('aiWebUi.communicateFailed', { name: 'Agent Zero' }));
     }
     return response;
   }, []);
@@ -50,7 +50,7 @@ const AgentZeroTab = () => {
     setStatus((prev) => ({
       ...prev,
       phase: 'starting',
-      message: 'Iniciando contenedor de Agent Zero...'
+      message: t('aiWebUi.startingContainer', { name: 'Agent Zero' })
     }));
     try {
       const response = await invokeAgentZero('start');
@@ -68,7 +68,7 @@ const AgentZeroTab = () => {
       }
     } catch (err) {
       if (!mountedRef.current) return;
-      setError(err.message || 'No se pudo iniciar Agent Zero.');
+      setError(err.message || t('aiWebUi.startFailed', { name: 'Agent Zero' }));
     }
   }, [invokeAgentZero]);
 
@@ -85,14 +85,14 @@ const AgentZeroTab = () => {
             console.log('[AgentZero] Servicio desactivado en configuración');
             setStatus({
               phase: 'disabled',
-              message: 'Agent Zero está desactivado. Actívalo en Configuración → Clientes de IA',
+              message: t('aiWebUi.disabledMessage', { name: 'Agent Zero' }),
               isRunning: false
             });
           }
         } else {
           setStatus({
             phase: 'disabled',
-            message: 'Agent Zero está desactivado. Actívalo en Configuración → Clientes de IA',
+            message: t('aiWebUi.disabledMessage', { name: 'Agent Zero' }),
             isRunning: false
           });
         }
@@ -100,7 +100,7 @@ const AgentZeroTab = () => {
         console.error('[AgentZero] Error:', error);
         setStatus({
           phase: 'error',
-          message: 'Error al verificar configuración',
+          message: t('aiWebUi.configCheckErrorShort'),
           isRunning: false
         });
       }
@@ -129,7 +129,7 @@ const AgentZeroTab = () => {
       
       console.error('[AgentZero:WebView] Fail load:', e);
       setWebviewState('error');
-      setWebviewError(`${e.errorDescription || 'Error desconocido'} (${e.errorCode})`);
+      setWebviewError(`${e.errorDescription || t('aiWebUi.unknownError')} (${e.errorCode})`);
     };
 
     const safetyTimeout = setTimeout(() => {
@@ -158,11 +158,11 @@ const AgentZeroTab = () => {
   const renderStatusCard = () => (
     <div className="agentzero-status-card">
       <ProgressSpinner style={{ width: '40px', height: '40px' }} />
-      <h3>Preparando Agent Zero…</h3>
-      <p>{status.message || 'Inicializando servicios de Docker'}</p>
+      <h3>{t('aiWebUi.preparingNamed', { name: 'Agent Zero' })}</h3>
+      <p>{status.message || t('aiWebUi.initializingDocker')}</p>
       <div className="agentzero-meta">
         <div>
-          <span>Imagen</span>
+          <span>{t('aiWebUi.image')}</span>
           <span>{status.imageName || 'agent0ai/agent-zero:latest'}</span>
         </div>
       </div>
@@ -171,10 +171,10 @@ const AgentZeroTab = () => {
 
   const renderError = () => (
     <div className="agentzero-error-card">
-      <h3>Problema al iniciar Agent Zero</h3>
+      <h3>{t('aiWebUi.startProblem', { name: 'Agent Zero' })}</h3>
       <p>{error}</p>
       <Button
-        label="Reintentar"
+        label={t('aiWebUi.retry')}
         icon="pi pi-sync"
         severity="warning"
         onClick={startService}
@@ -185,10 +185,10 @@ const AgentZeroTab = () => {
   const renderDisabled = () => (
     <div className="agentzero-disabled-card">
       <i className="pi pi-power-off" style={{ fontSize: '4rem', color: '#9E9E9E', marginBottom: '1.5rem' }} />
-      <h3>Agent Zero Desactivado</h3>
-      <p>Este servicio está desactivado en la configuración.</p>
+      <h3>{t('aiWebUi.disabledNamed', { name: 'Agent Zero' })}</h3>
+      <p>{t('aiWebUi.disabledShort')}</p>
       <Button
-        label="Ir a Configuración"
+        label={t('aiWebUi.goToSettings')}
         icon="pi pi-cog"
         severity="info"
         onClick={() => {
@@ -208,7 +208,7 @@ const AgentZeroTab = () => {
         {webviewState !== 'ready' && (
           <div className={overlayClass}>
             <ProgressSpinner style={{ width: '36px', height: '36px' }} />
-            <p>{webviewState === 'error' ? `Error: ${webviewError || 'Error cargando la UI'}` : 'Cargando interfaz de Agent Zero…'}</p>
+            <p>{webviewState === 'error' ? `Error: ${webviewError || t('aiWebUi.uiLoadError')}` : t('aiWebUi.loadingUi', { name: 'Agent Zero' })}</p>
           </div>
         )}
         <webview
@@ -228,7 +228,7 @@ const AgentZeroTab = () => {
     <div className="agentzero-toolbar agentzero-toolbar--floating" role="toolbar" aria-label="Agent Zero">
       <div className="agentzero-status-pill">
         <span className={`state ${isReady ? 'ready' : 'pending'}`}>
-          {isReady ? 'Listo' : '…'}
+          {isReady ? t('aiWebUi.ready') : '…'}
         </span>
       </div>
       <div className="agentzero-actions">
@@ -237,7 +237,7 @@ const AgentZeroTab = () => {
           size="small"
           className="agentzero-action-btn"
           onClick={startService}
-          tooltip={t('tooltips.retry') || 'Reintentar'}
+          tooltip={t('aiWebUi.retry')}
           tooltipOptions={{ position: 'left' }}
         />
         <Button
@@ -246,7 +246,7 @@ const AgentZeroTab = () => {
           className="agentzero-action-btn"
           disabled={!isReady}
           onClick={handleReloadWebView}
-          tooltip={t('tooltips.reloadUI') || 'Recargar UI'}
+          tooltip={t('aiWebUi.reloadUi')}
           tooltipOptions={{ position: 'left' }}
         />
       </div>

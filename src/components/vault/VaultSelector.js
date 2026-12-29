@@ -11,6 +11,7 @@ import {
 } from '../../utils/extraConnectionVaults';
 import vaultKeyring from '../../services/VaultKeyring';
 import VaultSafeIcon from './VaultSafeIcon';
+import { useTranslation } from '../../i18n/hooks/useTranslation';
 
 /**
  * Selector de vault tipo Termius (checks) para la title bar.
@@ -26,9 +27,10 @@ const VaultSelector = ({
   needsUnlock = false,
   needsMasterKeySetup = false
 }) => {
+  const { t } = useTranslation('vault');
   const [open, setOpen] = useState(false);
   const [vaults, setVaults] = useState([]);
-  const [defaultVaultName, setDefaultVaultName] = useState('Principal');
+  const [defaultVaultName, setDefaultVaultName] = useState(() => t('selector.principal'));
   const [enabled, setEnabled] = useState(() => isMultiVaultEnabled());
   const [, setKeyringVersion] = useState(0);
   const [menuPos, setMenuPos] = useState({ top: 0, left: 0 });
@@ -44,7 +46,7 @@ const VaultSelector = ({
     setEnabled(on);
     if (!on) {
       setVaults([]);
-      setDefaultVaultName('Principal');
+      setDefaultVaultName(t('selector.principal'));
       return;
     }
     const [extras, mainName] = await Promise.all([
@@ -52,8 +54,8 @@ const VaultSelector = ({
       getDefaultVaultDisplayName()
     ]);
     setVaults(extras);
-    setDefaultVaultName(mainName);
-  }, []);
+    setDefaultVaultName(!mainName || mainName === 'Principal' ? t('selector.principal') : mainName);
+  }, [t]);
 
   useEffect(() => {
     refresh();
@@ -114,14 +116,14 @@ const VaultSelector = ({
   const visibleSet = new Set(visible);
 
   const label = (() => {
-    if (visible.length === 0) return 'Ninguno';
+    if (visible.length === 0) return t('selector.none');
     if (visible.length === 1) {
       const id = visible[0];
       if (id === DEFAULT_VAULT_ID) return defaultVaultName;
       const meta = vaults.find((v) => v.id === id);
       return meta?.name || id;
     }
-    return `${visible.length} vaults`;
+    return t('selector.vaultCount', { count: visible.length });
   })();
 
   const principalLocked = !masterKey;
@@ -134,11 +136,11 @@ const VaultSelector = ({
   const anyLocked = lockedCount > 0;
 
   const tooltip = (() => {
-    if (!anyLocked) return `Vaults visibles: ${label}`;
+    if (!anyLocked) return t('selector.visible', { label });
     if (lockedCount === 1) {
-      return `Vault bloqueado: ${lockedNames[0]} · Visibles: ${label}`;
+      return t('selector.lockedOne', { name: lockedNames[0], label });
     }
-    return `${lockedCount} vaults bloqueados (${lockedNames.join(', ')}) · Visibles: ${label}`;
+    return t('selector.lockedMany', { count: lockedCount, names: lockedNames.join(', '), label });
   })();
 
   const openMenu = (e) => {
@@ -322,8 +324,8 @@ const VaultSelector = ({
           <>
             <button
               type="button"
-              title="Guardar"
-              aria-label="Guardar nombre"
+              title={t('selector.save')}
+              aria-label={t('selector.saveName')}
               disabled={renaming || !String(renameValue || '').trim()}
               onClick={(e) => commitRename(e, vaultId)}
               className="title-bar-vault-menu-icon-btn"
@@ -332,8 +334,8 @@ const VaultSelector = ({
             </button>
             <button
               type="button"
-              title="Cancelar"
-              aria-label="Cancelar edición"
+              title={t('selector.cancel')}
+              aria-label={t('selector.cancelEdit')}
               disabled={renaming}
               onClick={cancelRename}
               className="title-bar-vault-menu-icon-btn"
@@ -346,8 +348,8 @@ const VaultSelector = ({
             <span className="title-bar-vault-menu-hover-actions">
               <button
                 type="button"
-                title="Renombrar"
-                aria-label={`Renombrar ${title}`}
+                title={t('selector.rename')}
+                aria-label={t('selector.renameNamed', { name: title })}
                 onClick={(e) => startRename(e, vaultId, title)}
                 className="title-bar-vault-menu-icon-btn"
               >
@@ -359,10 +361,10 @@ const VaultSelector = ({
                 type="button"
                 title={
                   vaultId === DEFAULT_VAULT_ID && needsMasterKeySetup && !needsUnlock
-                    ? 'Configurar clave maestra'
-                    : 'Desbloquear'
+                    ? t('selector.setupMaster')
+                    : t('selector.unlock')
                 }
-                aria-label={`Desbloquear ${title}`}
+                aria-label={t('selector.unlockNamed', { name: title })}
                 onClick={(e) => handleUnlock(e, vaultId)}
                 className="title-bar-vault-menu-icon-btn is-lock"
               >
@@ -371,8 +373,8 @@ const VaultSelector = ({
             ) : canLock ? (
               <button
                 type="button"
-                title="Bloquear"
-                aria-label={`Bloquear ${title}`}
+                title={t('selector.lock')}
+                aria-label={t('selector.lockNamed', { name: title })}
                 onClick={(e) => handleLock(e, vaultId)}
                 className="title-bar-vault-menu-icon-btn is-unlock"
               >
@@ -460,7 +462,7 @@ const VaultSelector = ({
               }}
             >
               <i className="pi pi-plus" />
-              <span>Nuevo vault…</span>
+              <span>{t('selector.newVault')}</span>
             </button>
             <button
               type="button"
@@ -476,7 +478,7 @@ const VaultSelector = ({
               }}
             >
               <i className="pi pi-cog" />
-              <span>Gestionar vaults…</span>
+              <span>{t('selector.manageVaults')}</span>
             </button>
           </div>,
           document.body

@@ -6,12 +6,12 @@ import '../styles/components/ai-webview-tabs.css';
 
 const INITIAL_STATUS = {
   phase: 'init',
-  message: 'Preparando Open Notebook...',
+  message: '',
   isRunning: false
 };
 
 const OpenNotebookTab = () => {
-  const { t } = useTranslation('common');
+  const { t } = useTranslation('settings');
 
   const [status, setStatus] = useState(INITIAL_STATUS);
   const [error, setError] = useState(null);
@@ -33,11 +33,11 @@ const OpenNotebookTab = () => {
 
   const invokeOpenNotebook = useCallback(async (method) => {
     if (!window.electron?.ipcRenderer) {
-      throw new Error('IPC no disponible.');
+      throw new Error(t('aiWebUi.ipcUnavailable'));
     }
     const response = await window.electron.ipcRenderer.invoke(`opennotebook:${method}`);
     if (!response || response.success === false) {
-      throw new Error(response?.error || 'No se pudo comunicar con Open Notebook.');
+      throw new Error(response?.error || t('aiWebUi.communicateFailed', { name: 'Open Notebook' }));
     }
     return response;
   }, []);
@@ -49,7 +49,7 @@ const OpenNotebookTab = () => {
     setStatus((prev) => ({
       ...prev,
       phase: 'starting',
-      message: 'Iniciando contenedor de Open Notebook...'
+      message: t('aiWebUi.startingContainer', { name: 'Open Notebook' })
     }));
     try {
       const response = await invokeOpenNotebook('start');
@@ -68,7 +68,7 @@ const OpenNotebookTab = () => {
       }
     } catch (err) {
       if (!mountedRef.current) return;
-      setError(err.message || 'No se pudo iniciar Open Notebook.');
+      setError(err.message || t('aiWebUi.startFailed', { name: 'Open Notebook' }));
     }
   }, [invokeOpenNotebook]);
 
@@ -85,14 +85,14 @@ const OpenNotebookTab = () => {
             console.log('[OpenNotebook] Servicio desactivado en configuración');
             setStatus({
               phase: 'disabled',
-              message: 'Open Notebook está desactivado. Actívalo en Configuración → Clientes de IA',
+              message: t('aiWebUi.disabledMessage', { name: 'Open Notebook' }),
               isRunning: false
             });
           }
         } else {
           setStatus({
             phase: 'disabled',
-            message: 'Open Notebook está desactivado. Actívalo en Configuración → Clientes de IA',
+            message: t('aiWebUi.disabledMessage', { name: 'Open Notebook' }),
             isRunning: false
           });
         }
@@ -100,7 +100,7 @@ const OpenNotebookTab = () => {
         console.error('[OpenNotebook] Error:', e);
         setStatus({
           phase: 'error',
-          message: 'Error al verificar configuración',
+          message: t('aiWebUi.configCheckErrorShort'),
           isRunning: false
         });
       }
@@ -142,7 +142,7 @@ const OpenNotebookTab = () => {
       }
       console.error('[OpenNotebook:WebView] Fail load:', e);
       setWebviewState('error');
-      setWebviewError(`${e.errorDescription || 'Error desconocido'} (${e.errorCode})`);
+      setWebviewError(`${e.errorDescription || t('aiWebUi.unknownError')} (${e.errorCode})`);
     };
 
     const safetyTimeout = setTimeout(() => {
@@ -171,11 +171,11 @@ const OpenNotebookTab = () => {
   const renderStatusCard = () => (
     <div className="agentzero-status-card">
       <ProgressSpinner style={{ width: '40px', height: '40px' }} />
-      <h3>Preparando Open Notebook…</h3>
-      <p>{status.message || 'Inicializando servicios de Docker'}</p>
+      <h3>{t('aiWebUi.preparingNamed', { name: 'Open Notebook' })}</h3>
+      <p>{status.message || t('aiWebUi.initializingDocker')}</p>
       <div className="agentzero-meta">
         <div>
-          <span>Imagen</span>
+          <span>{t('aiWebUi.image')}</span>
           <span>{status.imageName || 'lfnovo/open_notebook:v1-latest-single'}</span>
         </div>
       </div>
@@ -184,10 +184,10 @@ const OpenNotebookTab = () => {
 
   const renderError = () => (
     <div className="agentzero-error-card">
-      <h3>Problema al iniciar Open Notebook</h3>
+      <h3>{t('aiWebUi.startProblem', { name: 'Open Notebook' })}</h3>
       <p>{error}</p>
       <Button
-        label="Reintentar"
+        label={t('aiWebUi.retry')}
         icon="pi pi-sync"
         severity="warning"
         onClick={startService}
@@ -198,10 +198,10 @@ const OpenNotebookTab = () => {
   const renderDisabled = () => (
     <div className="agentzero-disabled-card">
       <i className="pi pi-power-off" style={{ fontSize: '4rem', color: '#9E9E9E', marginBottom: '1.5rem' }} />
-      <h3>Open Notebook Desactivado</h3>
-      <p>Este servicio está desactivado en la configuración.</p>
+      <h3>{t('aiWebUi.disabledNamed', { name: 'Open Notebook' })}</h3>
+      <p>{t('aiWebUi.disabledShort')}</p>
       <Button
-        label="Ir a Configuración"
+        label={t('aiWebUi.goToSettings')}
         icon="pi pi-cog"
         severity="info"
         onClick={() => {
@@ -221,7 +221,7 @@ const OpenNotebookTab = () => {
         {webviewState !== 'ready' && (
           <div className={overlayClass}>
             <ProgressSpinner style={{ width: '36px', height: '36px' }} />
-            <p>{webviewState === 'error' ? `Error: ${webviewError || 'Error cargando la UI'}` : 'Cargando interfaz de Open Notebook…'}</p>
+            <p>{webviewState === 'error' ? `Error: ${webviewError || t('aiWebUi.uiLoadError')}` : t('aiWebUi.loadingUi', { name: 'Open Notebook' })}</p>
           </div>
         )}
         <webview
@@ -241,7 +241,7 @@ const OpenNotebookTab = () => {
     <div className="agentzero-toolbar agentzero-toolbar--floating" role="toolbar" aria-label="Open Notebook">
       <div className="agentzero-status-pill">
         <span className={`state ${isReady ? 'ready' : 'pending'}`}>
-          {isReady ? 'Listo' : '…'}
+          {isReady ? t('aiWebUi.ready') : '…'}
         </span>
       </div>
       <div className="agentzero-actions">
@@ -250,7 +250,7 @@ const OpenNotebookTab = () => {
           size="small"
           className="agentzero-action-btn"
           onClick={startService}
-          tooltip={t('tooltips.retry') || 'Reintentar'}
+          tooltip={t('aiWebUi.retry')}
           tooltipOptions={{ position: 'left' }}
         />
         <Button
@@ -259,7 +259,7 @@ const OpenNotebookTab = () => {
           className="agentzero-action-btn"
           disabled={!isReady || !url}
           onClick={handleReloadWebView}
-          tooltip={t('tooltips.reloadUI') || 'Recargar UI'}
+          tooltip={t('aiWebUi.reloadUi')}
           tooltipOptions={{ position: 'left' }}
         />
       </div>

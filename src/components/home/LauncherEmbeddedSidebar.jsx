@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Sidebar from '../Sidebar';
 import { STORAGE_KEYS } from '../../utils/constants';
 import { useLauncherSidebarProps } from '../../utils/launcherSidebarBridge';
+import { useTranslation } from '../../i18n/hooks/useTranslation';
 
 function readLauncherExpandedKeys() {
   try {
@@ -18,6 +19,7 @@ function readLauncherExpandedKeys() {
  * Expansión propia: no comparte expandedKeys con la sidebar principal.
  */
 export default function LauncherEmbeddedSidebar({ onSessionOpened }) {
+  const { t } = useTranslation('common');
   const props = useLauncherSidebarProps();
   const [launcherExpandedKeys, setLauncherExpandedKeys] = useState(readLauncherExpandedKeys);
   const [launcherAllExpanded, setLauncherAllExpanded] = useState(false);
@@ -54,7 +56,7 @@ export default function LauncherEmbeddedSidebar({ onSessionOpened }) {
   if (!props) {
     return (
       <div style={{ padding: 16, opacity: 0.7, fontSize: 12 }}>
-        Cargando sidebar...
+        {t('labels.loading')}
       </div>
     );
   }

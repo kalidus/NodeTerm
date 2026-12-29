@@ -6,6 +6,7 @@ import {
   isVaultWipePendingSetup,
   setVaultWipePendingSetup
 } from '../shared/vault-write';
+import { translate } from '../i18n/translate';
 
 let lastDecryptedDataStr = null;
 let lastDecryptedKey = null;
@@ -136,8 +137,8 @@ export function useVaultSession({ setIsAppReady, toast }) {
     window.dispatchEvent(new CustomEvent('encryption-data-synced'));
     toast.current?.show({
       severity: 'success',
-      summary: 'Vault configurado',
-      detail: 'Clave maestra creada. Tus credenciales quedarán cifradas.',
+      summary: translate('session.vaultSession.configured'),
+      detail: translate('session.vaultSession.masterCreated'),
       life: 4000
     });
   }, [toast]);
@@ -150,8 +151,8 @@ export function useVaultSession({ setIsAppReady, toast }) {
     window.dispatchEvent(new CustomEvent('encryption-data-synced'));
     toast.current?.show({
       severity: 'info',
-      summary: 'Vault borrado',
-      detail: 'Datos cifrados eliminados. Crea una nueva clave maestra.',
+      summary: translate('session.vaultSession.wiped'),
+      detail: translate('session.vaultSession.wipedDetail'),
       life: 4500
     });
   }, [toast]);
@@ -177,8 +178,8 @@ export function useVaultSession({ setIsAppReady, toast }) {
     window.dispatchEvent(new CustomEvent('documents-storage-updated'));
     toast.current?.show({
       severity: 'info',
-      summary: 'Vault bloqueado',
-      detail: 'Vault principal bloqueado (las sesiones abiertas siguen activas).',
+      summary: translate('session.vaultSession.locked'),
+      detail: translate('session.vaultSession.lockedDetail'),
       life: 3500
     });
   }, [masterKey, secureStorage, toast]);
@@ -223,8 +224,8 @@ export function useVaultSession({ setIsAppReady, toast }) {
     window.dispatchEvent(new CustomEvent('passwords-synced-from-cloud', { detail: { silent: false } }));
     toast.current?.show({
       severity: 'success',
-      summary: 'Backup desbloqueado',
-      detail: 'Conexiones y contraseñas restauradas con tu clave maestra.',
+      summary: translate('session.vaultSession.backupUnlocked'),
+      detail: translate('session.vaultSession.backupRestored'),
       life: 4000
     });
   }, [toast]);

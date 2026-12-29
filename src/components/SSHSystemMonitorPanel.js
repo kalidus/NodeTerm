@@ -236,17 +236,17 @@ const SSHSystemMonitorPanel = ({ tabId, tab, stats = {}, onClose }) => {
             });
 
             if (!portsRes?.success || !servicesRes?.success) {
-                setServicesError(portsRes?.error || servicesRes?.error || 'No fue posible obtener algunos datos del sistema.');
+                setServicesError(portsRes?.error || servicesRes?.error || t('session.sshMonitor.partialData'));
             }
         } catch (_e) {
-            setServicesError('No fue posible cargar servicios y puertos en este momento.');
+            setServicesError(t('session.sshMonitor.servicesLoadFailed'));
             setListeningPorts([]);
             setRunningServices([]);
         } finally {
             setServicesLoading(false);
             setServicesLoaded(true);
         }
-    }, [tabId, tab?.type]);
+    }, [tabId, tab?.type, t]);
 
     const handleKillProcess = useCallback(async (pid, command) => {
         const isLocal = tab?.type === 'local-terminal';
@@ -274,14 +274,14 @@ const SSHSystemMonitorPanel = ({ tabId, tab, stats = {}, onClose }) => {
                 }
                 fetchProcesses();
             } else {
-                throw new Error(result?.error || 'Error al matar el proceso.');
+                throw new Error(result?.error || t('session.sshMonitor.killFailed'));
             }
         } catch (err) {
             if (window.toast?.current?.show) {
                 window.toast.current.show({
                     severity: 'error',
                     summary: 'Error',
-                    detail: `No se pudo finalizar el proceso: ${err.message}`,
+                    detail: t('session.sshMonitor.killFailedDetail', { message: err.message }),
                     life: 5000
                 });
             }
@@ -305,8 +305,8 @@ const SSHSystemMonitorPanel = ({ tabId, tab, stats = {}, onClose }) => {
             if (window.toast?.current?.show) {
                 window.toast.current.show({
                     severity: 'info',
-                    summary: 'Ejecutando acción',
-                    detail: `Enviando comando para ${actionStr} "${serviceName}"...`,
+                    summary: t('session.sshMonitor.runningAction'),
+                    detail: t('session.sshMonitor.runningActionDetail', { action: actionStr, service: serviceName }),
                     life: 2000
                 });
             }
@@ -315,26 +315,26 @@ const SSHSystemMonitorPanel = ({ tabId, tab, stats = {}, onClose }) => {
                 if (window.toast?.current?.show) {
                     window.toast.current.show({
                         severity: 'success',
-                        summary: 'Acción completada',
-                        detail: `El servicio "${serviceName}" se ha solicitado ${action === 'restart' ? 'reiniciar' : 'detener'}.`,
+                        summary: t('session.sshMonitor.actionDone'),
+                        detail: t('session.sshMonitor.actionDoneDetail', { service: serviceName, action: action === 'restart' ? t('session.sshMonitor.actionRestart') : t('session.sshMonitor.actionStop') }),
                         life: 3500
                     });
                 }
                 setTimeout(fetchServicesAndPorts, 1500);
             } else {
-                throw new Error(result?.error || 'Error al gestionar el servicio.');
+                throw new Error(result?.error || t('session.sshMonitor.manageFailed'));
             }
         } catch (err) {
             if (window.toast?.current?.show) {
                 window.toast.current.show({
                     severity: 'error',
                     summary: 'Error',
-                    detail: `No se pudo ${actionStr} el servicio: ${err.message}`,
+                    detail: t('session.sshMonitor.manageFailedDetail', { action: actionStr, message: err.message }),
                     life: 6000
                 });
             }
         }
-    }, [tabId, fetchServicesAndPorts]);
+    }, [tabId, fetchServicesAndPorts, t]);
 
     const fetchServiceLogs = useCallback(async (serviceName) => {
         setLogsLoading(true);
@@ -343,14 +343,14 @@ const SSHSystemMonitorPanel = ({ tabId, tab, stats = {}, onClose }) => {
             if (result?.success) {
                 setLogContent(result.logs);
             } else {
-                setLogContent(`Error al obtener logs: ${result?.error || 'Error desconocido'}`);
+                setLogContent(t('session.sshMonitor.logsError', { error: result?.error || t('session.sshMonitor.unknownError') }));
             }
         } catch (err) {
-            setLogContent(`Error al obtener logs: ${err.message}`);
+            setLogContent(t('session.sshMonitor.logsError', { error: err.message }));
         } finally {
             setLogsLoading(false);
         }
-    }, [tabId]);
+    }, [tabId, t]);
 
     const handleOpenLogs = useCallback((serviceName) => {
         setActiveLogService(serviceName);
@@ -666,13 +666,13 @@ const SSHSystemMonitorPanel = ({ tabId, tab, stats = {}, onClose }) => {
                             ) : (
                                 <i className={`pi ${tab?.type === 'local-terminal' ? 'pi-desktop' : 'pi-server'} ssh-monitor-title-icon`} />
                             )}
-                            <h2>{activeStats?.hostname || (tab?.type === 'local-terminal' ? 'Sistema Local' : 'Servidor SSH')}</h2>
+                            <h2>{activeStats?.hostname || (tab?.type === 'local-terminal' ? t('session.sshMonitor.localSystem') : t('session.sshMonitor.sshServer'))}</h2>
 
                             <div className="ssh-monitor-header-sub">
                                 {activeStats?.distro && (
                                     <>
                                         <span className="ssh-monitor-separator">•</span>
-                                        <span className="ssh-monitor-distro-info" title="Sistema Operativo">
+                                        <span className="ssh-monitor-distro-info" title={t('session.sshMonitor.os')}>
                                             {activeStats.distro === 'macos' ? '🍎' : (activeStats.distro === 'windows' ? '🪟' : <i className="pi pi-linux" />)}
                                             <span style={{ textTransform: 'capitalize', marginLeft: '4px' }}>{activeStats.distro}</span>
                                         </span>
@@ -681,13 +681,13 @@ const SSHSystemMonitorPanel = ({ tabId, tab, stats = {}, onClose }) => {
                                 {activeStats?.uptime && (
                                     <>
                                         <span className="ssh-monitor-separator">•</span>
-                                        <span className="ssh-monitor-uptime" title="Tiempo de actividad">⏱ {activeStats.uptime}</span>
+                                        <span className="ssh-monitor-uptime" title={t('session.sshMonitor.uptime')}>⏱ {activeStats.uptime}</span>
                                     </>
                                 )}
                                 {activeStats?.ip && activeStats.ip !== activeStats?.hostname && (
                                     <>
                                         <span className="ssh-monitor-separator">•</span>
-                                        <span className="ssh-monitor-server-ip" title="Dirección IP">{activeStats.ip}</span>
+                                        <span className="ssh-monitor-server-ip" title={t('session.sshMonitor.ip')}>{activeStats.ip}</span>
                                     </>
                                 )}
                             </div>
@@ -697,7 +697,7 @@ const SSHSystemMonitorPanel = ({ tabId, tab, stats = {}, onClose }) => {
                                 <button
                                     className={`ssh-monitor-opacity-toggle ${isOpacityMenuOpen ? 'active' : ''}`}
                                     onClick={() => setIsOpacityMenuOpen(!isOpacityMenuOpen)}
-                                    title="Ajustar opacidad"
+                                    title={t('session.sshMonitor.opacity')}
                                 >
                                     <i className="pi pi-clone" style={{ fontSize: '12px', transform: 'rotate(45deg)' }} />
                                     <span className="ssh-monitor-opacity-val-text">{Math.round(opacity * 100)}%</span>
@@ -705,7 +705,7 @@ const SSHSystemMonitorPanel = ({ tabId, tab, stats = {}, onClose }) => {
 
                                 {isOpacityMenuOpen && (
                                     <div className="ssh-monitor-opacity-popover">
-                                        <span className="ssh-monitor-opacity-label">Opacidad</span>
+                                        <span className="ssh-monitor-opacity-label">{t('session.sshMonitor.opacityLabel')}</span>
                                         <input
                                             type="range"
                                             className="ssh-monitor-opacity-slider"
@@ -718,7 +718,7 @@ const SSHSystemMonitorPanel = ({ tabId, tab, stats = {}, onClose }) => {
                                     </div>
                                 )}
                             </div>
-                            <button className="ssh-monitor-close" onClick={onClose} title="Cerrar (Esc)">✕</button>
+                            <button className="ssh-monitor-close" onClick={onClose} title={t('session.sshMonitor.closeEsc')}>✕</button>
                         </div>
                     </div>
                 </div>
@@ -728,7 +728,7 @@ const SSHSystemMonitorPanel = ({ tabId, tab, stats = {}, onClose }) => {
 
                     {/* CPU */}
                     <div className="ssh-monitor-stat-card ssh-stat-hoverable">
-                        <div className="ssh-monitor-stat-label">CPU {activeStats?.cores ? `(${activeStats.cores} cores)` : ''}</div>
+                        <div className="ssh-monitor-stat-label">{activeStats?.cores ? t('session.sshMonitor.cpuCores', { count: activeStats.cores }) : t('session.sshMonitor.cpu')}</div>
                         <div className={`ssh-monitor-stat-value cpu`}>{cpuPct.toFixed(1)}%</div>
                         <StatBar value={cpuPct} type="cpu" />
                         {cpuHistory.length > 1 && (
@@ -736,7 +736,7 @@ const SSHSystemMonitorPanel = ({ tabId, tab, stats = {}, onClose }) => {
                         )}
                         {activeStats?.coreLoads && activeStats.coreLoads.length > 0 && (
                             <div className="ssh-monitor-hover-tooltip">
-                                <div style={{ fontSize: '11px', fontWeight: 'bold', marginBottom: '8px', color: '#e6edf3', borderBottom: '1px solid #30363d', paddingBottom: '4px' }}>Utilización por Núcleo</div>
+                                <div style={{ fontSize: '11px', fontWeight: 'bold', marginBottom: '8px', color: '#e6edf3', borderBottom: '1px solid #30363d', paddingBottom: '4px' }}>{t('session.sshMonitor.coreUsage')}</div>
                                 <div className="ssh-monitor-cpu-cores-grid">
                                     {activeStats.coreLoads.map((load, idx) => (
                                         <div key={idx} className="ssh-monitor-core-item">
@@ -754,7 +754,7 @@ const SSHSystemMonitorPanel = ({ tabId, tab, stats = {}, onClose }) => {
 
                     {/* Memory */}
                     <div className="ssh-monitor-stat-card ssh-stat-hoverable">
-                        <div className="ssh-monitor-stat-label">Memoria</div>
+                        <div className="ssh-monitor-stat-label">{t('session.sshMonitor.memory')}</div>
                         <div className="ssh-monitor-stat-value mem">{memPct.toFixed(1)}%</div>
                         <StatBar value={memPct} type="mem" />
                         <div className="ssh-monitor-stat-sub" style={{ marginTop: '2px' }}>
@@ -762,7 +762,7 @@ const SSHSystemMonitorPanel = ({ tabId, tab, stats = {}, onClose }) => {
                         </div>
 
                         <div className="ssh-monitor-hover-tooltip">
-                            <div style={{ fontSize: '11px', fontWeight: 'bold', marginBottom: '8px', color: '#e6edf3', borderBottom: '1px solid #30363d', paddingBottom: '4px' }}>Detalles de Memoria</div>
+                            <div style={{ fontSize: '11px', fontWeight: 'bold', marginBottom: '8px', color: '#e6edf3', borderBottom: '1px solid #30363d', paddingBottom: '4px' }}>{t('session.sshMonitor.memoryDetails')}</div>
 
                             {memHistory.length > 1 && (
                                 <div style={{ height: '36px', marginBottom: '12px', position: 'relative' }}>
@@ -772,15 +772,15 @@ const SSHSystemMonitorPanel = ({ tabId, tab, stats = {}, onClose }) => {
 
                             <div className="ssh-monitor-stat-sub" style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                                 <div style={{ display: 'flex', justifyContent: 'space-between', color: '#c9d1d9', flexWrap: 'wrap', gap: '4px' }}>
-                                    <span>Usada:</span>
+                                    <span>{t('session.sshMonitor.used')}</span>
                                     <span style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>{formatBytes(memUsed)} / {formatBytes(memTotal)}</span>
                                 </div>
                                 <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '4px' }}>
-                                    <span>Caché:</span>
+                                    <span>{t('session.sshMonitor.cache')}</span>
                                     <span style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>{formatBytes(activeStats?.mem?.cached || 0)}</span>
                                 </div>
                                 <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '4px', borderTop: '1px dotted #30363d', paddingTop: '8px', marginTop: '2px' }}>
-                                    <span>Swap:</span>
+                                    <span>{t('session.sshMonitor.swap')}</span>
                                     <div style={{ display: 'flex', flexWrap: 'nowrap', justifyContent: 'flex-end' }}>
                                         <span style={{ color: activeStats?.mem?.swapUsed > 0 ? '#d29922' : 'inherit' }}>
                                             {formatBytes(activeStats?.mem?.swapUsed || 0)}
@@ -794,7 +794,7 @@ const SSHSystemMonitorPanel = ({ tabId, tab, stats = {}, onClose }) => {
 
                     {/* Network */}
                     <div className="ssh-monitor-stat-card ssh-stat-hoverable">
-                        <div className="ssh-monitor-stat-label">Red</div>
+                        <div className="ssh-monitor-stat-label">{t('session.sshMonitor.network')}</div>
                         <div style={{ display: 'flex', gap: '12px', marginTop: 2 }}>
                             <div>
                                 <div className="ssh-monitor-stat-sub">↓ Recv</div>
@@ -817,17 +817,17 @@ const SSHSystemMonitorPanel = ({ tabId, tab, stats = {}, onClose }) => {
                         </div>
 
                         <div className="ssh-monitor-hover-tooltip" style={{ right: '100%', left: 'auto', transform: 'translateY(-50%) translateX(-10px)', width: 340 }}>
-                            <div style={{ fontSize: '11px', fontWeight: 'bold', marginBottom: '8px', color: '#e6edf3', borderBottom: '1px solid #30363d', paddingBottom: '4px' }}>Detalles de Red</div>
+                            <div style={{ fontSize: '11px', fontWeight: 'bold', marginBottom: '8px', color: '#e6edf3', borderBottom: '1px solid #30363d', paddingBottom: '4px' }}>{t('session.sshMonitor.networkDetails')}</div>
                             {netRxHistory.length > 1 && (
                                 <div style={{ display: 'flex', gap: '8px', marginBottom: '12px' }}>
                                     <div style={{ flex: 1, minWidth: 0 }}>
-                                        <div style={{ fontSize: '9px', color: '#8b949e', marginBottom: '2px' }}>↓ Recv Historico</div>
+                                        <div style={{ fontSize: '9px', color: '#8b949e', marginBottom: '2px' }}>↓ {t('session.sshMonitor.recvHistory')}</div>
                                         <div style={{ height: '24px', position: 'relative' }}>
                                             <Sparkline data={netRxHistory} color="#3fb950" maxVal={Math.max(...netRxHistory, 1024)} />
                                         </div>
                                     </div>
                                     <div style={{ flex: 1, minWidth: 0 }}>
-                                        <div style={{ fontSize: '9px', color: '#8b949e', marginBottom: '2px' }}>↑ Send Historico</div>
+                                        <div style={{ fontSize: '9px', color: '#8b949e', marginBottom: '2px' }}>↑ {t('session.sshMonitor.sendHistory')}</div>
                                         <div style={{ height: '24px', position: 'relative' }}>
                                             <Sparkline data={netTxHistory} color="#f78166" maxVal={Math.max(...netTxHistory, 1024)} />
                                         </div>
@@ -852,9 +852,9 @@ const SSHSystemMonitorPanel = ({ tabId, tab, stats = {}, onClose }) => {
 
                     {/* Disk */}
                     <div className="ssh-monitor-stat-card disks-card">
-                        <div className="ssh-monitor-stat-label">Discos</div>
+                        <div className="ssh-monitor-stat-label">{t('session.sshMonitor.disks')}</div>
                         {disks.length === 0 ? (
-                            <div className="ssh-monitor-stat-sub" style={{ marginTop: 8 }}>Sin datos</div>
+                            <div className="ssh-monitor-stat-sub" style={{ marginTop: 8 }}>{t('session.sshMonitor.noData')}</div>
                         ) : (
                             <div className="ssh-monitor-disks">
                                 {disks.map((disk, i) => {
@@ -882,32 +882,32 @@ const SSHSystemMonitorPanel = ({ tabId, tab, stats = {}, onClose }) => {
                             className={`ssh-monitor-subtab-btn ${activeSubtab === MONITOR_SUBTABS.processes ? 'active' : ''}`}
                             onClick={() => setActiveSubtab(MONITOR_SUBTABS.processes)}
                         >
-                            Procesos
+                            {t('session.sshMonitor.processes')}
                         </button>
                         <button
                             className={`ssh-monitor-subtab-btn ${activeSubtab === MONITOR_SUBTABS.services ? 'active' : ''}`}
                             onClick={() => setActiveSubtab(MONITOR_SUBTABS.services)}
                             disabled={tab?.type === 'local-terminal'}
-                            title={tab?.type === 'local-terminal' ? 'Disponible solo para sesiones SSH' : 'Ver servicios y puertos'}
+                            title={tab?.type === 'local-terminal' ? t('session.sshMonitor.sshOnly') : t('session.sshMonitor.viewServices')}
                         >
-                            Servicios y Puertos
+                            {t('session.sshMonitor.servicesPorts')}
                         </button>
                     </div>
 
                     {activeSubtab === MONITOR_SUBTABS.processes ? (
                         <>
                     <div className="ssh-monitor-process-header">
-                        <span className="ssh-monitor-process-title">Procesos</span>
+                        <span className="ssh-monitor-process-title">{t('session.sshMonitor.processes')}</span>
                         <input
                             className="ssh-monitor-process-filter"
                             type="text"
-                            placeholder="Filtrar por proceso, usuario o PID..."
+                            placeholder={t('session.sshMonitor.filterPlaceholder')}
                             value={processFilter}
                             onChange={e => setProcessFilter(e.target.value)}
                             autoComplete="off"
                         />
                         <span className="ssh-monitor-process-count">
-                            {filteredProcesses.length} / {processes.length} procesos
+                            {t('session.sshMonitor.processCount', { filtered: filteredProcesses.length, total: processes.length })}
                         </span>
                     </div>
 
@@ -915,7 +915,7 @@ const SSHSystemMonitorPanel = ({ tabId, tab, stats = {}, onClose }) => {
                         {processesLoading ? (
                             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: 80, color: '#8b949e', gap: 10 }}>
                                 <i className="pi pi-spin pi-spinner" />
-                                Cargando procesos...
+                                {t('session.sshMonitor.loadingProcesses')}
                             </div>
                         ) : (
                             <table className="ssh-monitor-table">
@@ -925,7 +925,7 @@ const SSHSystemMonitorPanel = ({ tabId, tab, stats = {}, onClose }) => {
                                             PID<SortIndicator col="pid" />
                                         </th>
                                         <th onClick={() => handleSort('user')} style={{ width: 95 }}>
-                                            Usuario<SortIndicator col="user" />
+                                            {t('session.sshMonitor.user')}<SortIndicator col="user" />
                                         </th>
                                         <th onClick={() => handleSort('cpu')} style={{ width: 75 }} className={sortKey === 'cpu' ? 'sorted' : ''}>
                                             CPU%<SortIndicator col="cpu" />
@@ -937,16 +937,16 @@ const SSHSystemMonitorPanel = ({ tabId, tab, stats = {}, onClose }) => {
                                             RSS<SortIndicator col="rss" />
                                         </th>
                                         <th onClick={() => handleSort('command')}>
-                                            Comando<SortIndicator col="command" />
+                                            {t('session.sshMonitor.command')}<SortIndicator col="command" />
                                         </th>
-                                        <th style={{ width: 80, textAlign: 'center' }}>Acciones</th>
+                                        <th style={{ width: 80, textAlign: 'center' }}>{t('session.sshMonitor.actions')}</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     {filteredProcesses.length === 0 ? (
                                         <tr>
                                             <td colSpan={7} style={{ textAlign: 'center', color: '#8b949e', padding: '20px' }}>
-                                                Sin resultados
+                                                {t('session.sshMonitor.noResults')}
                                             </td>
                                         </tr>
                                     ) : (
@@ -972,7 +972,7 @@ const SSHSystemMonitorPanel = ({ tabId, tab, stats = {}, onClose }) => {
                                                         <button
                                                             className="ssh-monitor-action-btn kill"
                                                             onClick={() => handleKillProcess(proc.pid, proc.command)}
-                                                            title="Finalizar proceso"
+                                                            title={t('session.sshMonitor.killProcess')}
                                                         >
                                                             <i className="pi pi-trash" />
                                                         </button>
@@ -989,22 +989,22 @@ const SSHSystemMonitorPanel = ({ tabId, tab, stats = {}, onClose }) => {
                     ) : (
                         <>
                             <div className="ssh-monitor-process-header">
-                                <span className="ssh-monitor-process-title">Servicios y Puertos</span>
+                                <span className="ssh-monitor-process-title">{t('session.sshMonitor.servicesPorts')}</span>
                                 <button
                                     className="ssh-monitor-services-refresh-btn"
                                     onClick={fetchServicesAndPorts}
                                     disabled={servicesLoading}
                                 >
-                                    {servicesLoading ? 'Actualizando...' : 'Refrescar'}
+                                    {servicesLoading ? t('session.sshMonitor.refreshing') : t('session.sshMonitor.refresh')}
                                 </button>
                                 <span className="ssh-monitor-process-count">
-                                    {runningServices.length} servicios | {listeningPorts.length} puertos
+                                    {t('session.sshMonitor.servicesPortsCount', { services: runningServices.length, ports: listeningPorts.length })}
                                 </span>
                             </div>
                             <div className="ssh-monitor-services-wrapper">
                                 {servicesLoading && !servicesLoaded ? (
                                     <div className="ssh-monitor-services-state">
-                                        <i className="pi pi-spin pi-spinner" /> Cargando servicios y puertos...
+                                        <i className="pi pi-spin pi-spinner" /> {t('session.sshMonitor.loadingServices')}
                                     </div>
                                 ) : (
                                     <>
@@ -1014,27 +1014,27 @@ const SSHSystemMonitorPanel = ({ tabId, tab, stats = {}, onClose }) => {
 
                                         <div className="ssh-monitor-services-grid">
                                             <div className="ssh-monitor-services-block">
-                                                <div className="ssh-monitor-services-block-title">Servicios en ejecución</div>
+                                                <div className="ssh-monitor-services-block-title">{t('session.sshMonitor.runningServices')}</div>
                                                 {runningServices.length === 0 ? (
-                                                    <div className="ssh-monitor-services-empty">Sin datos de servicios.</div>
+                                                    <div className="ssh-monitor-services-empty">{t('session.sshMonitor.noServices')}</div>
                                                 ) : (
                                                     <table className="ssh-monitor-table" style={{ tableLayout: 'fixed' }}>
                                                         <thead>
                                                             <tr>
                                                                 <th style={{ width: serviceColWidths.detail, position: 'relative' }}>
-                                                                    Detalle
+                                                                    {t('session.sshMonitor.detail')}
                                                                     <div className="col-resizer" onMouseDown={(e) => handleResizeMouseDown(e, 'detail')} />
                                                                 </th>
                                                                 <th style={{ width: serviceColWidths.name, position: 'relative' }}>
-                                                                    Servicio
+                                                                    {t('session.sshMonitor.service')}
                                                                     <div className="col-resizer" onMouseDown={(e) => handleResizeMouseDown(e, 'name')} />
                                                                 </th>
                                                                 <th style={{ width: serviceColWidths.state, position: 'relative', textAlign: 'center' }}>
-                                                                    Estado
+                                                                    {t('session.sshMonitor.state')}
                                                                     <div className="col-resizer" onMouseDown={(e) => handleResizeMouseDown(e, 'state')} />
                                                                 </th>
                                                                 <th style={{ width: serviceColWidths.actions, position: 'relative', textAlign: 'center' }}>
-                                                                    Acciones
+                                                                    {t('session.sshMonitor.actions')}
                                                                     <div className="col-resizer" onMouseDown={(e) => handleResizeMouseDown(e, 'actions')} />
                                                                 </th>
                                                             </tr>
@@ -1064,21 +1064,21 @@ const SSHSystemMonitorPanel = ({ tabId, tab, stats = {}, onClose }) => {
                                                                         <button
                                                                             className="ssh-monitor-action-btn restart"
                                                                             onClick={() => handleManageService(service.name, 'restart')}
-                                                                            title="Reiniciar servicio"
+                                                                            title={t('session.sshMonitor.restartService')}
                                                                         >
                                                                             <i className="pi pi-refresh" />
                                                                         </button>
                                                                         <button
                                                                             className="ssh-monitor-action-btn stop"
                                                                             onClick={() => handleManageService(service.name, 'stop')}
-                                                                            title="Detener servicio"
+                                                                            title={t('session.sshMonitor.stopService')}
                                                                         >
                                                                             <i className="pi pi-stop-circle" />
                                                                         </button>
                                                                         <button
                                                                             className="ssh-monitor-action-btn logs"
                                                                             onClick={() => handleOpenLogs(service.name)}
-                                                                            title="Ver logs (journalctl)"
+                                                                            title={t('session.sshMonitor.viewLogs')}
                                                                         >
                                                                             <i className="pi pi-file" />
                                                                         </button>
@@ -1091,17 +1091,17 @@ const SSHSystemMonitorPanel = ({ tabId, tab, stats = {}, onClose }) => {
                                             </div>
 
                                             <div className="ssh-monitor-services-block">
-                                                <div className="ssh-monitor-services-block-title">Puertos en escucha</div>
+                                                <div className="ssh-monitor-services-block-title">{t('session.sshMonitor.listeningPorts')}</div>
                                                 {listeningPorts.length === 0 ? (
-                                                    <div className="ssh-monitor-services-empty">Sin datos de puertos en escucha.</div>
+                                                    <div className="ssh-monitor-services-empty">{t('session.sshMonitor.noPorts')}</div>
                                                 ) : (
                                                     <table className="ssh-monitor-table">
                                                         <thead>
                                                             <tr>
-                                                                <th style={{ width: 90 }}>Protocolo</th>
-                                                                <th style={{ width: 90 }}>Puerto</th>
-                                                                <th style={{ width: 130 }}>Estado</th>
-                                                                <th>Dirección local</th>
+                                                                <th style={{ width: 90 }}>{t('session.sshMonitor.protocol')}</th>
+                                                                <th style={{ width: 90 }}>{t('session.sshMonitor.port')}</th>
+                                                                <th style={{ width: 130 }}>{t('session.sshMonitor.state')}</th>
+                                                                <th>{t('session.sshMonitor.localAddress')}</th>
                                                             </tr>
                                                         </thead>
                                                         <tbody>
@@ -1139,7 +1139,7 @@ const SSHSystemMonitorPanel = ({ tabId, tab, stats = {}, onClose }) => {
                             onClick={() => setIsRefreshMenuOpen(!isRefreshMenuOpen)}
                         >
                             <div className="ssh-monitor-refresh-dot" />
-                            Actualización: {refreshInterval / 1000}s
+                            {t('session.sshMonitor.refreshEvery', { seconds: refreshInterval / 1000 })}
                             <i className={`pi ${isRefreshMenuOpen ? 'pi-chevron-up' : 'pi-chevron-down'}`} style={{ fontSize: '10px', marginLeft: 4 }} />
                         </div>
 
@@ -1154,7 +1154,7 @@ const SSHSystemMonitorPanel = ({ tabId, tab, stats = {}, onClose }) => {
                                             setIsRefreshMenuOpen(false);
                                         }}
                                     >
-                                        Cada {ms / 1000} segundos
+                                        {t('session.sshMonitor.everySeconds', { seconds: ms / 1000 })}
                                         {refreshInterval === ms && <i className="pi pi-check" style={{ fontSize: '10px', marginLeft: 'auto' }} />}
                                     </div>
                                 ))}
@@ -1162,9 +1162,9 @@ const SSHSystemMonitorPanel = ({ tabId, tab, stats = {}, onClose }) => {
                         )}
                     </div>
                     {lastRefreshed && (
-                        <span>Última actualización: {lastRefreshed.toLocaleTimeString()}</span>
+                        <span>{t('session.sshMonitor.lastRefresh', { time: lastRefreshed.toLocaleTimeString() })}</span>
                     )}
-                    <span style={{ color: '#484f58', marginLeft: 'auto' }}>ESC para cerrar</span>
+                    <span style={{ color: '#484f58', marginLeft: 'auto' }}>{t('session.sshMonitor.escToClose')}</span>
                 </div>
 
                 {activeLogService && (
@@ -1173,7 +1173,7 @@ const SSHSystemMonitorPanel = ({ tabId, tab, stats = {}, onClose }) => {
                             <div className="ssh-monitor-log-modal-header">
                                 <span className="ssh-monitor-log-modal-title">
                                     <i className="pi pi-file" style={{ marginRight: 8, color: '#58a6ff' }} />
-                                    Logs: <span style={{ color: '#58a6ff' }}>{activeLogService}</span>
+                                    {t('session.sshMonitor.logsTitle', { service: activeLogService })}
                                 </span>
                                 <div className="ssh-monitor-log-modal-actions">
                                     <button
@@ -1182,12 +1182,12 @@ const SSHSystemMonitorPanel = ({ tabId, tab, stats = {}, onClose }) => {
                                         disabled={logsLoading}
                                         style={{ marginRight: 10, display: 'flex', alignItems: 'center', gap: 6 }}
                                     >
-                                        {logsLoading ? <i className="pi pi-spin pi-spinner" /> : <i className="pi pi-refresh" />} Refrescar
+                                        {logsLoading ? <i className="pi pi-spin pi-spinner" /> : <i className="pi pi-refresh" />} {t('session.sshMonitor.refresh')}
                                     </button>
                                     <button
                                         className="ssh-monitor-close"
                                         onClick={() => setActiveLogService(null)}
-                                        title="Cerrar logs"
+                                        title={t('session.sshMonitor.closeLogs')}
                                         style={{ background: 'none', border: 'none', color: '#8b949e', cursor: 'pointer', fontSize: 16 }}
                                     >
                                         ✕
@@ -1197,7 +1197,7 @@ const SSHSystemMonitorPanel = ({ tabId, tab, stats = {}, onClose }) => {
                             <div className="ssh-monitor-log-modal-body">
                                 {logsLoading && !logContent ? (
                                     <div className="ssh-monitor-services-state">
-                                        <i className="pi pi-spin pi-spinner" /> Cargando logs...
+                                        <i className="pi pi-spin pi-spinner" /> {t('session.sshMonitor.loadingLogs')}
                                     </div>
                                 ) : (
                                     <pre className="ssh-monitor-log-pre">

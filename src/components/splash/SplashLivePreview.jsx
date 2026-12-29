@@ -1,22 +1,29 @@
 import React, { useEffect, useState } from 'react';
+import { useTranslation } from '../../i18n/hooks/useTranslation';
 import { normalizeSplashStyle } from './splashStyles';
 import '../../styles/components/splash-screen.css';
 import '../../styles/components/unlock-screen.css';
 
-const STEPS = [
-  { percent: 25, text: 'Iniciando NodeTerm' },
-  { percent: 50, text: 'Preparando ventana' },
-  { percent: 75, text: 'Cargando interfaz' },
-  { percent: 100, text: 'Listo' }
+const STEP_PERCENTS = [25, 50, 75, 100];
+const STEP_KEYS = [
+  'splashScreen.previewStarting',
+  'splashScreen.previewPreparing',
+  'splashScreen.previewLoadingUi',
+  'splashScreen.previewReady'
 ];
 
 /**
  * Preview visual del splash (React, sin IPC) — mismo enfoque que UnlockScreen.
  */
 export default function SplashLivePreview({ styleId }) {
+  const { t } = useTranslation('settings');
   const id = normalizeSplashStyle(styleId);
   const [step, setStep] = useState(0);
   const [lines, setLines] = useState(['>> BOOTING NODETERM SHELL PROTOCOLS...']);
+  const steps = STEP_PERCENTS.map((percent, index) => ({
+    percent,
+    text: t(STEP_KEYS[index])
+  }));
 
   useEffect(() => {
     let cancelled = false;
@@ -34,7 +41,7 @@ export default function SplashLivePreview({ styleId }) {
 
     const tick = () => {
       if (cancelled) return;
-      if (idx >= STEPS.length) {
+      if (idx >= steps.length) {
         schedule(() => {
           idx = 0;
           setStep(0);
@@ -43,7 +50,7 @@ export default function SplashLivePreview({ styleId }) {
         }, 1800);
         return;
       }
-      const current = STEPS[idx];
+      const current = steps[idx];
       setStep(idx);
       setLines((prev) => [...prev, `>> ${current.text.toUpperCase()}... OK`]);
       idx += 1;
@@ -56,9 +63,9 @@ export default function SplashLivePreview({ styleId }) {
       cancelled = true;
       if (timer) clearTimeout(timer);
     };
-  }, [id]);
+  }, [id, t]);
 
-  const active = STEPS[Math.min(step, STEPS.length - 1)] || STEPS[0];
+  const active = steps[Math.min(step, steps.length - 1)] || steps[0];
   const showHud = ['terminal', 'glass-hud', 'synthwave', 'matrix'].includes(id);
 
   return (

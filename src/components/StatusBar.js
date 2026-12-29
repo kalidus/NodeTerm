@@ -1,4 +1,5 @@
 import React, { useMemo, useRef, useCallback, useState, useEffect } from 'react';
+import { useTranslation } from '../i18n/hooks/useTranslation';
 import { OverlayPanel } from 'primereact/overlaypanel';
 import Icon from './ui/Icon';
 import { getVersionInfo } from '../version-info';
@@ -27,6 +28,7 @@ const StatusBar = ({
   terminalType = 'ssh',
   fontFamily
 }) => {
+  const { t } = useTranslation('home');
   const statusBarFontStyle = useMemo(() => ({
     fontVariantNumeric: 'tabular-nums'
   }), []);
@@ -159,8 +161,8 @@ const StatusBar = ({
       <div className="status-bar" ref={barRef} style={statusBarFontStyle}>
         <div className="status-group status-bar-metrics" ref={metricsRef}>
           <div className="status-bar-metrics-fit" style={metricsStyle}>
-            <span className="status-item" title="Ajustes → General → Consultar el equipo local">
-              Consulta del equipo desactivada
+            <span className="status-item" title={t('telemetry.disabledHint')}>
+              {t('telemetry.disabled')}
             </span>
           </div>
         </div>
@@ -260,7 +262,7 @@ const StatusBar = ({
       {popOpen?.type === 'disk-local-summary' && localDisks.length > 0 && (
         <DiskSummaryPanel
           disks={localDisks}
-          title="DISCOS LOCALES"
+          title={t('telemetry.localDisks')}
           anchorRect={popOpen.rect}
           onClose={closePopover}
           onStay={cancelClose}
@@ -269,7 +271,7 @@ const StatusBar = ({
       {popOpen?.type === 'disk-network-summary' && networkDisks.length > 0 && (
         <DiskSummaryPanel
           disks={networkDisks}
-          title="UNIDADES DE RED"
+          title={t('telemetry.networkDrives')}
           anchorRect={popOpen.rect}
           onClose={closePopover}
           onStay={cancelClose}
@@ -357,7 +359,7 @@ const StatusBar = ({
             }}
           >
             <Icon name="ExternalLink" size={12} />
-            Configuración completa...
+            {t('telemetry.fullConfig')}
           </div>
         </div>
       </OverlayPanel>

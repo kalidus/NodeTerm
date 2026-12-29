@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from '../../i18n/hooks/useTranslation';
 import { renderPasswordNodeIcon } from './passwordNodeIcon';
 import { buildSidebarFontStack } from '../../utils/sidebarFontStack';
 import {
@@ -79,6 +80,7 @@ const VaultBrowser = ({
   onActivate,
   onContextMenu
 }) => {
+  const { t } = useTranslation('vault');
   const browse = resolveBrowse(nodes, browseStack);
   const items = searching ? collectSearchHits(nodes, searchTerm) : browse.children;
   const fontStyle = {
@@ -102,10 +104,10 @@ const VaultBrowser = ({
   let body;
   if (items.length === 0) {
     const message = searching
-      ? 'Sin resultados.'
+      ? t('empty.noResultsDot')
       : browse.stack.length === 0
-        ? 'No hay passwords guardados. Usa el botón + para crear uno.'
-        : 'Esta carpeta está vacía.';
+        ? t('empty.noPasswords')
+        : t('empty.folderEmpty');
     body = <div className="vault-browser-empty">{message}</div>;
   } else if (layout === 'sections') {
     body = (
@@ -115,7 +117,7 @@ const VaultBrowser = ({
           if (sectionItems.length === 0) return null;
           return (
             <section key={section.id} className="vault-section">
-              <h3 className="vault-section-title">{section.title}</h3>
+              <h3 className="vault-section-title">{t(section.titleKey)}</h3>
               <div className="vault-section-items">
                 {sectionItems.map(renderItem)}
               </div>
@@ -135,9 +137,9 @@ const VaultBrowser = ({
   return (
     <div className="vault-browser" style={fontStyle}>
       {searching ? (
-        <div className="vault-browser-search">Resultados de «{searchTerm.trim()}»</div>
+        <div className="vault-browser-search">{t('browser.searchResults', { query: searchTerm.trim() })}</div>
       ) : (
-        <nav className="vault-browser-crumbs" aria-label="Ruta de la carpeta">
+        <nav className="vault-browser-crumbs" aria-label={t('browser.pathAria')}>
           {browse.crumbs.map((crumb, index) => {
             const last = index === browse.crumbs.length - 1;
             return (

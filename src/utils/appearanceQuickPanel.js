@@ -12,9 +12,9 @@ import {
 import { uiThemes } from '../themes/ui-themes';
 import { presetManager } from './presetManager';
 import { applyTabTheme, getTabThemeList, applyTabLayout, getTabLayoutList } from './tabThemeLoader';
-import { setUILayout, UI_LAYOUT_OPTIONS, getCurrentUILayoutId } from './appearanceLayout';
+import { setUILayout, getLocalizedUiLayoutOptions, getCurrentUILayoutId } from './appearanceLayout';
 import {
-  TERMINAL_FRAME_STYLE_OPTIONS,
+  getLocalizedTerminalFrameStyleOptions,
   getCurrentTerminalFrameStyle,
   setTerminalFrameStyle
 } from './terminalFrameStyle';
@@ -1398,7 +1398,7 @@ export function openAppearanceQuickPanel(anchorEl, options = {}) {
     }
 
     if (section === 'ui' && chip === 'frames') {
-      const styles = TERMINAL_FRAME_STYLE_OPTIONS.filter((style) => matchesQuery([style.label, style.id]));
+      const styles = getLocalizedTerminalFrameStyleOptions().filter((style) => matchesQuery([style.label, style.id]));
       const host = el('div', 'aqp-frame-list');
       return {
         mode: 'frames',
@@ -1411,7 +1411,7 @@ export function openAppearanceQuickPanel(anchorEl, options = {}) {
       const current = remembered('ui-layout', 'ui_layout', getCurrentUILayoutId());
       return {
         stacked: false,
-        cards: UI_LAYOUT_OPTIONS.filter(item => matchesQuery([item.name, item.id])).map(item => makeCard({
+        cards: getLocalizedUiLayoutOptions().filter(item => matchesQuery([item.name, item.id])).map(item => makeCard({
           active: item.id === current,
           name: item.name,
           preview: (() => {
@@ -1538,7 +1538,7 @@ export function openAppearanceQuickPanel(anchorEl, options = {}) {
       const filter = chip && chip !== 'all' ? chip : null;
       const apps = APP_CATALOG
         .filter(app => !filter || app.category === filter)
-        .filter(app => matchesQuery([app.name, app.description, app.category]));
+        .filter(app => matchesQuery([app.id === 'browser' ? t('common.appearanceApps.browserName') : app.name, t(`common.appearanceApps.${app.id}`), app.category]));
       return {
         mode: 'apps',
         cards: apps.map((app) => {
@@ -1565,8 +1565,8 @@ export function openAppearanceQuickPanel(anchorEl, options = {}) {
             badge.style.background = app.color;
           }
           const copy = el('div', 'aqp-app-copy');
-          copy.append(el('span', 'aqp-app-name', app.name));
-          copy.append(el('span', 'aqp-app-desc', app.description));
+          copy.append(el('span', 'aqp-app-name', app.id === 'browser' ? t('common.appearanceApps.browserName') : app.name));
+          copy.append(el('span', 'aqp-app-desc', t(`common.appearanceApps.${app.id}`)));
           top.append(badge, copy);
           const foot = el('div', 'aqp-app-foot');
           foot.append(el('span', 'aqp-app-tag', active
@@ -1638,15 +1638,7 @@ export function openAppearanceQuickPanel(anchorEl, options = {}) {
 
   if (typeof i18n.subscribe === 'function') {
     extraCleanup.push(i18n.subscribe(() => {
-      renderHeader();
-      renderRail();
-      const title = stage.querySelector(':scope > .aqp-stage-head .aqp-title');
-      const section = activeSection();
-      if (title) title.textContent = t(section.labelKey);
-      const chipButtons = stage.querySelectorAll(':scope > .aqp-stage-head .aqp-chip');
-      (section.chips || []).forEach((chip, index) => {
-        if (chipButtons[index]) chipButtons[index].textContent = t(chip.labelKey);
-      });
+      render();
     }));
   }
 

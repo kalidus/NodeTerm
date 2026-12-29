@@ -10,6 +10,7 @@
 import React from 'react';
 import { Dialog } from 'primereact/dialog';
 import { Button } from 'primereact/button';
+import { useTranslation } from '../../i18n/hooks/useTranslation';
 
 export const APP_DIALOG_SIZES = {
   sm: { width: '380px', maxWidth: '95vw' },
@@ -36,8 +37,8 @@ export function AppDialogHeader({ icon, title, subtitle, children }) {
 }
 
 export function AppDialogFooter({
-  cancelLabel = 'Cancelar',
-  confirmLabel = 'Aceptar',
+  cancelLabel,
+  confirmLabel,
   onCancel,
   onConfirm,
   loading = false,
@@ -48,6 +49,9 @@ export function AppDialogFooter({
   cancelIcon = 'pi pi-times',
   extra
 }) {
+  const { t } = useTranslation('common');
+  const resolvedCancelLabel = cancelLabel ?? t('buttons.cancel');
+  const resolvedConfirmLabel = confirmLabel ?? t('buttons.accept');
   const confirmClass =
     confirmSeverity === 'danger' ? 'p-button-danger' : 'p-button-primary';
 
@@ -58,7 +62,7 @@ export function AppDialogFooter({
         {onConfirm ? (
           <Button
             type="button"
-            label={confirmLabel}
+            label={resolvedConfirmLabel}
             icon={confirmIcon}
             className={`${confirmClass} app-dialog-btn-confirm`}
             onClick={onConfirm}
@@ -69,7 +73,7 @@ export function AppDialogFooter({
         {onCancel ? (
           <Button
             type="button"
-            label={cancelLabel}
+            label={resolvedCancelLabel}
             icon={cancelIcon}
             className="p-button-text app-dialog-btn-cancel"
             onClick={onCancel}
@@ -130,7 +134,7 @@ export default function AppDialog({
       : onConfirm || showCancel
         ? (
           <AppDialogFooter
-            cancelLabel={typeof cancelLabel === 'string' ? cancelLabel : 'Cancelar'}
+            cancelLabel={typeof cancelLabel === 'string' ? cancelLabel : undefined}
             confirmLabel={confirmLabel}
             onCancel={showCancel ? onHide : undefined}
             onConfirm={onConfirm}

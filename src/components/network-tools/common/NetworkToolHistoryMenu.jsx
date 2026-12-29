@@ -2,6 +2,7 @@ import React, { useRef } from 'react';
 import { OverlayPanel } from 'primereact/overlaypanel';
 import Button from '../../ui/Button';
 import Icon from '../../ui/Icon';
+import { useTranslation } from '../../../i18n/hooks/useTranslation';
 
 function formatWhen(ts) {
   if (!ts) return '';
@@ -11,6 +12,7 @@ function formatWhen(ts) {
 }
 
 const NetworkToolHistoryMenu = ({ items = [], onView, onRerun, onPin, onDelete }) => {
+  const { t } = useTranslation('tools');
   const panelRef = useRef(null);
 
   return (
@@ -20,14 +22,14 @@ const NetworkToolHistoryMenu = ({ items = [], onView, onRerun, onPin, onDelete }
         size="sm"
         iconOnly
         icon="History"
-        title={items.length ? `Historial (${items.length})` : 'Historial'}
+        title={items.length ? t('history.titleCount', { count: items.length }) : t('history.title')}
         onClick={(e) => panelRef.current && panelRef.current.toggle(e)}
       />
       <OverlayPanel ref={panelRef} className="app-surface nt-hist-panel" style={{ width: '340px', maxWidth: '92vw' }}>
         <div className="nt-hist">
-          <div className="nt-hist__title">Historial</div>
+          <div className="nt-hist__title">{t('history.title')}</div>
           {items.length === 0 ? (
-            <div className="nt-hist__empty">Aún no hay ejecuciones. Se guardan solas al terminar.</div>
+            <div className="nt-hist__empty">{t('history.empty')}</div>
           ) : (
             <div className="nt-hist__list">
               {items.map((item) => (
@@ -41,10 +43,10 @@ const NetworkToolHistoryMenu = ({ items = [], onView, onRerun, onPin, onDelete }
                     <div className="nt-hist__when">{formatWhen(item.createdAt)}</div>
                   </div>
                   <div className="nt-hist__actions">
-                    <Button variant="ghost" size="sm" iconOnly icon="Eye" title="Ver" onClick={() => onView && onView(item)} />
-                    <Button variant="ghost" size="sm" iconOnly icon="RotateCcw" title="Repetir" onClick={() => onRerun && onRerun(item)} />
-                    <Button variant="ghost" size="sm" iconOnly icon={item.pinned ? 'PinOff' : 'Pin'} title={item.pinned ? 'Quitar fijo' : 'Fijar'} onClick={() => onPin && onPin(item.id)} />
-                    <Button variant="ghost" size="sm" iconOnly icon="Trash2" title="Borrar" onClick={() => onDelete && onDelete(item.id)} />
+                    <Button variant="ghost" size="sm" iconOnly icon="Eye" title={t('history.view')} onClick={() => onView && onView(item)} />
+                    <Button variant="ghost" size="sm" iconOnly icon="RotateCcw" title={t('history.rerun')} onClick={() => onRerun && onRerun(item)} />
+                    <Button variant="ghost" size="sm" iconOnly icon={item.pinned ? 'PinOff' : 'Pin'} title={item.pinned ? t('history.unpin') : t('history.pin')} onClick={() => onPin && onPin(item.id)} />
+                    <Button variant="ghost" size="sm" iconOnly icon="Trash2" title={t('history.delete')} onClick={() => onDelete && onDelete(item.id)} />
                   </div>
                 </div>
               ))}

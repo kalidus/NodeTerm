@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import { translate } from '../../i18n/translate';
 
 const TRASH_STORAGE_KEY = 'nodeterm_trash_connections';
 
@@ -47,8 +48,8 @@ export function useSidebarTrash({ setNodes, showToast } = {}) {
     setTrashedConnections(prev => prev.filter(i => i.id !== trashId));
     showToast && showToast({
       severity: 'success',
-      summary: 'Restaurado',
-      detail: `"${item.label}" restaurado al árbol`,
+      summary: translate('common.sidebarTrash.restored'),
+      detail: translate('common.sidebarTrash.restoredDetail', { name: item.label }),
       life: 3000
     });
   }, [trashedConnections, setNodes, showToast]);

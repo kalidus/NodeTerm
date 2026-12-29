@@ -1,10 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { FaBold, FaItalic, FaUnderline } from 'react-icons/fa';
+import { useTranslation } from '../../i18n/hooks/useTranslation';
 
 /**
  * Toolbar flotante al seleccionar texto (sin BubbleMenu oficial de TipTap).
  */
 const NoteBubbleMenu = ({ editor }) => {
+  const { t } = useTranslation('notes');
   const [pos, setPos] = useState(null);
   const rangeRef = useRef({ from: 0, to: 0 });
 
@@ -110,7 +112,7 @@ const NoteBubbleMenu = ({ editor }) => {
         type="button"
         className={editor.isActive('bold') ? 'active' : ''}
         onMouseDown={(e) => { e.preventDefault(); e.stopPropagation(); apply('bold'); }}
-        title="Negrita"
+        title={t('editor.boldShort')}
       >
         <FaBold size={11} />
       </button>
@@ -118,7 +120,7 @@ const NoteBubbleMenu = ({ editor }) => {
         type="button"
         className={editor.isActive('italic') ? 'active' : ''}
         onMouseDown={(e) => { e.preventDefault(); e.stopPropagation(); apply('italic'); }}
-        title="Cursiva"
+        title={t('editor.italicShort')}
       >
         <FaItalic size={11} />
       </button>
@@ -126,7 +128,7 @@ const NoteBubbleMenu = ({ editor }) => {
         type="button"
         className={editor.isActive('underline') ? 'active' : ''}
         onMouseDown={(e) => { e.preventDefault(); e.stopPropagation(); apply('underline'); }}
-        title="Subrayado"
+        title={t('editor.underlineShort')}
       >
         <FaUnderline size={11} />
       </button>
@@ -134,7 +136,7 @@ const NoteBubbleMenu = ({ editor }) => {
         type="button"
         className={editor.isActive('highlight') ? 'active' : ''}
         onMouseDown={(e) => { e.preventDefault(); e.stopPropagation(); apply('highlight'); }}
-        title="Resaltar"
+        title={t('editor.highlightShort')}
       >
         <i className="pi pi-sun" style={{ fontSize: '0.75rem' }} />
       </button>
@@ -146,7 +148,7 @@ const NoteBubbleMenu = ({ editor }) => {
           e.stopPropagation();
           apply((ed) => {
             const prev = ed.getAttributes('link').href;
-            const url = window.prompt('URL del enlace', prev || 'https://');
+            const url = window.prompt(t('editor.linkPrompt'), prev || 'https://');
             if (url === null) return;
             if (url === '') {
               ed.chain().focus().extendMarkRange('link').unsetLink().run();
@@ -155,7 +157,7 @@ const NoteBubbleMenu = ({ editor }) => {
             ed.chain().focus().extendMarkRange('link').setLink({ href: url }).run();
           });
         }}
-        title="Enlace"
+        title={t('editor.linkShort')}
       >
         <i className="pi pi-link" style={{ fontSize: '0.75rem' }} />
       </button>

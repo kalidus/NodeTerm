@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import Badge from '../../ui/Badge';
 import { findToolMetadata } from '../toolRegistry';
 import { useNetworkToolHistory } from '../../../hooks/useNetworkToolHistory';
+import { useTranslation } from '../../../i18n/hooks/useTranslation';
 import {
   ToolPage,
   ToolQueryBar,
@@ -31,13 +32,13 @@ const TOP_100 = '7,9,13,21,22,23,25,26,37,53,79,80,81,88,106,110,111,113,119,135
 const TOP_1000 = '1-1024,1433,1521,1723,2049,2375,3000,3306,3389,5000,5432,5601,5900,5985,6379,8000,8080,8443,8888,9000,9090,9200,27017';
 
 const PRESETS = [
-  { id: 'default', label: 'Comunes (por defecto)', ports: DEFAULT_PORTS },
+  { id: 'default', labelKey: 'port.commonDefault', ports: DEFAULT_PORTS },
   { id: 'top100', label: 'Top 100', ports: TOP_100 },
   { id: 'top1000', label: 'Top 1000', ports: TOP_1000 },
-  { id: 'web', label: 'Web', ports: '80,81,443,591,2082,2083,2086,2087,3000,3128,4443,5000,7001,8000,8008,8080,8081,8088,8443,8888,9000,9090' },
-  { id: 'db', label: 'Bases de datos', ports: '1433,1434,1521,2483,3306,5432,5984,6379,7000,7474,8086,9042,9200,9300,11211,27017,27018,28015,50000' },
-  { id: 'remote', label: 'Remoto / administración', ports: '22,23,992,2222,3389,4899,5900,5901,5938,5985,5986,8291,10000' },
-  { id: 'all', label: 'Todos (1-65535)', ports: '1-65535' }
+  { id: 'web', labelKey: 'common.web', ports: '80,81,443,591,2082,2083,2086,2087,3000,3128,4443,5000,7001,8000,8008,8080,8081,8088,8443,8888,9000,9090' },
+  { id: 'db', labelKey: 'common.databases', ports: '1433,1434,1521,2483,3306,5432,5984,6379,7000,7474,8086,9042,9200,9300,11211,27017,27018,28015,50000' },
+  { id: 'remote', labelKey: 'common.remoteAdmin', ports: '22,23,992,2222,3389,4899,5900,5901,5938,5985,5986,8291,10000' },
+  { id: 'all', labelKey: 'port.allPorts', ports: '1-65535' }
 ];
 
 const DEFAULTS = {
@@ -53,9 +54,9 @@ const DEFAULTS = {
 };
 
 const STATE_META = {
-  open: { variant: 'success', label: 'Abierto' },
-  closed: { variant: 'neutral', label: 'Cerrado' },
-  filtered: { variant: 'warning', label: 'Filtrado' }
+  open: { variant: 'success', labelKey: 'port.open' },
+  closed: { variant: 'neutral', labelKey: 'port.closed' },
+  filtered: { variant: 'warning', labelKey: 'port.filtered' }
 };
 
 /** Cuenta los puertos únicos de una especificación "22,80,1-1024". */
@@ -123,6 +124,7 @@ const buildRows = (r) => {
 };
 
 const PortScannerPanel = ({ isMobile = false }) => {
+  const { t, locale } = useTranslation('tools');
   const tool = findToolMetadata('port-scan');
   const history = useNetworkToolHistory('port-scan');
   const run = useToolRun({ tool: 'port-scan', channel: 'network-tools:port-scan', history });
@@ -133,6 +135,8 @@ const PortScannerPanel = ({ isMobile = false }) => {
   const [hostError, setHostError] = useState(false);
   const [stateFilter, setStateFilter] = useState('open');
 
+  const stateLabel = (state) => (STATE_META[state] ? t(STATE_META[state].labelKey) : state);
+
   const execute = async (overrides) => {
     const target = String(overrides?.host ?? host).trim();
     const portSpec = String(overrides?.ports ?? ports).trim() || DEFAULT_PORTS;
@@ -140,11 +144,11 @@ const PortScannerPanel = ({ isMobile = false }) => {
     if (overrides?.ports != null) setPorts(portSpec);
     if (!target) {
       setHostError(true);
-      setFormError('Por favor, introduce un host o dirección IP.');
+      setFormError(t('common.needHost'));
       return;
     }
     if (countPorts(portSpec) === 0) {
-      setFormError('La lista de puertos no es válida. Ejemplo: 22,80,443 o 1-1024.');
+      setFormError(t('port.invalidList'));
       return;
     }
     setHostError(false);
@@ -155,7 +159,7 @@ const PortScannerPanel = ({ isMobile = false }) => {
     await run.execute(buildPayload(target, portSpec, opts), {
       target,
       historyParams: { host: target, ports: portSpec, ...pickOptions(opts) },
-      summary: (r) => `${r.openPorts?.length || 0} abiertos`,
+      summary: (r) => t('port.openCount', { count: r.openPorts?.length || 0 }),
       isError: (r) => !r || r.success === false
     });
   };
@@ -175,23 +179,23 @@ const PortScannerPanel = ({ isMobile = false }) => {
 
   const columns = useMemo(() => {
     const cols = [
-      { field: 'port', header: 'Puerto', width: '110px', sortable: true, mono: true }
+      { field: 'port', header: t('common.port'), width: '110px', sortable: true, mono: true }
     ];
     if (hasAll) {
       cols.push({
         field: 'state',
-        header: 'Estado',
+        header: t('common.status'),
         width: '120px',
         sortable: true,
-        exportValue: (r) => STATE_META[r.state]?.label || r.state,
-        body: (r) => <Badge variant={STATE_META[r.state]?.variant || 'neutral'}>{STATE_META[r.state]?.label || r.state}</Badge>
+        exportValue: (r) => stateLabel(r.state),
+        body: (r) => <Badge variant={STATE_META[r.state]?.variant || 'neutral'}>{stateLabel(r.state)}</Badge>
       });
     }
-    cols.push({ field: 'service', header: 'Servicio', sortable: true, body: (r) => r.service || '—' });
+    cols.push({ field: 'service', header: t('common.service'), sortable: true, body: (r) => r.service || '—' });
     if (hasBanner) {
       cols.push({
         field: 'banner',
-        header: 'Banner',
+        header: t('common.banner'),
         body: (r) => (r.banner ? <span className="nt-conn-banner" title={r.banner}>{r.banner}</span> : '—')
       });
     }
@@ -204,43 +208,43 @@ const PortScannerPanel = ({ isMobile = false }) => {
       });
     }
     return cols;
-  }, [hasAll, hasBanner, hasTls]);
+  }, [hasAll, hasBanner, hasTls, t, locale]);
 
   const presetValue = PRESETS.find((p) => p.ports === ports.trim())?.id || 'custom';
   const portCount = countPorts(ports);
   const portHint = portCount === 0
-    ? 'Formato: 22,80,443 o 1-1024'
-    : `${portCount} puerto${portCount === 1 ? '' : 's'}${portCount > 5000 ? ' · puede tardar' : ''}`;
+    ? t('port.formatHint')
+    : `${portCount === 1 ? t('port.countHint', { count: portCount }) : t('port.countHintPlural', { count: portCount })}${portCount > 5000 ? t('port.mayTake') : ''}`;
 
   const clear = () => { run.reset(); setFormError(null); };
 
   const query = (
-    <ToolQueryBar onRun={() => execute()} running={run.running} runLabel="Escanear" runningLabel="Escaneando…" runIcon="Search">
-      <ToolField label="Host o IP" grow>
+    <ToolQueryBar onRun={() => execute()} running={run.running} runLabel={t('kit.scan')} runningLabel={t('port.scanning')} runIcon="Search">
+      <ToolField label={t('common.hostOrIp')} grow>
         <ToolInput
           value={host}
           onChange={(v) => { setHost(v); setHostError(false); setFormError(null); }}
-          placeholder="ejemplo.com o 192.168.1.1"
+          placeholder={t('common.exampleHost')}
           error={hostError}
           autoFocus
         />
       </ToolField>
-      <ToolField label="Preset" width="200px">
+      <ToolField label={t('port.preset')} width="200px">
         <ToolSelect
           value={presetValue}
           onChange={(id) => {
             const preset = PRESETS.find((p) => p.id === id);
             if (preset) { setPorts(preset.ports); setFormError(null); }
           }}
-          options={[...PRESETS.map((p) => ({ label: p.label, value: p.id })), { label: 'Personalizado', value: 'custom' }]}
+          options={[...PRESETS.map((p) => ({ label: p.labelKey ? t(p.labelKey) : p.label, value: p.id })), { label: t('common.custom'), value: 'custom' }]}
         />
       </ToolField>
-      <ToolField label="Puertos" grow hint={portHint}>
+      <ToolField label={t('port.ports')} grow hint={portHint}>
         <ToolInput
           mono
           value={ports}
           onChange={(v) => { setPorts(v); setFormError(null); }}
-          placeholder="22,80,443,8080 o 1-1024"
+          placeholder={t('port.portsPh')}
           error={portCount === 0}
         />
       </ToolField>
@@ -249,59 +253,59 @@ const PortScannerPanel = ({ isMobile = false }) => {
 
   const advanced = (
     <ToolAdvanced toolId="port-scan" changed={changed} onReset={reset}>
-      <ToolField label="Timeout por puerto (ms)" hint="Más bajo = más rápido, pero puede perder puertos lentos">
+      <ToolField label={t('port.timeoutPort')} hint={t('port.timeoutHint')}>
         <ToolNumber value={options.timeout} onChange={(v) => set('timeout', v)} min={100} max={30000} step={100} />
       </ToolField>
-      <ToolField label="Concurrencia" hint="Puertos sondeados en paralelo (1-500)">
+      <ToolField label={t('net.concurrency')} hint={t('port.concurrency')}>
         <ToolNumber value={options.concurrency} onChange={(v) => set('concurrency', v)} min={1} max={500} />
       </ToolField>
-      <ToolField label="Pausa entre intentos (ms)" hint="0–1000. Cada sonda espera este tiempo antes de la siguiente.">
+      <ToolField label={t('port.delay')} hint={t('port.delayHint')}>
         <ToolNumber value={options.delayMs} onChange={(v) => set('delayMs', v)} min={0} max={1000} step={50} />
       </ToolField>
-      <ToolField label="Timeout de banner (ms)" hint="Distinto del timeout de conexión">
+      <ToolField label={t('port.bannerTimeout')} hint={t('port.bannerTimeoutHint')}>
         <ToolNumber value={options.bannerTimeout} onChange={(v) => set('bannerTimeout', v)} min={200} max={10000} step={100} />
       </ToolField>
-      <ToolField label="Familia IP">
+      <ToolField label={t('common.ipFamily')}>
         <ToolSelect
           value={options.ipVersion}
           onChange={(v) => set('ipVersion', v)}
           options={[
-            { label: 'Automática', value: 'auto' },
-            { label: 'Solo IPv4', value: '4' },
-            { label: 'Solo IPv6', value: '6' }
+            { label: t('common.autoF'), value: 'auto' },
+            { label: t('common.ipv4Only'), value: '4' },
+            { label: t('common.ipv6Only'), value: '6' }
           ]}
         />
       </ToolField>
-      <ToolField label="Dirección local" wide hint="Interfaz o dirección de este equipo para salir">
+      <ToolField label={t('common.localAddress')} wide hint={t('port.localHint')}>
         <ToolInput value={options.localAddress || ''} onChange={(v) => set('localAddress', v)} placeholder="192.168.1.10" />
       </ToolField>
       <ToolSwitch
         checked={options.grabBanner}
         onChange={(v) => set('grabBanner', v)}
-        label="Capturar banner"
-        hint="Lee los primeros bytes de los puertos abiertos"
+        label={t('port.grabBanner')}
+        hint={t('port.grabBannerHint')}
       />
       <ToolSwitch
         checked={options.tlsProbe}
         onChange={(v) => set('tlsProbe', v)}
-        label="Sonda TLS"
-        hint="En 443, 465, 636, 993, 995 y 8443 lee el protocolo y el emisor"
+        label={t('port.tlsProbe')}
+        hint={t('port.tlsProbeHint')}
       />
       <ToolSwitch
         checked={options.includeClosed}
         onChange={(v) => set('includeClosed', v)}
-        label="Incluir cerrados y filtrados"
-        hint="Muestra todos los puertos con su estado"
+        label={t('port.includeClosed')}
+        hint={t('port.includeClosedHint')}
       />
     </ToolAdvanced>
   );
 
   const filterItems = [
-    { id: 'open', label: `Abiertos (${counts.open})` },
+    { id: 'open', label: t('port.openTab', { count: counts.open }) },
     ...(hasAll ? [
-      { id: 'closed', label: `Cerrados (${rows.filter((r) => r.state === 'closed').length})` },
-      { id: 'filtered', label: `Filtrados (${rows.filter((r) => r.state === 'filtered').length})` },
-      { id: 'all', label: `Todos (${rows.length})` }
+      { id: 'closed', label: t('port.closedTab', { count: rows.filter((r) => r.state === 'closed').length }) },
+      { id: 'filtered', label: t('port.filteredTab', { count: rows.filter((r) => r.state === 'filtered').length }) },
+      { id: 'all', label: t('port.allTab', { count: rows.length }) }
     ] : [])
   ];
 
@@ -332,8 +336,8 @@ const PortScannerPanel = ({ isMobile = false }) => {
       {showEmpty ? (
         <ToolEmpty
           icon="LayoutGrid"
-          title="Descubre puertos TCP abiertos"
-          description="Introduce un host o IP, elige un preset de puertos (web, bases de datos, administración…) y pulsa «Escanear». Con las opciones avanzadas puedes capturar banners y ver los puertos cerrados o filtrados."
+          title={t('port.emptyTitle')}
+          description={t('port.emptyDesc')}
         />
       ) : null}
 
@@ -342,21 +346,21 @@ const PortScannerPanel = ({ isMobile = false }) => {
           <ToolResultHead
             icon="LayoutGrid"
             tone="accent"
-            title={`Escaneo de ${result.host || host}`}
-            badges={[{ label: `${counts.open} abiertos`, tone: counts.open > 0 ? 'success' : 'neutral' }]}
+            title={t('port.resultTitle', { host: result.host || host })}
+            badges={[{ label: t('port.openCount', { count: counts.open }), tone: counts.open > 0 ? 'success' : 'neutral' }]}
             meta={result.scanTime !== undefined ? formatDuration(result.scanTime) : null}
           />
           <ToolStatGrid
             items={[
-              { label: 'Escaneados', value: counts.total },
-              { label: 'Abiertos', value: counts.open, tone: counts.open > 0 ? 'success' : undefined },
-              { label: 'Cerrados', value: counts.closed },
-              { label: 'Filtrados', value: counts.filtered, tone: counts.filtered ? 'warning' : undefined }
+              { label: t('port.scanned'), value: counts.total },
+              { label: t('port.opened'), value: counts.open, tone: counts.open > 0 ? 'success' : undefined },
+              { label: t('port.closedPlural'), value: counts.closed },
+              { label: t('port.filteredPlural'), value: counts.filtered, tone: counts.filtered ? 'warning' : undefined }
             ]}
           />
 
           <ToolSection
-            title="Puertos"
+            title={t('port.ports')}
             actions={filterItems.length > 1 ? (
               <ToolSegmented items={filterItems} value={stateFilter} onChange={setStateFilter} />
             ) : null}
@@ -372,9 +376,7 @@ const PortScannerPanel = ({ isMobile = false }) => {
               />
             ) : (
               <ToolAlert tone="info">
-                {stateFilter === 'open'
-                  ? 'No se encontraron puertos abiertos en el rango seleccionado.'
-                  : 'No hay puertos con este estado.'}
+                {stateFilter === 'open' ? t('port.noneOpen') : t('port.noneState')}
               </ToolAlert>
             )}
           </ToolSection>

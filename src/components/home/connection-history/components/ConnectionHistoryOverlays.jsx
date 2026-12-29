@@ -1,6 +1,7 @@
 import React from 'react';
 import { OverlayPanel } from 'primereact/overlaypanel';
 import LauncherQuickActions from '../../LauncherQuickActions';
+import { useTranslation } from '../../../../i18n/hooks/useTranslation';
 
 export const ConnectionHistoryOverlays = ({
 	themePickerRef,
@@ -21,6 +22,7 @@ export const ConnectionHistoryOverlays = ({
 	setCollapsedLauncherSections,
 	onSwitchTerminal
 }) => {
+	const { t } = useTranslation('home');
 	return (
 		<>
 			{/* Terminal Theme Picker Overlay */}
@@ -47,7 +49,7 @@ export const ConnectionHistoryOverlays = ({
 						alignItems: 'center',
 						justifyContent: 'space-between'
 					}}>
-						<span>Tema (Linux/WSL)</span>
+						<span>{t('overlays.themeLinuxWsl')}</span>
 						<i className="pi pi-palette" style={{ opacity: 0.7 }} />
 					</div>
 					{Object.keys(themes).map(themeKey => {
@@ -117,7 +119,7 @@ export const ConnectionHistoryOverlays = ({
 							}, 100);
 						}}
 					>
-						Ajustes avanzados...
+						{t('overlays.advancedSettings')}
 					</div>
 				</div>
 			</OverlayPanel>
@@ -147,7 +149,7 @@ export const ConnectionHistoryOverlays = ({
 						justifyContent: 'space-between',
 						letterSpacing: '0.5px'
 					}}>
-						<span>Temas de Interfaz</span>
+						<span>{t('overlays.uiThemes')}</span>
 						<i className="pi pi-palette" style={{ color: 'var(--ui-button-primary)', opacity: 0.9 }} />
 					</div>
 
@@ -249,7 +251,7 @@ export const ConnectionHistoryOverlays = ({
 						onMouseEnter={(e) => e.currentTarget.style.opacity = '1'}
 						onMouseLeave={(e) => e.currentTarget.style.opacity = '0.6'}
 					>
-						Gestión completa de temas...
+						{t('overlays.fullThemeManagement')}
 					</div>
 				</div>
 			</OverlayPanel>
@@ -285,7 +287,7 @@ export const ConnectionHistoryOverlays = ({
 
 					{availableTerminals.length === 0 ? (
 						<div style={{ padding: '20px', textAlign: 'center', opacity: 0.5, fontSize: '0.8rem' }}>
-							{isDetectingTerminals ? 'Detectando shell...' : 'No se detectaron terminales'}
+							{isDetectingTerminals ? t('overlays.detectingShell') : t('overlays.noTerminals')}
 						</div>
 					) : (
 						groupedTerminalOptions.map((group) => (

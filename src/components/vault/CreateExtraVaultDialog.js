@@ -5,8 +5,11 @@ import { Password } from 'primereact/password';
 import { Button } from 'primereact/button';
 import { Checkbox } from 'primereact/checkbox';
 import vaultKeyring from '../../services/VaultKeyring';
+import { useTranslation } from '../../i18n/hooks/useTranslation';
 
 const CreateExtraVaultDialog = ({ visible, onHide, onCreated, showToast }) => {
+  const { t } = useTranslation('vault');
+  const { t: tCommon } = useTranslation('common');
   const [name, setName] = useState('');
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
@@ -28,15 +31,15 @@ const CreateExtraVaultDialog = ({ visible, onHide, onCreated, showToast }) => {
   const handleCreate = async () => {
     const trimmed = name.trim();
     if (!trimmed) {
-      setError('Indica un nombre');
+      setError(t('extra.needName'));
       return;
     }
     if (!password || password.length < 6) {
-      setError('La clave debe tener al menos 6 caracteres');
+      setError(t('extra.keyMin'));
       return;
     }
     if (password !== confirm) {
-      setError('Las claves no coinciden');
+      setError(t('extra.keysMismatch'));
       return;
     }
 
@@ -45,27 +48,27 @@ const CreateExtraVaultDialog = ({ visible, onHide, onCreated, showToast }) => {
     try {
       const result = await window.electron?.vaults?.create?.({ name: trimmed });
       if (!result?.success || !result.vault) {
-        throw new Error(result?.error || 'No se pudo crear el vault');
+        throw new Error(result?.error || t('extra.createFailed'));
       }
       const unlock = await vaultKeyring.unlock(result.vault.id, password, {
         remember,
         encryptedBlob: undefined
       });
       if (!unlock.success) {
-        throw new Error(unlock.error || 'No se pudo guardar la clave');
+        throw new Error(unlock.error || t('extra.saveKeyFailed'));
       }
       showToast?.(
         'success',
-        'Vault creado',
+        t('extra.created'),
         result.backup?.created
-          ? `«${trimmed}» listo. Se hizo una copia de seguridad previa.`
-          : `«${trimmed}» listo.`
+          ? t('extra.createdBackup', { name: trimmed })
+          : t('extra.createdReady', { name: trimmed })
       );
       onCreated?.(result.vault);
       onHide?.();
     } catch (e) {
-      setError(e?.message || 'Error al crear');
-      showToast?.('error', 'Vault', e?.message || 'Error al crear');
+      setError(e?.message || t('extra.createError'));
+      showToast?.('error', 'Vault', e?.message || t('extra.createError'));
     } finally {
       setLoading(false);
     }
@@ -73,7 +76,7 @@ const CreateExtraVaultDialog = ({ visible, onHide, onCreated, showToast }) => {
 
   return (
     <Dialog
-      header="Nuevo vault de conexiones"
+      header={t('extra.createTitle')}
       visible={!!visible}
       onHide={onHide}
       modal
@@ -81,18 +84,17 @@ const CreateExtraVaultDialog = ({ visible, onHide, onCreated, showToast }) => {
       breakpoints={{ '960px': '90vw' }}
       footer={
         <div className="flex justify-content-end gap-2">
-          <Button label="Crear" icon="pi pi-plus" onClick={handleCreate} loading={loading} />
-          <Button label="Cancelar" className="p-button-text" onClick={onHide} disabled={loading} />
+          <Button label={tCommon('buttons.create')} icon="pi pi-plus" onClick={handleCreate} loading={loading} />
+          <Button label={tCommon('buttons.cancel')} className="p-button-text" onClick={onHide} disabled={loading} />
         </div>
       }
     >
       <div className="flex flex-column gap-3">
         <p className="m-0 text-sm" style={{ opacity: 0.85 }}>
-          Crea un vault independiente con su propia clave maestra. Incluye conexiones, passwords y
-          notas (documentos) separados del vault principal.
+          {t('extra.createHint')}
         </p>
         <div className="flex flex-column gap-2">
-          <label htmlFor="new-vault-name">Nombre</label>
+          <label htmlFor="new-vault-name">{t('extra.name')}</label>
           <InputText
             id="new-vault-name"
             value={name}
@@ -102,7 +104,7 @@ const CreateExtraVaultDialog = ({ visible, onHide, onCreated, showToast }) => {
           />
         </div>
         <div className="flex flex-column gap-2">
-          <label htmlFor="new-vault-password">Clave maestra</label>
+          <label htmlFor="new-vault-password">{t('extra.masterKey')}</label>
           <Password
             id="new-vault-password"
             value={password}
@@ -114,7 +116,7 @@ const CreateExtraVaultDialog = ({ visible, onHide, onCreated, showToast }) => {
           />
         </div>
         <div className="flex flex-column gap-2">
-          <label htmlFor="new-vault-confirm">Confirmar clave</label>
+          <label htmlFor="new-vault-confirm">{t('extra.confirmKey')}</label>
           <Password
             id="new-vault-confirm"
             value={confirm}
@@ -131,7 +133,7 @@ const CreateExtraVaultDialog = ({ visible, onHide, onCreated, showToast }) => {
             checked={remember}
             onChange={(e) => setRemember(!!e.checked)}
           />
-          <label htmlFor="new-vault-remember">Recordar clave en este dispositivo</label>
+          <label htmlFor="new-vault-remember">{t('extra.remember')}</label>
         </div>
         {error ? <small className="p-error">{error}</small> : null}
       </div>

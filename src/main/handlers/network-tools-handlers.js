@@ -275,16 +275,16 @@ function registerNetworkToolsHandlers() {
     try {
       const focusedWin = BrowserWindow.getFocusedWindow();
       const { canceled, filePath } = await dialog.showSaveDialog(focusedWin, {
-        title: 'Guardar reporte CVSS (HTML)',
+        title: require('../utils/app-locale').nativeT('saveCvssReport'),
         defaultPath: suggestedName || 'cvss-report.html',
         filters: [{ name: 'HTML', extensions: ['html'] }]
       });
-      if (canceled || !filePath) return { success: false, error: 'Operación cancelada.' };
+      if (canceled || !filePath) return { success: false, cancelled: true, error: require('../utils/app-locale').nativeT('operationCancelled') };
       fs.writeFileSync(filePath, html, 'utf-8');
       return { success: true, filePath };
     } catch (err) {
       console.error('[network-tools:save-cvss-report-html]', err);
-      return { success: false, error: err?.message || 'Error al guardar el reporte HTML.' };
+      return { success: false, error: err?.message || require('../utils/app-locale').nativeT('saveHtmlFailed') };
     }
   });
 
@@ -293,11 +293,11 @@ function registerNetworkToolsHandlers() {
     try {
       const focusedWin = BrowserWindow.getFocusedWindow();
       const { canceled, filePath } = await dialog.showSaveDialog(focusedWin, {
-        title: title || 'Guardar informe PDF',
+        title: title || require('../utils/app-locale').nativeT('savePdfReport'),
         defaultPath: suggestedName || 'informe.pdf',
         filters: [{ name: 'PDF', extensions: ['pdf'] }]
       });
-      if (canceled || !filePath) return { success: false, error: 'Operación cancelada.' };
+      if (canceled || !filePath) return { success: false, cancelled: true, error: require('../utils/app-locale').nativeT('operationCancelled') };
 
       pdfWin = new BrowserWindow({ show: false, webPreferences: { javascript: false } });
       const dataUrl = `data:text/html;charset=utf-8;base64,${Buffer.from(html, 'utf-8').toString('base64')}`;
@@ -314,7 +314,7 @@ function registerNetworkToolsHandlers() {
       return { success: true, filePath };
     } catch (err) {
       console.error('[network-tools:save-report-pdf]', err);
-      return { success: false, error: err?.message || 'Error al guardar el reporte PDF.' };
+      return { success: false, error: err?.message || require('../utils/app-locale').nativeT('savePdfFailed') };
     } finally {
       if (pdfWin && !pdfWin.isDestroyed()) pdfWin.destroy();
     }
@@ -324,7 +324,7 @@ function registerNetworkToolsHandlers() {
   ipcMain.handle('network-tools:save-cvss-report-pdf', async (event, payload) => {
     return saveReportPdf(event, {
       ...payload,
-      title: payload?.title || 'Guardar reporte CVSS (PDF)'
+      title: payload?.title || require('../utils/app-locale').nativeT('saveCvssPdfReport')
     });
   });
 }

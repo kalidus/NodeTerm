@@ -9,6 +9,7 @@ import Button from './ui/Button';
 import Badge from './ui/Badge';
 import Icon from './ui/Icon';
 import '../styles/components/ui/theme-pickers.css';
+import { useTranslation } from '../i18n/hooks/useTranslation';
 
 const CONNECTION_TYPE_LABELS = {
   ssh: { label: 'SSH', icon: 'Server' },
@@ -19,7 +20,7 @@ const CONNECTION_TYPE_LABELS = {
   sftp: { label: 'SFTP', icon: 'FolderOpen' },
   ftp: { label: 'FTP', icon: 'FolderOpen' },
   scp: { label: 'SCP', icon: 'FolderOpen' },
-  'ssh-tunnel': { label: 'Túnel', icon: 'ArrowLeftRight' }
+  'ssh-tunnel': { labelKey: 'users.tunnel', icon: 'ArrowLeftRight' }
 };
 
 const WALLIX_PATTERN = /^(.+)@(.+)@(.+):(.+):(.+)$/;
@@ -27,8 +28,10 @@ const SSH_LIKE_TYPES = new Set([
   'ssh', 'rdp', 'rdp-guacamole', 'vnc', 'vnc-guacamole', 'sftp', 'ftp', 'scp', 'ssh-tunnel'
 ]);
 
-function getTypeInfo(type) {
-  return CONNECTION_TYPE_LABELS[type] || { label: (type || 'SSH').toUpperCase(), icon: 'Server' };
+function getTypeInfo(type, t) {
+  const info = CONNECTION_TYPE_LABELS[type] || { label: (type || 'SSH').toUpperCase(), icon: 'Server' };
+  if (info.labelKey && t) return { ...info, label: t(info.labelKey) };
+  return info;
 }
 
 export function extractBastionTargetUser(bastionUserStr) {
@@ -71,6 +74,7 @@ function extractUsersFromNodes(nodes, result = new Map()) {
 }
 
 const UsersSettingsTab = ({ nodes = [], onUpdateUserPassword, onEditConnection }) => {
+  const { t } = useTranslation('settings');
   const [selectedUser, setSelectedUser] = useState(null);
   const [searchText, setSearchText] = useState('');
   const [connSearchText, setConnSearchText] = useState('');
@@ -125,11 +129,11 @@ const UsersSettingsTab = ({ nodes = [], onUpdateUserPassword, onEditConnection }
 
   const handleApplyPassword = useCallback(() => {
     if (!newPassword) {
-      setPasswordError('La contraseña no puede estar vacía.');
+      setPasswordError(t('users.empty'));
       return;
     }
     if (newPassword !== confirmPassword) {
-      setPasswordError('Las contraseñas no coinciden.');
+      setPasswordError(t('users.mismatch'));
       return;
     }
     setPasswordError('');
@@ -142,8 +146,8 @@ const UsersSettingsTab = ({ nodes = [], onUpdateUserPassword, onEditConnection }
 
     window.toast?.current?.show?.({
       severity: 'success',
-      summary: 'Contraseña actualizada',
-      detail: `Se actualizó la contraseña para "${selectedUser?.username}"`,
+      summary: t('users.toastTitle'),
+      detail: t('users.toastDetail', { user: selectedUser?.username }),
       life: 3000
     });
 
@@ -151,7 +155,7 @@ const UsersSettingsTab = ({ nodes = [], onUpdateUserPassword, onEditConnection }
     setChangePasswordVisible(false);
     setNewPassword('');
     setConfirmPassword('');
-  }, [newPassword, confirmPassword, selectedUser, selectedConnectionKeys, onUpdateUserPassword]);
+  }, [newPassword, confirmPassword, selectedUser, selectedConnectionKeys, onUpdateUserPassword, t]);
 
   const toggleConnectionSelection = useCallback((key) => {
     setSelectedConnectionKeys(prev => {
@@ -234,30 +238,30 @@ const UsersSettingsTab = ({ nodes = [], onUpdateUserPassword, onEditConnection }
       <aside className="nt-users-layout__aside">
         <div style={{ flex: 1, minHeight: 0 }}>
           <SidePanel
-            ariaLabel="Usuarios detectados"
+            ariaLabel={t('users.detected')}
             searchValue={searchText}
             onSearchChange={setSearchText}
-            searchPlaceholder="Buscar usuario…"
-            emptyText={searchText ? 'Sin coincidencias' : 'No se detectaron usuarios'}
+            searchPlaceholder={t('users.search')}
+            emptyText={searchText ? t('users.noMatches') : t('users.none')}
             isEmpty={usersList.length === 0}
           >
-            <NavSection title="Usuarios en sesiones">
+            <NavSection title={t('users.inSessions')}>
               {usersList.map(user => (
                 <NavItem
                   key={user.username}
                   icon="User"
                   label={user.username}
-                  description={`${user.count} ${user.count === 1 ? 'conexión' : 'conexiones'}${user.hasBastion ? ' · Bastion' : ''}`}
+                  description={`${user.count} ${user.count === 1 ? t('users.connectionOne') : t('users.connectionMany')}${user.hasBastion ? ' · Bastion' : ''}`}
                   active={selectedUser?.username === user.username}
                   onClick={() => handleSelectUser(user)}
-                  trailing={user.types.slice(0, 2).map(t => getTypeInfo(t).label).join(' · ')}
+                  trailing={user.types.slice(0, 2).map((type) => getTypeInfo(type, t).label).join(' · ')}
                 />
               ))}
             </NavSection>
           </SidePanel>
         </div>
         <div className="nt-users-layout__footer">
-          {usersMap.size} {usersMap.size === 1 ? 'usuario único' : 'usuarios únicos'}
+          {usersMap.size} {usersMap.size === 1 ? t('users.uniqueOne') : t('users.uniqueMany')}
         </div>
       </aside>
 
@@ -265,13 +269,13 @@ const UsersSettingsTab = ({ nodes = [], onUpdateUserPassword, onEditConnection }
         {!selectedUser ? (
           <div className="nt-users-empty">
             <Icon name="Users" size={26} />
-            <span>Selecciona un usuario para inspeccionar o rotar su contraseña</span>
+            <span>{t('users.pick')}</span>
           </div>
         ) : (
           <SettingsPage
             wide
             title={selectedUser.username}
-            description={`${selectedUser.count} ${selectedUser.count === 1 ? 'conexión asociada' : 'conexiones asociadas'} · ${selectedUser.types.map(t => getTypeInfo(t).label).join(', ')}`}
+            description={`${selectedUser.count} ${selectedUser.count === 1 ? t('users.associatedOne') : t('users.associatedMany')} · ${selectedUser.types.map((type) => getTypeInfo(type, t).label).join(', ')}`}
             showSavedIndicator={false}
             headerRight={
               <Button
@@ -281,7 +285,7 @@ const UsersSettingsTab = ({ nodes = [], onUpdateUserPassword, onEditConnection }
                 disabled={selectedConnectionKeys.size === 0}
                 onClick={handleOpenChangePassword}
               >
-                Cambiar contraseña ({selectedConnectionKeys.size})
+                {t('users.changePassword', { count: selectedConnectionKeys.size })}
               </Button>
             }
           >
@@ -289,12 +293,12 @@ const UsersSettingsTab = ({ nodes = [], onUpdateUserPassword, onEditConnection }
               <SettingsSection padded>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--nt-space-2)', color: 'var(--nt-color-success)', fontSize: 'var(--nt-text-base)' }}>
                   <Icon name="CircleCheck" size={16} />
-                  <span>Contraseña actualizada correctamente en las conexiones seleccionadas.</span>
+                  <span>{t('users.updated')}</span>
                 </div>
               </SettingsSection>
             )}
 
-            <SettingsSection title={`Conexiones (${filteredConnections.length})`}>
+            <SettingsSection title={t('users.connections', { count: filteredConnections.length })}>
               <div className="nt-catalog-toolbar">
                 <div className="nt-inline-search">
                   <Icon name="Search" size={14} className="nt-inline-search__icon" />
@@ -307,7 +311,7 @@ const UsersSettingsTab = ({ nodes = [], onUpdateUserPassword, onEditConnection }
                       setConnSearchText(e.target.value);
                       setCurrentPage(1);
                     }}
-                    placeholder="Filtrar por nombre, host o puerto…"
+                    placeholder={t('users.filter')}
                   />
                   {connSearchText && (
                     <button
@@ -317,7 +321,7 @@ const UsersSettingsTab = ({ nodes = [], onUpdateUserPassword, onEditConnection }
                         setConnSearchText('');
                         setCurrentPage(1);
                       }}
-                      title="Limpiar filtro"
+                      title={t('users.clearFilter')}
                     >
                       <Icon name="X" size={13} />
                     </button>
@@ -327,16 +331,16 @@ const UsersSettingsTab = ({ nodes = [], onUpdateUserPassword, onEditConnection }
                 <div className="nt-catalog-toolbar__right">
                   {totalPages > 1 && (
                     <Button variant="ghost" size="sm" onClick={togglePageConnections}>
-                      {areAllPageSelected ? 'Quitar página' : `Página (${pagedConnections.length})`}
+                      {areAllPageSelected ? t('users.removePage') : t('users.page', { count: pagedConnections.length })}
                     </Button>
                   )}
                   {connSearchText.trim() && filteredConnections.length !== selectedUser.connections.length && (
                     <Button variant="ghost" size="sm" onClick={toggleFilteredConnections}>
-                      {areAllFilteredSelected ? 'Quitar filtro' : `Filtradas (${filteredConnections.length})`}
+                      {areAllFilteredSelected ? t('users.removeFilter') : t('users.filtered', { count: filteredConnections.length })}
                     </Button>
                   )}
                   <Button variant="secondary" size="sm" onClick={toggleAllUserConnections}>
-                    {areAllUserConnectionsSelected ? 'Deseleccionar todo' : 'Seleccionar todo'}
+                    {areAllUserConnectionsSelected ? t('users.deselectAll') : t('users.selectAll')}
                   </Button>
                 </div>
               </div>
@@ -344,13 +348,13 @@ const UsersSettingsTab = ({ nodes = [], onUpdateUserPassword, onEditConnection }
               {pagedConnections.length === 0 ? (
                 <div className="nt-empty-inline">
                   <Icon name="Search" size={20} />
-                  <p className="nt-empty-inline__title">Sin conexiones coincidentes</p>
+                  <p className="nt-empty-inline__title">{t('users.noMatchingConnections')}</p>
                 </div>
               ) : (
                 <ul className="nt-item-list">
                   {pagedConnections.map(conn => {
                     const type = conn.type || conn.data?.type;
-                    const info = getTypeInfo(type);
+                    const info = getTypeInfo(type, t);
                     const explicitBastion = Boolean(conn.data?.useBastionWallix && conn.data?.bastionUser);
                     const rawUserWallix = !explicitBastion && isWallixString(conn.data?.user || conn.data?.username)
                       ? (conn.data?.user || conn.data?.username)
@@ -393,7 +397,7 @@ const UsersSettingsTab = ({ nodes = [], onUpdateUserPassword, onEditConnection }
                             <span className="nt-item-row__subtitle" style={{ fontFamily: 'var(--nt-font-mono)' }}>
                               {isBastion
                                 ? (bastionString || host)
-                                : `${host}${port ? `:${port}` : ''}${!host ? 'Sin host' : ''}`}
+                                : `${host}${port ? `:${port}` : ''}${!host ? t('users.noHost') : ''}`}
                             </span>
                           </div>
                         </div>
@@ -404,7 +408,7 @@ const UsersSettingsTab = ({ nodes = [], onUpdateUserPassword, onEditConnection }
                           <Icon
                             name={hasPassword ? 'Lock' : 'LockOpen'}
                             size={14}
-                            title={hasPassword ? 'Contraseña guardada' : 'Sin contraseña'}
+                            title={hasPassword ? t('users.passwordSaved') : t('users.noPassword')}
                             style={{ color: hasPassword ? 'var(--nt-color-success)' : 'var(--nt-color-warning)' }}
                           />
                           {onEditConnection && (
@@ -413,7 +417,7 @@ const UsersSettingsTab = ({ nodes = [], onUpdateUserPassword, onEditConnection }
                               size="sm"
                               icon="Pencil"
                               iconOnly
-                              title="Editar conexión"
+                              title={t('users.editConnection')}
                               onClick={(e) => {
                                 e.stopPropagation();
                                 onEditConnection(conn);
@@ -430,12 +434,12 @@ const UsersSettingsTab = ({ nodes = [], onUpdateUserPassword, onEditConnection }
               {filteredConnections.length > 25 && (
                 <div className="nt-paginator">
                   <span>
-                    Mostrando {(activePage - 1) * pageSize + 1}–{Math.min(activePage * pageSize, filteredConnections.length)} de {filteredConnections.length}
+                    {t('users.showing', { from: (activePage - 1) * pageSize + 1, to: Math.min(activePage * pageSize, filteredConnections.length), total: filteredConnections.length })}
                   </span>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--nt-space-2)' }}>
-                    <Button variant="ghost" size="sm" icon="ChevronLeft" iconOnly disabled={activePage <= 1} onClick={() => setCurrentPage(p => Math.max(1, p - 1))} title="Anterior" />
-                    <span>Pág. {activePage} / {totalPages}</span>
-                    <Button variant="ghost" size="sm" icon="ChevronRight" iconOnly disabled={activePage >= totalPages} onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))} title="Siguiente" />
+                    <Button variant="ghost" size="sm" icon="ChevronLeft" iconOnly disabled={activePage <= 1} onClick={() => setCurrentPage(p => Math.max(1, p - 1))} title={t('users.previous')} />
+                    <span>{t('users.pageOf', { page: activePage, total: totalPages })}</span>
+                    <Button variant="ghost" size="sm" icon="ChevronRight" iconOnly disabled={activePage >= totalPages} onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))} title={t('users.next')} />
                     <div className="nt-segmented">
                       {[25, 50, 100].map(sz => (
                         <button
@@ -464,23 +468,25 @@ const UsersSettingsTab = ({ nodes = [], onUpdateUserPassword, onEditConnection }
         visible={changePasswordVisible}
         onHide={() => setChangePasswordVisible(false)}
         headerIcon="pi pi-lock"
-        headerTitle={`Cambiar contraseña — ${selectedUser?.username || ''}`}
+        headerTitle={t('users.dialogTitle', { user: selectedUser?.username || '' })}
         size="md"
         draggable={false}
-        confirmLabel="Aplicar"
+        confirmLabel={t('users.apply')}
         confirmIcon="pi pi-check"
         confirmDisabled={!newPassword || !confirmPassword}
         onConfirm={handleApplyPassword}
       >
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--nt-space-3)' }}>
           <p style={{ margin: 0, fontSize: 'var(--nt-text-base)', color: 'var(--nt-color-text-muted)' }}>
-            Se actualizará la contraseña en <strong>{selectedConnectionKeys.size}</strong>{' '}
-            {selectedConnectionKeys.size === 1 ? 'conexión' : 'conexiones'} del usuario{' '}
-            <strong>{selectedUser?.username}</strong>.
+            {t('users.willUpdate', {
+              count: selectedConnectionKeys.size,
+              noun: selectedConnectionKeys.size === 1 ? t('users.connectionOne') : t('users.connectionMany'),
+              user: selectedUser?.username
+            })}
           </p>
 
           <div className="nt-field">
-            <label className="nt-field__label">Nueva contraseña</label>
+            <label className="nt-field__label">{t('users.newPassword')}</label>
             <Password
               value={newPassword}
               onChange={e => { setNewPassword(e.target.value); setPasswordError(''); }}
@@ -488,12 +494,12 @@ const UsersSettingsTab = ({ nodes = [], onUpdateUserPassword, onEditConnection }
               toggleMask
               inputStyle={{ width: '100%' }}
               style={{ width: '100%' }}
-              placeholder="Introduce la nueva contraseña"
+              placeholder={t('users.enterNew')}
             />
           </div>
 
           <div className="nt-field">
-            <label className="nt-field__label">Confirmar contraseña</label>
+            <label className="nt-field__label">{t('users.confirmPassword')}</label>
             <Password
               value={confirmPassword}
               onChange={e => { setConfirmPassword(e.target.value); setPasswordError(''); }}
@@ -501,7 +507,7 @@ const UsersSettingsTab = ({ nodes = [], onUpdateUserPassword, onEditConnection }
               toggleMask
               inputStyle={{ width: '100%' }}
               style={{ width: '100%' }}
-              placeholder="Repite la contraseña"
+              placeholder={t('users.repeat')}
               onKeyDown={e => { if (e.key === 'Enter' && newPassword && confirmPassword) handleApplyPassword(); }}
             />
           </div>

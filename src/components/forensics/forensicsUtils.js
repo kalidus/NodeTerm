@@ -2,14 +2,18 @@
  * Utilidades compartidas de la UI forense.
  */
 
+import { translateOr } from '../../i18n/translate';
+
+const tt = (key, fallback, params) => translateOr(`tools.${key}`, fallback, params);
+
 export const SEVERITIES = ['critical', 'high', 'medium', 'low', 'info'];
 
 export const SEVERITY_LABEL = {
-  critical: 'Crítica',
-  high: 'Alta',
-  medium: 'Media',
-  low: 'Baja',
-  info: 'Info'
+  get critical() { return tt('forensics.sev.critical', 'Crítica'); },
+  get high() { return tt('forensics.sev.high', 'Alta'); },
+  get medium() { return tt('forensics.sev.medium', 'Media'); },
+  get low() { return tt('forensics.sev.low', 'Baja'); },
+  get info() { return tt('forensics.sev.info', 'Info'); }
 };
 
 /** Colores de severidad como tokens del tema (admiten color-mix; válidos en `style`). */
@@ -33,39 +37,39 @@ export const SEVERITY_VARIANT = {
 };
 
 export const RISK_LABEL = {
-  critical: 'Crítico',
-  high: 'Alto',
-  medium: 'Medio',
-  low: 'Bajo',
-  none: 'Sin hallazgos'
+  get critical() { return tt('forensics.risk.critical', 'Crítico'); },
+  get high() { return tt('forensics.risk.high', 'Alto'); },
+  get medium() { return tt('forensics.risk.medium', 'Medio'); },
+  get low() { return tt('forensics.risk.low', 'Bajo'); },
+  get none() { return tt('forensics.risk.none', 'Sin hallazgos'); }
 };
 
 export const CATEGORY_LABEL = {
-  meta: 'Sistema',
-  processes: 'Procesos',
-  network: 'Red',
-  users: 'Usuarios',
-  logins: 'Accesos',
-  persistence: 'Persistencia',
-  kernel: 'Kernel',
-  files: 'Ficheros',
-  logs: 'Logs',
-  packages: 'Paquetes',
-  containers: 'Contenedores',
-  security: 'Seguridad',
-  config: 'Configuración',
-  system: 'Sistema',
-  'upload-tool': 'Herramienta subida'
+  get meta() { return tt('forensics.cat.meta', 'Sistema'); },
+  get processes() { return tt('forensics.cat.processes', 'Procesos'); },
+  get network() { return tt('forensics.cat.network', 'Red'); },
+  get users() { return tt('forensics.cat.users', 'Usuarios'); },
+  get logins() { return tt('forensics.cat.logins', 'Accesos'); },
+  get persistence() { return tt('forensics.cat.persistence', 'Persistencia'); },
+  get kernel() { return tt('forensics.cat.kernel', 'Kernel'); },
+  get files() { return tt('forensics.cat.files', 'Ficheros'); },
+  get logs() { return tt('forensics.cat.logs', 'Logs'); },
+  get packages() { return tt('forensics.cat.packages', 'Paquetes'); },
+  get containers() { return tt('forensics.cat.containers', 'Contenedores'); },
+  get security() { return tt('forensics.cat.security', 'Seguridad'); },
+  get config() { return tt('forensics.cat.config', 'Configuración'); },
+  get system() { return tt('forensics.cat.system', 'Sistema'); },
+  get 'upload-tool'() { return tt('forensics.cat.uploadTool', 'Herramienta subida'); }
 };
 
 /** Agrupación de categorías de artefactos por pestaña de resultados. */
 export const ARTIFACT_TABS = [
-  { key: 'processes', label: 'Procesos', icon: 'Cpu', categories: ['processes'] },
-  { key: 'network', label: 'Red', icon: 'Network', categories: ['network'] },
-  { key: 'users', label: 'Usuarios', icon: 'Users', categories: ['users', 'logins'] },
-  { key: 'persistence', label: 'Persistencia', icon: 'Lock', categories: ['persistence', 'kernel'] },
-  { key: 'logs', label: 'Logs', icon: 'BookOpen', categories: ['logs'] },
-  { key: 'files', label: 'Ficheros y sistema', icon: 'Folder', categories: ['files', 'packages', 'containers', 'security', 'config', 'system', 'meta', 'upload-tool'] }
+  { key: 'processes', get label() { return tt('forensics.tab.processes', 'Procesos'); }, icon: 'Cpu', categories: ['processes'] },
+  { key: 'network', get label() { return tt('forensics.tab.network', 'Red'); }, icon: 'Network', categories: ['network'] },
+  { key: 'users', get label() { return tt('forensics.tab.users', 'Usuarios'); }, icon: 'Users', categories: ['users', 'logins'] },
+  { key: 'persistence', get label() { return tt('forensics.tab.persistence', 'Persistencia'); }, icon: 'Lock', categories: ['persistence', 'kernel'] },
+  { key: 'logs', get label() { return tt('forensics.tab.logs', 'Logs'); }, icon: 'BookOpen', categories: ['logs'] },
+  { key: 'files', get label() { return tt('forensics.tab.files', 'Ficheros y sistema'); }, icon: 'Folder', categories: ['files', 'packages', 'containers', 'security', 'config', 'system', 'meta', 'upload-tool'] }
 ];
 
 export function ipc() {
@@ -74,9 +78,9 @@ export function ipc() {
 
 export async function invoke(channel, payload) {
   const api = ipc();
-  if (!api) throw new Error('IPC de Electron no disponible');
+  if (!api) throw new Error(tt('forensics.ipcMissing', 'IPC de Electron no disponible'));
   const res = await api.invoke(channel, payload || {});
-  if (res && res.success === false) throw new Error(res.error || 'Error desconocido');
+  if (res && res.success === false) throw new Error(res.error || tt('forensics.unknownError', 'Error desconocido'));
   return res;
 }
 
@@ -101,7 +105,12 @@ export function formatBytes(n) {
 }
 
 export function platformLabel(p) {
-  return { linux: 'Linux', windows: 'Windows', network: 'Equipo de red', auto: 'Detectar' }[p] || p || '-';
+  return {
+    linux: 'Linux',
+    windows: 'Windows',
+    network: tt('forensics.platformName.network', 'Equipo de red'),
+    auto: tt('forensics.platformName.auto', 'Detectar')
+  }[p] || p || '-';
 }
 
 /** Intenta interpretar el texto como JSON tabular (salida de PowerShell). */

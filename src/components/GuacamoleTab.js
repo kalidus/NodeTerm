@@ -3,8 +3,10 @@ import { Card } from 'primereact/card';
 import { Button } from 'primereact/button';
 import { Toast } from 'primereact/toast';
 import { ProgressSpinner } from 'primereact/progressspinner';
+import { useTranslation } from '../i18n/hooks/useTranslation';
 
 const GuacamoleTab = ({ config, tabId }) => {
+  const { t } = useTranslation('session');
   const toast = useRef(null);
   const [isLoading, setIsLoading] = useState(false);
   const [connectionStatus, setConnectionStatus] = useState('disconnected');
@@ -32,8 +34,8 @@ const GuacamoleTab = ({ config, tabId }) => {
       setConnectionStatus('connected');
       toast.current?.show({
         severity: 'success',
-        summary: 'Conectado',
-        detail: 'Conexión Guacamole establecida',
+        summary: t('guacamole.tab.connected'),
+        detail: t('guacamole.tab.established'),
         life: 3000
       });
     }, 2000);
@@ -43,8 +45,8 @@ const GuacamoleTab = ({ config, tabId }) => {
     setConnectionStatus('disconnected');
     toast.current?.show({
       severity: 'info',
-      summary: 'Desconectado',
-      detail: 'Conexión Guacamole terminada',
+      summary: t('guacamole.tab.disconnected'),
+      detail: t('guacamole.tab.ended'),
       life: 3000
     });
   };
@@ -60,10 +62,10 @@ const GuacamoleTab = ({ config, tabId }) => {
 
   const getStatusText = () => {
     switch (connectionStatus) {
-      case 'connected': return 'Conectado';
-      case 'connecting': return 'Conectando...';
-      case 'error': return 'Error';
-      default: return 'Desconectado';
+      case 'connected': return t('guacamole.tab.connected');
+      case 'connecting': return t('guacamole.tab.connecting');
+      case 'error': return t('guacamole.tab.error');
+      default: return t('guacamole.tab.disconnected');
     }
   };
 
@@ -77,7 +79,7 @@ const GuacamoleTab = ({ config, tabId }) => {
           <div className="flex align-items-center gap-3">
             <i className="pi pi-desktop" style={{ fontSize: '1.5rem', color: 'var(--primary-color)' }}></i>
             <div>
-              <h3 className="m-0">{config.name || 'Conexión Guacamole'}</h3>
+              <h3 className="m-0">{config.name || t('guacamole.tab.defaultName')}</h3>
               <p className="m-0 text-color-secondary">
                 {config.server}:{config.port} - {config.username}
               </p>
@@ -93,7 +95,7 @@ const GuacamoleTab = ({ config, tabId }) => {
             </div>
             {connectionStatus === 'disconnected' && (
               <Button
-                label="Conectar"
+                label={t('guacamole.tab.connect')}
                 icon="pi pi-play"
                 className="p-button-success"
                 onClick={handleConnect}
@@ -102,7 +104,7 @@ const GuacamoleTab = ({ config, tabId }) => {
             )}
             {connectionStatus === 'connected' && (
               <Button
-                label="Desconectar"
+                label={t('guacamole.tab.disconnect')}
                 icon="pi pi-stop"
                 className="p-button-danger"
                 onClick={handleDisconnect}
@@ -128,12 +130,12 @@ const GuacamoleTab = ({ config, tabId }) => {
           {connectionStatus === 'disconnected' && (
             <div className="text-center">
               <i className="pi pi-desktop" style={{ fontSize: '4rem', color: '#666' }}></i>
-              <h4 className="text-color-secondary mt-3">Pestaña de Guacamole</h4>
+              <h4 className="text-color-secondary mt-3">{t('guacamole.tab.tabTitle')}</h4>
               <p className="text-color-secondary">
-                Haz clic en "Conectar" para establecer la conexión RDP
+                {t('guacamole.tab.clickConnect')}
               </p>
               <Button
-                label="Conectar"
+                label={t('guacamole.tab.connect')}
                 icon="pi pi-play"
                 className="p-button-success"
                 onClick={handleConnect}
@@ -145,9 +147,9 @@ const GuacamoleTab = ({ config, tabId }) => {
           {connectionStatus === 'connecting' && (
             <div className="text-center">
               <ProgressSpinner style={{ width: '50px', height: '50px' }} />
-              <h4 className="text-color-secondary mt-3">Conectando...</h4>
+              <h4 className="text-color-secondary mt-3">{t('guacamole.tab.connecting')}</h4>
               <p className="text-color-secondary">
-                Estableciendo conexión con {config.server}
+                {t('guacamole.tab.establishing', { server: config.server })}
               </p>
             </div>
           )}
@@ -157,16 +159,16 @@ const GuacamoleTab = ({ config, tabId }) => {
               <div className="guacamole-embed-placeholder w-full h-full flex align-items-center justify-content-center">
                 <div className="text-center">
                   <i className="pi pi-check-circle" style={{ fontSize: '3rem', color: '#22c55e' }}></i>
-                  <h4 className="text-color mt-3">Conectado a Guacamole</h4>
+                  <h4 className="text-color mt-3">{t('guacamole.tab.connectedTo')}</h4>
                   <p className="text-color-secondary">
-                    Contenedor preparado para embeber cliente RDP
+                    {t('guacamole.tab.containerReady')}
                   </p>
                   <div className="mt-3 p-3 border-round" style={{ backgroundColor: '#2a2a2a', border: '1px solid #444' }}>
                     <p className="text-color-secondary m-0">
-                      <strong>Servidor:</strong> {config.server}:{config.port}<br/>
-                      <strong>Usuario:</strong> {config.username}<br/>
-                      <strong>Resolución:</strong> {config.resolution}<br/>
-                      <strong>Color:</strong> {config.colorDepth} bits
+                      <strong>{t('guacamole.tab.server')}</strong> {config.server}:{config.port}<br/>
+                      <strong>{t('guacamole.tab.username')}</strong> {config.username}<br/>
+                      <strong>{t('guacamole.tab.resolution')}</strong> {config.resolution}<br/>
+                      <strong>{t('guacamole.tab.color')}</strong> {t('guacamole.tab.bits', { count: config.colorDepth })}
                     </p>
                   </div>
                 </div>
@@ -177,12 +179,12 @@ const GuacamoleTab = ({ config, tabId }) => {
           {connectionStatus === 'error' && (
             <div className="text-center">
               <i className="pi pi-exclamation-triangle" style={{ fontSize: '4rem', color: '#ef4444' }}></i>
-              <h4 className="text-color-secondary mt-3">Error de Conexión</h4>
+              <h4 className="text-color-secondary mt-3">{t('guacamole.tab.errorTitle')}</h4>
               <p className="text-color-secondary">
-                {error || 'No se pudo establecer la conexión'}
+                {error || t('guacamole.tab.connectFailed')}
               </p>
               <Button
-                label="Reintentar"
+                label={t('guacamole.tab.retry')}
                 icon="pi pi-refresh"
                 className="p-button-warning"
                 onClick={handleConnect}

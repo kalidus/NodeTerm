@@ -2,6 +2,11 @@ import {
   WEATHER_CACHE_KEY,
   roundMetric
 } from '../utils/homeClock';
+import { translateOr } from '../i18n/translate';
+
+function weatherMsg(key, fallback) {
+  return translateOr(key, fallback);
+}
 
 const GEO_URL = 'https://geocoding-api.open-meteo.com/v1/search';
 const FORECAST_URL = 'https://api.open-meteo.com/v1/forecast';
@@ -215,21 +220,21 @@ export async function fetchHomeWeather(config, options) {
   try {
     location = await resolveLocation(config, fetchImpl);
   } catch (err) {
-    const stale = staleFromCache(cached, 'Sin red. Se muestra el ultimo dato guardado.');
+    const stale = staleFromCache(cached, weatherMsg('home.clock.staleWeather', 'Sin red. Se muestra el ultimo dato guardado.'));
     if (stale) return stale;
-    return { ok: false, reason: 'network', message: 'No se pudo obtener el clima.' };
+    return { ok: false, reason: 'network', message: weatherMsg('home.clock.weatherFailed', 'No se pudo obtener el clima.') };
   }
 
   if (!location) {
     return { ok: false, reason: 'no-location' };
   }
   if (location.error === 'not-found') {
-    return { ok: false, reason: 'not-found', message: 'No se encontro la ciudad.' };
+    return { ok: false, reason: 'not-found', message: weatherMsg('home.clock.cityNotFound', 'No se encontro la ciudad.') };
   }
   if (location.error) {
-    const stale = staleFromCache(cached, 'Sin red. Se muestra el ultimo dato guardado.');
+    const stale = staleFromCache(cached, weatherMsg('home.clock.staleWeather', 'Sin red. Se muestra el ultimo dato guardado.'));
     if (stale) return stale;
-    return { ok: false, reason: 'ip', message: 'No se pudo detectar la ubicacion.' };
+    return { ok: false, reason: 'ip', message: weatherMsg('home.clock.ipFailed', 'No se pudo detectar la ubicacion.') };
   }
 
   const key = weatherCacheKey(config, location);
@@ -242,8 +247,8 @@ export async function fetchHomeWeather(config, options) {
     writeWeatherCache({ key, fetchedAt: payload.fetchedAt, payload }, storage);
     return { ...payload, ok: true, stale: false };
   } catch (err) {
-    const stale = staleFromCache(cached, 'Sin red. Se muestra el ultimo dato guardado.');
+    const stale = staleFromCache(cached, weatherMsg('home.clock.staleWeather', 'Sin red. Se muestra el ultimo dato guardado.'));
     if (stale) return stale;
-    return { ok: false, reason: 'network', message: 'No se pudo obtener el clima.' };
+    return { ok: false, reason: 'network', message: weatherMsg('home.clock.weatherFailed', 'No se pudo obtener el clima.') };
   }
 }

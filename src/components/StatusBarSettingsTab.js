@@ -60,7 +60,7 @@ const StatusBarSettingsTab = ({
   statusBarLayout = DEFAULT_STATUSBAR_LAYOUT,
   setStatusBarLayout
 }) => {
-  const { t } = useTranslation('settings');
+  const { t, locale } = useTranslation('settings');
 
   const [statusBarHeight, setStatusBarHeight] = useState(() => {
     const saved = localStorage.getItem(STORAGE_KEYS.HEIGHT);
@@ -109,7 +109,7 @@ const StatusBarSettingsTab = ({
   );
   const iconThemeOptions = useMemo(
     () => Object.entries(statusBarIconThemes).map(([key, th]) => ({ label: th.name, value: key })),
-    []
+    [locale]
   );
 
   const handleHeightChange = useCallback((value) => {
@@ -316,14 +316,14 @@ const StatusBarSettingsTab = ({
         return (
           <div key="diskLocal" className="nt-statusbar-preview__item">
             <span style={{ color: previewIconTheme.colors.disk, display: 'inline-flex' }}>{previewIconTheme.icons.disk}</span>
-            <span>Local 42%</span>
+            <span>{t('statusBarUi.previewLocal', { pct: 42 })}</span>
           </div>
         );
       case 'diskNetwork':
         return (
           <div key="diskNetwork" className="nt-statusbar-preview__item">
             <span style={{ color: previewIconTheme.colors.disk, display: 'inline-flex' }}>{previewIconTheme.icons.disk}</span>
-            <span>Red 38%</span>
+            <span>{t('statusBarUi.previewNetwork', { pct: 38 })}</span>
           </div>
         );
       case 'uptime':
@@ -353,12 +353,12 @@ const StatusBarSettingsTab = ({
 
   return (
     <SettingsPage
-      title={t('sidebar.statusBar') || 'Barra de estado'}
-      description="Controla las métricas visibles, el intervalo de muestreo y la paleta por entorno de terminal."
+      title={t('sidebar.statusBar')}
+      description={t('statusBarUi.description')}
     >
-      <SettingsSection title="Apariencia por entorno">
+      <SettingsSection title={t('statusBarUi.appearanceSection')}>
         <div className="nt-catalog-toolbar">
-          <div className="nt-segmented" role="tablist" aria-label="Entorno">
+          <div className="nt-segmented" role="tablist" aria-label={t('statusBarUi.environmentAria')}>
             {TERMINAL_TYPES.map((tab) => (
               <button
                 key={tab.id}
@@ -378,7 +378,7 @@ const StatusBarSettingsTab = ({
         <div className="nt-settings-preview">
           <div className="nt-settings-preview__label">
             <Icon name="Eye" size={12} />
-            <span>Vista previa ({statusBarHeight}px)</span>
+            <span>{t('statusBarUi.preview', { height: statusBarHeight })}</span>
           </div>
           {previewTheme?.colors && (
             <div
@@ -397,8 +397,8 @@ const StatusBarSettingsTab = ({
 
         <SettingRow
           icon="Palette"
-          label={`Paleta de colores (${TERMINAL_TYPES.find(x => x.id === activePreviewTab)?.name})`}
-          description="Colores de fondo, texto e indicadores de uso para este tipo de pestaña."
+          label={t('statusBarUi.palette', { name: TERMINAL_TYPES.find(x => x.id === activePreviewTab)?.name })}
+          description={t('statusBarUi.paletteDesc')}
           control={
             <Dropdown
               value={activeThemeName}
@@ -411,8 +411,8 @@ const StatusBarSettingsTab = ({
 
         <SettingRow
           icon="Sparkles"
-          label="Estilo de iconos de telemetría"
-          description="Iconografía empleada para CPU, memoria y discos en la barra inferior."
+          label={t('statusBarUi.iconStyle')}
+          description={t('statusBarUi.iconStyleDesc')}
           control={
             <Dropdown
               value={activeIconThemeName}
@@ -425,12 +425,12 @@ const StatusBarSettingsTab = ({
       </SettingsSection>
 
       <SettingsSection
-        title={t('statusBar.itemsSectionTitle') || 'Elementos visibles y orden'}
-        description={t('statusBar.itemsSectionHint') || 'Haz clic en una métrica para mostrarla u ocultarla y usa las flechas para cambiar su posición.'}
+        title={t('statusBarUi.itemsSection')}
+        description={t('statusBarUi.itemsHint')}
         action={
           setStatusBarLayout ? (
             <Button variant="ghost" size="sm" icon="RotateCcw" onClick={handleResetStatusBarLayout}>
-              {t('statusBar.resetLayout') || 'Restablecer orden'}
+              {t('statusBarUi.resetOrder')}
             </Button>
           ) : null
         }
@@ -481,11 +481,11 @@ const StatusBarSettingsTab = ({
         </div>
       </SettingsSection>
 
-      <SettingsSection title="Preferencias globales">
+      <SettingsSection title={t('statusBarUi.globalSection')}>
         <SettingRow
           icon="PanelBottom"
-          label="Mostrar en la pestaña de inicio"
-          description="Mantiene visible la barra de estado inferior también en la pantalla principal."
+          label={t('statusBarUi.showOnHome')}
+          description={t('statusBarUi.showOnHomeDesc')}
           modified={statusBarVisible !== true}
           onReset={() => handleStatusBarVisibleChange(true)}
           onRowClick={() => handleStatusBarVisibleChange(!statusBarVisible)}
@@ -494,8 +494,8 @@ const StatusBarSettingsTab = ({
 
         <SettingRow
           icon="SlidersHorizontal"
-          label={`Altura de la barra: ${statusBarHeight}px`}
-          description="Ajusta el grosor vertical de la barra de estado entre 20px y 48px."
+          label={t('statusBarUi.height', { height: statusBarHeight })}
+          description={t('statusBarUi.heightDesc')}
           modified={statusBarHeight !== 32}
           onReset={() => {
             handleHeightChange(32);
@@ -515,8 +515,8 @@ const StatusBarSettingsTab = ({
 
         <SettingRow
           icon="Clock"
-          label="Intervalo de muestreo"
-          description="Cada cuántos segundos se consultan las métricas de sistema."
+          label={t('statusBarUi.polling')}
+          description={t('statusBarUi.pollingDesc')}
           modified={statusBarPollingInterval !== 3}
           onReset={() => handlePollingIntervalChange(3)}
           control={

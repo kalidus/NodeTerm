@@ -45,6 +45,8 @@ import NodeTermAppIcon from './NodeTermAppIcon';
 import { appConfirm } from './ui/AppConfirm';
 import { appendTab, placeNewTabInOrder } from '../utils/tabOrder';
 import { requestAppExit } from '../utils/appMenuUtils';
+import { useTranslation } from '../i18n/hooks/useTranslation';
+import { translate } from '../i18n/translate';
 
 const AI_CLI_CLIENT_LABELS = {
   claude: 'Claude Code',
@@ -180,6 +182,7 @@ const MainContentArea = ({
   // Minimal mode
   isMinimalMode
 }) => {
+  const { t } = useTranslation('common');
   // Estados para las flechas de navegación de pestañas
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(false);
@@ -287,7 +290,7 @@ const MainContentArea = ({
   const handleWindowClose = useCallback(() => {
     try {
       if (activeIds?.size > 0) {
-        requestAppExit();
+        requestAppExit(t);
         return;
       }
       if (window.electronAPI?.close) {
@@ -1298,11 +1301,11 @@ const MainContentArea = ({
       }
       if (!enabled) {
         appConfirm({
-          header: `${aiClientLabel} está desactivado`,
-          message: `Para abrir ${aiClientLabel}, actívalo primero en Configuración → Aplicaciones.`,
+          header: t('chrome.aiClientDisabled', { name: aiClientLabel }),
+          message: t('chrome.aiClientEnableFirst', { name: aiClientLabel }),
           severity: 'info',
-          acceptLabel: 'Abrir Aplicaciones',
-          rejectLabel: 'Cerrar',
+          acceptLabel: t('chrome.openApps'),
+          rejectLabel: t('buttons.close'),
           accept: () => {
             window.dispatchEvent(new CustomEvent('open-settings-dialog', { detail: { tab: 'apps' } }));
           }
@@ -2021,8 +2024,8 @@ const MainContentArea = ({
                     <span style={{ opacity: 0.5 }}>·</span>
                     <button
                       type="button"
-                      title="Buscar conexiones"
-                      aria-label="Buscar conexiones"
+                      title={t('chrome.searchConnections')}
+                      aria-label={t('chrome.searchConnections')}
                       onClick={() => setFrameSearchOpen(true)}
                       style={{
                         display: 'inline-flex',
@@ -2255,8 +2258,8 @@ const MainContentArea = ({
                             e.target.style.opacity = '0.9';
                           }}
                           onClick={() => scrollTabs('left')}
-                          aria-label="Desplazar pestañas a la izquierda"
-                          title="Desplazar pestañas a la izquierda"
+                          aria-label={t('chrome.scrollTabsLeft')}
+                          title={t('chrome.scrollTabsLeft')}
                         />
                       )}
 
@@ -2305,8 +2308,8 @@ const MainContentArea = ({
                             e.target.style.opacity = '0.9';
                           }}
                           onClick={() => scrollTabs('right')}
-                          aria-label="Desplazar pestañas a la derecha"
-                          title="Desplazar pestañas a la derecha"
+                          aria-label={t('chrome.scrollTabsRight')}
+                          title={t('chrome.scrollTabsRight')}
                         />
                       )}
 
@@ -2412,8 +2415,8 @@ const MainContentArea = ({
                       backdropFilter: 'blur(2px)'
                     }}>
                       <i className="pi pi-folder-open" style={{ fontSize: 64, marginBottom: 16, opacity: 0.5 }} />
-                      <div style={{ fontSize: 20, fontWeight: 500, marginBottom: 8 }}>Este grupo está vacío</div>
-                      <div style={{ fontSize: 15, marginBottom: 0 }}>Crea una nueva pestaña o arrastra aquí una existente.</div>
+                      <div style={{ fontSize: 20, fontWeight: 500, marginBottom: 8 }}>{translate('dialogs.emptyGroup.title')}</div>
+                      <div style={{ fontSize: 15, marginBottom: 0 }}>{translate('dialogs.emptyGroup.hint')}</div>
                     </div>
                   )}
 
@@ -2530,19 +2533,19 @@ const MainContentArea = ({
                 </div>
               </div>
             ) : (
-              <Card title="Contenido Principal" style={{ flex: 1, minWidth: 0, minHeight: 0, height: '100%' }}>
+              <Card title={t('chrome.mainContent')} style={{ flex: 1, minWidth: 0, minHeight: 0, height: '100%' }}>
                 <p className="m-0">
-                  Bienvenido a la aplicación de escritorio. Seleccione un archivo del panel lateral para ver su contenido.
+                  {t('chrome.welcome')}
                 </p>
                 {selectedNodeKey && (
                   <div className="mt-3">
-                    <p>Elemento seleccionado: {Object.keys(selectedNodeKey)[0]}</p>
+                    <p>{t('chrome.selectedItem', { key: Object.keys(selectedNodeKey)[0] })}</p>
                   </div>
                 )}
                 <div className="mt-3">
-                  <p>Puedes arrastrar y soltar elementos en el panel lateral para reorganizarlos.</p>
-                  <p>Haz clic en el botón "+" para crear carpetas nuevas.</p>
-                  <p>Para eliminar un elemento, haz clic en el botón de la papelera que aparece al pasar el ratón.</p>
+                  <p>{t('chrome.dragHint')}</p>
+                  <p>{t('chrome.createFolderHint')}</p>
+                  <p>{t('chrome.deleteHint')}</p>
                 </div>
               </Card>
             )}

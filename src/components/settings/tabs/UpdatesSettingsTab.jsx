@@ -49,7 +49,7 @@ export const UpdatesSettingsTab = ({
             toastRef.current.show({
               severity: 'info',
               summary: t('updateChannels.available'),
-              detail: `${t('updateChannels.newVersion') || 'Nueva versión'}: ${data?.version || ''}`,
+              detail: `${t('updateChannels.newVersion')}: ${data?.version || ''}`,
               life: 5000,
             });
           }
@@ -154,7 +154,7 @@ export const UpdatesSettingsTab = ({
             toastRef.current.show({
               severity: 'info',
               summary: t('updateChannels.available'),
-              detail: `Nueva versión: ${result.updateInfo?.version || ''}`,
+              detail: `${t('updatesUi.newVersionPlain')}: ${result.updateInfo?.version || ''}`,
               life: 5000,
             });
           }
@@ -169,7 +169,7 @@ export const UpdatesSettingsTab = ({
       if (toastRef?.current) {
         toastRef.current.show({
           severity: 'error',
-          summary: 'Error',
+          summary: t('updatesUi.error'),
           detail: error.message || t('updateChannels.checkError'),
           life: 5000,
         });
@@ -231,7 +231,7 @@ export const UpdatesSettingsTab = ({
       if (toastRef?.current) {
         toastRef.current.show({
           severity: 'error',
-          summary: 'Error',
+          summary: t('updatesUi.error'),
           detail: t('updateChannels.downloadError'),
           life: 5000,
         });
@@ -250,7 +250,7 @@ export const UpdatesSettingsTab = ({
         if (toastRef?.current) {
           toastRef.current.show({
             severity: 'info',
-            summary: 'Instalando',
+            summary: t('updatesUi.installing'),
             detail: t('updateChannels.installing'),
             life: 3000,
           });
@@ -265,7 +265,7 @@ export const UpdatesSettingsTab = ({
       if (toastRef?.current) {
         toastRef.current.show({
           severity: 'error',
-          summary: 'Error',
+          summary: t('updatesUi.error'),
           detail: t('updateChannels.installError'),
           life: 5000,
         });
@@ -280,7 +280,7 @@ export const UpdatesSettingsTab = ({
     if (toastRef?.current) {
       toastRef.current.show({
         severity: 'success',
-        summary: 'Guardado',
+        summary: t('updatesUi.saved'),
         detail: enabled ? t('updateChannels.autoCheckEnabled') : t('updateChannels.autoCheckDisabled'),
         life: 2000,
       });
@@ -294,7 +294,7 @@ export const UpdatesSettingsTab = ({
     if (toastRef?.current) {
       toastRef.current.show({
         severity: 'success',
-        summary: 'Guardado',
+        summary: t('updatesUi.saved'),
         detail: enabled ? t('updateChannels.autoDownloadEnabled') : t('updateChannels.autoDownloadDisabled'),
         life: 2000,
       });
@@ -314,7 +314,7 @@ export const UpdatesSettingsTab = ({
     if (toastRef?.current) {
       toastRef.current.show({
         severity: 'success',
-        summary: 'Guardado',
+        summary: t('updatesUi.saved'),
         detail: enabled ? t('updateChannels.autoInstallEnabled') : t('updateChannels.autoInstallDisabled'),
         life: 2000,
       });

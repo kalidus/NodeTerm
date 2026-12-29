@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { translateOr } from '../../../i18n/translate';
 
 const MAX_LOG_LINES = 600;
 
@@ -147,7 +148,7 @@ export function useToolRun({ tool, channel, history = null, maxLogLines = MAX_LO
     };
 
     try {
-      if (!ipc) throw new Error('IPC de Electron no disponible');
+      if (!ipc) throw new Error(translateOr('tools.kit.ipcUnavailable', 'IPC de Electron no disponible'));
       const response = await ipc.invoke(opts.channel || channel, { ...payload, opId });
 
       if (response && response.cancelled) {
@@ -158,7 +159,7 @@ export function useToolRun({ tool, channel, history = null, maxLogLines = MAX_LO
       if (isError(response)) {
         const message = opts.errorMessage
           ? opts.errorMessage(response)
-          : (response?.error || 'La herramienta no devolvió resultados.');
+          : (response?.error || translateOr('tools.kit.noResults', 'La herramienta no devolvió resultados.'));
         if (mountedRef.current) setError(message);
         finish('error');
         return null;
@@ -179,7 +180,7 @@ export function useToolRun({ tool, channel, history = null, maxLogLines = MAX_LO
       finish('success');
       return response;
     } catch (err) {
-      if (mountedRef.current) setError(err?.message || 'Error al ejecutar la herramienta');
+      if (mountedRef.current) setError(err?.message || translateOr('tools.kit.execError', 'Error al ejecutar la herramienta'));
       finish('error');
       return null;
     }

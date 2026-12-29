@@ -9,6 +9,7 @@ import {
 	getNodeFolderPath
 } from '../utils/connectionHistoryHelpers';
 import { CyberConnectionList } from './CyberConnectionList';
+import { useTranslation } from '../../../../i18n/hooks/useTranslation';
 
 export const HomeSearchPanel = ({
 	searchTerm,
@@ -40,6 +41,7 @@ export const HomeSearchPanel = ({
 	terminalTheme = {},
 	minSearchChars = 2
 }) => {
+	const { t } = useTranslation('home');
 	const containerRef = useRef(null);
 	const [panelWidth, setPanelWidth] = useState(400);
 
@@ -86,10 +88,10 @@ export const HomeSearchPanel = ({
 							className="hero-search-input"
 							placeholder={
 								isVeryNarrow
-									? "Buscar..."
+									? t('search.placeholderVeryNarrow')
 									: isNarrow
-										? "Buscar conexiones..."
-										: "Buscar hosts, IPs, protocolos o secretos..."
+										? t('search.placeholderNarrow')
+										: t('search.placeholder')
 							}
 							autoComplete="off"
 							spellCheck="false"
@@ -105,7 +107,7 @@ export const HomeSearchPanel = ({
 									setSearchTerm('');
 									setActiveIndex(-1);
 								}}
-								title="Limpiar búsqueda (Esc)"
+								title={t('search.clear')}
 							>
 								<i className="pi pi-times" />
 							</button>
@@ -113,7 +115,7 @@ export const HomeSearchPanel = ({
 						<button
 							type="button"
 							className="hero-terminal-btn"
-							title={panelsLayout?.terminal?.isMinimized ? "Restaurar terminal local" : "Minimizar terminal local"}
+							title={panelsLayout?.terminal?.isMinimized ? t('search.restoreLocalTerminal') : t('search.minimizeLocalTerminal')}
 							onClick={(e) => {
 								e.stopPropagation();
 								if (onToggleMinimizePanel) {
@@ -132,7 +134,7 @@ export const HomeSearchPanel = ({
 					<button
 						type="button"
 						className={`hero-action-btn ${searchPanelMode === 'recents' ? 'active' : ''}`}
-						title="Mostrar recientes en este panel"
+						title={t('search.showRecents')}
 						onClick={(e) => {
 							e.stopPropagation();
 							if (searchPanelMode === 'recents') return;
@@ -141,12 +143,12 @@ export const HomeSearchPanel = ({
 						}}
 					>
 						<i className="pi pi-clock" />
-						{!isVeryNarrow && <span className="btn-label">{isNarrow ? 'Rec' : 'Recientes'}</span>}
+						{!isVeryNarrow && <span className="btn-label">{isNarrow ? t('search.recentsShort') : t('search.recents')}</span>}
 					</button>
 					<button
 						type="button"
 						className={`hero-action-btn ${searchPanelMode === 'favorites' ? 'active' : ''}`}
-						title="Mostrar favoritos en este panel"
+						title={t('search.showFavorites')}
 						onClick={(e) => {
 							e.stopPropagation();
 							if (searchPanelMode === 'favorites') return;
@@ -155,12 +157,12 @@ export const HomeSearchPanel = ({
 						}}
 					>
 						<i className="pi pi-star" />
-						{!isVeryNarrow && <span className="btn-label">{isNarrow ? 'Fav' : 'Favoritos'}</span>}
+						{!isVeryNarrow && <span className="btn-label">{isNarrow ? t('search.favoritesShort') : t('search.favorites')}</span>}
 					</button>
 					<button
 						type="button"
 						className={`hero-action-btn hero-filter-icon-btn ${searchProtocolFilter !== 'all' || showProtocolFilterBar ? 'active' : ''}`}
-						title="Filtrar por protocolo"
+						title={t('search.filterProtocol')}
 						onClick={(e) => {
 							e.stopPropagation();
 							setShowProtocolFilterBar(prev => !prev);
@@ -187,7 +189,7 @@ export const HomeSearchPanel = ({
 									setSearchProtocolFilter('all');
 									setActiveIndex(-1);
 								}}
-								title="Restablecer filtro"
+								title={t('search.resetFilter')}
 							>
 								×
 							</span>
@@ -236,7 +238,7 @@ export const HomeSearchPanel = ({
 								}}
 							/>
 							<span style={{ color: terminalTheme.green || '#27c93f', fontWeight: '700' }}>
-								MATCHES // {currentSearchResults.length.toString().padStart(2, '0')}
+								{t('search.matchesTitle', { count: currentSearchResults.length.toString().padStart(2, '0') })}
 							</span>
 							{searchProtocolFilter !== 'all' && (
 								<span style={{ color: 'var(--card-accent, #4fc3f7)', opacity: 0.8, fontSize: '0.68rem' }}>
@@ -245,7 +247,7 @@ export const HomeSearchPanel = ({
 							)}
 						</div>
 						<span style={{ opacity: 0.5, fontSize: '0.68rem', fontFamily: 'monospace' }}>
-							REAL-TIME QUERY: "{searchTerm}"
+							{t('search.realtimeQuery', { query: searchTerm })}
 						</span>
 					</div>
 
@@ -293,7 +295,7 @@ export const HomeSearchPanel = ({
 						{currentSearchResults.length === 0 && (
 							<div style={{ padding: '12px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
 								<div style={{ textAlign: 'center', color: 'rgba(255,255,255,0.4)', fontSize: '0.78rem', fontFamily: 'monospace' }}>
-									// NO SE ENCONTRARON COINCIDENCIAS GUARDADAS
+									{t('search.noMatches')}
 								</div>
 								<div
 									className="cyber-direct-connect-row"
@@ -302,7 +304,7 @@ export const HomeSearchPanel = ({
 									<div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
 										<span style={{ color: '#27c93f', fontWeight: 'bold', fontSize: '0.9rem' }}>➜</span>
 										<span style={{ color: '#ffffff', fontSize: '0.82rem' }}>
-											Conectar SSH directo a <strong style={{ color: terminalTheme.green || '#27c93f' }}>{searchTerm}</strong>
+											{t('search.directSsh')} <strong style={{ color: terminalTheme.green || '#27c93f' }}>{searchTerm}</strong>
 										</span>
 									</div>
 									<span style={{ color: '#27c93f', fontSize: '0.72rem', fontWeight: 'bold' }}>
@@ -317,14 +319,14 @@ export const HomeSearchPanel = ({
 				<CyberConnectionList
 					connections={currentRecents}
 					accent="#2196F3"
-					title={`RECENT SESSIONS // ${currentRecents.length.toString().padStart(2, '0')}`}
+					title={t('search.recentSessionsTitle', { count: currentRecents.length.toString().padStart(2, '0') })}
 					titleExtra={searchProtocolFilter !== 'all' ? (
 						<span style={{ color: '#4fc3f7', opacity: 0.8, fontSize: '0.68rem' }}>
 							[{searchProtocolFilter.toUpperCase()}]
 						</span>
 					) : null}
-					subtitle="HISTORIAL RECIENTE"
-					emptyMessage="// NO SE REGISTRARON SESIONES RECIENTES"
+					subtitle={t('search.recentHistory')}
+					emptyMessage={t('search.noRecentSessions')}
 					activeIndex={activeIndex}
 					onActiveIndexChange={setActiveIndex}
 					onConnect={onConnectToHistory}
@@ -338,14 +340,14 @@ export const HomeSearchPanel = ({
 				<CyberConnectionList
 					connections={currentFavorites}
 					accent="#FFD700"
-					title={`FAVORITES // ${currentFavorites.length.toString().padStart(2, '0')}`}
+					title={t('search.favoritesTitle', { count: currentFavorites.length.toString().padStart(2, '0') })}
 					titleExtra={searchProtocolFilter !== 'all' ? (
 						<span style={{ color: '#FFD700', opacity: 0.8, fontSize: '0.68rem' }}>
 							[{searchProtocolFilter.toUpperCase()}]
 						</span>
 					) : null}
-					subtitle="ACCESOS FAVORITOS"
-					emptyMessage="// NO HAY CONEXIONES MARCADAS COMO FAVORITAS"
+					subtitle={t('search.favoriteAccess')}
+					emptyMessage={t('search.noFavorites')}
 					activeIndex={activeIndex}
 					onActiveIndexChange={setActiveIndex}
 					onConnect={onConnectToHistory}
@@ -370,12 +372,12 @@ export const HomeSearchPanel = ({
 								}}
 							/>
 							<span style={{ color: '#4fc3f7', fontWeight: '700' }}>
-								FILTER // {searchProtocolFilter.toUpperCase()} ({protocolMatches.length.toString().padStart(2, '0')})
+								{t('search.filterTitle', { type: searchProtocolFilter.toUpperCase(), count: protocolMatches.length.toString().padStart(2, '0') })}
 							</span>
 						</div>
 						<div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
 							<span style={{ opacity: 0.5, fontSize: '0.68rem', fontFamily: 'monospace' }}>
-								CONEXIONES GUARDADAS
+								{t('search.savedConnections')}
 							</span>
 							<button
 								type="button"
@@ -385,7 +387,7 @@ export const HomeSearchPanel = ({
 									setSearchProtocolFilter('all');
 									setActiveIndex(-1);
 								}}
-								title="Quitar filtro"
+								title={t('search.removeFilter')}
 							>
 								<i className="pi pi-times" />
 							</button>
@@ -435,7 +437,7 @@ export const HomeSearchPanel = ({
 
 						{protocolMatches.length === 0 && (
 							<div style={{ padding: '16px', textAlign: 'center', color: 'rgba(255,255,255,0.4)', fontSize: '0.78rem', fontFamily: 'monospace' }}>
-								// NO SE ENCONTRARON CONEXIONES DEL TIPO {searchProtocolFilter.toUpperCase()}
+								{t('search.noTypeMatches', { type: searchProtocolFilter.toUpperCase() })}
 							</div>
 						)}
 					</div>
@@ -446,13 +448,13 @@ export const HomeSearchPanel = ({
 					<div style={{ display: 'flex', alignItems: 'center', minWidth: 0, overflow: 'hidden' }}>
 						<span className="css-dot" />
 						<span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-							{isNarrow ? 'STANDBY' : 'STANDBY // BUSCADOR DIRECTO'}
+							{isNarrow ? t('search.standbyShort') : t('search.standby')}
 						</span>
 					</div>
 					<div style={{ display: 'flex', alignItems: 'center', gap: isNarrow ? '3px' : '4px', flexShrink: 0 }}>
-						{!isVeryNarrow && <span><kbd>↑↓</kbd>{!isNarrow && ' Navegar'}</span>}
-						<span><kbd>↵</kbd>{!isNarrow && ' Conectar'}</span>
-						<span><kbd>ESC</kbd>{!isNarrow && ' Limpiar'}</span>
+						{!isVeryNarrow && <span><kbd>↑↓</kbd>{!isNarrow && ` ${t('search.navigate')}`}</span>}
+						<span><kbd>↵</kbd>{!isNarrow && ` ${t('search.connect')}`}</span>
+						<span><kbd>ESC</kbd>{!isNarrow && ` ${t('search.clearShort')}`}</span>
 					</div>
 				</div>
 			)}

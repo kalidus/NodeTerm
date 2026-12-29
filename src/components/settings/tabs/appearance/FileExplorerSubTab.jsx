@@ -54,37 +54,37 @@ export const FileExplorerSubTab = ({
   const previewRows = [
     {
       icon: <FaFolder style={{ fontSize: '18px', color: themeColors.buttonPrimary || '#3b82f6', flexShrink: 0 }} />,
-      name: 'Notas',
-      meta: 'Carpeta · Modificado hoy',
+      name: t('appearance.fileExplorer.previewFolder'),
+      meta: t('appearance.fileExplorer.folderToday'),
       active: true
     },
     {
       icon: <FaFilePdf style={{ fontSize: '17px', color: '#dc2626', flexShrink: 0 }} />,
       name: 'reporte.pdf',
-      meta: 'PDF · 2.4 MB · Modificado ayer'
+      meta: t('appearance.fileExplorer.pdfYesterday')
     },
     {
       icon: <FaFileWord style={{ fontSize: '17px', color: '#2563eb', flexShrink: 0 }} />,
       name: 'arquitectura.docx',
-      meta: 'Documento · 1.8 MB · Hace 2 días'
+      meta: t('appearance.fileExplorer.docTwoDays')
     },
     {
       icon: <FaFileExcel style={{ fontSize: '17px', color: '#16a34a', flexShrink: 0 }} />,
       name: 'inventario.xlsx',
-      meta: 'Hoja de cálculo · 856 KB · Hace 3 días'
+      meta: t('appearance.fileExplorer.sheetThreeDays')
     }
   ];
 
   return (
     <SettingsPage
-      title={t('sidebar.fileExplorer') || 'Explorador de archivos'}
-      description="Personaliza el paquete de iconos y el esquema de color del explorador remoto y local."
+      title={t('sidebar.fileExplorer')}
+      description={t('appearance.fileExplorer.description')}
     >
-      <SettingsSection title="Preferencias visuales">
+      <SettingsSection title={t('appearance.fileExplorer.visual')}>
         <div className="nt-settings-preview">
           <div className="nt-settings-preview__label">
             <Icon name="Eye" size={12} />
-            <span>Vista previa</span>
+            <span>{t('appearance.fileExplorer.preview')}</span>
           </div>
           <div
             style={{
@@ -122,9 +122,9 @@ export const FileExplorerSubTab = ({
 
         <SettingRow
           icon="FolderOpen"
-          label="Paquete de iconos"
+          label={t('appearance.fileExplorer.iconPack')}
           htmlFor="icon-theme"
-          description="Estilo de carpetas y tipos de archivo mostrados en las listas."
+          description={t('appearance.fileExplorer.iconPackDescription')}
           control={
             <Dropdown
               id="icon-theme"
@@ -160,9 +160,9 @@ export const FileExplorerSubTab = ({
 
         <SettingRow
           icon="Palette"
-          label="Esquema de color"
+          label={t('appearance.fileExplorer.colorScheme')}
           htmlFor="explorer-color-theme"
-          description="Paleta aplicada al fondo y texto del panel de archivos."
+          description={t('appearance.fileExplorer.colorSchemeDescription')}
           control={
             <Dropdown
               id="explorer-color-theme"

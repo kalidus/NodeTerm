@@ -1,9 +1,10 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import ReactDOM from 'react-dom';
 import ConnectionSearchBar from './ConnectionSearchBar';
 import { filterPaletteActions, runDockAction } from '../utils/homeDock';
+import { useTranslation } from '../i18n/hooks/useTranslation';
 
-const PaletteBackdrop = ({ children, onClose }) => (
+const PaletteBackdrop = ({ children, onClose, label }) => (
   <div
     className="connection-search-palette-backdrop"
     onMouseDown={() => onClose?.()}
@@ -22,7 +23,7 @@ const PaletteBackdrop = ({ children, onClose }) => (
       className="app-surface app-surface-lg connection-search-palette"
       role="dialog"
       aria-modal="true"
-      aria-label="Paleta de comandos"
+      aria-label={label}
       style={{
         width: 'min(640px, 100%)',
         padding: '18px 18px 14px',
@@ -52,8 +53,9 @@ const ConnectionSearchPalette = ({
   iconTheme = 'material',
   onOpenSettings
 }) => {
+  const { t, locale } = useTranslation('palette');
   const [activeAction, setActiveAction] = useState(0);
-  const actions = filterPaletteActions(sidebarFilter);
+  const actions = useMemo(() => filterPaletteActions(sidebarFilter), [sidebarFilter, locale]);
 
   useEffect(() => {
     if (!open) {
@@ -92,10 +94,10 @@ const ConnectionSearchPalette = ({
   };
 
   return ReactDOM.createPortal(
-    <PaletteBackdrop onClose={onClose}>
+    <PaletteBackdrop onClose={onClose} label={t('title')}>
       {actions.length > 0 && (
         <div className="command-palette-actions">
-          <div className="command-palette-kicker">Acciones</div>
+          <div className="command-palette-kicker">{t('actions')}</div>
           {actions.map((action, idx) => (
             <button
               key={action.id}
@@ -106,7 +108,7 @@ const ConnectionSearchPalette = ({
             >
               <i className={action.icon} style={{ color: action.color }} />
               <span className="command-palette-action-label">{action.label}</span>
-              <span className="command-palette-action-hint">Enter</span>
+              <span className="command-palette-action-hint">{t('enter')}</span>
             </button>
           ))}
         </div>
@@ -126,7 +128,7 @@ const ConnectionSearchPalette = ({
         masterKey={masterKey}
         secureStorage={secureStorage}
         iconTheme={iconTheme}
-        emptyLabel="Buscar acciones, conexiones, hosts o secretos"
+        emptyLabel={t('searchPlaceholder')}
         autoFocus
         onRequestClose={onClose}
       />

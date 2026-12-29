@@ -3,6 +3,7 @@
  * Sin colores: todo se expresa como tonos semánticos success|warning|danger|info|accent|muted.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { translateOr } from '../../../../i18n/translate';
 
 /** Añade https:// si falta el esquema. */
 export const normalizeUrl = (value) => {
@@ -75,7 +76,7 @@ export function useNotice(duration = 2400) {
     if (timer.current) clearTimeout(timer.current);
     setNotice({
       tone: ok ? 'success' : 'danger',
-      text: ok ? okText : (failText || 'No se pudo completar la acción')
+      text: ok ? okText : (failText || translateOr('tools.kit.actionFailed', 'No se pudo completar la acción'))
     });
     timer.current = setTimeout(() => setNotice(null), duration);
   }, [duration]);
@@ -83,7 +84,7 @@ export function useNotice(duration = 2400) {
   return { notice, notify, clear };
 }
 
-const CANCELLED = /operaci[oó]n cancelada/i;
+const CANCELLED = /operaci[oó]n cancelada|operation cancell?ed/i;
 
 /**
  * Exporta un informe HTML a PDF mediante el canal existente `network-tools:save-report-pdf`.
@@ -91,13 +92,13 @@ const CANCELLED = /operaci[oó]n cancelada/i;
  */
 export async function exportPdfReport({ html, suggestedName, title }) {
   const ipc = window?.electron?.ipcRenderer;
-  if (!ipc) return { ok: false, error: 'IPC no disponible' };
+  if (!ipc) return { ok: false, error: translateOr('tools.kit.ipcShort', 'IPC no disponible') };
   try {
     const res = await ipc.invoke('network-tools:save-report-pdf', { html, suggestedName, title });
     if (res?.success) return { ok: true };
-    if (res?.error && CANCELLED.test(res.error)) return { ok: false, cancelled: true };
-    return { ok: false, error: res?.error || 'No se pudo exportar PDF' };
+    if (res?.cancelled || (res?.error && CANCELLED.test(res.error))) return { ok: false, cancelled: true };
+    return { ok: false, error: res?.error || translateOr('tools.kit.pdfFailed', 'No se pudo exportar PDF') };
   } catch (err) {
-    return { ok: false, error: err?.message || 'No se pudo exportar PDF' };
+    return { ok: false, error: err?.message || translateOr('tools.kit.pdfFailed', 'No se pudo exportar PDF') };
   }
 }

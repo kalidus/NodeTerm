@@ -99,6 +99,7 @@ const PasswordManagerSidebar = ({
   // Hook de internacionalización
   const { t } = useTranslation('dialogs');
   const { t: tCommon } = useTranslation('common');
+  const { t: tVault } = useTranslation('vault');
   const iconColorTick = useIconColorTick();
   void iconColorTick;
   const sessionIcons = getTintedSessionActionIcons(sessionActionIconThemes, sessionActionIconTheme || 'modern');
@@ -393,7 +394,7 @@ const PasswordManagerSidebar = ({
           } else {
             const loaded = await loadVaultDomainTree('passwords', targetVaultId, masterKey, secureStorage);
             if (loaded.locked) {
-              throw new Error('El vault destino de passwords está bloqueado');
+              throw new Error(tVault('toast.destLocked'));
             }
             baseNodes = loaded.nodes || [];
           }
@@ -409,7 +410,7 @@ const PasswordManagerSidebar = ({
             secureStorage
           );
           if (!saved.ok) {
-            throw new Error(saved.reason || 'No se pudo guardar passwords en el vault');
+            throw new Error(saved.reason || tVault('toast.saveFailed'));
           }
           window.dispatchEvent(new CustomEvent('passwords-storage-updated'));
         } else {
@@ -418,18 +419,18 @@ const PasswordManagerSidebar = ({
             targetFolderKey: 'ROOT'
           });
           if (!inserted.inserted) {
-            throw new Error('No se pudo insertar passwords en el vault seleccionado');
+            throw new Error(tVault('toast.insertFailed'));
           }
           setPasswordNodes(inserted.tree);
         }
 
-        showToast && showToast({ severity: 'success', summary: 'Importado', detail: 'Passwords importados correctamente', life: 3000 });
+        showToast && showToast({ severity: 'success', summary: tVault('toast.imported'), detail: tVault('toast.importedDetail'), life: 3000 });
       } catch (err) {
         console.error('Error aplicando importación de passwords:', err);
         showToast && showToast({
           severity: 'error',
-          summary: 'Error',
-          detail: err?.message || 'No se pudo aplicar la importación',
+          summary: tCommon('messages.error'),
+          detail: err?.message || tVault('toast.importFailed'),
           life: 4000
         });
       }
@@ -475,11 +476,11 @@ const PasswordManagerSidebar = ({
         if (!silent) {
           showToast && showToast({
             severity: 'success',
-            summary: 'Sincronizado',
+            summary: tVault('toast.synced'),
             detail:
               count != null
-                ? `${count} password(s) descargado(s) desde Nextcloud`
-                : 'Contraseñas actualizadas desde la nube',
+                ? tVault('toast.downloadedCount', { count })
+                : tVault('toast.syncedDetail'),
             life: 3000
           });
         }
@@ -487,8 +488,8 @@ const PasswordManagerSidebar = ({
         console.error('Error recargando passwords sincronizados:', err);
         showToast && showToast({
           severity: 'error',
-          summary: 'Error',
-          detail: 'No se pudieron cargar los passwords sincronizados',
+          summary: tCommon('messages.error'),
+          detail: tVault('toast.syncLoadFailed'),
           life: 4000
         });
       }
@@ -567,7 +568,7 @@ const PasswordManagerSidebar = ({
 
   const createNewFolder = () => {
     if (!folderName.trim()) {
-      showToast && showToast({ severity: 'error', summary: 'Error', detail: 'El nombre de carpeta no puede estar vacío', life: 3000 });
+      showToast && showToast({ severity: 'error', summary: tCommon('messages.error'), detail: tVault('toast.folderNameEmpty'), life: 3000 });
       return;
     }
     
@@ -597,8 +598,8 @@ const PasswordManagerSidebar = ({
       
       showToast && showToast({ 
         severity: 'success', 
-        summary: 'Actualizado', 
-        detail: `Carpeta "${folderName}" actualizada`, 
+        summary: tVault('toast.updated'), 
+        detail: tVault('toast.folderUpdated', { name: folderName }), 
         life: 3000 
       });
     } else {
@@ -642,8 +643,8 @@ const PasswordManagerSidebar = ({
       
       showToast && showToast({ 
         severity: 'success', 
-        summary: 'Creado', 
-        detail: `Carpeta "${folderName}" creada`, 
+        summary: tVault('toast.created'), 
+        detail: tVault('toast.folderCreated', { name: folderName }), 
         life: 3000 
       });
     }
@@ -752,8 +753,8 @@ const PasswordManagerSidebar = ({
     if (!formData.title.trim()) {
       showToast && showToast({
         severity: 'error',
-        summary: 'Error',
-        detail: 'El título es obligatorio',
+        summary: tCommon('messages.error'),
+        detail: tVault('toast.titleRequired'),
         life: 3000
       });
       return;
@@ -799,13 +800,13 @@ const PasswordManagerSidebar = ({
         content: ''
       });
 
-      const typeLabel = selectedSecretType === 'password' ? 'Contraseña' : 
-                        selectedSecretType === 'crypto_wallet' ? 'Billetera' :
-                        selectedSecretType === 'api_key' ? 'API Key' : 'Nota';
+      const typeLabel = selectedSecretType === 'password' ? tVault('types.password') : 
+                        selectedSecretType === 'crypto_wallet' ? tVault('types.wallet') :
+                        selectedSecretType === 'api_key' ? tVault('types.apiKey') : tVault('types.note');
       showToast && showToast({
         severity: 'success',
-        summary: 'Actualizado',
-        detail: `${typeLabel} "${formData.title}" actualizado`,
+        summary: tVault('toast.updated'),
+        detail: tVault('toast.secretUpdated', { type: typeLabel, name: formData.title }),
         life: 3000
       });
     } else {
@@ -837,13 +838,13 @@ const PasswordManagerSidebar = ({
       }
       setPasswordNodes(passwordNodesCopy);
 
-      const typeLabel = selectedSecretType === 'password' ? 'Contraseña' : 
-                        selectedSecretType === 'crypto_wallet' ? 'Billetera' :
-                        selectedSecretType === 'api_key' ? 'API Key' : 'Nota';
+      const typeLabel = selectedSecretType === 'password' ? tVault('types.password') : 
+                        selectedSecretType === 'crypto_wallet' ? tVault('types.wallet') :
+                        selectedSecretType === 'api_key' ? tVault('types.apiKey') : tVault('types.note');
       showToast && showToast({
         severity: 'success',
-        summary: 'Creado',
-        detail: `${typeLabel} "${formData.title}" creado`,
+        summary: tVault('toast.created'),
+        detail: tVault('toast.secretCreated', { type: typeLabel, name: formData.title }),
         life: 3000
       });
     }
@@ -868,7 +869,7 @@ const PasswordManagerSidebar = ({
     if (!item || !item.nodeData) return;
     setPasswordNodes(prev => [item.nodeData, ...prev]);
     setTrashedPasswords(prev => prev.filter(i => i.id !== trashId));
-    showToast && showToast({ severity: 'success', summary: 'Restaurado', detail: `"${item.label}" restaurado`, life: 3000 });
+    showToast && showToast({ severity: 'success', summary: tVault('toast.restored'), detail: tVault('toast.restoredDetail', { name: item.label }), life: 3000 });
   }, [trashedPasswords, setPasswordNodes, showToast]);
 
   const executePasswordTrashConfirm = useCallback(() => {
@@ -906,14 +907,14 @@ const PasswordManagerSidebar = ({
     const trashItem = {
       id: `ptrash_${Date.now()}_${Math.random().toString(36).slice(2)}`,
       key: password.key,
-      label: password.label || password.title || 'Sin nombre',
+      label: password.label || password.title || tVault('defaults.unnamed'),
       deletedAt: new Date().toISOString(),
       nodeData: deletedNode,
     };
     setTrashedPasswords(prev => [trashItem, ...prev]);
     connectionStore.removeFavoritesForTreeNode(deletedNode);
 
-    showToast && showToast({ severity: 'success', summary: 'Movido a la papelera', detail: `"${trashItem.label}" movido a la papelera`, life: 3000 });
+    showToast && showToast({ severity: 'success', summary: tVault('toast.movedToTrash'), detail: tVault('toast.movedToTrashDetail', { name: trashItem.label }), life: 3000 });
   };
 
 
@@ -1007,7 +1008,7 @@ const PasswordManagerSidebar = ({
         if (totalChildren > currentLimit) {
           processedChildren.push({
             key: `${node.key}-show-more`,
-            label: `Mostrar más (${currentLimit} de ${totalChildren})...`,
+            label: tVault('menu.showMore', { current: currentLimit, total: totalChildren }),
             icon: 'pi pi-plus',
             data: { isShowMoreBtn: true, parentKey: node.key, targetLimit: currentLimit + 100 },
             droppable: false,
@@ -1065,8 +1066,8 @@ const PasswordManagerSidebar = ({
     if (isVaultRoot(dragNode)) {
       showToast && showToast({
         severity: 'warn',
-        summary: 'Operación no permitida',
-        detail: 'No se puede mover la carpeta raíz de un vault.',
+        summary: tVault('toast.notAllowed'),
+        detail: tVault('toast.cannotMoveRoot'),
         life: 2500
       });
       return;
@@ -1082,8 +1083,8 @@ const PasswordManagerSidebar = ({
       ) {
         showToast && showToast({
           severity: 'warn',
-          summary: 'Vault bloqueado',
-          detail: 'Desbloquea el vault destino antes de mover secretos.',
+          summary: tVault('toast.vaultLocked'),
+          detail: tVault('toast.unlockToMove'),
           life: 3000
         });
         return;
@@ -1111,14 +1112,14 @@ const PasswordManagerSidebar = ({
     });
 
     if (didMove) {
-      const movedLabel = dragNode.label || 'Elemento';
+      const movedLabel = dragNode.label || tVault('toast.unnamedItem');
       const dropLabel = dropNode?.label;
       showToast && showToast({
         severity: 'success',
-        summary: 'Movido',
+        summary: tVault('toast.moved'),
         detail: dropLabel
-          ? `"${movedLabel}" movido a "${dropLabel}"`
-          : `"${movedLabel}" reorganizado`,
+          ? tVault('toast.movedTo', { name: movedLabel, folder: dropLabel })
+          : tVault('toast.reorganized', { name: movedLabel }),
         life: 3000
       });
     }
@@ -1341,16 +1342,16 @@ const PasswordManagerSidebar = ({
       }
       showToast && showToast({
         severity: 'success',
-        summary: 'Copiado',
-        detail: `${type} copiado al portapapeles`,
+        summary: tVault('toast.copied'),
+        detail: tVault('toast.copiedDetail', { type }),
         life: 2000
       });
     } catch (err) {
       console.error('Error copying to clipboard:', err);
       showToast && showToast({
         severity: 'error',
-        summary: 'Error',
-        detail: 'No se pudo copiar al portapapeles',
+        summary: tCommon('messages.error'),
+        detail: tVault('toast.copyFailed'),
         life: 3000
       });
     }
@@ -1366,16 +1367,16 @@ const PasswordManagerSidebar = ({
       } else {
         showToast && showToast({
           severity: 'warn',
-          summary: 'No disponible',
-          detail: 'No se pudo abrir la URL en el navegador del sistema',
+          summary: tVault('toast.unavailable'),
+          detail: tVault('toast.openUrlFailed'),
           life: 3000
         });
       }
     } else {
       showToast && showToast({
         severity: 'warn',
-        summary: 'URL inválida',
-        detail: 'La URL no es válida o no está configurada',
+        summary: tVault('toast.invalidUrl'),
+        detail: tVault('toast.invalidUrlDetail'),
         life: 3000
       });
     }
@@ -1413,18 +1414,18 @@ const PasswordManagerSidebar = ({
 
       showToast && showToast({
         severity: 'success',
-        summary: 'Eliminado',
-        detail: `Carpeta "${folder.label}" eliminada`,
+        summary: tVault('toast.deleted'),
+        detail: tVault('toast.folderDeleted', { name: folder.label }),
         life: 3000
       });
     };
 
     appConfirm({
-      message: `¿Estás seguro de que deseas eliminar la carpeta "${folder.label}" y todo su contenido?`,
-      header: 'Confirmar eliminación',
+      message: tVault('toast.deleteFolderConfirm', { name: folder.label }),
+      header: tVault('toast.confirmDelete'),
       severity: 'danger',
-      acceptLabel: 'Eliminar',
-      rejectLabel: 'Cancelar',
+      acceptLabel: tCommon('buttons.delete'),
+      rejectLabel: tCommon('buttons.cancel'),
       accept: executeDelete
     });
   };
@@ -1444,11 +1445,11 @@ const PasswordManagerSidebar = ({
       
       const menuItems = [
         {
-          label: 'Nuevo Secreto',
+          label: tVault('menu.newSecret'),
           icon: 'pi pi-plus',
           items: [
             {
-              label: 'Nueva Contraseña',
+              label: tVault('menu.newPassword'),
               icon: 'pi pi-lock',
               command: () => {
                 resetForm();
@@ -1458,7 +1459,7 @@ const PasswordManagerSidebar = ({
               }
             },
             {
-              label: 'Nueva Billetera Crypto',
+              label: tVault('menu.newWallet'),
               icon: 'pi pi-wallet',
               command: () => {
                 resetForm();
@@ -1468,7 +1469,7 @@ const PasswordManagerSidebar = ({
               }
             },
             {
-              label: 'Nueva API Key',
+              label: tVault('menu.newApiKey'),
               icon: 'pi pi-key',
               command: () => {
                 resetForm();
@@ -1478,7 +1479,7 @@ const PasswordManagerSidebar = ({
               }
             },
             {
-              label: 'Nueva Nota Segura',
+              label: tVault('menu.newSecureNote'),
               icon: 'pi pi-file-edit',
               command: () => {
                 resetForm();
@@ -1490,7 +1491,7 @@ const PasswordManagerSidebar = ({
           ]
         },
         {
-          label: 'Nueva Carpeta',
+          label: tVault('menu.newFolder'),
           icon: 'pi pi-folder-plus',
           command: () => {
             setFolderName('');
@@ -1527,7 +1528,7 @@ const PasswordManagerSidebar = ({
     if (isSecret) {
       const menuItems = [
         {
-          label: 'Ver detalles',
+          label: tVault('menu.viewDetails'),
           icon: 'pi pi-eye',
           command: () => {
             dispatchPasswordTab(node, 'permanent');
@@ -1543,8 +1544,8 @@ const PasswordManagerSidebar = ({
           if (!url) {
             showToast && showToast({
               severity: 'warn',
-              summary: 'Sin URL',
-              detail: 'Este password no tiene URL configurada',
+              summary: tVault('toast.noUrl'),
+              detail: tVault('toast.noUrlDetail'),
               life: 2000
             });
             return;
@@ -1555,10 +1556,10 @@ const PasswordManagerSidebar = ({
           if (hasPass || hasUser) {
             showToast && showToast({
               severity: 'info',
-              summary: 'Auto-completado seguro',
+              summary: tVault('toast.autofill'),
               detail: hasPass
-                ? `Abriendo ${displayName}... Contraseña copiada al portapapeles (se borrará en 30s).`
-                : `Abriendo ${displayName}... Usuario copiado al portapapeles (se borrará en 30s).`,
+                ? tVault('toast.openingPasswordCopied', { name: displayName })
+                : tVault('toast.openingUserCopied', { name: displayName }),
               life: 5000
             });
           }
@@ -1575,45 +1576,45 @@ const PasswordManagerSidebar = ({
 
         menuItems.push(
           {
-            label: 'Copiar usuario',
+            label: tVault('menu.copyUser'),
             icon: 'pi pi-user',
             command: () => {
               const username = node.data?.username || '';
               if (username) {
-                handleCopyToClipboard(username, 'Usuario');
+                handleCopyToClipboard(username, tVault('details.user'));
               } else {
                 showToast && showToast({
                   severity: 'warn',
-                  summary: 'Sin usuario',
-                  detail: 'Este password no tiene usuario configurado',
+                  summary: tVault('toast.noUser'),
+                  detail: tVault('toast.noUserDetail'),
                   life: 2000
                 });
               }
             }
           },
           {
-            label: 'Copiar contraseña',
+            label: tVault('menu.copyPassword'),
             icon: 'pi pi-key',
             command: () => {
               const password = node.data?.password || '';
               if (password) {
-                handleCopyToClipboard(password, 'Password');
+                handleCopyToClipboard(password, tVault('details.password'));
               } else {
                 showToast && showToast({
                   severity: 'warn',
-                  summary: 'Sin contraseña',
-                  detail: 'Este password no tiene contraseña configurada',
+                  summary: tVault('toast.noPassword'),
+                  detail: tVault('toast.noPasswordDetail'),
                   life: 2000
                 });
               }
             }
           },
           {
-            label: 'URL(s)',
+            label: tVault('menu.urls'),
             icon: 'pi pi-globe',
             items: [
               {
-                label: 'Abrir en Navegador Integrado (Autocompletar)',
+                label: tVault('menu.openIntegrated'),
                 icon: 'pi pi-desktop',
                 command: () => {
                   const url = node.data?.url || '';
@@ -1630,15 +1631,15 @@ const PasswordManagerSidebar = ({
                   } else {
                     showToast && showToast({
                       severity: 'warn',
-                      summary: 'Sin URL',
-                      detail: 'Este password no tiene URL configurada',
+                      summary: tVault('toast.noUrl'),
+                      detail: tVault('toast.noUrlDetail'),
                       life: 2000
                     });
                   }
                 }
               },
               {
-                label: 'Copiar URL',
+                label: tVault('menu.copyUrl'),
                 icon: 'pi pi-copy',
                 command: () => {
                   const url = node.data?.url || '';
@@ -1647,8 +1648,8 @@ const PasswordManagerSidebar = ({
                   } else {
                     showToast && showToast({
                       severity: 'warn',
-                      summary: 'Sin URL',
-                      detail: 'Este password no tiene URL configurada',
+                      summary: tVault('toast.noUrl'),
+                      detail: tVault('toast.noUrlDetail'),
                       life: 2000
                     });
                   }
@@ -1656,32 +1657,32 @@ const PasswordManagerSidebar = ({
               },
               { separator: true },
               {
-                label: 'Abrir con Google Chrome',
+                label: tVault('menu.openChrome'),
                 icon: 'pi pi-external-link',
                 command: () => handleOpenExternalBrowser('chrome', 'Chrome', false)
               },
               {
-                label: 'Abrir con Google Chrome (Incógnito)',
+                label: tVault('menu.openChromeIncognito'),
                 icon: 'pi pi-eye-slash',
-                command: () => handleOpenExternalBrowser('chrome', 'Chrome (Incógnito)', true)
+                command: () => handleOpenExternalBrowser('chrome', tVault('menu.openChromeIncognito'), true)
               },
               {
-                label: 'Abrir con Firefox',
+                label: tVault('menu.openFirefox'),
                 icon: 'pi pi-external-link',
                 command: () => handleOpenExternalBrowser('firefox', 'Firefox', false)
               },
               {
-                label: 'Abrir con Firefox (Privado)',
+                label: tVault('menu.openFirefoxPrivate'),
                 icon: 'pi pi-eye-slash',
-                command: () => handleOpenExternalBrowser('firefox', 'Firefox (Privado)', true)
+                command: () => handleOpenExternalBrowser('firefox', tVault('menu.openFirefoxPrivate'), true)
               },
               {
-                label: 'Abrir con Microsoft Edge',
+                label: tVault('menu.openEdge'),
                 icon: 'pi pi-external-link',
                 command: () => handleOpenExternalBrowser('edge', 'Edge', false)
               },
               {
-                label: 'Abrir con Microsoft Edge (InPrivate)',
+                label: tVault('menu.openEdgeInPrivate'),
                 icon: 'pi pi-eye-slash',
                 command: () => handleOpenExternalBrowser('edge', 'Edge (InPrivate)', true)
               }
@@ -1691,26 +1692,26 @@ const PasswordManagerSidebar = ({
       } else if (secretType === 'crypto_wallet') {
         if (node.data?.address) {
           menuItems.push({
-            label: 'Copiar dirección',
+            label: tVault('menu.copyAddress'),
             icon: 'pi pi-copy',
             command: () => {
-              handleCopyToClipboard(node.data.address, 'Dirección');
+              handleCopyToClipboard(node.data.address, tVault('details.address'));
             }
           });
         }
         if (node.data?.seedPhrase) {
           menuItems.push({
-            label: 'Copiar seed phrase',
+            label: tVault('menu.copySeed'),
             icon: 'pi pi-lock',
             command: () => {
-              handleCopyToClipboard(node.data.seedPhrase, 'Seed Phrase');
+              handleCopyToClipboard(node.data.seedPhrase, tVault('details.seedPhrase'));
             }
           });
         }
       } else if (secretType === 'api_key') {
         if (node.data?.apiKey) {
           menuItems.push({
-            label: 'Copiar API Key',
+            label: tVault('menu.copyApiKey'),
             icon: 'pi pi-key',
             command: () => {
               handleCopyToClipboard(node.data.apiKey, 'API Key');
@@ -1719,7 +1720,7 @@ const PasswordManagerSidebar = ({
         }
         if (node.data?.endpoint) {
           menuItems.push({
-            label: 'Abrir endpoint',
+            label: tVault('menu.openEndpoint'),
             icon: 'pi pi-external-link',
             command: () => {
               handleOpenUrl(node.data.endpoint);
@@ -1740,28 +1741,28 @@ const PasswordManagerSidebar = ({
       // Opciones comunes
       menuItems.push(
         {
-          label: isFav ? 'Quitar de favoritos' : 'Añadir a favoritos',
+          label: isFav ? tVault('menu.removeFavorite') : tVault('menu.addFavorite'),
           icon: isFav ? 'pi pi-star-fill' : 'pi pi-star',
           command: () => {
             connectionStore.toggleFavorite(secretConnection);
             showToast && showToast({
               severity: 'success',
-              summary: isFav ? 'Quitado de favoritos' : 'Añadido a favoritos',
-              detail: `"${node.label}" ${isFav ? 'quitado de' : 'añadido a'} favoritos`,
+              summary: isFav ? tVault('toast.removedFavorite') : tVault('toast.addedFavorite'),
+              detail: tVault(isFav ? 'toast.removedFavoriteDetail' : 'toast.addedFavoriteDetail', { name: node.label }),
               life: 3000
             });
           }
         },
         { separator: true },
         {
-          label: 'Editar',
+          label: tVault('menu.edit'),
           icon: 'pi pi-pencil',
           command: () => {
             handleEditPassword(node);
           }
         },
         {
-          label: 'Eliminar',
+          label: tVault('menu.delete'),
           icon: 'pi pi-trash',
           command: () => {
             handleDeletePassword(node);
@@ -1784,24 +1785,24 @@ const PasswordManagerSidebar = ({
       const folderIsFav = folderFav ? connectionStore.isFavorite(folderFav) : false;
       const menuItems = [
         ...(folderFav ? [{
-          label: folderIsFav ? 'Quitar de favoritos' : 'Añadir a favoritos',
+          label: folderIsFav ? tVault('menu.removeFavorite') : tVault('menu.addFavorite'),
           icon: folderIsFav ? 'pi pi-star-fill' : 'pi pi-star',
           command: () => {
             connectionStore.toggleFavorite(folderFav);
             showToast && showToast({
               severity: 'success',
-              summary: folderIsFav ? 'Quitado de favoritos' : 'Añadido a favoritos',
-              detail: `"${node.label}" ${folderIsFav ? 'quitado de' : 'añadido a'} favoritos`,
+              summary: folderIsFav ? tVault('toast.removedFavorite') : tVault('toast.addedFavorite'),
+              detail: tVault(folderIsFav ? 'toast.removedFavoriteDetail' : 'toast.addedFavoriteDetail', { name: node.label }),
               life: 3000
             });
           }
         }, { separator: true }] : []),
         {
-          label: 'Nuevo Secreto',
+          label: tVault('menu.newSecret'),
           icon: 'pi pi-plus',
           items: [
             {
-              label: 'Nueva Contraseña',
+              label: tVault('menu.newPassword'),
               icon: 'pi pi-lock',
               command: () => {
                 resetForm();
@@ -1811,7 +1812,7 @@ const PasswordManagerSidebar = ({
               }
             },
             {
-              label: 'Nueva Billetera Crypto',
+              label: tVault('menu.newWallet'),
               icon: 'pi pi-wallet',
               command: () => {
                 resetForm();
@@ -1821,7 +1822,7 @@ const PasswordManagerSidebar = ({
               }
             },
             {
-              label: 'Nueva API Key',
+              label: tVault('menu.newApiKey'),
               icon: 'pi pi-key',
               command: () => {
                 resetForm();
@@ -1831,7 +1832,7 @@ const PasswordManagerSidebar = ({
               }
             },
             {
-              label: 'Nueva Nota Segura',
+              label: tVault('menu.newSecureNote'),
               icon: 'pi pi-file-edit',
               command: () => {
                 resetForm();
@@ -1843,7 +1844,7 @@ const PasswordManagerSidebar = ({
           ]
         },
         {
-          label: 'Nueva Carpeta',
+          label: tVault('menu.newFolder'),
           icon: 'pi pi-folder-plus',
           command: () => {
             setParentNodeKey(node.key);
@@ -1852,14 +1853,14 @@ const PasswordManagerSidebar = ({
         },
         { separator: true },
         {
-          label: 'Editar Carpeta',
+          label: tVault('menu.editFolder'),
           icon: 'pi pi-pencil',
           command: () => {
             handleEditFolder(node);
           }
         },
         {
-          label: 'Eliminar Carpeta',
+          label: tVault('menu.deleteFolder'),
           icon: 'pi pi-trash',
           command: () => {
             handleDeleteFolder(node);
@@ -2221,17 +2222,17 @@ const PasswordManagerSidebar = ({
               compact
               surface="sidebar"
               icon="Search"
-              title="Sin resultados"
-              description={`Ningún secreto coincide con «${String(sidebarFilter).trim()}».`}
+              title={tVault('empty.noResults')}
+              description={tVault('empty.noMatch', { query: String(sidebarFilter).trim() })}
             />
           ) : (
             <EmptyState
               compact
               surface="sidebar"
               icon="KeyRound"
-              title="Sin secretos guardados"
-              description="Guarda contraseñas, claves API, semillas o notas cifradas en tu bóveda."
-              actionLabel="Nuevo secreto"
+              title={tVault('empty.noSecrets')}
+              description={tVault('empty.noSecretsDetail')}
+              actionLabel={tVault('dialog.newSecret')}
               actionIcon="Plus"
               onAction={() => window.dispatchEvent(new CustomEvent('open-new-unified-connection-dialog', { detail: { initialCategory: 'secrets' } }))}
             />
@@ -2262,16 +2263,16 @@ const PasswordManagerSidebar = ({
                           >
                             <span>
                               <i className="pi pi-shield" style={{ marginRight: '6px' }} />
-                              Salud: {health.weak.length} débiles · {health.reused.length} reutilizadas
+                              {tVault('health.summary', { weak: health.weak.length, reused: health.reused.length })}
                             </span>
                             <i className={`pi ${showVaultHealth ? 'pi-chevron-up' : 'pi-chevron-down'}`} />
                           </button>
                           {showVaultHealth && (
                             <div style={{ padding: '4px 8px 6px', display: 'flex', flexDirection: 'column', gap: '3px', maxHeight: '140px', overflowY: 'auto' }}>
                               {[
-                                ...health.weak.map(n => ({ node: n, tag: 'Débil', color: '#ef4444' })),
-                                ...health.reused.map(n => ({ node: n, tag: 'Reutilizada', color: '#f59e0b' })),
-                                ...health.old.map(n => ({ node: n, tag: '>1 año', color: '#94a3b8' }))
+                                ...health.weak.map(n => ({ node: n, tag: tVault('health.weak'), color: '#ef4444' })),
+                                ...health.reused.map(n => ({ node: n, tag: tVault('health.reused'), color: '#f59e0b' })),
+                                ...health.old.map(n => ({ node: n, tag: tVault('health.old'), color: '#94a3b8' }))
                               ].slice(0, 12).map((item, idx) => (
                                 <button
                                   key={`${item.node.key}-${idx}`}
@@ -2363,10 +2364,10 @@ const PasswordManagerSidebar = ({
               selectedSecretType === 'crypto_wallet' ? 'pi pi-wallet' :
               selectedSecretType === 'api_key' ? 'pi pi-key' : 'pi pi-file-edit'
             }
-            title={`${editingPassword ? 'Editar ' : 'Nuevo '}${
-              selectedSecretType === 'password' ? 'contraseña' :
-              selectedSecretType === 'crypto_wallet' ? 'billetera crypto' :
-              selectedSecretType === 'api_key' ? 'clave de API' : 'nota segura'
+            title={`${editingPassword ? tVault('dialog.editPrefix') : tVault('dialog.newPrefix')}${
+              selectedSecretType === 'password' ? tVault('dialog.passwordLower') :
+              selectedSecretType === 'crypto_wallet' ? tVault('dialog.walletLower') :
+              selectedSecretType === 'api_key' ? tVault('dialog.apiLower') : tVault('dialog.noteLower')
             }`}
           />
         }
@@ -2402,9 +2403,9 @@ const PasswordManagerSidebar = ({
                 value={formData.title}
                 onChange={(e) => setFormData({ ...formData, title: e.target.value })}
                 placeholder={
-                  selectedSecretType === 'password' ? 'Ej: Gmail, Netflix...' :
-                  selectedSecretType === 'crypto_wallet' ? 'Ej: Mi Wallet Bitcoin' :
-                  selectedSecretType === 'api_key' ? 'Ej: API de OpenAI' : 'Ej: Notas importantes'
+                  selectedSecretType === 'password' ? tVault('placeholders.titlePassword') :
+                  selectedSecretType === 'crypto_wallet' ? tVault('placeholders.titleWallet') :
+                  selectedSecretType === 'api_key' ? tVault('placeholders.titleApi') : tVault('placeholders.titleNote')
                 }
                 className="w-full"
                 autoFocus
@@ -2470,13 +2471,13 @@ const PasswordManagerSidebar = ({
             {selectedSecretType === 'crypto_wallet' && (
               <>
                 <div className="field">
-                  <label htmlFor="network" style={{ display: 'block', marginBottom: '0.25rem', fontWeight: '500', fontSize: '0.8rem' }}>Red / Blockchain</label>
+                  <label htmlFor="network" style={{ display: 'block', marginBottom: '0.25rem', fontWeight: '500', fontSize: '0.8rem' }}>{tVault('dialog.network')}</label>
                   <Dropdown
                     id="network"
                     value={formData.network}
                     options={CRYPTO_NETWORK_OPTIONS}
                     onChange={(e) => setFormData({ ...formData, network: e.value })}
-                    placeholder="Selecciona una red"
+                    placeholder={tVault('placeholders.selectNetwork')}
                     className="w-full"
                     itemTemplate={(option) => (
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -2499,11 +2500,11 @@ const PasswordManagerSidebar = ({
                         }}></span>
                         <span>{option.label}</span>
                       </div>
-                    ) : 'Selecciona una red'}
+                    ) : tVault('placeholders.selectNetwork')}
                   />
                 </div>
                 <div className="field">
-                  <label htmlFor="address" style={{ display: 'block', marginBottom: '0.25rem', fontWeight: '500', fontSize: '0.8rem' }}>Dirección Pública</label>
+                  <label htmlFor="address" style={{ display: 'block', marginBottom: '0.25rem', fontWeight: '500', fontSize: '0.8rem' }}>{tVault('dialog.publicAddress')}</label>
                   <InputText
                     id="address"
                     value={formData.address}
@@ -2516,10 +2517,10 @@ const PasswordManagerSidebar = ({
                 <div className="field">
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
                     <label htmlFor="seedPhrase" style={{ display: 'block', marginBottom: '0.25rem', fontWeight: '500', fontSize: '0.8rem' }}>
-                      Seed Phrase
+                      {tVault('dialog.seedPhrase')}
                       {formData.seedPhrase && (
                         <span style={{ marginLeft: '8px', fontSize: '0.85em', color: 'var(--text-color-secondary)' }}>
-                          ({countWords(formData.seedPhrase)} palabras)
+                          {tVault('dialog.wordsCount', { count: countWords(formData.seedPhrase) })}
                         </span>
                       )}
                     </label>
@@ -2566,8 +2567,8 @@ const PasswordManagerSidebar = ({
                               await clipboardWriteText(formData.seedPhrase);
                               showToast && showToast({
                                 severity: 'success',
-                                summary: 'Copiado',
-                                detail: 'Seed phrase copiada al portapapeles',
+                                summary: tVault('toast.copied'),
+                                detail: tVault('toast.seedCopied'),
                                 life: 2000
                               });
                             } catch (err) {
@@ -2575,7 +2576,7 @@ const PasswordManagerSidebar = ({
                             }
                           }
                         }}
-                        tooltip="Copiar seed phrase completa"
+                        tooltip={tVault('dialog.copySeed')}
                         tooltipOptions={{ position: 'top' }}
                         disabled={!formData.seedPhrase}
                       />
@@ -2584,7 +2585,7 @@ const PasswordManagerSidebar = ({
                   
                   {/* Campo para pegar seed phrase completa */}
                   <InputTextarea
-                    placeholder="Pega aquí tu seed phrase completa para llenar automáticamente los campos..."
+                    placeholder={tVault('placeholders.seedPhrase')}
                     rows={2}
                     className="w-full"
                     style={{ fontFamily: 'monospace', marginBottom: '12px' }}
@@ -2646,8 +2647,8 @@ const PasswordManagerSidebar = ({
                                   await clipboardWriteText(word);
                                   showToast && showToast({
                                     severity: 'success',
-                                    summary: 'Copiado',
-                                    detail: `Palabra ${index + 1} copiada`,
+                                    summary: tVault('toast.copied'),
+                                    detail: tVault('toast.wordCopied', { index: index + 1 }),
                                     life: 1500
                                   });
                                 } catch (err) {
@@ -2655,7 +2656,7 @@ const PasswordManagerSidebar = ({
                                 }
                               }
                             }}
-                            tooltip={`Copiar palabra ${index + 1}`}
+                            tooltip={tVault('dialog.copyWord', { index: index + 1 })}
                             tooltipOptions={{ position: 'top' }}
                             disabled={!seedWords[index]}
                           />
@@ -2667,7 +2668,7 @@ const PasswordManagerSidebar = ({
                             newWords[index] = e.target.value;
                             setSeedWords(newWords);
                           }}
-                          placeholder={`Palabra ${index + 1}`}
+                          placeholder={tVault('dialog.wordN', { index: index + 1 })}
                           className="w-full"
                           style={{
                             fontFamily: 'monospace',
@@ -2682,14 +2683,14 @@ const PasswordManagerSidebar = ({
                             if (e.key === 'Enter' || e.key === 'Tab') {
                               if (index < seedWordsCount - 1) {
                                 e.preventDefault();
-                                const nextInput = document.querySelector(`input[placeholder="Palabra ${index + 2}"]`);
+                                const nextInput = document.querySelector(`input[placeholder="${tVault('dialog.wordN', { index: index + 2 })}"]`);
                                 if (nextInput) nextInput.focus();
                               }
                             }
                             // Navegar al campo anterior con Shift+Tab
                             if (e.key === 'Tab' && e.shiftKey && index > 0) {
                               e.preventDefault();
-                              const prevInput = document.querySelector(`input[placeholder="Palabra ${index}"]`);
+                              const prevInput = document.querySelector(`input[placeholder="${tVault('dialog.wordN', { index })}"]`);
                               if (prevInput) prevInput.focus();
                             }
                           }}
@@ -2713,37 +2714,37 @@ const PasswordManagerSidebar = ({
                     return (
                       <Message 
                         severity="success" 
-                        text="✓ Seed phrase válida" 
+                        text={tVault('dialog.seedValid')} 
                         style={{ marginTop: '8px', width: '100%' }}
                       />
                     );
                   })()}
                 </div>
                 <div className="field">
-                  <label htmlFor="passphrase" style={{ display: 'block', marginBottom: '0.25rem', fontWeight: '500', fontSize: '0.8rem' }}>Passphrase (25ta palabra, opcional)</label>
+                  <label htmlFor="passphrase" style={{ display: 'block', marginBottom: '0.25rem', fontWeight: '500', fontSize: '0.8rem' }}>{tVault('dialog.passphrase')}</label>
                   <InputText
                     id="passphrase"
                     value={formData.passphrase}
                     onChange={(e) => setFormData({ ...formData, passphrase: e.target.value })}
-                    placeholder="Palabra adicional de seguridad"
+                    placeholder={tVault('placeholders.extraWord')}
                     className="w-full"
                   />
                 </div>
                 <div className="field">
-                  <label htmlFor="privateKey" style={{ display: 'block', marginBottom: '0.25rem', fontWeight: '500', fontSize: '0.8rem' }}>Clave Privada (opcional)</label>
+                  <label htmlFor="privateKey" style={{ display: 'block', marginBottom: '0.25rem', fontWeight: '500', fontSize: '0.8rem' }}>{tVault('dialog.privateKey')}</label>
                   <InputText
                     id="privateKey"
                     type="password"
                     value={formData.privateKey}
                     onChange={(e) => setFormData({ ...formData, privateKey: e.target.value })}
-                    placeholder="Solo si no tienes seed phrase"
+                    placeholder={tVault('placeholders.noSeed')}
                     className="w-full"
                     style={{ fontFamily: 'monospace' }}
                   />
                 </div>
                 <Message 
                   severity="warn" 
-                  text="⚠️ NUNCA compartas tu seed phrase o clave privada con nadie" 
+                  text={tVault('dialog.neverShare')} 
                   style={{ marginBottom: '12px', width: '100%' }}
                 />
               </>
@@ -2753,45 +2754,45 @@ const PasswordManagerSidebar = ({
             {selectedSecretType === 'api_key' && (
               <>
                 <div className="field">
-                  <label htmlFor="serviceName" style={{ display: 'block', marginBottom: '0.25rem', fontWeight: '500', fontSize: '0.8rem' }}>Nombre del Servicio</label>
+                  <label htmlFor="serviceName" style={{ display: 'block', marginBottom: '0.25rem', fontWeight: '500', fontSize: '0.8rem' }}>{tVault('dialog.serviceName')}</label>
                   <InputText
                     id="serviceName"
                     value={formData.serviceName}
                     onChange={(e) => setFormData({ ...formData, serviceName: e.target.value })}
-                    placeholder="Ej: OpenAI, AWS, Stripe..."
+                    placeholder={tVault('placeholders.apiName')}
                     className="w-full"
                   />
                 </div>
                 <div className="field">
-                  <label htmlFor="apiKey" style={{ display: 'block', marginBottom: '0.25rem', fontWeight: '500', fontSize: '0.8rem' }}>API Key / Token</label>
+                  <label htmlFor="apiKey" style={{ display: 'block', marginBottom: '0.25rem', fontWeight: '500', fontSize: '0.8rem' }}>{tVault('dialog.apiKeyToken')}</label>
                   <InputText
                     id="apiKey"
                     value={formData.apiKey}
                     onChange={(e) => setFormData({ ...formData, apiKey: e.target.value })}
-                    placeholder="sk-... / api_..."
+                    placeholder={tVault('placeholders.apiKey')}
                     className="w-full"
                     style={{ fontFamily: 'monospace' }}
                   />
                 </div>
                 <div className="field">
-                  <label htmlFor="apiSecret" style={{ display: 'block', marginBottom: '0.25rem', fontWeight: '500', fontSize: '0.8rem' }}>API Secret (opcional)</label>
+                  <label htmlFor="apiSecret" style={{ display: 'block', marginBottom: '0.25rem', fontWeight: '500', fontSize: '0.8rem' }}>{tVault('dialog.apiSecret')}</label>
                   <InputText
                     id="apiSecret"
                     type="password"
                     value={formData.apiSecret}
                     onChange={(e) => setFormData({ ...formData, apiSecret: e.target.value })}
-                    placeholder="Secret key si aplica"
+                    placeholder={tVault('placeholders.secretKey')}
                     className="w-full"
                     style={{ fontFamily: 'monospace' }}
                   />
                 </div>
                 <div className="field">
-                  <label htmlFor="endpoint" style={{ display: 'block', marginBottom: '0.25rem', fontWeight: '500', fontSize: '0.8rem' }}>Endpoint / URL Base (opcional)</label>
+                  <label htmlFor="endpoint" style={{ display: 'block', marginBottom: '0.25rem', fontWeight: '500', fontSize: '0.8rem' }}>{tVault('dialog.endpoint')}</label>
                   <InputText
                     id="endpoint"
                     value={formData.endpoint}
                     onChange={(e) => setFormData({ ...formData, endpoint: e.target.value })}
-                    placeholder="https://api.ejemplo.com/v1"
+                    placeholder={tVault('placeholders.apiUrl')}
                     className="w-full"
                   />
                 </div>
@@ -2801,12 +2802,12 @@ const PasswordManagerSidebar = ({
             {/* Campos para SECURE NOTE */}
             {selectedSecretType === 'secure_note' && (
               <div className="field">
-                <label htmlFor="noteContent" style={{ display: 'block', marginBottom: '0.25rem', fontWeight: '500', fontSize: '0.8rem' }}>Contenido de la Nota</label>
+                <label htmlFor="noteContent" style={{ display: 'block', marginBottom: '0.25rem', fontWeight: '500', fontSize: '0.8rem' }}>{tVault('dialog.noteContent')}</label>
                 <InputTextarea
                   id="noteContent"
                   value={formData.noteContent}
                   onChange={(e) => setFormData({ ...formData, noteContent: e.target.value })}
-                  placeholder="Escribe aquí tu nota segura..."
+                  placeholder={tVault('placeholders.secureNote')}
                   rows={8}
                   className="w-full"
                 />
@@ -2863,7 +2864,7 @@ const PasswordManagerSidebar = ({
       <button
         id="pwd-trash-btn"
         onClick={() => setShowPwdTrashModal(true)}
-        title={`Papelera (${trashedPasswords.length})`}
+        title={tVault('trash.title', { count: trashedPasswords.length })}
         style={{
           position: 'absolute',
           bottom: isDetailsPanelVisible && detailsCollapsed ? '44px' : '12px',
@@ -2907,9 +2908,9 @@ const PasswordManagerSidebar = ({
             <div className="app-dialog-header">
               <span className="app-dialog-header-icon" aria-hidden="true"><i className="pi pi-trash" /></span>
               <div className="app-dialog-header-text">
-                <span className="app-dialog-header-title">Papelera de contraseñas</span>
+                <span className="app-dialog-header-title">{tVault('trash.passwordsTitle')}</span>
                 <span className="app-dialog-header-subtitle">
-                  {trashedPasswords.length === 0 ? 'Vacía' : `${trashedPasswords.length} elemento${trashedPasswords.length !== 1 ? 's' : ''} • Se pueden restaurar`}
+                  {trashedPasswords.length === 0 ? tVault('trash.empty') : tVault(trashedPasswords.length === 1 ? 'trash.countRestorable' : 'trash.countRestorablePlural', { count: trashedPasswords.length })}
                 </span>
               </div>
             </div>
@@ -2922,18 +2923,18 @@ const PasswordManagerSidebar = ({
             <div style={{ padding: '12px 16px', background: 'rgba(239,68,68,0.12)', borderBottom: '1px solid rgba(239,68,68,0.25)', display: 'flex', alignItems: 'center', gap: '10px' }}>
               <i className="pi pi-exclamation-triangle" style={{ color: '#f87171', fontSize: '14px', flexShrink: 0 }} />
               <span style={{ flex: 1, fontSize: '12px', color: '#fca5a5', lineHeight: 1.4 }}>
-                {pwdTrashConfirm.type === 'empty' ? '¿Vaciar toda la papelera? No se puede deshacer.' : `¿Eliminar permanentemente «${pwdTrashConfirm.label}»?`}
+                {pwdTrashConfirm.type === 'empty' ? tVault('trash.emptyConfirm') : tVault('trash.deleteConfirm', { name: pwdTrashConfirm.label })}
               </span>
-              <button onClick={executePasswordTrashConfirm} style={{ background: '#ef4444', border: 'none', color: '#fff', borderRadius: '7px', padding: '5px 12px', fontSize: '11px', cursor: 'pointer', fontWeight: 700, flexShrink: 0 }}>Confirmar</button>
-              <button onClick={() => setPwdTrashConfirm(null)} style={{ background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.1)', color: '#94a3b8', borderRadius: '7px', padding: '5px 10px', fontSize: '11px', cursor: 'pointer', flexShrink: 0 }}>Cancelar</button>
+              <button onClick={executePasswordTrashConfirm} style={{ background: '#ef4444', border: 'none', color: '#fff', borderRadius: '7px', padding: '5px 12px', fontSize: '11px', cursor: 'pointer', fontWeight: 700, flexShrink: 0 }}>{tCommon('buttons.confirm')}</button>
+              <button onClick={() => setPwdTrashConfirm(null)} style={{ background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.1)', color: '#94a3b8', borderRadius: '7px', padding: '5px 10px', fontSize: '11px', cursor: 'pointer', flexShrink: 0 }}>{tCommon('buttons.cancel')}</button>
             </div>
           )}
           {/* Toolbar */}
           {trashedPasswords.length > 0 && (
             <div style={{ padding: '10px 16px', borderBottom: '1px solid rgba(255,255,255,0.05)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'rgba(0,0,0,0.15)' }}>
-              <span style={{ fontSize: '11px', color: '#475569' }}>Haz clic en «Restaurar» para recuperar</span>
+              <span style={{ fontSize: '11px', color: '#475569' }}>{tVault('trash.restoreHint')}</span>
               <button onClick={() => setPwdTrashConfirm({ type: 'empty' })} style={{ background: 'rgba(239,68,68,0.12)', border: '1px solid rgba(239,68,68,0.25)', color: '#f87171', borderRadius: '7px', padding: '5px 12px', fontSize: '11px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '5px', fontWeight: 600 }}>
-                <i className="pi pi-trash" style={{ fontSize: '10px' }} /> Vaciar todo
+                <i className="pi pi-trash" style={{ fontSize: '10px' }} /> {tVault('trash.emptyAll')}
               </button>
             </div>
           )}
@@ -2944,8 +2945,8 @@ const PasswordManagerSidebar = ({
                 <div style={{ width: '64px', height: '64px', borderRadius: '50%', background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px' }}>
                   <i className="pi pi-check" style={{ fontSize: '24px', color: '#4ade80' }} />
                 </div>
-                <div style={{ fontSize: '14px', fontWeight: 600, color: '#94a3b8', marginBottom: '6px' }}>Papelera vacía</div>
-                <div style={{ fontSize: '12px', color: '#475569' }}>Los elementos eliminados aparecerán aquí</div>
+                <div style={{ fontSize: '14px', fontWeight: 600, color: '#94a3b8', marginBottom: '6px' }}>{tVault('trash.emptyTitle')}</div>
+                <div style={{ fontSize: '12px', color: '#475569' }}>{tVault('trash.emptyDetail')}</div>
               </div>
             ) : trashedPasswords.map((item, idx) => (
               <div key={item.id} className="ptrash-item" style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '10px 16px', borderBottom: idx < trashedPasswords.length - 1 ? '1px solid rgba(255,255,255,0.04)' : 'none' }}>
@@ -2956,12 +2957,12 @@ const PasswordManagerSidebar = ({
                   <div style={{ fontSize: '13px', fontWeight: 600, color: '#e2e8f0', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{item.label}</div>
                   <div style={{ fontSize: '10px', color: '#475569', marginTop: '2px', display: 'flex', alignItems: 'center', gap: '4px' }}>
                     <i className="pi pi-clock" style={{ fontSize: '9px' }} />
-                    {new Date(item.deletedAt).toLocaleString('es-ES', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}
+                    {new Date(item.deletedAt).toLocaleString(undefined, { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}
                   </div>
                 </div>
                 <div style={{ display: 'flex', gap: '6px', flexShrink: 0 }}>
                   <button className="ptrash-restore" onClick={() => restorePasswordFromTrash(item.id)} style={{ background: 'rgba(34,197,94,0.12)', border: '1px solid rgba(34,197,94,0.25)', color: '#4ade80', borderRadius: '7px', padding: '5px 10px', fontSize: '11px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px', fontWeight: 600 }}>
-                    <i className="pi pi-undo" style={{ fontSize: '10px' }} /> Restaurar
+                    <i className="pi pi-undo" style={{ fontSize: '10px' }} /> {tVault('trash.restore')}
                   </button>
                   <button className="ptrash-del" onClick={() => setPwdTrashConfirm({ type: 'single', id: item.id, label: item.label })} style={{ background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.22)', color: '#f87171', borderRadius: '7px', padding: '5px 8px', fontSize: '11px', cursor: 'pointer', display: 'flex', alignItems: 'center' }}>
                     <i className="pi pi-times" style={{ fontSize: '10px' }} />

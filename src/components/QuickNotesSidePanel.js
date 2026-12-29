@@ -199,7 +199,7 @@ const QuickNotesSidePanel = ({
                   <button
                     className="qnp-delete-btn"
                     onClick={(e) => handleDeleteClick(e, note)}
-                    title="Eliminar nota"
+                    title={t('details.deleteNote')}
                   >
                     <i className="pi pi-trash" />
                   </button>

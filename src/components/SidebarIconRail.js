@@ -72,6 +72,7 @@ const SidebarIconRail = React.memo(({
   panelOpen = true,
 }) => {
   const { t } = useTranslation('common');
+  const { t: tHome } = useTranslation('home');
   const iconColorTick = useIconColorTick();
   void iconColorTick;
   const [tip, setTip] = useState(null);
@@ -223,7 +224,7 @@ const SidebarIconRail = React.memo(({
     <div
       className={`sidebar-icon-rail${isHorizontal ? ' sidebar-icon-rail--horizontal' : ''}`}
       role="navigation"
-      aria-label="Secciones principales"
+      aria-label={tHome('sidebar.mainSections')}
       style={isHorizontal ? undefined : (panelOpen ? { width: RAIL_WIDTH } : { width: '100%', minWidth: 0, maxWidth: 'none' })}
       onScroll={hideTip}
     >

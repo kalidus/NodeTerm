@@ -15,12 +15,12 @@ import '../styles/components/ai-webview-tabs.css';
 
 const INITIAL_STATUS = {
   phase: 'init',
-  message: 'Preparando AnythingLLM...',
+  message: '',
   isRunning: false
 };
 
 const AnythingLLMTab = () => {
-  const { t } = useTranslation('common');
+  const { t } = useTranslation('settings');
   
   const [status, setStatus] = useState(INITIAL_STATUS);
   const [error, setError] = useState(null);
@@ -57,17 +57,17 @@ const AnythingLLMTab = () => {
     {
       id: 'filesystem',
       name: 'Filesystem',
-      description: 'Acceso seguro al sistema de archivos local',
+      descriptionKey: 'aiWebUi.anythingllm.servers.filesystem.description',
       command: 'npx',
       args: ['-y', '@modelcontextprotocol/server-filesystem'],
       requiresPath: true,
-      pathLabel: 'Ruta permitida (ej: C:\\Users\\kalid\\Documents)',
+      pathLabelKey: 'aiWebUi.anythingllm.servers.filesystem.pathLabel',
       icon: 'pi pi-folder'
     },
     {
       id: 'memory',
       name: 'Memory',
-      description: 'Almacenamiento de memoria a largo plazo para el agente',
+      descriptionKey: 'aiWebUi.anythingllm.servers.memory.description',
       command: 'npx',
       args: ['-y', '@modelcontextprotocol/server-memory'],
       icon: 'pi pi-database'
@@ -75,17 +75,17 @@ const AnythingLLMTab = () => {
     {
       id: 'git',
       name: 'Git',
-      description: 'Operaciones con repositorios Git',
+      descriptionKey: 'aiWebUi.anythingllm.servers.git.description',
       command: 'uvx',
       args: ['mcp-server-git'],
       requiresPath: true,
-      pathLabel: 'Ruta del repositorio Git',
+      pathLabelKey: 'aiWebUi.anythingllm.servers.git.pathLabel',
       icon: 'pi pi-github'
     },
     {
       id: 'github',
       name: 'GitHub',
-      description: 'Interacción con la API de GitHub',
+      descriptionKey: 'aiWebUi.anythingllm.servers.github.description',
       command: 'npx',
       args: ['-y', '@modelcontextprotocol/server-github'],
       requiresEnv: true,
@@ -95,17 +95,17 @@ const AnythingLLMTab = () => {
     {
       id: 'postgres',
       name: 'PostgreSQL',
-      description: 'Acceso a bases de datos PostgreSQL',
+      descriptionKey: 'aiWebUi.anythingllm.servers.postgres.description',
       command: 'npx',
       args: ['-y', '@modelcontextprotocol/server-postgres'],
       requiresPath: true,
-      pathLabel: 'Connection string (ej: postgresql://localhost/mydb)',
+      pathLabelKey: 'aiWebUi.anythingllm.servers.postgres.pathLabel',
       icon: 'pi pi-database'
     },
     {
       id: 'brave-search',
       name: 'Brave Search',
-      description: 'Búsqueda web usando Brave Search API',
+      descriptionKey: 'aiWebUi.anythingllm.servers.brave-search.description',
       command: 'npx',
       args: ['-y', '@modelcontextprotocol/server-brave-search'],
       requiresEnv: true,
@@ -123,14 +123,14 @@ const AnythingLLMTab = () => {
 
   const invokeAnythingLLM = useCallback(async (method) => {
     if (!window.electron?.anythingLLM || typeof window.electron.anythingLLM[method] !== 'function') {
-      throw new Error('API AnythingLLM no disponible en este entorno.');
+      throw new Error(t('aiWebUi.apiUnavailable', { name: 'AnythingLLM' }));
     }
     const response = await window.electron.anythingLLM[method]();
     if (!response || response.success === false) {
-      throw new Error(response?.error || 'No se pudo comunicar con AnythingLLM.');
+      throw new Error(response?.error || t('aiWebUi.communicateFailed', { name: 'AnythingLLM' }));
     }
     return response;
-  }, []);
+  }, [t]);
 
   const startService = useCallback(async () => {
     setError(null);
@@ -139,7 +139,7 @@ const AnythingLLMTab = () => {
     setStatus((prev) => ({
       ...prev,
       phase: 'starting',
-      message: 'Iniciando contenedor AnythingLLM...'
+      message: t('aiWebUi.startingContainer', { name: 'AnythingLLM' })
     }));
     try {
       const response = await invokeAnythingLLM('start');
@@ -157,7 +157,7 @@ const AnythingLLMTab = () => {
       }
     } catch (err) {
       if (!mountedRef.current) return;
-      setError(err.message || 'No se pudo iniciar AnythingLLM.');
+      setError(err.message || t('aiWebUi.startFailed', { name: 'AnythingLLM' }));
     }
   }, [invokeAnythingLLM]);
 
@@ -175,7 +175,7 @@ const AnythingLLMTab = () => {
             console.log('[AnythingLLM] Servicio desactivado en configuración, no se iniciará automáticamente');
             setStatus({
               phase: 'disabled',
-              message: 'AnythingLLM está desactivado. Actívalo en Configuración → Clientes de IA',
+              message: t('aiWebUi.disabledMessage', { name: 'AnythingLLM' }),
               isRunning: false
             });
           }
@@ -184,7 +184,7 @@ const AnythingLLMTab = () => {
           console.log('[AnythingLLM] Sin configuración, servicio desactivado por defecto');
           setStatus({
             phase: 'disabled',
-            message: 'AnythingLLM está desactivado. Actívalo en Configuración → Clientes de IA',
+            message: t('aiWebUi.disabledMessage', { name: 'AnythingLLM' }),
             isRunning: false
           });
         }
@@ -193,7 +193,7 @@ const AnythingLLMTab = () => {
         // En caso de error, no iniciar el servicio
         setStatus({
           phase: 'error',
-          message: 'Error al verificar configuración de clientes de IA',
+          message: t('aiWebUi.configCheckError'),
           isRunning: false
         });
       }
@@ -288,18 +288,18 @@ const AnythingLLMTab = () => {
           ...servers[name]
         })));
       } else {
-        setMcpConfigError(response.error || 'No se pudo leer la configuración MCP');
+        setMcpConfigError(response.error || t('aiWebUi.anythingllm.mcpReadError'));
         setMcpConfig('{\n  "mcpServers": {}\n}');
         setMcpServersList([]);
       }
     } catch (error) {
-      setMcpConfigError(error.message || 'Error al leer la configuración');
+      setMcpConfigError(error.message || t('aiWebUi.anythingllm.configReadError'));
       setMcpConfig('{\n  "mcpServers": {}\n}');
       setMcpServersList([]);
     } finally {
       setLoadingMCP(false);
     }
-  }, []);
+  }, [t]);
 
   const handleAddPopularServer = useCallback(async (server, customPath = null, customEnv = null) => {
     // Si requiere ruta o env, mostrar diálogo primero
@@ -338,7 +338,7 @@ const AnythingLLMTab = () => {
 
       const response = await window.electron.anythingLLM.readMCPConfig();
       if (!response.success) {
-        throw new Error(response.error || 'No se pudo leer la configuración');
+        throw new Error(response.error || t('aiWebUi.anythingllm.configReadFailed'));
       }
 
       const config = response.config || { mcpServers: {} };
@@ -378,8 +378,8 @@ const AnythingLLMTab = () => {
               // El contenedor necesita reiniciarse para aplicar el nuevo volumen
               toast.current?.show({
                 severity: 'info',
-                summary: 'Volumen añadido',
-                detail: 'Se ha añadido un nuevo volumen. El contenedor se reiniciará automáticamente.',
+                summary: t('aiWebUi.anythingllm.volumeAdded'),
+                detail: t('aiWebUi.anythingllm.volumeAddedDetail'),
                 life: 5000
               });
               
@@ -389,13 +389,13 @@ const AnythingLLMTab = () => {
                 console.warn('[AnythingLLM] No se pudo reiniciar el contenedor automáticamente:', restartResponse.error);
                 toast.current?.show({
                   severity: 'warn',
-                  summary: 'Reinicio necesario',
-                  detail: 'Reinicia AnythingLLM manualmente para aplicar el nuevo volumen.',
+                  summary: t('aiWebUi.anythingllm.restartNeeded'),
+                  detail: t('aiWebUi.anythingllm.restartNeededDetail'),
                   life: 7000
                 });
               }
             } else {
-              throw new Error(volumeResponse.error || 'No se pudo mapear el volumen');
+              throw new Error(volumeResponse.error || t('aiWebUi.anythingllm.volumeMapFailed'));
             }
           } else if (currentDataDir) {
             // Ruta dentro del directorio de datos
@@ -410,7 +410,7 @@ const AnythingLLMTab = () => {
         }
         
         if (!containerPath) {
-          throw new Error('No se pudo determinar la ruta del contenedor para la ruta especificada');
+          throw new Error(t('aiWebUi.anythingllm.containerPathFailed'));
         }
         
         serverConfig.args.push(containerPath);
@@ -431,8 +431,8 @@ const AnythingLLMTab = () => {
       if (saveResponse.success) {
         toast.current?.show({
           severity: 'success',
-          summary: 'Servidor añadido',
-          detail: `${server.name} se ha añadido correctamente. Ve a "Agent Skills" → "MCP Servers" y haz clic en "Refresh" para ver los cambios.`,
+          summary: t('aiWebUi.anythingllm.serverAdded'),
+          detail: t('aiWebUi.anythingllm.serverAddedDetail', { name: server.name }),
           life: 7000
         });
         
@@ -443,24 +443,24 @@ const AnythingLLMTab = () => {
           ...config.mcpServers[name]
         })));
       } else {
-        throw new Error(saveResponse.error || 'No se pudo guardar la configuración');
+        throw new Error(saveResponse.error || t('aiWebUi.anythingllm.saveFailed'));
       }
     } catch (error) {
-      setMcpConfigError(error.message || 'Error al añadir el servidor');
+      setMcpConfigError(error.message || t('aiWebUi.anythingllm.addServerError'));
       toast.current?.show({
         severity: 'error',
-        summary: 'Error',
-        detail: error.message || 'No se pudo añadir el servidor',
+        summary: t('aiWebUi.anythingllm.error'),
+        detail: error.message || t('aiWebUi.anythingllm.addServerFailed'),
         life: 5000
       });
     } finally {
       setLoadingMCP(false);
     }
-  }, [dataDir]);
+  }, [dataDir, t]);
 
   const handleConfirmPath = useCallback(() => {
     if (!pathInput.trim()) {
-      setMcpConfigError('La ruta es obligatoria');
+      setMcpConfigError(t('aiWebUi.anythingllm.pathRequired'));
       return;
     }
     setShowPathDialog(false);
@@ -477,11 +477,11 @@ const AnythingLLMTab = () => {
       installServer(server, pathInput.trim());
     }
     setPathInput('');
-  }, [pathInput, pendingServer, installServer]);
+  }, [pathInput, pendingServer, installServer, t]);
 
   const handleConfirmEnv = useCallback(() => {
     if (!envInput.trim()) {
-      setMcpConfigError('El valor es obligatorio');
+      setMcpConfigError(t('aiWebUi.anythingllm.valueRequired'));
       return;
     }
     setShowEnvDialog(false);
@@ -490,11 +490,11 @@ const AnythingLLMTab = () => {
     installServer(server, pathInput.trim() || null, envInput.trim());
     setEnvInput('');
     setPathInput('');
-  }, [envInput, pendingServer, pathInput, installServer]);
+  }, [envInput, pendingServer, pathInput, installServer, t]);
 
   const handleAddCustomServer = useCallback(async () => {
     if (!customServerForm.name || !customServerForm.command) {
-      setMcpConfigError('El nombre y el comando son obligatorios');
+      setMcpConfigError(t('aiWebUi.anythingllm.nameCommandRequired'));
       return;
     }
 
@@ -504,7 +504,7 @@ const AnythingLLMTab = () => {
     try {
       const response = await window.electron.anythingLLM.readMCPConfig();
       if (!response.success) {
-        throw new Error(response.error || 'No se pudo leer la configuración');
+        throw new Error(response.error || t('aiWebUi.anythingllm.configReadFailed'));
       }
 
       const config = response.config || { mcpServers: {} };
@@ -541,8 +541,8 @@ const AnythingLLMTab = () => {
       if (saveResponse.success) {
         toast.current?.show({
           severity: 'success',
-          summary: 'Servidor añadido',
-          detail: `${customServerForm.name} se ha añadido correctamente. Ve a "Agent Skills" → "MCP Servers" y haz clic en "Refresh" para ver los cambios.`,
+          summary: t('aiWebUi.anythingllm.serverAdded'),
+          detail: t('aiWebUi.anythingllm.serverAddedDetail', { name: customServerForm.name }),
           life: 7000
         });
         
@@ -553,14 +553,14 @@ const AnythingLLMTab = () => {
           ...config.mcpServers[name]
         })));
       } else {
-        throw new Error(saveResponse.error || 'No se pudo guardar la configuración');
+        throw new Error(saveResponse.error || t('aiWebUi.anythingllm.saveFailed'));
       }
     } catch (error) {
-      setMcpConfigError(error.message || 'Error al añadir el servidor');
+      setMcpConfigError(error.message || t('aiWebUi.anythingllm.addServerError'));
     } finally {
       setLoadingMCP(false);
     }
-  }, [customServerForm]);
+  }, [customServerForm, t]);
 
   const handleSaveMCPConfig = useCallback(async () => {
     setMcpConfigError(null);
@@ -572,7 +572,7 @@ const AnythingLLMTab = () => {
       
       // Validar estructura básica
       if (typeof parsed !== 'object' || parsed === null) {
-        throw new Error('La configuración debe ser un objeto JSON');
+        throw new Error(t('aiWebUi.anythingllm.jsonMustBeObject'));
       }
 
       // Guardar configuración
@@ -581,24 +581,24 @@ const AnythingLLMTab = () => {
       if (response.success) {
         toast.current?.show({
           severity: 'success',
-          summary: 'Configuración guardada',
-          detail: 'La configuración MCP se ha guardado correctamente. Ve a "Agent Skills" → "MCP Servers" y haz clic en "Refresh" para ver los cambios.',
+          summary: t('aiWebUi.anythingllm.configSaved'),
+          detail: t('aiWebUi.anythingllm.configSavedDetail'),
           life: 7000
         });
         setShowMCPDialog(false);
       } else {
-        setMcpConfigError(response.error || 'No se pudo guardar la configuración');
+        setMcpConfigError(response.error || t('aiWebUi.anythingllm.saveFailed'));
       }
     } catch (error) {
       if (error instanceof SyntaxError) {
-        setMcpConfigError(`Error de sintaxis JSON: ${error.message}`);
+        setMcpConfigError(t('aiWebUi.anythingllm.jsonSyntax', { error: error.message }));
       } else {
-        setMcpConfigError(error.message || 'Error al guardar la configuración');
+        setMcpConfigError(error.message || t('aiWebUi.anythingllm.saveConfigError'));
       }
     } finally {
       setLoadingMCP(false);
     }
-  }, [mcpConfig]);
+  }, [mcpConfig, t]);
 
   const handleFormatJSON = useCallback(() => {
     try {
@@ -607,27 +607,27 @@ const AnythingLLMTab = () => {
       setMcpConfigError(null);
       toast.current?.show({
         severity: 'success',
-        summary: 'JSON formateado',
-        detail: 'El JSON se ha formateado correctamente',
+        summary: t('aiWebUi.anythingllm.jsonFormatted'),
+        detail: t('aiWebUi.anythingllm.jsonFormattedDetail'),
         life: 2000
       });
     } catch (error) {
-      setMcpConfigError(`Error de sintaxis JSON: ${error.message}`);
+      setMcpConfigError(t('aiWebUi.anythingllm.jsonSyntax', { error: error.message }));
     }
-  }, [mcpConfig]);
+  }, [mcpConfig, t]);
 
   const renderStatusCard = () => (
     <div className="anythingllm-status-card">
       <ProgressSpinner style={{ width: '40px', height: '40px' }} />
-      <h3>Preparando AnythingLLM…</h3>
-      <p>{status.message || 'Inicializando servicio local'}</p>
+      <h3>{t('aiWebUi.preparingNamed', { name: 'AnythingLLM' })}</h3>
+      <p>{status.message || t('aiWebUi.initializing')}</p>
       <div className="anythingllm-meta">
         <div>
-          <span>Imagen</span>
+          <span>{t('aiWebUi.image')}</span>
           <span>{status.imageName || 'mintplexlabs/anythingllm:latest'}</span>
         </div>
         <div>
-          <span>Datos</span>
+          <span>{t('aiWebUi.data')}</span>
           <span>{status.dataDir || '---'}</span>
         </div>
       </div>
@@ -636,15 +636,15 @@ const AnythingLLMTab = () => {
 
   const renderError = () => (
     <div className="anythingllm-error-card">
-      <h3>Problema al iniciar AnythingLLM</h3>
+      <h3>{t('aiWebUi.startProblem', { name: 'AnythingLLM' })}</h3>
       <p>{error}</p>
       <ul>
-        <li>Verifica que Docker Desktop esté ejecutándose.</li>
-        <li>Confirma tu conexión a Internet para descargar la imagen.</li>
-        <li>Reintenta con el botón inferior.</li>
+        <li>{t('aiWebUi.dockerHint')}</li>
+        <li>{t('aiWebUi.internetHint')}</li>
+        <li>{t('aiWebUi.retryHint')}</li>
       </ul>
       <Button
-        label="Reintentar"
+        label={t('aiWebUi.retry')}
         icon="pi pi-sync"
         severity="warning"
         onClick={startService}
@@ -663,12 +663,12 @@ const AnythingLLMTab = () => {
       textAlign: 'center'
     }}>
       <i className="pi pi-power-off" style={{ fontSize: '4rem', color: '#9E9E9E', marginBottom: '1.5rem' }} />
-      <h3 style={{ marginBottom: '1rem', color: 'var(--text-color)' }}>AnythingLLM Desactivado</h3>
+      <h3 style={{ marginBottom: '1rem', color: 'var(--text-color)' }}>{t('aiWebUi.disabledNamed', { name: 'AnythingLLM' })}</h3>
       <p style={{ marginBottom: '2rem', color: 'var(--text-color-secondary)', maxWidth: '500px' }}>
-        Este servicio está desactivado en la configuración. Para usarlo, actívalo primero en la gestión de clientes de IA.
+        {t('aiWebUi.disabledDetail')}
       </p>
       <Button
-        label="Ir a Configuración"
+        label={t('aiWebUi.goToSettings')}
         icon="pi pi-cog"
         severity="info"
         onClick={() => {
@@ -691,7 +691,7 @@ const AnythingLLMTab = () => {
         {webviewState !== 'ready' && (
           <div className={overlayClass}>
             <ProgressSpinner style={{ width: '36px', height: '36px' }} />
-            <p>{webviewState === 'error' ? 'Error cargando la UI' : 'Cargando interfaz de AnythingLLM…'}</p>
+            <p>{webviewState === 'error' ? t('aiWebUi.uiLoadError') : t('aiWebUi.loadingUi', { name: 'AnythingLLM' })}</p>
           </div>
         )}
         <webview
@@ -718,7 +718,7 @@ const AnythingLLMTab = () => {
       <div className="anythingllm-toolbar">
         <div className="anythingllm-status-pill">
           <span className={`state ${isReady ? 'ready' : 'pending'}`}>
-            {isReady ? 'Listo' : 'Preparando'}
+            {isReady ? t('aiWebUi.ready') : t('aiWebUi.preparing')}
           </span>
         </div>
         <div className="anythingllm-actions">
@@ -727,7 +727,7 @@ const AnythingLLMTab = () => {
             size="small"
             className="anythingllm-action-btn"
             onClick={startService}
-            tooltip={t('tooltips.retry')}
+            tooltip={t('aiWebUi.retry')}
             tooltipOptions={{ position: 'top' }}
           />
           <Button
@@ -736,7 +736,7 @@ const AnythingLLMTab = () => {
             className="anythingllm-action-btn"
             disabled={!isReady}
             onClick={handleReloadWebView}
-            tooltip={t('tooltips.reloadUI')}
+            tooltip={t('aiWebUi.reloadUi')}
             tooltipOptions={{ position: 'top' }}
           />
           <Button
@@ -744,7 +744,7 @@ const AnythingLLMTab = () => {
             size="small"
             className="anythingllm-action-btn"
             onClick={handleOpenMCPDialog}
-            tooltip={t('tooltips.editMCPConfig')}
+            tooltip={t('aiWebUi.editMcpConfig')}
             tooltipOptions={{ position: 'top' }}
           />
         </div>
@@ -752,7 +752,7 @@ const AnythingLLMTab = () => {
 
       {/* Dialogo de configuracion MCP */}
       <Dialog
-        header="Configuracion MCP de AnythingLLM"
+        header={t('aiWebUi.anythingllm.mcpTitle')}
         visible={showMCPDialog}
         style={{ width: '85vw', maxWidth: '1000px' }}
         contentStyle={{
@@ -773,7 +773,7 @@ const AnythingLLMTab = () => {
             </div>
             <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
               <Button
-                label="Cerrar"
+                label={t('aiWebUi.anythingllm.close')}
                 icon="pi pi-times"
                 onClick={() => setShowMCPDialog(false)}
                 className="p-button-text"
@@ -789,10 +789,10 @@ const AnythingLLMTab = () => {
         ) : (
           <TabView activeIndex={activeTab} onTabChange={(e) => setActiveTab(e.index)} style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
             {/* Pestaña: Servidores Populares */}
-            <TabPanel header="⭐ Servidores Populares">
+            <TabPanel header={t('aiWebUi.anythingllm.popularTab')}>
               <div style={{ padding: '1rem', height: '100%', overflow: 'auto' }}>
                 <p style={{ marginBottom: '1rem', opacity: 0.8 }}>
-                  Selecciona un servidor popular para añadirlo automáticamente a tu configuración:
+                  {t('aiWebUi.anythingllm.popularHint')}
                 </p>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '1rem' }}>
                   {popularServers.map(server => {
@@ -812,15 +812,15 @@ const AnythingLLMTab = () => {
                                 borderRadius: '10px',
                                 marginLeft: 'auto'
                               }}>
-                                Instalado
+                                {t('aiWebUi.anythingllm.installed')}
                               </span>
                             )}
                           </div>
                           <p style={{ margin: 0, fontSize: '0.85rem', opacity: 0.8 }}>
-                            {server.description}
+                            {t(server.descriptionKey)}
                           </p>
                           <Button
-                            label={isInstalled ? "Reinstalar" : "Añadir"}
+                            label={isInstalled ? t('aiWebUi.anythingllm.reinstall') : t('aiWebUi.anythingllm.add')}
                             icon={isInstalled ? "pi pi-refresh" : "pi pi-plus"}
                             size="small"
                             onClick={() => handleAddPopularServer(server)}
@@ -837,53 +837,53 @@ const AnythingLLMTab = () => {
             </TabPanel>
 
             {/* Pestaña: Añadir Personalizado */}
-            <TabPanel header="➕ Añadir Personalizado">
+            <TabPanel header={t('aiWebUi.anythingllm.customTab')}>
               <div style={{ padding: '1rem', height: '100%', overflow: 'auto' }}>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', maxWidth: '600px' }}>
                   <div className="p-field">
-                    <label htmlFor="server-name">Nombre del servidor *</label>
+                    <label htmlFor="server-name">{t('aiWebUi.anythingllm.serverName')}</label>
                     <InputText
                       id="server-name"
                       value={customServerForm.name}
                       onChange={(e) => setCustomServerForm({ ...customServerForm, name: e.target.value })}
-                      placeholder="ej: mi-servidor-mcp"
+                      placeholder={t('aiWebUi.anythingllm.serverNamePh')}
                     />
                   </div>
                   
                   <div className="p-field">
-                    <label htmlFor="server-command">Comando *</label>
+                    <label htmlFor="server-command">{t('aiWebUi.anythingllm.command')}</label>
                     <InputText
                       id="server-command"
                       value={customServerForm.command}
                       onChange={(e) => setCustomServerForm({ ...customServerForm, command: e.target.value })}
-                      placeholder="ej: npx, node, python, uvx"
+                      placeholder={t('aiWebUi.anythingllm.commandPh')}
                     />
                   </div>
                   
                   <div className="p-field">
-                    <label htmlFor="server-args">Argumentos (separados por comas)</label>
+                    <label htmlFor="server-args">{t('aiWebUi.anythingllm.args')}</label>
                     <InputText
                       id="server-args"
                       value={customServerForm.args}
                       onChange={(e) => setCustomServerForm({ ...customServerForm, args: e.target.value })}
-                      placeholder='ej: -y, @modelcontextprotocol/server-filesystem, /ruta'
+                      placeholder={t('aiWebUi.anythingllm.argsPh')}
                     />
-                    <small style={{ opacity: 0.7 }}>Separa los argumentos con comas</small>
+                    <small style={{ opacity: 0.7 }}>{t('aiWebUi.anythingllm.argsHint')}</small>
                   </div>
                   
                   <div className="p-field">
-                    <label htmlFor="server-env">Variables de entorno (KEY=valor, separadas por comas)</label>
+                    <label htmlFor="server-env">{t('aiWebUi.anythingllm.env')}</label>
                     <InputText
                       id="server-env"
                       value={customServerForm.env}
                       onChange={(e) => setCustomServerForm({ ...customServerForm, env: e.target.value })}
-                      placeholder="ej: API_KEY=mi-clave,TOKEN=mi-token"
+                      placeholder={t('aiWebUi.anythingllm.envPh')}
                     />
-                    <small style={{ opacity: 0.7 }}>Formato: KEY1=valor1,KEY2=valor2</small>
+                    <small style={{ opacity: 0.7 }}>{t('aiWebUi.anythingllm.envHint')}</small>
                   </div>
                   
                   <Button
-                    label="Añadir Servidor"
+                    label={t('aiWebUi.anythingllm.addServer')}
                     icon="pi pi-plus"
                     onClick={handleAddCustomServer}
                     disabled={loadingMCP || !customServerForm.name || !customServerForm.command}
@@ -894,10 +894,10 @@ const AnythingLLMTab = () => {
             </TabPanel>
 
             {/* Pestaña: Diagnóstico */}
-            <TabPanel header="🔍 Diagnóstico">
+            <TabPanel header={t('aiWebUi.anythingllm.diagTab')}>
               <div style={{ padding: '1rem', height: '100%', overflow: 'auto' }}>
                 <Button
-                  label="Ejecutar Diagnóstico"
+                  label={t('aiWebUi.anythingllm.runDiag')}
                   icon="pi pi-search"
                   onClick={async () => {
                     setLoadingMCP(true);
@@ -905,38 +905,39 @@ const AnythingLLMTab = () => {
                       const response = await window.electron.anythingLLM.diagnoseMCPConfig();
                       if (response.success) {
                         const diag = response.diagnostics;
-                        const info = `
-📁 Directorio de datos: ${diag.dataDir}
-📂 Directorio plugins existe: ${diag.pluginsDirExists ? '✅ Sí' : '❌ No'}
-📄 Archivo MCP principal existe: ${diag.mcpConfigExists ? '✅ Sí' : '❌ No'}
-📄 Ruta del archivo principal: ${diag.mcpConfigPath || 'N/A'}
-🐳 Contenedor corriendo: ${diag.containerRunning ? '✅ Sí' : '❌ No'}
-
-📋 Archivos en directorio de datos:
-${diag.files?.map(f => `  - ${f}`).join('\n') || 'Ninguno'}
-
-${diag.mcpConfigContent ? `📝 Contenido de anythingllm_mcp_servers.json:\n${JSON.stringify(diag.mcpConfigContent, null, 2)}` : '❌ Archivo vacío o no existe'}
-
-${diag.mcpJsonContent ? `📝 Contenido de mcp.json (raíz):\n${JSON.stringify(diag.mcpJsonContent, null, 2)}` : '❌ mcp.json no existe o está vacío'}
-
-${diag.alternativeFiles?.length > 0 ? `📄 Archivos alternativos encontrados:\n${diag.alternativeFiles.map(f => `  - ${f.path}\n    Contenido: ${JSON.stringify(f.content, null, 2)}`).join('\n\n')}` : ''}
-                        `.trim();
+                        const yn = (ok) => ok ? t('aiWebUi.anythingllm.diag.yes') : t('aiWebUi.anythingllm.diag.no');
+                        const info = [
+                          t('aiWebUi.anythingllm.diag.dataDir', { path: diag.dataDir }),
+                          t('aiWebUi.anythingllm.diag.plugins', { yes: yn(diag.pluginsDirExists) }),
+                          t('aiWebUi.anythingllm.diag.mcpFile', { yes: yn(diag.mcpConfigExists) }),
+                          t('aiWebUi.anythingllm.diag.mcpPath', { path: diag.mcpConfigPath || 'N/A' }),
+                          t('aiWebUi.anythingllm.diag.container', { yes: yn(diag.containerRunning) }),
+                          '',
+                          t('aiWebUi.anythingllm.diag.files'),
+                          diag.files?.map(f => `  - ${f}`).join('\n') || t('aiWebUi.anythingllm.diag.none'),
+                          '',
+                          diag.mcpConfigContent ? t('aiWebUi.anythingllm.diag.mcpContent', { content: JSON.stringify(diag.mcpConfigContent, null, 2) }) : t('aiWebUi.anythingllm.diag.mcpEmpty'),
+                          '',
+                          diag.mcpJsonContent ? t('aiWebUi.anythingllm.diag.mcpJson', { content: JSON.stringify(diag.mcpJsonContent, null, 2) }) : t('aiWebUi.anythingllm.diag.mcpJsonEmpty'),
+                          '',
+                          diag.alternativeFiles?.length > 0 ? t('aiWebUi.anythingllm.diag.altFiles', { content: diag.alternativeFiles.map(f => `  - ${f.path}\n${t('aiWebUi.anythingllm.altContent', { content: JSON.stringify(f.content, null, 2) })}`).join('\n\n') }) : ''
+                        ].join('\n').trim();
                         
                         setMcpDiagReport(info);
                         console.log('Diagnóstico MCP:', diag);
                       } else {
                         window.toast?.current?.show?.({
                           severity: 'error',
-                          summary: 'Diagnóstico MCP',
-                          detail: response.error || 'No se pudo ejecutar el diagnóstico',
+                          summary: t('aiWebUi.anythingllm.diagTitle'),
+                          detail: response.error || t('aiWebUi.anythingllm.diagFailed'),
                           life: 3500
                         });
                       }
                     } catch (error) {
                       window.toast?.current?.show?.({
                         severity: 'error',
-                        summary: 'Diagnóstico MCP',
-                        detail: error.message || 'Error al ejecutar el diagnóstico',
+                        summary: t('aiWebUi.anythingllm.diagTitle'),
+                        detail: error.message || t('aiWebUi.anythingllm.diagError'),
                         life: 3500
                       });
                     } finally {
@@ -947,21 +948,20 @@ ${diag.alternativeFiles?.length > 0 ? `📄 Archivos alternativos encontrados:\n
                   style={{ marginBottom: '1rem' }}
                 />
                 <p style={{ fontSize: '0.9rem', opacity: 0.8 }}>
-                  Haz clic en el botón para ver información detallada sobre la configuración MCP,
-                  incluyendo la ubicación de los archivos y su contenido.
+                  {t('aiWebUi.anythingllm.diagHint')}
                 </p>
               </div>
             </TabPanel>
 
             {/* Pestaña: Editor Avanzado */}
-            <TabPanel header="⚙️ Editor Avanzado">
+            <TabPanel header={t('aiWebUi.anythingllm.editorTab')}>
               <div style={{ display: 'flex', flexDirection: 'column', height: '100%', gap: '1rem', padding: '1rem', overflow: 'hidden' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <label htmlFor="mcp-config" style={{ fontWeight: 'bold' }}>
-                    Configuración JSON de MCP Servers
+                    {t('aiWebUi.anythingllm.jsonLabel')}
                   </label>
                   <Button
-                    label="Formatear JSON"
+                    label={t('aiWebUi.anythingllm.formatJson')}
                     icon="pi pi-code"
                     size="small"
                     onClick={handleFormatJSON}
@@ -985,7 +985,7 @@ ${diag.alternativeFiles?.length > 0 ? `📄 Archivos alternativos encontrados:\n
                       resize: 'none',
                       overflow: 'auto'
                     }}
-                    placeholder='{\n  "mcpServers": {\n    "mi-servidor": {\n      "command": "node",\n      "args": ["/ruta/al/servidor.js"],\n      "env": {}\n    }\n  }\n}'
+                    placeholder={t('aiWebUi.anythingllm.jsonPlaceholder')}
                   />
                 </div>
                 
@@ -996,7 +996,7 @@ ${diag.alternativeFiles?.length > 0 ? `📄 Archivos alternativos encontrados:\n
                   fontSize: '0.9rem',
                   flexShrink: 0
                 }}>
-                  <strong>💡 Formato esperado:</strong>
+                  <strong>{t('aiWebUi.anythingllm.expectedFormat')}</strong>
                   <pre style={{ 
                     marginTop: '0.5rem', 
                     padding: '0.5rem',
@@ -1020,7 +1020,7 @@ ${diag.alternativeFiles?.length > 0 ? `📄 Archivos alternativos encontrados:\n
                   </pre>
                   <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.5rem' }}>
                     <Button
-                      label="Guardar Cambios"
+                      label={t('aiWebUi.anythingllm.saveChanges')}
                       icon="pi pi-check"
                       onClick={handleSaveMCPConfig}
                       loading={loadingMCP}
@@ -1029,7 +1029,7 @@ ${diag.alternativeFiles?.length > 0 ? `📄 Archivos alternativos encontrados:\n
                     />
                   </div>
                   <p style={{ marginTop: '0.5rem', marginBottom: 0, fontSize: '0.85rem' }}>
-                    <strong>Nota:</strong> Después de guardar, ve a la interfaz de AnythingLLM → "Agent Skills" → "MCP Servers" y haz clic en el botón <strong>"Refresh"</strong> para que los cambios surtan efecto.
+                    <strong>{t('aiWebUi.anythingllm.note')}</strong> {t('aiWebUi.anythingllm.saveNote')}
                   </p>
                 </div>
               </div>
@@ -1039,7 +1039,7 @@ ${diag.alternativeFiles?.length > 0 ? `📄 Archivos alternativos encontrados:\n
       </Dialog>
 
       <AppDialog
-        headerTitle="Configurar Ruta"
+        headerTitle={t('aiWebUi.anythingllm.pathTitle')}
         headerIcon="pi pi-folder"
         visible={showPathDialog}
         size="lg"
@@ -1048,20 +1048,20 @@ ${diag.alternativeFiles?.length > 0 ? `📄 Archivos alternativos encontrados:\n
           setPendingServer(null);
           setPathInput('');
         }}
-        confirmLabel="Continuar"
+        confirmLabel={t('aiWebUi.anythingllm.continue')}
         confirmIcon="pi pi-check"
         confirmDisabled={!pathInput.trim()}
         onConfirm={handleConfirmPath}
       >
         <div>
           <label htmlFor="path-input" style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 'bold' }}>
-            {pendingServer?.pathLabel || 'Introduce la ruta:'}
+            {pendingServer?.pathLabelKey ? t(pendingServer.pathLabelKey) : t('aiWebUi.anythingllm.enterPath')}
           </label>
           <InputText
             id="path-input"
             value={pathInput}
             onChange={(e) => setPathInput(e.target.value)}
-            placeholder={pendingServer?.pathLabel || 'ej: C:\\Users\\kalid\\Documents'}
+            placeholder={pendingServer?.pathLabelKey ? t(pendingServer.pathLabelKey) : t('aiWebUi.anythingllm.pathPlaceholder')}
             style={{ width: '100%' }}
             onKeyPress={(e) => {
               if (e.key === 'Enter' && pathInput.trim()) {
@@ -1079,9 +1079,9 @@ ${diag.alternativeFiles?.length > 0 ? `📄 Archivos alternativos encontrados:\n
               borderRadius: '4px',
               fontSize: '0.85rem'
             }}>
-              <strong>Recomendacion:</strong>
+              <strong>{t('aiWebUi.anythingllm.recommendation')}</strong>
               <p style={{ margin: '0.5rem 0', opacity: 0.9 }}>
-                Para mejor compatibilidad con Docker, usa una carpeta dentro del directorio de datos de AnythingLLM:
+                {t('aiWebUi.anythingllm.recBody')}
               </p>
               <code style={{
                 display: 'block',
@@ -1094,37 +1094,36 @@ ${diag.alternativeFiles?.length > 0 ? `📄 Archivos alternativos encontrados:\n
                 {dataDir}\\documents
               </code>
               <p style={{ margin: '0.5rem 0 0 0', fontSize: '0.8rem', opacity: 0.8 }}>
-                Esta carpeta ya esta montada en el contenedor como <code>/app/server/storage/documents</code>
+                {t('aiWebUi.anythingllm.recMounted')}
               </p>
             </div>
           )}
 
           {pendingServer?.requiresPath && (
             <div style={{ marginTop: '1rem', fontSize: '0.85rem', opacity: 0.8 }}>
-              <strong>Mapeo automatico de volumenes (como Guacamole):</strong>
+              <strong>{t('aiWebUi.anythingllm.volumeMap')}</strong>
               <p style={{ margin: '0.25rem 0' }}>
-                Si usas una ruta externa (ej: <code>C:\Users\kalid\Documents</code>),
-                el sistema <strong>mapeara automaticamente</strong> esa carpeta como volumen en el contenedor Docker.
+                {t('aiWebUi.anythingllm.volumeMapBody')}
               </p>
               <p style={{ margin: '0.25rem 0', fontSize: '0.85rem', opacity: 0.9 }}>
-                La carpeta se montara como <code>/mnt/host/documents</code> dentro del contenedor
+                {t('aiWebUi.anythingllm.volumeMount')}
               </p>
               <p style={{ margin: '0.25rem 0 0 0', fontSize: '0.8rem', opacity: 0.7 }}>
-                El contenedor se reiniciara automaticamente para aplicar el nuevo volumen.
+                {t('aiWebUi.anythingllm.volumeRestart')}
               </p>
             </div>
           )}
 
           {pendingServer?.requiresEnv && (
             <p style={{ marginTop: '0.5rem', fontSize: '0.85rem', opacity: 0.8 }}>
-              Despues de la ruta, se te pedira la API key o token necesario.
+              {t('aiWebUi.anythingllm.afterPathEnv')}
             </p>
           )}
         </div>
       </AppDialog>
 
       <AppDialog
-        headerTitle="Configurar Variable de Entorno"
+        headerTitle={t('aiWebUi.anythingllm.envTitle')}
         headerIcon="pi pi-key"
         visible={showEnvDialog}
         size="md"
@@ -1133,20 +1132,20 @@ ${diag.alternativeFiles?.length > 0 ? `📄 Archivos alternativos encontrados:\n
           setPendingServer(null);
           setEnvInput('');
         }}
-        confirmLabel="Continuar"
+        confirmLabel={t('aiWebUi.anythingllm.continue')}
         confirmIcon="pi pi-check"
         confirmDisabled={!envInput.trim()}
         onConfirm={handleConfirmEnv}
       >
         <div>
           <label htmlFor="env-input" style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 'bold' }}>
-            {envLabel || 'Variable de entorno:'}
+            {envLabel || t('aiWebUi.anythingllm.envVar')}
           </label>
           <Password
             id="env-input"
             value={envInput}
             onChange={(e) => setEnvInput(e.target.value)}
-            placeholder={`Introduce el valor para ${envLabel}`}
+            placeholder={t('aiWebUi.anythingllm.envValuePh', { label: envLabel })}
             style={{ width: '100%' }}
             feedback={false}
             toggleMask
@@ -1159,27 +1158,27 @@ ${diag.alternativeFiles?.length > 0 ? `📄 Archivos alternativos encontrados:\n
             autoFocus
           />
           <p style={{ marginTop: '0.5rem', fontSize: '0.85rem', opacity: 0.8 }}>
-            Este valor se almacenara de forma segura en la configuracion.
+            {t('aiWebUi.anythingllm.envStored')}
           </p>
         </div>
       </AppDialog>
 
       <AppDialog
-        headerTitle="Diagnóstico MCP"
+        headerTitle={t('aiWebUi.anythingllm.diagTitle')}
         headerIcon="pi pi-info-circle"
         visible={Boolean(mcpDiagReport)}
         size="lg"
         onHide={() => setMcpDiagReport(null)}
-        cancelLabel="Cerrar"
-        confirmLabel="Copiar informe"
+        cancelLabel={t('aiWebUi.anythingllm.close')}
+        confirmLabel={t('aiWebUi.anythingllm.copyReport')}
         confirmIcon="pi pi-copy"
         onConfirm={() => {
           if (mcpDiagReport && navigator.clipboard?.writeText) {
             navigator.clipboard.writeText(mcpDiagReport);
             window.toast?.current?.show?.({
               severity: 'success',
-              summary: 'Copiado',
-              detail: 'Informe de diagnóstico copiado al portapapeles.',
+              summary: t('aiWebUi.anythingllm.copied'),
+              detail: t('aiWebUi.anythingllm.reportCopied'),
               life: 2200
             });
           }

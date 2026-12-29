@@ -11,6 +11,7 @@ import {
   HostPanel,
   GpuPanel
 } from './StatusBarMetricPopover';
+import { useTranslation } from '../i18n/hooks/useTranslation';
 
 /**
  * Formatea bytes por segundo a string legible (KB/s, MB/s, GB/s)
@@ -127,6 +128,7 @@ const HomeTelemetryPanel = ({
   pollingIntervalMs = 2500,
   isActiveTab = true
 }) => {
+  const { t } = useTranslation('home');
   const rootRef = useRef(null);
   const [dimensions, setDimensions] = useState({ width: 340, height: 260 });
   const [stats, setStats] = useState(null);
@@ -319,9 +321,9 @@ const HomeTelemetryPanel = ({
           textAlign: 'center'
         }}
       >
-        Consulta del equipo desactivada
+        {t('telemetry.disabled')}
         <br />
-        Ajustes → General → Consultar el equipo local
+        {t('telemetry.disabledHint')}
       </div>
     );
   }
@@ -556,7 +558,7 @@ const HomeTelemetryPanel = ({
         className="cyber-hud-header"
         onMouseEnter={(e) => handleCardHover('host', e)}
         onMouseLeave={closePopover}
-        title="Ver información del sistema operativo y host"
+        title={t('telemetry.hostTitle')}
       >
         <div style={{ display: 'flex', alignItems: 'center' }}>
           <span className="cyber-status-pulse" />
@@ -577,7 +579,7 @@ const HomeTelemetryPanel = ({
           className="cyber-card"
           onMouseEnter={(e) => handleCardHover('cpu', e)}
           onMouseLeave={closePopover}
-          title="CPU · Pasa el ratón para ver histórico y núcleos"
+          title={t('telemetry.cpuTitle')}
         >
           <div>
             <div className="cyber-card-title">
@@ -609,7 +611,7 @@ const HomeTelemetryPanel = ({
           {!isCompactHeight && stats?.perCpuLoad && stats.perCpuLoad.length > 0 && (
             <div className="cpu-cores-matrix">
               {stats.perCpuLoad.slice(0, 16).map((load, i) => (
-                <div key={i} className="cpu-core-cell" title={`Core #${i + 1}: ${load}%`}>
+                <div key={i} className="cpu-core-cell" title={t('telemetry.core', { index: i + 1, load })}>
                   <div
                     className="cpu-core-fill"
                     style={{
@@ -628,7 +630,7 @@ const HomeTelemetryPanel = ({
           className="cyber-card"
           onMouseEnter={(e) => handleCardHover('mem', e)}
           onMouseLeave={closePopover}
-          title="RAM · Pasa el ratón para ver desglose e histórico"
+          title={t('telemetry.ramTitle')}
         >
           <div>
             <div className="cyber-card-title">
@@ -654,8 +656,8 @@ const HomeTelemetryPanel = ({
           {/* Información secundaria de RAM o GPU */}
           {!isUltraCompact && (
             <div style={{ marginTop: '4px', fontSize: '0.64rem', display: 'flex', justifyContent: 'space-between', opacity: 0.75 }}>
-              <span>Libre: {bytesToGb(stats?.mem?.free)} GB</span>
-              <span>Uso: {memPct}%</span>
+              <span>{t('telemetry.free', { value: bytesToGb(stats?.mem?.free) })}</span>
+              <span>{t('telemetry.usage', { value: memPct })}</span>
             </div>
           )}
 
@@ -675,11 +677,11 @@ const HomeTelemetryPanel = ({
           className="cyber-card"
           onMouseEnter={(e) => handleCardHover('net', e)}
           onMouseLeave={closePopover}
-          title="RED · Pasa el ratón para ver interfaces e histórico"
+          title={t('telemetry.netTitle')}
         >
           <div>
             <div className="cyber-card-title">
-              <span><i className="pi pi-wifi" style={{ color: '#00f2ff', marginRight: 4 }} /> RED</span>
+              <span><i className="pi pi-wifi" style={{ color: '#00f2ff', marginRight: 4 }} /> {t('telemetry.net')}</span>
             </div>
             <div className="net-stats-row">
               <div className="net-stat-badge" style={{ color: '#39ff14' }}>
@@ -708,11 +710,11 @@ const HomeTelemetryPanel = ({
           className="cyber-card"
           onMouseEnter={(e) => handleCardHover('disk-summary', e)}
           onMouseLeave={closePopover}
-          title="DISCOS · Pasa el ratón para ver todas las unidades"
+          title={t('telemetry.disksTitle')}
         >
           <div>
             <div className="cyber-card-title">
-              <span><i className="pi pi-folder" style={{ color: '#ffb300', marginRight: 4 }} /> DISCOS</span>
+              <span><i className="pi pi-folder" style={{ color: '#ffb300', marginRight: 4 }} /> {t('telemetry.disks')}</span>
               <span>{stats?.disks?.length || 1} U</span>
             </div>
           </div>
@@ -750,7 +752,7 @@ const HomeTelemetryPanel = ({
 
           {isCompactHeight && stats?.disks && stats.disks.length > 1 && (
             <div style={{ fontSize: '0.58rem', opacity: 0.6, textAlign: 'right', marginTop: '1px' }}>
-              +{stats.disks.length - 1} más...
+              {t('telemetry.more', { count: stats.disks.length - 1 })}
             </div>
           )}
         </div>
@@ -796,7 +798,7 @@ const HomeTelemetryPanel = ({
       {popOpen?.type === 'disk-summary' && (
         <DiskSummaryPanel
           disks={stats?.disks || stats?.raw?.disks || []}
-          title="ALMACENAMIENTO"
+          title={t('telemetry.storage')}
           anchorRect={popOpen.rect}
           onClose={closePopover}
           onStay={cancelClose}

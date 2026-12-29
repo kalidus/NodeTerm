@@ -1,4 +1,5 @@
 import { useCallback } from 'react';
+import { translate } from '../i18n/translate';
 import { iconThemes } from '../themes/icon-themes';
 import { updateFavoriteOnEdit, helpers as connectionHelpers } from '../utils/connectionStore';
 import {
@@ -176,8 +177,8 @@ export const useFormHandlers = ({
     if (!folderName.trim()) {
       notify({
         severity: 'error',
-        summary: 'Error',
-        detail: 'El nombre de carpeta no puede estar vacío',
+        summary: translate('dialogs.formHandlers.error'),
+        detail: translate('dialogs.formHandlers.folderNameEmpty'),
         life: 3000
       });
       return;
@@ -221,16 +222,16 @@ export const useFormHandlers = ({
       
       notify({
         severity: 'success',
-        summary: 'Éxito',
-        detail: `Carpeta "${folderName}" creada`,
+        summary: translate('dialogs.formHandlers.success'),
+        detail: translate('dialogs.formHandlers.folderCreated', { name: folderName }),
         life: 3000
       });
     } catch (error) {
       console.error("Error creating folder:", error);
       notify({
         severity: 'error',
-        summary: 'Error',
-        detail: 'No se pudo crear la carpeta',
+        summary: translate('dialogs.formHandlers.error'),
+        detail: translate('dialogs.formHandlers.folderCreateFailed'),
         life: 3000
       });
     }
@@ -248,10 +249,10 @@ export const useFormHandlers = ({
     if (missingBaseFields || missingPassword || missingPrivateKey) {
       notify({
         severity: 'error',
-        summary: 'Error',
+        summary: translate('dialogs.formHandlers.error'),
         detail: authMethod === 'key'
-          ? 'Nombre, host, usuario y clave privada son obligatorios'
-          : 'Nombre, host, usuario y contraseña son obligatorios',
+          ? translate('dialogs.formHandlers.sshRequiredKey')
+          : translate('dialogs.formHandlers.sshRequiredPassword'),
         life: 3000
       });
       return;
@@ -270,8 +271,8 @@ export const useFormHandlers = ({
     if (proxyJumpState.started && !proxyJumpState.active) {
       notify({
         severity: 'error',
-        summary: 'Error',
-        detail: 'ProxyJump requiere host y usuario de salto',
+        summary: translate('dialogs.formHandlers.error'),
+        detail: translate('dialogs.formHandlers.proxyJumpHostUser'),
         life: 3000
       });
       return;
@@ -282,8 +283,8 @@ export const useFormHandlers = ({
       if (jumpAuthMethod === 'password' && !sshJumpPassword?.trim()) {
         notify({
           severity: 'error',
-          summary: 'Error',
-          detail: 'ProxyJump requiere contrasena de salto',
+          summary: translate('dialogs.formHandlers.error'),
+          detail: translate('dialogs.formHandlers.proxyJumpPassword'),
           life: 3000
         });
         return;
@@ -291,8 +292,8 @@ export const useFormHandlers = ({
       if (jumpAuthMethod === 'key' && !sshJumpPrivateKey?.trim()) {
         notify({
           severity: 'error',
-          summary: 'Error',
-          detail: 'ProxyJump requiere clave privada de salto',
+          summary: translate('dialogs.formHandlers.error'),
+          detail: translate('dialogs.formHandlers.proxyJumpKey'),
           life: 3000
         });
         return;
@@ -364,8 +365,8 @@ export const useFormHandlers = ({
     
     notify({
       severity: 'success',
-      summary: 'SSH añadida',
-      detail: `Conexión SSH "${sshName}" añadida al árbol`,
+      summary: translate('dialogs.formHandlers.sshAdded'),
+      detail: translate('dialogs.formHandlers.sshAddedDetail', { name: sshName }),
       life: 3000
     });
   }, [sshName, sshHost, sshUser, sshPassword, sshPrivateKey, sshAuthMethod, sshRemoteFolder, sshPort, sshTargetFolder, sshAutoCopyPassword, sshX11Forwarding, sshAgentForwarding, sshAutoRecording, sshPersistSession, sshTmuxSessionName, sshProxyJumpEnabled, sshJumpHost, sshJumpPort, sshJumpUser, sshJumpAuthMethod, sshJumpPassword, sshJumpPrivateKey, sshHostKeyPolicy, sshLegacyCompatibility, sshDescription, sshIcon, nodes, setNodes, findNodeByKey, deepCopy, generateUniqueKey, parseWallixUser, setShowUnifiedConnectionDialog, toast]);
@@ -377,8 +378,8 @@ export const useFormHandlers = ({
     if (!rdpName.trim() || !rdpServer.trim() || !rdpUsername.trim() || !rdpPassword.trim()) {
       notify({
         severity: 'error',
-        summary: 'Error',
-        detail: 'Todos los campos son obligatorios',
+        summary: translate('dialogs.formHandlers.error'),
+        detail: translate('dialogs.formHandlers.allRequired'),
         life: 3000
       });
       return;
@@ -435,8 +436,8 @@ export const useFormHandlers = ({
     
     notify({
       severity: 'success',
-      summary: 'RDP añadida',
-      detail: `Conexión RDP "${rdpName}" añadida al árbol`,
+      summary: translate('dialogs.formHandlers.rdpAdded'),
+      detail: translate('dialogs.formHandlers.rdpAddedDetail', { name: rdpName }),
       life: 3000
     });
   }, [rdpName, rdpServer, rdpUsername, rdpPassword, rdpPort, rdpClientType, rdpTargetFolder, nodes, setNodes, findNodeByKey, deepCopy, generateUniqueKey, toast]);
@@ -449,8 +450,8 @@ export const useFormHandlers = ({
     if (!tunnelData.name || !tunnelData.sshHost || !tunnelData.sshUser) {
       notify({
         severity: 'error',
-        summary: 'Error',
-        detail: 'Nombre, servidor SSH y usuario son obligatorios',
+        summary: translate('dialogs.formHandlers.error'),
+        detail: translate('dialogs.formHandlers.tunnelRequired'),
         life: 3000
       });
       return;
@@ -459,8 +460,8 @@ export const useFormHandlers = ({
     if (tunnelData.authType === 'password' && !tunnelData.sshPassword) {
       notify({
         severity: 'error',
-        summary: 'Error',
-        detail: 'La contraseña es obligatoria',
+        summary: translate('dialogs.formHandlers.error'),
+        detail: translate('dialogs.formHandlers.passwordRequired'),
         life: 3000
       });
       return;
@@ -469,8 +470,8 @@ export const useFormHandlers = ({
     if (tunnelData.authType === 'key' && !tunnelData.privateKeyPath) {
       notify({
         severity: 'error',
-        summary: 'Error',
-        detail: 'La ruta de la clave privada es obligatoria',
+        summary: translate('dialogs.formHandlers.error'),
+        detail: translate('dialogs.formHandlers.privateKeyPathRequired'),
         life: 3000
       });
       return;
@@ -512,8 +513,8 @@ export const useFormHandlers = ({
         
         notify({
           severity: 'success',
-          summary: 'Túnel SSH actualizado',
-          detail: `Túnel "${tunnelData.name}" actualizado`,
+          summary: translate('dialogs.formHandlers.tunnelUpdated'),
+          detail: translate('dialogs.formHandlers.tunnelUpdatedDetail', { name: tunnelData.name }),
           life: 3000
         });
         return;
@@ -570,8 +571,8 @@ export const useFormHandlers = ({
     
     notify({
       severity: 'success',
-      summary: 'Túnel SSH creado',
-      detail: `Túnel "${tunnelData.name}" añadido al árbol`,
+      summary: translate('dialogs.formHandlers.tunnelCreated'),
+      detail: translate('dialogs.formHandlers.tunnelCreatedDetail', { name: tunnelData.name }),
       life: 3000
     });
   }, [nodes, setNodes, deepCopy, findNodeByKey, generateUniqueKey, setShowSSHTunnelDialog, editingSSHTunnelNode, setEditingSSHTunnelNode, toast]);
@@ -583,8 +584,8 @@ export const useFormHandlers = ({
     if (!node || !node.data) {
       notify({
         severity: 'error',
-        summary: 'Error',
-        detail: 'Nodo inválido para editar',
+        summary: translate('dialogs.formHandlers.error'),
+        detail: translate('dialogs.formHandlers.invalidNode'),
         life: 3000
       });
       return;
@@ -625,7 +626,7 @@ export const useFormHandlers = ({
     if (!result.ok) {
       notify({
         severity: 'warn',
-        summary: 'No se pudo duplicar',
+        summary: translate('dialogs.formHandlers.duplicateFailed'),
         detail: duplicateErrorToastDetail(result.error),
         life: 3000
       });
@@ -635,8 +636,8 @@ export const useFormHandlers = ({
     setNodes(nodesCopy);
     notify({
       severity: 'success',
-      summary: 'Duplicado',
-      detail: `Túnel "${duplicatedNode.label}" duplicado`,
+      summary: translate('dialogs.formHandlers.duplicated'),
+      detail: translate('dialogs.formHandlers.tunnelDuplicated', { name: duplicatedNode.label }),
       life: 3000
     });
   }, [nodes, setNodes, deepCopy, toast]);
@@ -647,7 +648,7 @@ export const useFormHandlers = ({
   const createNewPasswordEntry = useCallback((targetFolderKey = null, entry) => {
     const title = (entry?.title || '').trim();
     if (!title) {
-      notify({ severity: 'error', summary: 'Error', detail: 'El título es obligatorio', life: 2500 });
+      notify({ severity: 'error', summary: translate('dialogs.formHandlers.error'), detail: translate('dialogs.formHandlers.titleRequired'), life: 2500 });
       return;
     }
     const newKey = generateUniqueKey();
@@ -681,7 +682,7 @@ export const useFormHandlers = ({
       nodesCopy.push(newNode);
     }
     setNodes(nodesCopy);
-    notify({ severity: 'success', summary: 'Creado', detail: `Entrada "${title}" añadida a la sidebar`, life: 2500 });
+    notify({ severity: 'success', summary: translate('dialogs.formHandlers.created'), detail: translate('dialogs.formHandlers.entryAdded', { title }), life: 2500 });
     return newNode;
   }, [nodes, setNodes, findNodeByKey, deepCopy, generateUniqueKey, toast]);
 
@@ -699,10 +700,10 @@ export const useFormHandlers = ({
     if (missingBaseFields || missingPassword || missingPrivateKey) {
       notify({
         severity: 'error',
-        summary: 'Error',
+        summary: translate('dialogs.formHandlers.error'),
         detail: authMethod === 'key'
-          ? 'Nombre, host, usuario y clave privada son obligatorios'
-          : 'Nombre, host, usuario y contraseña son obligatorios',
+          ? translate('dialogs.formHandlers.sshRequiredKey')
+          : translate('dialogs.formHandlers.sshRequiredPassword'),
         life: 3000
       });
       return;
@@ -721,8 +722,8 @@ export const useFormHandlers = ({
     if (proxyJumpState.started && !proxyJumpState.active) {
       notify({
         severity: 'error',
-        summary: 'Error',
-        detail: 'ProxyJump requiere host y usuario de salto',
+        summary: translate('dialogs.formHandlers.error'),
+        detail: translate('dialogs.formHandlers.proxyJumpHostUser'),
         life: 3000
       });
       return;
@@ -733,8 +734,8 @@ export const useFormHandlers = ({
       if (jumpAuthMethod === 'password' && !editSSHJumpPassword?.trim()) {
         notify({
           severity: 'error',
-          summary: 'Error',
-          detail: 'ProxyJump requiere contrasena de salto',
+          summary: translate('dialogs.formHandlers.error'),
+          detail: translate('dialogs.formHandlers.proxyJumpPassword'),
           life: 3000
         });
         return;
@@ -742,8 +743,8 @@ export const useFormHandlers = ({
       if (jumpAuthMethod === 'key' && !editSSHJumpPrivateKey?.trim()) {
         notify({
           severity: 'error',
-          summary: 'Error',
-          detail: 'ProxyJump requiere clave privada de salto',
+          summary: translate('dialogs.formHandlers.error'),
+          detail: translate('dialogs.formHandlers.proxyJumpKey'),
           life: 3000
         });
         return;
@@ -839,8 +840,8 @@ export const useFormHandlers = ({
     
     notify({
       severity: 'success',
-      summary: 'SSH editada',
-      detail: `Sesión SSH actualizada`,
+      summary: translate('dialogs.formHandlers.sshEdited'),
+      detail: translate('dialogs.formHandlers.sshUpdated'),
       life: 3000
     });
   }, [editSSHName, editSSHHost, editSSHUser, editSSHPassword, editSSHPrivateKey, editSSHAuthMethod, editSSHRemoteFolder, editSSHPort, editSSHAutoCopyPassword, editSSHX11Forwarding, editSSHAgentForwarding, editSSHAutoRecording, editSSHPersistSession, editSSHTmuxSessionName, editSSHProxyJumpEnabled, editSSHJumpHost, editSSHJumpPort, editSSHJumpUser, editSSHJumpAuthMethod, editSSHJumpPassword, editSSHJumpPrivateKey, editSSHHostKeyPolicy, editSSHLegacyCompatibility, editSSHDescription, editSSHIcon, editSSHNode, sshTargetFolder, nodes, setNodes, findNodeByKey, findParentNodeAndIndex, deepCopy, parseWallixUser, closeEditSSHDialogWithReset, setShowUnifiedConnectionDialog, setEditSSHNode, setEditSSHName, setEditSSHHost, setEditSSHUser, setEditSSHPassword, setEditSSHRemoteFolder, setEditSSHPort, setEditSSHDescription, setEditSSHIcon, setSSHTargetFolder, toast]);
@@ -885,10 +886,10 @@ export const useFormHandlers = ({
     if (missingBaseFields || missingPassword || missingPrivateKey) {
       notify({
         severity: 'error',
-        summary: 'Error',
+        summary: translate('dialogs.formHandlers.error'),
         detail: authMethod === 'key'
-          ? 'Nombre, host, usuario y clave privada son obligatorios'
-          : 'Nombre, host, usuario y contraseña son obligatorios',
+          ? translate('dialogs.formHandlers.sshRequiredKey')
+          : translate('dialogs.formHandlers.sshRequiredPassword'),
         life: 3000
       });
       return;
@@ -906,8 +907,8 @@ export const useFormHandlers = ({
     if (proxyJumpState.started && !proxyJumpState.active) {
       notify({
         severity: 'error',
-        summary: 'Error',
-        detail: 'ProxyJump requiere host y usuario de salto',
+        summary: translate('dialogs.formHandlers.error'),
+        detail: translate('dialogs.formHandlers.proxyJumpHostUser'),
         life: 3000
       });
       return;
@@ -918,8 +919,8 @@ export const useFormHandlers = ({
       if (jumpAuth === 'password' && !jumpPassword.trim()) {
         notify({
           severity: 'error',
-          summary: 'Error',
-          detail: 'ProxyJump requiere contrasena de salto',
+          summary: translate('dialogs.formHandlers.error'),
+          detail: translate('dialogs.formHandlers.proxyJumpPassword'),
           life: 3000
         });
         return;
@@ -927,8 +928,8 @@ export const useFormHandlers = ({
       if (jumpAuth === 'key' && !jumpPrivateKey.trim()) {
         notify({
           severity: 'error',
-          summary: 'Error',
-          detail: 'ProxyJump requiere clave privada de salto',
+          summary: translate('dialogs.formHandlers.error'),
+          detail: translate('dialogs.formHandlers.proxyJumpKey'),
           life: 3000
         });
         return;
@@ -1084,8 +1085,8 @@ export const useFormHandlers = ({
     if (!silent) {
       notify({
         severity: 'success',
-        summary: isEditing && originalNode && !originalNode.isNew ? 'SSH editada' : 'SSH añadida',
-        detail: isEditing && originalNode && !originalNode.isNew ? 'Sesión SSH actualizada' : `Conexión SSH "${name}" añadida al árbol`,
+        summary: isEditing && originalNode && !originalNode.isNew ? translate('dialogs.formHandlers.sshEdited') : translate('dialogs.formHandlers.sshAdded'),
+        detail: isEditing && originalNode && !originalNode.isNew ? translate('dialogs.formHandlers.sshUpdated') : translate('dialogs.formHandlers.sshAddedDetail', { name }),
         life: 3000
       });
     }
@@ -1100,8 +1101,8 @@ export const useFormHandlers = ({
     if (!tunnelData.name || !tunnelData.sshHost || !tunnelData.sshUser) {
       notify({
         severity: 'error',
-        summary: 'Error',
-        detail: 'Nombre, servidor SSH y usuario son obligatorios',
+        summary: translate('dialogs.formHandlers.error'),
+        detail: translate('dialogs.formHandlers.tunnelRequired'),
         life: 3000
       });
       return;
@@ -1110,8 +1111,8 @@ export const useFormHandlers = ({
     if (tunnelData.authType === 'password' && !tunnelData.sshPassword) {
       notify({
         severity: 'error',
-        summary: 'Error',
-        detail: 'La contraseña es obligatoria',
+        summary: translate('dialogs.formHandlers.error'),
+        detail: translate('dialogs.formHandlers.passwordRequired'),
         life: 3000
       });
       return;
@@ -1120,8 +1121,8 @@ export const useFormHandlers = ({
     if (tunnelData.authType === 'key' && !tunnelData.privateKeyPath) {
       notify({
         severity: 'error',
-        summary: 'Error',
-        detail: 'La ruta de la clave privada es obligatoria',
+        summary: translate('dialogs.formHandlers.error'),
+        detail: translate('dialogs.formHandlers.privateKeyPathRequired'),
         life: 3000
       });
       return;
@@ -1163,8 +1164,8 @@ export const useFormHandlers = ({
         if (!silent) {
           notify({
             severity: 'success',
-            summary: 'Túnel SSH actualizado',
-            detail: `Túnel "${tunnelData.name}" actualizado en el árbol`,
+            summary: translate('dialogs.formHandlers.tunnelUpdated'),
+            detail: translate('dialogs.formHandlers.tunnelUpdatedTree', { name: tunnelData.name }),
             life: 3000
           });
         }
@@ -1202,8 +1203,8 @@ export const useFormHandlers = ({
       if (!silent) {
         notify({
           severity: 'success',
-          summary: 'Túnel SSH añadido',
-          detail: `Túnel "${tunnelData.name}" añadido al árbol`,
+          summary: translate('dialogs.formHandlers.tunnelAdded'),
+          detail: translate('dialogs.formHandlers.tunnelCreatedDetail', { name: tunnelData.name }),
           life: 3000
         });
       }
@@ -1217,8 +1218,8 @@ export const useFormHandlers = ({
     if (!editFolderName.trim()) {
       notify({
         severity: 'error',
-        summary: 'Error',
-        detail: 'El nombre de la carpeta no puede estar vacío',
+        summary: translate('dialogs.formHandlers.error'),
+        detail: translate('dialogs.formHandlers.folderNameRequired'),
         life: 3000
       });
       return;
@@ -1247,8 +1248,8 @@ export const useFormHandlers = ({
     
     notify({
       severity: 'success',
-      summary: 'Carpeta editada',
-      detail: `Nombre actualizado`,
+      summary: translate('dialogs.formHandlers.folderEdited'),
+      detail: translate('dialogs.formHandlers.nameUpdated'),
       life: 3000
     });
   }, [editFolderName, editFolderColor, editFolderIcon, editFolderNode, nodes, setNodes, findNodeByKey, deepCopy, closeFolderDialogWithReset, setEditFolderNode, setEditFolderName, toast]);
@@ -1561,8 +1562,8 @@ export const useFormHandlers = ({
     if (!silent) {
       notify({
         severity: 'success',
-        summary: isEditing && originalNode && !originalNode.isNew ? 'RDP editada' : 'RDP añadida',
-        detail: isEditing && originalNode && !originalNode.isNew ? 'Sesión RDP actualizada' : `Conexión RDP "${rdpData.name || rdpData.server}" añadida al árbol`,
+        summary: isEditing && originalNode && !originalNode.isNew ? translate('dialogs.formHandlers.rdpEdited') : translate('dialogs.formHandlers.rdpAdded'),
+        detail: isEditing && originalNode && !originalNode.isNew ? translate('dialogs.formHandlers.rdpUpdated') : translate('dialogs.formHandlers.rdpAddedDetail', { name: rdpData.name || rdpData.server }),
         life: 3000
       });
     }
@@ -1747,8 +1748,8 @@ export const useFormHandlers = ({
     if (!silent) {
       notify({
         severity: 'success',
-        summary: isEditing && originalNode && !originalNode.isNew ? 'VNC editada' : 'VNC añadida',
-        detail: isEditing && originalNode && !originalNode.isNew ? 'Sesión VNC actualizada' : `Conexión VNC "${vncData.name || vncData.server}" añadida al árbol`,
+        summary: isEditing && originalNode && !originalNode.isNew ? translate('dialogs.formHandlers.vncEdited') : translate('dialogs.formHandlers.vncAdded'),
+        detail: isEditing && originalNode && !originalNode.isNew ? translate('dialogs.formHandlers.vncUpdated') : translate('dialogs.formHandlers.vncAddedDetail', { name: vncData.name || vncData.server }),
         life: 3000
       });
     }
@@ -1848,8 +1849,8 @@ export const useFormHandlers = ({
     if (!silent) {
       notify({
         severity: 'success',
-        summary: isEditing ? 'Conexión actualizada' : 'Conexión añadida',
-        detail: `Conexión "${fileData.name}" ${isEditing ? 'actualizada' : 'añadida'} al árbol`,
+        summary: isEditing ? translate('dialogs.formHandlers.connectionUpdated') : translate('dialogs.formHandlers.connectionAdded'),
+        detail: isEditing ? translate('dialogs.formHandlers.fileUpdatedDetail', { name: fileData.name }) : translate('dialogs.formHandlers.fileAddedDetail', { name: fileData.name }),
         life: 3000
       });
     }

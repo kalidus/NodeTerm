@@ -3,6 +3,7 @@ import favoriteGroupsStore from '../../../../utils/favoriteGroupsStore';
 import { appConfirm } from '../../../ui/AppConfirm';
 import { isFavorite, toggleFavorite, helpers } from '../../../../utils/connectionStore';
 import { activeKey } from '../utils/connectionHistoryHelpers';
+import { translateOr } from '../../../../i18n/translate';
 
 export const useFavoriteGroupsManager = ({
 	recentConnections = [],
@@ -136,11 +137,11 @@ export const useFavoriteGroupsManager = ({
 
 	const handleDeleteGroup = useCallback(async (groupId) => {
 		const ok = await appConfirm({
-			message: '¿Estás seguro de que deseas eliminar este grupo?',
-			header: 'Confirmar',
+			message: translateOr('home.dialogs.confirmDeleteGroup', '¿Estás seguro de que deseas eliminar este grupo?'),
+			header: translateOr('home.dialogs.confirm', 'Confirmar'),
 			severity: 'danger',
-			acceptLabel: 'Aceptar',
-			rejectLabel: 'Cancelar'
+			acceptLabel: translateOr('home.dialogs.accept', 'Aceptar'),
+			rejectLabel: translateOr('home.dialogs.cancel', 'Cancelar')
 		});
 		if (!ok) return;
 		try {
@@ -351,9 +352,9 @@ export const useFavoriteGroupsManager = ({
 			return group?.name || filterId;
 		} else if (category === 'states') {
 			const stateLabels = {
-				favorites: 'Favoritos',
-				connected: 'Conectados',
-				recent: 'Recientes'
+				favorites: translateOr('home.dialogs.favorites', 'Favoritos'),
+				connected: translateOr('home.dialogs.connected', 'Conectados'),
+				recent: translateOr('home.dialogs.recents', 'Recientes')
 			};
 			return stateLabels[filterId] || filterId;
 		}

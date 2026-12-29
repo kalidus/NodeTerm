@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from '../../i18n/hooks/useTranslation';
 import Button from '../ui/Button';
 import Icon from '../ui/Icon';
 import EmptyState from '../ui/EmptyState';
@@ -60,6 +61,7 @@ const ITEM_ICON = {
 };
 
 const RunProgress = ({ run, onCancel, cancelling }) => {
+  const { t } = useTranslation('tools');
   if (!run) {
     return (
       <div className="fx-scroll">
@@ -67,7 +69,7 @@ const RunProgress = ({ run, onCancel, cancelling }) => {
           <div className="nt-run__row">
             <span className="nt-run__status nt-tone--accent">
               <Icon name="LoaderCircle" size={16} className="nt-spin" />
-              Iniciando recolección...
+              {t('forensics.starting')}
             </span>
           </div>
           <div className="nt-run__bar nt-run__bar--indeterminate"><div className="nt-run__bar-fill" /></div>
@@ -83,12 +85,12 @@ const RunProgress = ({ run, onCancel, cancelling }) => {
         <div className="nt-run__row">
           <span className="nt-run__status nt-tone--accent">
             <Icon name="LoaderCircle" size={16} className="nt-spin" />
-            Recolectando evidencias{run.host ? ` de ${run.host}` : ''}
+            {run.host ? t('forensics.collectingHost', { host: run.host }) : t('forensics.collecting')}
             {run.total ? ` ${pct}%` : ''}
           </span>
-          <span className="nt-run__label">Plataforma: {platformLabel(run.platform)}{run.phase ? ` · ${run.phase}` : ''}</span>
-          <span className="nt-run__time">{finished} / {run.total} colectores</span>
-          <Button variant="danger" size="sm" icon="Square" loading={cancelling} onClick={onCancel}>Cancelar</Button>
+          <span className="nt-run__label">{t('forensics.platformLabel', { platform: platformLabel(run.platform) })}{run.phase ? ` · ${run.phase}` : ''}</span>
+          <span className="nt-run__time">{t('forensics.collectorsProgress', { done: finished, total: run.total })}</span>
+          <Button variant="danger" size="sm" icon="Square" loading={cancelling} onClick={onCancel}>{t('kit.cancel')}</Button>
         </div>
         <div className={`nt-run__bar ${run.total ? '' : 'nt-run__bar--indeterminate'}`}>
           <div className="nt-run__bar-fill" style={run.total ? { width: `${pct}%` } : undefined} />
@@ -116,10 +118,11 @@ const RunProgress = ({ run, onCancel, cancelling }) => {
 // ---------------------------------------------------------------------------
 
 const ForensicsTab = ({ tab }) => {
+  const { t } = useTranslation('tools');
   const [view, setView] = useState('new'); // new | run | case | compare
   const [form, setForm] = useState(DEFAULT_FORM);
   const [sessions, setSessions] = useState([]);
-  const [networkProfiles, setNetworkProfiles] = useState([{ id: 'generic', label: 'Genérico' }]);
+  const [networkProfiles, setNetworkProfiles] = useState([{ id: 'generic', label: t('forensics.generic') }]);
   const [localPlatform, setLocalPlatform] = useState('win32');
   const [cases, setCases] = useState([]);
   const [activeCaseId, setActiveCaseId] = useState(null);
@@ -144,10 +147,10 @@ const ForensicsTab = ({ tab }) => {
     try {
       const res = await invoke('forensics:list-targets');
       setSessions(res.sessions || []);
-      setNetworkProfiles(res.networkProfiles?.length ? res.networkProfiles : [{ id: 'generic', label: 'Genérico' }]);
+      setNetworkProfiles(res.networkProfiles?.length ? res.networkProfiles : [{ id: 'generic', label: t('forensics.generic') }]);
       setLocalPlatform(res.localPlatform || 'win32');
     } catch (_) { /* noop */ }
-  }, []);
+  }, [t]);
 
   useEffect(() => { refreshCases(); refreshTargets(); }, [refreshCases, refreshTargets]);
 
@@ -234,7 +237,7 @@ const ForensicsTab = ({ tab }) => {
   const cancelRun = async () => {
     if (!activeCaseId) return;
     setCancelling(true);
-    try { await invoke('forensics:cancel', { caseId: activeCaseId }); } catch (e) { notify('error', 'Forense', e.message); setCancelling(false); }
+    try { await invoke('forensics:cancel', { caseId: activeCaseId }); } catch (e) { notify('error', t('forensics.notify'), e.message); setCancelling(false); }
   };
 
   const openCase = (caseId) => {
@@ -290,7 +293,7 @@ const ForensicsTab = ({ tab }) => {
             <Icon name={tool?.lucideIcon || 'Microscope'} size={16} />
           </div>
           <div className="nt-tool__title">
-            <h4>{tool?.label || 'Análisis forense'}</h4>
+            <h4>{tool?.label || t('forensics.title')}</h4>
             {tool?.description ? <span>{tool.description}</span> : null}
           </div>
         </div>
@@ -298,29 +301,29 @@ const ForensicsTab = ({ tab }) => {
       <div className="fx-layout">
       <div className="fx-sidebar">
         <div className="fx-sidebar-head">
-          <div className="fx-sidebar-title">Casos</div>
+          <div className="fx-sidebar-title">{t('forensics.cases')}</div>
           <div className="fx-row fx-row--nowrap">
-            <Button variant="primary" size="sm" icon="Plus" onClick={goNew} style={{ flex: 1 }}>Nuevo análisis</Button>
+            <Button variant="primary" size="sm" icon="Plus" onClick={goNew} style={{ flex: 1 }}>{t('forensics.newAnalysis')}</Button>
             <Button
               variant={compareMode ? 'primary' : 'secondary'}
               size="sm"
               iconOnly
               icon="ArrowLeftRight"
-              title="Comparar dos casos"
+              title={t('forensics.compareTwo')}
               onClick={toggleCompare}
               disabled={cases.length < 2}
             />
           </div>
           {compareMode && (
             <div className="fx-row fx-muted">
-              <span>Selecciona dos casos ({compareSel.length}/2)</span>
-              <Button size="sm" variant="primary" disabled={!compareOrdered} onClick={() => setView('compare')}>Comparar</Button>
+              <span>{t('forensics.pickTwo', { count: compareSel.length })}</span>
+              <Button size="sm" variant="primary" disabled={!compareOrdered} onClick={() => setView('compare')}>{t('forensics.compare')}</Button>
             </div>
           )}
         </div>
         <div className="fx-cases">
           {cases.length === 0 && (
-            <EmptyState compact icon="Inbox" title="Aún no hay casos" description="Inicia un análisis." />
+            <EmptyState compact icon="Inbox" title={t('forensics.noCases')} description={t('forensics.noCasesDesc')} />
           )}
           {cases.map((c) => {
             const risk = c.summary?.risk || (c.status === 'running' ? null : 'none');
@@ -336,10 +339,10 @@ const ForensicsTab = ({ tab }) => {
                   <div className="fx-case-host">{c.target?.label || c.target?.host}</div>
                   <div className="fx-case-meta">{platformLabel(c.target?.platform)} · {formatDate(c.createdAt)}</div>
                   <div className="fx-case-meta">
-                    {running ? <><Icon name="LoaderCircle" size={11} className="nt-spin nt-tone--accent" /> en curso</> : (
+                    {running ? <><Icon name="LoaderCircle" size={11} className="nt-spin nt-tone--accent" /> {t('forensics.inProgress')}</> : (
                       <>
                         {c.status !== 'completed' && <span>{c.status} · </span>}
-                        {c.findingsCount != null ? `${c.findingsCount} hallazgos` : ''}
+                        {c.findingsCount != null ? t('forensics.findingsCount', { count: c.findingsCount }) : ''}
                       </>
                     )}
                   </div>
@@ -381,7 +384,7 @@ const ForensicsTab = ({ tab }) => {
         )}
         {view === 'compare' && compareOrdered && (
           <div className="fx-scroll">
-            <h3 className="fx-title"><Icon name="ArrowLeftRight" size={16} /> Comparación de casos</h3>
+            <h3 className="fx-title"><Icon name="ArrowLeftRight" size={16} /> {t('forensics.compareTitle')}</h3>
             <ComparePanel baseId={compareOrdered.base.caseId} currentId={compareOrdered.current.caseId} />
           </div>
         )}

@@ -2,6 +2,7 @@ import React, { useId } from 'react';
 import Icon from './Icon';
 import { buildSidebarFontStack } from '../../utils/sidebarFontStack';
 import '../../styles/components/ui/side-panel.css';
+import { useTranslation } from '../../i18n/hooks/useTranslation';
 
 /**
  * SidePanel — primitiva común para las listas de navegación de la barra
@@ -25,7 +26,7 @@ export const SidePanel = ({
   children,
   searchValue,
   onSearchChange,
-  searchPlaceholder = 'Buscar…',
+  searchPlaceholder,
   fontSize,
   fontFamily,
   textColor,
@@ -34,6 +35,8 @@ export const SidePanel = ({
   className = '',
   ariaLabel
 }) => {
+  const { t } = useTranslation('home');
+  const resolvedPlaceholder = searchPlaceholder || t('sidePanel.search');
   const style = {};
   if (fontSize) style['--nt-panel-font-size'] = `${fontSize}px`;
   if (fontFamily) style['--nt-panel-font-family'] = buildSidebarFontStack(fontFamily);
@@ -48,7 +51,7 @@ export const SidePanel = ({
             type="text"
             className="nt-sidepanel__search-input"
             value={searchValue || ''}
-            placeholder={searchPlaceholder}
+            placeholder={resolvedPlaceholder}
             onChange={(e) => onSearchChange(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === 'Escape' && searchValue) {
@@ -57,15 +60,15 @@ export const SidePanel = ({
               }
             }}
             spellCheck={false}
-            aria-label={searchPlaceholder}
+            aria-label={resolvedPlaceholder}
           />
           {searchValue ? (
             <button
               type="button"
               className="nt-sidepanel__search-clear"
               onClick={() => onSearchChange('')}
-              aria-label="Limpiar búsqueda"
-              title="Limpiar búsqueda"
+              aria-label={t('sidePanel.clearSearch')}
+              title={t('sidePanel.clearSearch')}
             >
               <Icon name="X" size={14} />
             </button>
@@ -76,7 +79,7 @@ export const SidePanel = ({
         {isEmpty ? (
           <div className="nt-sidepanel__empty">
             <Icon name="Search" size={20} />
-            <span>{emptyText || 'Sin resultados'}</span>
+            <span>{emptyText || t('sidePanel.noResults')}</span>
           </div>
         ) : (
           children

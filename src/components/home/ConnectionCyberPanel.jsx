@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { writeTextWithAutoClear } from '../../utils/clipboard';
+import { useTranslation } from '../../i18n/hooks/useTranslation';
 import '../../styles/components/vault-cyber-terminal.css';
 import '../../styles/components/connection-cyber-panel.css';
 
@@ -44,6 +45,7 @@ export default function ConnectionCyberPanel({
   onConnectInTab,
   onInfo
 }) {
+  const { t } = useTranslation('home');
   const [revealed, setRevealed] = useState(false);
   const [status, setStatus] = useState('');
   const statusTimerRef = useRef(null);
@@ -79,19 +81,19 @@ export default function ConnectionCyberPanel({
     const user = displayUser(data) || '—';
     const port = displayPort(data, type) || '—';
     const rows = [
-      ['tipo', TYPE_LABEL[type] || type || '—'],
-      ['host', host],
-      ['usuario', user],
-      ['puerto', port]
+      [t('cyber.type'), TYPE_LABEL[type] || type || '—'],
+      [t('cyber.host'), host],
+      [t('cyber.user'), user],
+      [t('cyber.port'), port]
     ];
-    if (data.domain) rows.push(['dominio', data.domain]);
+    if (data.domain) rows.push([t('cyber.domain'), data.domain]);
     if (data.useBastionWallix) {
       rows.push(['bastion', data.bastionHost || '—']);
       rows.push(['target', data.targetServer || '—']);
     }
-    if (data.description) rows.push(['nota', data.description]);
+    if (data.description) rows.push([t('cyber.note'), data.description]);
     return rows;
-  }, [data, type]);
+  }, [data, type, t]);
 
   const showStatus = (message) => {
     setStatus(message);
@@ -104,24 +106,24 @@ export default function ConnectionCyberPanel({
     try {
       const ok = await writeTextWithAutoClear(password, COPY_CLEAR_SECONDS);
       showStatus(ok
-        ? `copiado · el portapapeles se limpia en ${COPY_CLEAR_SECONDS}s`
-        : 'no se pudo copiar');
+        ? t('cyber.copied', { seconds: COPY_CLEAR_SECONDS })
+        : t('cyber.copyFailed'));
     } catch {
       console.warn('[connection-cyber] copy failed');
-      showStatus('no se pudo copiar');
+      showStatus(t('cyber.copyFailed'));
     }
   };
 
   if (!node) return null;
 
   return (
-    <div className="vault-cyber connection-cyber" role="region" aria-label="Detalle de conexión">
+    <div className="vault-cyber connection-cyber" role="region" aria-label={t('cyber.detail')}>
       <div className="vault-cyber-vignette" aria-hidden="true" />
       <div className="vault-cyber-scanlines" aria-hidden="true" />
       <div className="vault-cyber-beam" aria-hidden="true" />
 
       <header className="vault-cyber-header">
-        <div className="vault-cyber-title">{node.label || 'conexión'}</div>
+        <div className="vault-cyber-title">{node.label || t('cyber.fallback')}</div>
         <span className="connection-cyber-type-pill">{TYPE_LABEL[type] || type || 'conn'}</span>
       </header>
 
@@ -133,23 +135,23 @@ export default function ConnectionCyberPanel({
           </div>
         ))}
         <div className="vault-cyber-field">
-          <span className="vault-cyber-field-label">password</span>
+          <span className="vault-cyber-field-label">{t('cyber.password')}</span>
           {password ? (
             <button
               type="button"
               className={`vault-cyber-secret${revealed ? ' is-revealed' : ''}`}
               onClick={() => setRevealed((current) => !current)}
-              aria-label={revealed ? 'Ocultar password' : 'Mostrar password'}
+              aria-label={revealed ? t('cyber.hidePassword') : t('cyber.showPassword')}
             >
               {revealed ? password : '••••••••'}
             </button>
           ) : (
-            <span className="vault-cyber-secret is-empty">(vacío / clave)</span>
+            <span className="vault-cyber-secret is-empty">{t('cyber.emptyPassword')}</span>
           )}
         </div>
         {password ? (
           <button type="button" className="vault-cyber-copy" onClick={copyPassword}>
-            copiar
+            {t('cyber.copy')}
           </button>
         ) : null}
 
@@ -159,27 +161,27 @@ export default function ConnectionCyberPanel({
             className="connection-cyber-btn is-connect"
             onClick={() => onConnect?.(node)}
           >
-            conectar
+            {t('cyber.connect')}
           </button>
           <button
             type="button"
             className="connection-cyber-btn"
             onClick={() => onConnectInTab?.(node)}
           >
-            en pestaña
+            {t('cyber.inTab')}
           </button>
           <button
             type="button"
             className="connection-cyber-btn"
             onClick={() => onInfo?.(node)}
           >
-            info
+            {t('cyber.info')}
           </button>
         </div>
       </div>
 
       <footer className="vault-cyber-footer">
-        <span>doble clic en sidebar conecta · esc oculta password</span>
+        <span>{t('cyber.footer')}</span>
         <span className="vault-cyber-status" aria-live="polite">{status}</span>
       </footer>
     </div>

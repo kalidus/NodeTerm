@@ -4,6 +4,7 @@ import Button from '../../ui/Button';
 import Icon from '../../ui/Icon';
 import { findToolMetadata } from '../toolRegistry';
 import { useNetworkToolHistory } from '../../../hooks/useNetworkToolHistory';
+import { useTranslation } from '../../../i18n/hooks/useTranslation';
 import {
   ToolPage,
   ToolQueryBar,
@@ -59,6 +60,7 @@ const isChainError = (r) => !r || (!r.success && !(r.hops && r.hops.length));
 const hopTime = (hop) => (hop?.time != null ? hop.time : hop?.elapsed);
 
 const RedirectChainPanel = ({ isMobile = false, views = null }) => {
+  const { t } = useTranslation('tools');
   const tool = findToolMetadata('redirect-chain');
   const history = useNetworkToolHistory('redirect-chain');
   const run = useToolRun({ tool: 'redirect-chain', channel: 'network-tools:redirect-chain', history });
@@ -78,7 +80,7 @@ const RedirectChainPanel = ({ isMobile = false, views = null }) => {
     await run.execute(buildPayload(target, eff), {
       target,
       historyParams: { url: target },
-      summary: (r) => (r?.hops ? `${r.hops.length} saltos` : 'Error'),
+      summary: (r) => (r?.hops ? t('redirect.hops', { count: r.hops.length }) : t('kit.error')),
       isError: isChainError
     });
   };
@@ -87,7 +89,7 @@ const RedirectChainPanel = ({ isMobile = false, views = null }) => {
   const hops = useMemo(() => result?.hops || [], [result]);
   const totalTime = useMemo(() => {
     if (result?.totalTime != null) return result.totalTime;
-    const times = hops.map(hopTime).filter((t) => typeof t === 'number');
+    const times = hops.map(hopTime).filter((time) => typeof time === 'number');
     return times.length ? times.reduce((a, b) => a + b, 0) : null;
   }, [result, hops]);
   const lastHop = hops[hops.length - 1];
@@ -99,15 +101,15 @@ const RedirectChainPanel = ({ isMobile = false, views = null }) => {
       <ToolQueryBar
         onRun={() => execute()}
         running={run.running}
-        runLabel="Seguir"
-        runningLabel="Siguiendo…"
+        runLabel={t('redirect.follow')}
+        runningLabel={t('redirect.following')}
         runIcon="Route"
       >
-        <ToolField label="URL" grow>
+        <ToolField label={t('common.url')} grow>
           <ToolInput
             value={url}
             onChange={(v) => { setUrl(v); setUrlError(false); }}
-            placeholder="https://ejemplo.com"
+            placeholder={t('http.exampleUrl')}
             error={urlError}
             autoFocus
           />
@@ -118,10 +120,10 @@ const RedirectChainPanel = ({ isMobile = false, views = null }) => {
 
   const advanced = (
     <ToolAdvanced toolId="redirect-chain" changed={changed} onReset={reset}>
-      <ToolField label="Saltos máximos">
+      <ToolField label={t('redirect.maxHops')}>
         <ToolNumber value={options.maxHops} onChange={(v) => set('maxHops', v ?? DEFAULTS.maxHops)} min={1} max={30} />
       </ToolField>
-      <ToolField label="Método">
+      <ToolField label={t('common.method')}>
         <ToolSelect
           value={options.method}
           onChange={(v) => set('method', v)}
@@ -131,7 +133,7 @@ const RedirectChainPanel = ({ isMobile = false, views = null }) => {
           ]}
         />
       </ToolField>
-      <ToolField label="Timeout por salto (s)">
+      <ToolField label={t('redirect.timeoutHop')}>
         <ToolNumber value={options.timeout} onChange={(v) => set('timeout', v ?? DEFAULTS.timeout)} min={1} max={120} />
       </ToolField>
       <UserAgentField
@@ -143,8 +145,8 @@ const RedirectChainPanel = ({ isMobile = false, views = null }) => {
       <ToolSwitch
         checked={options.verifyTls}
         onChange={(v) => set('verifyTls', v)}
-        label="Verificar certificado TLS"
-        hint="Falla si el certificado no es confiable"
+        label={t('common.verifyTls')}
+        hint={t('common.verifyTlsFail')}
       />
       <HeadersEditor rows={options.headers} onChange={(rows) => set('headers', rows)} />
     </ToolAdvanced>
@@ -152,8 +154,8 @@ const RedirectChainPanel = ({ isMobile = false, views = null }) => {
 
   const actions = result ? (
     <>
-      <CopyButton text={() => JSON.stringify(result, null, 2)} title="Copiar resultado (JSON)" />
-      <Button variant="ghost" size="sm" iconOnly icon="Trash2" title="Limpiar resultados" onClick={() => run.reset()} />
+      <CopyButton text={() => JSON.stringify(result, null, 2)} title={t('kit.copyJson')} />
+      <Button variant="ghost" size="sm" iconOnly icon="Trash2" title={t('kit.clearResults')} onClick={() => run.reset()} />
     </>
   ) : null;
 
@@ -177,8 +179,8 @@ const RedirectChainPanel = ({ isMobile = false, views = null }) => {
       {!result && !run.running && run.status !== 'error' ? (
         <ToolEmpty
           icon="Route"
-          title="Sigue la cadena de redirecciones"
-          description="Muestra cada salto HTTP con su código, destino y tiempo. En opciones avanzadas puedes cambiar el máximo de saltos, el método o el User-Agent."
+          title={t('redirect.emptyTitle')}
+          description={t('redirect.emptyDesc')}
         />
       ) : null}
 
@@ -187,31 +189,31 @@ const RedirectChainPanel = ({ isMobile = false, views = null }) => {
           <ToolResultHead
             icon={result.success ? 'CircleCheck' : 'TriangleAlert'}
             tone={result.success ? 'success' : 'warning'}
-            title={`${hops.length} ${hops.length === 1 ? 'salto' : 'saltos'}`}
+            title={hops.length === 1 ? t('redirect.hopOne', { count: hops.length }) : t('redirect.hops', { count: hops.length })}
             badges={[
-              { label: result.success ? 'Cadena completa' : 'Incompleta', tone: result.success ? 'success' : 'warning' }
+              { label: result.success ? t('redirect.fullChain') : t('redirect.incomplete'), tone: result.success ? 'success' : 'warning' }
             ]}
-            meta={totalTime != null ? `Total ${formatDuration(totalTime)}` : null}
+            meta={totalTime != null ? t('redirect.total', { duration: formatDuration(totalTime) }) : null}
           />
 
           {!result.success && result.error ? (
-            <ToolAlert tone="warning" title="Cadena interrumpida:">{result.error}</ToolAlert>
+            <ToolAlert tone="warning" title={t('redirect.interrupted')}>{result.error}</ToolAlert>
           ) : null}
 
           <ToolStatGrid
             items={[
-              { label: 'Saltos', value: hops.length },
-              { label: 'Redirecciones', value: redirectCount, tone: redirectCount > 0 ? 'info' : undefined },
-              { label: 'Tiempo total', value: totalTime != null ? formatDuration(totalTime) : '—', tone: 'accent' },
+              { label: t('redirect.hopsLabel'), value: hops.length },
+              { label: t('redirect.redirects'), value: redirectCount, tone: redirectCount > 0 ? 'info' : undefined },
+              { label: t('redirect.totalTime'), value: totalTime != null ? formatDuration(totalTime) : '—', tone: 'accent' },
               {
-                label: 'Estado final',
+                label: t('redirect.finalStatus'),
                 value: lastHop?.statusCode || '—',
                 tone: lastHop?.statusCode ? statusTone(lastHop.statusCode) : undefined
               }
             ]}
           />
 
-          <ToolSection title="Cadena">
+          <ToolSection title={t('redirect.chain')}>
             <ToolCard>
               <div className="nt-web-hops">
                 {hops.map((hop, index) => {
@@ -222,7 +224,7 @@ const RedirectChainPanel = ({ isMobile = false, views = null }) => {
                       <span className="nt-web-hop__idx">{index + 1}</span>
                       <div className="nt-web-hop__body">
                         <div className="nt-web-hop__line">
-                          <Badge variant={badgeVariant(tone)}>{hop.statusCode || 'Error'}</Badge>
+                          <Badge variant={badgeVariant(tone)}>{hop.statusCode || t('kit.error')}</Badge>
                           <span className="nt-web-hop__url">{hop.url}</span>
                         </div>
                         {hop.location ? (
@@ -242,7 +244,7 @@ const RedirectChainPanel = ({ isMobile = false, views = null }) => {
           </ToolSection>
 
           {result.finalUrl ? (
-            <ToolKeyValue rows={[{ label: 'Destino final', value: result.finalUrl, mono: true, copy: true }]} />
+            <ToolKeyValue rows={[{ label: t('redirect.finalDest'), value: result.finalUrl, mono: true, copy: true }]} />
           ) : null}
         </>
       ) : null}

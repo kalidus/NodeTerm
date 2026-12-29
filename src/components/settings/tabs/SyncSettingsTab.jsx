@@ -5,24 +5,6 @@ import { SettingsPage, SettingsSection, SettingRow } from '../../ui/SettingsPage
 import Button from '../../ui/Button';
 import Icon from '../../ui/Icon';
 
-const SYNC_FEATURES = [
-  {
-    icon: 'ShieldCheck',
-    title: 'Cifrado extremo a extremo',
-    description: 'Tus conexiones, contraseñas y notas se cifran localmente antes de enviarse a tu servidor.'
-  },
-  {
-    icon: 'RefreshCw',
-    title: 'Automático o bajo demanda',
-    description: 'Sincronización periódica en segundo plano cada pocos minutos o manual cuando lo necesites.'
-  },
-  {
-    icon: 'Smartphone',
-    title: 'Multiplataforma',
-    description: 'Mantén el mismo espacio de trabajo en Windows, Linux y macOS usando tu propio Nextcloud.'
-  }
-];
-
 export const SyncSettingsTab = ({
   exportTreeToJson,
   importTreeFromJson,
@@ -30,17 +12,34 @@ export const SyncSettingsTab = ({
 }) => {
   const { t } = useTranslation('settings');
   const [syncDialogVisible, setSyncDialogVisible] = useState(false);
+  const syncFeatures = [
+    {
+      icon: 'ShieldCheck',
+      title: t('sync.featureE2eTitle'),
+      description: t('sync.featureE2eDescription')
+    },
+    {
+      icon: 'RefreshCw',
+      title: t('sync.featureAutoTitle'),
+      description: t('sync.featureAutoDescription')
+    },
+    {
+      icon: 'Smartphone',
+      title: t('sync.featureMultiTitle'),
+      description: t('sync.featureMultiDescription')
+    }
+  ];
 
   return (
     <SettingsPage
       title={t('sync.title')}
-      description="Sincroniza tu configuración y bóvedas cifradas entre todos tus dispositivos mediante Nextcloud."
+      description={t('sync.pageDescription')}
       showSavedIndicator={false}
     >
       <SettingsSection title={t('sync.cloudTitle')}>
         <SettingRow
           icon="Cloud"
-          label="Conexión con Nextcloud"
+          label={t('sync.nextcloudConnection')}
           description={t('sync.description')}
           control={
             <Button
@@ -55,7 +54,7 @@ export const SyncSettingsTab = ({
       </SettingsSection>
 
       <div className="nt-settings-grid-3">
-        {SYNC_FEATURES.map((feat) => (
+        {syncFeatures.map((feat) => (
           <SettingsSection key={feat.title} padded>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--nt-space-2)' }}>
               <Icon name={feat.icon} size={18} style={{ color: 'var(--nt-color-accent)' }} />

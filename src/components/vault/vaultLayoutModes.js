@@ -1,6 +1,8 @@
+import { translateOr } from '../../i18n/translate';
+
 export const VAULT_LAYOUT_STORAGE_KEY = 'passwords_sidebar_layout';
 
-export const VAULT_LAYOUTS = [
+const VAULT_LAYOUT_DEFS = [
   {
     id: 'tree',
     name: 'Árbol',
@@ -39,7 +41,21 @@ export const VAULT_LAYOUTS = [
   }
 ];
 
-const VAULT_LAYOUT_IDS = VAULT_LAYOUTS.map((item) => item.id);
+function localizeVaultLayout(item) {
+  return {
+    ...item,
+    get name() {
+      return translateOr(`home.layouts.vault.${item.id}.name`, item.name);
+    },
+    get description() {
+      return translateOr(`home.layouts.vault.${item.id}.description`, item.description);
+    }
+  };
+}
+
+export const VAULT_LAYOUTS = VAULT_LAYOUT_DEFS.map(localizeVaultLayout);
+
+const VAULT_LAYOUT_IDS = VAULT_LAYOUT_DEFS.map((item) => item.id);
 
 export function isVaultLayout(value) {
   return VAULT_LAYOUT_IDS.includes(value);

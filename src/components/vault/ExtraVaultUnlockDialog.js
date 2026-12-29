@@ -5,6 +5,7 @@ import { Button } from 'primereact/button';
 import { Checkbox } from 'primereact/checkbox';
 import vaultKeyring from '../../services/VaultKeyring';
 import { connectionVaultStorageKey } from '../../shared/vault-connection-trees';
+import { useTranslation } from '../../i18n/hooks/useTranslation';
 
 /**
  * Popup para desbloquear (o crear clave de) un vault extra de conexiones.
@@ -17,6 +18,8 @@ const ExtraVaultUnlockDialog = ({
   onSuccess,
   showToast
 }) => {
+  const { t } = useTranslation('vault');
+  const { t: tCommon } = useTranslation('common');
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [remember, setRemember] = useState(true);
@@ -35,17 +38,17 @@ const ExtraVaultUnlockDialog = ({
 
   const title =
     mode === 'create'
-      ? `Clave para «${vault?.name || 'vault'}»`
-      : `Desbloquear «${vault?.name || 'vault'}»`;
+      ? t('extra.keyFor', { name: vault?.name || t('extra.vaultFallback') })
+      : t('extra.unlockNamed', { name: vault?.name || t('extra.vaultFallback') });
 
   const handleSubmit = async () => {
     if (!vault?.id) return;
     if (!password || password.length < 6) {
-      setError('La clave debe tener al menos 6 caracteres');
+      setError(t('extra.keyMin'));
       return;
     }
     if (mode === 'create' && password !== confirm) {
-      setError('Las claves no coinciden');
+      setError(t('extra.keysMismatch'));
       return;
     }
 
@@ -59,8 +62,8 @@ const ExtraVaultUnlockDialog = ({
         encryptedBlob: encryptedBlob || undefined
       });
       if (!result.success) {
-        setError(result.error || 'No se pudo desbloquear');
-        showToast?.('error', 'Vault', result.error || 'Clave incorrecta');
+        setError(result.error || t('extra.unlockFailed'));
+        showToast?.('error', 'Vault', result.error || t('extra.wrongKey'));
         return;
       }
       onSuccess?.(vault.id, password);
@@ -83,23 +86,23 @@ const ExtraVaultUnlockDialog = ({
       footer={
         <div className="flex justify-content-end gap-2">
           <Button
-            label={mode === 'create' ? 'Crear y desbloquear' : 'Desbloquear'}
+            label={mode === 'create' ? t('extra.createAndUnlock') : t('extra.unlock')}
             icon="pi pi-unlock"
             onClick={handleSubmit}
             loading={loading}
           />
-          <Button label="Cancelar" className="p-button-text" onClick={onHide} disabled={loading} />
+          <Button label={tCommon('buttons.cancel')} className="p-button-text" onClick={onHide} disabled={loading} />
         </div>
       }
     >
       <div className="flex flex-column gap-3">
         <p className="m-0 text-sm" style={{ opacity: 0.85 }}>
           {mode === 'create'
-            ? 'Define una clave maestra propia para este vault. Si la olvidas, no se podrá recuperar.'
-            : 'Introduce la clave maestra de este vault para ver y usar sus hosts.'}
+            ? t('extra.createHintKey')
+            : t('extra.unlockHint')}
         </p>
         <div className="flex flex-column gap-2">
-          <label htmlFor="extra-vault-password">Clave maestra</label>
+          <label htmlFor="extra-vault-password">{t('extra.masterKey')}</label>
           <Password
             id="extra-vault-password"
             value={password}
@@ -115,7 +118,7 @@ const ExtraVaultUnlockDialog = ({
         </div>
         {mode === 'create' && (
           <div className="flex flex-column gap-2">
-            <label htmlFor="extra-vault-confirm">Confirmar clave</label>
+            <label htmlFor="extra-vault-confirm">{t('extra.confirmKey')}</label>
             <Password
               id="extra-vault-confirm"
               value={confirm}
@@ -133,7 +136,7 @@ const ExtraVaultUnlockDialog = ({
             checked={remember}
             onChange={(e) => setRemember(!!e.checked)}
           />
-          <label htmlFor="extra-vault-remember">Recordar clave en este dispositivo</label>
+          <label htmlFor="extra-vault-remember">{t('extra.remember')}</label>
         </div>
         {error ? <small className="p-error">{error}</small> : null}
       </div>

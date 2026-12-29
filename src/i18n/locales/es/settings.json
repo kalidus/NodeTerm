@@ -184,7 +184,11 @@
         "name": "Midnight",
         "desc": "Índigo profundo con toque elegante."
       }
-    }
+    },
+    "previewStarting": "Iniciando NodeTerm",
+    "previewPreparing": "Preparando ventana",
+    "previewLoadingUi": "Cargando interfaz",
+    "previewReady": "Listo"
   },
   "quickPanel": {
     "themes": "Temas",
@@ -248,6 +252,9 @@
   },
   "general": {
     "title": "Configuración General",
+    "defaultTerminal": "Terminal local por defecto",
+    "defaultTerminalDescription": "Terminal que se abre al crear una nueva pestaña local.",
+    "selectTerminal": "Seleccionar terminal",
     "sections": {
       "behavior": {
         "title": "Comportamiento de la Aplicación",
@@ -325,7 +332,56 @@
       "selectTheme": "Selecciona un tema",
       "selectFont": "Selecciona una fuente",
       "treeColor": "Color del árbol",
-      "restoreColor": "Restaurar color por defecto"
+      "restoreColor": "Restaurar color por defecto",
+      "treeSection": "Árbol de conexiones",
+      "preview": "Vista previa",
+      "treeStyle": "Estilo del árbol",
+      "treeStyleDescription": "Densidad, guías de indentación y resaltado de selección en el explorador.",
+      "folderIcons": "Iconos de carpetas y protocolos",
+      "folderIconsDescription": "Paquete de iconos mostrado junto a carpetas y conexiones SSH/RDP/VNC.",
+      "treeColorDescription": "Sobrescribe el color de texto del explorador o déjalo automático según el tema.",
+      "automatic": "Automático",
+      "headerActions": "Acciones de cabecera",
+      "quickActionIcons": "Iconos de acción rápida",
+      "quickActionIconsDescription": "Estilo de los botones de nueva conexión, carpeta y grupo en la barra lateral.",
+      "collapse": "Colapsar",
+      "connection": "Conexión",
+      "folder": "Carpeta",
+      "group": "Grupo",
+      "passwords": "Contraseñas",
+      "behavior": "Comportamiento",
+      "openRemoteOnSsh": "Abrir explorador remoto al conectar por SSH",
+      "openRemoteOnSshDescription": "Cambia automáticamente la barra lateral al directorio remoto al establecer una conexión SSH. Desactívalo para permanecer en el explorador de sesiones.",
+      "previewProduction": "Producción",
+      "previewWeb": "Servidores Web",
+      "previewDb": "Bases de Datos",
+      "previewWebShort": "Web"
+    },
+    "fileExplorer": {
+      "description": "Personaliza el paquete de iconos y el esquema de color del explorador remoto y local.",
+      "visual": "Preferencias visuales",
+      "preview": "Vista previa",
+      "iconPack": "Paquete de iconos",
+      "iconPackDescription": "Estilo de carpetas y tipos de archivo mostrados en las listas.",
+      "colorScheme": "Esquema de color",
+      "colorSchemeDescription": "Paleta aplicada al fondo y texto del panel de archivos.",
+      "previewFolder": "Notas",
+      "folderToday": "Carpeta · Modificado hoy",
+      "pdfYesterday": "PDF · 2.4 MB · Modificado ayer",
+      "docTwoDays": "Documento · 1.8 MB · Hace 2 días",
+      "sheetThreeDays": "Hoja de cálculo · 856 KB · Hace 3 días"
+    },
+    "iconColor": {
+      "fromPack": "Del pack",
+      "fromTheme": "Del tema",
+      "custom": "Personalizado",
+      "compactLabel": "Color iconos",
+      "modeAria": "Modo de color de iconos",
+      "ownColor": "Color propio",
+      "title": "Color de los iconos",
+      "description": "Usa los colores del pack, el acento del tema de interfaz o un color propio.",
+      "customLabel": "Color personalizado",
+      "customDescription": "Se aplica al pack seleccionado."
     },
     "homePage": {
       "description": "Personaliza iconos, terminal y barra de estado de la página de inicio",
@@ -358,6 +414,911 @@
         "unreadable": "No se pudo leer el archivo",
         "unavailable": "No se puede importar el fondo"
       }
+    },
+    "themeUi": {
+      "title": "Tema e interfaz",
+      "description": "Elige la paleta de colores de NodeTerm, la fuente de la interfaz y el nivel de efectos visuales.",
+      "activeSection": "Tema activo y preferencias de interfaz",
+      "catalogSection": "Catálogo de temas",
+      "animated": "Animado",
+      "typography": "Tipografía de la interfaz",
+      "typographyDesc": "Actual: {font} · {size}px. Recomendamos una fuente sans (Inter o del sistema) para menús, árbol y paneles.",
+      "changeTypography": "Cambiar tipografía…",
+      "titlebarColor": "Color de la barra superior",
+      "titlebarColorDesc": "Usa el color automático del tema, su color de acento o elige un tono personalizado.",
+      "theme": "Tema",
+      "accent": "Acento",
+      "customColor": "Color personalizado",
+      "glass": "Efectos translúcidos (Glass / Blur)",
+      "glassDesc": "Aplica desenfoque de fondo en paneles compatibles. Desactivado por defecto en Linux para máxima nitidez y fluidez.",
+      "animations": "Animaciones de interfaz y temas animados",
+      "animationsDesc": "Habilita transiciones suaves y efectos en temas animados (opcional).",
+      "categoriesAria": "Categorías de temas",
+      "searchPlaceholder": "Buscar tema…",
+      "clearSearch": "Limpiar búsqueda",
+      "columnsPerRow": "Columnas por fila",
+      "addFavorite": "Añadir a favoritos",
+      "removeFavorite": "Quitar de favoritos",
+      "emptyFavorites": "Aún no tienes temas favoritos",
+      "emptyFavoritesDesc": "Pulsa la estrella en cualquier tarjeta de tema para guardarlo aquí.",
+      "emptySearch": "Ningún tema coincide con la búsqueda",
+      "emptySearchDesc": "Prueba con otro término o cambia de categoría.",
+      "speed": {
+        "slow": "Lenta",
+        "normal": "Normal",
+        "fast": "Rápida",
+        "turbo": "Instantánea"
+      },
+      "categories": {
+        "featured": "Destacados",
+        "favorites": "Favoritos",
+        "all": "Todos",
+        "classic": "Clásicos",
+        "modern": "Modernos",
+        "nature": "Naturaleza",
+        "futuristic": "Futuristas",
+        "animated": "Animados"
+      },
+      "descriptions": {
+        "Light": "Superficies claras y limpias para entornos muy iluminados.",
+        "Dark": "Contraste oscuro equilibrado para sesiones prolongadas.",
+        "Solarized Light": "Paleta cálida de bajo contraste sobre fondo marfil.",
+        "Solarized Dark": "Tonos azul petróleo diseñados para reducir la fatiga ocular.",
+        "Dracula": "Acentos violeta y cian sobre pizarra oscura.",
+        "Monokai": "Clásico de editores de código sobre carbón cálido.",
+        "Gruvbox Dark": "Tonos tierra retro con excelente legibilidad.",
+        "Nord": "Paleta ártica sobria en azules grisáceos.",
+        "One Dark": "Gris neutro técnico inspirado en Atom y VS Code.",
+        "Pro Moonlight": "Azul pizarra sereno con acentos índigo.",
+        "Pro Catppuccin": "Tonos pastel suaves sobre fondo mocha.",
+        "Pro Cobalt": "Azul marino profundo de inspiración profesional.",
+        "Pro Everforest": "Tonos bosque suaves para concentración continua.",
+        "default": "Esquema cromático completo para paneles, pestañas y diálogos."
+      },
+      "preview": {
+        "production": "Producción",
+        "vaults": "Bóvedas",
+        "connected": "SSH · Conectado"
+      }
+    },
+    "tabThemeUi": {
+      "title": "Pestañas",
+      "description": "Configura la geometría de la barra de pestañas y su estilo cromático.",
+      "layoutSection": "Disposición y comportamiento",
+      "stylesSection": "Estilos de pestañas",
+      "preview": "Vista previa — {name}",
+      "production": "Producción",
+      "layoutLabel": "Disposición de la barra de pestañas",
+      "layoutDesc": "Elige cómo se alinean y separan las pestañas abiertas.",
+      "animations": "Animaciones en pestañas",
+      "animationsDesc": "Activa transiciones y efectos dinámicos en los estilos de pestañas animados.",
+      "searchPlaceholder": "Buscar estilo…",
+      "clear": "Limpiar",
+      "columnsPerRow": "Columnas por fila",
+      "speed": {
+        "slow": "Lenta",
+        "normal": "Normal",
+        "fast": "Rápida",
+        "turbo": "Instantánea"
+      },
+      "categories": {
+        "destacados": "Destacados",
+        "clasicos": "Clásicos",
+        "modernos": "Modernos",
+        "minimal": "Minimalistas",
+        "futuristas": "Futuristas",
+        "animados": "Animados",
+        "otros": "Otros"
+      },
+      "themes": {
+        "default": {
+          "name": "Por Defecto",
+          "description": "Respeta el tema de la interfaz seleccionado"
+        },
+        "termius": {
+          "name": "Termius",
+          "description": "Píldoras flotantes oscuras con grupos segmentados inline y sesión activa esmeralda"
+        },
+        "futuristic": {
+          "name": "Futurista",
+          "description": "Pestañas con efectos cyber y neón"
+        },
+        "minimalist": {
+          "name": "Minimalista",
+          "description": "Diseño limpio y simple"
+        },
+        "retro80s": {
+          "name": "Retro 80s",
+          "description": "Nostálgico con colores neón"
+        },
+        "material": {
+          "name": "Material Design",
+          "description": "Diseño moderno con elevación"
+        },
+        "nord": {
+          "name": "Nord Style",
+          "description": "Pestañas estilo Nord frías y minimalistas"
+        },
+        "glass": {
+          "name": "Glass",
+          "description": "Efecto de cristal transparente"
+        },
+        "diamond": {
+          "name": "Diamond",
+          "description": "Pestañas en forma de diamante brillante"
+        },
+        "neonCity": {
+          "name": "Neon City",
+          "description": "Luces de neón de ciudad nocturna"
+        },
+        "galaxy": {
+          "name": "Galaxy",
+          "description": "Colores galácticos con estrellas"
+        },
+        "holographic": {
+          "name": "Holographic",
+          "description": "Efecto holográfico iridiscente"
+        },
+        "vhs": {
+          "name": "VHS Retro",
+          "description": "Estilo VHS con scanlines y glitch"
+        },
+        "carbon": {
+          "name": "Carbon Fiber",
+          "description": "Textura de fibra de carbono"
+        },
+        "lavaLamp": {
+          "name": "Lava Lamp",
+          "description": "Burbujas de lava en movimiento"
+        },
+        "crystal": {
+          "name": "Crystal Style",
+          "description": "Cristales translúcidos con refracciones"
+        },
+        "cyberpunk2077": {
+          "name": "Cyberpunk 2077",
+          "description": "Estilo del videojuego Cyberpunk 2077"
+        },
+        "discord": {
+          "name": "Discord Style",
+          "description": "Estilo similar a Discord"
+        },
+        "rainbow": {
+          "name": "Rainbow",
+          "description": "Arcoíris animado brillante"
+        },
+        "terminal": {
+          "name": "Terminal Hacker",
+          "description": "Estilo de terminal de hacker"
+        },
+        "terminalBlue": {
+          "name": "Terminal Azul Neón",
+          "description": "Terminal hacker en azul neón"
+        },
+        "terminalOrange": {
+          "name": "Terminal Naranja Neón",
+          "description": "Terminal hacker en naranja neón"
+        },
+        "neonPink": {
+          "name": "Neon Pink",
+          "description": "Rosa neón vibrante"
+        },
+        "vintage": {
+          "name": "Vintage Paper",
+          "description": "Papel vintage envejecido"
+        },
+        "ocean": {
+          "name": "Ocean Depths",
+          "description": "Profundidades del océano"
+        },
+        "fire": {
+          "name": "Fire Element",
+          "description": "Elemento fuego ardiente"
+        },
+        "steam": {
+          "name": "Steam Punk",
+          "description": "Estilo steampunk industrial"
+        },
+        "steamBlue": {
+          "name": "Steam Punk Azul",
+          "description": "Steampunk industrial en azul metálico"
+        },
+        "steamGreen": {
+          "name": "Steam Punk Verde",
+          "description": "Steampunk industrial en verde metálico"
+        },
+        "space": {
+          "name": "Space Station",
+          "description": "Estación espacial futurista"
+        },
+        "vscode": {
+          "name": "VS Code Style",
+          "description": "Pestañas estilo Visual Studio Code"
+        },
+        "dracula": {
+          "name": "Dracula Style",
+          "description": "Pestañas estilo Dracula con púrpura oscuro"
+        },
+        "synthwave": {
+          "name": "Synthwave Style",
+          "description": "Pestañas estilo Synthwave 84 retro neón"
+        },
+        "cyberpunk": {
+          "name": "Cyberpunk Style",
+          "description": "Pestañas estilo Cyberpunk futuristas"
+        },
+        "matrix": {
+          "name": "Matrix Style",
+          "description": "Pestañas estilo Matrix verde hacker"
+        },
+        "hologram": {
+          "name": "Hologram Style",
+          "description": "Pestañas estilo holográfico translúcido"
+        },
+        "plasma": {
+          "name": "Plasma Style",
+          "description": "Pestañas estilo plasma energético"
+        },
+        "origami": {
+          "name": "Origami Style",
+          "description": "Papel doblado con sombras geométricas"
+        },
+        "liquidMetal": {
+          "name": "Liquid Metal",
+          "description": "Efecto de metal líquido con reflexiones"
+        },
+        "paperStack": {
+          "name": "Paper Stack",
+          "description": "Pestañas apiladas como hojas de papel"
+        },
+        "inkDrop": {
+          "name": "Ink Drop",
+          "description": "Efecto de gota de tinta expandiéndose"
+        },
+        "fabric": {
+          "name": "Fabric Style",
+          "description": "Textura de tela con costuras"
+        },
+        "vintageFilm": {
+          "name": "Vintage Film",
+          "description": "Estilo película antigua con grain"
+        },
+        "magnetic": {
+          "name": "Magnetic Style",
+          "description": "Pestañas que se \"atraen\" magnéticamente"
+        },
+        "watercolor": {
+          "name": "Watercolor Style",
+          "description": "Efecto acuarela con manchas de color"
+        },
+        "mechanical": {
+          "name": "Mechanical Style",
+          "description": "Estilo industrial con tornillos y metal"
+        },
+        "particleSystem": {
+          "name": "Particle System",
+          "description": "Partículas que orbitan alrededor"
+        },
+        "morphing": {
+          "name": "Morphing Style",
+          "description": "Las pestañas cambian de forma"
+        },
+        "soundWave": {
+          "name": "Sound Wave",
+          "description": "Visualización de ondas de sonido"
+        },
+        "dnaHelix": {
+          "name": "DNA Helix",
+          "description": "Doble hélice animada"
+        },
+        "terminalStatic": {
+          "name": "Terminal Hacker Verde",
+          "description": "Estilo de terminal de hacker verde (estático)"
+        },
+        "terminalBlueStatic": {
+          "name": "Terminal Hacker Azul",
+          "description": "Terminal hacker en azul neón (estático)"
+        },
+        "terminalOrangeStatic": {
+          "name": "Terminal Hacker Naranja",
+          "description": "Terminal hacker en naranja neón (estático)"
+        },
+        "uiLight": {
+          "name": "UI Light",
+          "description": "Basado en el tema Light de la interfaz"
+        },
+        "uiDark": {
+          "name": "UI Dark",
+          "description": "Basado en el tema Dark de la interfaz"
+        },
+        "uiDracula": {
+          "name": "UI Dracula",
+          "description": "Basado en el tema Dracula de la interfaz"
+        },
+        "uiNord": {
+          "name": "UI Nord",
+          "description": "Basado en el tema Nord de la interfaz"
+        },
+        "uiCyberpunk": {
+          "name": "UI Cyberpunk",
+          "description": "Basado en el tema Cyberpunk de la interfaz"
+        },
+        "uiMatrix": {
+          "name": "UI Matrix",
+          "description": "Basado en el tema Matrix de la interfaz"
+        },
+        "uiSolarizedLight": {
+          "name": "UI Solarized Light",
+          "description": "Basado en el tema Solarized Light de la interfaz"
+        },
+        "uiSolarizedDark": {
+          "name": "UI Solarized Dark",
+          "description": "Basado en el tema Solarized Dark de la interfaz"
+        },
+        "uiTokyoNight": {
+          "name": "UI Tokyo Night",
+          "description": "Basado en el tema Tokyo Night de la interfaz"
+        },
+        "uiSynthwave84": {
+          "name": "UI Synthwave 84",
+          "description": "Basado en el tema Synthwave 84 de la interfaz"
+        },
+        "uiPalenight": {
+          "name": "UI Palenight",
+          "description": "Basado en el tema Palenight de la interfaz"
+        },
+        "uiAyuDark": {
+          "name": "UI Ayu Dark",
+          "description": "Basado en el tema Ayu Dark de la interfaz"
+        },
+        "uiZenburn": {
+          "name": "UI Zenburn",
+          "description": "Basado en el tema Zenburn de la interfaz"
+        },
+        "uiTomorrowNight": {
+          "name": "UI Tomorrow Night",
+          "description": "Basado en el tema Tomorrow Night de la interfaz"
+        },
+        "uiOceanicNext": {
+          "name": "UI Oceanic Next",
+          "description": "Basado en el tema Oceanic Next de la interfaz"
+        },
+        "neonAurora": {
+          "name": "Neon Aurora",
+          "description": "Degradados polares con brillos neón"
+        },
+        "quantumFlux": {
+          "name": "Quantum Flux",
+          "description": "Energía cuántica en cian y violeta"
+        },
+        "laserWave": {
+          "name": "Laser Wave",
+          "description": "Ráfagas láser magenta y cian"
+        },
+        "prismTrail": {
+          "name": "Prism Trail",
+          "description": "Rastro prismático multicolor"
+        },
+        "hyperdrive": {
+          "name": "Hyperdrive",
+          "description": "Impulso hiperespacial azul eléctrico"
+        },
+        "ionStorm": {
+          "name": "Ion Storm",
+          "description": "Tormenta iónica verde/azul"
+        },
+        "neonOrbit": {
+          "name": "Neon Orbit",
+          "description": "Órbitas cian/violeta"
+        },
+        "cyberGrid": {
+          "name": "Cyber Grid",
+          "description": "Rejilla cyber turquesa"
+        },
+        "pulseMagenta": {
+          "name": "Pulse Magenta",
+          "description": "Pulso magenta brillante"
+        },
+        "neonLime": {
+          "name": "Neon Lime",
+          "description": "Verde lima ácido"
+        },
+        "scanlineBlue": {
+          "name": "Scanline Blue",
+          "description": "Azul escáner retro"
+        },
+        "tronBlue": {
+          "name": "Tron Blue",
+          "description": "Bordes azules estilo Tron"
+        },
+        "proSlate": {
+          "name": "Pro Slate",
+          "description": "Pizarra profesional sobria"
+        },
+        "proOcean": {
+          "name": "Pro Ocean",
+          "description": "Azules corporativos elegantes"
+        },
+        "proForest": {
+          "name": "Pro Forest",
+          "description": "Verdes sobrios profesionales"
+        },
+        "proIndigo": {
+          "name": "Pro Indigo",
+          "description": "Indigo empresarial moderno"
+        },
+        "graphite": {
+          "name": "Graphite",
+          "description": "Gris grafito pulcro"
+        },
+        "obsidianGlass": {
+          "name": "Obsidian Glass",
+          "description": "Vidrio oscuro elegante"
+        },
+        "azureGlass": {
+          "name": "Azure Glass",
+          "description": "Vidrio claro azulado"
+        },
+        "slateGlass": {
+          "name": "Slate Glass",
+          "description": "Vidrio pizarra tenue"
+        },
+        "sandstone": {
+          "name": "Sandstone",
+          "description": "Piedra arenisca suave"
+        },
+        "midnightBlue": {
+          "name": "Midnight Blue",
+          "description": "Azul medianoche profesional"
+        },
+        "elegantTaupe": {
+          "name": "Elegant Taupe",
+          "description": "Taupe elegante y neutro"
+        },
+        "mutedTeal": {
+          "name": "Muted Teal",
+          "description": "Verde azulado suave"
+        },
+        "borderless": {
+          "name": "Borderless",
+          "description": "Sin borde, enfoque minimal"
+        },
+        "softTouch": {
+          "name": "Soft Touch",
+          "description": "Superficie mate suave"
+        },
+        "roundedPill": {
+          "name": "Rounded Pill",
+          "description": "Píldoras redondeadas"
+        },
+        "macTabs": {
+          "name": "Mac Tabs",
+          "description": "Estilo macOS suave"
+        },
+        "flatPills": {
+          "name": "Flat Pills",
+          "description": "Pestañas planas con extremos redondeados"
+        },
+        "pastelCandy": {
+          "name": "Pastel Candy",
+          "description": "Pasteles suaves con contraste"
+        },
+        "auroraFlow": {
+          "name": "Aurora Flow",
+          "description": "Auroras fluidas en movimiento"
+        },
+        "circuitFlow": {
+          "name": "Circuit Flow",
+          "description": "Trazas electrónicas animadas"
+        },
+        "meteorShower": {
+          "name": "Meteor Shower",
+          "description": "Lluvia de meteoros sutil"
+        },
+        "parallaxGrid": {
+          "name": "Parallax Grid",
+          "description": "Cuadrícula con paralaje"
+        },
+        "rippleInk": {
+          "name": "Ripple Ink",
+          "description": "Ondas de tinta al activar"
+        },
+        "hueShift": {
+          "name": "Hue Shift",
+          "description": "Cambio gradual de tono en la pestaña activa"
+        },
+        "cyberpunkPro": {
+          "name": "Cyberpunk Pro",
+          "description": "Estilo táctico cyberpunk amarillo y cian con bordes cortados"
+        },
+        "holoCyan": {
+          "name": "Hologram Cyan",
+          "description": "Proyección holográfica cian con resplandor cuántico"
+        },
+        "holoAmber": {
+          "name": "Hologram Amber",
+          "description": "Proyección holográfica ámbar/dorada estilo terminal táctica"
+        },
+        "holoEmerald": {
+          "name": "Hologram Emerald",
+          "description": "Proyección holográfica verde esmeralda y menta bioluminiscente"
+        },
+        "holoCrimson": {
+          "name": "Hologram Crimson",
+          "description": "Proyección holográfica carmesí con alerta de combate"
+        },
+        "holoViolet": {
+          "name": "Hologram Violet",
+          "description": "Proyección holográfica violeta y magenta cuántica"
+        },
+        "plasmaCore": {
+          "name": "Plasma Core",
+          "description": "Reactor de plasma de alta energía con destellos violeta y cian"
+        },
+        "synthwave80s": {
+          "name": "Synthwave 80s",
+          "description": "Estética retrofuturista de los 80s con neón rosa, cian y violeta"
+        },
+        "auroraGlass": {
+          "name": "Aurora Glass",
+          "description": "Cristal boreal translúcido con gradiente de aurora verde y cian"
+        },
+        "stealthOps": {
+          "name": "Stealth Ops",
+          "description": "Operaciones tácticas oscuras con acento de combate naranja y gris grafito"
+        }
+      },
+      "layouts": {
+        "default": {
+          "name": "Por defecto",
+          "description": "Layout base de pestañas"
+        },
+        "compact": {
+          "name": "Compacto",
+          "description": "Pestañas más estrechas y densas"
+        },
+        "spacious": {
+          "name": "Espacioso",
+          "description": "Más alto y con mayor separación"
+        },
+        "underline": {
+          "name": "Subrayado",
+          "description": "Minimal con indicador inferior"
+        },
+        "boxed": {
+          "name": "Caja",
+          "description": "Pestañas tipo cápsula con caja"
+        },
+        "minimal": {
+          "name": "Minimal",
+          "description": "Muy limpio, sin adornos"
+        },
+        "vscode": {
+          "name": "VSCode",
+          "description": "Estilo editor moderno"
+        },
+        "browser": {
+          "name": "Navegador Web",
+          "description": "Pestañas tipo navegador"
+        },
+        "retroTerminal": {
+          "name": "Retro Terminal",
+          "description": "Look terminal clasica retro"
+        },
+        "arcPills": {
+          "name": "Arc Pills",
+          "description": "Pildoras flotantes modernas"
+        },
+        "classicBrowser": {
+          "name": "Classic Browser",
+          "description": "Navegador clasico con bordes"
+        },
+        "chrome": {
+          "name": "Google Chrome",
+          "description": "Estilo Google Chrome con curvas fluidas"
+        },
+        "termius": {
+          "name": "Termius",
+          "description": "Píldoras flotantes con grupos segmentados inline y sesión esmeralda"
+        }
+      }
+    },
+    "layoutUi": {
+      "title": "Estilos de disposición",
+      "description": "Define cómo se ensamblan la barra superior, el panel lateral y el espacio central de sesiones.",
+      "section": "Disposiciones de ventana",
+      "layouts": {
+        "unified": {
+          "name": "Unificado",
+          "description": "Superficies continuas con divisores de 1px entre barra superior, panel lateral y contenido."
+        },
+        "atelier": {
+          "name": "Atelier",
+          "description": "Consola sobria con radios suaves, un único acento y superficies homogéneas en toda la app."
+        },
+        "default": {
+          "name": "Moderno redondeado",
+          "description": "Paneles con márgenes sutiles, esquinas redondeadas y separación flotante."
+        },
+        "unified-rounded": {
+          "name": "Continuo con marco redondeado",
+          "description": "Integra cabecera y lateral, redondeando únicamente el área central de sesiones."
+        },
+        "unified-app-rounded": {
+          "name": "Ventana redondeada",
+          "description": "Diseño continuo sin márgenes interiores y con esquinas exteriores suaves en la ventana."
+        },
+        "studio": {
+          "name": "Studio",
+          "description": "Barra lateral situada a la derecha del espacio de trabajo, al estilo de editores técnicos."
+        },
+        "mux": {
+          "name": "Mux",
+          "description": "Inspirado en multiplexores de consola (tmux/zellij): paneles limpios con bordes definidos."
+        },
+        "islas": {
+          "name": "Islas",
+          "description": "Cada región flota como una tarjeta independiente con separación amplia sobre el lienzo."
+        },
+        "dock": {
+          "name": "Dock",
+          "description": "Cabecera minimalista y barra inferior prominente con pestañas y acciones en píldora."
+        },
+        "tablero": {
+          "name": "Tablero",
+          "description": "Banda superior sólida y tarjetas estructuradas sobre un lienzo plano."
+        },
+        "cyberpunk": {
+          "name": "Cyberpunk angular",
+          "description": "Esquinas rectas y alto contraste con bordes acentuados."
+        },
+        "unified-compact": {
+          "name": "Unificado compacto",
+          "description": "Variante más densa del diseño unificado."
+        }
+      }
+    },
+    "treeThemeUi": {
+      "minimal": {
+        "name": "Minimal",
+        "description": "Limpio sin líneas de conexión"
+      },
+      "cursor": {
+        "name": "Cursor",
+        "description": "Compacto sin líneas, estilo explorador Cursor/VS Code"
+      },
+      "cursorCompact": {
+        "name": "Cursor Compacto",
+        "description": "Estilo explorador Cursor con espaciado vertical mínimo"
+      },
+      "connected": {
+        "name": "Líneas Conectadas",
+        "description": "Líneas CSS continuas estilo VSCode"
+      },
+      "compact": {
+        "name": "Compacto",
+        "description": "Espaciado mínimo para muchos nodos"
+      },
+      "dotted": {
+        "name": "Punteado",
+        "description": "Líneas punteadas elegantes"
+      },
+      "modern": {
+        "name": "Moderno",
+        "description": "Líneas con colores de acento y bordes suaves"
+      },
+      "connectedCompact": {
+        "name": "Conectado Compacto",
+        "description": "Líneas conectadas con espaciado mínimo"
+      },
+      "modernCompact": {
+        "name": "Moderno Compacto",
+        "description": "Estilo moderno con espaciado reducido"
+      },
+      "neon": {
+        "name": "Neón",
+        "description": "Líneas brillantes con efecto neón"
+      },
+      "cyber": {
+        "name": "Cyberpunk",
+        "description": "Estilo cyberpunk con rosa y azul"
+      },
+      "circuit": {
+        "name": "Circuito",
+        "description": "Conectores en L con nodos, estilo topología de red"
+      },
+      "terminal": {
+        "name": "Terminal",
+        "description": "Líneas tipo ├─ └─ con tipografía monoespaciada"
+      },
+      "matrix": {
+        "name": "Matrix",
+        "description": "Verde digital estilo Matrix"
+      },
+      "hologram": {
+        "name": "Holograma",
+        "description": "Efecto holográfico translúcido"
+      },
+      "gradient": {
+        "name": "Gradiente",
+        "description": "Líneas con gradientes coloridos"
+      },
+      "aurora": {
+        "name": "Aurora",
+        "description": "Colores de aurora boreal"
+      },
+      "frost": {
+        "name": "Escarcha",
+        "description": "Efecto de hielo frío y cristalino"
+      },
+      "double": {
+        "name": "Doble Línea",
+        "description": "Líneas dobles paralelas"
+      },
+      "explorer": {
+        "name": "Explorador",
+        "description": "Estilo clásico de Windows Explorer con líneas punteadas"
+      },
+      "windowsClassic": {
+        "name": "Windows Clásico",
+        "description": "Cuadros con + y - como en Windows Explorer clásico"
+      },
+      "protocol": {
+        "name": "Protocolos",
+        "description": "Líneas en codo, badge de protocolo, recuento y host"
+      }
+    },
+    "homeTabIcons": {
+      "wifiHeartHome": "Hogar Conectado Futurista",
+      "cyberHouse": "Casa Cibernética",
+      "neonHome": "Hogar Neón",
+      "hologramHouse": "Casa Holográfica",
+      "matrixHome": "Hogar Matrix",
+      "quantumHome": "Hogar Cuántico",
+      "cyberpunkHouse": "Casa Cyberpunk",
+      "modernMansion": "Mansión Moderna",
+      "luxuryVilla": "Villa de Lujo",
+      "contemporaryHome": "Casa Contemporánea",
+      "colonialHouse": "Casa Colonial",
+      "victorianHouse": "Casa Victoriana",
+      "mediterraneanVilla": "Villa Mediterránea",
+      "tudorHouse": "Casa Tudor",
+      "modernFarmhouse": "Granja Moderna",
+      "modernPenthouse": "Ático Moderno",
+      "artDecoMansion": "Mansión Art Déco",
+      "beachHouse": "Casa de Playa",
+      "mountainLodge": "Refugio de Montaña",
+      "industrialLoft": "Loft Industrial",
+      "gothicCastle": "Castillo Gótico",
+      "modernChalet": "Chalet Alpino",
+      "luxuryEstate": "Finca de Lujo",
+      "rusticCabin": "Cabaña Rústica",
+      "contemporaryVilla": "Villa Contemporánea",
+      "japaneseHouse": "Casa Japonesa",
+      "tropicalVilla": "Villa Tropical",
+      "scandinavianHome": "Casa Escandinava",
+      "frenchChateau": "Château Francés",
+      "spanishHacienda": "Hacienda Española",
+      "modernSkyscraper": "Rascacielos Moderno",
+      "ecoGreenHome": "Casa Ecológica",
+      "desertAdobeHouse": "Casa Adobe del Desierto",
+      "skylineApartment": "Apartamento Urbano",
+      "gardenCottage": "Cottage con Jardín",
+      "californianModern": "Casa Californiana",
+      "luxuryPalace": "Palacio de Lujo",
+      "controlCenter": "Centro de Control",
+      "operationsHub": "Centro de Operaciones",
+      "commandConsole": "Consola de Comandos",
+      "radarSweep": "Radar",
+      "satelliteUplink": "Enlace Satelital",
+      "networkHub": "Hub de Red",
+      "analyticsDashboard": "Panel Analítico",
+      "systemMonitor": "Monitor de Sistema",
+      "slidersControl": "Controles Deslizantes",
+      "serverRack": "Rack de Servidores",
+      "globeGrid": "Globo en Rejilla",
+      "waveformScope": "Osciloscopio",
+      "shieldOps": "Seguridad (Ops)",
+      "holoConsole": "Consola Holográfica",
+      "cockpitHUD": "HUD de Cabina",
+      "opsTimeline": "Línea de Tiempo (Ops)",
+      "opsGrid": "Rejilla de Operaciones",
+      "opCenterNeon": "Centro de Control Neón",
+      "controlMatrixGrid": "Matriz de Control",
+      "multiPanelCockpit": "Cabina Multipanel",
+      "cyberOpsShield": "Escudo Cibernético",
+      "alertCenter": "Centro de Alertas",
+      "commandPalette": "Paleta de Comandos",
+      "telemetryRings": "Anillos de Telemetría",
+      "meshNetwork": "Red Mallada",
+      "kpiGauges": "Indicadores KPI",
+      "pipelineFlow": "Flujo de Pipeline",
+      "securityVault": "Bóveda de Seguridad",
+      "quantumConsole": "Consola Cuántica",
+      "holographicHome": "Hogar Holográfico",
+      "energyHouse": "Casa Energética",
+      "digitalHome": "Hogar Digital",
+      "laserHouse": "Casa Láser",
+      "plasmaHome": "Hogar Plasma",
+      "neonMatrix": "Matrix Neón",
+      "cyberGlow": "Resplandor Cibernético",
+      "energyCore": "Núcleo Energético",
+      "energyCoreBlue": "Núcleo Azul",
+      "energyCoreRed": "Núcleo Rojo",
+      "energyCoreGreen": "Núcleo Verde",
+      "energyCorePurple": "Núcleo Púrpura",
+      "energyCoreCyan": "Núcleo Cyan",
+      "energyCoreOrange": "Núcleo Naranja",
+      "energyCorePink": "Núcleo Rosa",
+      "energyCoreMagenta": "Núcleo Magenta",
+      "neonCircuit": "Circuito Neón",
+      "brainPlugHome": "Hogar IA",
+      "purplePlugHome": "Energía Inteligente",
+      "chipSecurityHex": "Chip Seguro",
+      "colorLayers": "Capas de Color",
+      "upArrow": "Subida",
+      "cloudHeart": "Nube y Corazón",
+      "gearFuture": "Engranaje Futuro",
+      "soundHome": "Casa Sonido",
+      "brainHome": "Casa IA",
+      "leafHome": "Casa Eco",
+      "lockHome": "Casa Segura",
+      "tempHome": "Termostato",
+      "lightningHome": "Casa Energía",
+      "battery": "Batería",
+      "groupGrid": "Grupos Cuadrícula",
+      "groupLayers": "Grupos Capas",
+      "groupNetwork": "Grupos Red",
+      "groupFolders": "Grupos Carpetas",
+      "groupTabs": "Grupos Pestañas",
+      "groupCollection": "Colección Grupos",
+      "groupMatrix": "Grupos Matrix",
+      "groupHexagon": "Grupos Hexágono",
+      "secureHouse": "Casa Segura",
+      "modernHouseWindow": "Casa Moderna con Ventana",
+      "modernHouseWindowFilled": "Casa Moderna con Ventana (Relleno)",
+      "modernHouseChimney": "Casa Moderna con Chimenea"
+    },
+    "homeTabIconCategories": {
+      "Casas": "Casas",
+      "Control / Operaciones": "Control / Operaciones",
+      "Futuristas": "Futuristas"
+    },
+    "groupTabIcons": {
+      "groupGrid": "Grupos Cuadrícula",
+      "groupLayers": "Grupos Capas",
+      "groupNetwork": "Grupos Red",
+      "groupFolders": "Grupos Carpetas",
+      "groupTabs": "Grupos Pestañas",
+      "groupCollection": "Colección Grupos",
+      "groupMatrix": "Grupos Matrix",
+      "groupHexagon": "Grupos Hexágono",
+      "groupCircle": "Grupos Círculo",
+      "groupSquare": "Grupos Cuadrado",
+      "groupDiamond": "Grupos Diamante"
+    },
+    "statusBarIconThemes": {
+      "classic": "Clásico",
+      "minimal": "Minimal",
+      "performance": "Rendimiento",
+      "modern": "Moderno",
+      "neon": "Neón",
+      "network": "Red",
+      "cyberpunk": "Cyberpunk",
+      "thermal": "Térmico",
+      "signals": "Señales",
+      "energy": "Energía",
+      "monitoring": "Monitoreo",
+      "scientific": "Científico",
+      "geometric": "Geométrico",
+      "security": "Seguridad",
+      "retro": "Retro",
+      "industrial": "Industrial",
+      "devices": "Dispositivos",
+      "medical": "Médico",
+      "dark": "Oscuro",
+      "colorful": "Colorido",
+      "pastel": "Pastel"
     }
   },
   "rdp": {
@@ -388,7 +1349,15 @@
     "title": "Sincronización",
     "configure": "Configurar Sincronización",
     "cloudTitle": "Sincronización en la Nube",
-    "description": "Sincroniza tu configuración personal entre todos tus dispositivos usando Nextcloud. Nunca pierdas tus temas, fuentes y configuraciones personalizadas."
+    "description": "Sincroniza tu configuración personal entre todos tus dispositivos usando Nextcloud. Nunca pierdas tus temas, fuentes y configuraciones personalizadas.",
+    "pageDescription": "Sincroniza tu configuración y bóvedas cifradas entre todos tus dispositivos mediante Nextcloud.",
+    "nextcloudConnection": "Conexión con Nextcloud",
+    "featureE2eTitle": "Cifrado extremo a extremo",
+    "featureE2eDescription": "Tus conexiones, contraseñas y notas se cifran localmente antes de enviarse a tu servidor.",
+    "featureAutoTitle": "Automático o bajo demanda",
+    "featureAutoDescription": "Sincronización periódica en segundo plano cada pocos minutos o manual cuando lo necesites.",
+    "featureMultiTitle": "Multiplataforma",
+    "featureMultiDescription": "Mantén el mismo espacio de trabajo en Windows, Linux y macOS usando tu propio Nextcloud."
   },
   "info": {
     "title": "Información de NodeTerm",
@@ -406,7 +1375,9 @@
   "common": {
     "select": "Seleccionar",
     "loading": "Cargando...",
-    "selectIcon": "Seleccionar"
+    "selectIcon": "Seleccionar",
+    "selectCategory": "Selecciona una categoría",
+    "cancel": "Cancelar"
   },
   "security": {
     "title": "Seguridad",
@@ -432,7 +1403,39 @@
         "changing": "Cambiando...",
         "change": "Cambiar Clave",
         "delete": "Eliminar"
-      }
+      },
+      "pageTitle": "Clave maestra",
+      "pageDescription": "Protege tus conexiones, contraseñas y notas locales mediante cifrado AES-256.",
+      "configured": "Configurada",
+      "notConfigured": "Sin configurar",
+      "statusTitle": "Estado del cifrado",
+      "statusActive": "Cifrado local activo",
+      "statusMissing": "Aún no has definido una clave maestra",
+      "statusActiveHint": "Tus credenciales se cifran automáticamente antes de escribirse en disco o sincronizarse.",
+      "statusMissingHint": "Configura una clave maestra abajo para habilitar el cifrado y la sincronización segura.",
+      "configureHint": "Elige una contraseña de al menos 6 caracteres. Si la olvidas no podrás recuperar los datos cifrados.",
+      "changeHint": "Vuelve a cifrar todos tus datos con una clave diferente.",
+      "dangerTitle": "Zona de riesgo",
+      "resetLabel": "Restablecer bóveda y borrar datos cifrados",
+      "resetDescription": "Elimina de forma irreversible la clave maestra y todas las conexiones, contraseñas y notas locales.",
+      "resetButton": "Eliminar bóveda",
+      "mismatch": "Las contraseñas deben tener al menos 6 caracteres y coincidir",
+      "alreadyEncrypted": "Ya hay datos cifrados. Usa \"Cambiar clave maestra\" con la clave actual.",
+      "savedTitle": "Clave configurada",
+      "savedDetail": "Clave maestra configurada correctamente",
+      "saveFailed": "Error al guardar la clave maestra",
+      "changeInvalid": "Verifica que las contraseñas sean válidas y diferentes",
+      "changedTitle": "Clave actualizada",
+      "changedDetail": "Clave maestra actualizada correctamente",
+      "changeFailed": "Error al cambiar la clave maestra",
+      "wipeConfirm": "Se borrarán permanentemente la clave maestra y todos los datos cifrados locales (conexiones, contraseñas, notas y sesiones). No se pueden recuperar. ¿Continuar?",
+      "wipeHeader": "Eliminar bóveda",
+      "wipeAccept": "Eliminar todo",
+      "wipeFailed": "Error al eliminar la clave maestra",
+      "prefUpdated": "Preferencia actualizada",
+      "rememberOn": "La clave se recordará de forma segura en este dispositivo",
+      "rememberOff": "Se pedirá la clave maestra al iniciar la aplicación",
+      "errorTitle": "Error"
     },
     "audit": {
       "title": "Configuración de Auditoría",
@@ -546,7 +1549,8 @@
     "downloadingTooltip": "Descargando actualización… {percent}%",
     "later": "Más tarde",
     "restartAndUpdate": "Reiniciar y actualizar",
-    "managedDetail": "Nueva versión {version} disponible. Actualiza desde tu gestor de aplicaciones."
+    "managedDetail": "Nueva versión {version} disponible. Actualiza desde tu gestor de aplicaciones.",
+    "newVersion": "Nueva versión"
   },
   "guacdOptions": {
     "dockerDesktop": "Docker Desktop",
@@ -645,5 +1649,1489 @@
     "unlock": "Bloqueo",
     "theme": "Tema e interfaz",
     "styles": "Estilos"
+  },
+  "vaultsUi": {
+    "title": "Bóvedas",
+    "description": "Organiza conexiones, contraseñas y notas en bóvedas separadas, cada una con su propia clave maestra.",
+    "enable": "Habilitar bóvedas adicionales",
+    "enableDescription": "Permite montar bóvedas independientes en el explorador lateral y alternarlas desde la barra superior.",
+    "enabledToast": "Activo: puedes crear bóvedas adicionales.",
+    "disabledToast": "Desactivado: las bóvedas adicionales no se montan en el árbol.",
+    "toastTitle": "Bóveda",
+    "renamed": "Nombre actualizado",
+    "renameFailed": "No se pudo renombrar",
+    "deleteTitle": "Eliminar bóveda",
+    "deleteMessage": "¿Eliminar permanentemente «{name}» y todas sus conexiones? Esta acción no se puede deshacer.",
+    "deleted": "«{name}» eliminada",
+    "deleteFailed": "No se pudo eliminar",
+    "saveName": "Guardar nombre",
+    "rename": "Renombrar",
+    "principal": "Bóveda principal",
+    "principalSubtitle": "Protegida por la clave maestra principal de NodeTerm",
+    "principalBadge": "Principal",
+    "additional": "Bóvedas adicionales",
+    "newVault": "Nueva bóveda",
+    "emptyTitle": "Todavía no hay bóvedas adicionales",
+    "emptyDetail": "Crea una bóveda para aislar entornos de clientes, trabajo o laboratorio con otra clave.",
+    "unlocked": "Desbloqueada en esta sesión",
+    "locked": "Bloqueada",
+    "open": "Abierta",
+    "defaultName": "Principal"
+  },
+  "users": {
+    "detected": "Usuarios detectados",
+    "search": "Buscar usuario…",
+    "noMatches": "Sin coincidencias",
+    "none": "No se detectaron usuarios",
+    "inSessions": "Usuarios en sesiones",
+    "connectionOne": "conexión",
+    "connectionMany": "conexiones",
+    "uniqueOne": "usuario único",
+    "uniqueMany": "usuarios únicos",
+    "pick": "Selecciona un usuario para inspeccionar o rotar su contraseña",
+    "associatedOne": "conexión asociada",
+    "associatedMany": "conexiones asociadas",
+    "changePassword": "Cambiar contraseña ({count})",
+    "updated": "Contraseña actualizada correctamente en las conexiones seleccionadas.",
+    "connections": "Conexiones ({count})",
+    "filter": "Filtrar por nombre, host o puerto…",
+    "clearFilter": "Limpiar filtro",
+    "removePage": "Quitar página",
+    "page": "Página ({count})",
+    "removeFilter": "Quitar filtro",
+    "filtered": "Filtradas ({count})",
+    "deselectAll": "Deseleccionar todo",
+    "selectAll": "Seleccionar todo",
+    "noMatchingConnections": "Sin conexiones coincidentes",
+    "noHost": "Sin host",
+    "passwordSaved": "Contraseña guardada",
+    "noPassword": "Sin contraseña",
+    "editConnection": "Editar conexión",
+    "showing": "Mostrando {from}–{to} de {total}",
+    "previous": "Anterior",
+    "next": "Siguiente",
+    "pageOf": "Pág. {page} / {total}",
+    "dialogTitle": "Cambiar contraseña — {user}",
+    "apply": "Aplicar",
+    "willUpdate": "Se actualizará la contraseña en {count} {noun} del usuario {user}.",
+    "newPassword": "Nueva contraseña",
+    "confirmPassword": "Confirmar contraseña",
+    "enterNew": "Introduce la nueva contraseña",
+    "repeat": "Repite la contraseña",
+    "empty": "La contraseña no puede estar vacía.",
+    "mismatch": "Las contraseñas no coinciden.",
+    "toastTitle": "Contraseña actualizada",
+    "toastDetail": "Se actualizó la contraseña para \"{user}\"",
+    "tunnel": "Túnel"
+  },
+  "terminalUi": {
+    "title": "Terminal",
+    "description": "Configura el cursor, el historial y la apariencia tipográfica de cada entorno de terminal.",
+    "profiles": "Perfiles por entorno",
+    "typeAria": "Tipo de terminal",
+    "colorScheme": "Esquema de color ({name})",
+    "colorSchemeDesc": "Paleta ANSI y colores de fondo/texto aplicados a este tipo de sesión.",
+    "fontFamily": "Familia tipográfica",
+    "fontFamilyDesc": "Fuente monoespaciada utilizada para renderizar los caracteres del terminal.",
+    "fontSize": "Tamaño de fuente: {size}px",
+    "fontSizeDesc": "Ajusta la escala del texto entre 8px y 32px para este entorno.",
+    "behavior": "Comportamiento global",
+    "cursorShape": "Forma del cursor",
+    "cursorShapeDesc": "Aspecto visual del cursor en todas las sesiones interactivas.",
+    "cursorBlink": "Parpadeo del cursor",
+    "cursorBlinkDesc": "Anima el cursor cuando la ventana del terminal tiene el foco.",
+    "scrollback": "Líneas de historial (scrollback)",
+    "scrollbackDesc": "Cantidad máxima de líneas conservadas en memoria por pestaña (valores muy altos usan más RAM).",
+    "localEcho": "Eco local en SSH",
+    "localEchoDesc": "Pinta la tecla al instante y quita el eco remoto coincidente (WAN). Se desactiva solo en contraseña, TUI (vim/htop) y Antigravity pensando.",
+    "logHighlight": "Resaltado automático de logs",
+    "logHighlightDesc": "Colorea niveles WARN/ERROR, direcciones IP y marcas de tiempo sin alterar programas TUI como vim o htop.",
+    "cursor": {
+      "bar": "Barra",
+      "block": "Bloque",
+      "underline": "Subrayado"
+    },
+    "scrollbackOptions": {
+      "n1000": "1.000 líneas",
+      "n2000": "2.000 líneas",
+      "n5000": "5.000 líneas",
+      "n10000": "10.000 líneas",
+      "n20000": "20.000 líneas",
+      "n50000": "50.000 líneas (alto consumo)",
+      "n100000": "100.000 líneas (alto consumo)",
+      "n200000": "200.000 líneas (alto consumo)"
+    }
+  },
+  "statusBarUi": {
+    "description": "Controla las métricas visibles, el intervalo de muestreo y la paleta por entorno de terminal.",
+    "appearanceSection": "Apariencia por entorno",
+    "environmentAria": "Entorno",
+    "preview": "Vista previa ({height}px)",
+    "palette": "Paleta de colores ({name})",
+    "paletteDesc": "Colores de fondo, texto e indicadores de uso para este tipo de pestaña.",
+    "iconStyle": "Estilo de iconos de telemetría",
+    "iconStyleDesc": "Iconografía empleada para CPU, memoria y discos en la barra inferior.",
+    "itemsSection": "Elementos visibles y orden",
+    "itemsHint": "Haz clic en una métrica para mostrarla u ocultarla y usa las flechas para cambiar su posición.",
+    "resetOrder": "Restablecer orden",
+    "globalSection": "Preferencias globales",
+    "showOnHome": "Mostrar en la pestaña de inicio",
+    "showOnHomeDesc": "Mantiene visible la barra de estado inferior también en la pantalla principal.",
+    "height": "Altura de la barra: {height}px",
+    "heightDesc": "Ajusta el grosor vertical de la barra de estado entre 20px y 48px.",
+    "polling": "Intervalo de muestreo",
+    "pollingDesc": "Cada cuántos segundos se consultan las métricas de sistema.",
+    "previewLocal": "Local {pct}%",
+    "previewNetwork": "Red {pct}%"
+  },
+  "auditUi": {
+    "storageTitle": "Almacenamiento actual",
+    "locationCustom": "Ubicación personalizada.",
+    "confirmCleanup": "¿Ejecutar ahora la limpieza manual de grabaciones antiguas?",
+    "confirmCleanupHeader": "Confirmar limpieza",
+    "cleanupAccept": "Limpiar",
+    "cleanupReject": "Cancelar",
+    "cleanupDone": "Limpieza completada",
+    "cleanupDoneDetail": "Se eliminaron {count} archivos ({size} liberados)",
+    "cleanupError": "Error en limpieza",
+    "unknownError": "Error desconocido",
+    "cleanupManualError": "Error ejecutando limpieza manual",
+    "noRecordings": "Sin grabaciones",
+    "noRecordingsDetail": "No hay grabaciones disponibles todavía.",
+    "loadRecordingsError": "Error al cargar grabaciones",
+    "globalAuditTitle": "Auditoría Global",
+    "filesLabel": "Archivos",
+    "spaceUsed": "Espacio ocupado"
+  },
+  "updatesUi": {
+    "readyToInstall": "Lista para instalar",
+    "newVersion": "Nueva versión v{version}",
+    "connectionError": "Error de conexión",
+    "availableDetail": "Hay una nueva versión disponible ({version}).",
+    "checkFailedDetail": "No se pudo contactar con el servidor de actualizaciones. Comprueba tu conexión e inténtalo de nuevo.",
+    "installedVersion": "Versión instalada: v{version}",
+    "downloading": "Descargando actualización…",
+    "prefsTitle": "Preferencias de actualización",
+    "channel": "Canal de distribución",
+    "autoCheck": "Buscar actualizaciones automáticamente",
+    "autoCheckDesc": "Comprueba periódicamente si hay nuevas versiones disponibles en GitHub Releases.",
+    "autoDownload": "Descargar en segundo plano",
+    "autoDownloadDesc": "Descarga automáticamente las nuevas versiones cuando estén disponibles.",
+    "autoInstall": "Instalar al salir",
+    "autoInstallDesc": "Aplica la actualización descargada automáticamente al cerrar NodeTerm.",
+    "verifiedNote": "Las publicaciones oficiales se distribuyen de forma verificada a través de GitHub Releases.",
+    "newVersionPlain": "Nueva versión",
+    "saved": "Guardado",
+    "installing": "Instalando",
+    "error": "Error"
+  },
+  "integrationsUi": {
+    "saveError": "Error guardando configuración MCP",
+    "copied": "Copiado",
+    "localServer": "Servidor MCP local",
+    "enabledDesc": "Expone un endpoint local autenticado para agentes compatibles con Model Context Protocol.",
+    "allowRemoteExec": "Permitir ejecución remota (SSH / terminal)",
+    "allowRemoteExecDesc": "Desactivado por defecto. Permite a los clientes MCP ejecutar comandos en sesiones abiertas.",
+    "confirmRisk": "Los agentes MCP podrán ejecutar comandos SSH y en terminales abiertas. ¿Continuar?",
+    "confirmRiskHeader": "Confirmar riesgo",
+    "enable": "Activar",
+    "cancel": "Cancelar",
+    "portDesc": "Puerto TCP de loopback donde escucha el servidor MCP.",
+    "apiKeyDesc": "Credencial secreta requerida por cualquier cliente MCP para autenticarse.",
+    "noKey": "Sin clave generada",
+    "copy": "Copiar",
+    "apiKeyCopied": "API Key copiada al portapapeles",
+    "regenConfirm": "¿Generar una nueva clave? Tendrás que actualizarla en tus clientes MCP.",
+    "regenHeader": "Regenerar clave API",
+    "regenerate": "Regenerar",
+    "snippetDesc": "Pega este bloque en la configuración MCP de tu editor o agente (Cursor, Claude Desktop, Antigravity).",
+    "copyJson": "Copiar JSON",
+    "snippetCopied": "Configuración copiada al portapapeles",
+    "liveActivity": "Actividad en vivo",
+    "uptime": "Tiempo activo",
+    "requests": "Peticiones",
+    "sshSessions": "Sesiones SSH",
+    "generateFirst": "GENERAR_CLAVE_PRIMERO",
+    "error": "Error"
+  },
+  "infoUi": {
+    "featuresTitle": "Capacidades principales",
+    "featureSsh": "Sesiones SSH, RDP y VNC integradas",
+    "featureSftp": "Explorador de archivos SFTP remoto y local",
+    "featureVaults": "Bóvedas cifradas AES-256 para credenciales y notas",
+    "featureTools": "Suite de herramientas de red, auditoría y DFIR",
+    "featureSync": "Sincronización cifrada en la nube con Nextcloud",
+    "featureMcp": "Integración MCP para agentes de IA",
+    "supportTitle": "Apoyar el proyecto",
+    "openSource": "NodeTerm es código abierto",
+    "supportDesc": "Tu apoyo en GitHub Sponsors ayuda a mantener el proyecto activo, financiar mejoras de seguridad y desarrollar nuevas herramientas.",
+    "sponsor": "Patrocinar en GitHub"
+  },
+  "colorSelectorUi": {
+    "folderColor": "Color de la carpeta",
+    "theme": "Tema",
+    "blue": "Azul",
+    "green": "Verde",
+    "red": "Rojo",
+    "orange": "Naranja",
+    "purple": "Púrpura",
+    "pink": "Rosa",
+    "yellow": "Amarillo",
+    "cyan": "Cian",
+    "gray": "Gris",
+    "indigo": "Índigo",
+    "turquoise": "Turquesa",
+    "coral": "Coral",
+    "custom": "Color personalizado",
+    "selectColor": "Seleccionar color {name}",
+    "selectCustom": "Seleccionar color personalizado"
+  },
+  "folderIconUi": {
+    "title": "Selecciona el icono de la carpeta",
+    "close": "Cerrar",
+    "line": {
+      "server": "Servidor",
+      "desktop": "Escritorio",
+      "database": "Base de datos",
+      "cloud": "Nube",
+      "globe": "Red",
+      "sitemap": "Topología",
+      "shield": "Seguridad",
+      "lock": "Privado",
+      "key": "Clave",
+      "cog": "Ajustes",
+      "code": "Código",
+      "bolt": "Automatización",
+      "box": "Contenedor",
+      "sync": "Sincronización",
+      "chart-bar": "Informes",
+      "star": "Favoritos",
+      "book": "Documentación",
+      "file": "Archivos"
+    },
+    "categories": {
+      "notes": {
+        "name": "Libretas y Notas",
+        "description": "Iconos para tus libretas y cuadernos"
+      },
+      "general": {
+        "name": "General",
+        "description": "Iconos de uso general"
+      },
+      "sysadmin": {
+        "name": "Administrador de Sistemas",
+        "description": "Iconos para administración de sistemas"
+      }
+    },
+    "presets": {
+      "books": {
+        "name": "Libros",
+        "description": "Biblioteca o temas generales"
+      },
+      "open_book": {
+        "name": "Libro Abierto",
+        "description": "Lectura o estudio"
+      },
+      "notebook_1": {
+        "name": "Cuaderno Cerrado",
+        "description": "Notas diarias"
+      },
+      "notebook_2": {
+        "name": "Cuaderno de Notas",
+        "description": "Apuntes rápidos"
+      },
+      "spiral_pad": {
+        "name": "Bloc de Notas",
+        "description": "Tareas y listas"
+      },
+      "writing": {
+        "name": "Escritura",
+        "description": "Redacción o diario"
+      },
+      "idea": {
+        "name": "Ideas",
+        "description": "Inspiraciones"
+      },
+      "brain": {
+        "name": "Estudios/Mente",
+        "description": "Conocimiento"
+      },
+      "pencil": {
+        "name": "Bocetos",
+        "description": "Dibujo o notas rápidas"
+      },
+      "work": {
+        "name": "Proyectos/Trabajo",
+        "description": "Documentos profesionales"
+      },
+      "secret": {
+        "name": "Privado",
+        "description": "Notas protegidas"
+      },
+      "rocket": {
+        "name": "Metas/Lanzamientos",
+        "description": "Objetivos"
+      },
+      "general": {
+        "name": "General",
+        "description": "Carpeta estándar"
+      },
+      "security": {
+        "name": "Seguridad",
+        "description": "Datos seguros"
+      },
+      "network": {
+        "name": "Redes",
+        "description": "Conexiones"
+      },
+      "database": {
+        "name": "Base de Datos",
+        "description": "Almacenamiento"
+      },
+      "analytics": {
+        "name": "Análisis",
+        "description": "Reportes y datos"
+      },
+      "settings": {
+        "name": "Configuración",
+        "description": "Ajustes"
+      },
+      "projects": {
+        "name": "Proyectos",
+        "description": "Trabajos"
+      },
+      "documents": {
+        "name": "Documentos",
+        "description": "Archivos"
+      },
+      "design": {
+        "name": "Diseño",
+        "description": "Creatividad"
+      },
+      "media": {
+        "name": "Media",
+        "description": "Videos e imágenes"
+      },
+      "favorites": {
+        "name": "Favoritos",
+        "description": "Marcados"
+      },
+      "sync": {
+        "name": "Sincronización",
+        "description": "Actualizaciones"
+      },
+      "servers": {
+        "name": "Servidores",
+        "description": "Servidores y hosts"
+      },
+      "connections": {
+        "name": "Conexiones",
+        "description": "Conexiones remotas"
+      },
+      "databases_sys": {
+        "name": "Bases de Datos",
+        "description": "Bases de datos generales"
+      },
+      "windows": {
+        "name": "Windows",
+        "description": "Sistemas Windows"
+      },
+      "linux": {
+        "name": "Linux",
+        "description": "Sistemas Linux"
+      },
+      "scripts": {
+        "name": "Scripts",
+        "description": "Scripts y automatización"
+      },
+      "logs": {
+        "name": "Logs",
+        "description": "Archivos de registro"
+      },
+      "monitoring": {
+        "name": "Monitoreo",
+        "description": "Sistemas de monitoreo"
+      },
+      "backup": {
+        "name": "Backup",
+        "description": "Copias de seguridad"
+      },
+      "system_security": {
+        "name": "Seguridad del Sistema",
+        "description": "Firewall y seguridad"
+      },
+      "virtualization": {
+        "name": "Virtualización",
+        "description": "Virtualización general"
+      },
+      "containers": {
+        "name": "Containers",
+        "description": "Contenedores generales"
+      },
+      "cloud": {
+        "name": "Cloud",
+        "description": "Cloud general"
+      },
+      "devops": {
+        "name": "DevOps",
+        "description": "CI/CD y automatización"
+      },
+      "config_servers": {
+        "name": "Configuración",
+        "description": "Config de servidores"
+      },
+      "terminal": {
+        "name": "Terminal",
+        "description": "Acceso por terminal"
+      },
+      "vmware": {
+        "name": "VMware",
+        "description": "VMware vSphere/ESXi"
+      },
+      "hyperv": {
+        "name": "Hyper-V",
+        "description": "Microsoft Hyper-V"
+      },
+      "virtualbox": {
+        "name": "VirtualBox",
+        "description": "Oracle VirtualBox"
+      },
+      "kvm": {
+        "name": "KVM",
+        "description": "Kernel-based VM"
+      },
+      "docker": {
+        "name": "Docker",
+        "description": "Docker containers"
+      },
+      "kubernetes": {
+        "name": "Kubernetes",
+        "description": "Kubernetes (K8s)"
+      },
+      "mysql": {
+        "name": "MySQL",
+        "description": "MySQL Database"
+      },
+      "mariadb": {
+        "name": "MariaDB",
+        "description": "MariaDB Database"
+      },
+      "postgresql": {
+        "name": "PostgreSQL",
+        "description": "PostgreSQL Database"
+      },
+      "mongodb": {
+        "name": "MongoDB",
+        "description": "MongoDB Database"
+      },
+      "redis": {
+        "name": "Redis",
+        "description": "Redis Cache"
+      },
+      "elasticsearch": {
+        "name": "Elasticsearch",
+        "description": "Elasticsearch"
+      },
+      "aws": {
+        "name": "AWS",
+        "description": "Amazon Web Services"
+      },
+      "azure": {
+        "name": "Azure",
+        "description": "Microsoft Azure"
+      },
+      "gcp": {
+        "name": "GCP",
+        "description": "Google Cloud Platform"
+      },
+      "prometheus": {
+        "name": "Prometheus",
+        "description": "Prometheus Monitoring"
+      },
+      "grafana": {
+        "name": "Grafana",
+        "description": "Grafana Dashboards"
+      },
+      "nagios": {
+        "name": "Nagios",
+        "description": "Nagios Monitoring"
+      },
+      "zabbix": {
+        "name": "Zabbix",
+        "description": "Zabbix Monitoring"
+      },
+      "elk": {
+        "name": "ELK Stack",
+        "description": "Elasticsearch, Logstash, Kibana"
+      },
+      "jenkins": {
+        "name": "Jenkins",
+        "description": "Jenkins CI/CD"
+      },
+      "gitlab": {
+        "name": "GitLab",
+        "description": "GitLab CI/CD"
+      },
+      "github_actions": {
+        "name": "GitHub Actions",
+        "description": "GitHub CI/CD"
+      },
+      "ansible": {
+        "name": "Ansible",
+        "description": "Ansible Automation"
+      },
+      "terraform": {
+        "name": "Terraform",
+        "description": "Terraform IaC"
+      },
+      "nginx": {
+        "name": "Nginx",
+        "description": "Nginx Web Server"
+      },
+      "apache": {
+        "name": "Apache",
+        "description": "Apache HTTP Server"
+      },
+      "puppet": {
+        "name": "Puppet",
+        "description": "Puppet Configuration"
+      },
+      "chef": {
+        "name": "Chef",
+        "description": "Chef Automation"
+      },
+      "saltstack": {
+        "name": "SaltStack",
+        "description": "SaltStack Automation"
+      }
+    }
+  },
+  "sshIconUi": {
+    "title": "Selecciona el icono de la conexión SSH",
+    "close": "Cerrar",
+    "useThemeIcon": "Usar icono del tema",
+    "categories": {
+      "general": {
+        "name": "General",
+        "description": "Servidores de propósito general"
+      },
+      "os": {
+        "name": "Sistemas Operativos",
+        "description": "Sistemas operativos específicos"
+      },
+      "cloud": {
+        "name": "Cloud/Hosting",
+        "description": "Proveedores de cloud y hosting"
+      },
+      "containers": {
+        "name": "Contenedores",
+        "description": "Contenedores y virtualización"
+      },
+      "databases": {
+        "name": "Bases de Datos",
+        "description": "Servidores de bases de datos"
+      },
+      "services": {
+        "name": "Servicios",
+        "description": "Servicios web y red"
+      },
+      "devops": {
+        "name": "DevOps",
+        "description": "Herramientas CI/CD y DevOps"
+      },
+      "network": {
+        "name": "Dispositivos de Red",
+        "description": "Routers, switches y hardware de red"
+      },
+      "iot": {
+        "name": "IoT / Embebidos",
+        "description": "Raspberry Pi, Arduino y dispositivos IoT"
+      },
+      "storage": {
+        "name": "NAS / Storage",
+        "description": "NAS, almacenamiento distribuido y SAN"
+      }
+    },
+    "presets": {
+      "default": {
+        "name": "Por Defecto",
+        "description": "Icono del tema"
+      },
+      "server": {
+        "name": "Servidor",
+        "description": "Servidor genérico"
+      },
+      "production": {
+        "name": "Producción",
+        "description": "Servidor de producción"
+      },
+      "development": {
+        "name": "Desarrollo",
+        "description": "Servidor de desarrollo"
+      },
+      "testing": {
+        "name": "Testing",
+        "description": "Servidor de pruebas"
+      },
+      "staging": {
+        "name": "Staging",
+        "description": "Servidor de staging"
+      },
+      "homeserver": {
+        "name": "Home Server",
+        "description": "Servidor doméstico"
+      },
+      "backup": {
+        "name": "Backup",
+        "description": "Servidor de respaldo"
+      },
+      "monitoring": {
+        "name": "Monitoreo",
+        "description": "Sistema de monitoreo"
+      },
+      "gateway": {
+        "name": "Gateway",
+        "description": "Puerta de enlace"
+      },
+      "bastion": {
+        "name": "Bastión",
+        "description": "Servidor bastión/jump"
+      },
+      "linux": {
+        "name": "Linux",
+        "description": "Servidor Linux genérico"
+      },
+      "ubuntu": {
+        "name": "Ubuntu",
+        "description": "Ubuntu Server"
+      },
+      "debian": {
+        "name": "Debian",
+        "description": "Debian Server"
+      },
+      "centos": {
+        "name": "CentOS/RHEL",
+        "description": "CentOS/Red Hat"
+      },
+      "fedora": {
+        "name": "Fedora",
+        "description": "Fedora Server"
+      },
+      "arch": {
+        "name": "Arch Linux",
+        "description": "Arch Linux"
+      },
+      "suse": {
+        "name": "SUSE/openSUSE",
+        "description": "SUSE Linux"
+      },
+      "alpine": {
+        "name": "Alpine",
+        "description": "Alpine Linux"
+      },
+      "windows": {
+        "name": "Windows Server",
+        "description": "Windows Server"
+      },
+      "macos": {
+        "name": "macOS",
+        "description": "macOS Server"
+      },
+      "bsd": {
+        "name": "FreeBSD",
+        "description": "FreeBSD/OpenBSD"
+      },
+      "rocky": {
+        "name": "Rocky Linux",
+        "description": "Rocky Linux"
+      },
+      "aws": {
+        "name": "AWS",
+        "description": "Amazon Web Services"
+      },
+      "azure": {
+        "name": "Azure",
+        "description": "Microsoft Azure"
+      },
+      "gcp": {
+        "name": "Google Cloud",
+        "description": "Google Cloud Platform"
+      },
+      "digitalocean": {
+        "name": "DigitalOcean",
+        "description": "DigitalOcean Droplet"
+      },
+      "linode": {
+        "name": "Linode",
+        "description": "Linode/Akamai"
+      },
+      "vultr": {
+        "name": "Vultr",
+        "description": "Vultr VPS"
+      },
+      "ovh": {
+        "name": "OVH",
+        "description": "OVHcloud"
+      },
+      "hetzner": {
+        "name": "Hetzner",
+        "description": "Hetzner Cloud"
+      },
+      "oracle": {
+        "name": "Oracle Cloud",
+        "description": "Oracle Cloud"
+      },
+      "ibm": {
+        "name": "IBM Cloud",
+        "description": "IBM Cloud"
+      },
+      "cloudflare": {
+        "name": "Cloudflare",
+        "description": "Cloudflare CDN/Tunnel"
+      },
+      "docker": {
+        "name": "Docker",
+        "description": "Docker Host"
+      },
+      "kubernetes": {
+        "name": "Kubernetes",
+        "description": "K8s Node"
+      },
+      "podman": {
+        "name": "Podman",
+        "description": "Podman Host"
+      },
+      "lxc": {
+        "name": "LXC/LXD",
+        "description": "Linux Containers"
+      },
+      "proxmox": {
+        "name": "Proxmox",
+        "description": "Proxmox VE"
+      },
+      "vmware": {
+        "name": "VMware",
+        "description": "VMware ESXi/vSphere"
+      },
+      "hyperv": {
+        "name": "Hyper-V",
+        "description": "Microsoft Hyper-V"
+      },
+      "kvm": {
+        "name": "KVM/QEMU",
+        "description": "KVM Hypervisor"
+      },
+      "mysql": {
+        "name": "MySQL",
+        "description": "MySQL Server"
+      },
+      "mariadb": {
+        "name": "MariaDB",
+        "description": "MariaDB Server"
+      },
+      "postgresql": {
+        "name": "PostgreSQL",
+        "description": "PostgreSQL Server"
+      },
+      "mongodb": {
+        "name": "MongoDB",
+        "description": "MongoDB Server"
+      },
+      "redis": {
+        "name": "Redis",
+        "description": "Redis Server"
+      },
+      "elasticsearch": {
+        "name": "Elasticsearch",
+        "description": "Elasticsearch Node"
+      },
+      "cassandra": {
+        "name": "Cassandra",
+        "description": "Apache Cassandra"
+      },
+      "mssql": {
+        "name": "SQL Server",
+        "description": "Microsoft SQL Server"
+      },
+      "oracle_db": {
+        "name": "Oracle DB",
+        "description": "Oracle Database"
+      },
+      "influxdb": {
+        "name": "InfluxDB",
+        "description": "Time-Series Database"
+      },
+      "clickhouse": {
+        "name": "ClickHouse",
+        "description": "OLAP Database"
+      },
+      "neo4j": {
+        "name": "Neo4j",
+        "description": "Graph Database"
+      },
+      "nginx": {
+        "name": "Nginx",
+        "description": "Nginx Web Server"
+      },
+      "apache": {
+        "name": "Apache",
+        "description": "Apache HTTP Server"
+      },
+      "haproxy": {
+        "name": "HAProxy",
+        "description": "Load Balancer"
+      },
+      "traefik": {
+        "name": "Traefik",
+        "description": "Traefik Proxy"
+      },
+      "api": {
+        "name": "API Server",
+        "description": "Servidor de APIs"
+      },
+      "mail": {
+        "name": "Mail Server",
+        "description": "Servidor de correo"
+      },
+      "dns": {
+        "name": "DNS Server",
+        "description": "Servidor DNS"
+      },
+      "ftp": {
+        "name": "FTP Server",
+        "description": "Servidor FTP/SFTP"
+      },
+      "vpn": {
+        "name": "VPN Server",
+        "description": "Servidor VPN"
+      },
+      "firewall": {
+        "name": "Firewall",
+        "description": "Firewall/Security"
+      },
+      "jenkins": {
+        "name": "Jenkins",
+        "description": "Jenkins CI/CD"
+      },
+      "gitlab": {
+        "name": "GitLab",
+        "description": "GitLab Server"
+      },
+      "github": {
+        "name": "GitHub",
+        "description": "GitHub Actions Runner"
+      },
+      "ansible": {
+        "name": "Ansible",
+        "description": "Ansible Control Node"
+      },
+      "terraform": {
+        "name": "Terraform",
+        "description": "Terraform/IaC"
+      },
+      "prometheus": {
+        "name": "Prometheus",
+        "description": "Prometheus Monitoring"
+      },
+      "grafana": {
+        "name": "Grafana",
+        "description": "Grafana Dashboards"
+      },
+      "sonarqube": {
+        "name": "SonarQube",
+        "description": "Code Quality"
+      },
+      "nexus": {
+        "name": "Nexus",
+        "description": "Artifact Repository"
+      },
+      "harbor": {
+        "name": "Harbor",
+        "description": "Container Registry"
+      },
+      "vault": {
+        "name": "Vault",
+        "description": "HashiCorp Vault"
+      },
+      "consul": {
+        "name": "Consul",
+        "description": "HashiCorp Consul"
+      },
+      "argocd": {
+        "name": "ArgoCD",
+        "description": "Argo CD GitOps"
+      },
+      "router": {
+        "name": "Router",
+        "description": "Router con antenas"
+      },
+      "switch_hw": {
+        "name": "Switch",
+        "description": "Switch de red"
+      },
+      "access_point": {
+        "name": "Access Point",
+        "description": "Punto de acceso WiFi"
+      },
+      "cisco": {
+        "name": "Cisco",
+        "description": "Dispositivo Cisco"
+      },
+      "juniper": {
+        "name": "Juniper",
+        "description": "Juniper Networks"
+      },
+      "mikrotik": {
+        "name": "MikroTik",
+        "description": "MikroTik RouterOS"
+      },
+      "ubiquiti": {
+        "name": "Ubiquiti/UniFi",
+        "description": "UniFi / Ubiquiti"
+      },
+      "pfsense": {
+        "name": "pfSense",
+        "description": "pfSense Firewall"
+      },
+      "opnsense": {
+        "name": "OPNsense",
+        "description": "OPNsense Firewall"
+      },
+      "fortinet": {
+        "name": "FortiGate",
+        "description": "Fortinet FortiGate"
+      },
+      "ids": {
+        "name": "IDS/IPS",
+        "description": "Detección de intrusos"
+      },
+      "vlan": {
+        "name": "VLAN",
+        "description": "Red VLAN segmentada"
+      },
+      "raspberrypi": {
+        "name": "Raspberry Pi",
+        "description": "Raspberry Pi SBC"
+      },
+      "arduino": {
+        "name": "Arduino",
+        "description": "Arduino Board"
+      },
+      "esp32": {
+        "name": "ESP32",
+        "description": "ESP32 / ESP8266"
+      },
+      "orangepi": {
+        "name": "Orange Pi",
+        "description": "Orange Pi SBC"
+      },
+      "jetson": {
+        "name": "NVIDIA Jetson",
+        "description": "Jetson GPU Module"
+      },
+      "nodemcu": {
+        "name": "NodeMCU",
+        "description": "NodeMCU Dev Board"
+      },
+      "rock_pi": {
+        "name": "Rock Pi",
+        "description": "Rock Pi / Radxa SBC"
+      },
+      "balena": {
+        "name": "balenaOS",
+        "description": "balenaOS IoT Fleet"
+      },
+      "synology": {
+        "name": "Synology",
+        "description": "Synology NAS"
+      },
+      "qnap": {
+        "name": "QNAP",
+        "description": "QNAP NAS"
+      },
+      "truenas": {
+        "name": "TrueNAS",
+        "description": "TrueNAS / FreeNAS"
+      },
+      "unraid": {
+        "name": "Unraid",
+        "description": "Unraid Server"
+      },
+      "ceph": {
+        "name": "Ceph",
+        "description": "Ceph Distributed Storage"
+      },
+      "minio": {
+        "name": "MinIO",
+        "description": "MinIO Object Storage"
+      },
+      "glusterfs": {
+        "name": "GlusterFS",
+        "description": "GlusterFS Cluster"
+      },
+      "longhorn": {
+        "name": "Longhorn",
+        "description": "Rancher Longhorn (K8s)"
+      }
+    }
+  },
+  "appsUi": {
+    "service": "Servicio",
+    "methodDockerWin": "Docker Desktop (Recomendado)",
+    "methodWsl": "WSL (Windows Subsystem for Linux)",
+    "methodDocker": "Docker (Contenedor)",
+    "methodNative": "Nativo (Servicio del sistema)",
+    "cygwinMedium": "Cygwin Medium (~150-300 MB) - + git, vim, tar, rsync...",
+    "cygwinFull": "Cygwin Full (~500-800 MB) - + gcc, make, cmake",
+    "verifyClaude": "No se pudo verificar Claude CLI",
+    "installClaude": "No se pudo instalar Claude CLI",
+    "verifyOpenCode": "No se pudo verificar OpenCode CLI",
+    "installOpenCode": "No se pudo instalar OpenCode CLI",
+    "verifyCodex": "No se pudo verificar Codex CLI",
+    "installCodex": "No se pudo instalar Codex CLI",
+    "saveApiKey": "No se pudo guardar la API key",
+    "verifyAntigravity": "No se pudo verificar Antigravity CLI",
+    "installAntigravity": "No se pudo instalar Antigravity CLI",
+    "verifyHermes": "No se pudo verificar Hermes CLI",
+    "installHermes": "No se pudo instalar Hermes CLI",
+    "verifyCygwin": "No se pudo verificar NodeTerm Terminal",
+    "expandCygwin": "No se pudo ampliar NodeTerm Terminal",
+    "cygwinExpanded": "NodeTerm (cygwin) ampliado",
+    "cygwinExpandedDetail": "Cygwin {tier} en {root}",
+    "expandError": "Error ampliando NodeTerm (cygwin)",
+    "unknownError": "Error desconocido",
+    "removeUpgrade": "No se pudo quitar la ampliacion",
+    "upgradeRemoved": "Ampliacion eliminada",
+    "upgradeRemovedDetail": "Se quito AppData; NodeTerm (cygwin) LITE sigue disponible",
+    "invalidConfig": "Configuración inválida",
+    "saveError": "Error al guardar",
+    "methodChanged": "Método cambiado a {method}",
+    "methodChangeFailed": "No se pudo cambiar el método",
+    "methodChangeError": "Error cambiando método",
+    "guacRestarted": "Servicio Guacamole reiniciado correctamente",
+    "restartFailed": "Error al reiniciar",
+    "restartGuacError": "Error al reiniciar Guacamole",
+    "valuesRestored": "Valores Restaurados",
+    "valuesRestoredDetail": "Parámetros de Guacamole restaurados a los valores por defecto.",
+    "guacStarted": "Servicio Apache Guacamole iniciado correctamente.",
+    "guacStartFailed": "No se pudo iniciar el servicio",
+    "guacStopped": "Servicio Apache Guacamole detenido.",
+    "guacToggleError": "Error al cambiar estado de Guacamole",
+    "windowsOnly": "Solo disponible en Windows.",
+    "antigravityEnabled": "Antigravity CLI activado",
+    "hermesEnabled": "Hermes Agent activado",
+    "autoInstallFailed": "El cliente quedó habilitado, pero la instalación automática falló. Expande la configuración y pulsa \"Instalar CLI\".",
+    "statusCheckError": "Error al verificar estado",
+    "connectionError": "Error de conexión",
+    "updateDetected": "Actualización Detectada",
+    "updateDetectedDetail": "Hay una nueva versión para {service}",
+    "updated": "Actualizado",
+    "alreadyLatest": "{service} ya está en la última versión",
+    "verifyFailed": "No se pudo verificar {service}: {error}",
+    "completed": "Completado",
+    "updatedRestarted": "{service} se ha actualizado y reiniciado",
+    "updateError": "Error en la actualización",
+    "startServiceError": "Error al iniciar servicio",
+    "startError": "Error al iniciar",
+    "guacamoleOff": "Guacamole desactivado",
+    "restarting": "Reiniciando...",
+    "guacamoleOn": "Guacamole activo",
+    "guacdOff": "Guacd inactivo",
+    "installing": "Instalando...",
+    "verifying": "Verificando...",
+    "installed": "Instalado",
+    "notInstalled": "No instalado",
+    "enabledF": "Activada",
+    "disabledF": "Desactivada",
+    "running": "En ejecución",
+    "stopped": "Detenido",
+    "inactive": "Inactivo",
+    "active": "Activo",
+    "installingPct": "Instalando {pct}%",
+    "installedTier": "Instalado{tier}",
+    "ready": "Listo",
+    "readyVersion": "Listo (v{version})",
+    "statusActiveRunning": "Activo (En ejecución)",
+    "statusStartingStopped": "Iniciando / Detenido",
+    "statusDisabled": "Desactivado",
+    "backendTitle": "Backend Guacamole (guacd)",
+    "backendSubtitle": "Servicio de túnel y proxy de protocolos",
+    "statusLabel": "Estado:",
+    "address": "Dirección:",
+    "preferredMethod": "Método preferido:",
+    "startService": "Iniciar Servicio",
+    "stopService": "Detener Servicio",
+    "paramsTitle": "Parámetros de Guacamole",
+    "paramsSubtitle": "Rendimiento, optimización y tiempos límite",
+    "restoreDefaultsAria": "Restaurar valores por defecto",
+    "cygwinDownloading": "Descargando setup-x86_64.exe (cygwin.com)",
+    "cygwinInstalling": "Instalando paquetes desde el mirror oficial (puede tardar varios minutos)",
+    "cygwinFinalizing": "Finalizando instalacion",
+    "cygwinCompleted": "Completado",
+    "cygwinPreparing": "Preparando",
+    "expandingPct": "ampliando ({pct}%)",
+    "liteEmbedded": "LITE embebido",
+    "appDataUpgrade": "AppData ({tier})",
+    "notAvailable": "No disponible",
+    "cygwinStatusTitle": "Estado de NodeTerm (cygwin)",
+    "cygwinStatusSubtitle": "Runtime Cygwin LITE embebido; Medium/Full opcional desde mirrors de Cygwin en AppData",
+    "path": "Ruta:",
+    "expandPackages": "Ampliar paquetes Cygwin (descarga)",
+    "reinstallChangeTier": "Reinstalar / cambiar nivel",
+    "expandMediumFull": "Ampliar a Medium/Full",
+    "removeUpgradeLite": "Quitar ampliacion (volver a LITE)",
+    "checkStatus": "Verificar Estado",
+    "cygwinHint": "El LITE Cygwin (bash, coreutils, ssh, curl) viene en el instalador. Ampliar descarga setup-x86_64.exe desde cygwin.com a AppData y tiene prioridad sobre el embebido. Medium: 5-10 min.",
+    "cliStatusTitle": "Estado del CLI",
+    "cliStatusSubtitle": "Verificación e instalación del binario",
+    "binary": "Binario:",
+    "installCli": "Instalar CLI",
+    "reinstall": "Reinstalar",
+    "verifyingLower": "verificando...",
+    "antigravityHint": "La autenticación se realiza dentro del CLI con tu cuenta Google. Tras instalar, reinicia NodeTerm si no se detecta el binario.",
+    "hermesHint": "Hermes en Windows nativo está en beta. Tras instalar, ejecuta hermes model o hermes setup. Multilínea: Ctrl+J.",
+    "configTitle": "Configuración",
+    "configSubtitle": "Parámetros y credenciales del proceso",
+    "binaryPath": "Ruta Binario",
+    "defaultModel": "Modelo por defecto",
+    "extraArgs": "Argumentos Extra",
+    "optionalToken": "Token opcional",
+    "openaiApiKey": "API Key de OpenAI",
+    "apiKeySavedReplace": "API key guardada (escribe para reemplazar)",
+    "pasteOpenaiKey": "Pegar API key OpenAI",
+    "saveApiKeyBtn": "Guardar API key",
+    "deleteApiKey": "Eliminar API key",
+    "saved": "Guardada",
+    "saveConfig": "Guardar Configuración",
+    "dockerServer": "Servidor Docker",
+    "dockerSubtitle": "Administración de imagen y actualizaciones del contenedor",
+    "containerStatus": "Estado del contenedor:",
+    "image": "Imagen:",
+    "updateAvailable": "Actualización disponible",
+    "upToDateImage": "Actualizado a la última versión",
+    "checkUpdate": "Buscar actualización",
+    "updateNow": "Actualizar ahora",
+    "dockerUpdateHint": "Las actualizaciones descargarán la última imagen de Docker Hub y reiniciarán el contenedor automáticamente.",
+    "newVersion": "Nueva versión",
+    "updatedBadge": "Actualizado",
+    "cliReady": "CLI listo",
+    "runtimeReady": "Runtime listo",
+    "restartingEllipsis": "Reiniciando…",
+    "open": "Abrir",
+    "browserTab": "Navegador",
+    "install": "Instalar",
+    "start": "Iniciar",
+    "stop": "Detener",
+    "verify": "Verificar",
+    "advancedGuac": "Backend y conexión",
+    "advancedCygwin": "Instalacion Cygwin y runtime",
+    "advancedDocker": "Docker y actualizaciones",
+    "advancedOptions": "Opciones avanzadas",
+    "pillAll": "Todas",
+    "pillServices": "Servicios",
+    "pillCli": "IA CLI",
+    "pillWeb": "IA WEB",
+    "explore": "Explorar aplicaciones",
+    "activeCount": "{active}/{total} activas",
+    "guacamoleActive": "Guacamole activo",
+    "guacamoleInactive": "Guacamole inactivo",
+    "emptyCategory": "No hay aplicaciones en esta categoría",
+    "browserName": "Navegador Web",
+    "browserShort": "Navegador",
+    "clients": {
+      "guacamole": {
+        "description": "Servidor proxy y túnel Apache Guacamole (guacd) para sesiones remotas RDP y VNC que requieran intermediación web mediante Docker o WSL. (Nota: NodeTerm ya cuenta con RDP Web Nativo integrado sin dependencias externas).",
+        "features": [
+          "Proxy RDP / VNC",
+          "Backend Docker / WSL / Nativo",
+          "Watchdog configurable",
+          "Audio y Portapapeles"
+        ]
+      },
+      "cygwinWin": {
+        "description": "Runtime Cygwin LITE embebido (bash, coreutils, ssh, curl). Activado por defecto. Desde aqui puedes ampliar a Medium/Full (Cygwin) en AppData.",
+        "features": [
+          "Cygwin LITE",
+          "ssh + curl",
+          "Upgrade Medium/Full",
+          "Sin admin"
+        ]
+      },
+      "cygwinOther": {
+        "description": "NodeTerm (cygwin) solo esta disponible en Windows."
+      },
+      "browser": {
+        "description": "Navegador web integrado en pestañas de NodeTerm. Abre URLs, autocompleta credenciales y previsualiza enlaces del terminal sin salir de la app.",
+        "features": [
+          "Pestañas integradas",
+          "Webview persistente",
+          "Autocompletar passwords",
+          "Sin Docker"
+        ]
+      },
+      "claude": {
+        "description": "Integra Claude Code como terminal local en NodeTerm. Instalación automática del CLI incluida.",
+        "features": [
+          "Instalación automática",
+          "Terminal local dedicada",
+          "Multi-modelo"
+        ]
+      },
+      "opencode": {
+        "description": "Agente de IA open-source para codificación en terminal. Soporta 75+ proveedores de modelos.",
+        "features": [
+          "Open Source",
+          "75+ proveedores",
+          "Terminal dedicada"
+        ]
+      },
+      "codexcli": {
+        "description": "CLI de OpenAI Codex. Agente de codificación ligero y open-source que ejecuta comandos y lee archivos.",
+        "features": [
+          "OpenAI Codex",
+          "Ligero",
+          "Terminal dedicada"
+        ]
+      },
+      "antigravitycli": {
+        "description": "CLI de Google Antigravity. Ejecución paralela, subagentes y sincronización de estado de la conversación.",
+        "features": [
+          "Google Antigravity",
+          "Subagentes",
+          "Terminal dedicada"
+        ]
+      },
+      "hermescli": {
+        "description": "Agente IA autónomo de Nous Research con memoria persistente, skills y TUI. Configura el modelo con hermes model o hermes setup.",
+        "features": [
+          "Memoria persistente",
+          "Skills",
+          "TUI interactivo"
+        ]
+      },
+      "anythingllm": {
+        "description": "Plataforma completa de IA con RAG, documentos, embeddings y soporte multi-modelo.",
+        "features": [
+          "RAG avanzado",
+          "Múltiples LLMs",
+          "Documentos"
+        ]
+      },
+      "openwebui": {
+        "description": "Interfaz web moderna tipo ChatGPT para Ollama y modelos de lenguaje locales.",
+        "features": [
+          "Ollama nativo",
+          "Historial",
+          "Plugins/Modelfiles"
+        ]
+      },
+      "librechat": {
+        "description": "Interfaz de chat avanzada y personalizable. Soporta múltiples proveedores (OpenAI, Anthropic).",
+        "features": [
+          "Multi-proveedor",
+          "Historial avanzado",
+          "Presets de agente"
+        ]
+      },
+      "agentzero": {
+        "description": "Framework de IA agente para interactuar con agentes autónomos usando modelos locales o nube.",
+        "features": [
+          "Agentes autónomos",
+          "Ejecución de código",
+          "Búsqueda web"
+        ]
+      },
+      "openclaw": {
+        "description": "Gateway de agentes IA con sandboxing Docker, multi-modelo y soporte de mensajería.",
+        "features": [
+          "Sandbox seguro",
+          "Multi-proveedor",
+          "Agentes concurrentes"
+        ]
+      },
+      "opennotebook": {
+        "description": "Alternativa local auto-hospedada a Google NotebookLM. Analiza PDFs y documentos.",
+        "features": [
+          "Google Gemini RAG",
+          "Privacidad local",
+          "Notas inteligentes"
+        ]
+      }
+    },
+    "error": "Error",
+    "badgeIntegrated": "INTEGRADO"
+  },
+  "aiWebUi": {
+    "ready": "Listo",
+    "preparing": "Preparando",
+    "retry": "Reintentar",
+    "reloadUi": "Recargar UI",
+    "goToSettings": "Ir a Configuración",
+    "initializing": "Inicializando servicio local",
+    "initializingDocker": "Inicializando servicios de Docker",
+    "image": "Imagen",
+    "data": "Datos",
+    "database": "Base de datos",
+    "dockerHint": "Verifica que Docker Desktop esté ejecutándose.",
+    "internetHint": "Confirma tu conexión a Internet para descargar la imagen.",
+    "retryHint": "Reintenta con el botón inferior.",
+    "disabledDetail": "Este servicio está desactivado en la configuración. Para usarlo, actívalo primero en la gestión de clientes de IA.",
+    "disabledShort": "Este servicio está desactivado en la configuración.",
+    "uiLoadError": "Error cargando la UI",
+    "unknownError": "Error desconocido",
+    "ipcUnavailable": "IPC no disponible.",
+    "configCheckError": "Error al verificar configuración de clientes de IA",
+    "configCheckErrorShort": "Error al verificar configuración",
+    "preparingNamed": "Preparando {name}…",
+    "startProblem": "Problema al iniciar {name}",
+    "disabledNamed": "{name} Desactivado",
+    "loadingUi": "Cargando interfaz de {name}…",
+    "disabledMessage": "{name} está desactivado. Actívalo en Configuración → Clientes de IA",
+    "apiUnavailable": "API {name} no disponible en este entorno.",
+    "communicateFailed": "No se pudo comunicar con {name}.",
+    "startFailed": "No se pudo iniciar {name}.",
+    "startingContainer": "Iniciando contenedor {name}...",
+    "anythingllm": {
+      "preparing": "Preparando AnythingLLM...",
+      "mcpTitle": "Configuracion MCP de AnythingLLM",
+      "popularTab": "⭐ Servidores Populares",
+      "popularHint": "Selecciona un servidor popular para añadirlo automáticamente a tu configuración:",
+      "installed": "Instalado",
+      "reinstall": "Reinstalar",
+      "add": "Añadir",
+      "customTab": "➕ Añadir Personalizado",
+      "serverName": "Nombre del servidor *",
+      "serverNamePh": "ej: mi-servidor-mcp",
+      "command": "Comando *",
+      "commandPh": "ej: npx, node, python, uvx",
+      "args": "Argumentos (separados por comas)",
+      "argsPh": "ej: -y, @modelcontextprotocol/server-filesystem, /ruta",
+      "argsHint": "Separa los argumentos con comas",
+      "env": "Variables de entorno (KEY=valor, separadas por comas)",
+      "envPh": "ej: API_KEY=mi-clave,TOKEN=mi-token",
+      "envHint": "Formato: KEY1=valor1,KEY2=valor2",
+      "addServer": "Añadir Servidor",
+      "diagTab": "🔍 Diagnóstico",
+      "runDiag": "Ejecutar Diagnóstico",
+      "diagHint": "Haz clic en el botón para ver información detallada sobre la configuración MCP, incluyendo la ubicación de los archivos y su contenido.",
+      "editorTab": "⚙️ Editor Avanzado",
+      "jsonLabel": "Configuración JSON de MCP Servers",
+      "formatJson": "Formatear JSON",
+      "expectedFormat": "💡 Formato esperado:",
+      "saveChanges": "Guardar Cambios",
+      "saveNote": "Después de guardar, ve a la interfaz de AnythingLLM → \"Agent Skills\" → \"MCP Servers\" y haz clic en el botón \"Refresh\" para que los cambios surtan efecto.",
+      "note": "Nota:",
+      "close": "Cerrar",
+      "pathTitle": "Configurar Ruta",
+      "continue": "Continuar",
+      "enterPath": "Introduce la ruta:",
+      "recommendation": "Recomendacion:",
+      "recBody": "Para mejor compatibilidad con Docker, usa una carpeta dentro del directorio de datos de AnythingLLM:",
+      "recMounted": "Esta carpeta ya esta montada en el contenedor como /app/server/storage/documents",
+      "volumeMap": "Mapeo automatico de volumenes (como Guacamole):",
+      "volumeMapBody": "Si usas una ruta externa (ej: C:\\Users\\kalid\\Documents), el sistema mapeara automaticamente esa carpeta como volumen en el contenedor Docker.",
+      "volumeMount": "La carpeta se montara como /mnt/host/documents dentro del contenedor",
+      "volumeRestart": "El contenedor se reiniciara automaticamente para aplicar el nuevo volumen.",
+      "afterPathEnv": "Despues de la ruta, se te pedira la API key o token necesario.",
+      "envTitle": "Configurar Variable de Entorno",
+      "envVar": "Variable de entorno:",
+      "envValuePh": "Introduce el valor para {label}",
+      "envStored": "Este valor se almacenara de forma segura en la configuracion.",
+      "diagTitle": "Diagnóstico MCP",
+      "copyReport": "Copiar informe",
+      "copied": "Copiado",
+      "reportCopied": "Informe de diagnóstico copiado al portapapeles.",
+      "mcpReadError": "No se pudo leer la configuración MCP",
+      "configReadError": "Error al leer la configuración",
+      "configReadFailed": "No se pudo leer la configuración",
+      "volumeAdded": "Volumen añadido",
+      "volumeAddedDetail": "Se ha añadido un nuevo volumen. El contenedor se reiniciará automáticamente.",
+      "serverAdded": "Servidor añadido",
+      "serverAddedDetail": "{name} se ha añadido correctamente. Ve a \"Agent Skills\" → \"MCP Servers\" y haz clic en \"Refresh\" para ver los cambios.",
+      "saveFailed": "No se pudo guardar la configuración",
+      "addServerError": "Error al añadir el servidor",
+      "addServerFailed": "No se pudo añadir el servidor",
+      "jsonMustBeObject": "La configuración debe ser un objeto JSON",
+      "configSaved": "Configuración guardada",
+      "configSavedDetail": "La configuración MCP se ha guardado correctamente. Ve a \"Agent Skills\" → \"MCP Servers\" y haz clic en \"Refresh\" para ver los cambios.",
+      "jsonSyntax": "Error de sintaxis JSON: {error}",
+      "saveConfigError": "Error al guardar la configuración",
+      "diagFailed": "No se pudo ejecutar el diagnóstico",
+      "diagError": "Error al ejecutar el diagnóstico",
+      "error": "Error",
+      "servers": {
+        "filesystem": {
+          "description": "Acceso seguro al sistema de archivos local",
+          "pathLabel": "Ruta permitida (ej: C:\\Users\\kalid\\Documents)"
+        },
+        "memory": {
+          "description": "Almacenamiento de memoria a largo plazo para el agente"
+        },
+        "git": {
+          "description": "Operaciones con repositorios Git",
+          "pathLabel": "Ruta del repositorio Git"
+        },
+        "github": {
+          "description": "Interacción con la API de GitHub"
+        },
+        "postgres": {
+          "description": "Acceso a bases de datos PostgreSQL",
+          "pathLabel": "Connection string (ej: postgresql://localhost/mydb)"
+        },
+        "brave-search": {
+          "description": "Búsqueda web usando Brave Search API"
+        }
+      },
+      "diag": {
+        "dataDir": "📁 Directorio de datos: {path}",
+        "plugins": "📂 Directorio plugins existe: {yes}",
+        "mcpFile": "📄 Archivo MCP principal existe: {yes}",
+        "mcpPath": "📄 Ruta del archivo principal: {path}",
+        "container": "🐳 Contenedor corriendo: {yes}",
+        "files": "📋 Archivos en directorio de datos:",
+        "none": "Ninguno",
+        "mcpContent": "📝 Contenido de anythingllm_mcp_servers.json:\n{content}",
+        "mcpEmpty": "❌ Archivo vacío o no existe",
+        "mcpJson": "📝 Contenido de mcp.json (raíz):\n{content}",
+        "mcpJsonEmpty": "❌ mcp.json no existe o está vacío",
+        "altFiles": "📄 Archivos alternativos encontrados:\n{content}",
+        "yes": "✅ Sí",
+        "no": "❌ No"
+      },
+      "jsonFormatted": "JSON formateado",
+      "jsonFormattedDetail": "El JSON se ha formateado correctamente",
+      "jsonPlaceholder": "{\n  \"mcpServers\": {\n    \"mi-servidor\": {\n      \"command\": \"node\",\n      \"args\": [\"/ruta/al/servidor.js\"],\n      \"env\": {}\n    }\n  }\n}",
+      "pathPlaceholder": "ej: C:\\Users\\kalid\\Documents",
+      "restartNeeded": "Reinicio necesario",
+      "restartNeededDetail": "Reinicia AnythingLLM manualmente para aplicar el nuevo volumen.",
+      "pathRequired": "La ruta es obligatoria",
+      "valueRequired": "El valor es obligatorio",
+      "nameCommandRequired": "El nombre y el comando son obligatorios",
+      "altContent": "    Contenido: {content}",
+      "volumeMapFailed": "No se pudo mapear el volumen",
+      "containerPathFailed": "No se pudo determinar la ruta del contenedor para la ruta especificada"
+    },
+    "openclaw": {
+      "tokenTimeout": "Tiempo de espera al obtener el token",
+      "tokenMissing": "No se obtuvo el token",
+      "tokenError": "Error obteniendo token",
+      "copied": "Copiado",
+      "copiedDetail": "Pégalo en Ajustes del Control UI si hiciera falta.",
+      "clipboard": "Portapapeles",
+      "clipboardDetail": "Selecciona el token en los logs o en openclaw-data y cópialo a mano.",
+      "connecting": "Conectando al Control UI…",
+      "connectingDetail": "Obteniendo credenciales para iniciar sesión automáticamente (se guardan en esta pestaña).",
+      "tokenInjectFailed": "No se pudo inyectar el token automáticamente ({error}). Usa «Copiar token» en la barra y pégalo en Ajustes del Control UI, o pulsa Reintentar servicio.",
+      "copyToken": "Copiar token del gateway (por si falla el inicio automático)"
+    },
+    "editMcpConfig": "Editar configuración MCP",
+    "startingLibreChat": "Iniciando contenedores (App + Mongo)...",
+    "volumeMapFailed": "No se pudo mapear el volumen",
+    "containerPathFailed": "No se pudo determinar la ruta del contenedor para la ruta especificada"
+  },
+  "importExportPage": {
+    "description": "Crea copias de seguridad cifradas o importa sesiones y contraseñas desde otras herramientas.",
+    "wizardTitle": "Asistente de importación y exportación",
+    "wizardDescription": "Flujo guiado para respaldar tus datos locales o migrar desde gestores externos."
   }
 }

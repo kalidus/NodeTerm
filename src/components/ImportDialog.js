@@ -25,7 +25,7 @@ const ImportDialog = ({
   targetFolderOptions,
   defaultTargetFolderKey
 }) => {
-  const { t } = useTranslation('common');
+  const { t } = useTranslation('dialogs');
   
   const [manualSelectedFile, setManualSelectedFile] = useState(null);
   const [activeTab, setActiveTab] = useState(0); // 0=Sesiones, 1=Passwords
@@ -53,7 +53,7 @@ const ImportDialog = ({
   const [containerFolderName, setContainerFolderName] = useState(`mRemoteNG imported - ${new Date().toLocaleDateString()}`);
   // Selección de carpeta destino (manual y vinculado)
   const ROOT_VALUE = 'ROOT';
-  const folderOptionsWithRoot = [{ label: 'Raíz', value: ROOT_VALUE }, ...((targetFolderOptions || []))];
+  const folderOptionsWithRoot = [{ label: t('common.root'), value: ROOT_VALUE }, ...((targetFolderOptions || []))];
   const [targetFolderKey, setTargetFolderKey] = useState(defaultTargetFolderKey || ROOT_VALUE);
   const [linkedTargetFolderKey, setLinkedTargetFolderKey] = useState(defaultTargetFolderKey || ROOT_VALUE);
   // Opciones específicas para modo vinculado
@@ -70,7 +70,7 @@ const ImportDialog = ({
   
   const getFolderLabel = (key) => {
     const opt = (folderOptionsWithRoot || []).find(o => o.value === key);
-    return opt ? opt.label : 'Raíz';
+    return opt ? opt.label : t('common.root');
   };
 
   // Helper para mostrar toasts aunque no pasen showToast desde fuera
@@ -90,8 +90,8 @@ const ImportDialog = ({
       if (!file.name.toLowerCase().endsWith('.xml')) {
         showToast && showToast({
           severity: 'error',
-          summary: 'Error',
-          detail: 'Solo se permiten archivos XML de mRemoteNG',
+          summary: t('importDialog.error'),
+          detail: t('importDialog.xmlOnly'),
           life: 3000
         });
         return;
@@ -180,8 +180,8 @@ const ImportDialog = ({
       if (!file.name.toLowerCase().endsWith('.xml')) {
         showToast && showToast({
           severity: 'error',
-          summary: 'Error',
-          detail: 'Solo se permiten archivos XML de mRemoteNG',
+          summary: t('importDialog.error'),
+          detail: t('importDialog.xmlOnly'),
           life: 3000
         });
         return;
@@ -223,8 +223,8 @@ const ImportDialog = ({
       if (!file.name.toLowerCase().endsWith('.xml')) {
         showToast && showToast({
           severity: 'error',
-          summary: 'Error',
-          detail: 'Solo se permiten archivos XML de mRemoteNG',
+          summary: t('importDialog.error'),
+          detail: t('importDialog.xmlOnly'),
           life: 3000
         });
         return;
@@ -266,11 +266,11 @@ const ImportDialog = ({
             setLastCheckMs(lastCheckRef.current);
             const d = new Date(lastCheckRef.current);
             if (h?.ok && lastKnownHash && h.hash !== lastKnownHash) {
-              setLinkStatus({ text: `Cambios detectados • ${d.toLocaleTimeString()}`, color: '#e67e22' });
+              setLinkStatus({ text: t('importDialog.changesDetectedAt', { time: d.toLocaleTimeString() }), color: '#e67e22' });
               setChangesDetected(true);
-              showToastSafe({ severity: 'info', summary: 'Cambios detectados', detail: 'Hay una nueva versión del XML descargado' });
+              showToastSafe({ severity: 'info', summary: t('importDialog.changesDetected'), detail: t('importDialog.newXmlVersion') });
             } else {
-              setLinkStatus({ text: `Vinculado • Última comprobación ${d.toLocaleTimeString()} • ${Math.round((res.latest.size||0)/1024)} KB`, color: '#2e7d32' });
+              setLinkStatus({ text: t('importDialog.linkedStatus', { time: d.toLocaleTimeString(), size: Math.round((res.latest.size||0)/1024) }), color: '#2e7d32' });
               setChangesDetected(false);
             }
             if (res.latest && res.latest.path) {
@@ -287,10 +287,10 @@ const ImportDialog = ({
             setLastCheckMs(lastCheckRef.current);
             const d = new Date(lastCheckRef.current);
             if (h?.ok && lastKnownHash && h.hash !== lastKnownHash) {
-              setLinkStatus({ text: `Cambios detectados • ${d.toLocaleTimeString()}`, color: '#e67e22' });
+              setLinkStatus({ text: t('importDialog.changesDetectedAt', { time: d.toLocaleTimeString() }), color: '#e67e22' });
               setChangesDetected(true);
             } else {
-              setLinkStatus({ text: `Vinculado • Última comprobación ${d.toLocaleTimeString()} • ${Math.round(info.size/1024)} KB`, color: '#2e7d32' });
+              setLinkStatus({ text: t('importDialog.linkedStatus', { time: d.toLocaleTimeString(), size: Math.round(info.size/1024) }), color: '#2e7d32' });
               setChangesDetected(false);
             }
           }
@@ -365,7 +365,7 @@ const ImportDialog = ({
         if (typeof presetOptions.linkFile === 'boolean') setLinkFile(presetOptions.linkFile);
         if (typeof presetOptions.pollInterval === 'number') setPollInterval(presetOptions.pollInterval);
         if (typeof presetOptions.linkedPath === 'string') setLinkedPath(presetOptions.linkedPath);
-        setLinkStatus({ text: 'Cambios detectados', color: '#e67e22' });
+        setLinkStatus({ text: t('importDialog.changesDetected'), color: '#e67e22' });
       }
     } catch {}
   }, [presetOptions]);
@@ -413,7 +413,7 @@ const ImportDialog = ({
           // Intentar actualización transparente si está desactualizado
           const maxAge = Math.max(5000, Number(pollInterval) || 30000);
           if (!lastDlMs || (Date.now() - lastDlMs) > maxAge) {
-            showToastSafe({ severity: 'info', summary: 'Actualizando', detail: 'Abriendo URL para verificar cambios…' });
+            showToastSafe({ severity: 'info', summary: t('importDialog.updating'), detail: t('importDialog.openingUrl') });
             // Abrir navegador y esperar nueva descarga sin interacción
             if (lastUrl) {
               try { await window.electron?.import?.openExternal?.(lastUrl); } catch {}
@@ -437,9 +437,9 @@ const ImportDialog = ({
                   localStorage.setItem('IMPORT_DIALOG_LAST_DL_PATH', found.path);
                   localStorage.setItem('IMPORT_DIALOG_LAST_DL_MS', String(found.mtimeMs || Date.now()));
                 } catch {}
-                showToastSafe({ severity: 'success', summary: 'Actualizado', detail: 'Archivo descargado y vinculado correctamente' });
+                showToastSafe({ severity: 'success', summary: t('importDialog.updated'), detail: t('importDialog.downloadedLinked') });
               } else {
-                showToastSafe({ severity: 'warn', summary: 'Descarga no detectada', detail: 'No se encontró el XML en Descargas (15s). Vuelve a intentar.' });
+                showToastSafe({ severity: 'warn', summary: t('importDialog.downloadMissing'), detail: t('importDialog.downloadMissingDetail') });
               }
             }
           }
@@ -451,7 +451,7 @@ const ImportDialog = ({
   // Función para importación manual (columna izquierda)
   const processManualImport = async () => {
     if (!manualSelectedFile) {
-      showToast && showToast({ severity: 'error', summary: 'Error', detail: 'Debe seleccionar un archivo XML', life: 3000 });
+      showToast && showToast({ severity: 'error', summary: t('importDialog.error'), detail: t('importDialog.selectXml'), life: 3000 });
       return;
     }
 
@@ -487,7 +487,7 @@ const ImportDialog = ({
       setImportProgress(80);
 
       if (!finalResult.success) {
-        throw new Error(finalResult.error || 'Error al procesar el archivo');
+        throw new Error(finalResult.error || t('importDialog.processError'));
       }
 
       if (onImportComplete) {
@@ -520,10 +520,10 @@ const ImportDialog = ({
 
       showToast && showToast({
         severity: 'success',
-        summary: 'Importación exitosa',
+        summary: t('importDialog.importSuccess'),
         detail: finalResult.structure && finalResult.structure.folderCount > 0
-          ? `Se importaron ${finalResult.structure.connectionCount} conexiones y ${finalResult.structure.folderCount} carpetas`
-          : `Se importaron ${finalResult.count} conexiones desde ${finalResult.metadata.source}`,
+          ? t('importDialog.importedFolders', { connections: finalResult.structure.connectionCount, folders: finalResult.structure.folderCount })
+          : t('importDialog.importedCount', { count: finalResult.count, source: finalResult.metadata.source }),
         life: 5000
       });
 
@@ -533,8 +533,8 @@ const ImportDialog = ({
       console.error('Error durante la importación manual:', error);
       showToast && showToast({
         severity: 'error',
-        summary: 'Error de importación',
-        detail: error.message || 'Error al procesar el archivo XML',
+        summary: t('importDialog.importError'),
+        detail: error.message || t('importDialog.processXmlError'),
         life: 5000
       });
     } finally {
@@ -546,7 +546,7 @@ const ImportDialog = ({
   // Función para importación vinculada (columna derecha)
   const processLinkedImport = async () => {
     if (!linkedFromUrl && !linkedPath) {
-      showToast && showToast({ severity: 'error', summary: 'Error', detail: 'Debe vincular un archivo XML', life: 3000 });
+      showToast && showToast({ severity: 'error', summary: t('importDialog.error'), detail: t('importDialog.mustLink'), life: 3000 });
       return;
     }
 
@@ -573,10 +573,10 @@ const ImportDialog = ({
           if (res?.ok && res.latest) { found = res.latest; break; }
           await new Promise(r => setTimeout(r, pollEvery));
         }
-        if (!found) throw new Error('No se detectó la descarga del XML en la carpeta Descargas');
+        if (!found) throw new Error(t('importDialog.downloadNotFound'));
         setLinkedPath(found.path);
         const readRes = await window.electron?.import?.readFile?.(found.path);
-        if (!readRes?.ok) throw new Error('No se pudo leer el archivo descargado');
+        if (!readRes?.ok) throw new Error(t('importDialog.readDownloadFailed'));
         try {
           const fileName = found.fileName || 'import.xml';
           fileToImport = new File([readRes.content], fileName, { type: 'text/xml' });
@@ -592,7 +592,7 @@ const ImportDialog = ({
         // Leer archivo vinculado del disco
         const readRes = await window.electron?.import?.readFile?.(linkedPath);
         if (!readRes?.ok) {
-          throw new Error('No se pudo leer el archivo vinculado');
+          throw new Error(t('importDialog.readLinkedFailed'));
         }
         try {
           const fileName = linkedPath.split('\\').pop() || 'import.xml';
@@ -606,7 +606,7 @@ const ImportDialog = ({
       setImportProgress(80);
 
       if (!result.success) {
-        throw new Error(result.error || 'Error al procesar el archivo');
+        throw new Error(result.error || t('importDialog.processError'));
       }
 
       if (onImportComplete) {
@@ -639,10 +639,10 @@ const ImportDialog = ({
 
       showToast && showToast({
         severity: 'success',
-        summary: 'Importación vinculada exitosa',
+        summary: t('importDialog.linkedSuccess'),
         detail: result.structure && result.structure.folderCount > 0
-          ? `Se importaron ${result.structure.connectionCount} conexiones y ${result.structure.folderCount} carpetas desde el archivo vinculado`
-          : `Se importaron ${result.count} conexiones desde ${result.metadata.source}`,
+          ? t('importDialog.linkedImportedFolders', { connections: result.structure.connectionCount, folders: result.structure.folderCount })
+          : t('importDialog.importedCount', { count: result.count, source: result.metadata.source }),
         life: 5000
       });
 
@@ -657,8 +657,8 @@ const ImportDialog = ({
       console.error('Error durante la importación vinculada:', error);
       showToast && showToast({
         severity: 'error',
-        summary: 'Error de importación vinculada',
-        detail: error.message || 'Error al procesar el archivo XML vinculado',
+        summary: t('importDialog.linkedImportError'),
+        detail: error.message || t('importDialog.linkedXmlError'),
         life: 5000
       });
     } finally {
@@ -698,13 +698,13 @@ const ImportDialog = ({
         style={{ width: '900px', maxWidth: '95vw' }}
         contentStyle={{ padding: '0' }}
         className="app-dialog import-dialog"
-        header={<AppDialogHeader icon="pi pi-upload" title="Importar sesiones" />}
+        header={<AppDialogHeader icon="pi pi-upload" title={t('importDialog.title')} />}
         modal
         onHide={handleClose}
         closable={!importing}
         footer={
           <AppDialogFooter
-            cancelLabel="Cerrar"
+            cancelLabel={t('common.close')}
             onCancel={handleClose}
             cancelDisabled={importing}
           />
@@ -712,7 +712,7 @@ const ImportDialog = ({
       >
         <div style={{ padding: '0 16px 16px 16px' }}>
           <TabView activeIndex={activeTab} onTabChange={(e) => setActiveTab(e.index)}>
-            <TabPanel header="Sesiones">
+            <TabPanel header={t('importDialog.sessionsTab')}>
               {/* Layout de 2 filas: Card manual arriba y Card vinculada abajo */}
               <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
             
@@ -734,7 +734,7 @@ const ImportDialog = ({
                     gap: '8px'
                   }}>
                     <i className="pi pi-cog" style={{ fontSize: '16px', color: 'var(--primary-color)' }}></i>
-                    Opciones de importación
+                    {t('importDialog.options')}
                   </h5>
                 </div>
                 {/* Grid a dos columnas: izquierda (opciones), derecha (archivo) */}
@@ -757,19 +757,19 @@ const ImportDialog = ({
                           disabled={importing}
                         />
                         <label htmlFor="placeInFolder" style={{ fontWeight: '500', color: 'var(--text-color)' }}>
-                          Crear carpeta
+                          {t('importDialog.createFolder')}
                         </label>
                       </div>
                       {placeInFolder && (
                         <div style={{ marginLeft: '26px' }}>
                           <div className="mb-2">
                             <label style={{ display: 'block', fontSize: '13px', fontWeight: '500', color: 'var(--text-color)', marginBottom: '6px' }}>
-                              Nombre de la carpeta:
+                              {t('importDialog.folderName')}
                             </label>
                             <InputText
                               value={containerFolderName}
                               onChange={(e) => setContainerFolderName(e.target.value)}
-                              placeholder="Nombre de la carpeta"
+                              placeholder={t('importDialog.folderNamePlaceholder')}
                               disabled={importing}
                               style={{ width: '300px', fontSize: '13px' }}
                             />
@@ -797,11 +797,11 @@ const ImportDialog = ({
                           disabled={importing}
                         />
                         <label htmlFor="importInRoot" style={{ fontWeight: '500', color: 'var(--text-color)' }}>
-                          Importar en Raíz
+                          {t('importDialog.importRoot')}
                         </label>
                       </div>
                       <div style={{ marginLeft: '26px', fontSize: '12px', color: 'var(--text-color-secondary)', marginTop: '4px' }}>
-                        {importInRoot ? 'Las conexiones se importarán directamente en la raíz de la sidebar' : `Importando en: ${getFolderLabel(targetFolderKey)}`}
+                        {importInRoot ? t('importDialog.importRootHint') : t('importDialog.importingIn', { folder: getFolderLabel(targetFolderKey) })}
                       </div>
                     </div>
 
@@ -816,11 +816,11 @@ const ImportDialog = ({
                           disabled={importing}
                         />
                         <label htmlFor="overwrite" style={{ fontWeight: '500', color: 'var(--text-color)' }}>
-                          Reemplazar duplicados
+                          {t('importDialog.overwrite')}
                         </label>
                       </div>
                       <div style={{ marginLeft: '26px', fontSize: '12px', color: 'var(--text-color-secondary)', marginTop: '4px' }}>
-                        {overwrite ? 'Elimina y reemplaza carpetas/conexiones con el mismo nombre. Prioridad al archivo importado.' : 'Permite duplicados sin reemplazar'}
+                        {overwrite ? t('importDialog.overwriteOn') : t('importDialog.overwriteOff')}
                       </div>
                     </div>
                   </div>
@@ -830,7 +830,7 @@ const ImportDialog = ({
                     <div className="flex align-items-center mb-3" style={{ gap: 8 }}>
                       <i className="pi pi-file" style={{ fontSize: '16px', color: 'var(--text-color)' }}></i>
                       <span style={{ fontSize: '14px', fontWeight: '600', color: 'var(--text-color)' }}>
-                        Archivo XML
+                        {t('importDialog.xmlFile')}
                       </span>
                     </div>
 
@@ -850,10 +850,10 @@ const ImportDialog = ({
                       >
                         <i className="pi pi-cloud-upload text-2xl mb-2" style={{ color: 'var(--text-color-secondary)' }}></i>
                         <div style={{ fontSize: '14px', fontWeight: '500', color: 'var(--text-color)', marginBottom: '4px' }}>
-                          Arrastra tu archivo XML aquí
+                          {t('importDialog.dropXml')}
                         </div>
                         <div style={{ fontSize: '12px', color: 'var(--text-color-secondary)' }}>
-                          o haz clic para seleccionar
+                          {t('importDialog.clickToSelect')}
                         </div>
                       </div>
                     ) : (
@@ -881,7 +881,7 @@ const ImportDialog = ({
                                 {manualSelectedFile.name}
                               </div>
                               <div style={{ fontSize: '12px', color: 'var(--text-color-secondary)' }}>
-                                {(manualSelectedFile.size / 1024).toFixed(1)} KB • Archivo XML de mRemoteNG
+                                {t('importDialog.xmlMeta', { size: (manualSelectedFile.size / 1024).toFixed(1) })}
                               </div>
                             </div>
                           </div>
@@ -891,7 +891,7 @@ const ImportDialog = ({
                               className="p-button-outlined p-button-sm"
                               onClick={handleChooseFile}
                               disabled={importing}
-                              tooltip={t('tooltips.changeFile')}
+                              tooltip={t('importDialog.changeFile')}
                               tooltipOptions={{ position: 'top' }}
                             />
                             <Button
@@ -899,7 +899,7 @@ const ImportDialog = ({
                               className="p-button-outlined p-button-danger p-button-sm"
                               onClick={handleFileRemove}
                               disabled={importing}
-                              tooltip={t('tooltips.removeFile')}
+                              tooltip={t('importDialog.removeFile')}
                               tooltipOptions={{ position: 'top' }}
                             />
                           </div>
@@ -919,12 +919,12 @@ const ImportDialog = ({
                         <div className="flex align-items-center mb-2" style={{ gap: 6 }}>
                           <i className="pi pi-users" style={{ fontSize: '12px', color: 'var(--primary-color)' }}></i>
                           <span style={{ fontSize: '11px', fontWeight: '600', color: 'var(--text-color)' }}>
-                            Usuarios más frecuentes detectados
+                            {t('importDialog.topUsers')}
                           </span>
                         </div>
                         
                         <div style={{ fontSize: '10px', color: 'var(--text-color-secondary)', marginBottom: '8px' }}>
-                          Puedes sustituir los nombres de usuario más utilizados antes de importar:
+                          {t('importDialog.topUsersHint')}
                         </div>
 
                         <div style={{ maxHeight: '200px', overflowY: 'auto' }}>
@@ -951,7 +951,7 @@ const ImportDialog = ({
                                   </label>
                                 </div>
                                 <span style={{ fontSize: '9px', color: 'var(--text-color-secondary)' }}>
-                                  {user.count} conexiones
+                                  {t('importDialog.connectionsCount', { count: user.count })}
                                 </span>
                               </div>
                               
@@ -959,24 +959,24 @@ const ImportDialog = ({
                                 <div style={{ marginLeft: '20px' }}>
                                   <div className="flex align-items-center" style={{ gap: 6, marginBottom: '4px' }}>
                                     <span style={{ fontSize: '9px', color: 'var(--text-color-secondary)' }}>
-                                      Sustituir por:
+                                      {t('importDialog.replaceWith')}
                                     </span>
                                     <InputText
                                       value={userSubstitutions[index]?.newUsername || ''}
                                       onChange={(e) => handleUserSubstitutionChange(index, 'newUsername', e.target.value)}
-                                      placeholder="Nuevo nombre de usuario"
+                                      placeholder={t('importDialog.newUsername')}
                                       disabled={importing}
                                       style={{ flex: 1, fontSize: '10px', height: '20px', padding: '2px 6px' }}
                                     />
                                   </div>
                                   <div className="flex align-items-center" style={{ gap: 6 }}>
                                     <span style={{ fontSize: '9px', color: 'var(--text-color-secondary)' }}>
-                                      Password:
+                                      {t('importDialog.password')}
                                     </span>
                                     <Password
                                       value={userSubstitutions[index]?.newPassword || ''}
                                       onChange={(e) => handleUserSubstitutionChange(index, 'newPassword', e.target.value)}
-                                      placeholder="Nueva contraseña (opcional)"
+                                      placeholder={t('importDialog.newPassword')}
                                       disabled={importing}
                                       feedback={false}
                                       toggleMask
@@ -995,12 +995,12 @@ const ImportDialog = ({
                                   {user.connections.length > 0 && (
                                     <div style={{ marginTop: '4px', fontSize: '8px', color: 'var(--text-color-secondary)' }}>
                                       <div style={{ marginBottom: '2px' }}>
-                                        <strong>Conexiones:</strong> {user.connections.slice(0, 2).join(', ')}
+                                        <strong>{t('importDialog.connections')}</strong> {user.connections.slice(0, 2).join(', ')}
                                         {user.connections.length > 2 && ` +${user.connections.length - 2}`}
                                       </div>
                                       {user.contexts && user.contexts.length > 0 && (
                                         <div>
-                                          <strong>Contextos:</strong>
+                                          <strong>{t('importDialog.contexts')}</strong>
                                           <div style={{ marginTop: '1px', fontFamily: 'monospace', fontSize: '7px' }}>
                                             {user.contexts.slice(0, 1).map((context, idx) => (
                                               <div key={idx} style={{ marginBottom: '1px', wordBreak: 'break-all' }}>
@@ -1009,7 +1009,7 @@ const ImportDialog = ({
                                             ))}
                                             {user.contexts.length > 1 && (
                                               <div style={{ color: 'var(--text-color-secondary)' }}>
-                                                ... +{user.contexts.length - 1} más
+                                                {t('importDialog.more', { count: user.contexts.length - 1 })}
                                               </div>
                                             )}
                                           </div>
@@ -1029,7 +1029,7 @@ const ImportDialog = ({
                       <div style={{ marginTop: '12px', padding: '12px', background: 'var(--surface-ground)', borderRadius: '6px' }}>
                         <div className="flex align-items-center justify-content-between mb-2">
                           <span style={{ fontSize: '13px', fontWeight: '500', color: 'var(--text-color)' }}>
-                            Importando conexiones...
+                            {t('importDialog.importingConnections')}
                           </span>
                           <span style={{ fontSize: '13px', color: 'var(--text-color-secondary)' }}>
                             {importProgress}%
@@ -1042,7 +1042,7 @@ const ImportDialog = ({
                     {/* Botón de importación manual dentro de la columna de Archivo */}
                     <div style={{ marginTop: '1rem' }}>
                       <Button
-                        label={importing ? "Importando..." : "Importar"}
+                        label={importing ? t('importDialog.importing') : t('importDialog.import')}
                         icon={importing ? "pi pi-spin pi-spinner" : "pi pi-upload"}
                         onClick={processManualImport}
                         disabled={!manualSelectedFile || importing || (placeInFolder && !(containerFolderName || '').toString().trim())}
@@ -1083,12 +1083,12 @@ const ImportDialog = ({
                         gap: '8px'
                       }}>
                         <i className="pi pi-link" style={{ fontSize: '16px', color: 'var(--primary-color)' }}></i>
-                        Vincular archivo y detectar cambios
+                        {t('importDialog.linkTitle')}
                       </h5>
                     </div>
                     <div style={{ fontSize: '12px', color: linkStatus?.color || 'var(--text-color-secondary)', textAlign: 'right' }}>
                       {linkFile ? (
-                        `${linkedFromUrl ? 'URL' : 'Archivo'}${linkedPath ? ' • ' + (linkedPath.split('\\').pop() || linkedPath.split('/').pop()) : ''}${lastCheckMs ? ' • Última: ' + new Date(lastCheckMs).toLocaleTimeString() : ''}`
+                        `${linkedFromUrl ? t('importDialog.originUrl') : t('importDialog.originFile')}${linkedPath ? ' • ' + (linkedPath.split('\\').pop() || linkedPath.split('/').pop()) : ''}${lastCheckMs ? ' • ' + t('importDialog.lastCheck', { time: new Date(lastCheckMs).toLocaleTimeString() }) : ''}`
                       ) : ''}
                     </div>
                   </div>
@@ -1118,11 +1118,11 @@ const ImportDialog = ({
                               disabled={importing}
                             />
                             <label htmlFor="linkedImportInRoot" style={{ fontWeight: '500', color: 'var(--text-color)' }}>
-                              Importar en Raíz (modo vinculado)
+                              {t('importDialog.importRootLinked')}
                             </label>
                           </div>
                           <div style={{ marginLeft: '26px', fontSize: '12px', color: 'var(--text-color-secondary)', marginTop: '4px' }}>
-                            {linkedImportInRoot ? 'Las actualizaciones se aplicarán directamente en la raíz de la sidebar' : `Actualizando en: ${getFolderLabel(linkedTargetFolderKey)}`}
+                            {linkedImportInRoot ? t('importDialog.linkedRootHint') : t('importDialog.updatingIn', { folder: getFolderLabel(linkedTargetFolderKey) })}
                           </div>
                         </div>
 
@@ -1142,19 +1142,19 @@ const ImportDialog = ({
                               disabled={importing}
                             />
                             <label htmlFor="linkedPlaceInFolder" style={{ fontWeight: '500', color: 'var(--text-color)' }}>
-                              Crear carpeta
+                              {t('importDialog.createFolder')}
                             </label>
                           </div>
                           {linkedPlaceInFolder && (
                             <div style={{ marginLeft: '26px' }}>
                               <div className="mb-2">
                                 <label style={{ display: 'block', fontSize: '13px', fontWeight: '500', color: 'var(--text-color)', marginBottom: '6px' }}>
-                                  Nombre de la subcarpeta:
+                                  {t('importDialog.subfolderName')}
                                 </label>
                                 <InputText
                                   value={linkedContainerFolderName}
                                   onChange={(e) => setLinkedContainerFolderName(e.target.value)}
-                                  placeholder="Nombre de la carpeta"
+                                  placeholder={t('importDialog.folderNamePlaceholder')}
                                   disabled={importing}
                                   style={{ width: '100%', maxWidth: '300px', fontSize: '13px' }}
                                 />
@@ -1174,28 +1174,28 @@ const ImportDialog = ({
                               disabled={importing}
                             />
                             <label htmlFor="linkedOverwrite" style={{ fontWeight: '500', color: 'var(--text-color)' }}>
-                              Reemplazar duplicados
+                              {t('importDialog.overwrite')}
                             </label>
                           </div>
                           <div style={{ marginLeft: '26px', fontSize: '12px', color: 'var(--text-color-secondary)', marginTop: '4px' }}>
-                            {linkedOverwrite ? 'Elimina y reemplaza carpetas/conexiones con el mismo nombre. Prioridad al archivo vinculado.' : 'Permite duplicados sin reemplazar'}
+                            {linkedOverwrite ? t('importDialog.overwriteLinkedOn') : t('importDialog.overwriteOff')}
                           </div>
                         </div>
 
                         {/* Frecuencia de sondeo (solo selector, alineado al margen izquierdo) */}
                         <div className="mb-3">
                           <label style={{ display: 'block', fontSize: '13px', fontWeight: '500', color: 'var(--text-color)', marginBottom: '6px' }}>
-                            Frecuencia de sondeo:
+                            {t('importDialog.pollFrequency')}
                           </label>
                           <Dropdown
                             value={String(pollInterval)}
                             onChange={(e) => setPollInterval(Number(e.value))}
                             options={[
-                              { label: '10 segundos', value: '10000' },
-                              { label: '30 segundos', value: '30000' },
-                              { label: '1 minuto', value: '60000' },
-                              { label: '2 minutos', value: '120000' },
-                              { label: '5 minutos', value: '300000' }
+                              { label: t('importDialog.sec10'), value: '10000' },
+                              { label: t('importDialog.sec30'), value: '30000' },
+                              { label: t('importDialog.min1'), value: '60000' },
+                              { label: t('importDialog.min2'), value: '120000' },
+                              { label: t('importDialog.min5'), value: '300000' }
                             ]}
                             style={{ width: '180px' }}
                             disabled={importing}
@@ -1207,7 +1207,7 @@ const ImportDialog = ({
                       <div>
                         <div className="mb-3">
                           <label style={{ display: 'block', fontSize: '13px', fontWeight: '500', color: 'var(--text-color)', marginBottom: '6px' }}>
-                            Archivo XML
+                            {t('importDialog.xmlFile')}
                           </label>
                           <div className="flex align-items-center mb-2" style={{ gap: 10 }}>
                             <div className="flex align-items-center" style={{ gap: 6 }}>
@@ -1218,7 +1218,7 @@ const ImportDialog = ({
                                 checked={!linkedFromUrl}
                                 onChange={() => setLinkedFromUrl(false)}
                               />
-                              <label htmlFor="linkedSourceLocal" style={{ fontSize: 12, color: 'var(--text-color)' }}>Archivo local</label>
+                              <label htmlFor="linkedSourceLocal" style={{ fontSize: 12, color: 'var(--text-color)' }}>{t('importDialog.localFile')}</label>
                             </div>
                             <div className="flex align-items-center" style={{ gap: 6 }}>
                               <input
@@ -1228,7 +1228,7 @@ const ImportDialog = ({
                                 checked={linkedFromUrl}
                                 onChange={() => setLinkedFromUrl(true)}
                               />
-                              <label htmlFor="linkedSourceUrl" style={{ fontSize: 12, color: 'var(--text-color)' }}>URL (navegador)</label>
+                              <label htmlFor="linkedSourceUrl" style={{ fontSize: 12, color: 'var(--text-color)' }}>{t('importDialog.urlBrowser')}</label>
                             </div>
                           </div>
 
@@ -1244,10 +1244,10 @@ const ImportDialog = ({
                             >
                               <i className="pi pi-cloud-upload text-2xl mb-2" style={{ color: 'var(--text-color-secondary)' }}></i>
                               <div style={{ fontSize: '14px', fontWeight: '500', color: 'var(--text-color)', marginBottom: '4px' }}>
-                                Arrastra tu archivo XML aquí
+                                {t('importDialog.dropXml')}
                               </div>
                               <div style={{ fontSize: '12px', color: 'var(--text-color-secondary)' }}>
-                                o haz clic para seleccionar
+                                {t('importDialog.clickToSelect')}
                               </div>
                             </div>
                           ) : linkedFromUrl && !linkedPath ? (
@@ -1255,11 +1255,11 @@ const ImportDialog = ({
                               <InputText
                                 value={linkedUrl}
                                 onChange={(e) => setLinkedUrl(e.target.value)}
-                                placeholder="https://.../archivo.xml"
+                                placeholder={t('importDialog.urlPlaceholder')}
                                 style={{ flex: 1, fontSize: '13px' }}
                               />
                               <Button
-                                label="Abrir"
+                                label={t('importDialog.open')}
                                 icon="pi pi-external-link"
                                 onClick={async () => {
                                   if (!linkedUrl) return;
@@ -1269,13 +1269,13 @@ const ImportDialog = ({
                                 }}
                               />
                               <Button
-                                label="Pegar URL"
+                                label={t('importDialog.pasteUrl')}
                                 icon="pi pi-clipboard"
                                 className="p-button-outlined"
                                 onClick={async () => {
                                   try {
-                                    const t = await window.electron?.clipboard?.readText?.();
-                                    if (t) setLinkedUrl(t.trim());
+                                    const clipText = await window.electron?.clipboard?.readText?.();
+                                    if (clipText) setLinkedUrl(clipText.trim());
                                   } catch {}
                                 }}
                               />
@@ -1305,7 +1305,7 @@ const ImportDialog = ({
                                       {linkedPath.split('\\').pop()}
                                     </div>
                                     <div style={{ fontSize: '12px', color: 'var(--text-color-secondary)' }}>
-                                      Archivo XML vinculado
+                                      {t('importDialog.linkedXml')}
                                     </div>
                                   </div>
                                 </div>
@@ -1315,7 +1315,7 @@ const ImportDialog = ({
                                     className="p-button-outlined p-button-sm"
                                     onClick={() => linkFileInputRef.current && linkFileInputRef.current.click()}
                                     disabled={importing}
-                                    tooltip={t('tooltips.changeFile')}
+                                    tooltip={t('importDialog.changeFile')}
                                     tooltipOptions={{ position: 'top' }}
                                   />
                                   <Button
@@ -1323,7 +1323,7 @@ const ImportDialog = ({
                                     className="p-button-outlined p-button-danger p-button-sm"
                                     onClick={handleFileRemoveLinked}
                                     disabled={importing}
-                                    tooltip={t('tooltips.removeFile')}
+                                    tooltip={t('importDialog.removeFile')}
                                     tooltipOptions={{ position: 'top' }}
                                   />
                                 </div>
@@ -1359,14 +1359,14 @@ const ImportDialog = ({
                             marginBottom: '12px'
                           }}>
                             <div className="flex align-items-center justify-content-between mb-2">
-                              <span style={{ fontSize: '13px', fontWeight: '500', color: 'var(--text-color)' }}>Estado:</span>
+                              <span style={{ fontSize: '13px', fontWeight: '500', color: 'var(--text-color)' }}>{t('importDialog.status')}</span>
                               <span style={{ fontSize: '13px', color: linkStatus?.color || 'var(--text-color-secondary)' }}>
-                                {linkStatus?.text || 'Sin comprobaciones aún'}
+                                {linkStatus?.text || t('importDialog.noChecks')}
                               </span>
                             </div>
                             <div className="flex align-items-center" style={{ gap: 8 }}>
                               <Button
-                                label="Detectar cambios"
+                                label={t('importDialog.detectChanges')}
                                 icon="pi pi-refresh"
                                 size="small"
                                 className="p-button-outlined"
@@ -1377,20 +1377,20 @@ const ImportDialog = ({
                                       setLinkedPath(res.latest.path);
                                       const h = await window.electron?.import?.getFileHash?.(res.latest.path);
                                       if (h?.ok && lastKnownHash && h.hash !== lastKnownHash) {
-                                        setLinkStatus({ text: 'Cambios detectados', color: '#e67e22' });
+                                        setLinkStatus({ text: t('importDialog.changesDetected'), color: '#e67e22' });
                                         setChangesDetected(true);
                                       } else {
-                                        setLinkStatus({ text: 'Sin cambios', color: '#2e7d32' });
+                                        setLinkStatus({ text: t('importDialog.noChanges'), color: '#2e7d32' });
                                         setChangesDetected(false);
                                       }
                                     }
                                   } else {
                                     const h = await window.electron?.import?.getFileHash?.(linkedPath);
                                     if (h?.ok && lastKnownHash && h.hash !== lastKnownHash) {
-                                      setLinkStatus({ text: 'Cambios detectados', color: '#e67e22' });
+                                      setLinkStatus({ text: t('importDialog.changesDetected'), color: '#e67e22' });
                                       setChangesDetected(true);
                                     } else {
-                                      setLinkStatus({ text: 'Sin cambios', color: '#2e7d32' });
+                                      setLinkStatus({ text: t('importDialog.noChanges'), color: '#2e7d32' });
                                       setChangesDetected(false);
                                     }
                                   }
@@ -1398,14 +1398,14 @@ const ImportDialog = ({
                                 disabled={importing}
                               />
                               <Button
-                                label="Actualizar ahora"
+                                label={t('importDialog.updateNow')}
                                 icon="pi pi-upload"
                                 size="small"
                                 onClick={processLinkedImport}
                                 disabled={!changesDetected || importing}
                               />
                               <span style={{ marginLeft: 8, fontSize: 12, color: 'var(--text-color-secondary)' }}>
-                                Origen: {linkedFromUrl ? 'URL' : 'Archivo local'}
+                                {t('importDialog.origin', { origin: linkedFromUrl ? t('importDialog.originUrl') : t('importDialog.originLocal') })}
                               </span>
                             </div>
                           </div>
@@ -1414,7 +1414,7 @@ const ImportDialog = ({
                         {/* Botón principal para importación vinculada (sin línea superior) */}
                         <div style={{ marginTop: '1rem' }}>
                           <Button
-                            label={importing ? "Importando..." : "Importar archivo vinculado"}
+                            label={importing ? t('importDialog.importing') : t('importDialog.importLinked')}
                             icon={importing ? "pi pi-spin pi-spinner" : "pi pi-link"}
                             onClick={processLinkedImport}
                             disabled={!linkedPath || importing || (linkedPlaceInFolder && !(linkedContainerFolderName || '').toString().trim())}
@@ -1431,20 +1431,20 @@ const ImportDialog = ({
               </div>
               <Divider />
               <div className="text-sm text-gray-600">
-                <strong>Formatos soportados:</strong>
+                <strong>{t('importDialog.formats')}</strong>
                 <ul className="list-disc list-inside mt-2 ml-4">
-                  <li>Conexiones SSH (SSH1, SSH2)</li>
-                  <li>Conexiones RDP</li>
-                  <li>Otros protocolos se convertirán a SSH</li>
+                  <li>{t('importDialog.formatSsh')}</li>
+                  <li>{t('importDialog.formatRdp')}</li>
+                  <li>{t('importDialog.formatOther')}</li>
                 </ul>
               </div>
             </TabPanel>
 
-            <TabPanel header="Passwords">
+            <TabPanel header={t('importDialog.passwordsTab')}>
               <div style={{ marginBottom: '1.5rem' }}>
                 <h5 style={{ margin: '0 0 12px 0', fontWeight: 700, display: 'flex', alignItems: 'center', gap: 8 }}>
                   <i className="pi pi-globe" style={{ color: 'var(--primary-color)' }} />
-                  Navegador web (Chrome, Edge, Brave, Firefox)
+                  {t('importDialog.browserTitle')}
                 </h5>
                 <BrowserImportPanel
                   defaultContainerName={`Browser imported - ${new Date().toLocaleDateString()}`}
@@ -1458,7 +1458,7 @@ const ImportDialog = ({
               <div style={{ marginTop: '1.5rem' }}>
                 <h5 style={{ margin: '0 0 12px 0', fontWeight: 700, display: 'flex', alignItems: 'center', gap: 8 }}>
                   <i className="pi pi-key" style={{ color: 'var(--primary-color)' }} />
-                  KeePass (.kdbx)
+                  {t('importDialog.keepassTitle')}
                 </h5>
                 <KeePassImportPanel
                   defaultContainerName={`KeePass imported - ${new Date().toLocaleDateString()}`}

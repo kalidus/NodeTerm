@@ -3,6 +3,7 @@ import { iconThemes, ensureIconTheme } from '../../themes/icon-themes';
 import { useTreeThemeCss } from '../../hooks/useTreeThemeCss';
 import { applySurfaceTint } from './tintIconSvg';
 import { useIconColorTick } from '../../hooks/useIconColorTick';
+import { useTranslation } from '../../i18n/hooks/useTranslation';
 import '../../styles/components/tree-themes.css';
 
 const ICON = 14;
@@ -53,6 +54,7 @@ const SidebarTreeLivePreview = ({
   useEffect(() => {
     ensureIconTheme(iconTheme);
   }, [iconTheme]);
+  const { t } = useTranslation('settings');
   const treeCssReady = useTreeThemeCss(treeTheme);
   const iconColorTick = useIconColorTick();
   void iconColorTick;
@@ -101,13 +103,13 @@ const SidebarTreeLivePreview = ({
     >
       <div className="tree-preview-node sap-live-node">
         {folder}
-        <span>Producción</span>
+        <span>{t('appearance.sessionExplorer.previewProduction')}</span>
       </div>
       <div className="tree-preview-children">
         <div className="tree-preview-child">
           <div className="tree-preview-node sap-live-node">
             {folder}
-            <span>Web</span>
+            <span>{t('appearance.sessionExplorer.previewWebShort')}</span>
           </div>
           <div className="tree-preview-children">
             <div className="tree-preview-child">

@@ -2,11 +2,12 @@
  * SslCheckerPanel.jsx — Auditoría de certificados SSL/TLS (orquestador).
  * La vista de resultado vive en panels/ssl/ (SslResultCard, SslChainView, SslBatchTable…).
  */
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Button from '../../ui/Button';
 import { findToolMetadata } from '../toolRegistry';
 import { sslReportService } from '../../../services/reports/SslReportService';
 import { useNetworkToolHistory } from '../../../hooks/useNetworkToolHistory';
+import { useTranslation } from '../../../i18n/hooks/useTranslation';
 import {
   ToolPage,
   ToolQueryBar,
@@ -33,7 +34,7 @@ import {
   parseBatchHosts,
   rowFromResponse,
   splitHostPort,
-  STARTTLS_HINT,
+  getStarttlsHint,
   STARTTLS_PORTS
 } from './ssl/sslMeta';
 import { exportPdfReport, safeName, todayStamp, useNotice } from './web/webUtils';
@@ -47,11 +48,6 @@ const DEFAULTS = {
   critDays: 30,
   starttls: 'none'
 };
-
-const MODES = [
-  { id: 'single', label: 'Un host' },
-  { id: 'batch', label: 'Varios' }
-];
 
 const isSslError = (r) => !r || (r.success === false && !r.certificate);
 
@@ -77,6 +73,7 @@ const historyOptions = (o) => {
 };
 
 const SslCheckerPanel = ({ isMobile = false }) => {
+  const { t, locale } = useTranslation('tools');
   const tool = findToolMetadata('ssl-check');
   const history = useNetworkToolHistory('ssl-check');
   const run = useToolRun({ tool: 'ssl-check', channel: 'network-tools:ssl-check', history });
@@ -99,6 +96,11 @@ const SslCheckerPanel = ({ isMobile = false }) => {
     mountedRef.current = true;
     return () => { mountedRef.current = false; cancelRef.current = true; };
   }, []);
+
+  const MODES = useMemo(() => [
+    { id: 'single', label: t('ssl.single') },
+    { id: 'batch', label: t('ssl.batch') }
+  ], [t, locale]);
 
   const result = run.result;
   const batching = !!batchState;
@@ -140,11 +142,11 @@ const SslCheckerPanel = ({ isMobile = false }) => {
     if (overrides?.port != null) setPort(fallbackPort);
     const unique = parseBatchHosts(source);
     if (!unique.length) {
-      setLocalError('Introduce al menos un host.');
+      setLocalError(t('ssl.needHost'));
       return;
     }
     if (unique.length > MAX_BATCH_HOSTS) {
-      setLocalError(`Máximo ${MAX_BATCH_HOSTS} hosts por consulta.`);
+      setLocalError(t('ssl.maxHosts', { max: MAX_BATCH_HOSTS }));
       return;
     }
 
@@ -168,14 +170,14 @@ const SslCheckerPanel = ({ isMobile = false }) => {
         skipHistory: true,
         isError: (r) => {
           const bad = isSslError(r);
-          if (bad) failure = r?.error || 'Sin respuesta';
+          if (bad) failure = r?.error || t('common.noResponse');
           return bad;
         }
       });
       if (cancelRef.current || !mountedRef.current) break;
       rows.push(response
         ? rowFromResponse(target, response)
-        : { host: target.host, port: target.port, subject: '', issuer: '', days: null, grade: null, trust: null, error: failure || 'Error al verificar' });
+        : { host: target.host, port: target.port, subject: '', issuer: '', days: null, grade: null, trust: null, error: failure || t('ssl.verifyError') });
       setBatchRows([...rows]);
       setBatchState((prev) => prev && ({ ...prev, done: i + 1 }));
     }
@@ -186,13 +188,13 @@ const SslCheckerPanel = ({ isMobile = false }) => {
     setBatchState(null);
     if (rows.length > 0) {
       history.record({
-        target: `${unique.length} hosts`,
+        target: t('ssl.hostCount', { count: unique.length }),
         params: { mode: 'batch', hosts: unique.join('\n'), port: fallbackPort, ...historyOptions(eff) },
         result: { rows },
-        summary: `${rows.filter((r) => !r.error).length}/${rows.length} OK${wasCancelled ? ' (cancelado)' : ''}`
+        summary: `${t('ssl.batchOk', { ok: rows.filter((r) => !r.error).length, total: rows.length })}${wasCancelled ? t('ssl.cancelled') : ''}`
       });
     }
-    if (wasCancelled) notify(true, `Lote cancelado: ${rows.length}/${unique.length} hosts comprobados`);
+    if (wasCancelled) notify(true, t('ssl.batchCancelled', { done: rows.length, total: unique.length }));
   };
 
   const cancelBatch = () => {
@@ -221,7 +223,7 @@ const SslCheckerPanel = ({ isMobile = false }) => {
   // --- Acciones de resultado ------------------------------------------------------
   const handleCopyPem = async () => {
     const ok = await copyText(result?.certificate?.pem);
-    notify(ok, 'PEM copiado', 'PEM no disponible');
+    notify(ok, t('ssl.pemCopied'), t('ssl.pemMissing'));
   };
 
   const handleExportPdf = async () => {
@@ -231,11 +233,11 @@ const SslCheckerPanel = ({ isMobile = false }) => {
     const res = await exportPdfReport({
       html,
       suggestedName: `ssl-check-${safeName(result.host)}-${todayStamp()}.pdf`,
-      title: 'Guardar informe SSL Checker (PDF)'
+      title: t('ssl.savePdf')
     });
     if (mountedRef.current) {
       setExportingPdf(false);
-      if (res.ok) notify(true, 'Informe PDF exportado');
+      if (res.ok) notify(true, t('common.pdfExported'));
       else if (!res.cancelled) notify(false, null, res.error);
     }
   };
@@ -253,7 +255,7 @@ const SslCheckerPanel = ({ isMobile = false }) => {
     running: true,
     logs: [],
     percent: batchState.total ? (batchState.done / batchState.total) * 100 : 0,
-    stage: `Verificando ${Math.min(batchState.done + 1, batchState.total)}/${batchState.total} · ${batchState.current}`,
+    stage: t('ssl.verifying', { current: Math.min(batchState.done + 1, batchState.total), total: batchState.total, host: batchState.current }),
     elapsed: null,
     duration: null,
     cancel: cancelBatch
@@ -267,36 +269,36 @@ const SslCheckerPanel = ({ isMobile = false }) => {
     <ToolQueryBar
       onRun={onRun}
       running={running}
-      runLabel="Verificar"
-      runningLabel="Verificando…"
+      runLabel={t('ssl.verify')}
+      runningLabel={t('ssl.verifying')}
       runIcon="ShieldCheck"
     >
       <div className="nt-field">
-        <span className="nt-field__label">Modo</span>
+        <span className="nt-field__label">{t('common.mode')}</span>
         <ToolSegmented items={MODES} value={mode} onChange={changeMode} />
       </div>
       {mode === 'batch' ? (
-        <ToolField label="Hosts" hint={`Hasta ${MAX_BATCH_HOSTS}, uno por línea. Puerto opcional: host:8443`} grow>
+        <ToolField label={t('ssl.hosts')} hint={t('ssl.batchHint', { max: MAX_BATCH_HOSTS })} grow>
           <ToolTextarea
             mono
             rows={3}
             value={batchText}
             onChange={setBatchText}
-            placeholder={'ejemplo.com\notro.com:8443'}
+            placeholder={t('ssl.batchPh')}
           />
         </ToolField>
       ) : (
-        <ToolField label="Host o IP" grow>
+        <ToolField label={t('common.hostOrIp')} grow>
           <ToolInput
             value={host}
             onChange={(v) => { setHost(v); setHostError(false); }}
-            placeholder="ejemplo.com o 10.0.0.1"
+            placeholder={t('common.exampleHostOrIp10')}
             error={hostError}
             autoFocus
           />
         </ToolField>
       )}
-      <ToolField label={mode === 'batch' ? 'Puerto por defecto' : 'Puerto'} width="120px" hint={starttlsActive ? STARTTLS_HINT[options.starttls] : undefined}>
+      <ToolField label={mode === 'batch' ? t('common.defaultPort') : t('common.port')} width="120px" hint={starttlsActive ? getStarttlsHint(options.starttls) : undefined}>
         <ToolNumber value={port} onChange={(v) => setPort(v)} min={1} max={65535} />
       </ToolField>
     </ToolQueryBar>
@@ -304,18 +306,18 @@ const SslCheckerPanel = ({ isMobile = false }) => {
 
   const advanced = (
     <ToolAdvanced toolId="ssl-check" changed={changed} onReset={reset}>
-      <ToolField label="Servername (SNI)" hint="Vacío = el mismo host">
-        <ToolInput mono value={options.servername} onChange={(v) => set('servername', v)} placeholder="nombre.virtual.com" />
+      <ToolField label={t('ssl.sni')} hint={t('ssl.sniHint')}>
+        <ToolInput mono value={options.servername} onChange={(v) => set('servername', v)} placeholder={t('ssl.sniPh')} />
       </ToolField>
-      <ToolField label="Timeout (s)" hint="Vacío = por defecto">
+      <ToolField label={t('common.timeoutS')} hint={t('common.emptyDefault')}>
         <ToolNumber value={options.timeout} onChange={(v) => set('timeout', v)} min={1} max={120} placeholder="auto" />
       </ToolField>
-      <ToolField label="STARTTLS" hint="Negocia TLS sobre un protocolo en claro">
+      <ToolField label={t('ssl.starttlsLabel')} hint={t('ssl.starttlsHint')}>
         <ToolSelect
           value={options.starttls}
           onChange={changeStarttls}
           options={[
-            { label: 'Ninguno (TLS directo)', value: 'none' },
+            { label: t('ssl.starttlsNone'), value: 'none' },
             { label: 'SMTP', value: 'smtp' },
             { label: 'IMAP', value: 'imap' },
             { label: 'FTP', value: 'ftp' },
@@ -323,17 +325,17 @@ const SslCheckerPanel = ({ isMobile = false }) => {
           ]}
         />
       </ToolField>
-      <ToolField label="Aviso de caducidad (días)" hint="Amarillo si quedan menos de…">
+      <ToolField label={t('ssl.warnDays')} hint={t('ssl.warnDaysHint')}>
         <ToolNumber value={options.warnDays} onChange={(v) => set('warnDays', v ?? DEFAULTS.warnDays)} min={1} max={3650} />
       </ToolField>
-      <ToolField label="Caducidad crítica (días)" hint="Rojo si quedan menos de…">
+      <ToolField label={t('ssl.critDays')} hint={t('ssl.critDaysHint')}>
         <ToolNumber value={options.critDays} onChange={(v) => set('critDays', v ?? DEFAULTS.critDays)} min={0} max={3650} />
       </ToolField>
       <ToolSwitch
         checked={options.verify}
         onChange={(v) => set('verify', v)}
-        label="Verificar certificado"
-        hint="Rechaza certificados no confiables (rejectUnauthorized)"
+        label={t('ssl.verifyCert')}
+        hint={t('ssl.verifyCertHint')}
       />
     </ToolAdvanced>
   );
@@ -343,12 +345,12 @@ const SslCheckerPanel = ({ isMobile = false }) => {
     <>
       {result && mode === 'single' ? (
         <>
-          <CopyButton text={() => JSON.stringify(result, null, 2)} title="Copiar informe JSON" />
-          <Button variant="ghost" size="sm" iconOnly icon="KeyRound" title="Copiar PEM" onClick={handleCopyPem} disabled={!result?.certificate?.pem} />
-          <Button variant="ghost" size="sm" iconOnly icon="FileDown" title="Exportar PDF" onClick={handleExportPdf} loading={exportingPdf} />
+          <CopyButton text={() => JSON.stringify(result, null, 2)} title={t('common.copyJsonReport')} />
+          <Button variant="ghost" size="sm" iconOnly icon="KeyRound" title={t('ssl.copyPem')} onClick={handleCopyPem} disabled={!result?.certificate?.pem} />
+          <Button variant="ghost" size="sm" iconOnly icon="FileDown" title={t('common.exportPdf')} onClick={handleExportPdf} loading={exportingPdf} />
         </>
       ) : null}
-      <Button variant="ghost" size="sm" iconOnly icon="Trash2" title="Limpiar resultados" onClick={clearResults} disabled={batching} />
+      <Button variant="ghost" size="sm" iconOnly icon="Trash2" title={t('kit.clearResults')} onClick={clearResults} disabled={batching} />
     </>
   ) : null;
 
@@ -397,10 +399,8 @@ const SslCheckerPanel = ({ isMobile = false }) => {
       {showEmpty ? (
         <ToolEmpty
           icon="Lock"
-          title="Audita certificados SSL/TLS"
-          description={mode === 'batch'
-            ? `Pega hasta ${MAX_BATCH_HOSTS} hosts, uno por línea. Puedes indicar el puerto como host:8443.`
-            : 'Introduce un host, IP o dominio para auditar confianza, protocolos y cadena del certificado. En opciones avanzadas puedes cambiar SNI, STARTTLS o los umbrales de caducidad.'}
+          title={t('ssl.emptyTitle')}
+          description={mode === 'batch' ? t('ssl.emptyBatch', { max: MAX_BATCH_HOSTS }) : t('ssl.emptySingle')}
         />
       ) : null}
 

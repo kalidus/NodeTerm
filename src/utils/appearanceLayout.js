@@ -1,6 +1,7 @@
 import { themeManager } from './themeManager';
 import { persistSyncedSetting } from './persistSyncedSetting';
 import { canonicalLayoutId, isLayoutCssReady, layoutNeedsExtraCss, loadLayoutCss } from './deferredAppStyles';
+import { translateOr } from '../i18n/translate.js';
 
 /** Clave localStorage del estilo de apariencia (layout global de la UI). */
 export const UI_LAYOUT_STORAGE_KEY = 'ui_layout';
@@ -22,6 +23,13 @@ export const UI_LAYOUT_OPTIONS = [
   { id: 'dock', name: 'Dock', icon: 'pi-arrow-down' },
   { id: 'tablero', name: 'Tablero', icon: 'pi-id-card' },
 ];
+
+export function getLocalizedUiLayoutOptions() {
+  return UI_LAYOUT_OPTIONS.map((opt) => ({
+    ...opt,
+    name: translateOr(`settings.appearance.layoutUi.layouts.${opt.id}.name`, opt.name)
+  }));
+}
 
 function syncIconThemeForLayout(layoutId) {
   if (layoutId === 'cyberpunk') {

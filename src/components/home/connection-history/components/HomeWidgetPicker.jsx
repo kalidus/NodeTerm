@@ -1,10 +1,12 @@
 import React from 'react';
 import { getOptionalHomeWidgetsByGroup } from '../../../../utils/homeWidgets';
+import { useTranslation } from '../../../../i18n/hooks/useTranslation';
 
 export const HomeWidgetPicker = ({
   panelsLayout = {},
   onTogglePanel
 }) => {
+  const { t } = useTranslation('home');
   const groups = getOptionalHomeWidgetsByGroup();
 
   return (
@@ -21,7 +23,7 @@ export const HomeWidgetPicker = ({
                   type="button"
                   className={`home-picker-item${on ? ' is-on' : ''}`}
                   onClick={() => onTogglePanel?.(widget.id, !on)}
-                  title={on ? 'Ocultar panel' : 'Mostrar panel'}
+                  title={on ? t('options.hidePanel') : t('options.showPanel')}
                 >
                   <i className={widget.icon} />
                   <span>{widget.title}</span>

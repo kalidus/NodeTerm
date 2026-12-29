@@ -1,5 +1,6 @@
 import { STORAGE_KEYS } from './constants';
 import { persistHomeTabSetting } from './homeTabSync';
+import { translateOr } from '../i18n/translate';
 
 export const TERMINAL_FRAME_STYLE_DEFAULT = 'default';
 
@@ -53,10 +54,17 @@ export function getCurrentTerminalFrameStyle() {
   }
 }
 
+export function getLocalizedTerminalFrameStyleOptions() {
+  return TERMINAL_FRAME_STYLE_OPTIONS.map((opt) => ({
+    ...opt,
+    label: translateOr(`palette.frameStyles.${opt.id}`, opt.label)
+  }));
+}
+
 export function getTerminalFrameStyleLabel(styleId) {
   const id = styleId || getCurrentTerminalFrameStyle();
   const opt = TERMINAL_FRAME_STYLE_OPTIONS.find((o) => o.id === id);
-  return opt?.label || id;
+  return translateOr(`palette.frameStyles.${id}`, opt?.label || id);
 }
 
 function ensureFrameSkinCss(styleId) {

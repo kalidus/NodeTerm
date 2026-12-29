@@ -8,6 +8,7 @@ import {
   findVaultIdForNode
 } from '../shared/vault-connection-trees';
 import { isTreeFolderNode, findNodeInTree } from './treeDragDrop';
+import { translate } from '../i18n/translate';
 
 function inferKeyPrefix(node) {
   const type = String(node?.data?.type || node?.type || 'ssh').toLowerCase();
@@ -24,7 +25,7 @@ function inferKeyPrefix(node) {
  */
 export function createDuplicatedConnectionNode(node, options = {}) {
   const prefix = options.keyPrefix || inferKeyPrefix(node);
-  const labelSuffix = options.labelSuffix != null ? options.labelSuffix : ' (Copia)';
+  const labelSuffix = options.labelSuffix != null ? options.labelSuffix : ` (${translate('common.sidebarUi.copySuffix')})`;
   const newKey = `${prefix}_${Date.now()}_${Math.floor(Math.random() * 1000000)}`;
   let data = { ...(node.data || {}) };
   if (typeof options.dataTransform === 'function') {
@@ -203,14 +204,14 @@ export function getSiblingFoldersForNode(nodes, nodeKey) {
 export function duplicateErrorToastDetail(error) {
   switch (error) {
     case 'vault_locked':
-      return 'Desbloquea el vault destino antes de duplicar.';
+      return translate('common.duplicate.vaultLocked');
     case 'invalid_folder':
-      return 'La carpeta destino no es válida.';
+      return translate('common.duplicate.invalidFolder');
     case 'vault_not_found':
-      return 'No se encontró el vault destino.';
+      return translate('common.duplicate.vaultNotFound');
     case 'not_found':
-      return 'No se encontró la conexión original.';
+      return translate('common.duplicate.notFound');
     default:
-      return 'No se pudo duplicar la conexión.';
+      return translate('common.duplicate.failed');
   }
 }

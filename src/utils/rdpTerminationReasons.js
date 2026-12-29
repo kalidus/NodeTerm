@@ -4,6 +4,15 @@
  * (IronRDP WebAssembly, RdpNativeBridgeService y errores de red).
  */
 
+function tReason(key, fallback, params) {
+  try {
+    const { translateOr } = require('../i18n/translate.js');
+    return translateOr(key, fallback, params);
+  } catch (_) {
+    return fallback;
+  }
+}
+
 function mapTerminationReason(rawReason, backendReason, wasEverConnected = false, error = null) {
   const errStr = error ? (error.message || String(error)) : '';
   const combined = `${rawReason || ''} ${backendReason || ''} ${errStr}`.toLowerCase();
@@ -25,12 +34,12 @@ function mapTerminationReason(rawReason, backendReason, wasEverConnected = false
   if (idleHint) {
     return {
       category: 'INACTIVITY_TIMEOUT',
-      title: 'Conexión cortada por inactividad',
-      description: 'El servidor remoto o la red ha cerrado la sesión debido a que se ha superado el tiempo límite de inactividad permitido.',
-      suggestion: 'Para reanudar tu trabajo, pulsa en "Reconectar".',
+      title: tReason('session.rdp.termination.inactivity.title', 'Conexión cortada por inactividad'),
+      description: tReason('session.rdp.termination.inactivity.description', 'El servidor remoto o la red ha cerrado la sesión debido a que se ha superado el tiempo límite de inactividad permitido.'),
+      suggestion: tReason('session.rdp.termination.inactivity.suggestion', 'Para reanudar tu trabajo, pulsa en "Reconectar".'),
       severity: 'warn',
       icon: 'pi pi-hourglass',
-      badge: 'Inactividad / Timeout'
+      badge: tReason('session.rdp.termination.inactivity.badge', 'Inactividad / Timeout')
     };
   }
 
@@ -44,12 +53,12 @@ function mapTerminationReason(rawReason, backendReason, wasEverConnected = false
   ) {
     return {
       category: 'LOGON_TIMEOUT',
-      title: 'Tiempo de inicio de sesión agotado',
-      description: 'Se superó el tiempo máximo permitido para completar la autenticación en el servidor remoto.',
-      suggestion: 'Verifica tus credenciales y vuelve a intentarlo.',
+      title: tReason('session.rdp.termination.logonTimeout.title', 'Tiempo de inicio de sesión agotado'),
+      description: tReason('session.rdp.termination.logonTimeout.description', 'Se superó el tiempo máximo permitido para completar la autenticación en el servidor remoto.'),
+      suggestion: tReason('session.rdp.termination.logonTimeout.suggestion', 'Verifica tus credenciales y vuelve a intentarlo.'),
       severity: 'warn',
       icon: 'pi pi-clock',
-      badge: 'Timeout'
+      badge: tReason('session.rdp.termination.logonTimeout.badge', 'Timeout')
     };
   }
 
@@ -66,12 +75,12 @@ function mapTerminationReason(rawReason, backendReason, wasEverConnected = false
   ) {
     return {
       category: 'DISPLACED_SESSION',
-      title: 'Sesión desplazada por otra conexión',
-      description: 'La sesión remota se ha cerrado porque otro usuario o equipo ha iniciado sesión con estas mismas credenciales.',
-      suggestion: 'Si deseas recuperar el control de la sesión en este equipo, pulsa en "Reconectar".',
+      title: tReason('session.rdp.termination.displaced.title', 'Sesión desplazada por otra conexión'),
+      description: tReason('session.rdp.termination.displaced.description', 'La sesión remota se ha cerrado porque otro usuario o equipo ha iniciado sesión con estas mismas credenciales.'),
+      suggestion: tReason('session.rdp.termination.displaced.suggestion', 'Si deseas recuperar el control de la sesión en este equipo, pulsa en "Reconectar".'),
       severity: 'info',
       icon: 'pi pi-users',
-      badge: 'Sesión desplazada'
+      badge: tReason('session.rdp.termination.displaced.badge', 'Sesión desplazada')
     };
   }
 
@@ -84,12 +93,12 @@ function mapTerminationReason(rawReason, backendReason, wasEverConnected = false
   ) {
     return {
       category: 'SERVER_ORDERLY_DISCONNECT',
-      title: 'Sesion cerrada por el servidor remoto',
-      description: 'El servidor o el bastion ha finalizado la sesion RDP de forma ordenada (desconexion, politica o cierre remoto).',
-      suggestion: 'Puedes reconectarte o cerrar esta pestana.',
+      title: tReason('session.rdp.termination.serverOrderly.title', 'Sesion cerrada por el servidor remoto'),
+      description: tReason('session.rdp.termination.serverOrderly.description', 'El servidor o el bastion ha finalizado la sesion RDP de forma ordenada (desconexion, politica o cierre remoto).'),
+      suggestion: tReason('session.rdp.termination.serverOrderly.suggestion', 'Puedes reconectarte o cerrar esta pestana.'),
       severity: 'info',
       icon: 'pi pi-desktop',
-      badge: 'Servidor'
+      badge: tReason('session.rdp.termination.serverOrderly.badge', 'Servidor')
     };
   }
 
@@ -104,12 +113,12 @@ function mapTerminationReason(rawReason, backendReason, wasEverConnected = false
   ) {
     return {
       category: 'USER_LOGOFF',
-      title: 'Sesión finalizada',
-      description: 'La sesión RDP se ha cerrado correctamente desde el sistema remoto o por solicitud del usuario.',
-      suggestion: 'Puedes reconectarte o cerrar esta pestaña.',
+      title: tReason('session.rdp.termination.userLogoff.title', 'Sesión finalizada'),
+      description: tReason('session.rdp.termination.userLogoff.description', 'La sesión RDP se ha cerrado correctamente desde el sistema remoto o por solicitud del usuario.'),
+      suggestion: tReason('session.rdp.termination.userLogoff.suggestion', 'Puedes reconectarte o cerrar esta pestaña.'),
       severity: 'info',
       icon: 'pi pi-check-circle',
-      badge: 'Finalizada'
+      badge: tReason('session.rdp.termination.userLogoff.badge', 'Finalizada')
     };
   }
 
@@ -122,12 +131,12 @@ function mapTerminationReason(rawReason, backendReason, wasEverConnected = false
   ) {
     return {
       category: 'SERVER_SHUTDOWN',
-      title: 'Servidor remoto desconectado o reiniciado',
-      description: 'El servidor remoto ha detenido el servicio de Escritorio Remoto o se encuentra en proceso de reinicio.',
-      suggestion: 'Espera unos momentos a que el host vuelva a estar disponible y pulsa "Reconectar".',
+      title: tReason('session.rdp.termination.serverShutdown.title', 'Servidor remoto desconectado o reiniciado'),
+      description: tReason('session.rdp.termination.serverShutdown.description', 'El servidor remoto ha detenido el servicio de Escritorio Remoto o se encuentra en proceso de reinicio.'),
+      suggestion: tReason('session.rdp.termination.serverShutdown.suggestion', 'Espera unos momentos a que el host vuelva a estar disponible y pulsa "Reconectar".'),
       severity: 'warn',
       icon: 'pi pi-server',
-      badge: 'Servidor reiniciado'
+      badge: tReason('session.rdp.termination.serverShutdown.badge', 'Servidor reiniciado')
     };
   }
 
@@ -141,12 +150,12 @@ function mapTerminationReason(rawReason, backendReason, wasEverConnected = false
   ) {
     return {
       category: 'AUTH_FAILED',
-      title: 'Fallo de autenticación o acceso denegado',
-      description: 'El servidor remoto rechazó las credenciales o el usuario no tiene permisos de Escritorio Remoto.',
-      suggestion: 'Revisa el usuario, contraseña o dominio configurados para esta conexión.',
+      title: tReason('session.rdp.termination.authFailed.title', 'Fallo de autenticación o acceso denegado'),
+      description: tReason('session.rdp.termination.authFailed.description', 'El servidor remoto rechazó las credenciales o el usuario no tiene permisos de Escritorio Remoto.'),
+      suggestion: tReason('session.rdp.termination.authFailed.suggestion', 'Revisa el usuario, contraseña o dominio configurados para esta conexión.'),
       severity: 'danger',
       icon: 'pi pi-lock',
-      badge: 'Autenticación'
+      badge: tReason('session.rdp.termination.authFailed.badge', 'Autenticación')
     };
   }
 
@@ -160,12 +169,12 @@ function mapTerminationReason(rawReason, backendReason, wasEverConnected = false
   ) {
     return {
       category: 'CLIPRDR_FILE_CONTENTS',
-      title: 'La transferencia de archivos corto la sesion',
-      description: 'El canal de portapapeles RDP recibio un trozo incompleto al bajar el fichero. La sesion se cerro para no dejar CLIPRDR en un estado inconsistente.',
-      suggestion: 'Reconecta e intenta de nuevo. Si el fichero es muy grande, cancela y vuelve a copiarlo.',
+      title: tReason('session.rdp.termination.cliprdr.title', 'La transferencia de archivos corto la sesion'),
+      description: tReason('session.rdp.termination.cliprdr.description', 'El canal de portapapeles RDP recibio un trozo incompleto al bajar el fichero. La sesion se cerro para no dejar CLIPRDR en un estado inconsistente.'),
+      suggestion: tReason('session.rdp.termination.cliprdr.suggestion', 'Reconecta e intenta de nuevo. Si el fichero es muy grande, cancela y vuelve a copiarlo.'),
       severity: 'warn',
       icon: 'pi pi-copy',
-      badge: 'Transferencia'
+      badge: tReason('session.rdp.termination.cliprdr.badge', 'Transferencia')
     };
   }
 
@@ -188,12 +197,12 @@ function mapTerminationReason(rawReason, backendReason, wasEverConnected = false
   ) {
     return {
       category: 'CONNECTION_LOST',
-      title: 'Conexión cortada por el servidor remoto o la red',
-      description: 'La sesión RDP se ha interrumpido inesperadamente. Esto suele deberse a un timeout de inactividad en el servidor o cortafuegos, o a una pérdida momentánea de conectividad.',
-      suggestion: 'Comprueba tu conexión de red o VPN y pulsa "Reconectar" para restablecer el escritorio.',
+      title: tReason('session.rdp.termination.connectionLost.title', 'Conexión cortada por el servidor remoto o la red'),
+      description: tReason('session.rdp.termination.connectionLost.description', 'La sesión RDP se ha interrumpido inesperadamente. Esto suele deberse a un timeout de inactividad en el servidor o cortafuegos, o a una pérdida momentánea de conectividad.'),
+      suggestion: tReason('session.rdp.termination.connectionLost.suggestion', 'Comprueba tu conexión de red o VPN y pulsa "Reconectar" para restablecer el escritorio.'),
       severity: 'warn',
       icon: 'pi pi-wifi',
-      badge: 'Corte de conexión'
+      badge: tReason('session.rdp.termination.connectionLost.badge', 'Corte de conexión')
     };
   }
 
@@ -201,24 +210,24 @@ function mapTerminationReason(rawReason, backendReason, wasEverConnected = false
   if (!wasEverConnected) {
     return {
       category: 'CONNECT_ERROR',
-      title: 'Error al establecer sesión RDP',
-      description: backendReason || (error ? (error.message || String(error)) : rawReason) || 'No se pudo establecer la conexión RDP con el servidor.',
-      suggestion: 'Verifica la dirección IP, puerto y estado del servidor de destino.',
+      title: tReason('session.rdp.termination.connectError.title', 'Error al establecer sesión RDP'),
+      description: backendReason || (error ? (error.message || String(error)) : rawReason) || tReason('session.rdp.termination.connectError.description', 'No se pudo establecer la conexión RDP con el servidor.'),
+      suggestion: tReason('session.rdp.termination.connectError.suggestion', 'Verifica la dirección IP, puerto y estado del servidor de destino.'),
       severity: 'danger',
       icon: 'pi pi-exclamation-triangle',
-      badge: 'Error de conexión'
+      badge: tReason('session.rdp.termination.connectError.badge', 'Error de conexión')
     };
   }
 
   // 10. Desconexión genérica en sesión que estuvo activa
   return {
     category: 'DISCONNECTED',
-    title: 'Sesión RDP Finalizada',
-    description: backendReason || rawReason || 'La conexión con el equipo remoto se ha cerrado.',
-    suggestion: 'Puedes reconectarte en cualquier momento o cerrar la pestaña.',
+    title: tReason('session.rdp.termination.disconnected.title', 'Sesión RDP Finalizada'),
+    description: backendReason || rawReason || tReason('session.rdp.termination.disconnected.description', 'La conexión con el equipo remoto se ha cerrado.'),
+    suggestion: tReason('session.rdp.termination.disconnected.suggestion', 'Puedes reconectarte en cualquier momento o cerrar la pestaña.'),
     severity: 'info',
     icon: 'pi pi-desktop',
-    badge: 'Desconectado'
+    badge: tReason('session.rdp.termination.disconnected.badge', 'Desconectado')
   };
 }
 

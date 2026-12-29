@@ -5,6 +5,15 @@ const os = require('os');
 
 const { RDP_SCREEN_PRESETS, normalizeRdpColorDepth } = require('./rdpScreenConfig');
 
+function tRdp(key, fallback) {
+  try {
+    const { translateOr } = require('../i18n/translate.js');
+    return translateOr(key, fallback);
+  } catch (_) {
+    return fallback;
+  }
+}
+
 class RdpManager {
   constructor() {
     this.activeConnections = new Map();
@@ -148,16 +157,16 @@ class RdpManager {
    */
   validateConfig(config) {
     if (!config.server || typeof config.server !== 'string') {
-      throw new Error('Servidor es requerido');
+      throw new Error(tRdp('session.rdpManager.serverRequired', 'Servidor es requerido'));
     }
     
     if (!config.username || typeof config.username !== 'string') {
-      throw new Error('Usuario es requerido');
+      throw new Error(tRdp('session.rdpManager.userRequired', 'Usuario es requerido'));
     }
     
     // Validaciones opcionales
     if (config.port && (isNaN(config.port) || config.port < 1 || config.port > 65535)) {
-      throw new Error('Puerto debe estar entre 1 y 65535');
+      throw new Error(tRdp('session.rdpManager.portRange', 'Puerto debe estar entre 1 y 65535'));
     }
   }
 

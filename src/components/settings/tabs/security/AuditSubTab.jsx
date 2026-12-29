@@ -21,19 +21,19 @@ const formatBytes = (bytes) => {
   return `${parseFloat((bytes / Math.pow(k, i)).toFixed(2))} ${sizes[i]}`;
 };
 
-const formatDate = (dateVal, fallback = 'N/A') => {
+const formatDate = (dateVal, fallback = 'N/A', locale = 'en') => {
   if (!dateVal) return fallback;
   try {
     const d = new Date(dateVal);
     if (isNaN(d.getTime())) return fallback;
-    return d.toLocaleDateString('es-ES', { day: '2-digit', month: 'short' });
+    return d.toLocaleDateString(locale === 'es' ? 'es-ES' : 'en-US', { day: '2-digit', month: 'short' });
   } catch {
     return fallback;
   }
 };
 
 const AuditSubTab = ({ onHide, showToast, isVisible = true }) => {
-  const { t } = useTranslation('settings');
+  const { t, locale } = useTranslation('settings');
   const mountedRef = useRef(false);
 
   const [autoRecordingEnabled, setAutoRecordingEnabled] = useState(
@@ -160,12 +160,12 @@ const AuditSubTab = ({ onHide, showToast, isVisible = true }) => {
   const handleSelectFolder = async () => {
     try {
       if (!window?.electron?.dialog?.showOpenDialog) {
-        showToast?.('warn', 'No disponible', 'El selector de directorios requiere la app de escritorio');
+        showToast?.('warn', t('security.audit.autoRecording.notAvailable'), t('security.audit.autoRecording.notAvailableDetail'));
         return;
       }
       const result = await window.electron.dialog.showOpenDialog({
         properties: ['openDirectory'],
-        title: t('security.audit.autoRecording.selectFolder') || 'Seleccionar carpeta para grabaciones'
+        title: t('security.audit.autoRecording.selectFolder')
       });
       if (result && !result.canceled && result.filePaths?.length > 0) {
         setLoadingPath(true);
@@ -177,12 +177,12 @@ const AuditSubTab = ({ onHide, showToast, isVisible = true }) => {
           setIsDefaultPath(false);
           notifySettingSaved();
         } else {
-          showToast?.('error', 'Error', setResult?.error || 'No se pudo cambiar la ubicación');
+          showToast?.('error', t('security.audit.autoRecording.error'), setResult?.error || t('security.audit.autoRecording.errorDetail'));
         }
         setLoadingPath(false);
       }
     } catch {
-      showToast?.('error', 'Error', 'No se pudo abrir el selector de carpeta');
+      showToast?.('error', t('security.audit.autoRecording.error'), t('security.audit.autoRecording.errorFolder'));
       setLoadingPath(false);
     }
   };
@@ -203,11 +203,11 @@ const AuditSubTab = ({ onHide, showToast, isVisible = true }) => {
 
   const handleManualCleanup = async () => {
     const ok = await appConfirm({
-      message: '¿Ejecutar ahora la limpieza manual de grabaciones antiguas?',
-      header: 'Confirmar limpieza',
+      message: t('auditUi.confirmCleanup'),
+      header: t('auditUi.confirmCleanupHeader'),
       severity: 'warn',
-      acceptLabel: 'Limpiar',
-      rejectLabel: 'Cancelar'
+      acceptLabel: t('auditUi.cleanupAccept'),
+      rejectLabel: t('auditUi.cleanupReject')
     });
     if (!ok) return;
 
@@ -222,17 +222,17 @@ const AuditSubTab = ({ onHide, showToast, isVisible = true }) => {
         if (result?.success) {
           showToast?.(
             'success',
-            'Limpieza completada',
-            `Se eliminaron ${result.deletedFiles || 0} archivos (${formatBytes(result.freedSpace || 0)} liberados)`
+            t('auditUi.cleanupDone'),
+            t('auditUi.cleanupDoneDetail', { count: result.deletedFiles || 0, size: formatBytes(result.freedSpace || 0) })
           );
           const statsResult = await window.electron.ipcRenderer.invoke('audit:get-stats');
           if (statsResult?.success) setAuditStats(statsResult.stats);
         } else {
-          showToast?.('error', 'Error en limpieza', result?.error || 'Error desconocido');
+          showToast?.('error', t('auditUi.cleanupError'), result?.error || t('auditUi.unknownError'));
         }
       }
     } catch {
-      showToast?.('error', 'Error', 'Error ejecutando limpieza manual');
+      showToast?.('error', t('security.audit.autoRecording.error'), t('auditUi.cleanupManualError'));
     } finally {
       setIsLoading(false);
     }
@@ -247,61 +247,58 @@ const AuditSubTab = ({ onHide, showToast, isVisible = true }) => {
           window.dispatchEvent(new CustomEvent('create-audit-tab', {
             detail: {
               tabId: `audit_global_${Date.now()}`,
-              title: 'Auditoría Global',
+              title: t('auditUi.globalAuditTitle'),
               recordings: result.recordings
             }
           }));
         } else {
-          showToast?.('info', 'Sin grabaciones', 'No hay grabaciones disponibles todavía.');
+          showToast?.('info', t('auditUi.noRecordings'), t('auditUi.noRecordingsDetail'));
         }
       }
     } catch {
-      showToast?.('error', 'Error', 'Error al cargar grabaciones');
+      showToast?.('error', t('security.audit.autoRecording.error'), t('auditUi.loadRecordingsError'));
     }
   };
 
   return (
     <SettingsPage
-      title={t('security.audit.title') || 'Auditoría y grabación'}
-      description={
-        t('security.audit.description') ||
-        'Configura la grabación automática de sesiones SSH y las políticas de retención en disco.'
-      }
+      title={t('security.audit.title')}
+      description={t('security.audit.description')}
       headerRight={
         <Button variant="secondary" size="sm" icon="Video" onClick={handleViewAuditFiles}>
-          {t('security.audit.cleanup.viewFiles') || 'Ver grabaciones'}
+          {t('security.audit.cleanup.viewFiles')}
         </Button>
       }
     >
-      <SettingsSection title="Almacenamiento actual">
+      <SettingsSection title={t('auditUi.storageTitle')}>
         <div className="nt-kv-grid">
           <div className="nt-kv-item">
-            <span className="nt-kv-item__label">{t('security.audit.stats.files') || 'Archivos'}</span>
+            <span className="nt-kv-item__label">{t('security.audit.stats.files')}</span>
             <span className="nt-kv-item__value">{auditStats?.fileCount || 0}</span>
           </div>
           <div className="nt-kv-item">
-            <span className="nt-kv-item__label">{t('security.audit.stats.totalSize') || 'Espacio ocupado'}</span>
+            <span className="nt-kv-item__label">{t('security.audit.stats.totalSize')}</span>
             <span className="nt-kv-item__value">{formatBytes(auditStats?.totalSize || 0)}</span>
           </div>
           <div className="nt-kv-item">
-            <span className="nt-kv-item__label">{t('security.audit.stats.oldest') || 'Más antiguo'}</span>
-            <span className="nt-kv-item__value">{formatDate(auditStats?.oldestFile)}</span>
+            <span className="nt-kv-item__label">{t('security.audit.stats.oldest')}</span>
+            <span className="nt-kv-item__value">{formatDate(auditStats?.oldestFile, 'N/A', locale)}</span>
           </div>
           <div className="nt-kv-item">
-            <span className="nt-kv-item__label">{t('security.audit.stats.lastCleanup') || 'Última limpieza'}</span>
+            <span className="nt-kv-item__label">{t('security.audit.stats.lastCleanup')}</span>
             <span className="nt-kv-item__value">
-              {formatDate(auditStats?.lastCleanup, t('security.audit.stats.never') || 'Nunca')}
+              {formatDate(auditStats?.lastCleanup, t('security.audit.stats.never'), locale)}
             </span>
           </div>
         </div>
       </SettingsSection>
 
-      <SettingsSection title={t('security.audit.autoRecording.title') || 'Grabación automática de sesiones SSH'}>
+      <SettingsSection title={t('security.audit.autoRecording.title')}>
         <SettingRow
           icon="Video"
-          label={t('security.audit.autoRecording.enable') || 'Activar grabación automática'}
+          label={t('security.audit.autoRecording.enable')}
           htmlFor="autoRecording"
-          description={t('security.audit.autoRecording.enableDescription') || 'Registra automáticamente todas las sesiones SSH iniciadas.'}
+          description={t('security.audit.autoRecording.enableDescription')}
           modified={autoRecordingEnabled !== false}
           onReset={() => apply(setAutoRecordingEnabled, false)}
           onRowClick={() => apply(setAutoRecordingEnabled, !autoRecordingEnabled)}
@@ -318,8 +315,8 @@ const AuditSubTab = ({ onHide, showToast, isVisible = true }) => {
           <>
             <SettingRow
               icon="SlidersHorizontal"
-              label={t('security.audit.autoRecording.quality') || 'Calidad de grabación'}
-              description={t('security.audit.autoRecording.qualityDescription') || 'Nivel de detalle capturado durante la sesión.'}
+              label={t('security.audit.autoRecording.quality')}
+              description={t('security.audit.autoRecording.qualityDescription')}
               modified={recordingQuality !== 'medium'}
               onReset={() => apply(setRecordingQuality, 'medium')}
               control={
@@ -327,9 +324,9 @@ const AuditSubTab = ({ onHide, showToast, isVisible = true }) => {
                   id="recordingQuality"
                   value={recordingQuality}
                   options={[
-                    { label: t('security.audit.autoRecording.qualityOptions.high') || 'Alta (todos los eventos)', value: 'high' },
-                    { label: t('security.audit.autoRecording.qualityOptions.medium') || 'Media (eventos relevantes)', value: 'medium' },
-                    { label: t('security.audit.autoRecording.qualityOptions.low') || 'Baja (solo comandos)', value: 'low' }
+                    { label: t('security.audit.autoRecording.qualityOptions.high'), value: 'high' },
+                    { label: t('security.audit.autoRecording.qualityOptions.medium'), value: 'medium' },
+                    { label: t('security.audit.autoRecording.qualityOptions.low'), value: 'low' }
                   ]}
                   onChange={(e) => apply(setRecordingQuality, e.value)}
                   style={{ minWidth: '210px' }}
@@ -339,9 +336,9 @@ const AuditSubTab = ({ onHide, showToast, isVisible = true }) => {
 
             <SettingRow
               icon="Lock"
-              label={t('security.audit.autoRecording.encrypt') || 'Cifrar grabaciones con clave maestra'}
+              label={t('security.audit.autoRecording.encrypt')}
               htmlFor="encryptRecordings"
-              description={t('security.audit.autoRecording.encryptDescription') || 'Cifra los archivos en disco si tienes una clave maestra configurada.'}
+              description={t('security.audit.autoRecording.encryptDescription')}
               modified={encryptRecordings !== true}
               onReset={() => apply(setEncryptRecordings, true)}
               onRowClick={() => apply(setEncryptRecordings, !encryptRecordings)}
@@ -357,11 +354,11 @@ const AuditSubTab = ({ onHide, showToast, isVisible = true }) => {
             <SettingRow
               icon="FolderOpen"
               align="start"
-              label={t('security.audit.autoRecording.location') || 'Carpeta de grabaciones'}
+              label={t('security.audit.autoRecording.location')}
               description={
                 isDefaultPath
-                  ? (t('security.audit.autoRecording.locationDefault') || 'Ubicación predeterminada del perfil de usuario.')
-                  : 'Ubicación personalizada.'
+                  ? t('security.audit.autoRecording.locationDefault')
+                  : t('auditUi.locationCustom')
               }
               modified={!isDefaultPath}
               onReset={!isDefaultPath ? handleRestoreFolder : undefined}
@@ -370,7 +367,7 @@ const AuditSubTab = ({ onHide, showToast, isVisible = true }) => {
                 <InputText
                   value={recordingPath || ''}
                   readOnly
-                  placeholder={loadingPath ? 'Cargando…' : 'Ruta de grabaciones'}
+                  placeholder={loadingPath ? t('security.audit.autoRecording.locationLoading') : t('security.audit.autoRecording.locationPlaceholder')}
                   style={{ flex: 1, fontFamily: 'var(--nt-font-mono)', fontSize: 'var(--nt-text-xs)' }}
                 />
                 <Button
@@ -380,7 +377,7 @@ const AuditSubTab = ({ onHide, showToast, isVisible = true }) => {
                   disabled={loadingPath}
                   onClick={handleSelectFolder}
                 >
-                  {t('security.audit.autoRecording.changeLocation') || 'Cambiar'}
+                  {t('security.audit.autoRecording.changeLocation')}
                 </Button>
               </div>
             </SettingRow>
@@ -389,7 +386,7 @@ const AuditSubTab = ({ onHide, showToast, isVisible = true }) => {
       </SettingsSection>
 
       <SettingsSection
-        title={t('security.audit.cleanup.title') || 'Retención y limpieza automática'}
+        title={t('security.audit.cleanup.title')}
         action={
           <Button
             variant="secondary"
@@ -399,15 +396,15 @@ const AuditSubTab = ({ onHide, showToast, isVisible = true }) => {
             disabled={!autoCleanupEnabled}
             onClick={handleManualCleanup}
           >
-            {t('security.audit.cleanup.runNow') || 'Limpiar ahora'}
+            {t('security.audit.cleanup.runNow')}
           </Button>
         }
       >
         <SettingRow
           icon="RefreshCw"
-          label={t('security.audit.cleanup.enable') || 'Activar limpieza automática'}
+          label={t('security.audit.cleanup.enable')}
           htmlFor="autoCleanup"
-          description={t('security.audit.cleanup.enableDescription') || 'Elimina grabaciones antiguas cuando superan el tiempo o espacio configurados.'}
+          description={t('security.audit.cleanup.enableDescription')}
           modified={autoCleanupEnabled !== false}
           onReset={() => apply(setAutoCleanupEnabled, false)}
           onRowClick={() => apply(setAutoCleanupEnabled, !autoCleanupEnabled)}
@@ -424,8 +421,8 @@ const AuditSubTab = ({ onHide, showToast, isVisible = true }) => {
           <>
             <SettingRow
               icon="Calendar"
-              label={(t('security.audit.cleanup.retentionDays') || 'Días de retención: {days}').replace('{days}', String(retentionDays))}
-              description={t('security.audit.cleanup.retentionDescription') || 'Las grabaciones más antiguas se eliminarán automáticamente.'}
+              label={t('security.audit.cleanup.retentionDays', { days: retentionDays })}
+              description={t('security.audit.cleanup.retentionDescription')}
               modified={retentionDays !== 30}
               onReset={() => apply(setRetentionDays, 30)}
             >
@@ -442,8 +439,8 @@ const AuditSubTab = ({ onHide, showToast, isVisible = true }) => {
 
             <SettingRow
               icon="HardDrive"
-              label={(t('security.audit.cleanup.maxStorage') || 'Espacio máximo: {size} GB').replace('{size}', String(maxStorageSize))}
-              description={t('security.audit.cleanup.maxStorageDescription') || 'Límite total de almacenamiento reservado para auditoría.'}
+              label={t('security.audit.cleanup.maxStorage', { size: maxStorageSize })}
+              description={t('security.audit.cleanup.maxStorageDescription')}
               modified={maxStorageSize !== 5}
               onReset={() => apply(setMaxStorageSize, 5)}
             >
@@ -460,9 +457,9 @@ const AuditSubTab = ({ onHide, showToast, isVisible = true }) => {
 
             <SettingRow
               icon="Power"
-              label={t('security.audit.cleanup.onStartup') || 'Revisar al iniciar la aplicación'}
+              label={t('security.audit.cleanup.onStartup')}
               htmlFor="cleanupOnStartup"
-              description={t('security.audit.cleanup.onStartupDescription') || 'Ejecuta la política de retención al arrancar NodeTerm.'}
+              description={t('security.audit.cleanup.onStartupDescription')}
               modified={cleanupOnStartup !== true}
               onReset={() => apply(setCleanupOnStartup, true)}
               onRowClick={() => apply(setCleanupOnStartup, !cleanupOnStartup)}
@@ -477,8 +474,8 @@ const AuditSubTab = ({ onHide, showToast, isVisible = true }) => {
 
             <SettingRow
               icon="Clock"
-              label={t('security.audit.cleanup.frequency') || 'Frecuencia de revisión'}
-              description={t('security.audit.cleanup.frequencyDescription') || 'Periodicidad de la limpieza en segundo plano.'}
+              label={t('security.audit.cleanup.frequency')}
+              description={t('security.audit.cleanup.frequencyDescription')}
               modified={cleanupFrequency !== 'weekly'}
               onReset={() => apply(setCleanupFrequency, 'weekly')}
               control={
@@ -486,10 +483,10 @@ const AuditSubTab = ({ onHide, showToast, isVisible = true }) => {
                   id="cleanupFrequency"
                   value={cleanupFrequency}
                   options={[
-                    { label: t('security.audit.cleanup.frequencyOptions.daily') || 'Diaria', value: 'daily' },
-                    { label: t('security.audit.cleanup.frequencyOptions.weekly') || 'Semanal', value: 'weekly' },
-                    { label: t('security.audit.cleanup.frequencyOptions.monthly') || 'Mensual', value: 'monthly' },
-                    { label: t('security.audit.cleanup.frequencyOptions.manual') || 'Solo manual', value: 'manual' }
+                    { label: t('security.audit.cleanup.frequencyOptions.daily'), value: 'daily' },
+                    { label: t('security.audit.cleanup.frequencyOptions.weekly'), value: 'weekly' },
+                    { label: t('security.audit.cleanup.frequencyOptions.monthly'), value: 'monthly' },
+                    { label: t('security.audit.cleanup.frequencyOptions.manual'), value: 'manual' }
                   ]}
                   onChange={(e) => apply(setCleanupFrequency, e.value)}
                   style={{ minWidth: '180px' }}

@@ -13,20 +13,20 @@ import { useTranslation } from '../../i18n/hooks/useTranslation';
 import AppDialog from '../ui/AppDialog';
 
 const CATEGORY_ORDER = ['general', 'sysadmin', 'notes'];
-const CATEGORY_SHORT_LABELS = {
-  general: 'General',
-  sysadmin: 'Sistemas',
-  notes: 'Notas'
+const CATEGORY_SHORT_LABEL_KEYS = {
+  general: 'folder.categories.general',
+  sysadmin: 'folder.categories.sysadmin',
+  notes: 'folder.categories.notes'
 };
 
 const SMART_FILTER_OPTIONS = [
-  { id: 'manual', label: 'Manual (carpeta normal)' },
-  { id: 'protocol:ssh', label: 'Inteligente: Solo SSH' },
-  { id: 'protocol:rdp', label: 'Inteligente: Solo RDP' },
-  { id: 'protocol:vnc', label: 'Inteligente: Solo VNC' },
-  { id: 'protocol:file', label: 'Inteligente: Solo SFTP / Archivos' },
-  { id: 'active', label: 'Inteligente: Sesiones activas' },
-  { id: 'query', label: 'Inteligente: Por texto / host' }
+  { id: 'manual', labelKey: 'folder.smart.manual' },
+  { id: 'protocol:ssh', labelKey: 'folder.smart.ssh' },
+  { id: 'protocol:rdp', labelKey: 'folder.smart.rdp' },
+  { id: 'protocol:vnc', labelKey: 'folder.smart.vnc' },
+  { id: 'protocol:file', labelKey: 'folder.smart.file' },
+  { id: 'active', labelKey: 'folder.smart.active' },
+  { id: 'query', labelKey: 'folder.smart.query' }
 ];
 
 function encodeSmartFilterOption(smartFilter) {
@@ -176,7 +176,7 @@ export function FolderDialog({
                   onClick={() => setActiveCategory(category.id)}
                 >
                   <span aria-hidden="true">{category.icon}</span>
-                  <span>{CATEGORY_SHORT_LABELS[category.id] || category.name}</span>
+                  <span>{CATEGORY_SHORT_LABEL_KEYS[category.id] ? t(CATEGORY_SHORT_LABEL_KEYS[category.id]) : category.name}</span>
                 </button>
               );
             })}
@@ -227,13 +227,13 @@ export function FolderDialog({
           <>
             <div className="app-form-field">
               <label htmlFor="folderBadge" className="app-form-label">
-                Etiqueta / Badge corto (opcional)
+                {t('folder.badge')}
               </label>
               <InputText
                 id="folderBadge"
                 value={folderBadge || ''}
                 onChange={(e) => setFolderBadge?.(e.target.value.slice(0, 8))}
-                placeholder="Ej: PROD, DEV, AWS"
+                placeholder={t('folder.badgePlaceholder')}
                 maxLength={8}
                 className="folder-name-input"
               />
@@ -241,7 +241,7 @@ export function FolderDialog({
 
             <div className="app-form-field">
               <label htmlFor="folderSmartMode" className="app-form-label">
-                Tipo de carpeta
+                {t('folder.type')}
               </label>
               <select
                 id="folderSmartMode"
@@ -270,7 +270,7 @@ export function FolderDialog({
               >
                 {SMART_FILTER_OPTIONS.map((opt) => (
                   <option key={opt.id} value={opt.id} style={{ background: '#1e1e2e', color: '#e2e8f0' }}>
-                    {opt.label}
+                    {t(opt.labelKey)}
                   </option>
                 ))}
               </select>
@@ -278,7 +278,7 @@ export function FolderDialog({
                 <InputText
                   value={smartFilter.value || ''}
                   onChange={(e) => setSmartFilter?.({ type: 'query', value: e.target.value })}
-                  placeholder="Filtrar por nombre, host o usuario (ej: prod, 10.0.)"
+                  placeholder={t('folder.queryPlaceholder')}
                   className="folder-name-input"
                   style={{ marginTop: '0.45rem' }}
                 />

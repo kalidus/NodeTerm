@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect, useCallback, useMemo, forwardRef, useImperativeHandle, Suspense } from 'react';
 import { Button } from 'primereact/button';
+import { useTranslation } from '../i18n/hooks/useTranslation';
 import { Menu } from 'primereact/menu';
 import { OverlayPanel } from 'primereact/overlaypanel';
 import { FaWindows, FaUbuntu, FaLinux, FaBrain } from 'react-icons/fa';
@@ -64,6 +65,7 @@ const TabbedTerminal = forwardRef(({
     onContextMenu = null,
     parentTerminalRefs = null
 }, ref) => {
+    const { t } = useTranslation('session');
     // Referencias para control de scroll de pestañas
     const tabsContainerRef = useRef(null);
     const menuRef = useRef(null);
@@ -1088,14 +1090,11 @@ const TabbedTerminal = forwardRef(({
     // Abrir Apps > Cygwin para instalar el runtime bajo demanda
     const openCygwinAppsInstall = async () => {
         const proceed = await appConfirm({
-            message:
-                'Cygwin no esta instalado.\n\n' +
-                'Se descarga bajo demanda desde Ajustes > Apps (~25-40 MB).\n\n' +
-                'Abrir Apps para instalarlo?',
-            header: 'Confirmar',
+            message: t('tabs.cygwinMissing'),
+            header: t('tabs.confirm'),
             severity: 'warn',
-            acceptLabel: 'Aceptar',
-            rejectLabel: 'Cancelar'
+            acceptLabel: t('tabs.accept'),
+            rejectLabel: t('tabs.cancel')
         });
         if (!proceed) return;
         try {
@@ -1886,7 +1885,7 @@ const TabbedTerminal = forwardRef(({
                                             e.stopPropagation();
                                             closeTab(tab.id);
                                         }}
-                                        title="Cerrar pestaña"
+                                        title={t('terminal.closeTab')}
                                     />
                                 </div>
                             ))}
@@ -1902,8 +1901,8 @@ const TabbedTerminal = forwardRef(({
                                     e.stopPropagation();
                                     createNewTab();
                                 }}
-                                aria-label="Nueva pestaña"
-                                title="Nueva pestaña"
+                                aria-label={t('terminal.newTab')}
+                                title={t('terminal.newTab')}
                             />
                             <Button
                                 icon="pi pi-chevron-down"
@@ -1913,8 +1912,8 @@ const TabbedTerminal = forwardRef(({
                                     e.stopPropagation();
                                     menuRef.current?.toggle(e);
                                 }}
-                                aria-label="Seleccionar tipo de terminal"
-                                title="Seleccionar tipo de terminal"
+                                aria-label={t('terminal.selectTerminalType')}
+                                title={t('terminal.selectTerminalType')}
                             />
                         </div>
 
@@ -2114,7 +2113,7 @@ const TabbedTerminal = forwardRef(({
                         </div>
                         <label
                             className="launcher-default-terminal"
-                            title="Terminal por defecto al pulsar +"
+                            title={t('terminal.defaultOnPlus')}
                             onClick={(event) => event.stopPropagation()}
                             onMouseDown={(event) => event.stopPropagation()}
                         >
@@ -2123,7 +2122,7 @@ const TabbedTerminal = forwardRef(({
                                 className="launcher-default-terminal-select"
                                 value={defaultSelectValue}
                                 onChange={handleLauncherDefaultChange}
-                                aria-label="Terminal por defecto"
+                                aria-label={t('terminal.defaultTerminal')}
                             >
                                 {defaultTerminalOptions.map((opt) => (
                                     <option key={opt.value} value={opt.value}>

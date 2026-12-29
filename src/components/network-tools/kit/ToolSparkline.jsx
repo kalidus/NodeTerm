@@ -1,10 +1,13 @@
 import React from 'react';
+import { useTranslation } from '../../../i18n/hooks/useTranslation';
 
 /**
  * Mini gráfica de línea (SVG) para series numéricas (latencias, etc.).
  * values: number[] (null/NaN = pérdida, se pinta como marca roja).
  */
-const ToolSparkline = ({ values = [], height = 56, ariaLabel = 'Gráfica de latencia' }) => {
+const ToolSparkline = ({ values = [], height = 56, ariaLabel }) => {
+  const { t } = useTranslation('tools');
+  const resolvedLabel = ariaLabel ?? t('kit.sparkline');
   const width = 400;
   const pad = 4;
   const nums = values.filter((v) => typeof v === 'number' && Number.isFinite(v));
@@ -36,7 +39,7 @@ const ToolSparkline = ({ values = [], height = 56, ariaLabel = 'Gráfica de late
       width="100%"
       height={height}
       role="img"
-      aria-label={ariaLabel}
+      aria-label={resolvedLabel}
       style={{ display: 'block' }}
     >
       <path d={path} fill="none" stroke="var(--nt-color-accent)" strokeWidth="1.75" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />

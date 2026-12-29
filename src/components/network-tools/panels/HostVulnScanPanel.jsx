@@ -7,6 +7,7 @@ import React, { useMemo, useState } from 'react';
 import Button from '../../ui/Button';
 import Icon from '../../ui/Icon';
 import { findToolMetadata } from '../toolRegistry';
+import { useTranslation } from '../../../i18n/hooks/useTranslation';
 import { useNetworkToolHistory } from '../../../hooks/useNetworkToolHistory';
 import {
   ToolPage,
@@ -36,30 +37,37 @@ import '../../../styles/components/network-tools-vulns.css';
 
 const DEFAULT_VULN_PORTS = '21,22,23,25,53,80,110,143,443,445,993,995,1433,1521,3306,3389,5432,5900,6379,8080,8443,27017';
 
-const PORT_PRESETS = [
-  { id: 'common', label: 'Comunes', ports: '21,22,23,25,53,80,110,143,443,445,3389' },
-  { id: 'web', label: 'Web', ports: '80,443,8000,8008,8080,8081,8443,8888' },
-  { id: 'db', label: 'Bases de datos', ports: '1433,1521,3306,5432,6379,9200,11211,27017' },
-  { id: 'remote', label: 'Remoto / administración', ports: '22,23,135,139,445,3389,5900,5985,5986' },
-  { id: 'all', label: 'Todos los comunes', ports: DEFAULT_VULN_PORTS },
-  { id: 'custom', label: 'Personalizado', ports: null }
+const portPresets = (t) => [
+  { id: 'common', label: t('vuln.common'), ports: '21,22,23,25,53,80,110,143,443,445,3389' },
+  { id: 'web', label: t('common.web'), ports: '80,443,8000,8008,8080,8081,8443,8888' },
+  { id: 'db', label: t('common.databases'), ports: '1433,1521,3306,5432,6379,9200,11211,27017' },
+  { id: 'remote', label: t('common.remoteAdmin'), ports: '22,23,135,139,445,3389,5900,5985,5986' },
+  { id: 'all', label: t('vuln.allCommon'), ports: DEFAULT_VULN_PORTS },
+  { id: 'custom', label: t('common.custom'), ports: null }
 ];
 
 const normalizePorts = (value) => String(value || '').replace(/\s+/g, '');
-const detectPreset = (ports) => {
+const detectPreset = (ports, presets) => {
   const clean = normalizePorts(ports);
-  const match = PORT_PRESETS.find((p) => p.ports && p.ports === clean);
+  const match = (presets || []).find((p) => p.ports && p.ports === clean);
   return match ? match.id : 'custom';
 };
 
 const SEVERITY_RANK = { INFO: 0, LOW: 1, MEDIUM: 2, HIGH: 3, CRITICAL: 4 };
-const SEVERITY_LABEL = { INFO: 'Info', LOW: 'Baja', MEDIUM: 'Media', HIGH: 'Alta', CRITICAL: 'Crítica' };
-const MIN_SEVERITY_OPTIONS = [
-  { label: 'Todas', value: 'ALL' },
-  { label: 'Baja o superior', value: 'LOW' },
-  { label: 'Media o superior', value: 'MEDIUM' },
-  { label: 'Alta o superior', value: 'HIGH' },
-  { label: 'Solo críticas', value: 'CRITICAL' }
+const severityLabel = (t, severity) => ({
+  INFO: t('common.info'),
+  LOW: t('common.low'),
+  MEDIUM: t('common.medium'),
+  HIGH: t('common.high'),
+  CRITICAL: t('common.critical')
+}[String(severity || 'INFO').toUpperCase()] || severity);
+
+const minSeverityOptions = (t) => [
+  { label: t('common.all'), value: 'ALL' },
+  { label: t('vuln.lowPlus'), value: 'LOW' },
+  { label: t('vuln.mediumPlus'), value: 'MEDIUM' },
+  { label: t('vuln.highPlus'), value: 'HIGH' },
+  { label: t('vuln.criticalOnly'), value: 'CRITICAL' }
 ];
 
 const sevKey = (severity) => String(severity || 'INFO').toUpperCase();
@@ -76,32 +84,39 @@ const DEFAULTS = {
 };
 
 /** Nivel de riesgo a partir del score 0-100 (misma escala que el servicio). */
-const riskLevel = (score) => {
+const riskLevel = (score, t) => {
   const value = Number(score) || 0;
-  if (value <= 0) return { cls: 'nt-vuln-sev--ok', label: 'Sin hallazgos', tone: 'success', tier: -1 };
-  if (value <= 25) return { cls: 'nt-vuln-sev--ok', label: 'Bajo', tone: 'success', tier: 0 };
-  if (value <= 50) return { cls: 'nt-vuln-sev--medium', label: 'Moderado', tone: 'warning', tier: 1 };
-  if (value <= 75) return { cls: 'nt-vuln-sev--high', label: 'Alto', tone: 'danger', tier: 2 };
-  return { cls: 'nt-vuln-sev--critical', label: 'Crítico', tone: 'danger', tier: 3 };
+  if (value <= 0) return { cls: 'nt-vuln-sev--ok', label: t('common.noneFindings'), tone: 'success', tier: -1 };
+  if (value <= 25) return { cls: 'nt-vuln-sev--ok', label: t('common.lowM'), tone: 'success', tier: 0 };
+  if (value <= 50) return { cls: 'nt-vuln-sev--medium', label: t('vuln.moderate'), tone: 'warning', tier: 1 };
+  if (value <= 75) return { cls: 'nt-vuln-sev--high', label: t('common.highM'), tone: 'danger', tier: 2 };
+  return { cls: 'nt-vuln-sev--critical', label: t('common.criticalM'), tone: 'danger', tier: 3 };
 };
 
-const RISK_SEGMENTS = [
-  { cls: 'nt-vuln-sev--ok', label: 'Bajo' },
-  { cls: 'nt-vuln-sev--medium', label: 'Moderado' },
-  { cls: 'nt-vuln-sev--high', label: 'Alto' },
-  { cls: 'nt-vuln-sev--critical', label: 'Crítico' }
+const riskSegments = (t) => [
+  { cls: 'nt-vuln-sev--ok', label: t('common.lowM') },
+  { cls: 'nt-vuln-sev--medium', label: t('vuln.moderate') },
+  { cls: 'nt-vuln-sev--high', label: t('common.highM') },
+  { cls: 'nt-vuln-sev--critical', label: t('common.criticalM') }
 ];
 
 const REC_VARIANT = { CRITICAL: 'danger', HIGH: 'warning', MEDIUM: 'accent' };
 const REC_CLASS = { CRITICAL: 'nt-vuln-sev--critical', HIGH: 'nt-vuln-sev--high', MEDIUM: 'nt-vuln-sev--medium' };
 
-const SeverityPill = ({ severity, large = false }) => (
-  <span className={`nt-vuln-pill ${large ? 'nt-vuln-pill--lg' : ''} ${sevClass(severity)}`}>
-    {SEVERITY_LABEL[sevKey(severity)] || severity}
-  </span>
-);
+const SeverityPill = ({ severity, large = false }) => {
+  const { t } = useTranslation('tools');
+  return (
+    <span className={`nt-vuln-pill ${large ? 'nt-vuln-pill--lg' : ''} ${sevClass(severity)}`}>
+      {severityLabel(t, severity)}
+    </span>
+  );
+};
 
 const HostVulnScanPanel = ({ isMobile = false }) => {
+  const { t } = useTranslation('tools');
+  const PORT_PRESETS = portPresets(t);
+  const MIN_SEVERITY_OPTIONS = minSeverityOptions(t);
+  const RISK_SEGMENTS = riskSegments(t);
   const tool = findToolMetadata('host-vuln-scan');
   const history = useNetworkToolHistory('host-vuln-scan');
   const run = useToolRun({ tool: 'host-vuln-scan', channel: 'network-tools:host-vuln-scan', history });
@@ -132,7 +147,7 @@ const HostVulnScanPanel = ({ isMobile = false }) => {
       opts = { ...options };
       if (overrides.ports != null) {
         opts.ports = normalizePorts(overrides.ports) || DEFAULT_VULN_PORTS;
-        opts.preset = detectPreset(opts.ports);
+        opts.preset = detectPreset(opts.ports, PORT_PRESETS);
       }
       if (overrides.useOnline != null) opts.localOnly = !overrides.useOnline;
       if (overrides.timeout != null) opts.timeoutSec = Math.max(1, Math.round(overrides.timeout / 1000));
@@ -153,7 +168,7 @@ const HostVulnScanPanel = ({ isMobile = false }) => {
       historyParams: { host: target, ports: payload.ports, useOnline: payload.useOnline, timeout: payload.timeout, concurrency: payload.concurrency },
       summary: (r) => {
         const risk = r?.summary?.riskScore ?? r?.summary?.risk;
-        return risk != null ? `Riesgo ${risk}` : 'Vuln scan';
+        return risk != null ? t('vuln.history', { risk }) : t('vuln.scanName');
       },
       isError: (r) => !r || r.success === false
     });
@@ -167,22 +182,22 @@ const HostVulnScanPanel = ({ isMobile = false }) => {
   const hiddenCount = allVulns.length - filteredVulns.length;
 
   const tableColumns = useMemo(() => [
-    { field: 'port', header: 'Puerto', sortable: true, width: '90px', mono: true },
-    { field: 'service', header: 'Servicio', sortable: true },
-    { field: 'version', header: 'Versión', body: (r) => r.version || '—' },
+    { field: 'port', header: t('common.port'), sortable: true, width: '90px', mono: true },
+    { field: 'service', header: t('common.service'), sortable: true },
+    { field: 'version', header: t('common.version'), body: (r) => r.version || '—' },
     { field: 'cve', header: 'CVE', sortable: true, mono: true, body: (r) => <span className="nt-vuln-cve">{r.cve}</span> },
     {
       field: 'severity',
-      header: 'Severidad',
+      header: t('common.severity'),
       sortable: true,
       width: '110px',
       exportValue: (r) => sevKey(r.severity),
       body: (r) => <SeverityPill severity={r.severity} />
     },
-    { field: 'score', header: 'Score', sortable: true, width: '80px', mono: true, body: (r) => (r.score != null ? r.score : '—') },
-    { field: 'source', header: 'Origen', width: '90px' },
-    { field: 'description', header: 'Descripción', body: (r) => <span className="nt-vuln-desc-cell">{r.description}</span> }
-  ], []);
+    { field: 'score', header: t('common.score'), sortable: true, width: '80px', mono: true, body: (r) => (r.score != null ? r.score : '—') },
+    { field: 'source', header: t('ping.source'), width: '90px' },
+    { field: 'description', header: t('common.description'), body: (r) => <span className="nt-vuln-desc-cell">{r.description}</span> }
+  ], [t]);
 
   const baseName = () => `cves-${String(result?.host || host || 'host').replace(/[^a-z0-9.-]+/gi, '_')}-${new Date().toISOString().slice(0, 10)}`;
 
@@ -201,15 +216,15 @@ const HostVulnScanPanel = ({ isMobile = false }) => {
   const exportCsv = () => {
     const rows = filteredVulns.map((v) => ({ host: result.host, ...v }));
     const columns = [
-      { header: 'Host', field: 'host' },
-      { header: 'Puerto', field: 'port' },
-      { header: 'Servicio', field: 'service' },
-      { header: 'Versión', field: 'version' },
+      { header: t('common.host'), field: 'host' },
+      { header: t('common.port'), field: 'port' },
+      { header: t('common.service'), field: 'service' },
+      { header: t('common.version'), field: 'version' },
       { header: 'CVE', field: 'cve' },
-      { header: 'Severidad', field: 'severity' },
-      { header: 'Score', field: 'score' },
-      { header: 'Origen', field: 'source' },
-      { header: 'Descripción', field: 'description' }
+      { header: t('common.severity'), field: 'severity' },
+      { header: t('common.score'), field: 'score' },
+      { header: t('ping.source'), field: 'source' },
+      { header: t('common.description'), field: 'description' }
     ];
     downloadText(`${baseName()}.csv`, toCsv(rows, columns), 'text/csv;charset=utf-8');
   };
@@ -218,20 +233,20 @@ const HostVulnScanPanel = ({ isMobile = false }) => {
     <ToolQueryBar
       onRun={() => execute()}
       running={run.running}
-      runLabel="Escanear CVEs"
-      runningLabel="Analizando…"
+      runLabel={t('vuln.scanCves')}
+      runningLabel={t('vuln.analyzing')}
       runIcon="ShieldAlert"
     >
-      <ToolField label="Host o IP" grow>
+      <ToolField label={t('common.hostOrIp')} grow>
         <ToolInput
           value={host}
           onChange={(v) => { setHost(v); setHostError(false); }}
-          placeholder="ejemplo.com o 192.168.1.1"
+          placeholder={t('common.exampleHost')}
           error={hostError}
           autoFocus
         />
       </ToolField>
-      <ToolField label="Puertos" width={isMobile ? '100%' : '220px'}>
+      <ToolField label={t('port.ports')} width={isMobile ? '100%' : '220px'}>
         <ToolSelect
           value={options.preset}
           onChange={(id) => {
@@ -246,28 +261,28 @@ const HostVulnScanPanel = ({ isMobile = false }) => {
 
   const advanced = (
     <ToolAdvanced toolId="host-vuln-scan" changed={changed} onReset={reset}>
-      <ToolField label="Puertos a auditar" wide hint="Lista separada por comas; admite rangos (8000-8100)">
+      <ToolField label={t('vuln.portsAudit')} wide hint={t('vuln.portsAuditHint')}>
         <ToolInput
           mono
           value={options.ports}
-          onChange={(v) => setOptions((prev) => ({ ...prev, ports: v, preset: detectPreset(v) }))}
+          onChange={(v) => setOptions((prev) => ({ ...prev, ports: v, preset: detectPreset(v, PORT_PRESETS) }))}
           placeholder={DEFAULT_VULN_PORTS}
         />
       </ToolField>
-      <ToolField label="Timeout por puerto (s)">
+      <ToolField label={t('vuln.timeoutPortS')}>
         <ToolNumber value={options.timeoutSec} onChange={(v) => set('timeoutSec', v)} min={1} max={120} />
       </ToolField>
-      <ToolField label="Concurrencia" hint="Puertos en paralelo (1-100)">
+      <ToolField label={t('net.concurrency')} hint={t('vuln.parallel')}>
         <ToolNumber value={options.concurrency} onChange={(v) => set('concurrency', v)} min={1} max={100} />
       </ToolField>
-      <ToolField label="Severidad mínima" hint="Filtra los CVEs mostrados y exportados">
+      <ToolField label={t('vuln.minSeverity')} hint={t('vuln.minSeverityHint')}>
         <ToolSelect value={options.minSeverity} onChange={(v) => set('minSeverity', v)} options={MIN_SEVERITY_OPTIONS} />
       </ToolField>
       <ToolSwitch
         checked={options.localOnly}
         onChange={(v) => set('localOnly', v)}
-        label="Solo base local"
-        hint="No consulta NVD online (más rápido y sin salida a Internet)"
+        label={t('vuln.localOnly')}
+        hint={t('vuln.localOnlyHint')}
       />
     </ToolAdvanced>
   );
@@ -276,7 +291,7 @@ const HostVulnScanPanel = ({ isMobile = false }) => {
     const summary = result.summary || {};
     const counts = summary.vulnerabilities || {};
     const score = summary.riskScore || 0;
-    const risk = riskLevel(score);
+    const risk = riskLevel(score, t);
     const ports = Array.isArray(result.ports) ? result.ports : [];
     const recommendations = Array.isArray(result.recommendations) ? result.recommendations : [];
     const markerPct = Math.min(100, Math.max(0, score));
@@ -288,20 +303,20 @@ const HostVulnScanPanel = ({ isMobile = false }) => {
           tone={risk.tone}
           title={result.host}
           badges={[
-            { label: `Riesgo ${risk.label.toLowerCase()}`, tone: risk.tone === 'success' ? 'success' : risk.tier >= 2 ? 'danger' : 'warning' },
-            scanInfo ? { label: scanInfo.useOnline ? 'NVD online' : 'Solo base local', tone: 'neutral', icon: scanInfo.useOnline ? 'Globe' : 'Database' } : null
+            { label: t('vuln.risk', { level: risk.label.toLowerCase() }), tone: risk.tone === 'success' ? 'success' : risk.tier >= 2 ? 'danger' : 'warning' },
+            scanInfo ? { label: scanInfo.useOnline ? t('vuln.nvdOnline') : t('vuln.localOnly'), tone: 'neutral', icon: scanInfo.useOnline ? 'Globe' : 'Database' } : null
           ]}
           meta={result.scanTime ? formatDuration(result.scanTime) : null}
         />
 
         <div className={`nt-vuln-risk ${risk.cls}`}>
           <div className="nt-vuln-risk__score">
-            <span className="nt-vuln-risk__caption">Risk score</span>
+            <span className="nt-vuln-risk__caption">{t('vuln.riskScore')}</span>
             <span className="nt-vuln-risk__value">{score}</span>
             <span className="nt-vuln-risk__max">/ 100</span>
           </div>
           <div className="nt-vuln-risk__body">
-            <div className="nt-vuln-risk__label">Nivel de riesgo: <strong>{risk.label}</strong></div>
+            <div className="nt-vuln-risk__label">{t('vuln.riskLevel')} <strong>{risk.label}</strong></div>
             <div className="nt-vuln-scale-wrap">
               <div className="nt-vuln-scale">
                 {RISK_SEGMENTS.map((seg, i) => {
@@ -323,10 +338,10 @@ const HostVulnScanPanel = ({ isMobile = false }) => {
 
         <div className="nt-vuln-sevgrid">
           {[
-            { key: 'critical', label: 'Críticas', cls: 'nt-vuln-sev--critical' },
-            { key: 'high', label: 'Altas', cls: 'nt-vuln-sev--high' },
-            { key: 'medium', label: 'Medias', cls: 'nt-vuln-sev--medium' },
-            { key: 'low', label: 'Bajas', cls: 'nt-vuln-sev--low' }
+            { key: 'critical', label: t('vuln.criticals'), cls: 'nt-vuln-sev--critical' },
+            { key: 'high', label: t('web.highs'), cls: 'nt-vuln-sev--high' },
+            { key: 'medium', label: t('web.mediums'), cls: 'nt-vuln-sev--medium' },
+            { key: 'low', label: t('web.lows'), cls: 'nt-vuln-sev--low' }
           ].map((s) => {
             const n = counts[s.key] || 0;
             return (
@@ -340,15 +355,15 @@ const HostVulnScanPanel = ({ isMobile = false }) => {
 
         <ToolStatGrid
           items={[
-            { label: 'Puertos abiertos', value: `${summary.openPorts || 0}${summary.totalPorts ? ` / ${summary.totalPorts}` : ''}`, tone: 'accent' },
-            { label: 'Servicios con versión', value: summary.servicesDetected || 0 },
-            { label: 'CVEs detectados', value: allVulns.length, tone: allVulns.length > 0 ? 'danger' : 'success' },
-            { label: 'Duración', value: result.scanTime ? formatDuration(result.scanTime) : '—' }
+            { label: t('vuln.openPorts'), value: `${summary.openPorts || 0}${summary.totalPorts ? ` / ${summary.totalPorts}` : ''}`, tone: 'accent' },
+            { label: t('vuln.versioned'), value: summary.servicesDetected || 0 },
+            { label: t('vuln.cvesFound'), value: allVulns.length, tone: allVulns.length > 0 ? 'danger' : 'success' },
+            { label: t('common.duration'), value: result.scanTime ? formatDuration(result.scanTime) : '—' }
           ]}
         />
 
         {recommendations.length > 0 ? (
-          <ToolSection title="Recomendaciones prioritarias">
+          <ToolSection title={t('vuln.priorityRecs')}>
             <div className="nt-vuln-recs">
               {recommendations.map((rec, idx) => (
                 <div key={idx} className={`nt-vuln-rec ${REC_CLASS[rec.priority] || 'nt-vuln-sev--low'}`}>
@@ -361,35 +376,34 @@ const HostVulnScanPanel = ({ isMobile = false }) => {
         ) : null}
 
         <ToolSection
-          title={`Servicios detectados (${ports.length})`}
+          title={t('vuln.services', { count: ports.length })}
           actions={(
             <>
               <ToolSegmented
-                items={[{ id: 'ports', label: 'Por puerto' }, { id: 'table', label: 'Tabla de CVEs' }]}
+                items={[{ id: 'ports', label: t('vuln.byPort') }, { id: 'table', label: t('vuln.cveTable') }]}
                 value={view}
                 onChange={setView}
               />
-              <Button size="sm" variant="ghost" icon="FileJson" title="Exportar CVEs (JSON)" onClick={exportJson}>JSON</Button>
-              <Button size="sm" variant="ghost" icon="Download" title="Exportar CVEs (CSV)" onClick={exportCsv} disabled={filteredVulns.length === 0}>CSV</Button>
+              <Button size="sm" variant="ghost" icon="FileJson" title={t('vuln.exportJson')} onClick={exportJson}>JSON</Button>
+              <Button size="sm" variant="ghost" icon="Download" title={t('vuln.exportCsv')} onClick={exportCsv} disabled={filteredVulns.length === 0}>CSV</Button>
             </>
           )}
         >
           {options.minSeverity !== 'ALL' && hiddenCount > 0 ? (
             <ToolAlert tone="info">
-              {hiddenCount} CVE{hiddenCount > 1 ? 's' : ''} oculto{hiddenCount > 1 ? 's' : ''} por el filtro de severidad mínima
-              ({MIN_SEVERITY_OPTIONS.find((o) => o.value === options.minSeverity)?.label.toLowerCase()}).
+              {t('vuln.hidden', { count: hiddenCount, s: hiddenCount > 1 ? 's' : '', filter: MIN_SEVERITY_OPTIONS.find((o) => o.value === options.minSeverity)?.label.toLowerCase() })}
             </ToolAlert>
           ) : null}
 
           {ports.length === 0 ? (
-            <ToolEmpty icon="ShieldCheck" title="Sin puertos abiertos" description="No se detectaron servicios expuestos en los puertos auditados." />
+            <ToolEmpty icon="ShieldCheck" title={t('vuln.noOpen')} description={t('vuln.noOpenDesc')} />
           ) : view === 'table' ? (
             <ToolTable
               value={filteredVulns}
               columns={tableColumns}
               pageSize={25}
               filter
-              emptyText="Sin CVEs que cumplan el filtro."
+              emptyText={t('vuln.noCvesFilter')}
             />
           ) : (
             <div>
@@ -411,7 +425,7 @@ const HostVulnScanPanel = ({ isMobile = false }) => {
                     <div className="nt-vuln-port__body">
                       {port.banner ? (
                         <pre className="nt-vuln-banner">
-                          <strong>Banner: </strong>
+                          <strong>{t('vuln.banner')} </strong>
                           {port.banner.length > 150 ? `${port.banner.substring(0, 150)}…` : port.banner}
                         </pre>
                       ) : null}
@@ -420,7 +434,7 @@ const HostVulnScanPanel = ({ isMobile = false }) => {
                           <div className="nt-vuln-item__head">
                             <SeverityPill severity={vuln.severity} />
                             <strong className="nt-vuln-cve">{vuln.cve}</strong>
-                            {vuln.score ? <span className="nt-vuln-score">Score: {vuln.score}</span> : null}
+                            {vuln.score ? <span className="nt-vuln-score">{t('common.score')}: {vuln.score}</span> : null}
                             <span className="nt-vuln-spacer"><ToolBadge>{vuln.source}</ToolBadge></span>
                           </div>
                           <div className="nt-vuln-item__desc">{vuln.description}</div>
@@ -429,8 +443,8 @@ const HostVulnScanPanel = ({ isMobile = false }) => {
                         <div className="nt-vuln-ok">
                           <Icon name="CircleCheck" size={14} />
                           {(port.vulnerabilities || []).length > 0
-                            ? 'Los CVEs de este servicio quedan por debajo de la severidad mínima.'
-                            : 'Sin vulnerabilidades conocidas detectadas'}
+                            ? t('vuln.belowMin')
+                            : t('vuln.noKnown')}
                         </div>
                       )}
                     </div>
@@ -453,7 +467,7 @@ const HostVulnScanPanel = ({ isMobile = false }) => {
         setHost(entry.params.host || entry.target);
         if (entry.params.ports) {
           const ports = normalizePorts(entry.params.ports);
-          setOptions((prev) => ({ ...prev, ports, preset: detectPreset(ports) }));
+          setOptions((prev) => ({ ...prev, ports, preset: detectPreset(ports, PORT_PRESETS) }));
         }
         if (entry.params.useOnline != null) set('localOnly', !entry.params.useOnline);
         setScanInfo({ useOnline: entry.params.useOnline !== false, ports: entry.params.ports });
@@ -470,8 +484,8 @@ const HostVulnScanPanel = ({ isMobile = false }) => {
       {!result && !run.running && run.status !== 'error' ? (
         <ToolEmpty
           icon="ShieldAlert"
-          title="Audita servicios y CVEs conocidos"
-          description="Introduce un host o IP: se escanean los puertos, se obtienen banners y versiones y se buscan vulnerabilidades conocidas. En opciones avanzadas puedes ajustar puertos, timeout, concurrencia y la severidad mínima."
+          title={t('vuln.emptyTitle')}
+          description={t('vuln.emptyDesc')}
         />
       ) : null}
       {result ? renderResult() : null}

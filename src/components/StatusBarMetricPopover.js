@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { translate } from '../i18n/translate';
 
 // ─── Mini SVG area chart ────────────────────────────────────────────────────
 
@@ -16,7 +17,7 @@ const MiniAreaChart = ({ data, width = 220, height = 52, color = '#00ffe7', maxV
     if (!dataP || dataP.length < 2) {
         return (
             <svg width={width} height={height} style={{ display: 'block' }}>
-                <text x={width / 2} y={height / 2 + 4} textAnchor="middle" fill="color-mix(in srgb, var(--ui-dialog-text) 25%, transparent)" fontSize="10">sin datos</text>
+                <text x={width / 2} y={height / 2 + 4} textAnchor="middle" fill="color-mix(in srgb, var(--ui-dialog-text) 25%, transparent)" fontSize="10">{translate('home.telemetry.noData')}</text>
             </svg>
         );
     }
@@ -216,11 +217,11 @@ export const MemPanel = ({ stats, sessionHistory, anchorRect, onClose, onStay })
                 {fmtBytes(usedBytes)}<span className="sbpop-unit"> / {fmtBytes(totalBytes)}</span>
             </div>
             <div className="sbpop-row">
-                <span className="sbpop-key">Usada</span>
+                <span className="sbpop-key">{translate('home.telemetry.used')}</span>
                 <span className="sbpop-val" style={{ color: memColor }}>{usedPct}%</span>
             </div>
             <div className="sbpop-row">
-                <span className="sbpop-key">Libre</span>
+                <span className="sbpop-key">{translate('home.telemetry.freeShort')}</span>
                 <span className="sbpop-val" style={{ color: '#5effa0' }}>{fmtBytes(freeBytes)} ({freePct}%)</span>
             </div>
             {/* Progress bar */}
@@ -290,7 +291,7 @@ export const GpuPanel = ({ gpuStats, sessionHistory, anchorRect, onClose, onStay
                 </>
             )}
             {vramSeries.length > 0 && (
-                <div className="sbpop-chart-caption">Histórico VRAM (sesión)</div>
+                <div className="sbpop-chart-caption">{translate('home.telemetry.vramHistory')}</div>
             )}
             {vramSeries.length > 0 && (
                 <MiniAreaChart
@@ -302,7 +303,7 @@ export const GpuPanel = ({ gpuStats, sessionHistory, anchorRect, onClose, onStay
                 />
             )}
             {hasTempLine && (
-                <div className="sbpop-chart-caption">Temperatura (°C)</div>
+                <div className="sbpop-chart-caption">{translate('home.telemetry.tempC')}</div>
             )}
             {hasTempLine && (
                 <MiniAreaChart
@@ -315,7 +316,7 @@ export const GpuPanel = ({ gpuStats, sessionHistory, anchorRect, onClose, onStay
             )}
             {typeof temp === 'number' && (
                 <div className="sbpop-row" style={{ marginTop: 4 }}>
-                    <span className="sbpop-key">Actual</span>
+                    <span className="sbpop-key">{translate('home.telemetry.current')}</span>
                     <span className="sbpop-val" style={{ color: '#5effa0' }}>{temp}°C</span>
                 </div>
             )}
@@ -344,7 +345,7 @@ export const NetPanel = ({ stats, sessionHistory, anchorRect, onClose, onStay })
     return (
         <MetricPopover anchorRect={anchorRect} onMouseEnter={onStay} onMouseLeave={onClose}>
             <div className="sbpop-header">
-                <span className="sbpop-label" style={{ color: rxColorHex }}>RED</span>
+                <span className="sbpop-label" style={{ color: rxColorHex }}>{translate('home.telemetry.net')}</span>
             </div>
             <div className="sbpop-row" style={{ marginTop: '4px' }}>
                 <span className="sbpop-key">▼ RX</span>
@@ -357,17 +358,17 @@ export const NetPanel = ({ stats, sessionHistory, anchorRect, onClose, onStay })
             {hasHistory && (
                 <>
                     <div className="sbpop-row sbpop-dim">
-                        <span className="sbpop-key">Pico RX</span>
+                        <span className="sbpop-key">{translate('home.telemetry.peakRx')}</span>
                         <span className="sbpop-val">{fmtSpeed(peakRx)}</span>
                     </div>
                     <div className="sbpop-row sbpop-dim">
-                        <span className="sbpop-key">Pico TX</span>
+                        <span className="sbpop-key">{translate('home.telemetry.peakTx')}</span>
                         <span className="sbpop-val">{fmtSpeed(peakTx)}</span>
                     </div>
                 </>
             )}
             {hasHistory && (
-                <div className="sbpop-chart-caption">RX / TX (sesión)</div>
+                <div className="sbpop-chart-caption">{translate('home.telemetry.rxTxSession')}</div>
             )}
             {hasHistory && (
                 <MiniAreaChart
@@ -381,7 +382,7 @@ export const NetPanel = ({ stats, sessionHistory, anchorRect, onClose, onStay })
                 />
             )}
             {hasHistory && totalData.some((v) => v > 0) && (
-                <div className="sbpop-chart-caption">Ancho de banda total (RX+TX)</div>
+                <div className="sbpop-chart-caption">{translate('home.telemetry.bandwidthTotal')}</div>
             )}
             {hasHistory && totalData.some((v) => v > 0) && (
                 <MiniAreaChart
@@ -449,7 +450,7 @@ export const HostNetworkPanel = ({ stats, sessionHistory, anchorRect, onClose, o
             {interfaceRows.length === 0 && (
                 <div className="sbpop-row sbpop-dim">
                     <span className="sbpop-key">Interfaces</span>
-                    <span className="sbpop-val">Sin datos</span>
+                    <span className="sbpop-val">{translate('home.telemetry.noDataTitle')}</span>
                 </div>
             )}
             {interfaceRows.map((row) => (
@@ -528,7 +529,7 @@ export const HostNetworkPanel = ({ stats, sessionHistory, anchorRect, onClose, o
 
 export const HostPanel = ({ stats, anchorRect, onClose, onStay }) => {
     const hostColor = '#7ab8ff';
-    const hostname = stats?.hostname || 'Unknown';
+    const hostname = stats?.hostname || translate('home.telemetry.unknown');
     const distro = stats?.distro || 'linux';
     const versionId = stats?.versionId || '';
     const kernel = stats?.kernel || '';
@@ -552,7 +553,7 @@ export const HostPanel = ({ stats, anchorRect, onClose, onStay }) => {
                 <span className="sbpop-val">{hostname}</span>
             </div>
             <div className="sbpop-row">
-                <span className="sbpop-key">Sistema</span>
+                <span className="sbpop-key">{translate('home.telemetry.system')}</span>
                 <span className="sbpop-val">{osLabel}</span>
             </div>
             <div className="sbpop-row">
@@ -561,12 +562,12 @@ export const HostPanel = ({ stats, anchorRect, onClose, onStay }) => {
             </div>
             {platform && (
                 <div className="sbpop-row sbpop-dim">
-                    <span className="sbpop-key">Plataforma</span>
+                    <span className="sbpop-key">{translate('home.telemetry.platform')}</span>
                     <span className="sbpop-val">{platform}</span>
                 </div>
             )}
             <div className="sbpop-row sbpop-dim">
-                <span className="sbpop-key">Arquitectura</span>
+                <span className="sbpop-key">{translate('home.telemetry.architecture')}</span>
                 <span className="sbpop-val">{archLabel}</span>
             </div>
         </MetricPopover>
@@ -589,8 +590,8 @@ export const DiskPanel = ({ disk, anchorRect, onClose, onStay }) => {
     return (
         <MetricPopover anchorRect={anchorRect} onMouseEnter={onStay} onMouseLeave={onClose}>
             <div className="sbpop-header">
-                <span className="sbpop-label" style={{ color: diskColor }}>DISCO</span>
-                {disk.isNetwork && <span className="sbpop-badge">RED</span>}
+                <span className="sbpop-label" style={{ color: diskColor }}>{translate('home.telemetry.disk')}</span>
+                {disk.isNetwork && <span className="sbpop-badge">{translate('home.telemetry.netBadge')}</span>}
             </div>
             <div className="sbpop-bigval" style={{ color: diskColor, fontSize: '13px', letterSpacing: '0.5px' }}>
                 {label}
@@ -602,14 +603,14 @@ export const DiskPanel = ({ disk, anchorRect, onClose, onStay }) => {
                 </div>
             )}
             <div className="sbpop-row">
-                <span className="sbpop-key">Uso</span>
+                <span className="sbpop-key">{translate('home.telemetry.usageShort')}</span>
                 <span className="sbpop-val" style={{ color: pct > 90 ? '#ff4d6d' : pct > 70 ? '#ffd580' : '#5effa0' }}>
                     {pct}%
                 </span>
             </div>
             {usedGb !== null && (
                 <div className="sbpop-row">
-                    <span className="sbpop-key">Usado</span>
+                    <span className="sbpop-key">{translate('home.telemetry.usedShort')}</span>
                     <span className="sbpop-val">{usedGb.toFixed(1)} GB</span>
                 </div>
             )}
@@ -621,7 +622,7 @@ export const DiskPanel = ({ disk, anchorRect, onClose, onStay }) => {
             )}
             {freeGb !== null && (
                 <div className="sbpop-row">
-                    <span className="sbpop-key">Libre</span>
+                    <span className="sbpop-key">{translate('home.telemetry.freeShort')}</span>
                     <span className="sbpop-val" style={{ color: '#5effa0' }}>{freeGb.toFixed(1)} GB</span>
                 </div>
             )}
@@ -691,11 +692,11 @@ export const DiskPhysicalPanel = ({ group, anchorRect, onClose, onStay }) => {
     return (
         <MetricPopover anchorRect={anchorRect} onMouseEnter={onStay} onMouseLeave={onClose}>
             <div className="sbpop-header">
-                <span className="sbpop-label" style={{ color: diskColor }}>DISCO</span>
+                <span className="sbpop-label" style={{ color: diskColor }}>{translate('home.telemetry.disk')}</span>
                 <span className="sbpop-sublabel">{group.key}</span>
             </div>
             <div className="sbpop-row">
-                <span className="sbpop-key">Uso medio</span>
+                <span className="sbpop-key">{translate('home.telemetry.avgUsage')}</span>
                 <span className="sbpop-val" style={{ color: group.avgUse > 90 ? '#ff4d6d' : group.avgUse > 70 ? '#ffd580' : '#5effa0' }}>
                     {group.avgUse}%
                 </span>
@@ -714,7 +715,7 @@ export const DiskPhysicalPanel = ({ group, anchorRect, onClose, onStay }) => {
     );
 };
 
-export const DiskSummaryPanel = ({ disks, title = 'DISCOS', anchorRect, onClose, onStay }) => {
+export const DiskSummaryPanel = ({ disks, title = translate('home.telemetry.disks'), anchorRect, onClose, onStay }) => {
     const diskColor = '#ffd580';
     const groups = buildDiskGroups(disks);
 
@@ -722,11 +723,11 @@ export const DiskSummaryPanel = ({ disks, title = 'DISCOS', anchorRect, onClose,
         <MetricPopover anchorRect={anchorRect} onMouseEnter={onStay} onMouseLeave={onClose}>
             <div className="sbpop-header">
                 <span className="sbpop-label" style={{ color: diskColor }}>{title}</span>
-                <span className="sbpop-sublabel">{groups.length} fisicos</span>
+                <span className="sbpop-sublabel">{translate('home.telemetry.physicalCount', { count: groups.length })}</span>
             </div>
             {groups.length === 0 && (
                 <div className="sbpop-row sbpop-dim">
-                    <span className="sbpop-key">Sin datos de disco</span>
+                    <span className="sbpop-key">{translate('home.telemetry.noDiskData')}</span>
                     <span className="sbpop-val">--</span>
                 </div>
             )}
@@ -735,7 +736,7 @@ export const DiskSummaryPanel = ({ disks, title = 'DISCOS', anchorRect, onClose,
                     <div className="sbpop-row sbpop-diskgroup-header">
                         <span className="sbpop-key">
                             {group.key}
-                            {group.isNetwork ? ' (RED)' : ''}
+                            {group.isNetwork ? ` (${translate('home.telemetry.netBadge')})` : ''}
                         </span>
                         <span className="sbpop-val" style={{ color: group.avgUse > 90 ? '#ff4d6d' : group.avgUse > 70 ? '#ffd580' : '#5effa0' }}>
                             {group.avgUse}%
@@ -768,20 +769,20 @@ export const DiskSummaryPanel = ({ disks, title = 'DISCOS', anchorRect, onClose,
                                         {(usedGb !== null && totalGb !== null) ? (
                                             <>
                                                 <div className="sbpop-row">
-                                                    <span className="sbpop-key">Uso</span>
+                                                    <span className="sbpop-key">{translate('home.telemetry.usageShort')}</span>
                                                     <span className="sbpop-val">{usedGb.toFixed(1)} GB / {totalGb.toFixed(1)} GB</span>
                                                 </div>
                                                 {freeGb !== null && (
                                                     <div className="sbpop-row sbpop-dim">
-                                                        <span className="sbpop-key">Libre</span>
+                                                        <span className="sbpop-key">{translate('home.telemetry.freeShort')}</span>
                                                         <span className="sbpop-val" style={{ color: '#5effa0' }}>{freeGb.toFixed(1)} GB</span>
                                                     </div>
                                                 )}
                                             </>
                                         ) : (
                                             <div className="sbpop-row sbpop-dim">
-                                                <span className="sbpop-key">Capacidad</span>
-                                                <span className="sbpop-val">No disponible</span>
+                                                <span className="sbpop-key">{translate('home.telemetry.capacity')}</span>
+                                                <span className="sbpop-val">{translate('home.telemetry.unavailable')}</span>
                                             </div>
                                         )}
                                         <div className="sbpop-bar-track" style={{ marginTop: '4px' }}>

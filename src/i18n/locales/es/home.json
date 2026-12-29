@@ -1,0 +1,879 @@
+{
+  "sidebar": {
+    "smartFolder": "Carpeta inteligente",
+    "openGroup": "Abrir todo el grupo",
+    "connect": "Conectar",
+    "openNewTab": "Abrir nueva pestaña",
+    "openSftp": "Abrir SFTP",
+    "copyHost": "Copiar host",
+    "copyHostTitle": "Copiar host ({host})",
+    "copied": "Copiado",
+    "copiedDetail": "{host} copiado al portapapeles",
+    "removeFavorite": "Quitar de favoritos",
+    "refreshWallix": "Refrescar conexiones desde Wallix",
+    "newNote": "Nueva nota",
+    "newNotebook": "Nueva libreta",
+    "newFolder": "Nueva carpeta",
+    "addToLibrary": "Añadir a la biblioteca",
+    "newSecret": "Nuevo secreto",
+    "encryptedConnections": "Conexiones cifradas",
+    "encryptedConnectionsDetail": "El árbol está cifrado. Desbloquea en Home para verlo.",
+    "encryptedPasswords": "Contraseñas cifradas",
+    "encryptedPasswordsDetail": "El vault de secretos está cifrado. Desbloquea en Home.",
+    "encryptedNotes": "Notas cifradas",
+    "encryptedNotesDetail": "Las notas están cifradas. Desbloquea en Home.",
+    "noMatches": "Sin coincidencias",
+    "noMatchesDetail": "No hay elementos que coincidan con «{query}».",
+    "noFavorites": "Sin favoritos todavía",
+    "noConnections": "Sin conexiones guardadas",
+    "noConnectionsDetail": "Añade tu primer servidor SSH, RDP, VNC o SFTP, o crea una carpeta para organizarlos.",
+    "newConnection": "Nueva conexión",
+    "favorites": "Favoritos",
+    "connections": "Conexiones",
+    "activeOfTotal": "{active} activas de {total} conexiones",
+    "connectionCount": "{count} conexiones",
+    "mainSections": "Secciones principales",
+    "appearanceOf": "Apariencia de {section}",
+    "appearanceSection": "la sección",
+    "trash": "Papelera ({count})",
+    "openTrash": "Abrir papelera ({count} elementos)",
+    "tunnelActive": "Túnel activo",
+    "sessionOpen": "Sesión abierta",
+    "secrets": "Secretos",
+    "library": "Biblioteca",
+    "tools": "Herramientas",
+    "settings": "Ajustes"
+  },
+  "titleBar": {
+    "showSidebar": "Mostrar barra lateral principal",
+    "hideSidebar": "Ocultar barra lateral principal",
+    "search": "Buscar conexiones y comandos (Ctrl+P)",
+    "passwordMode": "Modo contraseña: la entrada no se reenvía ni se graba",
+    "customizeLayout": "Personalizar diseño (Layout)",
+    "expandSidebar": "Expandir barra lateral",
+    "collapseSidebar": "Replegar barra lateral (IconRail)",
+    "showTabBar": "Mostrar barra de pestañas",
+    "hideTabBar": "Ocultar barra de pestañas",
+    "views": "Vistas",
+    "styles": "Estilos",
+    "presets": "Presets",
+    "visibility": "Visibilidad",
+    "mainSidebar": "Barra lateral principal",
+    "iconOnlySidebar": "Barra lateral solo iconos",
+    "tabBar": "Barra de pestañas",
+    "terminalFrameHeader": "Cabecera de marco de terminal",
+    "statusBar": "Barra de estado",
+    "titleBar": "Barra de título",
+    "minimalMode": "Modo minimalista",
+    "themeAndTabs": "Tema y diseño de pestañas",
+    "minimize": "Minimizar",
+    "maximize": "Maximizar",
+    "restore": "Restaurar",
+    "close": "Cerrar",
+    "noChanges": "Sin cambios",
+    "noChangesDetail": "No se han detectado cambios en el archivo vinculado."
+  },
+  "appearance": {
+    "back": "Volver",
+    "search": "Buscar…",
+    "clearSearch": "Limpiar búsqueda",
+    "group": "Grupo",
+    "useGeneralTheme": "Usar tema general",
+    "section": "Sección",
+    "view": "Vista",
+    "textColor": "Color del texto",
+    "auto": "Auto",
+    "resetColor": "Restablecer color",
+    "treeAppearance": "Apariencia del árbol",
+    "treeTheme": "Tema del árbol",
+    "treeIcons": "Iconos del árbol",
+    "barIcons": "Iconos de barra",
+    "all": "Todos",
+    "noResults": "Sin resultados",
+    "sidebar": "Sidebar",
+    "general": "General",
+    "style": "Estilo",
+    "barGlobal": "Barra (global)",
+    "color": "Color",
+    "typography": "Tipografía de la interfaz"
+  },
+  "options": {
+    "appearance": "Apariencia",
+    "panels": "Paneles",
+    "layout": "Layout",
+    "opacity": "Opacidad",
+    "blur": "Blur",
+    "veil": "Velo",
+    "localTerminalTheme": "Tema terminal local",
+    "themeLinuxWsl": "Tema (Linux/WSL)",
+    "frameStyle": "Estilo de marco (paneles)",
+    "homePanelsOnly": "Solo paneles de la Home",
+    "tabs": "Pestañas",
+    "localTerminalStatusBar": "Status bar terminal local",
+    "hidePanelHeader": "Ocultar barra superior en paneles",
+    "titleBar": "Barra de título",
+    "tabBar": "Barra de pestañas",
+    "absoluteMinimal": "Modo Minimalista Absoluto",
+    "searchAndActions": "Buscador y Acciones",
+    "integratedTerminal": "Terminal Integrado",
+    "magneticSnap": "Alineación Magnética (Snap)",
+    "levelRow": "Nivelar Fila",
+    "levelRowTitle": "Alinear al mismo nivel Y, misma altura y distribuir uniformemente los módulos de la fila inferior",
+    "autoFit": "Auto-Ajustar",
+    "autoFitTitle": "Ajustar y reorganizar inteligentemente todos los paneles activos",
+    "officialPresets": "Presets Oficiales",
+    "launcherTitle": "Launcher: buscador, favoritos y terminal",
+    "dashboardTitle": "Dashboard Pro: Terminal ancho arriba y fila con 4 widgets nivelados abajo",
+    "twoColumns": "2 Columnas",
+    "twoColumnsTitle": "Diseño dividido: Terminal a la izquierda y Recientes a la derecha",
+    "terminalMax": "Terminal Max",
+    "terminalMaxTitle": "Maximizar terminal en la pantalla de inicio",
+    "myPresets": "Mis Presets",
+    "presetNamePlaceholder": "Nombre de mi preset...",
+    "saveLayoutTitle": "Guardar distribución actual de paneles",
+    "save": "Guardar",
+    "load": "Cargar",
+    "applyPreset": "Aplicar preset",
+    "deletePreset": "Eliminar preset",
+    "resetPositions": "Restablecer Posiciones",
+    "resetPositionsTitle": "Restablecer posición y tamaño de todos los paneles a sus valores por defecto",
+    "hidePanel": "Ocultar panel",
+    "showPanel": "Mostrar panel"
+  },
+  "panel": {
+    "restore": "Restaurar",
+    "restoreSize": "Restaurar tamaño",
+    "minimize": "Minimizar",
+    "maximize": "Maximizar",
+    "close": "Cerrar",
+    "closeHide": "Cerrar / Ocultar panel",
+    "minimizePanel": "Minimizar panel",
+    "minimizeHud": "Minimizar HUD",
+    "closeHud": "Cerrar HUD",
+    "offClose": "OFF / Cerrar"
+  },
+  "history": {
+    "close": "Cerrar",
+    "minimize": "Minimizar",
+    "maximize": "Maximizar",
+    "restoreSize": "Restaurar tamaño",
+    "closeFavorites": "Cerrar favoritos",
+    "closeRecents": "Cerrar recientes",
+    "minimizeTerminal": "Minimizar Terminal",
+    "maximizeTerminal": "Maximizar Terminal",
+    "splitRecents": "Recientes — split con terminal",
+    "homeOptions": "Opciones de Home y Presets",
+    "switchTerminal": "Cambiar terminal integrado",
+    "connectionsCount": "{count} conexiones",
+    "pathFavorites": "favoritos",
+    "pathRecents": "recientes",
+    "pathSecrets": "secretos",
+    "pathMasterKey": "clave maestra",
+    "pathUnlock": "desbloquear",
+    "pathNews": "novedades",
+    "pathLive": "vivas",
+    "pathQuick": "rapidas",
+    "pathTime": "hora",
+    "pathActions": "acciones",
+    "otherTerminals": "Otros",
+    "classic": "Clásicos",
+    "futuristic": "Futuristas",
+    "modern": "Modernos",
+    "animated": "Animados",
+    "nature": "Naturaleza"
+  },
+  "search": {
+    "placeholder": "Buscar hosts, IPs, protocolos o secretos...",
+    "placeholderNarrow": "Buscar conexiones...",
+    "placeholderVeryNarrow": "Buscar...",
+    "clear": "Limpiar búsqueda (Esc)",
+    "restoreLocalTerminal": "Restaurar terminal local",
+    "minimizeLocalTerminal": "Minimizar terminal local",
+    "showRecents": "Mostrar recientes en este panel",
+    "showFavorites": "Mostrar favoritos en este panel",
+    "recents": "Recientes",
+    "favorites": "Favoritos",
+    "recentsShort": "Rec",
+    "favoritesShort": "Fav",
+    "filterProtocol": "Filtrar por protocolo",
+    "resetFilter": "Restablecer filtro",
+    "noMatches": "// NO SE ENCONTRARON COINCIDENCIAS GUARDADAS",
+    "directSsh": "Conectar SSH directo a",
+    "recentHistory": "HISTORIAL RECIENTE",
+    "noRecentSessions": "// NO SE REGISTRARON SESIONES RECIENTES",
+    "favoriteAccess": "ACCESOS FAVORITOS",
+    "noFavorites": "// NO HAY CONEXIONES MARCADAS COMO FAVORITAS",
+    "savedConnections": "CONEXIONES GUARDADAS",
+    "removeFilter": "Quitar filtro",
+    "noTypeMatches": "// NO SE ENCONTRARON CONEXIONES DEL TIPO {type}",
+    "standby": "STANDBY // BUSCADOR DIRECTO",
+    "navigate": "Navegar",
+    "connect": "Conectar",
+    "clearShort": "Limpiar",
+    "filterRecents": "Filtrar recientes",
+    "filterFavorites": "Filtrar favoritos",
+    "closeFilters": "Cerrar panel de filtros",
+    "noSessions": "// NO SE REGISTRARON SESIONES",
+    "pinToActions": "Pinear en Acciones",
+    "removeFavorite": "Quitar de Favoritos",
+    "markFavorite": "Marcar como Favorito",
+    "allProtocols": "TODOS",
+    "secrets": "SECRETOS",
+    "notes": "NOTAS",
+    "tunnel": "TÚNEL",
+    "recentSessionsTitle": "SESIONES RECIENTES // {count}",
+    "favoritesTitle": "FAVORITOS // {count}",
+    "matchesTitle": "COINCIDENCIAS // {count}",
+    "realtimeQuery": "CONSULTA EN VIVO: \"{query}\"",
+    "filterTitle": "FILTRO // {type} ({count})",
+    "standbyShort": "STANDBY"
+  },
+  "split": {
+    "recents": "Recientes",
+    "favorites": "Favoritos",
+    "close": "Cerrar split",
+    "resize": "Arrastrar para redimensionar",
+    "closeFilters": "Cerrar panel de filtros",
+    "filterProtocol": "Filtrar por protocolo",
+    "clearRecents": "Limpiar panel de recientes",
+    "clearRecentsHeader": "Limpiar recientes",
+    "clearRecentsMessage": "¿Deseas limpiar el historial de conexiones recientes?",
+    "clear": "Limpiar",
+    "cancel": "Cancelar",
+    "emptyFavorites": "No hay favoritos",
+    "emptyRecents": "No hay recientes"
+  },
+  "dialogs": {
+    "configureFilters": "Configurar Filtros",
+    "configureFiltersHint": "Activa o desactiva los filtros que deseas ver en la barra:",
+    "protocol": "Protocolo",
+    "group": "Grupo",
+    "alwaysVisible": "Este filtro siempre está visible",
+    "hide": "Ocultar",
+    "show": "Mostrar",
+    "done": "Listo",
+    "restore": "Restaurar",
+    "createGroup": "Crear Grupo",
+    "groupName": "Nombre del grupo",
+    "groupNamePlaceholder": "Ej: Producción, Desarrollo...",
+    "color": "Color",
+    "create": "Crear",
+    "cancel": "Cancelar",
+    "groupOptions": "Opciones de \"{name}\"",
+    "deleteGroup": "Eliminar grupo",
+    "editFavorite": "Editar favorito",
+    "addFavorite": "Agregar a favoritos",
+    "selectGroupsFor": "Selecciona los grupos para",
+    "noCustomGroups": "No hay grupos personalizados.",
+    "save": "Guardar",
+    "add": "Agregar",
+    "removeFav": "Quitar fav",
+    "noGroups": "Sin grupos",
+    "favoriteGroups": "Grupos de Favoritos",
+    "assignToGroups": "Asignar",
+    "assignToGroupsSuffix": "a grupos:",
+    "noCustomGroupsCreated": "No hay grupos personalizados creados.",
+    "saveChanges": "Guardar Cambios",
+    "confirmDeleteGroup": "¿Estás seguro de que deseas eliminar este grupo?",
+    "confirm": "Confirmar",
+    "accept": "Aceptar",
+    "favorites": "Favoritos",
+    "connected": "Conectados",
+    "recents": "Recientes"
+  },
+  "overlays": {
+    "themeLinuxWsl": "Tema (Linux/WSL)",
+    "advancedSettings": "Ajustes avanzados...",
+    "uiThemes": "Temas de Interfaz",
+    "fullThemeManagement": "Gestión completa de temas...",
+    "detectingShell": "Detectando shell...",
+    "noTerminals": "No se detectaron terminales"
+  },
+  "widgets": {
+    "search": {
+      "title": "Buscador"
+    },
+    "terminal": {
+      "title": "Terminal"
+    },
+    "favorites": {
+      "title": "Favoritos"
+    },
+    "recents": {
+      "title": "Recientes"
+    },
+    "sessions": {
+      "title": "Sesiones vivas"
+    },
+    "vault": {
+      "title": "Vault"
+    },
+    "masterKey": {
+      "title": "Clave maestra"
+    },
+    "unlock": {
+      "title": "Desbloquear"
+    },
+    "notes": {
+      "title": "Notas rapidas"
+    },
+    "groups": {
+      "title": "Grupos workspace"
+    },
+    "sysmon": {
+      "title": "Hardware"
+    },
+    "clock": {
+      "title": "Reloj"
+    },
+    "filters": {
+      "title": "Filtros"
+    },
+    "quickbar": {
+      "title": "Acciones"
+    },
+    "releaseNotes": {
+      "title": "Novedades"
+    },
+    "recordings": {
+      "title": "Grabaciones"
+    },
+    "groupsLabels": {
+      "conexiones": "Conexiones",
+      "workspace": "Workspace",
+      "extra": "Extra",
+      "otros": "Otros"
+    },
+    "secretFallback": "Secreto",
+    "noSecureStore": "No hay almacén seguro disponible.",
+    "sessionsEmpty": "No hay sesiones abiertas.",
+    "goToTab": "Ir a la pestaña",
+    "go": "Ir",
+    "stopAndClose": "Parar y cerrar sesión",
+    "close": "Cerrar",
+    "notesEmpty": "No hay notas rápidas.",
+    "openNotes": "Abrir notas",
+    "noteFallback": "Nota",
+    "masterKeySummary": "Clave maestra",
+    "masterKeyDetail": "Crea la clave maestra en Home para usar el vault.",
+    "createMasterKey": "Crea la clave maestra para cifrar tus secretos.",
+    "noRecentSecrets": "No hay secretos recientes.",
+    "setupKey": "Configurar clave",
+    "openVault": "Abrir Vault",
+    "groupsEmpty": "Crea un grupo de favoritos para abrir un workspace de una vez.",
+    "hostsCount": "{count} hosts",
+    "connectAll": "Conectar todos"
+  },
+  "recordings": {
+    "fallback": "Grabación",
+    "now": "ahora",
+    "minutesAgo": "hace {count} min",
+    "hoursAgo": "hace {count} h",
+    "daysAgo": "hace {count} d",
+    "auditTitle": "Auditoría global",
+    "noneTitle": "Sin grabaciones",
+    "noneDetail": "No hay grabaciones disponibles para mostrar",
+    "errorTitle": "Grabaciones",
+    "openFailed": "No se pudo abrir la auditoría",
+    "countOf": "{shown} de {total}",
+    "countOne": "{count} grabación",
+    "countMany": "{count} grabaciones",
+    "loading": "Cargando…",
+    "refresh": "Actualizar",
+    "openAudit": "Abrir auditoría completa",
+    "all": "Todas",
+    "loadFailed": "No se pudieron cargar las grabaciones.",
+    "retry": "Reintentar",
+    "empty": "Aún no hay grabaciones.",
+    "emptyHint": "Las sesiones grabadas aparecerán aquí.",
+    "playNamed": "Reproducir {title}",
+    "play": "Reproducir"
+  },
+  "releases": {
+    "empty": "No hay notas de version disponibles.",
+    "title": "Release notes",
+    "current": "Current",
+    "improvements": "Mejoras",
+    "fixes": "Correcciones",
+    "changes": "Cambios",
+    "viewAll": "Ver todas las versiones",
+    "viewGithub": "Ver en GitHub"
+  },
+  "clock": {
+    "temperature": "Temperatura",
+    "feelsLike": "Sensacion",
+    "minMaxToday": "Min / max hoy",
+    "humidity": "Humedad",
+    "wind": "Viento",
+    "pressure": "Presion",
+    "visibility": "Visibilidad",
+    "precipChance": "Prob. lluvia",
+    "uvMax": "UV max",
+    "sun": "Sol",
+    "moon": {
+      "0": "Luna nueva",
+      "1": "Creciente",
+      "2": "Cuarto creciente",
+      "3": "Gibosa creciente",
+      "4": "Luna llena",
+      "5": "Gibosa menguante",
+      "6": "Cuarto menguante",
+      "7": "Menguante"
+    },
+    "updated": "Actualizado",
+    "condition": "Condicion",
+    "maxMin": "Max / min",
+    "groupClock": "Reloj",
+    "hour": "Hora",
+    "seconds": "Segundos",
+    "hour12": "Formato 12 h",
+    "greeting": "Saludo",
+    "timezone": "Zona horaria",
+    "groupDate": "Fecha",
+    "longDate": "Fecha larga",
+    "weekday": "Dia de la semana",
+    "isoWeek": "Semana ISO",
+    "dayOfYear": "Dia del ano",
+    "groupWeather": "Clima",
+    "city": "Ciudad",
+    "feelsLikeLong": "Sensacion termica",
+    "minMax": "Minima y maxima",
+    "uvIndex": "Indice UV",
+    "precipLong": "Probabilidad de lluvia",
+    "sunriseSunset": "Amanecer y anochecer",
+    "moonPhase": "Fase lunar",
+    "lastUpdate": "Ultima actualizacion",
+    "groupForecast": "Prevision",
+    "next12Hours": "Proximas 12 horas",
+    "nextDays": "Proximos dias",
+    "weatherFailed": "No se pudo obtener el clima.",
+    "staleWeather": "Sin red. Se muestra el ultimo dato guardado.",
+    "week": "semana {week}",
+    "dayOfYearValue": "dia {day}/{total}",
+    "feelsLikeValue": "Sensacion {value} {unit}",
+    "windValue": "Viento {value} {unit}",
+    "rainValue": "Lluvia {value}%",
+    "humidityValue": "Humedad {value}%",
+    "settings": "Ajustes del reloj",
+    "moreDetail": "Pulsa para ver mas detalle",
+    "upcomingDays": "Proximos dias",
+    "dayHoursHint": "{label}. Pulsa para ver las horas",
+    "closeDetail": "Cerrar detalle",
+    "close": "Cerrar",
+    "hoursOfDay": "Horas del dia",
+    "today": "Hoy",
+    "upcomingHours": "Proximas horas",
+    "loadingWeather": "Cargando clima...",
+    "enterCity": "Escribe una ciudad en el engranaje para ver el clima.",
+    "otherZones": "Otras zonas (separadas por coma)",
+    "useIpIfEmpty": "Si la ciudad esta vacia, usar ubicacion por IP",
+    "celsius": "Celsius",
+    "fahrenheit": "Fahrenheit",
+    "refresh": "Refresco del clima",
+    "forecastDays": "Dias de prevision",
+    "noData": "Sin datos",
+    "greetingMorning": "Buenos dias",
+    "greetingAfternoon": "Buenas tardes",
+    "greetingEvening": "Buenas noches",
+    "updatedNow": "ahora",
+    "updatedMinutes": "hace {count} min",
+    "updatedHours": "hace {count} h",
+    "updatedDays": "hace {count} d",
+    "windDirs": [
+      "N",
+      "NE",
+      "E",
+      "SE",
+      "S",
+      "SO",
+      "O",
+      "NO"
+    ],
+    "wmo": {
+      "0": "Despejado",
+      "1": "Mayormente despejado",
+      "2": "Parcialmente nublado",
+      "3": "Nublado",
+      "45": "Niebla",
+      "48": "Niebla helada",
+      "51": "Llovizna debil",
+      "53": "Llovizna",
+      "55": "Llovizna fuerte",
+      "56": "Llovizna helada",
+      "57": "Llovizna helada fuerte",
+      "61": "Lluvia debil",
+      "63": "Lluvia",
+      "65": "Lluvia fuerte",
+      "66": "Lluvia helada",
+      "67": "Lluvia helada fuerte",
+      "71": "Nieve debil",
+      "73": "Nieve",
+      "75": "Nieve fuerte",
+      "77": "Granizo fino",
+      "80": "Chubascos",
+      "81": "Chubascos moderados",
+      "82": "Chubascos fuertes",
+      "85": "Chubascos de nieve",
+      "86": "Chubascos de nieve fuertes",
+      "95": "Tormenta",
+      "96": "Tormenta con granizo",
+      "99": "Tormenta fuerte con granizo"
+    },
+    "cityNotFound": "No se encontró la ciudad.",
+    "ipFailed": "No se pudo detectar la ubicación."
+  },
+  "telemetry": {
+    "disabled": "Consulta del equipo desactivada",
+    "disabledHint": "Ajustes → General → Consultar el equipo local",
+    "hostTitle": "Ver información del sistema operativo y host",
+    "cpuTitle": "CPU · Pasa el ratón para ver histórico y núcleos",
+    "ramTitle": "RAM · Pasa el ratón para ver desglose e histórico",
+    "netTitle": "RED · Pasa el ratón para ver interfaces e histórico",
+    "disksTitle": "DISCOS · Pasa el ratón para ver todas las unidades",
+    "net": "RED",
+    "disks": "DISCOS",
+    "free": "Libre: {value} GB",
+    "usage": "Uso: {value}%",
+    "more": "+{count} más...",
+    "storage": "ALMACENAMIENTO",
+    "core": "Core #{index}: {load}%",
+    "fullConfig": "Configuración completa...",
+    "localDisks": "DISCOS LOCALES",
+    "networkDrives": "UNIDADES DE RED",
+    "noData": "sin datos",
+    "used": "Usada",
+    "freeShort": "Libre",
+    "vramHistory": "Histórico VRAM (sesión)",
+    "tempC": "Temperatura (°C)",
+    "current": "Actual",
+    "peakRx": "Pico RX",
+    "peakTx": "Pico TX",
+    "rxTxSession": "RX / TX (sesión)",
+    "bandwidthTotal": "Ancho de banda total (RX+TX)",
+    "interfaces": "Interfaces",
+    "noDataTitle": "Sin datos",
+    "system": "Sistema",
+    "platform": "Plataforma",
+    "architecture": "Arquitectura",
+    "unknown": "Desconocido",
+    "disk": "DISCO",
+    "netBadge": "RED",
+    "mount": "Mount",
+    "usageShort": "Uso",
+    "usedShort": "Usado",
+    "total": "Total",
+    "avgUsage": "Uso medio",
+    "physicalCount": "{count} físicos",
+    "noDiskData": "Sin datos de disco",
+    "capacity": "Capacidad",
+    "unavailable": "No disponible"
+  },
+  "cyber": {
+    "detail": "Detalle de conexión",
+    "fallback": "conexión",
+    "type": "tipo",
+    "host": "host",
+    "user": "usuario",
+    "port": "puerto",
+    "domain": "dominio",
+    "note": "nota",
+    "password": "password",
+    "hidePassword": "Ocultar password",
+    "showPassword": "Mostrar password",
+    "emptyPassword": "(vacío / clave)",
+    "copy": "copiar",
+    "copied": "copiado · el portapapeles se limpia en {seconds}s",
+    "copyFailed": "no se pudo copiar",
+    "connect": "conectar",
+    "inTab": "en pestaña",
+    "info": "info",
+    "footer": "doble clic en sidebar conecta · esc oculta password",
+    "sessionFallback": "sesión"
+  },
+  "notesCyber": {
+    "unavailable": "recurso no disponible",
+    "detail": "Detalle de nota",
+    "fallback": "nota",
+    "type": "tipo",
+    "tags": "tags",
+    "update": "update",
+    "loadingEditor": "cargando editor…",
+    "empty": "nota vacía",
+    "view": "vista",
+    "tab": "pestaña",
+    "open": "abrir",
+    "favorite": "favorito",
+    "fav": "fav",
+    "footerEditing": "vista vuelve al preview · pestaña abre el editor",
+    "footerPreview": "abrir edita aquí · pestaña abre el editor",
+    "typeNote": "nota",
+    "typeQuick": "rapida"
+  },
+  "sessions": {
+    "fallback": "sesión"
+  },
+  "time": {
+    "now": "Ahora",
+    "nowShort": "ahora",
+    "minutes": "Hace {count}m",
+    "hours": "Hace {count} h",
+    "yesterday": "Ayer",
+    "yesterdayShort": "ayer",
+    "days": "Hace {count} días",
+    "weeks": "Hace {count} sem",
+    "months": "Hace {count} mes",
+    "weeksShort": "{count}sem",
+    "monthsShort": "{count}mes",
+    "group": "GRUPO",
+    "folder": "CARPETA",
+    "note": "NOTA",
+    "folderFallback": "Carpeta"
+  },
+  "layouts": {
+    "notes": {
+      "tree": {
+        "name": "Árbol",
+        "description": "Jerarquía con carpetas anidadas"
+      },
+      "notebook": {
+        "name": "Cuaderno",
+        "description": "Secciones y páginas, estilo OneNote"
+      },
+      "shelf": {
+        "name": "Estantería",
+        "description": "Carpetas como lomos en una estantería"
+      },
+      "index": {
+        "name": "Índice",
+        "description": "Tabla de contenidos numerada, estilo manual"
+      },
+      "cards": {
+        "name": "Fichas",
+        "description": "Título, preview y fecha"
+      },
+      "timeline": {
+        "name": "Línea temporal",
+        "description": "Hoy, esta semana y anteriores"
+      },
+      "tags": {
+        "name": "Etiquetas",
+        "description": "Agrupa las notas por tag"
+      },
+      "list": {
+        "name": "Lista",
+        "description": "Filas compactas con título y fecha"
+      }
+    },
+    "connections": {
+      "tree": {
+        "name": "Árbol",
+        "description": "Jerarquía con carpetas anidadas"
+      },
+      "hosts": {
+        "name": "Hosts",
+        "description": "Rejilla de iconos grandes, como un rack"
+      },
+      "list": {
+        "name": "Lista",
+        "description": "Filas con nombre y host, sin sangría"
+      },
+      "cards": {
+        "name": "Tarjetas",
+        "description": "Protocolo, host y usuario"
+      },
+      "protocols": {
+        "name": "Por protocolo",
+        "description": "SSH, RDP, VNC, archivos y túneles"
+      },
+      "status": {
+        "name": "Por estado",
+        "description": "Conectadas, favoritas y el resto"
+      }
+    },
+    "vault": {
+      "tree": {
+        "name": "Árbol",
+        "description": "Jerarquía con carpetas anidadas"
+      },
+      "icons": {
+        "name": "Iconos grandes",
+        "description": "Rejilla de dos columnas, como el Finder"
+      },
+      "list": {
+        "name": "Lista",
+        "description": "Filas con icono y nombre, sin sangría"
+      },
+      "detail": {
+        "name": "Detalle",
+        "description": "Nombre y, debajo, usuario o tipo"
+      },
+      "cards": {
+        "name": "Tarjetas",
+        "description": "Ficha con icono, nombre y tipo"
+      },
+      "sections": {
+        "name": "Secciones",
+        "description": "Agrupa carpetas y secretos por tipo"
+      }
+    }
+  },
+  "browse": {
+    "folders": "Carpetas",
+    "files": "Archivos",
+    "tunnels": "Túneles",
+    "other": "Otros",
+    "connected": "Conectadas",
+    "favorites": "Favoritas",
+    "rest": "Resto",
+    "folder": "Carpeta",
+    "tunnel": "Túnel",
+    "secret": "Secreto",
+    "note": "Nota",
+    "connection": "Conexión",
+    "oneItem": "1 elemento",
+    "items": "{count} elementos",
+    "connections": "Conexiones",
+    "noResults": "Sin resultados.",
+    "emptyRoot": "No hay elementos. Usa el botón + para crear una carpeta o conexión.",
+    "emptyFolder": "Esta carpeta está vacía.",
+    "searchResults": "Resultados de «{query}»",
+    "folderPath": "Ruta de la carpeta"
+  },
+  "presets": {
+    "launcher": {
+      "name": "Launcher",
+      "description": "Buscador y favoritos para conectar en 2 segundos, con terminal debajo"
+    },
+    "dashboardPro": {
+      "name": "Dashboard Pro",
+      "description": "Terminal ancho superior + fila de 4 módulos nivelados abajo (Buscador, Recientes, Hardware, Favoritos)"
+    },
+    "twoColumns": {
+      "name": "2 Columnas (Split)",
+      "description": "Terminal a la izquierda y módulos apilados en columna a la derecha"
+    },
+    "terminalMax": {
+      "name": "Terminal Completa",
+      "description": "Terminal ampliado ocupando la mayor parte de la pantalla"
+    }
+  },
+  "splashStyles": {
+    "classic": {
+      "name": "Classic",
+      "desc": "El tema clásico de arranque con tonos azulados oscuros."
+    },
+    "vaultGate": {
+      "name": "Vault Gate",
+      "desc": "Card centrada azul sobre fondo de bóveda."
+    },
+    "terminal": {
+      "name": "Terminal",
+      "desc": "Consola minimalista en verde Matrix con ticker CLI."
+    },
+    "premiumCard": {
+      "name": "Premium Card",
+      "desc": "Tarjeta pulida centrada sobre máscara oscura."
+    },
+    "glassHud": {
+      "name": "Glass HUD",
+      "desc": "HUD cian holográfico con rejilla táctica."
+    },
+    "synthwave": {
+      "name": "Synthwave",
+      "desc": "Retro 80s con fucsia y ámbar neón."
+    },
+    "aurora": {
+      "name": "Aurora",
+      "desc": "Gradientes fríos suaves, sin neón agresivo."
+    },
+    "matrix": {
+      "name": "Matrix",
+      "desc": "Lluvia digital verde y acceso tipo consola hacker."
+    },
+    "ember": {
+      "name": "Ember",
+      "desc": "Carbón y cobre cálido de arranque."
+    },
+    "nord": {
+      "name": "Nord",
+      "desc": "Paleta nórdica slate y azul polar."
+    },
+    "midnight": {
+      "name": "Midnight",
+      "desc": "Índigo profundo con toque elegante."
+    }
+  },
+  "unlockStyles": {
+    "classic": {
+      "name": "Classic",
+      "desc": "El diálogo compacto actual de NodeTerm."
+    },
+    "vaultGate": {
+      "name": "Vault Gate",
+      "desc": "Pantalla completa con card centrada y wordmark NodeTerm."
+    },
+    "terminal": {
+      "name": "Terminal",
+      "desc": "Consola unlock>_ con tipografía mono y estética CLI."
+    },
+    "premiumCard": {
+      "name": "Premium Card",
+      "desc": "Modal pulido sobre máscara, sin banners de relleno."
+    },
+    "glassHud": {
+      "name": "Glass HUD",
+      "desc": "Cristal translúcido con glow cian tipo hologram."
+    },
+    "synthwave": {
+      "name": "Synthwave",
+      "desc": "Retro 80s con fucsia y ámbar, eco del splash Outrun."
+    },
+    "aurora": {
+      "name": "Aurora",
+      "desc": "Gradientes fríos suaves, sin neón agresivo."
+    },
+    "matrix": {
+      "name": "Matrix",
+      "desc": "Lluvia digital verde y acceso tipo consola hacker."
+    },
+    "ember": {
+      "name": "Ember",
+      "desc": "Carbón y cobre cálido, ambiente de bóveda al fuego."
+    },
+    "nord": {
+      "name": "Nord",
+      "desc": "Paleta nórdica slate y azul polar, minimalista."
+    },
+    "midnight": {
+      "name": "Midnight",
+      "desc": "Índigo profundo con toque elegante y discreto."
+    }
+  },
+  "settingsHome": {
+    "previewNew": "Nuevo",
+    "previewGroup": "Grupo",
+    "previewSessions": "Sesiones",
+    "previewKeys": "Claves",
+    "previewAudit": "Audit",
+    "previewMain": "Área principal de inicio",
+    "iconThemeDesc": "Estilo de los iconos del lanzador lateral en la pestaña de inicio.",
+    "actionBarStyle": "Estilo del contenedor de acciones",
+    "actionBarStyleDesc": "Acabado visual y transparencia del dock de acciones rápidas.",
+    "splashTitle": "Pantalla de arranque",
+    "splashDescription": "Elige el diseño mostrado mientras NodeTerm inicializa sus servicios al arrancar.",
+    "unlockTitle": "Pantalla de bloqueo",
+    "unlockDescription": "Elige el diseño visual que se muestra al solicitar la clave maestra para desbloquear NodeTerm.",
+    "styleVisual": "Estilo visual",
+    "preview": "Vista previa"
+  },
+  "statusBar": {
+    "uptime": "Tiempo de actividad",
+    "networkDisks": "Red {value}%",
+    "settings": "Temas y opciones de barra de estado"
+  },
+  "sidePanel": {
+    "search": "Buscar…",
+    "clearSearch": "Limpiar búsqueda",
+    "noResults": "Sin resultados"
+  }
+}

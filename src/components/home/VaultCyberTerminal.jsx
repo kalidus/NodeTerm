@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { collectVaultEntries } from '../../utils/homeWidgets';
 import { writeTextWithAutoClear } from '../../utils/clipboard';
+import { useTranslation } from '../../i18n/hooks/useTranslation';
 import '../../styles/components/vault-cyber-terminal.css';
 
 const TYPE_LABEL = {
@@ -26,6 +27,7 @@ export default function VaultCyberTerminal({
   selectedKey = null,
   onOpenDetail
 }) {
+  const { t } = useTranslation('vault');
   const [query, setQuery] = useState('');
   const [revealedKey, setRevealedKey] = useState(null);
   const [status, setStatus] = useState('');
@@ -82,11 +84,11 @@ export default function VaultCyberTerminal({
     try {
       const ok = await writeTextWithAutoClear(entry.secret, COPY_CLEAR_SECONDS);
       showStatus(ok
-        ? `copiado · el portapapeles se limpia en ${COPY_CLEAR_SECONDS}s`
-        : 'no se pudo copiar');
+        ? t('cyber.copiedClear', { seconds: COPY_CLEAR_SECONDS })
+        : t('cyber.copyFailed'));
     } catch {
       console.warn('[vault-cyber] copy failed');
-      showStatus('no se pudo copiar');
+      showStatus(t('cyber.copyFailed'));
     }
   };
 
@@ -94,9 +96,9 @@ export default function VaultCyberTerminal({
     if (!entry.username) return;
     try {
       const ok = await writeTextWithAutoClear(entry.username, COPY_CLEAR_SECONDS);
-      showStatus(ok ? 'usuario copiado' : 'no se pudo copiar');
+      showStatus(ok ? t('cyber.userCopied') : t('cyber.copyFailed'));
     } catch {
-      showStatus('no se pudo copiar');
+      showStatus(t('cyber.copyFailed'));
     }
   };
 
@@ -105,11 +107,13 @@ export default function VaultCyberTerminal({
   };
 
   const countLabel = vaultLocked
-    ? 'bloqueado'
-    : `${filtered.length}${query.trim() ? ` / ${entries.length}` : ''} secretos`;
+    ? t('cyber.lockedCount')
+    : (query.trim()
+      ? t('cyber.secretsFiltered', { shown: filtered.length, total: entries.length })
+      : t('cyber.secretsCount', { count: filtered.length }));
 
   return (
-    <div className="vault-cyber" role="region" aria-label="Terminal del vault">
+    <div className="vault-cyber" role="region" aria-label={t('cyber.region')}>
       <div className="vault-cyber-vignette" aria-hidden="true" />
       <div className="vault-cyber-scanlines" aria-hidden="true" />
       <div className="vault-cyber-beam" aria-hidden="true" />
@@ -120,7 +124,7 @@ export default function VaultCyberTerminal({
       </header>
 
       {vaultLocked ? (
-        <p className="vault-cyber-lock">vault bloqueado — desbloquea la master key</p>
+        <p className="vault-cyber-lock">{t('cyber.locked')}</p>
       ) : (
         <>
           <label className="vault-cyber-prompt-line">
@@ -129,10 +133,10 @@ export default function VaultCyberTerminal({
               className="vault-cyber-input"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="filtrar nombre, usuario, url o carpeta"
+              placeholder={t('cyber.filterPlaceholder')}
               spellCheck={false}
               autoComplete="off"
-              aria-label="Filtrar secretos"
+              aria-label={t('cyber.filterAria')}
             />
             <span className="vault-cyber-cursor" aria-hidden="true" />
           </label>
@@ -140,7 +144,7 @@ export default function VaultCyberTerminal({
           <div className="vault-cyber-list">
             {filtered.length === 0 && (
               <p className="vault-cyber-empty">
-                {entries.length === 0 ? 'el vault no tiene secretos' : 'sin coincidencias'}
+                {entries.length === 0 ? t('cyber.empty') : t('cyber.noMatches')}
               </p>
             )}
             {filtered.map((entry, index) => {
@@ -167,7 +171,7 @@ export default function VaultCyberTerminal({
                       type="button"
                       className={`vault-cyber-secret${revealed ? ' is-revealed' : ''}`}
                       onClick={() => toggleReveal(entry.key)}
-                      aria-label={revealed ? 'Ocultar secreto' : 'Mostrar secreto'}
+                      aria-label={revealed ? t('cyber.hideSecret') : t('cyber.showSecret')}
                     >
                       {revealed ? entry.secret : '••••••••'}
                     </button>
@@ -180,7 +184,7 @@ export default function VaultCyberTerminal({
                         type="button"
                         className="vault-cyber-copy"
                         onClick={() => copyUsername(entry)}
-                        title="Copiar usuario"
+                        title={t('cyber.copyUser')}
                       >
                         usr
                       </button>
@@ -190,9 +194,9 @@ export default function VaultCyberTerminal({
                         type="button"
                         className="vault-cyber-copy"
                         onClick={() => copySecret(entry)}
-                        title="Copiar secreto"
+                        title={t('cyber.copySecret')}
                       >
-                        copiar
+                        {t('cyber.copyAction')}
                       </button>
                     )}
                   </span>
@@ -204,7 +208,7 @@ export default function VaultCyberTerminal({
       )}
 
       <footer className="vault-cyber-footer">
-        <span>máscara revela · esc oculta · nombre abre el detalle</span>
+        <span>{t('cyber.footerHint')}</span>
         <span className="vault-cyber-status" aria-live="polite">{status}</span>
       </footer>
     </div>
@@ -212,6 +216,7 @@ export default function VaultCyberTerminal({
 }
 
 export function VaultCyberDetail({ entry }) {
+  const { t } = useTranslation('vault');
   const [revealed, setRevealed] = useState(false);
   const [copiedJustNow, setCopiedJustNow] = useState(false);
   const [status, setStatus] = useState('');
@@ -257,11 +262,11 @@ export function VaultCyberDetail({ entry }) {
         setTimeout(() => setCopiedJustNow(false), 1800);
       }
       showStatus(ok
-        ? `copiado · se limpia en ${COPY_CLEAR_SECONDS}s`
-        : 'no se pudo copiar');
+        ? t('cyber.copiedClearShort', { seconds: COPY_CLEAR_SECONDS })
+        : t('cyber.copyFailed'));
     } catch {
       console.warn('[vault-cyber] copy failed');
-      showStatus('no se pudo copiar');
+      showStatus(t('cyber.copyFailed'));
     }
   };
 
@@ -270,10 +275,10 @@ export function VaultCyberDetail({ entry }) {
     try {
       const ok = await writeTextWithAutoClear(value, COPY_CLEAR_SECONDS);
       showStatus(ok
-        ? `${label} copiado · se limpia en ${COPY_CLEAR_SECONDS}s`
-        : 'no se pudo copiar');
+        ? t('cyber.fieldCopied', { label, seconds: COPY_CLEAR_SECONDS })
+        : t('cyber.copyFailed'));
     } catch {
-      showStatus('no se pudo copiar');
+      showStatus(t('cyber.copyFailed'));
     }
   };
 
@@ -330,7 +335,7 @@ export function VaultCyberDetail({ entry }) {
           </div>
           <div style={{ minWidth: 0 }}>
             <div style={{ fontSize: '0.98rem', fontWeight: 600, color: '#f1f5f9', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-              {entry.name || 'Secreto'}
+              {entry.name || t('cyber.unnamed')}
             </div>
             {entry.folder && (
               <div style={{ fontSize: '0.72rem', color: '#94a3b8', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
@@ -360,8 +365,8 @@ export function VaultCyberDetail({ entry }) {
           <button
             type="button"
             onClick={() => setRevealed((current) => !current)}
-            aria-label={revealed ? 'Ocultar secreto' : 'Mostrar secreto'}
-            title={revealed ? 'Clic para ocultar (Esc)' : 'Clic para revelar'}
+            aria-label={revealed ? t('cyber.hideSecret') : t('cyber.showSecret')}
+            title={revealed ? t('cyber.clickHide') : t('cyber.clickReveal')}
             style={{
               display: 'flex',
               alignItems: 'center',
@@ -388,7 +393,7 @@ export function VaultCyberDetail({ entry }) {
           </button>
         ) : (
           <div style={{ textAlign: 'center', padding: '10px', color: '#64748b', fontSize: '0.85rem' }}>
-            Sin secreto guardado
+            {t('cyber.noSecret')}
           </div>
         )}
       </div>
@@ -406,13 +411,13 @@ export function VaultCyberDetail({ entry }) {
               background: 'rgba(255, 255, 255, 0.025)',
               border: '1px solid rgba(148, 163, 184, 0.1)'
             }}>
-              <span style={{ fontSize: '0.74rem', color: '#94a3b8', fontWeight: 500, background: 'transparent' }}>Usuario</span>
+              <span style={{ fontSize: '0.74rem', color: '#94a3b8', fontWeight: 500, background: 'transparent' }}>{t('cyber.username')}</span>
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
                 <span style={{ fontSize: '0.84rem', color: '#e2e8f0', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{entry.username}</span>
                 <button
                   type="button"
-                  onClick={() => copyField(entry.username, 'usuario')}
-                  title="Copiar usuario"
+                  onClick={() => copyField(entry.username, t('cyber.fieldUser'))}
+                  title={t('cyber.copyUser')}
                   style={{
                     background: 'rgba(148, 163, 184, 0.12)',
                     border: 'none',
@@ -443,8 +448,8 @@ export function VaultCyberDetail({ entry }) {
                 <span style={{ fontSize: '0.82rem', color: '#93c5fd', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: '180px' }}>{entry.url}</span>
                 <button
                   type="button"
-                  onClick={() => copyField(entry.url, 'url')}
-                  title="Copiar URL"
+                  onClick={() => copyField(entry.url, t('cyber.fieldUrl'))}
+                  title={t('menu.copyUrl')}
                   style={{
                     background: 'rgba(148, 163, 184, 0.12)',
                     border: 'none',
@@ -492,7 +497,7 @@ export function VaultCyberDetail({ entry }) {
             }}
           >
             <i className={`pi ${copiedJustNow ? 'pi-check' : 'pi-copy'}`} style={{ fontSize: '0.8rem' }} />
-            {copiedJustNow ? 'Copiado' : 'Copiar secreto'}
+            {copiedJustNow ? t('cyber.copied') : t('cyber.copySecret')}
           </button>
         )}
         <button
@@ -515,13 +520,13 @@ export function VaultCyberDetail({ entry }) {
           }}
         >
           <i className="pi pi-external-link" style={{ fontSize: '0.78rem' }} />
-          Abrir pestaña
+          {t('cyber.openTab')}
         </button>
       </div>
 
       {/* Footer sutil */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.7rem', color: '#64748b', minHeight: '16px' }}>
-        <span>{revealed ? 'Esc para ocultar' : 'Clic en el secreto para revelar'}</span>
+        <span>{revealed ? t('cyber.escHide') : t('cyber.clickToReveal')}</span>
         <span style={{ color: '#38bdf8' }} aria-live="polite">{status}</span>
       </div>
     </div>

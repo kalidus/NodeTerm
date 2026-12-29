@@ -1,6 +1,8 @@
+import { translateOr } from '../../i18n/translate';
+
 export const CONNECTIONS_LAYOUT_STORAGE_KEY = 'connections_sidebar_layout';
 
-export const CONNECTIONS_LAYOUTS = [
+const CONNECTIONS_LAYOUT_DEFS = [
   {
     id: 'tree',
     name: 'Árbol',
@@ -39,7 +41,21 @@ export const CONNECTIONS_LAYOUTS = [
   }
 ];
 
-const CONNECTIONS_LAYOUT_IDS = CONNECTIONS_LAYOUTS.map((item) => item.id);
+function localizeConnectionsLayout(item) {
+  return {
+    ...item,
+    get name() {
+      return translateOr(`home.layouts.connections.${item.id}.name`, item.name);
+    },
+    get description() {
+      return translateOr(`home.layouts.connections.${item.id}.description`, item.description);
+    }
+  };
+}
+
+export const CONNECTIONS_LAYOUTS = CONNECTIONS_LAYOUT_DEFS.map(localizeConnectionsLayout);
+
+const CONNECTIONS_LAYOUT_IDS = CONNECTIONS_LAYOUT_DEFS.map((item) => item.id);
 
 export function isConnectionsLayout(value) {
   return CONNECTIONS_LAYOUT_IDS.includes(value);

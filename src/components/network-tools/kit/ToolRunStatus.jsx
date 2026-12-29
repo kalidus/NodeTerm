@@ -2,13 +2,14 @@ import React, { useEffect, useRef, useState } from 'react';
 import Icon from '../../ui/Icon';
 import Button from '../../ui/Button';
 import { formatDuration } from './ToolResults';
+import { useTranslation } from '../../../i18n/hooks/useTranslation';
 
 const STATUS_META = {
-  running: { icon: 'LoaderCircle', spin: true, label: 'Ejecutando', tone: 'accent' },
-  cancelling: { icon: 'LoaderCircle', spin: true, label: 'Cancelando', tone: 'warning' },
-  success: { icon: 'CircleCheck', label: 'Completado', tone: 'success' },
-  error: { icon: 'CircleX', label: 'Error', tone: 'danger' },
-  cancelled: { icon: 'Ban', label: 'Cancelado', tone: 'warning' }
+  running: { icon: 'LoaderCircle', spin: true, labelKey: 'kit.statusRunning', tone: 'accent' },
+  cancelling: { icon: 'LoaderCircle', spin: true, labelKey: 'kit.statusCancelling', tone: 'warning' },
+  success: { icon: 'CircleCheck', labelKey: 'kit.statusSuccess', tone: 'success' },
+  error: { icon: 'CircleX', labelKey: 'kit.statusError', tone: 'danger' },
+  cancelled: { icon: 'Ban', labelKey: 'kit.statusCancelled', tone: 'warning' }
 };
 
 /**
@@ -19,6 +20,7 @@ const STATUS_META = {
  * (el resultado correcto lo pinta cada herramienta). `persistent` lo mantiene al terminar.
  */
 const ToolRunStatus = ({ run, label, persistent = false, showLog = true }) => {
+  const { t } = useTranslation('tools');
   const [logOpen, setLogOpen] = useState(true);
   const logRef = useRef(null);
   const { status, running, logs, percent, stage, elapsed, duration } = run;
@@ -40,7 +42,7 @@ const ToolRunStatus = ({ run, label, persistent = false, showLog = true }) => {
       <div className="nt-run__row">
         <span className={`nt-run__status nt-tone--${meta.tone}`}>
           <Icon name={meta.icon} size={16} className={meta.spin ? 'nt-spin' : ''} />
-          {meta.label}
+          {t(meta.labelKey)}
           {determinate ? ` ${Math.round(percent)}%` : ''}
         </span>
         <span className="nt-run__label">{stage || label || ''}</span>
@@ -53,7 +55,7 @@ const ToolRunStatus = ({ run, label, persistent = false, showLog = true }) => {
             onClick={run.cancel}
             disabled={status === 'cancelling'}
           >
-            Cancelar
+            {t('kit.cancel')}
           </Button>
         ) : null}
       </div>
@@ -66,7 +68,7 @@ const ToolRunStatus = ({ run, label, persistent = false, showLog = true }) => {
         <>
           <button type="button" className="nt-run__log-toggle" onClick={() => setLogOpen((v) => !v)}>
             <Icon name="ChevronRight" size={12} className={`nt-adv__chevron ${logOpen ? 'is-open' : ''}`} />
-            Salida en vivo ({logs.length})
+            {t('kit.liveLog', { count: logs.length })}
           </button>
           {logOpen ? <pre className="nt-run__log" ref={logRef}>{logs.join('\n')}</pre> : null}
         </>

@@ -19,6 +19,7 @@ import { isHomeButtonLocked as readHomeButtonLocked } from '../utils/homeTabDefa
 import { getUiFontSizePx } from '../utils/sidebarFontStack';
 import { isSecretEntry } from '../services/terminalAgentState';
 import NodeTermAppIcon from './NodeTermAppIcon';
+import { useTranslation } from '../i18n/hooks/useTranslation';
 
 /** tabIds SSH de una pestaña terminal o de las hojas de un split */
 function collectTabTerminalIds(tab) {
@@ -78,6 +79,7 @@ const TabHeader = React.memo(({
   onTabClose,
   isDraggable = false
 }) => {
+  const { t } = useTranslation('session');
   const isHomeTab = tab.type === 'home';
   const isPtyTab = tab && (tab.type === 'terminal' || tab.type === 'local-terminal' || tab.type === 'docker');
   const [homeIconVersion, setHomeIconVersion] = useState(0);
@@ -532,7 +534,7 @@ const TabHeader = React.memo(({
       onDrop={(e) => onTabDrop && onTabDrop(e, idx)}
       onDragEnd={onTabDragEnd}
       onContextMenu={(e) => onTabContextMenu && onTabContextMenu(e, tab.key)}
-      title={groupName ? `${tab.label} · Grupo: ${groupName}` : 'Arrastra para reordenar pestañas | Clic derecho para ver opciones'}
+      title={groupName ? t('terminal.tabGroupHint', { label: tab.label, group: groupName }) : t('terminal.tabDragHint')}
     >
       {leftIcon}
 
@@ -585,7 +587,7 @@ const TabHeader = React.memo(({
           {(tab.type === 'terminal' || tab.type === 'split') && secretEntryActive && (
             <i
               className="pi pi-lock"
-              title="Modo contraseña: la entrada no se reenvía ni se graba"
+              title={t('terminal.passwordMode')}
               style={{
                 fontSize: 'var(--ui-font-size, 12px)',
                 marginRight: '4px',

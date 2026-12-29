@@ -4,6 +4,7 @@ import Button from '../../ui/Button';
 import Icon from '../../ui/Icon';
 import { findToolMetadata } from '../toolRegistry';
 import { useNetworkToolHistory } from '../../../hooks/useNetworkToolHistory';
+import { useTranslation } from '../../../i18n/hooks/useTranslation';
 import {
   ToolPage,
   ToolQueryBar,
@@ -43,9 +44,9 @@ const COMMON_SELECTORS = ['default', 'google', 'selector1', 'selector2', 'k1', '
 
 const STATUS_META = {
   ok: { label: 'OK', variant: 'success', icon: 'CircleCheck' },
-  warn: { label: 'Aviso', variant: 'warning', icon: 'TriangleAlert' },
-  missing: { label: 'Falta', variant: 'danger', icon: 'CircleX' },
-  optional: { label: 'Falta', variant: 'neutral', icon: 'CircleAlert' }
+  warn: { labelKey: 'mail.warn', variant: 'warning', icon: 'TriangleAlert' },
+  missing: { labelKey: 'mail.missing', variant: 'danger', icon: 'CircleX' },
+  optional: { labelKey: 'mail.missing', variant: 'neutral', icon: 'CircleAlert' }
 };
 
 /* --------------------------- normalización de datos --------------------------- */
@@ -81,7 +82,7 @@ const parseTags = (text) => {
 };
 
 /** Sección opcional (MTA-STS, BIMI, TLS-RPT): admite string, array u objeto {txt/records, policy, error}. */
-const normalizeSection = (data, top, prefix) => {
+const normalizeSection = (data, top, prefix, t) => {
   const obj = data && typeof data === 'object' && !Array.isArray(data) ? data : {};
   const policyRaw = obj.policy ?? obj.policyText ?? top[`${prefix}Policy`];
   let policy = '';
@@ -91,7 +92,7 @@ const normalizeSection = (data, top, prefix) => {
   } else if (policyRaw && typeof policyRaw === 'object') {
     // Backend: policy = { url, success, error, raw, mode, mx[], maxAge }
     policy = policyRaw.raw ?? policyRaw.text ?? (policyRaw.success === false ? '' : JSON.stringify(policyRaw, null, 2));
-    if (policyRaw.success === false && !policyError) policyError = policyRaw.error || 'No se pudo obtener la política';
+    if (policyRaw.success === false && !policyError) policyError = policyRaw.error || t('mail.policyFailed');
   }
   return {
     values: toLines(data),
@@ -126,101 +127,102 @@ const dkimEntries = (r) => {
 
 /* --------------------------------- evaluación --------------------------------- */
 
-const evalMx = (r) => {
+const evalMx = (r, t) => {
   const values = (r.mx || []).map((m) => `${m.priority ?? ''} ${m.value}`.trim());
-  if (!values.length) return { status: 'missing', values, note: r.mxError || 'Sin registros MX: el dominio no recibe correo.' };
+  if (!values.length) return { status: 'missing', values, note: r.mxError || t('mail.mxNone') };
   if ((r.mx || []).every((m) => !m.value || m.value === '.')) {
-    return { status: 'warn', values, note: 'MX nulo: el dominio declara que no recibe correo.' };
+    return { status: 'warn', values, note: t('mail.mxNull') };
   }
-  return { status: 'ok', values, note: `${values.length} servidor${values.length === 1 ? '' : 'es'} de correo` };
+  return { status: 'ok', values, note: values.length === 1 ? t('mail.mxServers', { count: values.length }) : t('mail.mxServersPlural', { count: values.length }) };
 };
 
-const evalSpf = (r) => {
+const evalSpf = (r, t) => {
   const values = toLines(r.spf);
-  if (!values.length) return { status: 'missing', values, note: r.txtError || 'Sin registro SPF.' };
-  if (values.length > 1) return { status: 'warn', values, note: 'Hay varios registros SPF: no es válido (RFC 7208).' };
+  if (!values.length) return { status: 'missing', values, note: r.txtError || t('mail.spfNone') };
+  if (values.length > 1) return { status: 'warn', values, note: t('mail.spfMany') };
   const match = values[0].match(/(?:^|\s)([+\-~?]?)all\b/i);
   const qualifier = match ? (match[1] || '+') : null;
-  if (qualifier === '-') return { status: 'ok', values, note: '-all: rechaza remitentes no autorizados.' };
-  if (qualifier === '~') return { status: 'ok', values, note: '~all: softfail para remitentes no autorizados.' };
-  if (!match && /\bredirect=/i.test(values[0])) return { status: 'ok', values, note: 'Delega en otro dominio con redirect=.' };
-  return { status: 'warn', values, note: qualifier ? `${qualifier}all es demasiado permisivo.` : 'No termina en un mecanismo "all".' };
+  if (qualifier === '-') return { status: 'ok', values, note: t('mail.spfReject') };
+  if (qualifier === '~') return { status: 'ok', values, note: t('mail.spfSoft') };
+  if (!match && /\bredirect=/i.test(values[0])) return { status: 'ok', values, note: t('mail.spfRedirect') };
+  return { status: 'warn', values, note: qualifier ? t('mail.spfPermissive', { qualifier }) : t('mail.spfNoAll') };
 };
 
-const evalDmarc = (r) => {
+const evalDmarc = (r, t) => {
   const values = toLines(r.dmarc);
-  if (!values.length) return { status: 'missing', values, note: r.dmarcError || 'Sin registro DMARC.' };
+  if (!values.length) return { status: 'missing', values, note: r.dmarcError || t('mail.dmarcNone') };
   const tags = parseTags(values[0]);
   const policy = (tags.p || '').toLowerCase();
-  const reports = tags.rua ? 'con informes (rua)' : 'sin informes (rua)';
+  const reports = tags.rua ? t('mail.withReports') : t('mail.withoutReports');
   if (policy === 'reject' || policy === 'quarantine') return { status: 'ok', values, note: `p=${policy} · ${reports}` };
-  if (policy === 'none') return { status: 'warn', values, note: `p=none: solo monitoriza · ${reports}` };
-  return { status: 'warn', values, note: 'Política "p" ausente o no válida.' };
+  if (policy === 'none') return { status: 'warn', values, note: t('mail.dmarcMonitor', { reports }) };
+  return { status: 'warn', values, note: t('mail.dmarcInvalid') };
 };
 
-const evalDkim = (entry) => {
+const evalDkim = (entry, t) => {
   const { selector, values, error } = entry;
   const base = { title: selector ? `DKIM · ${selector}` : 'DKIM', values };
   if (!values.length) {
-    return { ...base, status: 'missing', note: error || `Sin TXT en ${selector || 'selector'}._domainkey.` };
+    return { ...base, status: 'missing', note: error || t('mail.dkimNoTxt', { selector: selector || 'selector' }) };
   }
   const tags = parseTags(values.join(''));
-  if ('p' in tags && tags.p === '') return { ...base, status: 'warn', note: 'Clave pública vacía (p=): clave revocada.' };
-  if (!('p' in tags)) return { ...base, status: 'warn', note: 'El registro no contiene clave pública (p=).' };
-  return { ...base, status: 'ok', note: tags.k ? `Clave ${tags.k.toUpperCase()}` : 'Clave pública presente.' };
+  if ('p' in tags && tags.p === '') return { ...base, status: 'warn', note: t('mail.dkimRevoked') };
+  if (!('p' in tags)) return { ...base, status: 'warn', note: t('mail.dkimNoKey') };
+  return { ...base, status: 'ok', note: tags.k ? t('mail.dkimKey', { alg: tags.k.toUpperCase() }) : t('mail.dkimPresent') };
 };
 
-const evalMtaSts = (section) => {
+const evalMtaSts = (section, t) => {
   const { values, policy, error, policyError } = section;
   const txt = values.find((v) => /v=STSv1/i.test(v));
-  if (!txt) return { status: 'optional', values, note: error || 'Sin registro _mta-sts.' };
-  if (policyError || (!policy && error)) return { status: 'warn', values, policy, note: policyError || error || 'No se pudo obtener la política HTTPS.' };
-  if (!policy) return { status: 'warn', values, policy, note: 'Registro TXT presente, política no comprobada.' };
+  if (!txt) return { status: 'optional', values, note: error || t('mail.mtaNone') };
+  if (policyError || (!policy && error)) return { status: 'warn', values, policy, note: policyError || error || t('mail.mtaHttpsFailed') };
+  if (!policy) return { status: 'warn', values, policy, note: t('mail.mtaUnchecked') };
   const mode = (policy.match(/^\s*mode:\s*(\S+)/im) || [])[1];
   return {
     status: mode && mode.toLowerCase() === 'enforce' ? 'ok' : 'warn',
     values,
     policy,
-    note: mode ? `Política publicada · mode: ${mode}` : 'Política publicada.'
+    note: mode ? t('mail.mtaPublishedMode', { mode }) : t('mail.mtaPublished')
   };
 };
 
-const evalBimi = (section) => {
+const evalBimi = (section, t) => {
   const txt = section.values.find((v) => /v=BIMI1/i.test(v));
-  if (!txt) return { status: 'optional', values: section.values, note: section.error || 'Sin registro BIMI.' };
+  if (!txt) return { status: 'optional', values: section.values, note: section.error || t('mail.bimiNone') };
   const tags = parseTags(txt);
-  if (!tags.l) return { status: 'warn', values: section.values, note: 'Falta el logotipo (l=).' };
-  return { status: 'ok', values: section.values, note: tags.a ? 'Logotipo y certificado (VMC) declarados.' : 'Logotipo declarado, sin certificado VMC.' };
+  if (!tags.l) return { status: 'warn', values: section.values, note: t('mail.bimiNoLogo') };
+  return { status: 'ok', values: section.values, note: tags.a ? t('mail.bimiVmc') : t('mail.bimiNoVmc') };
 };
 
-const evalTlsRpt = (section) => {
+const evalTlsRpt = (section, t) => {
   const txt = section.values.find((v) => /v=TLSRPTv1/i.test(v));
-  if (!txt) return { status: 'optional', values: section.values, note: section.error || 'Sin registro TLS-RPT.' };
+  if (!txt) return { status: 'optional', values: section.values, note: section.error || t('mail.tlsNone') };
   const tags = parseTags(txt);
   return tags.rua
-    ? { status: 'ok', values: section.values, note: 'Informes TLS configurados.' }
-    : { status: 'warn', values: section.values, note: 'Falta el destino de informes (rua=).' };
+    ? { status: 'ok', values: section.values, note: t('mail.tlsOk') }
+    : { status: 'warn', values: section.values, note: t('mail.tlsNoRua') };
 };
 
-const buildCards = (r) => {
+const buildCards = (r, t) => {
   const cards = [
-    { id: 'mx', title: 'MX', icon: 'Server', ...evalMx(r) },
-    { id: 'spf', title: 'SPF', icon: 'ShieldCheck', ...evalSpf(r) },
-    { id: 'dmarc', title: 'DMARC', icon: 'Shield', ...evalDmarc(r) }
+    { id: 'mx', title: 'MX', icon: 'Server', ...evalMx(r, t) },
+    { id: 'spf', title: 'SPF', icon: 'ShieldCheck', ...evalSpf(r, t) },
+    { id: 'dmarc', title: 'DMARC', icon: 'Shield', ...evalDmarc(r, t) }
   ];
-  dkimEntries(r).forEach((entry, i) => cards.push({ id: `dkim-${i}`, icon: 'KeyRound', ...evalDkim(entry) }));
+  dkimEntries(r).forEach((entry, i) => cards.push({ id: `dkim-${i}`, icon: 'KeyRound', ...evalDkim(entry, t) }));
   const mta = pick(r, ['mtaSts', 'mta_sts', 'mtasts']);
-  if (mta !== undefined) cards.push({ id: 'mta-sts', title: 'MTA-STS', icon: 'Lock', ...evalMtaSts(normalizeSection(mta, r, 'mtaSts')) });
+  if (mta !== undefined) cards.push({ id: 'mta-sts', title: 'MTA-STS', icon: 'Lock', ...evalMtaSts(normalizeSection(mta, r, 'mtaSts', t), t) });
   const bimi = pick(r, ['bimi']);
-  if (bimi !== undefined) cards.push({ id: 'bimi', title: 'BIMI', icon: 'Image', ...evalBimi(normalizeSection(bimi, r, 'bimi')) });
+  if (bimi !== undefined) cards.push({ id: 'bimi', title: 'BIMI', icon: 'Image', ...evalBimi(normalizeSection(bimi, r, 'bimi', t), t) });
   const tls = pick(r, ['tlsRpt', 'tlsrpt', 'tls_rpt']);
-  if (tls !== undefined) cards.push({ id: 'tls-rpt', title: 'TLS-RPT', icon: 'FileText', ...evalTlsRpt(normalizeSection(tls, r, 'tlsRpt')) });
+  if (tls !== undefined) cards.push({ id: 'tls-rpt', title: 'TLS-RPT', icon: 'FileText', ...evalTlsRpt(normalizeSection(tls, r, 'tlsRpt', t), t) });
   return cards;
 };
 
 /* ----------------------------------- panel ----------------------------------- */
 
 const MailDnsPanel = ({ isMobile = false, views }) => {
+  const { t, locale } = useTranslation('tools');
   const tool = findToolMetadata('mail-dns');
   const history = useNetworkToolHistory('mail-dns');
   const run = useToolRun({ tool: 'mail-dns', channel: 'network-tools:mail-dns', history });
@@ -240,7 +242,7 @@ const MailDnsPanel = ({ isMobile = false, views }) => {
     if (overrides?.domain != null) setDomain(target);
     if (overrides?.selector != null) setSelector(splitList(overrides.selector).join(', '));
     if (!target) {
-      setFormError('Introduce un dominio.');
+      setFormError(t('common.needDomain'));
       return;
     }
     setFormError(null);
@@ -266,15 +268,15 @@ const MailDnsPanel = ({ isMobile = false, views }) => {
         resolver: resolver || ''
       },
       summary: (r) => [
-        r.mx?.length ? `${r.mx.length} MX` : 'sin MX',
-        r.spf?.length ? 'SPF' : 'sin SPF',
-        r.dmarc?.length ? 'DMARC' : 'sin DMARC'
+        r.mx?.length ? `${r.mx.length} MX` : t('mail.noMx'),
+        r.spf?.length ? 'SPF' : t('mail.noSpf'),
+        r.dmarc?.length ? 'DMARC' : t('mail.noDmarc')
       ].join(' · ')
     });
   };
 
   const result = run.result;
-  const cards = useMemo(() => (result ? buildCards(result) : []), [result]);
+  const cards = useMemo(() => (result ? buildCards(result, t) : []), [result, t, locale]);
   const counts = useMemo(() => ({
     ok: cards.filter((c) => c.status === 'ok').length,
     warn: cards.filter((c) => c.status === 'warn').length,
@@ -283,18 +285,18 @@ const MailDnsPanel = ({ isMobile = false, views }) => {
   const selectorsInUse = splitList(selector);
 
   const query = (
-    <ToolQueryBar onRun={() => execute()} running={run.running} runLabel="Consultar" runningLabel="Consultando…" runIcon="Mail">
+    <ToolQueryBar onRun={() => execute()} running={run.running} runLabel={t('kit.query')} runningLabel={t('kit.querying')} runIcon="Mail">
       <ViewsSlot views={views} />
-      <ToolField label="Dominio" grow>
+      <ToolField label={t('common.domain')} grow>
         <ToolInput
           value={domain}
           onChange={(v) => { setDomain(v); setFormError(null); }}
-          placeholder="ejemplo.com"
+          placeholder={t('common.exampleDomain')}
           error={!!formError}
           autoFocus
         />
       </ToolField>
-      <ToolField label="Selectores DKIM" hint="Opcional · separados por coma" grow>
+      <ToolField label={t('mail.selectors')} hint={t('mail.selectorsHint')} grow>
         <ToolInput
           mono
           value={selector}
@@ -310,24 +312,24 @@ const MailDnsPanel = ({ isMobile = false, views }) => {
       <ToolSwitch
         checked={options.checkMtaSts}
         onChange={(v) => set('checkMtaSts', v)}
-        label="Comprobar MTA-STS"
-        hint="TXT _mta-sts y política HTTPS"
+        label={t('mail.checkMtaSts')}
+        hint={t('mail.mtaStsHint')}
       />
       <ToolSwitch
         checked={options.checkBimi}
         onChange={(v) => set('checkBimi', v)}
-        label="Comprobar BIMI"
+        label={t('mail.checkBimi')}
         hint="default._bimi"
       />
       <ToolSwitch
         checked={options.checkTlsRpt}
         onChange={(v) => set('checkTlsRpt', v)}
-        label="Comprobar TLS-RPT"
+        label={t('mail.checkTlsRpt')}
         hint="_smtp._tls"
       />
-      <ResolverFields options={options} set={set} hint="Vacío = resolver del sistema" />
+      <ResolverFields options={options} set={set} hint={t('common.emptyResolver')} />
       <div className="nt-adv__full nt-domain-presets">
-        <span className="nt-field__label">Selectores DKIM comunes</span>
+        <span className="nt-field__label">{t('mail.commonSelectors')}</span>
         {COMMON_SELECTORS.map((name) => (
           <Button
             key={name}
@@ -346,12 +348,13 @@ const MailDnsPanel = ({ isMobile = false, views }) => {
 
   const renderCard = (card) => {
     const meta = STATUS_META[card.status] || STATUS_META.optional;
+    const label = meta.labelKey ? t(meta.labelKey) : meta.label;
     return (
       <ToolCard key={card.id} className={`nt-domain-item nt-domain-item--${card.status === 'optional' ? 'none' : card.status}`}>
         <div className="nt-domain-card__head">
           <Icon name={card.icon} size={15} className="nt-tone--muted" />
           <span className="nt-domain-card__title">{card.title}</span>
-          <Badge variant={meta.variant} icon={meta.icon}>{meta.label}</Badge>
+          <Badge variant={meta.variant} icon={meta.icon}>{label}</Badge>
         </div>
         {card.values && card.values.length ? <ValueLines lines={card.values.map((text) => ({ text }))} /> : null}
         {card.note ? <div className="nt-domain-note">{card.note}</div> : null}
@@ -383,8 +386,8 @@ const MailDnsPanel = ({ isMobile = false, views }) => {
       {!result && !run.running && run.status !== 'error' ? (
         <ToolEmpty
           icon="Mail"
-          title="Revisa la configuración de correo"
-          description="Muestra MX, SPF y DMARC, y DKIM si indicas uno o varios selectores. En opciones avanzadas puedes comprobar también MTA-STS, BIMI y TLS-RPT."
+          title={t('mail.emptyTitle')}
+          description={t('mail.emptyDesc')}
         />
       ) : null}
 
@@ -393,19 +396,19 @@ const MailDnsPanel = ({ isMobile = false, views }) => {
           <ToolResultHead
             icon="Mail"
             title={result.domain}
-            meta={result.resolver ? `Resolver: ${formatResolver(result.resolver)}` : null}
+            meta={result.resolver ? t('mail.resolverMeta', { resolver: formatResolver(result.resolver) }) : null}
             badges={[
-              counts.ok ? { label: `${counts.ok} correcto${counts.ok === 1 ? '' : 's'}`, tone: 'success' } : null,
-              counts.warn ? { label: `${counts.warn} aviso${counts.warn === 1 ? '' : 's'}`, tone: 'warning' } : null,
-              counts.missing ? { label: `${counts.missing} falta${counts.missing === 1 ? '' : 'n'}`, tone: 'danger' } : null
+              counts.ok ? { label: counts.ok === 1 ? t('mail.okCount', { count: counts.ok }) : t('mail.okCountPlural', { count: counts.ok }), tone: 'success' } : null,
+              counts.warn ? { label: counts.warn === 1 ? t('mail.warnCount', { count: counts.warn }) : t('mail.warnCountPlural', { count: counts.warn }), tone: 'warning' } : null,
+              counts.missing ? { label: counts.missing === 1 ? t('mail.missingCount', { count: counts.missing }) : t('mail.missingCountPlural', { count: counts.missing }), tone: 'danger' } : null
             ]}
           />
-          <ToolSection title="Estado del dominio">
+          <ToolSection title={t('mail.domainStatus')}>
             <div className="nt-domain-grid">{cards.map(renderCard)}</div>
           </ToolSection>
           {dkimEntries(result).length === 0 ? (
             <ToolAlert tone="info">
-              No se ha comprobado DKIM: indica uno o varios selectores en la barra de consulta (p. ej. «default» o «google»).
+              {t('mail.dkimSkipped')}
             </ToolAlert>
           ) : null}
         </>

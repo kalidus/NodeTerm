@@ -25,6 +25,7 @@ import ToolsCyberPanels from './home/ToolsCyberPanels';
 import HomeTelemetryPanel from './HomeTelemetryPanel';
 import HomeDock from './home/HomeDock';
 import NodeTermAppIcon from './NodeTermAppIcon';
+import { useTranslation } from '../i18n/hooks/useTranslation';
 
 // Modular connection-history package
 import {
@@ -112,6 +113,7 @@ const ConnectionHistory = ({
 	isActiveTab = false,
 	children
 }) => {
+	const { t } = useTranslation('home');
 	const canvasRef = useRef(null);
 
 	const panelFrameBg = useMemo(() => homePanelSurface([
@@ -195,7 +197,7 @@ const ConnectionHistory = ({
 			{ label: 'Shells', icon: 'pi pi-desktop', items: [] },
 			{ label: 'AI CLIs', icon: 'pi pi-bolt', items: [] },
 			{ label: 'Containers', icon: 'pi pi-box', items: [] },
-			{ label: 'Otros', icon: 'pi pi-th-large', items: [] }
+			{ label: t('history.otherTerminals'), icon: 'pi pi-th-large', items: [] }
 		];
 
 		availableTerminals.forEach((terminal) => {
@@ -219,13 +221,13 @@ const ConnectionHistory = ({
 		});
 
 		return groups.filter((group) => group.items.length > 0);
-	}, [availableTerminals]);
+	}, [availableTerminals, t]);
 
 	const activeViewName = useMemo(() => {
 		if (terminalView) return 'terminal';
-		if (activeBottomView === 'favorites') return 'favoritos';
-		return 'recientes';
-	}, [terminalView, activeBottomView]);
+		if (activeBottomView === 'favorites') return t('history.pathFavorites');
+		return t('history.pathRecents');
+	}, [terminalView, activeBottomView, t]);
 
 	const handleThemeSelect = (themeName) => {
 		if (setLocalLinuxTerminalTheme) {
@@ -244,11 +246,11 @@ const ConnectionHistory = ({
 	};
 
 	const UI_CATEGORIES = [
-		{ id: 'classic', name: 'Clásicos', keys: CLASSIC_UI_KEYS },
-		{ id: 'futuristic', name: 'Futuristas', keys: FUTURISTIC_UI_KEYS },
-		{ id: 'modern', name: 'Modernos', keys: MODERN_UI_KEYS },
-		{ id: 'animated', name: 'Animados', keys: ANIMATED_UI_KEYS },
-		{ id: 'nature', name: 'Naturaleza', keys: NATURE_UI_KEYS }
+		{ id: 'classic', name: t('history.classic'), keys: CLASSIC_UI_KEYS },
+		{ id: 'futuristic', name: t('history.futuristic'), keys: FUTURISTIC_UI_KEYS },
+		{ id: 'modern', name: t('history.modern'), keys: MODERN_UI_KEYS },
+		{ id: 'animated', name: t('history.animated'), keys: ANIMATED_UI_KEYS },
+		{ id: 'nature', name: t('history.nature'), keys: NATURE_UI_KEYS }
 	];
 
 	// Permitir que otros componentes abran el selector de temas de interfaz
@@ -603,63 +605,63 @@ const ConnectionHistory = ({
 		if (terminalFrameStyle === 'macos') {
 			return (
 				<div className="traffic-lights">
-					<div className="traffic-dot red" onClick={() => onTogglePanelVisibility?.('search', false)} title="Cerrar" />
-					<div className="traffic-dot yellow" onClick={() => onToggleMinimizePanel?.('search')} title="Minimizar" />
-					<div className="traffic-dot green" onClick={() => onToggleMaximizePanel?.('search')} title="Maximizar" />
+					<div className="traffic-dot red" onClick={() => onTogglePanelVisibility?.('search', false)} title={t('titleBar.close')} />
+					<div className="traffic-dot yellow" onClick={() => onToggleMinimizePanel?.('search')} title={t('titleBar.minimize')} />
+					<div className="traffic-dot green" onClick={() => onToggleMaximizePanel?.('search')} title={t('titleBar.maximize')} />
 				</div>
 			);
 		}
 		if (terminalFrameStyle === 'gnome') {
 			return (
 				<div className="gnome-controls" style={{ display: 'flex', gap: '4px' }}>
-					<div className="gnome-dot minimize" title="Minimizar" onClick={() => onToggleMinimizePanel?.('search')}><i className="pi pi-minus" style={{ fontSize: '8px' }} /></div>
-					<div className="gnome-dot maximize" title="Maximizar" onClick={() => onToggleMaximizePanel?.('search')}><i className="pi pi-stop" style={{ fontSize: '8px' }} /></div>
-					<div className="gnome-dot close" title="Cerrar" onClick={() => onTogglePanelVisibility?.('search', false)}><i className="pi pi-times" /></div>
+					<div className="gnome-dot minimize" title={t('titleBar.minimize')} onClick={() => onToggleMinimizePanel?.('search')}><i className="pi pi-minus" style={{ fontSize: '8px' }} /></div>
+					<div className="gnome-dot maximize" title={t('titleBar.maximize')} onClick={() => onToggleMaximizePanel?.('search')}><i className="pi pi-stop" style={{ fontSize: '8px' }} /></div>
+					<div className="gnome-dot close" title={t('titleBar.close')} onClick={() => onTogglePanelVisibility?.('search', false)}><i className="pi pi-times" /></div>
 				</div>
 			);
 		}
 		if (terminalFrameStyle === 'kde') {
 			return (
 				<div className="kde-controls" style={{ display: 'flex', gap: '2px' }}>
-					<div className="kde-dot minimize" title="Minimizar" onClick={() => onToggleMinimizePanel?.('search')}><div className="custom-icon icon-min" /></div>
-					<div className="kde-dot maximize" title="Maximizar" onClick={() => onToggleMaximizePanel?.('search')}><div className="custom-icon icon-max" /></div>
-					<div className="kde-dot close" title="Cerrar" onClick={() => onTogglePanelVisibility?.('search', false)}><div className="custom-icon icon-close" /></div>
+					<div className="kde-dot minimize" title={t('titleBar.minimize')} onClick={() => onToggleMinimizePanel?.('search')}><div className="custom-icon icon-min" /></div>
+					<div className="kde-dot maximize" title={t('titleBar.maximize')} onClick={() => onToggleMaximizePanel?.('search')}><div className="custom-icon icon-max" /></div>
+					<div className="kde-dot close" title={t('titleBar.close')} onClick={() => onTogglePanelVisibility?.('search', false)}><div className="custom-icon icon-close" /></div>
 				</div>
 			);
 		}
 		if (terminalFrameStyle === 'windows') {
 			return (
 				<div className="windows-controls" style={{ display: 'flex' }}>
-					<div className="win-dot minimize" title="Minimizar" onClick={() => onToggleMinimizePanel?.('search')}><div className="custom-icon icon-min" /></div>
-					<div className="win-dot maximize" title="Maximizar" onClick={() => onToggleMaximizePanel?.('search')}><div className="custom-icon icon-max" /></div>
-					<div className="win-dot close" title="Cerrar" onClick={() => onTogglePanelVisibility?.('search', false)}><div className="custom-icon icon-close" /></div>
+					<div className="win-dot minimize" title={t('titleBar.minimize')} onClick={() => onToggleMinimizePanel?.('search')}><div className="custom-icon icon-min" /></div>
+					<div className="win-dot maximize" title={t('titleBar.maximize')} onClick={() => onToggleMaximizePanel?.('search')}><div className="custom-icon icon-max" /></div>
+					<div className="win-dot close" title={t('titleBar.close')} onClick={() => onTogglePanelVisibility?.('search', false)}><div className="custom-icon icon-close" /></div>
 				</div>
 			);
 		}
 		if (terminalFrameStyle === 'matcha') {
 			return (
 				<div className="matcha-controls" style={{ display: 'flex', gap: '4px' }}>
-					<div className="matcha-dot minimize" onClick={() => onToggleMinimizePanel?.('search')} title="Minimizar"><i className="pi pi-minus" style={{ fontSize: '9px' }} /></div>
-					<div className="matcha-dot maximize" onClick={() => onToggleMaximizePanel?.('search')} title="Maximizar"><i className="pi pi-stop" style={{ fontSize: '9px' }} /></div>
-					<div className="matcha-dot close" onClick={() => onTogglePanelVisibility?.('search', false)} title="Cerrar"><i className="pi pi-times" /></div>
+					<div className="matcha-dot minimize" onClick={() => onToggleMinimizePanel?.('search')} title={t('titleBar.minimize')}><i className="pi pi-minus" style={{ fontSize: '9px' }} /></div>
+					<div className="matcha-dot maximize" onClick={() => onToggleMaximizePanel?.('search')} title={t('titleBar.maximize')}><i className="pi pi-stop" style={{ fontSize: '9px' }} /></div>
+					<div className="matcha-dot close" onClick={() => onTogglePanelVisibility?.('search', false)} title={t('titleBar.close')}><i className="pi pi-times" /></div>
 				</div>
 			);
 		}
 		if (terminalFrameStyle === 'futuristic') {
 			return (
 				<div className="futuristic-controls" style={{ display: 'flex', gap: '6px' }}>
-					<div className="cyber-dot minimize" title="Minimizar" onClick={() => onToggleMinimizePanel?.('search')}>MIN</div>
-					<div className="cyber-dot maximize" title="Maximizar" onClick={() => onToggleMaximizePanel?.('search')}>MAX</div>
-					<div className="cyber-dot close" title="Cerrar" onClick={() => onTogglePanelVisibility?.('search', false)}>EXE</div>
+					<div className="cyber-dot minimize" title={t('titleBar.minimize')} onClick={() => onToggleMinimizePanel?.('search')}>MIN</div>
+					<div className="cyber-dot maximize" title={t('titleBar.maximize')} onClick={() => onToggleMaximizePanel?.('search')}>MAX</div>
+					<div className="cyber-dot close" title={t('titleBar.close')} onClick={() => onTogglePanelVisibility?.('search', false)}>EXE</div>
 				</div>
 			);
 		}
 		if (terminalFrameStyle === 'modern') {
 			return (
 				<div className="modern-controls" style={{ display: 'flex', gap: '5px' }}>
-					<div className="glass-dot minimize" title="Minimizar" onClick={() => onToggleMinimizePanel?.('search')}><i className="pi pi-minus" style={{ fontSize: '9px' }} /></div>
-					<div className="glass-dot maximize" title="Maximizar" onClick={() => onToggleMaximizePanel?.('search')}><i className="pi pi-stop" style={{ fontSize: '9px' }} /></div>
-					<div className="glass-dot close" title="Cerrar" onClick={() => onTogglePanelVisibility?.('search', false)}><i className="pi pi-times" /></div>
+					<div className="glass-dot minimize" title={t('titleBar.minimize')} onClick={() => onToggleMinimizePanel?.('search')}><i className="pi pi-minus" style={{ fontSize: '9px' }} /></div>
+					<div className="glass-dot maximize" title={t('titleBar.maximize')} onClick={() => onToggleMaximizePanel?.('search')}><i className="pi pi-stop" style={{ fontSize: '9px' }} /></div>
+					<div className="glass-dot close" title={t('titleBar.close')} onClick={() => onTogglePanelVisibility?.('search', false)}><i className="pi pi-times" /></div>
 				</div>
 			);
 		}
@@ -667,9 +669,9 @@ const ConnectionHistory = ({
 			return (
 				<div className="cyberpunk-pro-controls" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
 					<span className="cyber-pro-tag">SYS</span>
-					<div className="cyber-pro-btn minimize" title="Minimizar" onClick={() => onToggleMinimizePanel?.('search')}>_</div>
-					<div className="cyber-pro-btn maximize" title="Maximizar" onClick={() => onToggleMaximizePanel?.('search')}>⬡</div>
-					<div className="cyber-pro-btn close" title="Cerrar" onClick={() => onTogglePanelVisibility?.('search', false)}><i className="pi pi-times" /></div>
+					<div className="cyber-pro-btn minimize" title={t('titleBar.minimize')} onClick={() => onToggleMinimizePanel?.('search')}>_</div>
+					<div className="cyber-pro-btn maximize" title={t('titleBar.maximize')} onClick={() => onToggleMaximizePanel?.('search')}>⬡</div>
+					<div className="cyber-pro-btn close" title={t('titleBar.close')} onClick={() => onTogglePanelVisibility?.('search', false)}><i className="pi pi-times" /></div>
 				</div>
 			);
 		}
@@ -1065,7 +1067,7 @@ const ConnectionHistory = ({
 											e.stopPropagation();
 											handleToggleSplit('recent');
 										}}
-										title="Recientes — split con terminal"
+										title={t('history.splitRecents')}
 									/>
 									<div aria-hidden="true" style={{ width: '1px', height: '14px', background: 'rgba(255,255,255,0.20)', margin: '0 4px' }} />
 									<i
@@ -1078,7 +1080,7 @@ const ConnectionHistory = ({
 											padding: '4px',
 											transition: 'all 0.2s'
 										}}
-										title="Opciones de Home y Presets"
+										title={t('history.homeOptions')}
 										onClick={(e) => {
 											e.stopPropagation();
 											if (onOpenHomeOptions) onOpenHomeOptions(e);
@@ -1094,7 +1096,7 @@ const ConnectionHistory = ({
 											padding: '4px',
 											transition: 'all 0.2s'
 										}}
-										title="Cambiar terminal integrado"
+										title={t('history.switchTerminal')}
 										onClick={(e) => {
 											e.stopPropagation();
 											terminalSwitcherOverlayRef.current?.toggle(e);
@@ -1112,7 +1114,7 @@ const ConnectionHistory = ({
 						<HomePanelWrapper
 							id="recents"
 							title="~/recent"
-							path={`recent · ${favoriteGroupsMgr.filteredRecentsForDisplay.length} conexiones`}
+							path={`recent · ${t('history.connectionsCount', { count: favoriteGroupsMgr.filteredRecentsForDisplay.length })}`}
 							panelState={panelsLayout.recents}
 							onLayoutChange={onLayoutChange}
 							onBringToFront={onBringToFront}
@@ -1140,7 +1142,7 @@ const ConnectionHistory = ({
 						<HomePanelWrapper
 							id="favorites"
 							title="~/favorites"
-							path={`favorites · ${favoriteGroupsMgr.filteredFavorites.length} conexiones`}
+							path={`favorites · ${t('history.connectionsCount', { count: favoriteGroupsMgr.filteredFavorites.length })}`}
 							panelState={panelsLayout.favorites}
 							onLayoutChange={onLayoutChange}
 							onBringToFront={onBringToFront}
@@ -1164,7 +1166,7 @@ const ConnectionHistory = ({
 						</HomePanelWrapper>
 					)}
 
-					{wrapHomePanel('quickbar', '~/acciones', 'acciones · nodeterm', (
+					{wrapHomePanel('quickbar', '~/acciones', `${t('history.pathActions')} · nodeterm`, (
 						<HomeDock
 							variant="panel"
 							visible
@@ -1213,7 +1215,7 @@ const ConnectionHistory = ({
 						<HomePanelWrapper
 							id="filters"
 							title="~/filters"
-							path={`filters · ${favoriteGroupsMgr.filterContext === 'favorites' ? 'favoritos' : 'recientes'}`}
+							path={`filters · ${favoriteGroupsMgr.filterContext === 'favorites' ? t('history.pathFavorites') : t('history.pathRecents')}`}
 							titleIcon={<i className="pi pi-filter" style={{ color: themeColors.primaryColor || '#4fc3f7', fontSize: '0.8rem' }} />}
 							panelState={panelsLayout.filters}
 							onLayoutChange={onLayoutChange}
@@ -1238,8 +1240,8 @@ const ConnectionHistory = ({
 						</HomePanelWrapper>
 					)}
 
-					{wrapHomePanel('sessions', '~/sessions', 'sessions · vivas', <HomeSessionsPanel />, { minWidth: 220, minHeight: 140, titleIcon: <i className="pi pi-circle-fill" style={{ color: '#27c93f', fontSize: '0.7rem' }} /> })}
-					{wrapHomePanel('vault', '~/vault', 'vault · secretos', (
+					{wrapHomePanel('sessions', '~/sessions', `sessions · ${t('history.pathLive')}`, <HomeSessionsPanel />, { minWidth: 220, minHeight: 140, titleIcon: <i className="pi pi-circle-fill" style={{ color: '#27c93f', fontSize: '0.7rem' }} /> })}
+					{wrapHomePanel('vault', '~/vault', `vault · ${t('history.pathSecrets')}`, (
 						<HomeVaultPanel
 							passwordNodes={passwordNodes}
 							needsMasterKeySetup={needsMasterKeySetup}
@@ -1248,7 +1250,7 @@ const ConnectionHistory = ({
 					{wrapHomePanel(
 						'masterKey',
 						'~/security',
-						'security · clave maestra',
+						`security · ${t('history.pathMasterKey')}`,
 						(
 							<DeferredHomePanel>
 								<LazyHomeMasterKeySetupPanel
@@ -1266,7 +1268,7 @@ const ConnectionHistory = ({
 					{wrapHomePanel(
 						'unlock',
 						'~/unlock',
-						'security · desbloquear',
+						`security · ${t('history.pathUnlock')}`,
 						(
 							<DeferredHomePanel>
 								<LazyHomeUnlockPanel
@@ -1285,7 +1287,7 @@ const ConnectionHistory = ({
 							titleIcon: <i className="pi pi-lock" style={{ color: '#38bdf8', fontSize: '0.8rem' }} />
 						}
 					)}
-					{wrapHomePanel('notes', '~/notes', 'notes · rapidas', <HomeNotesPanel documentNodes={documentNodes} />, { minWidth: 220, minHeight: 140, titleIcon: <i className="pi pi-file" style={{ color: '#64b5f6', fontSize: '0.8rem' }} /> })}
+					{wrapHomePanel('notes', '~/notes', `notes · ${t('history.pathQuick')}`, <HomeNotesPanel documentNodes={documentNodes} />, { minWidth: 220, minHeight: 140, titleIcon: <i className="pi pi-file" style={{ color: '#64b5f6', fontSize: '0.8rem' }} /> })}
 					{wrapHomePanel('groups', '~/groups', 'groups · workspace', (
 						<HomeGroupWorkspacePanel
 							customGroups={favoriteGroupsMgr.customGroups}
@@ -1294,9 +1296,9 @@ const ConnectionHistory = ({
 							onConnectToHistory={onConnectToHistory}
 						/>
 					), { minWidth: 220, minHeight: 140, titleIcon: <i className="pi pi-th-large" style={{ color: '#a855f7', fontSize: '0.8rem' }} /> })}
-					{wrapHomePanel('releaseNotes', '~/releases', 'releases · novedades', <HomeReleaseNotesPanel />, { minWidth: 480, minHeight: 280, titleIcon: <i className="pi pi-book" style={{ color: '#67e8f9', fontSize: '0.8rem' }} /> })}
-					{wrapHomePanel('clock', '~/clock', 'clock · hora', <DeferredHomePanel><LazyHomeClockPanel /></DeferredHomePanel>, { minWidth: 220, minHeight: 120, titleIcon: <i className="pi pi-clock" style={{ color: '#fbbf24', fontSize: '0.8rem' }} /> })}
-					{wrapHomePanel('recordings', '~/recordings', 'recordings · recientes', <HomeRecordingsPanel isActiveTab={isActiveTab} />, { minWidth: 280, minHeight: 180, titleIcon: <i className="pi pi-video" style={{ color: '#c084fc', fontSize: '0.8rem' }} /> })}
+					{wrapHomePanel('releaseNotes', '~/releases', `releases · ${t('history.pathNews')}`, <HomeReleaseNotesPanel />, { minWidth: 480, minHeight: 280, titleIcon: <i className="pi pi-book" style={{ color: '#67e8f9', fontSize: '0.8rem' }} /> })}
+					{wrapHomePanel('clock', '~/clock', `clock · ${t('history.pathTime')}`, <DeferredHomePanel><LazyHomeClockPanel /></DeferredHomePanel>, { minWidth: 220, minHeight: 120, titleIcon: <i className="pi pi-clock" style={{ color: '#fbbf24', fontSize: '0.8rem' }} /> })}
+					{wrapHomePanel('recordings', '~/recordings', `recordings · ${t('history.pathRecents')}`, <HomeRecordingsPanel isActiveTab={isActiveTab} />, { minWidth: 280, minHeight: 180, titleIcon: <i className="pi pi-video" style={{ color: '#c084fc', fontSize: '0.8rem' }} /> })}
 					<VaultCyberPanels
 						passwordNodes={passwordNodes}
 						vaultLocked={vaultLocked}
@@ -1377,12 +1379,12 @@ const ConnectionHistory = ({
 							{!hideNonTerminalHeaders && (
 								<div className="recents-terminal-header">
 									<div className="traffic-lights">
-										<div className="traffic-dot red" onClick={() => setActiveBottomView('all')} title="Cerrar favoritos" />
+										<div className="traffic-dot red" onClick={() => setActiveBottomView('all')} title={t('history.closeFavorites')} />
 										<div className="traffic-dot yellow" />
 										<div className="traffic-dot green" />
 									</div>
 									<div className="header-path">
-										<span className="path-tilde">~</span>/favorites &nbsp;·&nbsp; {favoriteGroupsMgr.filteredFavorites.length} connections
+										<span className="path-tilde">~</span>/favorites &nbsp;·&nbsp; {t('history.connectionsCount', { count: favoriteGroupsMgr.filteredFavorites.length })}
 									</div>
 								</div>
 							)}
@@ -1402,12 +1404,12 @@ const ConnectionHistory = ({
 							{!hideNonTerminalHeaders && (
 								<div className="recents-terminal-header">
 									<div className="traffic-lights">
-										<div className="traffic-dot red" onClick={() => setActiveBottomView('all')} title="Cerrar recientes" />
+										<div className="traffic-dot red" onClick={() => setActiveBottomView('all')} title={t('history.closeRecents')} />
 										<div className="traffic-dot yellow" />
 										<div className="traffic-dot green" />
 									</div>
 									<div className="header-path">
-										<span className="path-tilde">~</span>/recent &nbsp;·&nbsp; {favoriteGroupsMgr.filteredRecentsForDisplay.length} connections
+										<span className="path-tilde">~</span>/recent &nbsp;·&nbsp; {t('history.connectionsCount', { count: favoriteGroupsMgr.filteredRecentsForDisplay.length })}
 									</div>
 								</div>
 							)}
@@ -1426,9 +1428,9 @@ const ConnectionHistory = ({
 					>
 						<div className="recents-terminal-header" onDoubleClick={onToggleLocalTerminalMaximized} style={{ cursor: 'pointer' }}>
 							<div className="traffic-lights">
-								<div className="traffic-dot red" onClick={() => { if (onToggleMinimizePanel) onToggleMinimizePanel('terminal'); }} title="Minimizar Terminal" />
+								<div className="traffic-dot red" onClick={() => { if (onToggleMinimizePanel) onToggleMinimizePanel('terminal'); }} title={t('history.minimizeTerminal')} />
 								<div className="traffic-dot yellow" />
-								<div className="traffic-dot green" onClick={onToggleLocalTerminalMaximized} title={localTerminalMaximized ? "Restaurar tamaño" : "Maximizar Terminal"} />
+								<div className="traffic-dot green" onClick={onToggleLocalTerminalMaximized} title={localTerminalMaximized ? t('history.restoreSize') : t('history.maximizeTerminal')} />
 							</div>
 							<div className="header-path">
 								<span className="path-tilde">~</span>{terminalTitle}

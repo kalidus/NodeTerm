@@ -58,7 +58,7 @@ export const SmoothIconSlider = ({ connectionIconSize, setConnectionIconSize }) 
 };
 
 export const HomeIconSelectorGrid = ({ selected, onSelect }) => {
-  const { t } = useTranslation('settings');
+  const { t, locale } = useTranslation('settings');
   const opRef = useRef(null);
   const [groups, setGroups] = useState([]);
   const [homeTabIcons, setHomeTabIcons] = useState(null);
@@ -78,7 +78,7 @@ export const HomeIconSelectorGrid = ({ selected, onSelect }) => {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [locale]);
 
   return (
     <div className="home-icon-selector">
@@ -95,7 +95,7 @@ export const HomeIconSelectorGrid = ({ selected, onSelect }) => {
       </button>
       <OverlayPanel ref={opRef} showCloseIcon dismissable style={{ width: 420, maxWidth: '90vw' }} className="home-icon-overlay">
         <div style={{ marginBottom: 8, fontWeight: 600, color: 'var(--text-color-secondary)' }}>
-          Selecciona una categoría
+          {t('common.selectCategory')}
         </div>
         <TabView activeIndex={activeTab} onTabChange={(e) => setActiveTab(e.index)} className="home-icon-tabs">
           {groups.map(group => (

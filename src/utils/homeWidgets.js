@@ -3,7 +3,9 @@
  * HomeTab/ConnectionHistory leen IDs desde aqui para layout, picker y presets.
  */
 
-export const HOME_WIDGETS = [
+import { translateOr } from '../i18n/translate.js';
+
+const HOME_WIDGET_DEFS = [
   {
     id: 'search',
     title: 'Buscador',
@@ -212,7 +214,18 @@ export const HOME_WIDGETS = [
   }
 ];
 
-export const HOME_WIDGET_IDS = HOME_WIDGETS.map((w) => w.id);
+function localizeHomeWidget(widget) {
+  return {
+    ...widget,
+    get title() {
+      return translateOr(`home.widgets.${widget.id}.title`, widget.title);
+    }
+  };
+}
+
+export const HOME_WIDGETS = HOME_WIDGET_DEFS.map(localizeHomeWidget);
+
+export const HOME_WIDGET_IDS = HOME_WIDGET_DEFS.map((w) => w.id);
 
 export function getHomeWidget(id) {
   return HOME_WIDGETS.find((w) => w.id === id) || null;
@@ -222,11 +235,18 @@ export function getOptionalHomeWidgets() {
   return HOME_WIDGETS.filter((w) => !w.required);
 }
 
-export const HOME_WIDGET_GROUP_ORDER = [
+const HOME_WIDGET_GROUP_DEFS = [
   { id: 'conexiones', label: 'Conexiones' },
   { id: 'workspace', label: 'Workspace' },
   { id: 'extra', label: 'Extra' }
 ];
+
+export const HOME_WIDGET_GROUP_ORDER = HOME_WIDGET_GROUP_DEFS.map((group) => ({
+  ...group,
+  get label() {
+    return translateOr(`home.widgets.groupsLabels.${group.id}`, group.label);
+  }
+}));
 
 export function getOptionalHomeWidgetsByGroup() {
   const widgets = getOptionalHomeWidgets();
@@ -238,7 +258,13 @@ export function getOptionalHomeWidgetsByGroup() {
   const knownIds = new Set(HOME_WIDGET_GROUP_ORDER.map((group) => group.id));
   const leftover = widgets.filter((widget) => !knownIds.has(widget.group));
   if (leftover.length > 0) {
-    grouped.push({ id: 'otros', label: 'Otros', widgets: leftover });
+    grouped.push({
+      id: 'otros',
+      get label() {
+        return translateOr('home.widgets.groupsLabels.otros', 'Otros');
+      },
+      widgets: leftover
+    });
   }
   return grouped;
 }
@@ -332,7 +358,7 @@ export function collectVaultEntries(nodes) {
       const type = data.type || node.type;
       const isSecret = VAULT_SECRET_TYPES.includes(type);
       if (isSecret) {
-        const name = node.label || data.name || data.title || 'Secreto';
+        const name = node.label || data.name || data.title || translateOr('home.widgets.secretFallback', 'Secreto');
         out.push({
           key: node.key || data.id || data.key || `vault-${folderPath}-${name}-${out.length}`,
           name,

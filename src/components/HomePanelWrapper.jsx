@@ -1,6 +1,7 @@
 import React, { useRef, useCallback, useState, useEffect } from 'react';
 import { flushSync } from 'react-dom';
 import { Rnd } from 'react-rnd';
+import { useTranslation } from '../i18n/hooks/useTranslation';
 import {
   allocHomePanelZ,
   beginHomePanelGesture,
@@ -113,6 +114,7 @@ const HomePanelWrapper = ({
   hideHeader = false,
   children
 }) => {
+  const { t } = useTranslation('home');
   const rndRef = useRef(null);
   const interactingRef = useRef(false);
   const lastGestureEndAtRef = useRef(0);
@@ -136,7 +138,7 @@ const HomePanelWrapper = ({
   const isMinimized = typeof stateMinimized === 'boolean' ? stateMinimized : internalMinimized;
   const fillParent = isMaximized;
   const minimizedHeight = 30;
-  const maximizeTitle = isMaximized ? 'Restaurar' : 'Maximizar';
+  const maximizeTitle = isMaximized ? t('titleBar.restore') : t('titleBar.maximize');
   const isFilterPanel = id === 'filters';
   const persistedZ = stackZ(zIndex, 10);
   noteHomePanelZ(persistedZ);
@@ -352,7 +354,7 @@ const HomePanelWrapper = ({
           <div className="terminal-frame-controls no-drag" onMouseDown={(e) => e.stopPropagation()} style={{ display: 'flex', gap: '4px', alignItems: 'center' }}>
             <div
               className="terminal-frame-window-btn minimize"
-              title={isMinimized ? "Restaurar" : "Minimizar"}
+              title={isMinimized ? t('titleBar.restore') : t('titleBar.minimize')}
               onClick={handleMin}
             >
               <span className="window-icon window-icon-min" />
@@ -367,7 +369,7 @@ const HomePanelWrapper = ({
             {closable && (
               <div
                 className="terminal-frame-window-btn close"
-                title="Cerrar"
+                title={t('titleBar.close')}
                 onClick={handleClose}
               >
                 <span className="window-icon window-icon-close" />
@@ -383,13 +385,13 @@ const HomePanelWrapper = ({
               <div
                 className="traffic-dot red"
                 onClick={handleClose}
-                title="Cerrar / Ocultar panel"
+                title={t('panel.closeHide')}
               />
             )}
             <div
               className="traffic-dot yellow"
               onClick={handleMin}
-              title={isMinimized ? "Restaurar tamaño" : "Minimizar panel"}
+              title={isMinimized ? t('panel.restoreSize') : t('panel.minimizePanel')}
             />
             <div
               className="traffic-dot green"
@@ -404,7 +406,7 @@ const HomePanelWrapper = ({
           <div className="gnome-controls no-drag" onMouseDown={(e) => e.stopPropagation()} style={{ display: 'flex', gap: '4px', alignItems: 'center' }}>
             <div
               className="gnome-dot minimize"
-              title={isMinimized ? "Restaurar" : "Minimizar"}
+              title={isMinimized ? t('titleBar.restore') : t('titleBar.minimize')}
               onClick={handleMin}
             >
               <i className="pi pi-minus" style={{ fontSize: '8px' }} />
@@ -419,7 +421,7 @@ const HomePanelWrapper = ({
             {closable && (
               <div
                 className="gnome-dot close"
-                title="Cerrar"
+                title={t('titleBar.close')}
                 onClick={handleClose}
               >
                 <i className="pi pi-times" style={{ fontSize: '9px' }} />
@@ -433,7 +435,7 @@ const HomePanelWrapper = ({
           <div className="kde-controls no-drag" onMouseDown={(e) => e.stopPropagation()} style={{ display: 'flex', gap: '3px', alignItems: 'center' }}>
             <div
               className="kde-dot minimize"
-              title={isMinimized ? "Restaurar" : "Minimizar"}
+              title={isMinimized ? t('titleBar.restore') : t('titleBar.minimize')}
               onClick={handleMin}
             >
               <div className="custom-icon icon-min" />
@@ -448,7 +450,7 @@ const HomePanelWrapper = ({
             {closable && (
               <div
                 className="kde-dot close"
-                title="Cerrar"
+                title={t('titleBar.close')}
                 onClick={handleClose}
               >
                 <div className="custom-icon icon-close" />
@@ -462,7 +464,7 @@ const HomePanelWrapper = ({
           <div className="windows-controls no-drag" onMouseDown={(e) => e.stopPropagation()} style={{ display: 'flex', alignItems: 'center' }}>
             <div
               className="win-dot minimize"
-              title={isMinimized ? "Restaurar" : "Minimizar"}
+              title={isMinimized ? t('titleBar.restore') : t('titleBar.minimize')}
               onClick={handleMin}
             >
               <div className="custom-icon icon-min" />
@@ -477,7 +479,7 @@ const HomePanelWrapper = ({
             {closable && (
               <div
                 className="win-dot close"
-                title="Cerrar"
+                title={t('titleBar.close')}
                 onClick={handleClose}
               >
                 <div className="custom-icon icon-close" />
@@ -491,7 +493,7 @@ const HomePanelWrapper = ({
           <div className="matcha-controls no-drag" onMouseDown={(e) => e.stopPropagation()} style={{ display: 'flex', gap: '4px', alignItems: 'center' }}>
             <div
               className="matcha-dot minimize"
-              title={isMinimized ? "Restaurar" : "Minimizar"}
+              title={isMinimized ? t('titleBar.restore') : t('titleBar.minimize')}
               onClick={handleMin}
             >
               <i className="pi pi-minus" style={{ fontSize: '9px' }} />
@@ -504,7 +506,7 @@ const HomePanelWrapper = ({
               <i className={isMaximized ? "pi pi-window-minimize" : "pi pi-stop"} style={{ fontSize: '9px' }} />
             </div>
             {closable && (
-              <div className="matcha-dot close" onClick={handleClose} title="Cerrar">
+              <div className="matcha-dot close" onClick={handleClose} title={t('titleBar.close')}>
                 <i className="pi pi-times" style={{ fontSize: '9px' }} />
               </div>
             )}
@@ -516,7 +518,7 @@ const HomePanelWrapper = ({
           <div className="futuristic-controls no-drag" onMouseDown={(e) => e.stopPropagation()} style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
             <div
               className="cyber-dot minimize"
-              title={isMinimized ? "Restaurar" : "Minimizar"}
+              title={isMinimized ? t('titleBar.restore') : t('titleBar.minimize')}
               onClick={handleMin}
             >
               MIN
@@ -529,7 +531,7 @@ const HomePanelWrapper = ({
               {isMaximized ? "RST" : "MAX"}
             </div>
             {closable && (
-              <div className="cyber-dot close" title="Cerrar" onClick={handleClose}>
+              <div className="cyber-dot close" title={t('titleBar.close')} onClick={handleClose}>
                 EXE
               </div>
             )}
@@ -541,7 +543,7 @@ const HomePanelWrapper = ({
           <div className="modern-controls no-drag" onMouseDown={(e) => e.stopPropagation()} style={{ display: 'flex', gap: '5px', alignItems: 'center' }}>
             <div
               className="glass-dot minimize"
-              title={isMinimized ? "Restaurar" : "Minimizar"}
+              title={isMinimized ? t('titleBar.restore') : t('titleBar.minimize')}
               onClick={handleMin}
             >
               <i className="pi pi-minus" style={{ fontSize: '9px' }} />
@@ -554,7 +556,7 @@ const HomePanelWrapper = ({
               <i className={isMaximized ? "pi pi-window-minimize" : "pi pi-stop"} style={{ fontSize: '9px' }} />
             </div>
             {closable && (
-              <div className="glass-dot close" title="Cerrar" onClick={handleClose}>
+              <div className="glass-dot close" title={t('titleBar.close')} onClick={handleClose}>
                 <i className="pi pi-times" style={{ fontSize: '9px' }} />
               </div>
             )}
@@ -585,7 +587,7 @@ const HomePanelWrapper = ({
             {closable && (
               <div
                 className="retro-switch on"
-                title="OFF / Cerrar"
+                title={t('panel.offClose')}
                 onClick={handleClose}
               />
             )}
@@ -598,7 +600,7 @@ const HomePanelWrapper = ({
             <span className="cyber-pro-tag">SYS</span>
             <div
               className="cyber-pro-btn minimize"
-              title={isMinimized ? "Restaurar" : "Minimizar"}
+              title={isMinimized ? t('titleBar.restore') : t('titleBar.minimize')}
               onClick={handleMin}
             >
               _
@@ -611,7 +613,7 @@ const HomePanelWrapper = ({
               {isMaximized ? "⬡" : "◈"}
             </div>
             {closable && (
-              <div className="cyber-pro-btn close" title="Cerrar" onClick={handleClose}>
+              <div className="cyber-pro-btn close" title={t('titleBar.close')} onClick={handleClose}>
                 ✕
               </div>
             )}
@@ -629,7 +631,7 @@ const HomePanelWrapper = ({
           <div className={`${ctrlClass} no-drag`} onMouseDown={(e) => e.stopPropagation()} style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
             <div
               className="holo-btn minimize"
-              title={isMinimized ? "Restaurar" : "Minimizar HUD"}
+              title={isMinimized ? t('titleBar.restore') : t('panel.minimizeHud')}
               onClick={handleMin}
             >
               ─
@@ -642,7 +644,7 @@ const HomePanelWrapper = ({
               {isMaximized ? "◈" : "⬡"}
             </div>
             {closable && (
-              <div className="holo-btn close" title="Cerrar HUD" onClick={handleClose}>
+              <div className="holo-btn close" title={t('panel.closeHud')} onClick={handleClose}>
                 ✕
               </div>
             )}
@@ -664,10 +666,10 @@ const HomePanelWrapper = ({
       case 'synthwave-lagoon':
         return (
           <div className="synthwave-controls no-drag" onMouseDown={(e) => e.stopPropagation()} style={{ display: 'flex', alignItems: 'center', gap: '7px' }}>
-            <div className="synth-dot min" onClick={handleMin} title={isMinimized ? "Restaurar" : "Minimizar"} />
+            <div className="synth-dot min" onClick={handleMin} title={isMinimized ? t('titleBar.restore') : t('titleBar.minimize')} />
             <div className="synth-dot max" onClick={handleMax} title={maximizeTitle} />
             {closable && (
-              <div className="synth-dot close" onClick={handleClose} title="Cerrar" />
+              <div className="synth-dot close" onClick={handleClose} title={t('titleBar.close')} />
             )}
           </div>
         );
@@ -702,7 +704,7 @@ const HomePanelWrapper = ({
           <div className="aurora-controls no-drag" onMouseDown={(e) => e.stopPropagation()} style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
             <div
               className="aurora-pill minimize"
-              title={isMinimized ? "Restaurar" : "Minimizar"}
+              title={isMinimized ? t('titleBar.restore') : t('titleBar.minimize')}
               onClick={handleMin}
             >
               <i className="pi pi-minus" style={{ fontSize: '9px' }} />
@@ -715,7 +717,7 @@ const HomePanelWrapper = ({
               <i className={isMaximized ? "pi pi-window-minimize" : "pi pi-stop"} style={{ fontSize: '9px' }} />
             </div>
             {closable && (
-              <div className="aurora-pill close" title="Cerrar" onClick={handleClose}>
+              <div className="aurora-pill close" title={t('titleBar.close')} onClick={handleClose}>
                 <i className="pi pi-times" style={{ fontSize: '9px' }} />
               </div>
             )}
@@ -751,9 +753,9 @@ const HomePanelWrapper = ({
         return (
           <div className="traffic-lights no-drag" onMouseDown={(e) => e.stopPropagation()} style={{ display: 'flex', gap: '6px' }}>
             {closable && (
-              <div className="traffic-dot red" onClick={handleClose} title="Cerrar" />
+              <div className="traffic-dot red" onClick={handleClose} title={t('titleBar.close')} />
             )}
-            <div className="traffic-dot yellow" onClick={handleMin} title={isMinimized ? "Restaurar" : "Minimizar"} />
+            <div className="traffic-dot yellow" onClick={handleMin} title={isMinimized ? t('titleBar.restore') : t('titleBar.minimize')} />
             <div className="traffic-dot green" onClick={handleMax} title={maximizeTitle} />
           </div>
         );
@@ -762,9 +764,9 @@ const HomePanelWrapper = ({
         return (
           <div className="traffic-lights no-drag" onMouseDown={(e) => e.stopPropagation()} style={{ display: 'flex', gap: '6px' }}>
             {closable && (
-              <div className="traffic-dot red" onClick={handleClose} title="Cerrar" />
+              <div className="traffic-dot red" onClick={handleClose} title={t('titleBar.close')} />
             )}
-            <div className="traffic-dot yellow" onClick={handleMin} title={isMinimized ? "Restaurar" : "Minimizar"} />
+            <div className="traffic-dot yellow" onClick={handleMin} title={isMinimized ? t('titleBar.restore') : t('titleBar.minimize')} />
             <div className="traffic-dot green" onClick={handleMax} title={maximizeTitle} />
           </div>
         );

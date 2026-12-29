@@ -1,5 +1,6 @@
 import React from 'react';
 import favoriteGroupsStore from '../../../../utils/favoriteGroupsStore';
+import { useTranslation } from '../../../../i18n/hooks/useTranslation';
 
 export const HomeGroupWorkspacePanel = ({
   customGroups = [],
@@ -7,6 +8,7 @@ export const HomeGroupWorkspacePanel = ({
   onLoadGroup,
   onConnectToHistory
 }) => {
+  const { t } = useTranslation('home');
   const groups = (customGroups || []).filter((g) => g && !g.isDefault);
 
   const connectGroup = (group) => {
@@ -27,7 +29,7 @@ export const HomeGroupWorkspacePanel = ({
   if (!groups.length) {
     return (
       <div className="home-widget-empty">
-        Crea un grupo de favoritos para abrir un workspace de una vez.
+        {t('widgets.groupsEmpty')}
       </div>
     );
   }
@@ -44,12 +46,12 @@ export const HomeGroupWorkspacePanel = ({
           >
             <div className="home-fav-tile-top">
               <i className={`pi ${group.icon || 'pi-folder'}`} style={{ color: group.color || '#4fc3f7' }} />
-              <span className="home-group-count">{members.length} hosts</span>
+              <span className="home-group-count">{t('widgets.hostsCount', { count: members.length })}</span>
             </div>
             <div className="home-fav-name">{group.name}</div>
             <div className="home-group-actions">
               <button type="button" onClick={() => connectGroup(group)}>
-                Conectar todos
+                {t('widgets.connectAll')}
               </button>
             </div>
           </div>

@@ -3,6 +3,7 @@ import { FaLinux, FaUbuntu, FaRedhat, FaCentos, FaFedora, FaWindows } from 'reac
 import { SiDebian } from 'react-icons/si';
 import Icon from '../ui/Icon';
 import { getVisibleStatusBarOrder } from '../../config/statusBarItems';
+import { translateOr } from '../../i18n/translate';
 
 function thresholdClass(pct, warnAt = 78, critAt = 90) {
   const n = Number(pct);
@@ -284,7 +285,7 @@ export function createStatusBarItemRenderers(ctx) {
             <span className="status-bar-icon disk" style={currentIconTheme.colors.networkDown ? { color: currentIconTheme.colors.networkDown } : undefined}>
               {currentIconTheme.icons.disk}
             </span>
-            <span className="disk-info-text">Red {networkDiskAvgUse}%</span>
+            <span className="disk-info-text">{translateOr('home.statusBar.networkDisks', `Red ${networkDiskAvgUse}%`, { value: networkDiskAvgUse })}</span>
           </div>
         </div>
       );
@@ -292,7 +293,7 @@ export function createStatusBarItemRenderers(ctx) {
     uptime: () => {
       if (!uptime) return null;
       return (
-        <div key="uptime" className="status-bar-section" title="Tiempo de actividad">
+        <div key="uptime" className="status-bar-section" title={translateOr('home.statusBar.uptime', 'Tiempo de actividad')}>
           <span className="status-bar-icon" style={currentIconTheme.colors.uptime ? { color: currentIconTheme.colors.uptime } : undefined}>
             {currentIconTheme.icons.uptime}
           </span>
@@ -332,8 +333,8 @@ export function createStatusBarItemRenderers(ctx) {
         key="settings"
         type="button"
         className="status-bar-section settings-section status-bar-settings-btn"
-        title="Temas y opciones de barra de estado"
-        aria-label="Temas y opciones de barra de estado"
+        title={translateOr('home.statusBar.settings', 'Temas y opciones de barra de estado')}
+        aria-label={translateOr('home.statusBar.settings', 'Temas y opciones de barra de estado')}
         onClick={(e) => op.current.toggle(e)}
       >
         <Icon name="SlidersHorizontal" size="1.1em" />

@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Menu } from 'primereact/menu';
 import { confirmDialog, ConfirmDialog } from 'primereact/confirmdialog';
+import { useTranslation } from '../../i18n/hooks/useTranslation';
 import Button from '../ui/Button';
 import Icon from '../ui/Icon';
 import Badge from '../ui/Badge';
@@ -16,11 +17,8 @@ const STATUS_VARIANT = {
   running: 'accent', completed: 'success', failed: 'danger', cancelled: 'warning'
 };
 
-const STATUS_LABEL = {
-  running: 'En curso', completed: 'Completado', failed: 'Con errores', cancelled: 'Cancelado'
-};
-
 export const CaseView = ({ caseId, refreshKey, onDeleted, onChanged, uploadTarget }) => {
+  const { t } = useTranslation('tools');
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
   const [activeIndex, setActiveIndex] = useState(0);
@@ -45,23 +43,23 @@ export const CaseView = ({ caseId, refreshKey, onDeleted, onChanged, uploadTarge
 
   const tabs = useMemo(() => {
     if (!data) return [];
-    const list = [{ key: 'summary', label: 'Resumen', icon: 'Shield' }];
-    ARTIFACT_TABS.forEach((t) => {
-      if (artifacts.some((a) => t.categories.includes(a.category))) list.push(t);
+    const list = [{ key: 'summary', label: t('forensics.tab.summary'), icon: 'Shield' }];
+    ARTIFACT_TABS.forEach((tab) => {
+      if (artifacts.some((a) => tab.categories.includes(a.category))) list.push(tab);
     });
-    list.push({ key: 'timeline', label: 'Línea de tiempo', icon: 'Clock' });
-    list.push({ key: 'artifacts', label: 'Artefactos e integridad', icon: 'BadgeCheck' });
-    list.push({ key: 'ai', label: 'IA', icon: 'Zap' });
-    list.push({ key: 'iocs', label: 'IOCs', icon: 'Crosshair' });
-    list.push({ key: 'tools', label: 'Herramientas', icon: 'Wrench' });
+    list.push({ key: 'timeline', label: t('forensics.tab.timeline'), icon: 'Clock' });
+    list.push({ key: 'artifacts', label: t('forensics.tab.artifacts'), icon: 'BadgeCheck' });
+    list.push({ key: 'ai', label: t('forensics.tab.ai'), icon: 'Zap' });
+    list.push({ key: 'iocs', label: t('forensics.tab.iocs'), icon: 'Crosshair' });
+    list.push({ key: 'tools', label: t('forensics.tab.tools'), icon: 'Wrench' });
     return list;
-  }, [data, artifacts]);
+  }, [data, artifacts, t]);
 
   const openArtifact = (collectorId) => {
     const art = artifacts.find((a) => a.collectorId === collectorId);
     if (!art) return;
-    const tab = ARTIFACT_TABS.find((t) => t.categories.includes(art.category));
-    const idx = tabs.findIndex((t) => t.key === (tab ? tab.key : 'artifacts'));
+    const tab = ARTIFACT_TABS.find((item) => item.categories.includes(art.category));
+    const idx = tabs.findIndex((item) => item.key === (tab ? tab.key : 'artifacts'));
     setFocusArtifact(collectorId);
     if (idx >= 0) setActiveIndex(idx);
   };
@@ -70,59 +68,60 @@ export const CaseView = ({ caseId, refreshKey, onDeleted, onChanged, uploadTarge
     setBusy(true);
     try {
       const res = await fn();
-      if (okMsg && !res?.canceled) notify('success', 'Forense', typeof okMsg === 'function' ? okMsg(res) : okMsg);
+      if (okMsg && !res?.canceled) notify('success', t('forensics.notify'), typeof okMsg === 'function' ? okMsg(res) : okMsg);
       return res;
     } catch (e) {
-      notify('error', 'Forense', e.message);
+      notify('error', t('forensics.notify'), e.message);
       return null;
     } finally { setBusy(false); }
   };
 
   const reanalyze = async () => {
-    await run(() => invoke('forensics:reanalyze', { caseId }), 'Análisis actualizado');
+    await run(() => invoke('forensics:reanalyze', { caseId }), t('forensics.reanalyzed'));
     load();
     onChanged && onChanged();
   };
 
   const exportReport = (format) => run(
     () => invoke('forensics:export-report', { caseId, format, redact: redactReport }),
-    (r) => `Informe guardado en ${r.path}`
+    (r) => t('forensics.reportSaved', { path: r.path })
   ).then(() => load());
 
   const exportEvidence = () => run(
     () => invoke('forensics:export-evidence', { caseId, redactReport }),
-    (r) => `Paquete de evidencias guardado en ${r.path}`
+    (r) => t('forensics.evidenceSaved', { path: r.path })
   ).then(() => load());
 
   const remove = () => confirmDialog({
-    message: 'Se eliminarán todas las evidencias de este caso de forma permanente. ¿Continuar?',
-    header: 'Eliminar caso',
+    message: t('forensics.deleteConfirm'),
+    header: t('forensics.deleteCase'),
     icon: 'pi pi-exclamation-triangle',
-    acceptLabel: 'Eliminar',
-    rejectLabel: 'Cancelar',
+    acceptLabel: t('common.delete'),
+    rejectLabel: t('kit.cancel'),
     acceptClassName: 'p-button-danger',
     accept: async () => {
-      const res = await run(() => invoke('forensics:delete-case', { caseId }), 'Caso eliminado');
+      const res = await run(() => invoke('forensics:delete-case', { caseId }), t('forensics.caseDeleted'));
       if (res) onDeleted && onDeleted(caseId);
     }
   });
 
   const exportItems = [
-    { label: 'Informe PDF', icon: 'pi pi-file-pdf', command: () => exportReport('pdf') },
-    { label: 'Informe HTML', icon: 'pi pi-globe', command: () => exportReport('html') },
-    { label: 'Informe Markdown', icon: 'pi pi-file', command: () => exportReport('markdown') },
-    { label: 'Datos JSON', icon: 'pi pi-code', command: () => exportReport('json') },
+    { label: t('forensics.reportPdf'), icon: 'pi pi-file-pdf', command: () => exportReport('pdf') },
+    { label: t('forensics.reportHtml'), icon: 'pi pi-globe', command: () => exportReport('html') },
+    { label: t('forensics.reportMd'), icon: 'pi pi-file', command: () => exportReport('markdown') },
+    { label: t('forensics.reportJson'), icon: 'pi pi-code', command: () => exportReport('json') },
     { separator: true },
-    { label: 'Paquete de evidencias (ZIP)', icon: 'pi pi-box', command: exportEvidence }
+    { label: t('forensics.evidenceZip'), icon: 'pi pi-box', command: exportEvidence }
   ];
 
   if (error) return <div className="fx-scroll"><ToolAlert tone="danger">{error}</ToolAlert></div>;
-  if (!data) return <div className="fx-scroll fx-muted">Cargando caso...</div>;
+  if (!data) return <div className="fx-scroll fx-muted">{t('forensics.loadingCase')}</div>;
 
   const c = data.case;
   const summary = data.findings?.summary;
   const risk = summary?.risk || 'none';
   const platform = c.target?.platform;
+  const statusLabel = t(`forensics.status.${c.status}`, c.status);
 
   const renderTab = (tab) => {
     if (tab.key === 'summary') return <SummaryPanel caseData={data} findings={data.findings} onOpenArtifact={openArtifact} />;
@@ -133,7 +132,7 @@ export const CaseView = ({ caseId, refreshKey, onDeleted, onChanged, uploadTarge
           <ArtifactsPanel caseId={caseId} artifacts={data.artifacts} onOpenArtifact={openArtifact} />
           {binaryArtifacts.length > 0 && (
             <div className="fx-muted" style={{ marginTop: 8 }}>
-              {binaryArtifacts.length} artefacto(s) binario(s) (resultados de herramientas) disponibles en la carpeta del caso.
+              {t('forensics.binaryArts', { count: binaryArtifacts.length })}
             </div>
           )}
         </>
@@ -153,7 +152,7 @@ export const CaseView = ({ caseId, refreshKey, onDeleted, onChanged, uploadTarge
         />
       );
     }
-    const def = ARTIFACT_TABS.find((t) => t.key === tab.key);
+    const def = ARTIFACT_TABS.find((item) => item.key === tab.key);
     const list = artifacts.filter((a) => def.categories.includes(a.category));
     return (
       <ArtifactViewer
@@ -166,6 +165,11 @@ export const CaseView = ({ caseId, refreshKey, onDeleted, onChanged, uploadTarge
 
   const currentIndex = Math.max(0, Math.min(activeIndex, tabs.length - 1));
   const currentTab = tabs[currentIndex];
+  const profileLabel = c.profile === 'full'
+    ? t('forensics.profile.full')
+    : c.profile === 'upload-tool'
+      ? t('forensics.profile.tool')
+      : t('forensics.profile.quick');
 
   return (
     <div className="fx-case">
@@ -176,36 +180,36 @@ export const CaseView = ({ caseId, refreshKey, onDeleted, onChanged, uploadTarge
             <Icon name="Search" size={16} /> {c.target?.label || c.target?.host}
           </h3>
           <RiskBadge risk={risk} />
-          <Badge variant={STATUS_VARIANT[c.status] || 'neutral'}>{STATUS_LABEL[c.status] || c.status}</Badge>
+          <Badge variant={STATUS_VARIANT[c.status] || 'neutral'}>{statusLabel}</Badge>
           <Badge>{platformLabel(platform)}</Badge>
-          <Badge>{c.profile === 'full' ? 'Completo' : c.profile === 'upload-tool' ? 'Herramienta' : 'Rápido'}</Badge>
+          <Badge>{profileLabel}</Badge>
           <div className="fx-spacer" />
           <FxCheck
             checked={redactReport}
             onChange={setRedactReport}
-            title="Oculta contraseñas, tokens y claves en informes y paquetes"
+            title={t('forensics.redactHint')}
           >
-            Redactar secretos en exportaciones
+            {t('forensics.redact')}
           </FxCheck>
-          <Button size="sm" iconOnly icon="RefreshCw" title="Re-analizar (reglas e IOCs actuales)" onClick={reanalyze} disabled={busy} />
+          <Button size="sm" iconOnly icon="RefreshCw" title={t('forensics.reanalyze')} onClick={reanalyze} disabled={busy} />
           <Menu model={exportItems} popup ref={exportMenu} />
-          <Button variant="primary" size="sm" icon="Download" onClick={(e) => exportMenu.current.toggle(e)} disabled={busy}>Exportar</Button>
-          <Button size="sm" iconOnly icon="FolderOpen" title="Abrir carpeta del caso" onClick={() => run(() => invoke('forensics:open-case-folder', { caseId }))} />
-          <Button variant="danger" size="sm" iconOnly icon="Trash2" title="Eliminar caso" onClick={remove} disabled={busy} />
+          <Button variant="primary" size="sm" icon="Download" onClick={(e) => exportMenu.current.toggle(e)} disabled={busy}>{t('forensics.export')}</Button>
+          <Button size="sm" iconOnly icon="FolderOpen" title={t('forensics.openFolder')} onClick={() => run(() => invoke('forensics:open-case-folder', { caseId }))} />
+          <Button variant="danger" size="sm" iconOnly icon="Trash2" title={t('forensics.deleteCase')} onClick={remove} disabled={busy} />
         </div>
         <div className="fx-muted" style={{ marginTop: 4 }}>
-          {c.caseId} · {formatDate(c.createdAt)} · operador {c.operator || '-'}
+          {c.caseId} · {formatDate(c.createdAt)} · {t('forensics.operator', { name: c.operator || '-' })}
           {c.error ? <span className="nt-tone--danger"> · {c.error}</span> : null}
         </div>
-        {c.notes ? <div className="fx-muted">Notas: {c.notes}</div> : null}
+        {c.notes ? <div className="fx-muted">{t('forensics.notes', { notes: c.notes })}</div> : null}
       </div>
 
       <div className="fx-scroll">
         <div className="fx-tabs">
           <ToolSegmented
-            items={tabs.map((t) => ({ id: t.key, label: t.label, icon: t.icon }))}
+            items={tabs.map((tab) => ({ id: tab.key, label: tab.label, icon: tab.icon }))}
             value={currentTab?.key}
-            onChange={(key) => setActiveIndex(Math.max(0, tabs.findIndex((t) => t.key === key)))}
+            onChange={(key) => setActiveIndex(Math.max(0, tabs.findIndex((tab) => tab.key === key)))}
           />
         </div>
         <div className="fx-tab-panel">

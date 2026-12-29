@@ -8,6 +8,7 @@ import {
   getThemeGroupColorPalette,
   getDefaultGroupColor
 } from '../utils/themeManager';
+import { translate } from '../i18n/translate';
 
 export const useTabManagement = (toast, {
   cleanupTabDistro: externalCleanupTabDistro,
@@ -23,7 +24,7 @@ export const useTabManagement = (toast, {
   const [homeTabs, setHomeTabs] = useState(() => [
     {
       key: 'home_tab_default',
-      label: 'Inicio',
+      label: translate('session.tabs.home'),
       type: 'home'
     }
   ]);
@@ -147,7 +148,7 @@ export const useTabManagement = (toast, {
       toast.current.show({
         severity: 'error',
         summary: 'Error',
-        detail: 'No se pudo cargar el grupo: datos inválidos',
+        detail: translate('session.tabs.loadGroupFailed'),
         life: 3000
       });
       return;
@@ -174,8 +175,8 @@ export const useTabManagement = (toast, {
 
       toast.current.show({
         severity: 'info',
-        summary: 'Grupo ya existe',
-        detail: `El grupo "${groupConnection.name}" ya está abierto`,
+        summary: translate('session.tabs.groupExists'),
+        detail: translate('session.tabs.groupAlreadyOpen', { name: groupConnection.name }),
         life: 3000
       });
       return;
@@ -345,8 +346,8 @@ export const useTabManagement = (toast, {
 
     toast.current.show({
       severity: 'success',
-      summary: 'Grupo cargado',
-      detail: `Grupo "${groupConnection.name}" cargado con ${groupConnection.sessions.length} sesiones`,
+      summary: translate('session.tabs.groupLoaded'),
+      detail: translate('session.tabs.groupLoadedDetail', { name: groupConnection.name, count: groupConnection.sessions.length }),
       life: 3000
     });
   }, [tabGroups, getNextGroupColor, toast]);
@@ -356,7 +357,7 @@ export const useTabManagement = (toast, {
       toast.current.show({
         severity: 'error',
         summary: 'Error',
-        detail: 'El nombre del grupo no puede estar vacío',
+        detail: translate('session.tabs.groupNameEmpty'),
         life: 3000
       });
       return;
@@ -368,7 +369,7 @@ export const useTabManagement = (toast, {
       toast.current.show({
         severity: 'error',
         summary: 'Error',
-        detail: `Ya existe un grupo con el nombre "${trimmedName}"`,
+        detail: translate('session.tabs.groupNameExists', { name: trimmedName }),
         life: 3000
       });
       return;
@@ -387,8 +388,8 @@ export const useTabManagement = (toast, {
     setShowCreateGroupDialog(false);
     toast.current.show({
       severity: 'success',
-      summary: 'Grupo creado',
-      detail: `Grupo "${newGroup.name}" creado exitosamente`,
+      summary: translate('session.tabs.groupCreated'),
+      detail: translate('session.tabs.groupCreatedDetail', { name: newGroup.name }),
       life: 3000
     });
   }, [newGroupName, tabGroups, selectedGroupColor, getNextGroupColor, toast]);
@@ -466,7 +467,7 @@ export const useTabManagement = (toast, {
     const matchingTabs = allTabs.filter(t => getTabSection(t) === section);
     if (matchingTabs.length <= 1) return;
 
-    const baseName = section === 'password' ? 'Contraseñas' : (section === 'biblioteca' ? 'Biblioteca' : 'Sesiones');
+    const baseName = section === 'password' ? translate('session.tabs.passwords') : (section === 'biblioteca' ? translate('session.tabs.library') : translate('session.tabs.sessions'));
     let groupName = baseName;
     let counter = 1;
     while (tabGroups.some(g => g.name.toLowerCase() === groupName.toLowerCase())) {
@@ -497,8 +498,8 @@ export const useTabManagement = (toast, {
     if (toast && toast.current) {
       toast.current.show({
         severity: 'success',
-        summary: 'Pestañas agrupadas',
-        detail: `Se ha creado el grupo "${newGroup.name}" con ${matchingTabs.length} pestañas`,
+        summary: translate('session.tabs.grouped'),
+        detail: translate('session.tabs.groupedDetail', { name: newGroup.name, count: matchingTabs.length }),
         life: 3000
       });
     }
@@ -558,7 +559,7 @@ export const useTabManagement = (toast, {
 
     if (isHomeTab) {
       // Las pestañas de inicio NUNCA se pueden cerrar, independientemente del estado de bloqueo
-      if (closedTab.label === 'Inicio') {
+      if (closedTab.label === translate('session.tabs.home') || closedTab.label === 'Inicio' || closedTab.label === 'Home') {
         // No permitir cerrar la pestaña de inicio nunca
         return;
       }

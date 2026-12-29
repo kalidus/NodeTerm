@@ -1,6 +1,8 @@
+import { translateOr } from '../../i18n/translate';
+
 export const NOTES_LAYOUT_STORAGE_KEY = 'documents_sidebar_layout';
 
-export const NOTES_LAYOUTS = [
+const NOTES_LAYOUT_DEFS = [
   {
     id: 'tree',
     name: 'Árbol',
@@ -51,7 +53,21 @@ export const NOTES_LAYOUTS = [
   }
 ];
 
-const NOTES_LAYOUT_IDS = NOTES_LAYOUTS.map((item) => item.id);
+function localizeNotesLayout(item) {
+  return {
+    ...item,
+    get name() {
+      return translateOr(`home.layouts.notes.${item.id}.name`, item.name);
+    },
+    get description() {
+      return translateOr(`home.layouts.notes.${item.id}.description`, item.description);
+    }
+  };
+}
+
+export const NOTES_LAYOUTS = NOTES_LAYOUT_DEFS.map(localizeNotesLayout);
+
+const NOTES_LAYOUT_IDS = NOTES_LAYOUT_DEFS.map((item) => item.id);
 
 export function isNotesLayout(value) {
   return NOTES_LAYOUT_IDS.includes(value);

@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from '../i18n/hooks/useTranslation';
 import '../styles/components/filter-panel.css';
 
 /**
@@ -12,6 +13,7 @@ const FilterBadge = ({
     onRemove,
     type = 'default', // 'default', 'protocol', 'group', 'state'
 }) => {
+    const { t } = useTranslation('dialogs');
     return (
         <div
             className={`filter-badge filter-badge--${type}`}
@@ -28,7 +30,7 @@ const FilterBadge = ({
             <button
                 className="filter-badge-remove"
                 onClick={onRemove}
-                title={`Quitar filtro: ${label}`}
+                title={t('filterPanel.removeFilter', { label })}
             >
                 <i className="pi pi-times" />
             </button>

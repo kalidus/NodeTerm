@@ -6,17 +6,16 @@ import Badge from '../../ui/Badge';
 import Button from '../../ui/Button';
 import Icon from '../../ui/Icon';
 
-const FEATURES = [
-  'Sesiones SSH, RDP y VNC integradas',
-  'Explorador de archivos SFTP remoto y local',
-  'Bóvedas cifradas AES-256 para credenciales y notas',
-  'Suite de herramientas de red, auditoría y DFIR',
-  'Sincronización cifrada en la nube con Nextcloud',
-  'Integración MCP para agentes de IA'
-];
-
 export const InfoSettingsTab = () => {
   const { t } = useTranslation('settings');
+  const features = [
+    t('infoUi.featureSsh'),
+    t('infoUi.featureSftp'),
+    t('infoUi.featureVaults'),
+    t('infoUi.featureTools'),
+    t('infoUi.featureSync'),
+    t('infoUi.featureMcp')
+  ];
   const [versionInfo, setVersionInfo] = useState(() => getVersionInfo());
 
   useEffect(() => {
@@ -42,7 +41,7 @@ export const InfoSettingsTab = () => {
 
   return (
     <SettingsPage
-      title={t('sidebar.info') || t('info.title')}
+      title={t('sidebar.info')}
       description={t('info.description')}
       showSavedIndicator={false}
     >
@@ -76,9 +75,9 @@ export const InfoSettingsTab = () => {
       </SettingsSection>
 
       <div className="nt-settings-grid-2">
-        <SettingsSection title="Capacidades principales" padded>
+        <SettingsSection title={t('infoUi.featuresTitle')} padded>
           <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 'var(--nt-space-2)' }}>
-            {FEATURES.map((item) => (
+            {features.map((item) => (
               <li key={item} style={{ display: 'flex', alignItems: 'center', gap: 'var(--nt-space-2)', fontSize: 'var(--nt-text-base)', color: 'var(--nt-color-text-muted)' }}>
                 <Icon name="Check" size={14} style={{ color: 'var(--nt-color-success)', flexShrink: 0 }} />
                 <span>{item}</span>
@@ -87,19 +86,19 @@ export const InfoSettingsTab = () => {
           </ul>
         </SettingsSection>
 
-        <SettingsSection title="Apoyar el proyecto">
+        <SettingsSection title={t('infoUi.supportTitle')}>
           <SettingRow
             icon="Heart"
             align="start"
-            label="NodeTerm es código abierto"
-            description="Tu apoyo en GitHub Sponsors ayuda a mantener el proyecto activo, financiar mejoras de seguridad y desarrollar nuevas herramientas."
+            label={t('infoUi.openSource')}
+            description={t('infoUi.supportDesc')}
           >
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--nt-space-3)', flexWrap: 'wrap' }}>
               <span style={{ fontSize: 'var(--nt-text-xs)', color: 'var(--nt-color-text-subtle)' }}>
                 © 2024–2026 kalidus
               </span>
               <Button variant="secondary" size="sm" icon="Heart" iconRight="ExternalLink" onClick={openSponsor}>
-                Patrocinar en GitHub
+                {t('infoUi.sponsor')}
               </Button>
             </div>
           </SettingRow>

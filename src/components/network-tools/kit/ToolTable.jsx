@@ -4,6 +4,7 @@ import { Column } from 'primereact/column';
 import Button from '../../ui/Button';
 import Icon from '../../ui/Icon';
 import { downloadText, toCsv } from './ToolResults';
+import { useTranslation } from '../../../i18n/hooks/useTranslation';
 
 /**
  * Tabla unificada (DataTable con overrides .nt-tool).
@@ -17,13 +18,15 @@ const ToolTable = ({
   exportName,
   pageSize = 0,
   scrollHeight,
-  emptyText = 'Sin resultados.',
+  emptyText,
   dataKey,
   rowClassName,
   onRowClick,
   toolbar,
   header
 }) => {
+  const { t } = useTranslation('tools');
+  const resolvedEmpty = emptyText ?? t('kit.empty');
   const [query, setQuery] = useState('');
   const rows = useMemo(() => (Array.isArray(value) ? value : []), [value]);
 
@@ -46,22 +49,22 @@ const ToolTable = ({
           {filter ? (
             <input
               className="nt-input"
-              placeholder="Filtrar…"
+              placeholder={t('kit.filter')}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              aria-label="Filtrar tabla"
+              aria-label={t('kit.filterTable')}
             />
           ) : null}
           {toolbar}
           <span className="nt-table-bar__count">
-            {filtered.length === rows.length ? `${rows.length} filas` : `${filtered.length} de ${rows.length}`}
+            {filtered.length === rows.length ? t('kit.rows', { count: rows.length }) : t('kit.rowsOf', { shown: filtered.length, total: rows.length })}
           </span>
           {exportName ? (
             <Button
               variant="ghost"
               size="sm"
               icon="Download"
-              title="Exportar CSV"
+              title={t('kit.exportCsv')}
               onClick={() => downloadText(`${exportName}.csv`, toCsv(filtered, columns), 'text/csv;charset=utf-8')}
             >
               CSV
@@ -80,7 +83,7 @@ const ToolTable = ({
         dataKey={dataKey}
         rowClassName={rowClassName}
         onRowClick={onRowClick ? (e) => onRowClick(e.data) : undefined}
-        emptyMessage={emptyText}
+        emptyMessage={resolvedEmpty}
         removableSort
       >
         {columns.map((c) => (
@@ -102,11 +105,14 @@ const ToolTable = ({
   );
 };
 
-export const TableLoading = ({ text = 'Cargando…' }) => (
+export const TableLoading = ({ text }) => {
+  const { t } = useTranslation('tools');
+  return (
   <div className="nt-card" style={{ display: 'flex', alignItems: 'center', gap: 'var(--nt-space-2)', color: 'var(--nt-color-text-muted)' }}>
     <Icon name="LoaderCircle" size={16} className="nt-spin" />
-    {text}
+    {text ?? t('kit.loading')}
   </div>
-);
+  );
+};
 
 export default ToolTable;

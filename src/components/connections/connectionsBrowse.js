@@ -1,24 +1,38 @@
+import { translateOr } from '../../i18n/translate';
+
 const SESSION_TYPES = ['ssh', 'rdp', 'rdp-guacamole', 'vnc', 'vnc-guacamole', 'sftp', 'ftp', 'scp', 'ssh-tunnel'];
 const FILE_TYPES = ['sftp', 'ftp', 'scp'];
 const RDP_TYPES = ['rdp', 'rdp-guacamole'];
 const VNC_TYPES = ['vnc', 'vnc-guacamole'];
 
-export const PROTOCOL_SECTIONS = [
-  { id: 'folders', title: 'Carpetas' },
+const PROTOCOL_SECTION_DEFS = [
+  { id: 'folders', title: 'Carpetas', titleKey: 'home.browse.folders' },
   { id: 'ssh', title: 'SSH' },
   { id: 'rdp', title: 'RDP' },
   { id: 'vnc', title: 'VNC' },
-  { id: 'files', title: 'Archivos' },
-  { id: 'tunnels', title: 'Túneles' },
-  { id: 'other', title: 'Otros' }
+  { id: 'files', title: 'Archivos', titleKey: 'home.browse.files' },
+  { id: 'tunnels', title: 'Túneles', titleKey: 'home.browse.tunnels' },
+  { id: 'other', title: 'Otros', titleKey: 'home.browse.other' }
 ];
 
-export const STATUS_SECTIONS = [
-  { id: 'folders', title: 'Carpetas' },
-  { id: 'connected', title: 'Conectadas' },
-  { id: 'favorites', title: 'Favoritas' },
-  { id: 'rest', title: 'Resto' }
+const STATUS_SECTION_DEFS = [
+  { id: 'folders', title: 'Carpetas', titleKey: 'home.browse.folders' },
+  { id: 'connected', title: 'Conectadas', titleKey: 'home.browse.connected' },
+  { id: 'favorites', title: 'Favoritas', titleKey: 'home.browse.favorites' },
+  { id: 'rest', title: 'Resto', titleKey: 'home.browse.rest' }
 ];
+
+function localizeSection(section) {
+  return {
+    ...section,
+    get title() {
+      return section.titleKey ? translateOr(section.titleKey, section.title) : section.title;
+    }
+  };
+}
+
+export const PROTOCOL_SECTIONS = PROTOCOL_SECTION_DEFS.map(localizeSection);
+export const STATUS_SECTIONS = STATUS_SECTION_DEFS.map(localizeSection);
 
 export function nodeType(node) {
   return String(node?.data?.type || node?.type || '').toLowerCase();
@@ -42,15 +56,15 @@ export function isBrowsableConnectionItem(node) {
 
 export function protocolLabel(node) {
   const type = nodeType(node);
-  if (isConnectionFolder(node)) return 'Carpeta';
+  if (isConnectionFolder(node)) return translateOr('home.browse.folder', 'Carpeta');
   if (type === 'ssh') return 'SSH';
   if (RDP_TYPES.includes(type)) return 'RDP';
   if (VNC_TYPES.includes(type)) return 'VNC';
   if (FILE_TYPES.includes(type)) return (node.data?.protocol || type).toUpperCase();
-  if (type === 'ssh-tunnel') return 'Túnel';
-  if (type === 'password' || type === 'crypto_wallet' || type === 'api_key' || type === 'secure_note') return 'Secreto';
-  if (type === 'document' || type === 'quick-note') return 'Nota';
-  return type ? type.toUpperCase() : 'Conexión';
+  if (type === 'ssh-tunnel') return translateOr('home.browse.tunnel', 'Túnel');
+  if (type === 'password' || type === 'crypto_wallet' || type === 'api_key' || type === 'secure_note') return translateOr('home.browse.secret', 'Secreto');
+  if (type === 'document' || type === 'quick-note') return translateOr('home.browse.note', 'Nota');
+  return type ? type.toUpperCase() : translateOr('home.browse.connection', 'Conexión');
 }
 
 /** Pastilla de protocolo del tema «Protocolos». null si el nodo no es una sesión. */
@@ -93,7 +107,9 @@ export function connectionUser(node) {
 export function connectionSubtitle(node) {
   if (isConnectionFolder(node)) {
     const count = (node.children || []).filter((child) => child && !child.data?.isShowMoreBtn).length;
-    return count === 1 ? '1 elemento' : `${count} elementos`;
+    return count === 1
+      ? translateOr('home.browse.oneItem', '1 elemento')
+      : translateOr('home.browse.items', `${count} elementos`, { count });
   }
   return connectionHost(node) || protocolLabel(node);
 }
@@ -150,7 +166,7 @@ export function findFolderPath(nodes, key, trail = []) {
   return null;
 }
 
-export function resolveBrowse(nodes, stack, rootLabel = 'Conexiones') {
+export function resolveBrowse(nodes, stack, rootLabel = translateOr('home.browse.connections', 'Conexiones')) {
   const crumbs = [{ key: null, label: rootLabel }];
   let children = nodes || [];
   const nextStack = [];
@@ -159,7 +175,7 @@ export function resolveBrowse(nodes, stack, rootLabel = 'Conexiones') {
     const folder = children.find((node) => node && node.key === key && isConnectionFolder(node));
     if (!folder) break;
     nextStack.push(key);
-    crumbs.push({ key: folder.key, label: folder.label || 'Carpeta' });
+    crumbs.push({ key: folder.key, label: folder.label || translateOr('home.browse.folder', 'Carpeta') });
     children = folder.children || [];
   }
 

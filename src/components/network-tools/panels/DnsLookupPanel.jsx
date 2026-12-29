@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import Badge from '../../ui/Badge';
 import { findToolMetadata } from '../toolRegistry';
 import { useNetworkToolHistory } from '../../../hooks/useNetworkToolHistory';
+import { useTranslation } from '../../../i18n/hooks/useTranslation';
 import {
   ToolPage,
   ToolQueryBar,
@@ -23,7 +24,7 @@ import {
   useToolOptions
 } from '../kit';
 import {
-  DNS_TYPES,
+  getDnsTypes,
   DEFAULT_RESOLVER_OPTIONS,
   ResolverFields,
   ViewsSlot,
@@ -39,17 +40,6 @@ const DEFAULTS = {
   timeout: 4000,
   tries: 1
 };
-
-const MODES = [
-  { id: 'forward', label: 'Directo' },
-  { id: 'reverse', label: 'Inverso' }
-];
-
-const DOH_OPTIONS = [
-  { label: 'Ninguno (DNS clásico)', value: 'none' },
-  { label: 'Cloudflare (DoH)', value: 'cloudflare' },
-  { label: 'Google (DoH)', value: 'google' }
-];
 
 /** Texto del valor de un registro (SOA, SRV, CAA y genéricos incluidos). */
 const recordValue = (rec) => {
@@ -70,18 +60,18 @@ const recordValue = (rec) => {
 };
 
 /** Detalle secundario (peso/puerto de SRV, campos del SOA…). */
-const recordExtra = (rec) => {
+const recordExtra = (rec, t) => {
   if (rec == null) return '';
   if (rec.type === 'SRV') {
-    return [rec.weight != null ? `peso ${rec.weight}` : null, rec.port != null ? `puerto ${rec.port}` : null].filter(Boolean).join(' · ');
+    return [rec.weight != null ? t('dns.weight', { value: rec.weight }) : null, rec.port != null ? t('dns.port', { value: rec.port }) : null].filter(Boolean).join(' · ');
   }
   if (rec.type === 'SOA' || rec.nsname) {
     return [
-      rec.serial != null ? `serie ${rec.serial}` : null,
-      rec.refresh != null ? `refresh ${rec.refresh}s` : null,
-      rec.retry != null ? `retry ${rec.retry}s` : null,
-      rec.expire != null ? `expire ${rec.expire}s` : null,
-      rec.minttl != null ? `min TTL ${rec.minttl}s` : null
+      rec.serial != null ? t('dns.serial', { value: rec.serial }) : null,
+      rec.refresh != null ? t('dns.refresh', { value: rec.refresh }) : null,
+      rec.retry != null ? t('dns.retry', { value: rec.retry }) : null,
+      rec.expire != null ? t('dns.expire', { value: rec.expire }) : null,
+      rec.minttl != null ? t('dns.minTtl', { value: rec.minttl }) : null
     ].filter(Boolean).join(' · ');
   }
   if (rec.ttl != null) return `TTL ${rec.ttl}s`;
@@ -89,6 +79,7 @@ const recordExtra = (rec) => {
 };
 
 const DnsLookupPanel = ({ isMobile = false, initialMode = 'forward', views }) => {
+  const { t, locale } = useTranslation('tools');
   const forwardTool = findToolMetadata('dns-lookup');
   const reverseTool = findToolMetadata('reverse-dns');
   const forwardHistory = useNetworkToolHistory('dns-lookup');
@@ -107,6 +98,17 @@ const DnsLookupPanel = ({ isMobile = false, initialMode = 'forward', views }) =>
   const result = run.result;
   const resultIsReverse = !!result && Array.isArray(result.hostnames);
 
+  const MODES = useMemo(() => [
+    { id: 'forward', label: t('dns.forward') },
+    { id: 'reverse', label: t('dns.reverse') }
+  ], [t, locale]);
+
+  const DOH_OPTIONS = useMemo(() => [
+    { label: t('dns.dohNone'), value: 'none' },
+    { label: 'Cloudflare (DoH)', value: 'cloudflare' },
+    { label: 'Google (DoH)', value: 'google' }
+  ], [t, locale]);
+
   const switchMode = (next) => {
     if (run.running || next === mode) return;
     setMode(next);
@@ -120,7 +122,7 @@ const DnsLookupPanel = ({ isMobile = false, initialMode = 'forward', views }) =>
     if (overrides?.domain != null) setDomain(target);
     if (overrides?.type != null) setRecordType(type);
     if (!target) {
-      setFormError('Por favor, introduce un nombre de dominio.');
+      setFormError(t('dns.needDomain'));
       return;
     }
     setFormError(null);
@@ -138,7 +140,7 @@ const DnsLookupPanel = ({ isMobile = false, initialMode = 'forward', views }) =>
       historyParams: { domain: target, type, mode: 'forward', resolver: resolver || '', doh: doh || '' },
       summary: (r) => {
         const count = r.records?.length || 0;
-        return count ? `${type} · ${count} registros` : type;
+        return count ? t('dns.summaryRecords', { type, count }) : type;
       },
       // Sin registros no es un fallo: se muestra como aviso dentro del resultado.
       isError: (r) => !r || (r.success === false && !Array.isArray(r.records))
@@ -149,7 +151,7 @@ const DnsLookupPanel = ({ isMobile = false, initialMode = 'forward', views }) =>
     const target = String(overrides?.ip ?? ip).trim();
     if (overrides?.ip != null) setIp(target);
     if (!target) {
-      setFormError('Por favor, introduce una dirección IP.');
+      setFormError(t('dns.needIp'));
       return;
     }
     setFormError(null);
@@ -163,7 +165,7 @@ const DnsLookupPanel = ({ isMobile = false, initialMode = 'forward', views }) =>
       channel: 'network-tools:reverse-dns',
       target,
       historyParams: { ip: target, mode: 'reverse', resolver: resolver || '' },
-      summary: (r) => r.hostnames?.[0] || r.hostname || 'Sin PTR',
+      summary: (r) => r.hostnames?.[0] || r.hostname || t('dns.noPtr'),
       isError: (r) => !r || (r.success === false && !Array.isArray(r.hostnames))
     });
   };
@@ -171,14 +173,14 @@ const DnsLookupPanel = ({ isMobile = false, initialMode = 'forward', views }) =>
   const go = () => (reverse ? executeReverse() : executeForward());
 
   const query = (
-    <ToolQueryBar onRun={go} running={run.running} runLabel="Buscar" runningLabel="Buscando…" runIcon="Search">
+    <ToolQueryBar onRun={go} running={run.running} runLabel={t('kit.search')} runningLabel={t('kit.searching')} runIcon="Search">
       <ViewsSlot views={views} />
       <div className="nt-field">
-        <span className="nt-field__label">Modo</span>
+        <span className="nt-field__label">{t('common.mode')}</span>
         <ToolSegmented items={MODES} value={mode} onChange={switchMode} />
       </div>
       {reverse ? (
-        <ToolField label="Dirección IP" grow>
+        <ToolField label={t('dns.ipAddress')} grow>
           <ToolInput
             mono
             value={ip}
@@ -190,17 +192,17 @@ const DnsLookupPanel = ({ isMobile = false, initialMode = 'forward', views }) =>
         </ToolField>
       ) : (
         <>
-          <ToolField label="Dominio" grow>
+          <ToolField label={t('common.domain')} grow>
             <ToolInput
               value={domain}
               onChange={(v) => { setDomain(v); setFormError(null); }}
-              placeholder="ejemplo.com"
+              placeholder={t('common.exampleDomain')}
               error={!!formError}
               autoFocus
             />
           </ToolField>
-          <ToolField label="Tipo" width="180px">
-            <ToolSelect value={recordType} onChange={setRecordType} options={DNS_TYPES} />
+          <ToolField label={t('common.type')} width="180px">
+            <ToolSelect value={recordType} onChange={setRecordType} options={getDnsTypes()} />
           </ToolField>
         </>
       )}
@@ -214,18 +216,18 @@ const DnsLookupPanel = ({ isMobile = false, initialMode = 'forward', views }) =>
         options={options}
         set={set}
         disabled={dohActive}
-        hint={dohActive ? 'Ignorado mientras DoH esté activo' : 'Vacío = resolver del sistema'}
+        hint={dohActive ? t('dns.dohIgnored') : t('common.emptyResolver')}
       />
       {!reverse ? (
-        <ToolField label="DNS sobre HTTPS (DoH)">
+        <ToolField label={t('dns.doh')}>
           <ToolSelect value={options.doh} onChange={(v) => set('doh', v)} options={DOH_OPTIONS} />
         </ToolField>
       ) : null}
-      <ToolField label="Timeout (ms)">
+      <ToolField label={t('common.timeoutMs')}>
         <ToolNumber value={options.timeout} onChange={(v) => set('timeout', v)} min={200} max={60000} step={100} />
       </ToolField>
       {!reverse ? (
-        <ToolField label="Reintentos" hint="Intentos por servidor">
+        <ToolField label={t('common.retries')} hint={t('common.tries')}>
           <ToolNumber value={options.tries} onChange={(v) => set('tries', v)} min={1} max={5} />
         </ToolField>
       ) : null}
@@ -233,38 +235,38 @@ const DnsLookupPanel = ({ isMobile = false, initialMode = 'forward', views }) =>
   );
 
   const columns = useMemo(() => {
-    const extraNeeded = Array.isArray(result?.records) && result.records.some((r) => recordExtra(r));
+    const extraNeeded = Array.isArray(result?.records) && result.records.some((r) => recordExtra(r, t));
     const cols = [
       {
         field: 'type',
-        header: 'Tipo',
+        header: t('common.type'),
         width: '90px',
         sortable: true,
         body: (r) => <Badge variant="accent">{r.type}</Badge>
       },
       {
         field: 'value',
-        header: 'Valor',
+        header: t('common.value'),
         exportValue: recordValue,
         body: (r) => <CopyCell text={recordValue(r)} />
       },
       {
         field: 'priority',
-        header: 'Prioridad',
+        header: t('common.priority'),
         width: '100px',
         sortable: true,
         body: (r) => (r.priority !== undefined && r.priority !== null ? r.priority : '—')
       }
     ];
     if (extraNeeded) {
-      cols.push({ field: 'extra', header: 'Detalle', exportValue: recordExtra, body: (r) => recordExtra(r) || '—' });
+      cols.push({ field: 'extra', header: t('common.detail'), exportValue: (r) => recordExtra(r, t), body: (r) => recordExtra(r, t) || '—' });
     }
     return cols;
-  }, [result]);
+  }, [result, t, locale]);
 
   const hostnameColumns = useMemo(() => [
-    { field: 'hostname', header: 'Hostname (PTR)', exportValue: (r) => r.hostname, body: (r) => <CopyCell text={r.hostname} /> }
-  ], []);
+    { field: 'hostname', header: t('dns.hostnamePtr'), exportValue: (r) => r.hostname, body: (r) => <CopyCell text={r.hostname} /> }
+  ], [t, locale]);
 
   const renderForward = () => {
     const records = result.records || [];
@@ -278,17 +280,17 @@ const DnsLookupPanel = ({ isMobile = false, initialMode = 'forward', views }) =>
           title={result.domain}
           badges={[
             { label: result.type || recordType },
-            { label: `${records.length} registro${records.length === 1 ? '' : 's'}`, tone: hasRecords ? 'success' : 'warning' },
+            { label: records.length === 1 ? t('dns.recordCount', { count: records.length }) : t('dns.recordCountPlural', { count: records.length }), tone: hasRecords ? 'success' : 'warning' },
             dohUsed ? { label: 'DoH', tone: 'accent', icon: 'Lock' } : null
           ]}
           meta={result.queryTime != null ? `${result.queryTime} ms` : null}
         />
         <ToolStatGrid
           items={[
-            { label: 'Tipo', value: result.type || recordType },
-            { label: 'Registros', value: records.length, tone: hasRecords ? 'success' : 'warning' },
-            { label: 'Resolver usado', value: formatResolver(result.resolver) },
-            { label: 'Tiempo de consulta', value: result.queryTime != null ? `${result.queryTime} ms` : '—', tone: 'accent' },
+            { label: t('common.type'), value: result.type || recordType },
+            { label: t('common.records'), value: records.length, tone: hasRecords ? 'success' : 'warning' },
+            { label: t('common.resolverUsed'), value: formatResolver(result.resolver) },
+            { label: t('common.queryTime'), value: result.queryTime != null ? `${result.queryTime} ms` : '—', tone: 'accent' },
             result.ttl != null ? { label: 'TTL', value: `${result.ttl} s` } : null
           ]}
         />
@@ -298,11 +300,11 @@ const DnsLookupPanel = ({ isMobile = false, initialMode = 'forward', views }) =>
             columns={columns}
             filter={records.length > 8}
             exportName={`dns-${result.domain}-${result.type || recordType}`}
-            header="Registros"
-            toolbar={<CopyButton title="Copiar todos los valores" text={() => records.map(recordValue).join('\n')} />}
+            header={t('common.records')}
+            toolbar={<CopyButton title={t('common.copyAllValues')} text={() => records.map(recordValue).join('\n')} />}
           />
         ) : (
-          <ToolAlert tone="warning">{result.error || 'No se encontraron registros para la consulta'}</ToolAlert>
+          <ToolAlert tone="warning">{result.error || t('dns.noRecords')}</ToolAlert>
         )}
       </>
     );
@@ -317,14 +319,14 @@ const DnsLookupPanel = ({ isMobile = false, initialMode = 'forward', views }) =>
           icon={found ? 'CircleCheck' : 'CircleAlert'}
           tone={found ? 'success' : 'warning'}
           title={result.ip}
-          badges={[{ label: found ? `${hostnames.length} PTR` : 'Sin PTR', tone: found ? 'success' : 'warning' }]}
+          badges={[{ label: found ? `${hostnames.length} PTR` : t('dns.noPtr'), tone: found ? 'success' : 'warning' }]}
           meta={result.queryTime != null ? `${result.queryTime} ms` : null}
         />
         <ToolKeyValue
           rows={[
-            { label: 'IP consultada', value: result.ip, mono: true, copy: true },
-            { label: 'Resolver usado', value: formatResolver(result.resolver) },
-            { label: 'Tiempo de consulta', value: result.queryTime != null ? `${result.queryTime} ms` : null, tone: 'accent' }
+            { label: t('dns.queriedIp'), value: result.ip, mono: true, copy: true },
+            { label: t('common.resolverUsed'), value: formatResolver(result.resolver) },
+            { label: t('common.queryTime'), value: result.queryTime != null ? `${result.queryTime} ms` : null, tone: 'accent' }
           ]}
         />
         {found ? (
@@ -332,10 +334,10 @@ const DnsLookupPanel = ({ isMobile = false, initialMode = 'forward', views }) =>
             value={hostnames.map((hostname) => ({ hostname }))}
             columns={hostnameColumns}
             exportName={`ptr-${result.ip}`}
-            header="Hostnames PTR"
+            header={t('dns.hostnamesPtr')}
           />
         ) : (
-          <ToolAlert tone="warning">{result.error || 'No encontrado'}</ToolAlert>
+          <ToolAlert tone="warning">{result.error || t('dns.notFound')}</ToolAlert>
         )}
       </>
     );
@@ -378,10 +380,8 @@ const DnsLookupPanel = ({ isMobile = false, initialMode = 'forward', views }) =>
       {!result && !run.running && run.status !== 'error' ? (
         <ToolEmpty
           icon={reverse ? 'ArrowLeftRight' : 'Earth'}
-          title={reverse ? 'Consulta el puntero inverso (PTR)' : 'Resuelve registros DNS'}
-          description={reverse
-            ? 'Introduce una IP para obtener sus hostnames PTR.'
-            : 'Introduce un dominio y el tipo de registro. En opciones avanzadas puedes elegir resolver, DoH, timeout y reintentos.'}
+          title={reverse ? t('dns.emptyReverseTitle') : t('dns.emptyForwardTitle')}
+          description={reverse ? t('dns.emptyReverseDesc') : t('dns.emptyForwardDesc')}
         />
       ) : null}
       {result ? (resultIsReverse ? renderReverse() : renderForward()) : null}

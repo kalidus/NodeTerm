@@ -49,6 +49,7 @@ import { getNetworkById, CRYPTO_NETWORK_OPTIONS } from '../utils/cryptoNetworks'
 import { writeText as clipboardWriteText } from '../utils/clipboard';
 import { appendTab, placeNewTabInOrder } from '../utils/tabOrder';
 import { TabChunkFallback } from './tabLoaders';
+import { useTranslation } from '../i18n/hooks/useTranslation';
 
 const LazyEditConnectionTabContent = React.lazy(() => import('./EditConnectionTabContent'));
 const LazyPasswordTabContent = React.lazy(() => import('./PasswordTabContent'));
@@ -191,6 +192,7 @@ const TabContentRendererInner = React.memo(({
   handleSaveSSHTunnelToSidebar,
   handleTabClose
 }) => {
+  const { t } = useTranslation('session');
   if (tab.type === 'home') {
     return (
       <LazyHomeTab
@@ -411,7 +413,7 @@ const TabContentRendererInner = React.memo(({
         await clipboardWriteText(text);
 
         // Registrar como reciente cuando se copia (para cualquier tipo de secreto)
-        if ((fieldName === 'Contraseña' || fieldName === 'Seed Phrase' || fieldName === 'Private Key' || fieldName === 'API Key') && passwordData) {
+        if ((fieldName === t('passwordsUi.password') || fieldName === 'Contraseña' || fieldName === 'Seed Phrase' || fieldName === 'Private Key' || fieldName === 'API Key') && passwordData) {
           try {
             recordRecentPassword({
               id: passwordData.id,
@@ -431,7 +433,7 @@ const TabContentRendererInner = React.memo(({
 
         // Show success toast if available
         if (window.toast?.current?.show) {
-          window.toast.current.show({ severity: 'success', summary: 'Copiado', detail: `${fieldName} copiado al portapapeles`, life: 1500 });
+          window.toast.current.show({ severity: 'success', summary: t('passwordsUi.copied'), detail: t('passwordsUi.copiedDetail', { field: fieldName }), life: 1500 });
         }
       } catch (err) {
         console.error('Failed to copy:', err);
@@ -507,14 +509,14 @@ const TabContentRendererInner = React.memo(({
 
       const handleCopyUser = async (e) => {
         e.stopPropagation();
-        await copyToClipboard(password.username, 'Usuario');
+        await copyToClipboard(password.username, t('passwordsUi.username'));
         setCopiedUser(true);
         setTimeout(() => setCopiedUser(false), 1500);
       };
 
       const handleCopyPass = async (e) => {
         e.stopPropagation();
-        await copyToClipboard(password.password, 'Contraseña', password);
+        await copyToClipboard(password.password, t('passwordsUi.password'), password);
         setCopiedPass(true);
         setTimeout(() => setCopiedPass(false), 1500);
       };
@@ -611,7 +613,7 @@ const TabContentRendererInner = React.memo(({
                   }}
                   onMouseOver={(e) => e.currentTarget.style.background = 'var(--ui-button-hover)'}
                   onMouseOut={(e) => e.currentTarget.style.background = 'var(--ui-button-secondary)'}
-                  title="Abrir enlace externo"
+                  title={t('passwordsUi.openExternal')}
                   style={{
                     ...actionButtonStyle,
                     borderRadius: isCyberpunk || isUnified ? '0px' : '6px'
@@ -626,7 +628,7 @@ const TabContentRendererInner = React.memo(({
                   onClick={handleCopyUser}
                   onMouseOver={(e) => e.currentTarget.style.background = 'var(--ui-button-hover)'}
                   onMouseOut={(e) => e.currentTarget.style.background = 'var(--ui-button-secondary)'}
-                  title="Copiar usuario"
+                  title={t('passwordsUi.copyUser')}
                   style={{
                     ...actionButtonStyle,
                     borderRadius: isCyberpunk || isUnified ? '0px' : '6px'
@@ -645,7 +647,7 @@ const TabContentRendererInner = React.memo(({
                     }}
                     onMouseOver={(e) => e.currentTarget.style.background = 'var(--ui-button-hover)'}
                     onMouseOut={(e) => e.currentTarget.style.background = 'var(--ui-button-secondary)'}
-                    title={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
+                    title={showPassword ? t('passwordsUi.hide') : t('passwordsUi.show')}
                     style={{
                       ...actionButtonStyle,
                       borderRadius: isCyberpunk || isUnified ? '0px' : '6px'
@@ -657,7 +659,7 @@ const TabContentRendererInner = React.memo(({
                     onClick={handleCopyPass}
                     onMouseOver={(e) => e.currentTarget.style.background = 'var(--ui-button-hover)'}
                     onMouseOut={(e) => e.currentTarget.style.background = 'var(--ui-button-secondary)'}
-                    title="Copiar contraseña"
+                    title={t('passwordsUi.copy')}
                     style={{
                       ...actionButtonStyle,
                       borderRadius: isCyberpunk || isUnified ? '0px' : '6px'
@@ -715,7 +717,7 @@ const TabContentRendererInner = React.memo(({
             }}>
               {password.password 
                 ? (showPassword ? password.password : '••••••••••••') 
-                : <span style={{ fontStyle: 'italic', opacity: 0.4 }}>sin contraseña</span>
+                : <span style={{ fontStyle: 'italic', opacity: 0.4 }}>{t('passwordsUi.none')}</span>
               }
             </span>
           </div>
@@ -758,14 +760,14 @@ const TabContentRendererInner = React.memo(({
 
       const handleCopyUser = async (e) => {
         e.stopPropagation();
-        await copyToClipboard(password.username, 'Usuario');
+        await copyToClipboard(password.username, t('passwordsUi.username'));
         setCopiedUser(true);
         setTimeout(() => setCopiedUser(false), 1500);
       };
 
       const handleCopyPass = async (e) => {
         e.stopPropagation();
-        await copyToClipboard(password.password, 'Contraseña', password);
+        await copyToClipboard(password.password, t('passwordsUi.password'), password);
         setCopiedPass(true);
         setTimeout(() => setCopiedPass(false), 1500);
       };
@@ -886,7 +888,7 @@ const TabContentRendererInner = React.memo(({
                   e.currentTarget.style.opacity = '0.65';
                   e.currentTarget.style.color = 'var(--ui-dialog-text)';
                 }}
-                title="Copiar usuario"
+                title={t('passwordsUi.copyUser')}
                 style={actionButtonStyle}
               >
                 <span className={copiedUser ? "pi pi-check" : "pi pi-user"} style={{ color: copiedUser ? '#4caf50' : 'inherit' }}></span>
@@ -908,7 +910,7 @@ const TabContentRendererInner = React.memo(({
                     e.currentTarget.style.background = 'transparent';
                     e.currentTarget.style.opacity = '0.65';
                   }}
-                  title={showPassword ? "Ocultar" : "Mostrar"}
+                  title={showPassword ? t('passwordsUi.hideShort') : t('passwordsUi.showShort')}
                   style={actionButtonStyle}
                 >
                   <span className={showPassword ? "pi pi-eye-slash" : "pi pi-eye"}></span>
@@ -925,7 +927,7 @@ const TabContentRendererInner = React.memo(({
                     e.currentTarget.style.opacity = '0.65';
                     e.currentTarget.style.color = 'var(--ui-dialog-text)';
                   }}
-                  title="Copiar contraseña"
+                  title={t('passwordsUi.copy')}
                   style={actionButtonStyle}
                 >
                   <span className={copiedPass ? "pi pi-check" : "pi pi-key"} style={{ color: copiedPass ? '#4caf50' : 'inherit' }}></span>
@@ -1042,7 +1044,7 @@ const TabContentRendererInner = React.memo(({
             }}>
               <button
                 onClick={() => handleSetLayoutMode('grid')}
-                title="Vista Cuadrícula (Tarjetas)"
+                title={t('passwordsUi.gridView')}
                 style={{
                   padding: '6px 12px',
                   borderRadius: isCyberpunk || isUnified ? 0 : (isUnifiedRounded ? '4px' : '6px'),
@@ -1060,11 +1062,11 @@ const TabContentRendererInner = React.memo(({
                 }}
               >
                 <i className="pi pi-th-large" style={{ fontSize: '11px' }}></i>
-                <span>Tarjetas</span>
+                <span>{t('passwordsUi.cards')}</span>
               </button>
               <button
                 onClick={() => handleSetLayoutMode('list')}
-                title="Vista Lista (Tabla)"
+                title={t('passwordsUi.listView')}
                 style={{
                   padding: '6px 12px',
                   borderRadius: isCyberpunk || isUnified ? 0 : (isUnifiedRounded ? '4px' : '6px'),
@@ -1082,7 +1084,7 @@ const TabContentRendererInner = React.memo(({
                 }}
               >
                 <i className="pi pi-list" style={{ fontSize: '11px' }}></i>
-                <span>Lista</span>
+                <span>{t('passwordsUi.list')}</span>
               </button>
             </div>
           </div>
@@ -1101,7 +1103,7 @@ const TabContentRendererInner = React.memo(({
           }}></span>
           <input
             type="text"
-            placeholder="Buscar contraseñas..."
+            placeholder={t('passwordsUi.search')}
             value={searchTerm}
             onChange={(e) => {
               setSearchTerm(e.target.value);
@@ -1210,11 +1212,11 @@ const TabContentRendererInner = React.memo(({
                   opacity: 0.9
                 }}>
                   <div style={{ width: '32px' }}></div>
-                  <TableHeader field="label" label="Título" flex="2" />
-                  <TableHeader field="username" label="Usuario" flex="1.5" />
+                  <TableHeader field="label" label={t('passwordsUi.title')} flex="2" />
+                  <TableHeader field="username" label={t('passwordsUi.username')} flex="1.5" />
                   <TableHeader field="url" label="URL" flex="2" />
                   <TableHeader field="notes" label="Notas" flex="2" />
-                  <TableHeader field="password" label="Contraseña" flex="1.5" />
+                  <TableHeader field="password" label={t('passwordsUi.password')} flex="1.5" />
                   <div style={{ 
                     width: '120px', 
                     textAlign: 'right', 
@@ -1223,7 +1225,7 @@ const TabContentRendererInner = React.memo(({
                     color: 'var(--ui-dialog-text)', 
                     userSelect: 'none',
                     fontFamily: isCyberpunk ? 'monospace' : 'inherit'
-                  }}>Acciones</div>
+                  }}>{t('passwordsUi.actions')}</div>
                 </div>
                 {/* rows */}
                 <div style={{ flex: 1, overflow: 'auto' }}>
@@ -1273,7 +1275,7 @@ const TabContentRendererInner = React.memo(({
                   fontWeight: '500',
                   fontFamily: isCyberpunk ? 'monospace' : 'inherit'
                 }}>
-                  Página {currentPage} de {totalPages}
+                  {t('passwordsUi.pageOf', { page: currentPage, total: totalPages })}
                   <span style={{ color: 'var(--text-color-secondary)', marginLeft: '8px', opacity: 0.7 }}>
                     ({startIndex + 1}-{Math.min(endIndex, sortedPasswords.length)} de {sortedPasswords.length})
                   </span>
@@ -1586,7 +1588,7 @@ const TabContentRendererInner = React.memo(({
             const tabId = `player_${recording.id}_${Date.now()}`;
             const newTab = {
               key: tabId,
-              label: `▶️ ${recording.title || recording.metadata?.title || 'Reproducción'}`,
+              label: `▶️ ${recording.title || recording.metadata?.title || t('recording.playbackFallback')}`,
               type: 'recording-player',
               recording: recording,
               createdAt: Date.now(),
@@ -1627,7 +1629,7 @@ const TabContentRendererInner = React.memo(({
             const tabId = `player_${recording.id}_${Date.now()}`;
             const newTab = {
               key: tabId,
-              label: `▶️ ${recording.title || recording.metadata?.title || 'Reproducción'}`,
+              label: `▶️ ${recording.title || recording.metadata?.title || t('recording.playbackFallback')}`,
               type: 'recording-player',
               recording: recording,
               createdAt: Date.now(),
@@ -1872,7 +1874,7 @@ const TabContentRendererInner = React.memo(({
       padding: '20px',
       textAlign: 'center'
     }}>
-      <div style={{ fontSize: '18px' }}>⚠️ Tipo de terminal no soportado</div>
+      <div style={{ fontSize: '18px' }}>⚠️ {t('tabs.unsupportedType')}</div>
       <div style={{ fontSize: '14px', opacity: 0.7 }}>
         type: <code>{tab.type || 'undefined'}</code>
       </div>
@@ -1880,8 +1882,8 @@ const TabContentRendererInner = React.memo(({
         terminalType: <code>{tab.terminalType || 'undefined'}</code>
       </div>
       <div style={{ fontSize: '12px', opacity: 0.5, marginTop: '20px' }}>
-        Esta pestaña fue creada con una estructura antigua.<br />
-        Cierra esta pestaña y crea una nueva.
+        {t('tabs.legacyTab')}<br />
+        {t('tabs.legacyTabHint')}
       </div>
     </div>
   );

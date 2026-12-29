@@ -3,6 +3,7 @@ import Icon from '../../ui/Icon';
 import Badge from '../../ui/Badge';
 import Button from '../../ui/Button';
 import EmptyState from '../../ui/EmptyState';
+import { useTranslation } from '../../../i18n/hooks/useTranslation';
 
 /** Copia texto al portapapeles (con fallback). */
 export async function copyText(text) {
@@ -65,15 +66,17 @@ export const useCopy = () => {
 };
 
 /** Botón "copiar" icono con confirmación visual. */
-export const CopyButton = ({ text, title = 'Copiar', size = 'sm', className = '' }) => {
+export const CopyButton = ({ text, title, size = 'sm', className = '' }) => {
+  const { t } = useTranslation('tools');
   const [copied, copy] = useCopy();
+  const resolvedTitle = title ?? t('kit.copy');
   return (
     <Button
       variant="ghost"
       size={size}
       iconOnly
       icon={copied ? 'Check' : 'Copy'}
-      title={copied ? 'Copiado' : title}
+      title={copied ? t('kit.copied') : resolvedTitle}
       className={className}
       onClick={() => copy(typeof text === 'function' ? text() : text)}
     />
@@ -142,16 +145,19 @@ export const ToolKeyValue = ({ rows }) => (
 
 const ALERT_ICON = { danger: 'CircleX', warning: 'TriangleAlert', success: 'CircleCheck', info: 'Info' };
 
-export const ToolAlert = ({ tone = 'info', title, children, onClose }) => (
+export const ToolAlert = ({ tone = 'info', title, children, onClose }) => {
+  const { t } = useTranslation('tools');
+  return (
   <div className={`nt-alert nt-alert--${tone}`} role={tone === 'danger' ? 'alert' : 'status'}>
     <Icon name={ALERT_ICON[tone] || 'Info'} size={16} />
     <div className="nt-alert__body">
       {title ? <strong>{title} </strong> : null}
       {children}
     </div>
-    {onClose ? <Button variant="ghost" size="sm" iconOnly icon="X" title="Cerrar" onClick={onClose} /> : null}
+    {onClose ? <Button variant="ghost" size="sm" iconOnly icon="X" title={t('kit.close')} onClick={onClose} /> : null}
   </div>
-);
+  );
+};
 
 /** Bloque de salida cruda con botón copiar. */
 export const ToolCode = ({ children, maxHeight, copy = true }) => {
@@ -188,18 +194,21 @@ export const ToolEmpty = ({ icon = 'Inbox', title, description, ...rest }) => (
 );
 
 /** Acciones estándar de resultado: copiar JSON, exportar. */
-export const ToolActions = ({ data, onClear, extra }) => (
+export const ToolActions = ({ data, onClear, extra }) => {
+  const { t } = useTranslation('tools');
+  return (
   <>
     {extra}
     {data ? (
       <CopyButton
         text={() => JSON.stringify(data, null, 2)}
-        title="Copiar resultado (JSON)"
+        title={t('kit.copyJson')}
       />
     ) : null}
-    {onClear ? <Button variant="ghost" size="sm" iconOnly icon="Trash2" title="Limpiar resultados" onClick={onClear} /> : null}
+    {onClear ? <Button variant="ghost" size="sm" iconOnly icon="Trash2" title={t('kit.clearResults')} onClick={onClear} /> : null}
   </>
-);
+  );
+};
 
 /** Formatea milisegundos como 1.23s / 120ms. */
 export const formatDuration = (ms) => {

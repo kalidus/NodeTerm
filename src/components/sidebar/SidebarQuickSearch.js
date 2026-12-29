@@ -6,6 +6,7 @@ import {
   isConnectionFolder,
   protocolLabel,
 } from '../connections/connectionsBrowse';
+import { useTranslation } from '../../i18n/hooks/useTranslation';
 
 const MAX_RESULTS = 40;
 
@@ -19,10 +20,14 @@ const SidebarQuickSearch = ({
   nodes,
   onSelect,
   anchorRef,
-  placeholder = 'Buscar conexiones…',
-  emptyLabel = 'Sin resultados',
-  hintLabel = 'Escribe para buscar',
+  placeholder,
+  emptyLabel,
+  hintLabel,
 }) => {
+  const { t } = useTranslation('palette');
+  const resolvedPlaceholder = placeholder ?? t('search.quickPlaceholder');
+  const resolvedEmptyLabel = emptyLabel ?? t('search.quickEmpty');
+  const resolvedHintLabel = hintLabel ?? t('search.quickHint');
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
   const inputRef = useRef(null);
@@ -119,7 +124,7 @@ const SidebarQuickSearch = ({
       className="sidebar-quick-search app-surface app-surface-lg"
       role="dialog"
       aria-modal="true"
-      aria-label={placeholder}
+      aria-label={resolvedPlaceholder}
     >
       <div className="sidebar-quick-search-input-wrap">
         <i className="pi pi-search" aria-hidden="true" />
@@ -128,8 +133,8 @@ const SidebarQuickSearch = ({
           type="search"
           className="sidebar-quick-search-input"
           value={query}
-          placeholder={placeholder}
-          aria-label={placeholder}
+          placeholder={resolvedPlaceholder}
+          aria-label={resolvedPlaceholder}
           autoComplete="off"
           spellCheck={false}
           onChange={(event) => setQuery(event.target.value)}
@@ -150,9 +155,9 @@ const SidebarQuickSearch = ({
 
       <div className="sidebar-quick-search-results" ref={listRef} role="listbox">
         {!trimmed ? (
-          <div className="sidebar-quick-search-empty">{hintLabel}</div>
+          <div className="sidebar-quick-search-empty">{resolvedHintLabel}</div>
         ) : results.length === 0 ? (
-          <div className="sidebar-quick-search-empty">{emptyLabel}</div>
+          <div className="sidebar-quick-search-empty">{resolvedEmptyLabel}</div>
         ) : (
           results.map((node, index) => {
             const host = connectionHost(node);

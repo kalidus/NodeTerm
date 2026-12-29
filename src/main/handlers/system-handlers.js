@@ -8,6 +8,7 @@ const { promisify } = require('util');
 const execAsync = promisify(exec);
 const { parseProcessList } = require('../utils/parsing-utils');
 const { registerClipboardHandlers } = require('./clipboard-handlers');
+const { setAppLocale } = require('../utils/app-locale');
 
 /**
  * Handlers para funcionalidades del sistema
@@ -389,6 +390,11 @@ function cancelClipboardAutoClear() {
  */
 function registerSystemHandlers() {
   registerClipboardHandlers();
+
+  ipcMain.removeAllListeners('app:locale-changed');
+  ipcMain.on('app:locale-changed', (_event, locale) => {
+    setAppLocale(locale);
+  });
 
   // === DIALOG HANDLERS ===
   safeHandle('dialog:show-save-dialog', async (event, options) => {

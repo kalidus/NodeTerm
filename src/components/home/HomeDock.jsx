@@ -1,9 +1,9 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
-  DOCK_ACTIONS,
   getDockAction,
   getDockPins,
+  getLocalizedDockActions,
   groupDockActions,
   pinHostToDock,
   reorderDockPins,
@@ -11,6 +11,8 @@ import {
   saveDockPins,
   unpinDockItem
 } from '../../utils/homeDock';
+import { useTranslation } from '../../i18n/hooks/useTranslation';
+import { translate } from '../../i18n/translate';
 import { getRecents } from '../../utils/connectionStore';
 import { getConnectionTypeColor, getProtocolBadge } from './connection-history/utils/connectionHistoryHelpers';
 
@@ -82,6 +84,7 @@ const HomeDock = ({
   onOpenSettings,
   onConnectToHost
 }) => {
+  const { t, locale } = useTranslation('palette');
   const [pins, setPins] = useState(() => getDockPins());
   const [dragIndex, setDragIndex] = useState(-1);
   const [statsOpen, setStatsOpen] = useState(false);
@@ -122,7 +125,7 @@ const HomeDock = ({
         pin
       };
     }
-    const action = getDockAction(pin.id) || DOCK_ACTIONS.find((a) => a.id === pin.id);
+    const action = getDockAction(pin.id);
     if (!action) return null;
     return {
       id: pin.id,
@@ -131,7 +134,7 @@ const HomeDock = ({
       color: action.color,
       pin
     };
-  }, []);
+  }, [locale]);
 
   const visiblePins = useMemo(
     () => pins.map(resolvePin).filter(Boolean),
@@ -140,12 +143,12 @@ const HomeDock = ({
 
   const unpinnedActions = useMemo(() => {
     const pinnedIds = new Set(pins.filter((p) => p.type !== 'host').map((p) => p.id));
-    return DOCK_ACTIONS.filter((action) => !pinnedIds.has(action.id));
-  }, [pins]);
+    return getLocalizedDockActions().filter((action) => !pinnedIds.has(action.id));
+  }, [pins, locale]);
 
   const catalogGroups = useMemo(
     () => groupDockActions(unpinnedActions),
-    [unpinnedActions]
+    [unpinnedActions, locale]
   );
 
   const handlePinClick = (item, event) => {
@@ -194,7 +197,7 @@ const HomeDock = ({
     <aside className={`home-dock home-dock--${variant}`} style={{ '--home-dock-accent': accent }}>
       {visiblePins.length > 0 && (
         <section className="home-dock-pins">
-          <div className="home-dock-group-title">Pines</div>
+          <div className="home-dock-group-title">{t('pins')}</div>
           <div className="home-dock-grid">
             {visiblePins.map((item, index) => (
               <DockTile
@@ -202,7 +205,7 @@ const HomeDock = ({
                 item={item}
                 showLabel={isPanel}
                 dragging={dragIndex === index}
-                title={`${item.label}${item.badge ? ` (${item.badge})` : ''} - clic derecho para quitar`}
+                title={t('unpinHint', { label: `${item.label}${item.badge ? ` (${item.badge})` : ''}` })}
                 draggable
                 onDragStart={() => handleDragStart(index)}
                 onDragOver={(e) => e.preventDefault()}
@@ -218,7 +221,7 @@ const HomeDock = ({
 
       <div className="home-dock-catalog">
         {catalogGroups.length === 0 && (
-          <div className="home-dock-more-empty">Todas las acciones estan en el panel</div>
+          <div className="home-dock-more-empty">{t('allPinned')}</div>
         )}
         {catalogGroups.map((group) => (
           <section key={group.id} className="home-dock-group">
@@ -239,7 +242,7 @@ const HomeDock = ({
                   <button
                     type="button"
                     className="home-dock-tile-pin"
-                    title="Pinear en el panel"
+                    title={t('pin')}
                     onClick={(e) => {
                       e.preventDefault();
                       e.stopPropagation();
@@ -256,8 +259,7 @@ const HomeDock = ({
       </div>
 
       <div className="home-dock-more-hint">
-        Arrastra para reordenar. Clic derecho en un icono para quitarlo.
-        Pinea un host desde Favoritos.
+        {t('dockHint')}
       </div>
 
       {statsOpen && typeof document !== 'undefined' && document.body && createPortal(
@@ -266,7 +268,7 @@ const HomeDock = ({
             <div className="home-dock-stats-header">
               <div className="home-dock-stats-title">
                 <span className="home-dock-stats-icon"><i className="pi pi-chart-pie" /></span>
-                <h3>Estadisticas</h3>
+                <h3>{t('stats.title')}</h3>
               </div>
               <button type="button" className="home-dock-stats-close" onClick={() => setStatsOpen(false)}>
                 <i className="pi pi-times" />
@@ -275,7 +277,7 @@ const HomeDock = ({
             <div className="home-dock-stats-body">
               <div className="home-dock-stats-grid">
                 <div className="home-dock-stats-box">
-                  <span>Conexiones recientes</span>
+                  <span>{t('stats.recent')}</span>
                   <strong>{stats.total}</strong>
                   <div className="home-dock-stats-tags">
                     <span>SSH: {stats.ssh}</span>
@@ -283,13 +285,13 @@ const HomeDock = ({
                   </div>
                 </div>
                 <div className="home-dock-stats-box">
-                  <span>Secretos</span>
+                  <span>{t('stats.secrets')}</span>
                   <strong>{stats.secrets}</strong>
                 </div>
               </div>
             </div>
             <div className="home-dock-stats-footer">
-              <button type="button" onClick={() => setStatsOpen(false)}>Aceptar</button>
+              <button type="button" onClick={() => setStatsOpen(false)}>{translate('common.buttons.accept')}</button>
             </div>
           </div>
         </div>,

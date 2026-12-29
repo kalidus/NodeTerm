@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { FaLinux, FaTerminal, FaUbuntu, FaWindows } from 'react-icons/fa';
 import { requestTabDetach } from '../utils/tabDragDetach';
+import { useTranslation } from '../i18n/hooks/useTranslation';
 
 function ShellTabIcon({ tab, size = 14 }) {
   const terminalType = String(tab?.terminalType || '').toLowerCase();
@@ -21,10 +22,11 @@ function ShellTabIcon({ tab, size = 14 }) {
 }
 
 function DragTabChip({ tab, selected, onSelect, onDragEnd, compact }) {
+  const { t } = useTranslation('common');
   return (
     <button
       type="button"
-      title="Arrastra a NodeTerm para reintegrar"
+      title={t('detached.dragHint')}
       draggable
       onClick={() => onSelect?.(tab.key)}
       onDragStart={(event) => {
@@ -51,13 +53,14 @@ function DragTabChip({ tab, selected, onSelect, onDragEnd, compact }) {
     >
       <ShellTabIcon tab={tab} size={compact ? 15 : 12} />
       <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-        {tab.label || 'Pestaña'}
+        {tab.label || t('detached.tab')}
       </span>
     </button>
   );
 }
 
 export default function DetachedShell() {
+  const { t } = useTranslation('common');
   const [tabs, setTabs] = useState([]);
   const [activeKey, setActiveKey] = useState(null);
   const hostRef = useRef(null);
@@ -66,7 +69,7 @@ export default function DetachedShell() {
     if (!payload || !payload.tabKey) return;
     setTabs((prev) => {
       if (prev.some((tab) => tab.key === payload.tabKey)) return prev;
-      const tab = payload.tab || { key: payload.tabKey, label: 'Pestaña', type: 'terminal' };
+      const tab = payload.tab || { key: payload.tabKey, label: t('detached.tab'), type: 'terminal' };
       return [...prev, { ...tab, key: payload.tabKey }];
     });
     setActiveKey((current) => current || payload.tabKey);
@@ -220,9 +223,9 @@ export default function DetachedShell() {
         <div style={{ flex: 1, minWidth: 24, WebkitAppRegion: 'drag' }} />
 
         <div style={{ display: 'flex', flexShrink: 0, WebkitAppRegion: 'no-drag' }}>
-          <button type="button" aria-label="Minimizar" onClick={() => window.electronAPI?.minimize?.()} style={chromeButton}>–</button>
-          <button type="button" aria-label="Maximizar" onClick={() => window.electronAPI?.maximize?.()} style={chromeButton}>□</button>
-          <button type="button" aria-label="Cerrar" onClick={() => window.electronAPI?.close?.()} style={chromeButton}>×</button>
+          <button type="button" aria-label={t('detached.minimize')} onClick={() => window.electronAPI?.minimize?.()} style={chromeButton}>–</button>
+          <button type="button" aria-label={t('detached.maximize')} onClick={() => window.electronAPI?.maximize?.()} style={chromeButton}>□</button>
+          <button type="button" aria-label={t('detached.close')} onClick={() => window.electronAPI?.close?.()} style={chromeButton}>×</button>
         </div>
       </div>
       <div ref={hostRef} style={{ flex: 1, minHeight: 0, position: 'relative', WebkitAppRegion: 'no-drag' }} />

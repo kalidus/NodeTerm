@@ -6,11 +6,12 @@ import {
   githubReleaseUrl,
   GITHUB_RELEASES_URL
 } from '../../../../utils/parseChangelog';
+import { useTranslation } from '../../../../i18n/hooks/useTranslation';
 
 const KIND_META = {
-  improvements: { label: 'Mejoras', icon: 'pi pi-arrow-up', tone: 'improvements' },
-  fixes: { label: 'Correcciones', icon: 'pi pi-times', tone: 'fixes' },
-  changes: { label: 'Cambios', icon: 'pi pi-circle', tone: 'changes' }
+  improvements: { labelKey: 'releases.improvements', icon: 'pi pi-arrow-up', tone: 'improvements' },
+  fixes: { labelKey: 'releases.fixes', icon: 'pi pi-times', tone: 'fixes' },
+  changes: { labelKey: 'releases.changes', icon: 'pi pi-circle', tone: 'changes' }
 };
 
 function normalizeVersion(value) {
@@ -33,6 +34,7 @@ function sectionCount(section) {
 }
 
 export const HomeReleaseNotesPanel = () => {
+  const { t } = useTranslation('home');
   const [changelogMarkdown, setChangelogMarkdown] = useState('');
 
   useEffect(() => {
@@ -107,7 +109,7 @@ export const HomeReleaseNotesPanel = () => {
   if (!releases.length) {
     return (
       <div className="home-widget-empty">
-        No hay notas de version disponibles.
+        {t('releases.empty')}
       </div>
     );
   }
@@ -122,7 +124,7 @@ export const HomeReleaseNotesPanel = () => {
       <aside className="home-release-rail">
         <div className="home-release-rail-title">
           <i className="pi pi-book" />
-          Release notes
+          {t('releases.title')}
         </div>
         <div className="home-release-rail-scroll">
           {groups.map((group) => {
@@ -143,7 +145,7 @@ export const HomeReleaseNotesPanel = () => {
                 >
                   <i className={`pi ${expanded ? 'pi-chevron-down' : 'pi-chevron-right'}`} />
                   <span>{group.label}</span>
-                  {hasCurrent && <span className="home-release-badge">Current</span>}
+                  {hasCurrent && <span className="home-release-badge">{t('releases.current')}</span>}
                 </button>
                 {expanded && (
                   <div className="home-release-group-children">
@@ -159,7 +161,7 @@ export const HomeReleaseNotesPanel = () => {
                         >
                           <span className={`home-release-dot${isActive ? ' is-on' : ''}`} />
                           <span>{release.version}</span>
-                          {isCurrent && <span className="home-release-badge is-mini">Current</span>}
+                          {isCurrent && <span className="home-release-badge is-mini">{t('releases.current')}</span>}
                         </button>
                       );
                     })}
@@ -174,7 +176,7 @@ export const HomeReleaseNotesPanel = () => {
           className="home-release-all"
           onClick={() => openExternal(GITHUB_RELEASES_URL)}
         >
-          Ver todas las versiones
+          {t('releases.viewAll')}
         </button>
       </aside>
 
@@ -182,10 +184,10 @@ export const HomeReleaseNotesPanel = () => {
         {selected && (
           <>
             <header className="home-release-header">
-              <div className="home-release-kicker">Release notes</div>
+              <div className="home-release-kicker">{t('releases.title')}</div>
               <div className="home-release-heading">
                 {normalizeVersion(selected.version) === currentVersion && (
-                  <span className="home-release-badge">Current</span>
+                  <span className="home-release-badge">{t('releases.current')}</span>
                 )}
                 <h3>{selected.version}</h3>
                 {selected.date && (
@@ -220,9 +222,9 @@ export const HomeReleaseNotesPanel = () => {
                     >
                       <i className={meta.icon} />
                       <span className="home-release-section-label">
-                        {section.kind === 'changes' ? section.title : meta.label}
+                        {section.kind === 'changes' ? section.title : t(meta.labelKey)}
                       </span>
-                      {section.kind !== 'changes' && section.title !== meta.label && (
+                      {section.kind !== 'changes' && section.title !== t(meta.labelKey) && (
                         <span className="home-release-section-sub">{section.title}</span>
                       )}
                       <span className="home-release-count">{count}</span>
@@ -251,7 +253,7 @@ export const HomeReleaseNotesPanel = () => {
                 className="home-release-github"
                 onClick={() => openExternal(githubReleaseUrl(selected.version))}
               >
-                Ver en GitHub
+                {t('releases.viewGithub')}
               </button>
             </div>
           </>

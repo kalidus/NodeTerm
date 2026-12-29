@@ -1,6 +1,7 @@
 import { uiThemes } from '../themes/ui-themes';
 import { initSimpleMatrixAnimation, initSimpleMatrixBlueAnimation, cleanupMatrixAnimation } from './simpleMatrixAnimation';
 import { isAnimatedThemeCssReady, loadAnimatedThemesCss, themeNeedsAnimationCss } from './deferredAppStyles';
+import { translateOr } from '../i18n/translate';
 
 // Convierte un color hex a rgba con opacidad
 function hexToRgba(hex, alpha) {
@@ -199,14 +200,14 @@ export function getThemeTitlebarPalette(themeColors) {
   if (!themeColors) return [];
 
   const candidates = [
-    { id: 'primary', label: 'Primario', color: themeColors.buttonPrimary },
-    { id: 'accent', label: 'Acento', color: themeColors['--ui-titlebar-accent'] },
-    { id: 'status', label: 'Estado', color: themeColors.statusBarBackground },
-    { id: 'tabs', label: 'Pestañas', color: themeColors.tabActiveText },
-    { id: 'selected', label: 'Selección', color: themeColors.sidebarSelected },
-    { id: 'menu', label: 'Menú', color: themeColors.menuBarBackground },
-    { id: 'hover', label: 'Hover', color: themeColors.buttonHover },
-    { id: 'secondary', label: 'Secundario', color: themeColors.buttonSecondary },
+    { id: 'primary', label: translateOr('palette.titlebarPalette.primary', 'Primario'), color: themeColors.buttonPrimary },
+    { id: 'accent', label: translateOr('palette.titlebarPalette.accent', 'Acento'), color: themeColors['--ui-titlebar-accent'] },
+    { id: 'status', label: translateOr('palette.titlebarPalette.status', 'Estado'), color: themeColors.statusBarBackground },
+    { id: 'tabs', label: translateOr('palette.titlebarPalette.tabs', 'Pestañas'), color: themeColors.tabActiveText },
+    { id: 'selected', label: translateOr('palette.titlebarPalette.selected', 'Selección'), color: themeColors.sidebarSelected },
+    { id: 'menu', label: translateOr('palette.titlebarPalette.menu', 'Menú'), color: themeColors.menuBarBackground },
+    { id: 'hover', label: translateOr('palette.titlebarPalette.hover', 'Hover'), color: themeColors.buttonHover },
+    { id: 'secondary', label: translateOr('palette.titlebarPalette.secondary', 'Secundario'), color: themeColors.buttonSecondary },
   ];
 
   const seen = new Set();

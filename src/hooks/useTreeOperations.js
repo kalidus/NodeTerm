@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react';
+import { translate } from '../i18n/translate';
 
 export const useTreeOperations = ({
   nodes,
@@ -36,7 +37,7 @@ export const useTreeOperations = ({
   }, []);
 
   // Helper function to update nodes with automatic key regeneration
-  const updateNodesWithKeys = useCallback((newNodes, message = 'Operación completada') => {
+  const updateNodesWithKeys = useCallback((newNodes, message = translate('session.tree.operationDone')) => {
     const nodesWithUpdatedKeys = regenerateKeys(newNodes);
     setNodes(nodesWithUpdatedKeys);
     return nodesWithUpdatedKeys;
@@ -86,8 +87,8 @@ export const useTreeOperations = ({
       
       toast.current.show({
         severity: 'success',
-        summary: 'Éxito',
-        detail: `"${dragNode.label}" movido a la raíz`,
+        summary: translate('session.tree.success'),
+        detail: translate('session.tree.movedToRoot', { name: dragNode.label }),
         life: 3000
       });
     } catch (error) {
@@ -95,7 +96,7 @@ export const useTreeOperations = ({
       toast.current.show({
         severity: 'error',
         summary: 'Error',
-        detail: `Error al mover a la raíz: ${error.message}`,
+        detail: translate('session.tree.moveRootError', { message: error.message }),
         life: 5000
       });
     }

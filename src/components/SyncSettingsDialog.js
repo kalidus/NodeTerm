@@ -31,7 +31,7 @@ function extractAllSshSessions(nodes) {
 }
 
 const SyncSettingsDialog = ({ visible, onHide, onReloadSessions, sessionManager, exportTreeToJson, importTreeFromJson }) => {
-  const { t } = useTranslation('common');
+  const { t } = useTranslation('dialogs');
   const [syncManager] = useState(() => new SyncManager(sessionManager));
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState(null);
@@ -99,7 +99,7 @@ const SyncSettingsDialog = ({ visible, onHide, onReloadSessions, sessionManager,
 
   const testConnection = async () => {
     if (!nextcloudConfig.baseUrl || !nextcloudConfig.username || !nextcloudConfig.password) {
-      setMessage({ severity: 'warn', summary: 'Advertencia', detail: 'Complete todos los campos' });
+      setMessage({ severity: 'warn', summary: t('common.warning'), detail: t('sync.messages.fillFields') });
       return;
     }
 
@@ -122,12 +122,12 @@ const SyncSettingsDialog = ({ visible, onHide, onReloadSessions, sessionManager,
       const result = await syncManager.nextcloudService.testConnection();
       
       if (result.success) {
-        setMessage({ severity: 'success', summary: 'Éxito', detail: 'Conexión establecida correctamente' });
+        setMessage({ severity: 'success', summary: t('common.success'), detail: t('sync.messages.connected') });
         setIsConfigured(true);
         updateSyncStatus();
       }
     } catch (error) {
-      setMessage({ severity: 'error', summary: 'Error', detail: error.message });
+      setMessage({ severity: 'error', summary: t('common.error'), detail: error.message });
       setIsConfigured(false);
     } finally {
       setTestingConnection(false);
@@ -136,7 +136,7 @@ const SyncSettingsDialog = ({ visible, onHide, onReloadSessions, sessionManager,
 
   const saveConfiguration = async () => {
     if (!isConfigured) {
-      setMessage({ severity: 'warn', summary: 'Advertencia', detail: 'Pruebe la conexión primero' });
+      setMessage({ severity: 'warn', summary: t('common.warning'), detail: t('sync.messages.testFirst') });
       return;
     }
 
@@ -152,18 +152,18 @@ const SyncSettingsDialog = ({ visible, onHide, onReloadSessions, sessionManager,
         nextcloudConfig.ignoreSSLErrors
       );
 
-      setMessage({ severity: 'success', summary: 'Guardado', detail: 'Configuración guardada correctamente' });
+      setMessage({ severity: 'success', summary: t('sync.messages.saved'), detail: t('sync.messages.savedDetail') });
       if (window.toast?.current?.show) {
         window.toast.current.show({
           severity: 'success',
-          summary: 'Configuración guardada',
-          detail: 'Parámetros de sincronización Nextcloud guardados correctamente',
+          summary: t('sync.messages.savedToast'),
+          detail: t('sync.messages.savedToastDetail'),
           life: 3000
         });
       }
       updateSyncStatus();
     } catch (error) {
-      setMessage({ severity: 'error', summary: 'Error', detail: 'Error guardando configuración' });
+      setMessage({ severity: 'error', summary: t('common.error'), detail: t('sync.messages.saveError') });
     }
   };
 
@@ -173,7 +173,7 @@ const SyncSettingsDialog = ({ visible, onHide, onReloadSessions, sessionManager,
     setIsConfigured(false);
     setSyncStatus({});
     setSyncStats(null);
-    setMessage({ severity: 'info', summary: 'Información', detail: 'Configuración eliminada' });
+    setMessage({ severity: 'info', summary: t('common.info'), detail: t('sync.messages.cleared') });
   };
 
   const toggleSync = async (enabled) => {
@@ -181,10 +181,9 @@ const SyncSettingsDialog = ({ visible, onHide, onReloadSessions, sessionManager,
       syncManager.setSyncEnabled(enabled);
       updateSyncStatus();
       
-      const status = enabled ? 'habilitada' : 'deshabilitada';
-      setMessage({ severity: 'success', summary: 'Sincronización', detail: `Sincronización ${status}` });
+      setMessage({ severity: 'success', summary: t('sync.messages.syncSummary'), detail: enabled ? t('sync.messages.syncEnabled') : t('sync.messages.syncDisabled') });
     } catch (error) {
-      setMessage({ severity: 'error', summary: 'Error', detail: error.message });
+      setMessage({ severity: 'error', summary: t('common.error'), detail: error.message });
     }
   };
 
@@ -194,11 +193,11 @@ const SyncSettingsDialog = ({ visible, onHide, onReloadSessions, sessionManager,
       setAutoSyncInterval(newInterval);
       setMessage({ 
         severity: 'success', 
-        summary: 'Intervalo actualizado', 
-        detail: `Sincronización automática configurada cada ${newInterval} minutos` 
+        summary: t('sync.messages.intervalUpdated'), 
+        detail: t('sync.messages.intervalDetail', { minutes: newInterval }) 
       });
     } catch (error) {
-      setMessage({ severity: 'error', summary: 'Error', detail: error.message });
+      setMessage({ severity: 'error', summary: t('common.error'), detail: error.message });
     }
   };
 
@@ -210,8 +209,8 @@ const SyncSettingsDialog = ({ visible, onHide, onReloadSessions, sessionManager,
       if (!window.__nodetermHasMasterKey) {
         setMessage({
           severity: 'warn',
-          summary: 'Sin clave maestra',
-          detail: 'Puedes sincronizar ajustes, pero el vault cifrado requiere crear la clave maestra en Home.'
+          summary: t('sync.messages.noMasterKey'),
+          detail: t('sync.messages.noMasterKeyDetail')
         });
         window.dispatchEvent(new CustomEvent('focus-master-key-setup'));
       }
@@ -244,7 +243,7 @@ const SyncSettingsDialog = ({ visible, onHide, onReloadSessions, sessionManager,
             try {
               treeJson = await Promise.race([
                 syncManager.nextcloudService.downloadFile('nodeterm-tree.json'),
-                new Promise((_, reject) => setTimeout(() => reject(new Error('Timeout descargando nodeterm-tree.json')), 5000))
+                new Promise((_, reject) => setTimeout(() => reject(new Error(t('sync.messages.downloadTimeout'))), 5000))
               ]);
             } catch (err) {
               console.error('[SYNC] Error descargando árbol:', err);
@@ -252,22 +251,20 @@ const SyncSettingsDialog = ({ visible, onHide, onReloadSessions, sessionManager,
             if (treeJson) {
               importTreeFromJson(treeJson);
             } else {
-              setMessage({ severity: 'warn', summary: 'Sin datos', detail: 'No se encontró árbol remoto en la nube.' });
+              setMessage({ severity: 'warn', summary: t('sync.messages.noData'), detail: t('sync.messages.noRemoteTree') });
             }
           }
           if (result?.security?.requiresMasterKey && !result.security.canUnlockSecrets) {
             securityNotice = {
               severity: 'warn',
-              summary: 'Clave maestra necesaria',
-              detail:
-                'Se descargaron vaults cifrados (conexiones y/o contraseñas). La clave maestra no se sincroniza por seguridad: configúrala en este equipo con la misma clave del origen para ver credenciales.'
+              summary: t('sync.messages.masterKeyNeeded'),
+              detail: t('sync.messages.masterKeyNeededDetail')
             };
           } else if (result?.security?.legacyPlainTreePossible) {
             securityNotice = {
               severity: 'info',
-              summary: 'Backup anterior detectado',
-              detail:
-                'Este backup puede incluir credenciales en nodeterm-tree.json sin cifrar. Tras configurar la clave maestra, vuelve a subir a la nube para migrar al formato seguro.'
+              summary: t('sync.messages.legacyBackup'),
+              detail: t('sync.messages.legacyBackupDetail')
             };
           }
           break;
@@ -276,7 +273,7 @@ const SyncSettingsDialog = ({ visible, onHide, onReloadSessions, sessionManager,
           result = await syncManager.smartSync();
           break;
         default:
-          throw new Error('Dirección de sincronización inválida');
+          throw new Error(t('sync.messages.invalidDirection'));
       }
 
       if (securityNotice) {
@@ -284,8 +281,8 @@ const SyncSettingsDialog = ({ visible, onHide, onReloadSessions, sessionManager,
       } else {
         setMessage({
           severity: 'success',
-          summary: 'Sincronización completa',
-          detail: `${result.message} (${result.itemsCount} elementos)`
+          summary: t('sync.messages.complete'),
+          detail: t('sync.messages.completeDetail', { message: result.message, count: result.itemsCount })
         });
       }
       updateSyncStatus();
@@ -296,15 +293,15 @@ const SyncSettingsDialog = ({ visible, onHide, onReloadSessions, sessionManager,
       // }
     } catch (error) {
       console.error('[SYNC] Error en sincronización:', error);
-      setMessage({ severity: 'error', summary: 'Error de sincronización', detail: error.message });
+      setMessage({ severity: 'error', summary: t('sync.messages.syncError'), detail: error.message });
     } finally {
       setLoading(false);
     }
   };
 
   const formatDate = (date) => {
-    if (!date) return 'Nunca';
-    return new Date(date).toLocaleString('es-ES');
+    if (!date) return t('sync.never');
+    return new Date(date).toLocaleString();
   };
 
   const formatFileSize = (bytes) => {
@@ -317,7 +314,7 @@ const SyncSettingsDialog = ({ visible, onHide, onReloadSessions, sessionManager,
 
   return (
     <Dialog
-      header={<AppDialogHeader icon="pi pi-cloud" title="Sincronización en la Nube" />}
+      header={<AppDialogHeader icon="pi pi-cloud" title={t('sync.title')} />}
       visible={visible}
       className="app-dialog sync-settings-dialog"
       style={{
@@ -334,7 +331,7 @@ const SyncSettingsDialog = ({ visible, onHide, onReloadSessions, sessionManager,
       onHide={onHide}
       modal
       maximizable
-      footer={<AppDialogFooter cancelLabel="Cerrar" onCancel={onHide} />}
+      footer={<AppDialogFooter cancelLabel={t('common.close')} onCancel={onHide} />}
     >
       <div>
         {/* Mensaje de estado */}
@@ -352,19 +349,19 @@ const SyncSettingsDialog = ({ visible, onHide, onReloadSessions, sessionManager,
             <div className="sync-glass-card">
               <div className="sync-card-header">
                 <i className="pi pi-server"></i>
-                <h3>Servidor Nextcloud</h3>
+                <h3>{t('sync.server')}</h3>
                 {isConfigured && (
-                  <Badge value="Configurado" severity="success" className="sync-status-pulse-success" />
+                  <Badge value={t('sync.configured')} severity="success" className="sync-status-pulse-success" />
                 )}
               </div>
 
               <div className="sync-form-group">
-                <label htmlFor="nc-url">URL del Servidor</label>
+                <label htmlFor="nc-url">{t('sync.url')}</label>
                 <InputText
                   id="nc-url"
                   value={nextcloudConfig.baseUrl}
                   onChange={(e) => handleConfigChange('baseUrl', e.target.value)}
-                  placeholder="https://tu-nextcloud.com"
+                  placeholder={t('sync.urlPlaceholder')}
                   style={{ width: '100%' }}
                   disabled={loading || testingConnection}
                 />
@@ -372,23 +369,23 @@ const SyncSettingsDialog = ({ visible, onHide, onReloadSessions, sessionManager,
 
               <div className="sync-form-row-2col">
                 <div className="sync-form-group">
-                  <label htmlFor="nc-username">Usuario</label>
+                  <label htmlFor="nc-username">{t('sync.username')}</label>
                   <InputText
                     id="nc-username"
                     value={nextcloudConfig.username}
                     onChange={(e) => handleConfigChange('username', e.target.value)}
-                    placeholder="Usuario"
+                    placeholder={t('sync.username')}
                     style={{ width: '100%' }}
                     disabled={loading || testingConnection}
                   />
                 </div>
                 <div className="sync-form-group">
-                  <label htmlFor="nc-password">Contraseña</label>
+                  <label htmlFor="nc-password">{t('sync.password')}</label>
                   <Password
                     id="nc-password"
                     value={nextcloudConfig.password}
                     onChange={(e) => handleConfigChange('password', e.target.value)}
-                    placeholder="Contraseña"
+                    placeholder={t('sync.password')}
                     style={{ width: '100%' }}
                     feedback={false}
                     toggleMask
@@ -400,8 +397,8 @@ const SyncSettingsDialog = ({ visible, onHide, onReloadSessions, sessionManager,
               {/* Opción SSL */}
               <div className="sync-control-row" style={{ marginTop: '1.25rem' }}>
                 <div className="sync-control-info">
-                  <span className="sync-control-title">Ignorar SSL</span>
-                  <span className="sync-control-desc">Permite conexiones con certificados SSL no verificados/autofirmados.</span>
+                  <span className="sync-control-title">{t('sync.ignoreSsl')}</span>
+                  <span className="sync-control-desc">{t('sync.ignoreSslDesc')}</span>
                 </div>
                 <ToggleButton
                   checked={nextcloudConfig.ignoreSSLErrors}
@@ -412,7 +409,7 @@ const SyncSettingsDialog = ({ visible, onHide, onReloadSessions, sessionManager,
                   offIcon="pi pi-shield"
                   className={nextcloudConfig.ignoreSSLErrors ? "p-button-warning p-button-sm" : "p-button-outlined p-button-sm"}
                   disabled={loading || testingConnection}
-                  tooltip={nextcloudConfig.ignoreSSLErrors ? "Errores SSL ignorados" : "Verificación SSL activa"}
+                  tooltip={nextcloudConfig.ignoreSSLErrors ? t('sync.sslIgnored') : t('sync.sslActive')}
                   tooltipOptions={{ position: 'top' }}
                 />
               </div>
@@ -420,7 +417,7 @@ const SyncSettingsDialog = ({ visible, onHide, onReloadSessions, sessionManager,
               {/* Acciones de Conexión */}
               <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'stretch', marginTop: '1.25rem' }}>
                 <Button
-                  label="Probar"
+                  label={t('sync.test')}
                   icon={testingConnection ? "pi pi-spin pi-spinner" : "pi pi-check"}
                   onClick={testConnection}
                   loading={testingConnection}
@@ -429,7 +426,7 @@ const SyncSettingsDialog = ({ visible, onHide, onReloadSessions, sessionManager,
                   style={{ flex: 1 }}
                 />
                 <Button
-                  label="Guardar"
+                  label={t('sync.save')}
                   icon="pi pi-save"
                   onClick={saveConfiguration}
                   disabled={!isConfigured || loading || testingConnection}
@@ -441,7 +438,7 @@ const SyncSettingsDialog = ({ visible, onHide, onReloadSessions, sessionManager,
                     onClick={clearConfiguration}
                     className="p-button-outlined p-button-danger"
                     disabled={loading || testingConnection}
-                    tooltip="Eliminar configuración"
+                    tooltip={t('sync.deleteConfig')}
                     tooltipOptions={{ position: 'top' }}
                   />
                 )}
@@ -455,9 +452,9 @@ const SyncSettingsDialog = ({ visible, onHide, onReloadSessions, sessionManager,
             {!isConfigured ? (
               <div className="sync-glass-card" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', minHeight: '300px', opacity: 0.8 }}>
                 <i className="pi pi-cloud-lock" style={{ fontSize: '3rem', color: 'var(--text-color-secondary)', marginBottom: '1rem' }}></i>
-                <h4 style={{ margin: '0 0 0.5rem 0' }}>Sincronización Inactiva</h4>
+                <h4 style={{ margin: '0 0 0.5rem 0' }}>{t('sync.inactiveTitle')}</h4>
                 <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--text-color-secondary)', maxWidth: '280px' }}>
-                  Configura y guarda la conexión de Nextcloud a la izquierda para activar el panel de sincronización.
+                  {t('sync.inactiveHint')}
                 </p>
               </div>
             ) : (
@@ -466,24 +463,24 @@ const SyncSettingsDialog = ({ visible, onHide, onReloadSessions, sessionManager,
                 <div className="sync-glass-card">
                   <div className="sync-card-header">
                     <i className="pi pi-cog"></i>
-                    <h3>Sincronización Automática</h3>
+                    <h3>{t('sync.autoSync')}</h3>
                     {syncStatus.enabled && (
-                      <Badge value="Activo" severity="success" />
+                      <Badge value={t('sync.active')} severity="success" />
                     )}
                   </div>
 
                   <div className="sync-control-row">
                     <div className="sync-control-info">
-                      <span className="sync-control-title">Sincronización Automática</span>
+                      <span className="sync-control-title">{t('sync.autoSync')}</span>
                       <span className="sync-control-desc">
-                        Sincroniza tus datos de fondo cada cierto tiempo.
+                        {t('sync.autoSyncDesc')}
                       </span>
                     </div>
                     <ToggleButton
                       checked={syncStatus.enabled || false}
                       onChange={(e) => toggleSync(e.value)}
-                      onLabel="Activo"
-                      offLabel="Inactivo"
+                      onLabel={t('sync.active')}
+                      offLabel={t('sync.inactive')}
                       onIcon="pi pi-check"
                       offIcon="pi pi-times"
                       className="p-button-sm"
@@ -494,8 +491,8 @@ const SyncSettingsDialog = ({ visible, onHide, onReloadSessions, sessionManager,
                   {syncStatus.enabled && (
                     <div className="sync-control-row" style={{ animation: 'fadeIn 0.2s ease' }}>
                       <div className="sync-control-info">
-                        <span className="sync-control-title">Frecuencia</span>
-                        <span className="sync-control-desc">Intervalo de sincronización en minutos.</span>
+                        <span className="sync-control-title">{t('sync.frequency')}</span>
+                        <span className="sync-control-desc">{t('sync.intervalDesc')}</span>
                       </div>
                       <div className="sync-interval-selector">
                         <Button
@@ -533,7 +530,7 @@ const SyncSettingsDialog = ({ visible, onHide, onReloadSessions, sessionManager,
                 <div className="sync-glass-card">
                   <div className="sync-card-header">
                     <i className="pi pi-sync"></i>
-                    <h3>Sincronización Manual</h3>
+                    <h3>{t('sync.manualSync')}</h3>
                   </div>
 
                   <div className="sync-manual-grid">
@@ -542,31 +539,31 @@ const SyncSettingsDialog = ({ visible, onHide, onReloadSessions, sessionManager,
                       className="sync-action-card-btn"
                       onClick={() => performSync('upload')}
                       disabled={loading || syncStatus.inProgress}
-                      title={t('tooltips.uploadToNextcloud')}
+                      title={t('sync.tooltips.upload')}
                     >
                       <i className={loading && syncStatus.inProgress ? "pi pi-spin pi-spinner" : "pi pi-cloud-upload"}></i>
-                      <span>Subir a Nube</span>
+                      <span>{t('sync.upload')}</span>
                     </button>
                     <button
                       type="button"
                       className="sync-action-card-btn"
                       onClick={() => performSync('download')}
                       disabled={loading || syncStatus.inProgress}
-                      title={t('tooltips.downloadFromNextcloud')}
+                      title={t('sync.tooltips.download')}
                     >
                       <i className={loading && syncStatus.inProgress ? "pi pi-spin pi-spinner" : "pi pi-cloud-download"}></i>
-                      <span>Descargar</span>
+                      <span>{t('sync.download')}</span>
                     </button>
                     <button
                       type="button"
                       className="sync-action-card-btn"
                       onClick={() => performSync('smart')}
                       disabled={loading || syncStatus.inProgress}
-                      title={t('tooltips.autoSyncLatest')}
+                      title={t('sync.tooltips.smart')}
                       style={{ border: '1px solid rgba(var(--primary-color-rgb, 99, 102, 241), 0.25) !important' }}
                     >
                       <i className={loading && syncStatus.inProgress ? "pi pi-spin pi-spinner sync-spin-animation" : "pi pi-refresh"}></i>
-                      <span style={{ fontWeight: 'bold' }}>Inteligente</span>
+                      <span style={{ fontWeight: 'bold' }}>{t('sync.smart')}</span>
                     </button>
                   </div>
                 </div>
@@ -575,41 +572,41 @@ const SyncSettingsDialog = ({ visible, onHide, onReloadSessions, sessionManager,
                 <div className="sync-glass-card">
                   <div className="sync-card-header">
                     <i className="pi pi-chart-bar"></i>
-                    <h3>Estadísticas y Estado</h3>
+                    <h3>{t('sync.statsTitle')}</h3>
                   </div>
 
                   <div className="sync-stats-grid">
                     <div className="sync-stats-group">
-                      <h4>Historial Local</h4>
+                      <h4>{t('sync.localHistory')}</h4>
                       <div className="sync-stat-row">
-                        <span className="sync-stat-label">Última sinc:</span>
+                        <span className="sync-stat-label">{t('sync.lastSync')}</span>
                         <span className="sync-stat-value">{formatDate(syncStatus.lastSync)}</span>
                       </div>
                       <div className="sync-stat-row">
-                        <span className="sync-stat-label">Fondo activa:</span>
+                        <span className="sync-stat-label">{t('sync.backgroundActive')}</span>
                         <span className="sync-stat-value" style={{ color: syncStatus.autoSyncActive ? 'var(--green-500)' : 'var(--text-color-secondary)' }}>
-                          {syncStatus.autoSyncActive ? 'Sí' : 'No'}
+                          {syncStatus.autoSyncActive ? t('common.yes') : t('common.no')}
                         </span>
                       </div>
                     </div>
 
                     <div className="sync-stats-group">
-                      <h4>Nube Remota</h4>
+                      <h4>{t('sync.remoteCloud')}</h4>
                       {syncStats ? (
                         <>
                           <div className="sync-stat-row">
-                            <span className="sync-stat-label">Archivos:</span>
+                            <span className="sync-stat-label">{t('sync.files')}</span>
                             <span className="sync-stat-value">{syncStats.totalFiles}</span>
                           </div>
                           <div className="sync-stat-row">
-                            <span className="sync-stat-label">Tamaño settings:</span>
+                            <span className="sync-stat-label">{t('sync.settingsSize')}</span>
                             <span className="sync-stat-value">{formatFileSize(syncStats.settingsFileSize)}</span>
                           </div>
                         </>
                       ) : (
                         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--text-color-secondary)', fontSize: '0.8rem' }}>
                           <i className="pi pi-spin pi-spinner" style={{ fontSize: '0.8rem' }}></i>
-                          <span>Cargando...</span>
+                          <span>{t('sync.loading')}</span>
                         </div>
                       )}
                     </div>
@@ -627,32 +624,32 @@ const SyncSettingsDialog = ({ visible, onHide, onReloadSessions, sessionManager,
             className="sync-info-trigger" 
             onClick={() => setInfoExpanded(!infoExpanded)}
           >
-            <span>¿Qué datos se sincronizan con Nextcloud?</span>
+            <span>{t('sync.whatSyncs')}</span>
             <i className={`pi ${infoExpanded ? 'pi-chevron-up' : 'pi-chevron-down'}`} style={{ fontSize: '0.8rem' }}></i>
           </button>
           
           <div className={`sync-info-content ${infoExpanded ? 'expanded' : ''}`}>
             <div className="sync-info-details">
               <div>
-                <h5>Configuración de Terminal</h5>
+                <h5>{t('sync.terminalConfig')}</h5>
                 <ul>
-                  <li>Fuentes, tamaños y temas de colores</li>
-                  <li>Configuración de PowerShell y Linux</li>
-                  <li>Ajustes de la barra de estado y terminales activos</li>
+                  <li>{t('sync.terminalFonts')}</li>
+                  <li>{t('sync.terminalShells')}</li>
+                  <li>{t('sync.terminalStatus')}</li>
                 </ul>
               </div>
               <div>
-                <h5>Configuración de Interfaz</h5>
+                <h5>{t('sync.uiConfig')}</h5>
                 <ul>
-                  <li>Temas generales y colores de la app</li>
-                  <li>Explorador de archivos e iconos</li>
-                  <li>Historial de conexiones y notas locales</li>
+                  <li>{t('sync.uiThemes')}</li>
+                  <li>{t('sync.uiExplorer')}</li>
+                  <li>{t('sync.uiHistory')}</li>
                 </ul>
               </div>
             </div>
             <div className="sync-info-security-notice">
               <i className="pi pi-exclamation-triangle" style={{ marginRight: '0.5rem' }}></i>
-              <strong>Nota de Seguridad:</strong> Las contraseñas en claro y claves maestras no se suben a la nube. Todos los datos sensibles almacenados en Nextcloud se cifran con tu clave maestra local.
+              <strong>{t('sync.securityNote')}</strong> {t('sync.securityBody')}
             </div>
           </div>
         </div>

@@ -1,16 +1,17 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from '../i18n/hooks/useTranslation';
 import '../styles/components/unlock-screen.css';
 
 export const MIN_MASTER_KEY_LENGTH = 6;
 const SEAL_HOLD_MS = 1200;
 const LEAVE_MS = 380;
 
-const STRENGTH_LABELS = ['Muy débil', 'Muy débil', 'Débil', 'Media', 'Fuerte', 'Excelente'];
+const STRENGTH_KEYS = ['veryWeak', 'veryWeak', 'weak', 'medium', 'strong', 'excellent'];
 
 const STEPS = [
-  { id: 1, label: 'Crear clave' },
-  { id: 2, label: 'Cifrar' },
-  { id: 3, label: 'Listo' }
+  { id: 1, labelKey: 'masterKey.steps.create' },
+  { id: 2, labelKey: 'masterKey.steps.encrypt' },
+  { id: 3, labelKey: 'masterKey.steps.done' }
 ];
 
 export function evaluateMasterPassword(password) {
@@ -37,6 +38,7 @@ export default function MasterKeySetupForm({
   variant = 'overlay',
   autoFocus = true
 }) {
+  const { t } = useTranslation('dialogs');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [revealed, setRevealed] = useState(false);
@@ -69,11 +71,11 @@ export default function MasterKeySetupForm({
   const handleSubmit = async () => {
     if (!canSubmit) {
       if (!checks.length) {
-        setError(`La clave maestra debe tener al menos ${MIN_MASTER_KEY_LENGTH} caracteres.`);
+        setError(t('masterKey.errors.minLength', { min: MIN_MASTER_KEY_LENGTH }));
       } else if (!passwordsMatch) {
-        setError('Las claves no coinciden.');
+        setError(t('masterKey.errors.mismatch'));
       } else if (!acknowledged) {
-        setError('Confirma que entiendes que la clave no se puede recuperar.');
+        setError(t('masterKey.errors.acknowledge'));
       }
       return;
     }
@@ -85,7 +87,7 @@ export default function MasterKeySetupForm({
       await secureStorage.saveMasterKey(password, remember);
     } catch (err) {
       console.error('[MasterKeySetupForm]', err);
-      setError(err?.message || 'No se pudo guardar la clave maestra.');
+      setError(err?.message || t('masterKey.errors.saveFailed'));
       setPhase('idle');
       return;
     }
@@ -120,15 +122,15 @@ export default function MasterKeySetupForm({
   const busy = phase !== 'idle';
   const sealed = phase === 'sealed' || phase === 'leaving';
   const heading = sealed
-    ? 'Vault sellado'
+    ? t('masterKey.heading.sealed')
     : phase === 'encrypting'
-      ? 'Cifrando tu vault…'
-      : 'Configura tu vault';
+      ? t('masterKey.heading.encrypting')
+      : t('masterKey.heading.setup');
   const subtitle = sealed
-    ? 'Tus credenciales ya están protegidas con tu clave maestra.'
+    ? t('masterKey.subtitle.sealed')
     : phase === 'encrypting'
-      ? 'Generando claves y protegiendo el almacén local.'
-      : 'Protege tus datos con cifrado fuerte y local. Puedes seguir usando la app mientras tanto.';
+      ? t('masterKey.subtitle.encrypting')
+      : t('masterKey.subtitle.setup');
 
   const cardClass = [
     'mk-setup-card',
@@ -145,7 +147,7 @@ export default function MasterKeySetupForm({
       role={variant === 'panel' ? 'region' : undefined}
       aria-labelledby="mk-setup-title"
     >
-      <ol className="mk-setup-steps" aria-label="Progreso">
+      <ol className="mk-setup-steps" aria-label={t('masterKey.progress')}>
         {STEPS.map((step, idx) => {
           const done = currentStep > step.id || (step.id === 3 && sealed);
           const active = currentStep === step.id && !(step.id === 3 && sealed);
@@ -158,7 +160,7 @@ export default function MasterKeySetupForm({
                 <span className="mk-setup-step-dot">
                   {done ? <i className="pi pi-check" aria-hidden="true" /> : step.id}
                 </span>
-                <span className="mk-setup-step-label">{step.label}</span>
+                <span className="mk-setup-step-label">{t(step.labelKey)}</span>
               </li>
               {idx < STEPS.length - 1 ? (
                 <span
@@ -203,15 +205,15 @@ export default function MasterKeySetupForm({
             type={revealed ? 'text' : 'password'}
             value={password}
             onChange={(e) => { setPassword(e.target.value); setError(''); }}
-            placeholder="Crea tu clave maestra"
+            placeholder={t('masterKey.placeholder')}
             autoComplete="new-password"
             disabled={busy}
-            aria-label="Clave maestra"
+            aria-label={t('unlock.masterKey')}
           />
           <button
             type="button"
             className="mk-setup-field-toggle"
-            aria-label={revealed ? 'Ocultar clave' : 'Mostrar clave'}
+            aria-label={revealed ? t('unlock.hideKey') : t('unlock.showKey')}
             aria-pressed={revealed}
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => setRevealed((v) => !v)}
@@ -228,10 +230,10 @@ export default function MasterKeySetupForm({
             type={revealed ? 'text' : 'password'}
             value={confirmPassword}
             onChange={(e) => { setConfirmPassword(e.target.value); setError(''); }}
-            placeholder="Confirma tu clave maestra"
+            placeholder={t('masterKey.confirmPlaceholder')}
             autoComplete="new-password"
             disabled={busy}
-            aria-label="Confirmar clave maestra"
+            aria-label={t('masterKey.confirmAria')}
           />
           {passwordsMatch ? (
             <i className="pi pi-check-circle mk-setup-field-ok" aria-hidden="true" />
@@ -239,38 +241,38 @@ export default function MasterKeySetupForm({
         </div>
 
         <div className="mk-setup-strength" aria-live="polite">
-          <span className="mk-setup-strength-title">Fortaleza de la clave</span>
+          <span className="mk-setup-strength-title">{t('masterKey.strength')}</span>
           <div className="mk-setup-meter" data-level={score} aria-hidden="true">
             {[1, 2, 3, 4, 5].map((n) => (
               <span key={n} className={n <= score ? 'is-on' : ''} />
             ))}
           </div>
           <span className="mk-setup-strength-label">
-            {password ? STRENGTH_LABELS[score] : '—'}
+            {password ? t(`masterKey.strengthLabels.${STRENGTH_KEYS[score]}`) : '—'}
           </span>
         </div>
 
         <ul className="mk-setup-checklist">
           <li className={checks.length ? 'is-ok' : ''}>
             <i className={`pi ${checks.length ? 'pi-check-circle' : 'pi-circle'}`} aria-hidden="true" />
-            Mínimo {MIN_MASTER_KEY_LENGTH} caracteres
+            {t('masterKey.checks.minLength', { min: MIN_MASTER_KEY_LENGTH })}
           </li>
           <li className={checks.mixedCase ? 'is-ok' : ''}>
             <i className={`pi ${checks.mixedCase ? 'pi-check-circle' : 'pi-circle'}`} aria-hidden="true" />
-            Mayúsculas y minúsculas
+            {t('masterKey.checks.mixedCase')}
           </li>
           <li className={checks.digit ? 'is-ok' : ''}>
             <i className={`pi ${checks.digit ? 'pi-check-circle' : 'pi-circle'}`} aria-hidden="true" />
-            Números
+            {t('masterKey.checks.numbers')}
           </li>
           <li className={checks.symbol ? 'is-ok' : ''}>
             <i className={`pi ${checks.symbol ? 'pi-check-circle' : 'pi-circle'}`} aria-hidden="true" />
-            Símbolos
+            {t('masterKey.checks.symbols')}
           </li>
         </ul>
 
         {mismatch ? (
-          <div className="mk-setup-hint mk-setup-hint--warn">Las claves no coinciden.</div>
+          <div className="mk-setup-hint mk-setup-hint--warn">{t('masterKey.errors.mismatch')}</div>
         ) : null}
         {error ? (
           <div className="mk-setup-error" role="alert">
@@ -288,7 +290,7 @@ export default function MasterKeySetupForm({
           />
           <span className="mk-setup-check-box" aria-hidden="true" />
           <span>
-            Entiendo que si olvido la clave <strong>no se podrá recuperar</strong>.
+            {t('masterKey.acknowledge')} <strong>{t('masterKey.acknowledgeStrong')}</strong>.
           </span>
         </label>
 
@@ -300,7 +302,7 @@ export default function MasterKeySetupForm({
             disabled={busy}
           />
           <span className="mk-setup-check-box" aria-hidden="true" />
-          <span>Recordar en este equipo (protegida por el sistema operativo)</span>
+          <span>{t('unlock.rememberDevice')}</span>
         </label>
 
         <button
@@ -312,16 +314,16 @@ export default function MasterKeySetupForm({
           {phase === 'encrypting' ? (
             <>
               <i className="pi pi-spin pi-spinner" aria-hidden="true" />
-              <span>Cifrando…</span>
+              <span>{t('masterKey.encryptingCta')}</span>
             </>
           ) : sealed ? (
             <>
               <i className="pi pi-check" aria-hidden="true" />
-              <span>Vault sellado</span>
+              <span>{t('masterKey.sealedCta')}</span>
             </>
           ) : (
             <>
-              <span>Crear clave maestra</span>
+              <span>{t('masterKey.createCta')}</span>
               <i className="pi pi-arrow-right" aria-hidden="true" />
             </>
           )}
@@ -333,7 +335,7 @@ export default function MasterKeySetupForm({
           <i className="pi pi-desktop" aria-hidden="true" />
           <div>
             <strong>Local</strong>
-            <span>Solo en tu dispositivo</span>
+            <span>{t('masterKey.localOnly')}</span>
           </div>
         </div>
         <div className="mk-setup-trust-sep" aria-hidden="true" />
@@ -341,7 +343,7 @@ export default function MasterKeySetupForm({
           <i className="pi pi-eye-slash" aria-hidden="true" />
           <div>
             <strong>Zero-knowledge</strong>
-            <span>Nunca enviamos tu clave</span>
+            <span>{t('masterKey.neverSendKey')}</span>
           </div>
         </div>
       </div>

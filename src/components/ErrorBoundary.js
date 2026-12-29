@@ -1,4 +1,5 @@
 import React from 'react';
+import { translate } from '../i18n/translate';
 
 class ErrorBoundary extends React.Component {
   constructor(props) {
@@ -30,10 +31,10 @@ class ErrorBoundary extends React.Component {
           backgroundColor: '#ffebee',
           color: '#c62828'
         }}>
-          <h2>⚠️ Error en la aplicación</h2>
-          <p><strong>Error:</strong> {this.state.error?.toString()}</p>
+          <h2>⚠️ {translate('common.errorBoundary.title')}</h2>
+          <p><strong>{translate('common.errorBoundary.error')}</strong> {this.state.error?.toString()}</p>
           <details style={{ marginTop: '10px' }}>
-            <summary>Detalles del error</summary>
+            <summary>{translate('common.errorBoundary.details')}</summary>
             <pre style={{ 
               marginTop: '10px', 
               padding: '10px', 
@@ -60,7 +61,7 @@ class ErrorBoundary extends React.Component {
               cursor: 'pointer'
             }}
           >
-            Recargar aplicación
+            {translate('common.errorBoundary.reload')}
           </button>
         </div>
       );

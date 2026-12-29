@@ -1,0 +1,879 @@
+{
+  "sidebar": {
+    "smartFolder": "Smart folder",
+    "openGroup": "Open entire group",
+    "connect": "Connect",
+    "openNewTab": "Open new tab",
+    "openSftp": "Open SFTP",
+    "copyHost": "Copy host",
+    "copyHostTitle": "Copy host ({host})",
+    "copied": "Copied",
+    "copiedDetail": "{host} copied to clipboard",
+    "removeFavorite": "Remove from favorites",
+    "refreshWallix": "Refresh connections from Wallix",
+    "newNote": "New note",
+    "newNotebook": "New notebook",
+    "newFolder": "New folder",
+    "addToLibrary": "Add to library",
+    "newSecret": "New secret",
+    "encryptedConnections": "Encrypted connections",
+    "encryptedConnectionsDetail": "The tree is encrypted. Unlock on Home to view it.",
+    "encryptedPasswords": "Encrypted passwords",
+    "encryptedPasswordsDetail": "The secrets vault is encrypted. Unlock on Home.",
+    "encryptedNotes": "Encrypted notes",
+    "encryptedNotesDetail": "Notes are encrypted. Unlock on Home.",
+    "noMatches": "No matches",
+    "noMatchesDetail": "Nothing matches “{query}”.",
+    "noFavorites": "No favorites yet",
+    "noConnections": "No saved connections",
+    "noConnectionsDetail": "Add your first SSH, RDP, VNC, or SFTP server, or create a folder to organize them.",
+    "newConnection": "New connection",
+    "favorites": "Favorites",
+    "connections": "Connections",
+    "activeOfTotal": "{active} active of {total} connections",
+    "connectionCount": "{count} connections",
+    "mainSections": "Main sections",
+    "appearanceOf": "Appearance of {section}",
+    "appearanceSection": "this section",
+    "trash": "Trash ({count})",
+    "openTrash": "Open trash ({count} items)",
+    "tunnelActive": "Tunnel active",
+    "sessionOpen": "Session open",
+    "secrets": "Secrets",
+    "library": "Library",
+    "tools": "Tools",
+    "settings": "Settings"
+  },
+  "titleBar": {
+    "showSidebar": "Show main sidebar",
+    "hideSidebar": "Hide main sidebar",
+    "search": "Search connections and commands (Ctrl+P)",
+    "passwordMode": "Password mode: input is not forwarded or recorded",
+    "customizeLayout": "Customize layout",
+    "expandSidebar": "Expand sidebar",
+    "collapseSidebar": "Collapse sidebar (IconRail)",
+    "showTabBar": "Show tab bar",
+    "hideTabBar": "Hide tab bar",
+    "views": "Views",
+    "styles": "Styles",
+    "presets": "Presets",
+    "visibility": "Visibility",
+    "mainSidebar": "Main sidebar",
+    "iconOnlySidebar": "Icon-only sidebar",
+    "tabBar": "Tab bar",
+    "terminalFrameHeader": "Terminal frame header",
+    "statusBar": "Status bar",
+    "titleBar": "Title bar",
+    "minimalMode": "Minimal mode",
+    "themeAndTabs": "Theme and tab layout",
+    "minimize": "Minimize",
+    "maximize": "Maximize",
+    "restore": "Restore",
+    "close": "Close",
+    "noChanges": "No changes",
+    "noChangesDetail": "No changes were detected in the linked file."
+  },
+  "appearance": {
+    "back": "Back",
+    "search": "Search…",
+    "clearSearch": "Clear search",
+    "group": "Group",
+    "useGeneralTheme": "Use general theme",
+    "section": "Section",
+    "view": "View",
+    "textColor": "Text color",
+    "auto": "Auto",
+    "resetColor": "Reset color",
+    "treeAppearance": "Tree appearance",
+    "treeTheme": "Tree theme",
+    "treeIcons": "Tree icons",
+    "barIcons": "Bar icons",
+    "all": "All",
+    "noResults": "No results",
+    "sidebar": "Sidebar",
+    "general": "General",
+    "style": "Style",
+    "barGlobal": "Bar (global)",
+    "color": "Color",
+    "typography": "Interface typography"
+  },
+  "options": {
+    "appearance": "Appearance",
+    "panels": "Panels",
+    "layout": "Layout",
+    "opacity": "Opacity",
+    "blur": "Blur",
+    "veil": "Veil",
+    "localTerminalTheme": "Local terminal theme",
+    "themeLinuxWsl": "Theme (Linux/WSL)",
+    "frameStyle": "Frame style (panels)",
+    "homePanelsOnly": "Home panels only",
+    "tabs": "Tabs",
+    "localTerminalStatusBar": "Local terminal status bar",
+    "hidePanelHeader": "Hide top bar on panels",
+    "titleBar": "Title bar",
+    "tabBar": "Tab bar",
+    "absoluteMinimal": "Absolute Minimal Mode",
+    "searchAndActions": "Search and Actions",
+    "integratedTerminal": "Integrated Terminal",
+    "magneticSnap": "Magnetic Alignment (Snap)",
+    "levelRow": "Level Row",
+    "levelRowTitle": "Align to the same Y, same height, and distribute the bottom-row modules evenly",
+    "autoFit": "Auto-Fit",
+    "autoFitTitle": "Intelligently fit and rearrange all active panels",
+    "officialPresets": "Official Presets",
+    "launcherTitle": "Launcher: search, favorites, and terminal",
+    "dashboardTitle": "Dashboard Pro: wide terminal on top and a row of 4 aligned widgets below",
+    "twoColumns": "2 Columns",
+    "twoColumnsTitle": "Split layout: terminal on the left and Recents on the right",
+    "terminalMax": "Terminal Max",
+    "terminalMaxTitle": "Maximize the terminal on the home screen",
+    "myPresets": "My Presets",
+    "presetNamePlaceholder": "My preset name...",
+    "saveLayoutTitle": "Save current panel layout",
+    "save": "Save",
+    "load": "Load",
+    "applyPreset": "Apply preset",
+    "deletePreset": "Delete preset",
+    "resetPositions": "Reset Positions",
+    "resetPositionsTitle": "Reset position and size of all panels to their defaults",
+    "hidePanel": "Hide panel",
+    "showPanel": "Show panel"
+  },
+  "panel": {
+    "restore": "Restore",
+    "restoreSize": "Restore size",
+    "minimize": "Minimize",
+    "maximize": "Maximize",
+    "close": "Close",
+    "closeHide": "Close / Hide panel",
+    "minimizePanel": "Minimize panel",
+    "minimizeHud": "Minimize HUD",
+    "closeHud": "Close HUD",
+    "offClose": "OFF / Close"
+  },
+  "history": {
+    "close": "Close",
+    "minimize": "Minimize",
+    "maximize": "Maximize",
+    "restoreSize": "Restore size",
+    "closeFavorites": "Close favorites",
+    "closeRecents": "Close recents",
+    "minimizeTerminal": "Minimize Terminal",
+    "maximizeTerminal": "Maximize Terminal",
+    "splitRecents": "Recents — split with terminal",
+    "homeOptions": "Home options and presets",
+    "switchTerminal": "Switch integrated terminal",
+    "connectionsCount": "{count} connections",
+    "pathFavorites": "favorites",
+    "pathRecents": "recents",
+    "pathSecrets": "secrets",
+    "pathMasterKey": "master key",
+    "pathUnlock": "unlock",
+    "pathNews": "news",
+    "pathLive": "live",
+    "pathQuick": "quick",
+    "pathTime": "time",
+    "pathActions": "actions",
+    "otherTerminals": "Other",
+    "classic": "Classic",
+    "futuristic": "Futuristic",
+    "modern": "Modern",
+    "animated": "Animated",
+    "nature": "Nature"
+  },
+  "search": {
+    "placeholder": "Search hosts, IPs, protocols, or secrets...",
+    "placeholderNarrow": "Search connections...",
+    "placeholderVeryNarrow": "Search...",
+    "clear": "Clear search (Esc)",
+    "restoreLocalTerminal": "Restore local terminal",
+    "minimizeLocalTerminal": "Minimize local terminal",
+    "showRecents": "Show recents in this panel",
+    "showFavorites": "Show favorites in this panel",
+    "recents": "Recents",
+    "favorites": "Favorites",
+    "recentsShort": "Rec",
+    "favoritesShort": "Fav",
+    "filterProtocol": "Filter by protocol",
+    "resetFilter": "Reset filter",
+    "noMatches": "// NO SAVED MATCHES FOUND",
+    "directSsh": "Connect SSH directly to",
+    "recentHistory": "RECENT HISTORY",
+    "noRecentSessions": "// NO RECENT SESSIONS RECORDED",
+    "favoriteAccess": "FAVORITE ACCESS",
+    "noFavorites": "// NO CONNECTIONS MARKED AS FAVORITES",
+    "savedConnections": "SAVED CONNECTIONS",
+    "removeFilter": "Remove filter",
+    "noTypeMatches": "// NO CONNECTIONS OF TYPE {type} FOUND",
+    "standby": "STANDBY // DIRECT SEARCH",
+    "navigate": "Navigate",
+    "connect": "Connect",
+    "clearShort": "Clear",
+    "filterRecents": "Filter recents",
+    "filterFavorites": "Filter favorites",
+    "closeFilters": "Close filter panel",
+    "noSessions": "// NO SESSIONS RECORDED",
+    "pinToActions": "Pin to Actions",
+    "removeFavorite": "Remove from Favorites",
+    "markFavorite": "Mark as Favorite",
+    "allProtocols": "ALL",
+    "secrets": "SECRETS",
+    "notes": "NOTES",
+    "tunnel": "TUNNEL",
+    "recentSessionsTitle": "RECENT SESSIONS // {count}",
+    "favoritesTitle": "FAVORITES // {count}",
+    "matchesTitle": "MATCHES // {count}",
+    "realtimeQuery": "REAL-TIME QUERY: \"{query}\"",
+    "filterTitle": "FILTER // {type} ({count})",
+    "standbyShort": "STANDBY"
+  },
+  "split": {
+    "recents": "Recents",
+    "favorites": "Favorites",
+    "close": "Close split",
+    "resize": "Drag to resize",
+    "closeFilters": "Close filter panel",
+    "filterProtocol": "Filter by protocol",
+    "clearRecents": "Clear recents panel",
+    "clearRecentsHeader": "Clear recents",
+    "clearRecentsMessage": "Do you want to clear the recent connections history?",
+    "clear": "Clear",
+    "cancel": "Cancel",
+    "emptyFavorites": "No favorites",
+    "emptyRecents": "No recents"
+  },
+  "dialogs": {
+    "configureFilters": "Configure Filters",
+    "configureFiltersHint": "Enable or disable the filters you want to see in the bar:",
+    "protocol": "Protocol",
+    "group": "Group",
+    "alwaysVisible": "This filter is always visible",
+    "hide": "Hide",
+    "show": "Show",
+    "done": "Done",
+    "restore": "Restore",
+    "createGroup": "Create Group",
+    "groupName": "Group name",
+    "groupNamePlaceholder": "E.g. Production, Development...",
+    "color": "Color",
+    "create": "Create",
+    "cancel": "Cancel",
+    "groupOptions": "Options for \"{name}\"",
+    "deleteGroup": "Delete group",
+    "editFavorite": "Edit favorite",
+    "addFavorite": "Add to favorites",
+    "selectGroupsFor": "Select groups for",
+    "noCustomGroups": "No custom groups.",
+    "save": "Save",
+    "add": "Add",
+    "removeFav": "Remove fav",
+    "noGroups": "No groups",
+    "favoriteGroups": "Favorite Groups",
+    "assignToGroups": "Assign",
+    "assignToGroupsSuffix": "to groups:",
+    "noCustomGroupsCreated": "No custom groups created.",
+    "saveChanges": "Save Changes",
+    "confirmDeleteGroup": "Are you sure you want to delete this group?",
+    "confirm": "Confirm",
+    "accept": "Accept",
+    "favorites": "Favorites",
+    "connected": "Connected",
+    "recents": "Recents"
+  },
+  "overlays": {
+    "themeLinuxWsl": "Theme (Linux/WSL)",
+    "advancedSettings": "Advanced settings...",
+    "uiThemes": "Interface Themes",
+    "fullThemeManagement": "Full theme management...",
+    "detectingShell": "Detecting shell...",
+    "noTerminals": "No terminals detected"
+  },
+  "widgets": {
+    "search": {
+      "title": "Search"
+    },
+    "terminal": {
+      "title": "Terminal"
+    },
+    "favorites": {
+      "title": "Favorites"
+    },
+    "recents": {
+      "title": "Recents"
+    },
+    "sessions": {
+      "title": "Live sessions"
+    },
+    "vault": {
+      "title": "Vault"
+    },
+    "masterKey": {
+      "title": "Master key"
+    },
+    "unlock": {
+      "title": "Unlock"
+    },
+    "notes": {
+      "title": "Quick notes"
+    },
+    "groups": {
+      "title": "Workspace groups"
+    },
+    "sysmon": {
+      "title": "Hardware"
+    },
+    "clock": {
+      "title": "Clock"
+    },
+    "filters": {
+      "title": "Filters"
+    },
+    "quickbar": {
+      "title": "Actions"
+    },
+    "releaseNotes": {
+      "title": "What's new"
+    },
+    "recordings": {
+      "title": "Recordings"
+    },
+    "groupsLabels": {
+      "conexiones": "Connections",
+      "workspace": "Workspace",
+      "extra": "Extra",
+      "otros": "Other"
+    },
+    "secretFallback": "Secret",
+    "noSecureStore": "No secure store available.",
+    "sessionsEmpty": "No open sessions.",
+    "goToTab": "Go to tab",
+    "go": "Go",
+    "stopAndClose": "Stop and close session",
+    "close": "Close",
+    "notesEmpty": "No quick notes.",
+    "openNotes": "Open notes",
+    "noteFallback": "Note",
+    "masterKeySummary": "Master key",
+    "masterKeyDetail": "Create the master key on Home to use the vault.",
+    "createMasterKey": "Create the master key to encrypt your secrets.",
+    "noRecentSecrets": "No recent secrets.",
+    "setupKey": "Set up key",
+    "openVault": "Open Vault",
+    "groupsEmpty": "Create a favorites group to open a workspace at once.",
+    "hostsCount": "{count} hosts",
+    "connectAll": "Connect all"
+  },
+  "recordings": {
+    "fallback": "Recording",
+    "now": "now",
+    "minutesAgo": "{count} min ago",
+    "hoursAgo": "{count} h ago",
+    "daysAgo": "{count} d ago",
+    "auditTitle": "Global audit",
+    "noneTitle": "No recordings",
+    "noneDetail": "There are no recordings to show",
+    "errorTitle": "Recordings",
+    "openFailed": "Could not open the audit view",
+    "countOf": "{shown} of {total}",
+    "countOne": "{count} recording",
+    "countMany": "{count} recordings",
+    "loading": "Loading…",
+    "refresh": "Refresh",
+    "openAudit": "Open full audit",
+    "all": "All",
+    "loadFailed": "Could not load recordings.",
+    "retry": "Retry",
+    "empty": "No recordings yet.",
+    "emptyHint": "Recorded sessions will appear here.",
+    "playNamed": "Play {title}",
+    "play": "Play"
+  },
+  "releases": {
+    "empty": "No release notes available.",
+    "title": "Release notes",
+    "current": "Current",
+    "improvements": "Improvements",
+    "fixes": "Fixes",
+    "changes": "Changes",
+    "viewAll": "View all versions",
+    "viewGithub": "View on GitHub"
+  },
+  "clock": {
+    "temperature": "Temperature",
+    "feelsLike": "Feels like",
+    "minMaxToday": "Min / max today",
+    "humidity": "Humidity",
+    "wind": "Wind",
+    "pressure": "Pressure",
+    "visibility": "Visibility",
+    "precipChance": "Rain chance",
+    "uvMax": "UV max",
+    "sun": "Sun",
+    "moon": {
+      "0": "New moon",
+      "1": "Waxing crescent",
+      "2": "First quarter",
+      "3": "Waxing gibbous",
+      "4": "Full moon",
+      "5": "Waning gibbous",
+      "6": "Last quarter",
+      "7": "Waning crescent"
+    },
+    "updated": "Updated",
+    "condition": "Condition",
+    "maxMin": "Max / min",
+    "groupClock": "Clock",
+    "hour": "Time",
+    "seconds": "Seconds",
+    "hour12": "12-hour format",
+    "greeting": "Greeting",
+    "timezone": "Time zone",
+    "groupDate": "Date",
+    "longDate": "Long date",
+    "weekday": "Weekday",
+    "isoWeek": "ISO week",
+    "dayOfYear": "Day of year",
+    "groupWeather": "Weather",
+    "city": "City",
+    "feelsLikeLong": "Feels like",
+    "minMax": "Low and high",
+    "uvIndex": "UV index",
+    "precipLong": "Rain probability",
+    "sunriseSunset": "Sunrise and sunset",
+    "moonPhase": "Moon phase",
+    "lastUpdate": "Last update",
+    "groupForecast": "Forecast",
+    "next12Hours": "Next 12 hours",
+    "nextDays": "Coming days",
+    "weatherFailed": "Could not get the weather.",
+    "staleWeather": "No network. Showing the last saved reading.",
+    "week": "week {week}",
+    "dayOfYearValue": "day {day}/{total}",
+    "feelsLikeValue": "Feels like {value} {unit}",
+    "windValue": "Wind {value} {unit}",
+    "rainValue": "Rain {value}%",
+    "humidityValue": "Humidity {value}%",
+    "settings": "Clock settings",
+    "moreDetail": "Click for more detail",
+    "upcomingDays": "Coming days",
+    "dayHoursHint": "{label}. Click to see the hours",
+    "closeDetail": "Close detail",
+    "close": "Close",
+    "hoursOfDay": "Hours of the day",
+    "today": "Today",
+    "upcomingHours": "Coming hours",
+    "loadingWeather": "Loading weather...",
+    "enterCity": "Enter a city in the gear menu to see the weather.",
+    "otherZones": "Other zones (comma-separated)",
+    "useIpIfEmpty": "If the city is empty, use IP location",
+    "celsius": "Celsius",
+    "fahrenheit": "Fahrenheit",
+    "refresh": "Weather refresh",
+    "forecastDays": "Forecast days",
+    "noData": "No data",
+    "greetingMorning": "Good morning",
+    "greetingAfternoon": "Good afternoon",
+    "greetingEvening": "Good evening",
+    "updatedNow": "just now",
+    "updatedMinutes": "{count} min ago",
+    "updatedHours": "{count} h ago",
+    "updatedDays": "{count} d ago",
+    "windDirs": [
+      "N",
+      "NE",
+      "E",
+      "SE",
+      "S",
+      "SW",
+      "W",
+      "NW"
+    ],
+    "wmo": {
+      "0": "Clear",
+      "1": "Mostly clear",
+      "2": "Partly cloudy",
+      "3": "Overcast",
+      "45": "Fog",
+      "48": "Freezing fog",
+      "51": "Light drizzle",
+      "53": "Drizzle",
+      "55": "Heavy drizzle",
+      "56": "Freezing drizzle",
+      "57": "Heavy freezing drizzle",
+      "61": "Light rain",
+      "63": "Rain",
+      "65": "Heavy rain",
+      "66": "Freezing rain",
+      "67": "Heavy freezing rain",
+      "71": "Light snow",
+      "73": "Snow",
+      "75": "Heavy snow",
+      "77": "Snow grains",
+      "80": "Showers",
+      "81": "Moderate showers",
+      "82": "Heavy showers",
+      "85": "Snow showers",
+      "86": "Heavy snow showers",
+      "95": "Thunderstorm",
+      "96": "Thunderstorm with hail",
+      "99": "Heavy thunderstorm with hail"
+    },
+    "cityNotFound": "City not found.",
+    "ipFailed": "Could not detect the location."
+  },
+  "telemetry": {
+    "disabled": "Local machine query is disabled",
+    "disabledHint": "Settings → General → Query the local machine",
+    "hostTitle": "View operating system and host information",
+    "cpuTitle": "CPU · Hover to see history and cores",
+    "ramTitle": "RAM · Hover to see breakdown and history",
+    "netTitle": "NET · Hover to see interfaces and history",
+    "disksTitle": "DISKS · Hover to see all drives",
+    "net": "NET",
+    "disks": "DISKS",
+    "free": "Free: {value} GB",
+    "usage": "Use: {value}%",
+    "more": "+{count} more...",
+    "storage": "STORAGE",
+    "core": "Core #{index}: {load}%",
+    "fullConfig": "Full settings...",
+    "localDisks": "LOCAL DISKS",
+    "networkDrives": "NETWORK DRIVES",
+    "noData": "no data",
+    "used": "Used",
+    "freeShort": "Free",
+    "vramHistory": "VRAM history (session)",
+    "tempC": "Temperature (°C)",
+    "current": "Current",
+    "peakRx": "Peak RX",
+    "peakTx": "Peak TX",
+    "rxTxSession": "RX / TX (session)",
+    "bandwidthTotal": "Total bandwidth (RX+TX)",
+    "interfaces": "Interfaces",
+    "noDataTitle": "No data",
+    "system": "System",
+    "platform": "Platform",
+    "architecture": "Architecture",
+    "unknown": "Unknown",
+    "disk": "DISK",
+    "netBadge": "NET",
+    "mount": "Mount",
+    "usageShort": "Usage",
+    "usedShort": "Used",
+    "total": "Total",
+    "avgUsage": "Average usage",
+    "physicalCount": "{count} physical",
+    "noDiskData": "No disk data",
+    "capacity": "Capacity",
+    "unavailable": "Unavailable"
+  },
+  "cyber": {
+    "detail": "Connection details",
+    "fallback": "connection",
+    "type": "type",
+    "host": "host",
+    "user": "user",
+    "port": "port",
+    "domain": "domain",
+    "note": "note",
+    "password": "password",
+    "hidePassword": "Hide password",
+    "showPassword": "Show password",
+    "emptyPassword": "(empty / key)",
+    "copy": "copy",
+    "copied": "copied · clipboard clears in {seconds}s",
+    "copyFailed": "could not copy",
+    "connect": "connect",
+    "inTab": "in tab",
+    "info": "info",
+    "footer": "double-click in sidebar connects · esc hides password",
+    "sessionFallback": "session"
+  },
+  "notesCyber": {
+    "unavailable": "resource unavailable",
+    "detail": "Note details",
+    "fallback": "note",
+    "type": "type",
+    "tags": "tags",
+    "update": "update",
+    "loadingEditor": "loading editor…",
+    "empty": "empty note",
+    "view": "view",
+    "tab": "tab",
+    "open": "open",
+    "favorite": "favorite",
+    "fav": "fav",
+    "footerEditing": "view returns to preview · tab opens the editor",
+    "footerPreview": "open edits here · tab opens the editor",
+    "typeNote": "note",
+    "typeQuick": "quick"
+  },
+  "sessions": {
+    "fallback": "session"
+  },
+  "time": {
+    "now": "Now",
+    "nowShort": "now",
+    "minutes": "{count}m ago",
+    "hours": "{count} h ago",
+    "yesterday": "Yesterday",
+    "yesterdayShort": "yesterday",
+    "days": "{count} days ago",
+    "weeks": "{count} wk ago",
+    "months": "{count} mo ago",
+    "weeksShort": "{count}wk",
+    "monthsShort": "{count}mo",
+    "group": "GROUP",
+    "folder": "FOLDER",
+    "note": "NOTE",
+    "folderFallback": "Folder"
+  },
+  "layouts": {
+    "notes": {
+      "tree": {
+        "name": "Tree",
+        "description": "Hierarchy with nested folders"
+      },
+      "notebook": {
+        "name": "Notebook",
+        "description": "Sections and pages, OneNote style"
+      },
+      "shelf": {
+        "name": "Shelf",
+        "description": "Folders as spines on a shelf"
+      },
+      "index": {
+        "name": "Index",
+        "description": "Numbered table of contents, manual style"
+      },
+      "cards": {
+        "name": "Cards",
+        "description": "Title, preview, and date"
+      },
+      "timeline": {
+        "name": "Timeline",
+        "description": "Today, this week, and earlier"
+      },
+      "tags": {
+        "name": "Tags",
+        "description": "Groups notes by tag"
+      },
+      "list": {
+        "name": "List",
+        "description": "Compact rows with title and date"
+      }
+    },
+    "connections": {
+      "tree": {
+        "name": "Tree",
+        "description": "Hierarchy with nested folders"
+      },
+      "hosts": {
+        "name": "Hosts",
+        "description": "Large icon grid, like a rack"
+      },
+      "list": {
+        "name": "List",
+        "description": "Rows with name and host, no indent"
+      },
+      "cards": {
+        "name": "Cards",
+        "description": "Protocol, host, and user"
+      },
+      "protocols": {
+        "name": "By protocol",
+        "description": "SSH, RDP, VNC, files, and tunnels"
+      },
+      "status": {
+        "name": "By status",
+        "description": "Connected, favorites, and the rest"
+      }
+    },
+    "vault": {
+      "tree": {
+        "name": "Tree",
+        "description": "Hierarchy with nested folders"
+      },
+      "icons": {
+        "name": "Large icons",
+        "description": "Two-column grid, like Finder"
+      },
+      "list": {
+        "name": "List",
+        "description": "Rows with icon and name, no indent"
+      },
+      "detail": {
+        "name": "Detail",
+        "description": "Name and, below, user or type"
+      },
+      "cards": {
+        "name": "Cards",
+        "description": "Card with icon, name, and type"
+      },
+      "sections": {
+        "name": "Sections",
+        "description": "Groups folders and secrets by type"
+      }
+    }
+  },
+  "browse": {
+    "folders": "Folders",
+    "files": "Files",
+    "tunnels": "Tunnels",
+    "other": "Other",
+    "connected": "Connected",
+    "favorites": "Favorites",
+    "rest": "Rest",
+    "folder": "Folder",
+    "tunnel": "Tunnel",
+    "secret": "Secret",
+    "note": "Note",
+    "connection": "Connection",
+    "oneItem": "1 item",
+    "items": "{count} items",
+    "connections": "Connections",
+    "noResults": "No results.",
+    "emptyRoot": "No items. Use the + button to create a folder or connection.",
+    "emptyFolder": "This folder is empty.",
+    "searchResults": "Results for “{query}”",
+    "folderPath": "Folder path"
+  },
+  "presets": {
+    "launcher": {
+      "name": "Launcher",
+      "description": "Search and favorites to connect in 2 seconds, with the terminal below"
+    },
+    "dashboardPro": {
+      "name": "Dashboard Pro",
+      "description": "Wide terminal on top + a row of 4 aligned modules below (Search, Recents, Hardware, Favorites)"
+    },
+    "twoColumns": {
+      "name": "2 Columns (Split)",
+      "description": "Terminal on the left and stacked modules on the right"
+    },
+    "terminalMax": {
+      "name": "Full Terminal",
+      "description": "Expanded terminal occupying most of the screen"
+    }
+  },
+  "splashStyles": {
+    "classic": {
+      "name": "Classic",
+      "desc": "The classic dark-blue startup theme."
+    },
+    "vaultGate": {
+      "name": "Vault Gate",
+      "desc": "Centered blue card over a vault backdrop."
+    },
+    "terminal": {
+      "name": "Terminal",
+      "desc": "Minimal Matrix-green console with CLI ticker."
+    },
+    "premiumCard": {
+      "name": "Premium Card",
+      "desc": "Polished centered card over a dark mask."
+    },
+    "glassHud": {
+      "name": "Glass HUD",
+      "desc": "Cyan holographic HUD with a tactical grid."
+    },
+    "synthwave": {
+      "name": "Synthwave",
+      "desc": "80s retro with neon fuchsia and amber."
+    },
+    "aurora": {
+      "name": "Aurora",
+      "desc": "Soft cool gradients without aggressive neon."
+    },
+    "matrix": {
+      "name": "Matrix",
+      "desc": "Green digital rain and hacker-console access."
+    },
+    "ember": {
+      "name": "Ember",
+      "desc": "Charcoal and warm copper startup."
+    },
+    "nord": {
+      "name": "Nord",
+      "desc": "Nordic slate and polar blue palette."
+    },
+    "midnight": {
+      "name": "Midnight",
+      "desc": "Deep indigo with an elegant touch."
+    }
+  },
+  "unlockStyles": {
+    "classic": {
+      "name": "Classic",
+      "desc": "The current compact NodeTerm dialog."
+    },
+    "vaultGate": {
+      "name": "Vault Gate",
+      "desc": "Full screen with a centered card and NodeTerm wordmark."
+    },
+    "terminal": {
+      "name": "Terminal",
+      "desc": "unlock>_ console with mono type and CLI feel."
+    },
+    "premiumCard": {
+      "name": "Premium Card",
+      "desc": "Polished modal over a mask, without filler banners."
+    },
+    "glassHud": {
+      "name": "Glass HUD",
+      "desc": "Translucent glass with cyan hologram-style glow."
+    },
+    "synthwave": {
+      "name": "Synthwave",
+      "desc": "80s retro fuchsia and amber, matching the Outrun splash."
+    },
+    "aurora": {
+      "name": "Aurora",
+      "desc": "Soft cool gradients without aggressive neon."
+    },
+    "matrix": {
+      "name": "Matrix",
+      "desc": "Green digital rain and hacker-console access."
+    },
+    "ember": {
+      "name": "Ember",
+      "desc": "Charcoal and warm copper, vault-by-fire mood."
+    },
+    "nord": {
+      "name": "Nord",
+      "desc": "Nordic slate and polar blue, minimal look."
+    },
+    "midnight": {
+      "name": "Midnight",
+      "desc": "Deep indigo with a quiet, elegant finish."
+    }
+  },
+  "settingsHome": {
+    "previewNew": "New",
+    "previewGroup": "Group",
+    "previewSessions": "Sessions",
+    "previewKeys": "Keys",
+    "previewAudit": "Audit",
+    "previewMain": "Main home area",
+    "iconThemeDesc": "Icon style for the side launcher on the home tab.",
+    "actionBarStyle": "Action container style",
+    "actionBarStyleDesc": "Visual finish and transparency of the quick-actions dock.",
+    "splashTitle": "Splash screen",
+    "splashDescription": "Choose the design shown while NodeTerm initializes its services at startup.",
+    "unlockTitle": "Lock screen",
+    "unlockDescription": "Choose the visual design shown when asking for the master key to unlock NodeTerm.",
+    "styleVisual": "Visual style",
+    "preview": "Preview"
+  },
+  "statusBar": {
+    "uptime": "Uptime",
+    "networkDisks": "Net {value}%",
+    "settings": "Status bar themes and options"
+  },
+  "sidePanel": {
+    "search": "Search…",
+    "clearSearch": "Clear search",
+    "noResults": "No results"
+  }
+}

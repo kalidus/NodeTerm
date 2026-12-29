@@ -267,7 +267,7 @@ export function EnhancedRDPForm({
   const [showAdvancedOptions, setShowAdvancedOptions] = useState(true);
   const [advancedOptionsTab, setAdvancedOptionsTab] = useState((layoutMode === 'tabbed' || layoutMode === 'sidebar') ? 'general' : 'screen');
   const [editingField, setEditingField] = useState(null);
-  const [statusMessage, setStatusMessage] = useState('Haz clic en cualquier pastilla para editar su valor.');
+  const [statusMessage, setStatusMessage] = useState('');
 
   const presetOptions = useMemo(
     () => [
@@ -320,7 +320,7 @@ export function EnhancedRDPForm({
     if (layoutMode === 'tabbed' || layoutMode === 'sidebar') {
       tabs.push({
         id: 'general',
-        label: 'General',
+        label: t('formHud.general'),
         icon: 'pi-info-circle'
       });
     }
@@ -436,7 +436,7 @@ export function EnhancedRDPForm({
       <div className="flex align-items-center gap-2 mb-3">
         <i className="pi pi-info-circle" style={{ color: 'var(--ui-button-primary, #6366f1)', fontSize: '0.85rem' }}></i>
         <span style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--ui-button-primary, #6366f1)', letterSpacing: '0.05em', textTransform: 'uppercase' }}>
-          Información General
+          {t('formHud.generalInfo')}
         </span>
       </div>
 
@@ -495,7 +495,7 @@ export function EnhancedRDPForm({
         <div className="flex align-items-center gap-2 mb-2">
           <i className="pi pi-lock" style={{ color: 'var(--ui-button-primary, #6366f1)', fontSize: '0.85rem' }}></i>
           <span style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--ui-button-primary, #6366f1)', letterSpacing: '0.05em', textTransform: 'uppercase' }}>
-            Autenticación
+            {t('formHud.authentication')}
           </span>
         </div>
       </div>
@@ -519,7 +519,7 @@ export function EnhancedRDPForm({
 
       <div className="terminal-row mb-3">
         <label className="terminal-label" htmlFor={`${p}-domain`}>
-          DOMINIO / DOMAIN
+          {t('rdp.domainLabel')}
         </label>
         <div className="terminal-input-wrap">
           <i className="pi pi-sitemap terminal-icon-left" aria-hidden="true"></i>
@@ -527,7 +527,7 @@ export function EnhancedRDPForm({
             id={`${p}-domain`}
             value={formData.domain || ''}
             onChange={handleTextChange('domain')}
-            placeholder="Dominio de Active Directory (opcional, ej: MIEMPRESA)"
+            placeholder={t('rdp.placeholders.domainAd')}
             className="terminal-input"
             autoComplete="off"
           />
@@ -567,7 +567,7 @@ export function EnhancedRDPForm({
             onClick={() => handleInputChange('clientType', 'web-rdp')}
             role="button"
             tabIndex={0}
-            title="Cliente RDP Nativo HTML5 universal (Windows, macOS, Linux)"
+            title={t('rdp.clientNativeTitle')}
           >
             <i className="pi pi-globe" aria-hidden="true"></i> {t('rdp.clientTypes.web-rdp')}
           </div>
@@ -580,10 +580,10 @@ export function EnhancedRDPForm({
             }}
             role="button"
             tabIndex={0}
-            title={isWindows ? t('rdp.clientTypes.mstsc') : 'Cliente MSTSC nativo disponible exclusivamente en Windows'}
+            title={isWindows ? t('rdp.clientTypes.mstsc') : t('rdp.mstscWindowsOnly')}
             style={!isWindows ? { cursor: 'not-allowed', opacity: 0.45 } : {}}
           >
-            <i className="pi pi-desktop" aria-hidden="true"></i> {t('rdp.clientTypes.mstsc')}{!isWindows ? ' (Solo Windows)' : ''}
+            <i className="pi pi-desktop" aria-hidden="true"></i> {t('rdp.clientTypes.mstsc')}{!isWindows ? ` ${t('rdp.windowsOnly')}` : ''}
           </div>
           <div
             className={`terminal-auth-chip ${formData.clientType === 'guacamole' ? 'active' : ''}`}
@@ -599,7 +599,7 @@ export function EnhancedRDPForm({
       {formData.clientType === 'guacamole' && (
         <div style={{ fontSize: '0.75rem', color: '#059669', background: 'rgba(5, 150, 105, 0.08)', border: '1px solid rgba(5, 150, 105, 0.25)', borderRadius: '6px', padding: '6px 10px', marginBottom: '0.75rem', display: 'flex', alignItems: 'center', gap: '6px' }}>
           <i className="pi pi-info-circle" />
-          <span>Requiere que el servicio Apache Guacamole (guacd) esté activo en la sección de Aplicaciones.</span>
+          <span>{t('rdp.guacamoleHint')}</span>
         </div>
       )}
 
@@ -775,11 +775,11 @@ export function EnhancedRDPForm({
               />
               <TerminalSwitchOption
                 iconClass="pi-shield"
-                labelText="Bastión / Proxy PAM (Wallix, CyberArk)"
+                labelText={t('rdp.bastion.label')}
                 checked={!!formData.useBastionWallix}
                 onCheckedChange={(v) => handleInputChange('useBastionWallix', v)}
                 inputId={`${p}-opt-bastion`}
-                helpText="Optimiza la sesión para pasarelas de salto y selectores PAM, asegurando conexión instantánea sin bloqueos de resolución."
+                helpText={t('rdp.bastion.help')}
               />
             </div>
           </div>
@@ -962,16 +962,16 @@ export function EnhancedRDPForm({
           {/* Grupo 1: Acceso RDP */}
           <div style={{ marginBottom: '1.5rem' }}>
             <h4 style={{ margin: '0 0 0.75rem 0.25rem', fontSize: '0.8rem', fontWeight: 700, color: 'var(--ui-button-primary)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-              🖥️ Configuración de Acceso RDP
+              {t('rdp.hud.accessConfig')}
             </h4>
             <div className="hud-badge-container">
               {/* Nombre */}
               <div 
                 className={`hud-badge-pill ${editingField === 'name' ? 'editing' : ''} ${isFieldWarning('name') ? 'warning' : ''}`}
-                onClick={() => { setEditingField('name'); setStatusMessage('Editando nombre de conexión RDP.'); }}
+                onClick={() => { setEditingField('name'); setStatusMessage(t('rdp.hud.editName')); }}
               >
                 <i className="pi pi-tag hud-badge-icon"></i>
-                <span className="hud-badge-label">Nombre:</span>
+                <span className="hud-badge-label">{t('formHud.nameColon')}</span>
                 {editingField === 'name' ? (
                   <input 
                     type="text" 
@@ -983,17 +983,17 @@ export function EnhancedRDPForm({
                     autoFocus 
                   />
                 ) : (
-                  <span className="hud-badge-value">{formData.name || 'Definir nombre...'}</span>
+                  <span className="hud-badge-value">{formData.name || t('formHud.defineName')}</span>
                 )}
               </div>
 
               {/* Servidor */}
               <div 
                 className={`hud-badge-pill ${editingField === 'server' ? 'editing' : ''} ${isFieldWarning('server') ? 'warning' : ''}`}
-                onClick={() => { setEditingField('server'); setStatusMessage('Editando servidor o dirección IP RDP.'); }}
+                onClick={() => { setEditingField('server'); setStatusMessage(t('rdp.hud.editServer')); }}
               >
                 <i className="pi pi-server hud-badge-icon"></i>
-                <span className="hud-badge-label">Servidor:</span>
+                <span className="hud-badge-label">{t('formHud.serverColon')}</span>
                 {editingField === 'server' ? (
                   <input 
                     type="text" 
@@ -1005,17 +1005,17 @@ export function EnhancedRDPForm({
                     autoFocus 
                   />
                 ) : (
-                  <span className="hud-badge-value">{formData.server || 'Definir servidor...'}</span>
+                  <span className="hud-badge-value">{formData.server || t('formHud.defineServer')}</span>
                 )}
               </div>
 
               {/* Puerto */}
               <div 
                 className={`hud-badge-pill ${editingField === 'port' ? 'editing' : ''}`}
-                onClick={() => { setEditingField('port'); setStatusMessage('Editando puerto RDP (por defecto 3389).'); }}
+                onClick={() => { setEditingField('port'); setStatusMessage(t('rdp.hud.editPort')); }}
               >
                 <i className="pi pi-info-circle hud-badge-icon"></i>
-                <span className="hud-badge-label">Puerto:</span>
+                <span className="hud-badge-label">{t('formHud.portColon')}</span>
                 {editingField === 'port' ? (
                   <input 
                     type="number" 
@@ -1035,10 +1035,10 @@ export function EnhancedRDPForm({
               {/* Usuario */}
               <div 
                 className={`hud-badge-pill ${editingField === 'username' ? 'editing' : ''} ${isFieldWarning('username') ? 'warning' : ''}`}
-                onClick={() => { setEditingField('username'); setStatusMessage('Editando usuario RDP.'); }}
+                onClick={() => { setEditingField('username'); setStatusMessage(t('rdp.hud.editUser')); }}
               >
                 <i className="pi pi-user hud-badge-icon"></i>
-                <span className="hud-badge-label">Usuario:</span>
+                <span className="hud-badge-label">{t('formHud.userColon')}</span>
                 {editingField === 'username' ? (
                   <input 
                     type="text" 
@@ -1050,17 +1050,17 @@ export function EnhancedRDPForm({
                     autoFocus 
                   />
                 ) : (
-                  <span className="hud-badge-value">{formData.username || 'Definir usuario...'}</span>
+                  <span className="hud-badge-value">{formData.username || t('formHud.defineUser')}</span>
                 )}
               </div>
 
               {/* Contraseña */}
               <div 
                 className={`hud-badge-pill ${editingField === 'password' ? 'editing' : ''}`}
-                onClick={() => { setEditingField('password'); setStatusMessage('Editando contraseña de acceso RDP.'); }}
+                onClick={() => { setEditingField('password'); setStatusMessage(t('rdp.hud.editPassword')); }}
               >
                 <i className="pi pi-lock hud-badge-icon"></i>
-                <span className="hud-badge-label">Contraseña:</span>
+                <span className="hud-badge-label">{t('formHud.passwordColon')}</span>
                 {editingField === 'password' ? (
                   <input 
                     type="password" 
@@ -1072,7 +1072,7 @@ export function EnhancedRDPForm({
                     autoFocus 
                   />
                 ) : (
-                  <span className="hud-badge-value">{formData.password ? '••••••••' : 'Definir contraseña...'}</span>
+                  <span className="hud-badge-value">{formData.password ? '••••••••' : t('formHud.definePassword')}</span>
                 )}
               </div>
 
@@ -1085,15 +1085,15 @@ export function EnhancedRDPForm({
                   const nextClient = clientCycle[(currentIndex + 1) % clientCycle.length];
                   handleInputChange('clientType', nextClient);
                   const clientNames = {
-                    'web-rdp': 'RDP Nativo (IronRDP)',
-                    'mstsc': 'Escritorio Nativo (MSTSC)',
-                    'guacamole': 'Escritorio Web (Guacamole)'
+                    'web-rdp': t('rdp.clientTypes.web-rdp'),
+                    'mstsc': t('rdp.clientTypes.mstsc'),
+                    'guacamole': t('rdp.clientTypes.guacamole')
                   };
-                  setStatusMessage(`Cambiado cliente RDP a: ${clientNames[nextClient] || nextClient}`);
+                  setStatusMessage(t('rdp.hud.clientChanged', { client: clientNames[nextClient] || nextClient }));
                 }}
               >
                 <i className={`pi ${formData.clientType === 'web-rdp' ? 'pi-globe' : formData.clientType === 'mstsc' ? 'pi-desktop' : 'pi-server'} hud-badge-icon`}></i>
-                <span className="hud-badge-label">Cliente:</span>
+                <span className="hud-badge-label">{t('formHud.clientColon')}</span>
                 <span className="hud-badge-value">
                   {formData.clientType === 'web-rdp' ? 'IronRDP' : (formData.clientType === 'mstsc' ? 'MSTSC' : 'Guacamole')}
                 </span>
@@ -1103,15 +1103,15 @@ export function EnhancedRDPForm({
               {(formData.clientType === 'guacamole' || formData.clientType === 'web-rdp') && (
                 <div className="hud-badge-pill">
                   <i className="pi pi-shield hud-badge-icon"></i>
-                  <span className="hud-badge-label">Seguridad:</span>
+                  <span className="hud-badge-label">{t('formHud.securityColon')}</span>
                   <Dropdown
                     value={formData.guacSecurity}
                     options={guacSecurityOptions}
                     onChange={(e) => {
                       handleInputChange('guacSecurity', e.value);
-                      setStatusMessage(`Seguridad RDP cambiada.`);
+                      setStatusMessage(t('rdp.hud.securityChanged'));
                     }}
-                    placeholder="Seleccionar..."
+                    placeholder={t('common.select')}
                     className="hud-dropdown-inline"
                     panelClassName="terminal-folder-dropdown-panel"
                   />
@@ -1123,21 +1123,21 @@ export function EnhancedRDPForm({
           {/* Grupo 2: Pantalla y Rendimiento */}
           <div style={{ marginBottom: '1.5rem' }}>
             <h4 style={{ margin: '0 0 0.75rem 0.25rem', fontSize: '0.8rem', fontWeight: 700, color: 'var(--ui-button-primary)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-              📺 Pantalla y Rendimiento RDP
+              {t('rdp.hud.screenPerf')}
             </h4>
             <div className="hud-badge-container">
               {/* Preset */}
               <div className="hud-badge-pill">
                 <i className="pi pi-sliders-h hud-badge-icon"></i>
-                <span className="hud-badge-label">Rendimiento:</span>
+                <span className="hud-badge-label">{t('rdp.hud.perfColon')}</span>
                 <Dropdown
                   value={formData.preset}
                   options={presetOptions}
                   onChange={(e) => {
                     handlePresetChange(e.value);
-                    setStatusMessage(`Perfil de rendimiento cambiado a: ${e.value}`);
+                    setStatusMessage(t('rdp.hud.presetChanged', { preset: e.value }));
                   }}
-                  placeholder="Seleccionar..."
+                  placeholder={t('common.select')}
                   className="hud-dropdown-inline"
                   panelClassName="terminal-folder-dropdown-panel"
                 />
@@ -1146,15 +1146,15 @@ export function EnhancedRDPForm({
               {/* Resolución */}
               <div className="hud-badge-pill">
                 <i className="pi pi-desktop hud-badge-icon"></i>
-                <span className="hud-badge-label">Resolución:</span>
+                <span className="hud-badge-label">{t('formHud.resolutionColon')}</span>
                 <Dropdown
                   value={formData.resolution}
                   options={resolutionOptions}
                   onChange={(e) => {
                     handleInputChange('resolution', e.value);
-                    setStatusMessage(`Resolución de pantalla cambiada.`);
+                    setStatusMessage(t('rdp.hud.resolutionChanged'));
                   }}
-                  placeholder="Seleccionar..."
+                  placeholder={t('common.select')}
                   className="hud-dropdown-inline"
                   panelClassName="terminal-folder-dropdown-panel"
                 />
@@ -1163,15 +1163,15 @@ export function EnhancedRDPForm({
               {/* Color */}
               <div className="hud-badge-pill">
                 <i className="pi pi-palette hud-badge-icon"></i>
-                <span className="hud-badge-label">Color:</span>
+                <span className="hud-badge-label">{t('rdp.hud.colorColon')}</span>
                 <Dropdown
                   value={formData.colorDepth}
                   options={colorDepthOptions}
                   onChange={(e) => {
                     handleInputChange('colorDepth', e.value);
-                    setStatusMessage(`Profundidad de color cambiada.`);
+                    setStatusMessage(t('rdp.hud.colorChanged'));
                   }}
-                  placeholder="Seleccionar..."
+                  placeholder={t('common.select')}
                   className="hud-dropdown-inline"
                   panelClassName="terminal-folder-dropdown-panel"
                 />
@@ -1180,10 +1180,10 @@ export function EnhancedRDPForm({
               {/* DPI */}
               <div 
                 className={`hud-badge-pill ${editingField === 'guacDpi' ? 'editing' : ''}`}
-                onClick={() => { setEditingField('guacDpi'); setStatusMessage('Editando resolución DPI (por defecto 96).'); }}
+                onClick={() => { setEditingField('guacDpi'); setStatusMessage(t('rdp.hud.editDpi')); }}
               >
                 <i className="pi pi-info-circle hud-badge-icon"></i>
-                <span className="hud-badge-label">DPI:</span>
+                <span className="hud-badge-label">{t('rdp.hud.dpiColon')}</span>
                 {editingField === 'guacDpi' ? (
                   <input 
                     type="number" 
@@ -1205,7 +1205,7 @@ export function EnhancedRDPForm({
           {/* Grupo 3: Dispositivos y Recursos (Clic para alternar) */}
           <div style={{ marginBottom: '1.5rem' }}>
             <h4 style={{ margin: '0 0 0.75rem 0.25rem', fontSize: '0.8rem', fontWeight: 700, color: 'var(--ui-button-primary)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-              ⚡ Dispositivos y Recursos Compartidos
+              {t('rdp.hud.devicesTitle')}
             </h4>
             <div className="hud-badge-container" style={{ minHeight: 'auto' }}>
               
@@ -1214,12 +1214,12 @@ export function EnhancedRDPForm({
                 className={`hud-badge-pill ${formData.redirectClipboard ? 'active' : ''}`}
                 onClick={() => {
                   handleInputChange('redirectClipboard', !formData.redirectClipboard);
-                  setStatusMessage(`Redirección de portapapeles: ${!formData.redirectClipboard ? 'Activada' : 'Desactivada'}`);
+                  setStatusMessage(t('rdp.hud.clipboardStatus', { state: !formData.redirectClipboard ? t('formHud.activatedF') : t('formHud.deactivatedF') }));
                 }}
               >
                 <i className="pi pi-copy hud-badge-icon"></i>
-                <span className="hud-badge-label">Portapapeles:</span>
-                <span className="hud-badge-value">{formData.redirectClipboard ? 'SÍ' : 'NO'}</span>
+                <span className="hud-badge-label">{t('rdp.hud.clipboardColon')}</span>
+                <span className="hud-badge-value">{formData.redirectClipboard ? t('formHud.yes') : t('formHud.no')}</span>
               </div>
 
               {/* Audio */}
@@ -1228,13 +1228,13 @@ export function EnhancedRDPForm({
                 onClick={() => {
                   const next = formData.redirectAudio !== true;
                   handleInputChange('redirectAudio', next);
-                  setStatusMessage(`Redirección de audio: ${next ? 'Activada' : 'Desactivada'}`);
+                  setStatusMessage(t('rdp.hud.audioStatus', { state: next ? t('formHud.activatedF') : t('formHud.deactivatedF') }));
                 }}
                 title={audioHelpText}
               >
                 <i className="pi pi-volume-up hud-badge-icon"></i>
-                <span className="hud-badge-label">Audio:</span>
-                <span className="hud-badge-value">{formData.redirectAudio === true ? 'SÍ' : 'NO'}</span>
+                <span className="hud-badge-label">{t('rdp.hud.audioColon')}</span>
+                <span className="hud-badge-value">{formData.redirectAudio === true ? t('formHud.yes') : t('formHud.no')}</span>
               </div>
 
               {/* Impresoras */}
@@ -1242,12 +1242,12 @@ export function EnhancedRDPForm({
                 className={`hud-badge-pill ${formData.redirectPrinters ? 'active' : ''}`}
                 onClick={() => {
                   handleInputChange('redirectPrinters', !formData.redirectPrinters);
-                  setStatusMessage(`Redirección de impresoras: ${!formData.redirectPrinters ? 'Activada' : 'Desactivada'}`);
+                  setStatusMessage(t('rdp.hud.printersStatus', { state: !formData.redirectPrinters ? t('formHud.activatedF') : t('formHud.deactivatedF') }));
                 }}
               >
                 <i className="pi pi-print hud-badge-icon"></i>
-                <span className="hud-badge-label">Impresoras:</span>
-                <span className="hud-badge-value">{formData.redirectPrinters ? 'SÍ' : 'NO'}</span>
+                <span className="hud-badge-label">{t('rdp.hud.printersColon')}</span>
+                <span className="hud-badge-value">{formData.redirectPrinters ? t('formHud.yes') : t('formHud.no')}</span>
               </div>
 
               {/* Opciones específicas según Cliente */}
@@ -1261,13 +1261,13 @@ export function EnhancedRDPForm({
                       handleInputChange('guacEnableDrive', next);
                       handleInputChange('redirectFolders', next);
                       setStatusMessage(isWebRdp
-                        ? `Copia de archivos: ${next ? 'Habilitada' : 'Deshabilitada'}`
-                        : `Disco virtual de intercambio de archivos: ${next ? 'Habilitado' : 'Deshabilitado'}`);
+                        ? t('rdp.hud.fileCopyStatus', { state: next ? t('rdp.hud.enabled') : t('rdp.hud.disabled') })
+                        : t('rdp.hud.virtualDiskStatus', { state: next ? t('rdp.hud.enabledM') : t('rdp.hud.disabledM') }));
                     }}
                   >
                     <i className="pi pi-database hud-badge-icon"></i>
-                    <span className="hud-badge-label">{isWebRdp ? 'Copia de archivos:' : 'Disco Virtual:'}</span>
-                    <span className="hud-badge-value">{formData.guacEnableDrive ? 'SÍ' : 'NO'}</span>
+                    <span className="hud-badge-label">{isWebRdp ? t('rdp.hud.fileCopyColon') : t('rdp.hud.virtualDiskColon')}</span>
+                    <span className="hud-badge-value">{formData.guacEnableDrive ? t('formHud.yes') : t('formHud.no')}</span>
                   </div>
 
                   {/* Auto Redimensionar */}
@@ -1275,12 +1275,12 @@ export function EnhancedRDPForm({
                     className={`hud-badge-pill ${formData.autoResize ? 'active' : ''}`}
                     onClick={() => {
                       handleInputChange('autoResize', !formData.autoResize);
-                      setStatusMessage(`Redimensionar automáticamente resolución: ${!formData.autoResize ? 'Activado' : 'Desactivado'}`);
+                      setStatusMessage(t('rdp.hud.autoResizeStatus', { state: !formData.autoResize ? t('formHud.activated') : t('formHud.deactivated') }));
                     }}
                   >
                     <i className="pi pi-arrows-alt hud-badge-icon"></i>
-                    <span className="hud-badge-label">Auto Ajuste:</span>
-                    <span className="hud-badge-value">{formData.autoResize ? 'SÍ' : 'NO'}</span>
+                    <span className="hud-badge-label">{t('rdp.hud.autoResizeColon')}</span>
+                    <span className="hud-badge-value">{formData.autoResize ? t('formHud.yes') : t('formHud.no')}</span>
                   </div>
 
                   {/* Habilitar Fondo Pantalla */}
@@ -1288,12 +1288,12 @@ export function EnhancedRDPForm({
                     className={`hud-badge-pill ${formData.guacEnableWallpaper ? 'active' : ''}`}
                     onClick={() => {
                       handleInputChange('guacEnableWallpaper', !formData.guacEnableWallpaper);
-                      setStatusMessage(`Mostrar fondo de pantalla remoto: ${!formData.guacEnableWallpaper ? 'SÍ' : 'NO'}`);
+                      setStatusMessage(t('rdp.hud.wallpaperStatus', { state: !formData.guacEnableWallpaper ? t('formHud.yes') : t('formHud.no') }));
                     }}
                   >
                     <i className="pi pi-image hud-badge-icon"></i>
-                    <span className="hud-badge-label">Fondo:</span>
-                    <span className="hud-badge-value">{formData.guacEnableWallpaper ? 'SÍ' : 'NO'}</span>
+                    <span className="hud-badge-label">{t('rdp.hud.wallpaperColon')}</span>
+                    <span className="hud-badge-value">{formData.guacEnableWallpaper ? t('formHud.yes') : t('formHud.no')}</span>
                   </div>
 
                   {isWebRdp && (
@@ -1302,12 +1302,12 @@ export function EnhancedRDPForm({
                       onClick={() => {
                         const next = nextIronRdpGraphics(formData.ironRdpGraphics);
                         handleInputChange('ironRdpGraphics', next);
-                        setStatusMessage(`Gráficos: ${ironRdpGraphicsLabel(next)}`);
+                        setStatusMessage(t('rdp.hud.graphicsStatus', { mode: ironRdpGraphicsLabel(next) }));
                       }}
-                      title="Clic: Moderno → Progressive → Clásico"
+                      title={t('rdp.hud.graphicsCycle')}
                     >
                       <i className={`pi ${normalizeIronRdpGraphics(formData.ironRdpGraphics) === 'bitmap' ? 'pi-th-large' : normalizeIronRdpGraphics(formData.ironRdpGraphics) === 'progressive' ? 'pi-bolt' : 'pi-palette'} hud-badge-icon`}></i>
-                      <span className="hud-badge-label">Gráficos:</span>
+                      <span className="hud-badge-label">{t('rdp.hud.graphicsColon')}</span>
                       <span className="hud-badge-value">{ironRdpGraphicsLabel(formData.ironRdpGraphics)}</span>
                       <span className="hud-badge-value" style={{ opacity: 0.55, marginLeft: 2 }}>↻</span>
                     </div>
@@ -1320,12 +1320,12 @@ export function EnhancedRDPForm({
                     className={`hud-badge-pill ${formData.redirectFolders ? 'active' : ''}`}
                     onClick={() => {
                       handleInputChange('redirectFolders', !formData.redirectFolders);
-                      setStatusMessage(`Compartir carpetas del sistema local con MSTSC: ${!formData.redirectFolders ? 'SÍ' : 'NO'}`);
+                      setStatusMessage(t('rdp.hud.shareFoldersStatus', { state: !formData.redirectFolders ? t('formHud.yes') : t('formHud.no') }));
                     }}
                   >
                     <i className="pi pi-folder hud-badge-icon"></i>
-                    <span className="hud-badge-label">Carpetas locales:</span>
-                    <span className="hud-badge-value">{formData.redirectFolders ? 'SÍ' : 'NO'}</span>
+                    <span className="hud-badge-label">{t('rdp.hud.localFolders')}</span>
+                    <span className="hud-badge-value">{formData.redirectFolders ? t('formHud.yes') : t('formHud.no')}</span>
                   </div>
 
                   {/* Smart Sizing MSTSC */}
@@ -1333,12 +1333,12 @@ export function EnhancedRDPForm({
                     className={`hud-badge-pill ${formData.smartSizing ? 'active' : ''}`}
                     onClick={() => {
                       handleInputChange('smartSizing', !formData.smartSizing);
-                      setStatusMessage(`Ajuste dinámico inteligente: ${!formData.smartSizing ? 'SÍ' : 'NO'}`);
+                      setStatusMessage(t('rdp.hud.smartSizingStatus', { state: !formData.smartSizing ? t('formHud.yes') : t('formHud.no') }));
                     }}
                   >
                     <i className="pi pi-arrows-alt hud-badge-icon"></i>
-                    <span className="hud-badge-label">Smart Sizing:</span>
-                    <span className="hud-badge-value">{formData.smartSizing ? 'SÍ' : 'NO'}</span>
+                    <span className="hud-badge-label">{t('rdp.hud.smartSizingColon')}</span>
+                    <span className="hud-badge-value">{formData.smartSizing ? t('formHud.yes') : t('formHud.no')}</span>
                   </div>
 
                   {/* Fullscreen MSTSC */}
@@ -1346,12 +1346,12 @@ export function EnhancedRDPForm({
                     className={`hud-badge-pill ${formData.fullscreen ? 'active' : ''}`}
                     onClick={() => {
                       handleInputChange('fullscreen', !formData.fullscreen);
-                      setStatusMessage(`Abrir RDP en pantalla completa: ${!formData.fullscreen ? 'SÍ' : 'NO'}`);
+                      setStatusMessage(t('rdp.hud.fullscreenStatus', { state: !formData.fullscreen ? t('formHud.yes') : t('formHud.no') }));
                     }}
                   >
                     <i className="pi pi-window-maximize hud-badge-icon"></i>
-                    <span className="hud-badge-label">Pantalla completa:</span>
-                    <span className="hud-badge-value">{formData.fullscreen ? 'SÍ' : 'NO'}</span>
+                    <span className="hud-badge-label">{t('rdp.hud.fullscreenColon')}</span>
+                    <span className="hud-badge-value">{formData.fullscreen ? t('formHud.yes') : t('formHud.no')}</span>
                   </div>
                 </>
               )}
@@ -1362,19 +1362,19 @@ export function EnhancedRDPForm({
           {formData.clientType === 'guacamole' && formData.guacEnableDrive && (
             <div style={{ marginBottom: '1.5rem' }}>
               <h4 style={{ margin: '0 0 0.75rem 0.25rem', fontSize: '0.8rem', fontWeight: 700, color: 'var(--ui-button-primary)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                📁 Carpeta Compartida (Disco Virtual)
+                {t('rdp.hud.sharedFolderTitle')}
               </h4>
               <div className="hud-badge-container">
                 <div 
                   className="hud-badge-pill active"
                   onClick={() => {
                     onSelectFolder && onSelectFolder();
-                    setStatusMessage('Selecciona la carpeta local a compartir con el servidor RDP.');
+                    setStatusMessage(t('rdp.hud.selectSharedFolder'));
                   }}
                 >
                   <i className="pi pi-folder-open hud-badge-icon"></i>
-                  <span className="hud-badge-label">Ruta local compartida:</span>
-                  <span className="hud-badge-value">{formData.guacDriveHostDir || 'Seleccionar carpeta local...'}</span>
+                  <span className="hud-badge-label">{t('rdp.hud.sharedPathColon')}</span>
+                  <span className="hud-badge-value">{formData.guacDriveHostDir || t('rdp.hud.selectLocalFolder')}</span>
                 </div>
               </div>
             </div>
@@ -1384,7 +1384,7 @@ export function EnhancedRDPForm({
           {formData.clientType === 'guacamole' && (
             <div style={{ marginBottom: '1.5rem' }}>
               <h4 style={{ margin: '0 0 0.75rem 0.25rem', fontSize: '0.8rem', fontWeight: 700, color: 'var(--ui-button-primary)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                🚀 Rendimiento Avanzado (Guacamole)
+                {t('rdp.hud.advancedGuac')}
               </h4>
               <div className="hud-badge-container">
                 {/* GFX */}
@@ -1392,8 +1392,8 @@ export function EnhancedRDPForm({
                   className={`hud-badge-pill ${formData.guacEnableGfx ? 'active' : ''}`}
                   onClick={() => handleInputChange('guacEnableGfx', !formData.guacEnableGfx)}
                 >
-                  <span className="hud-badge-label">Habilitar GFX:</span>
-                  <span className="hud-badge-value">{formData.guacEnableGfx ? 'SÍ' : 'NO'}</span>
+                  <span className="hud-badge-label">{t('rdp.hud.enableGfxColon')}</span>
+                  <span className="hud-badge-value">{formData.guacEnableGfx ? t('formHud.yes') : t('formHud.no')}</span>
                 </div>
 
                 {/* Composición */}
@@ -1401,8 +1401,8 @@ export function EnhancedRDPForm({
                   className={`hud-badge-pill ${formData.guacEnableDesktopComposition ? 'active' : ''}`}
                   onClick={() => handleInputChange('guacEnableDesktopComposition', !formData.guacEnableDesktopComposition)}
                 >
-                  <span className="hud-badge-label">Composición escritorio:</span>
-                  <span className="hud-badge-value">{formData.guacEnableDesktopComposition ? 'SÍ' : 'NO'}</span>
+                  <span className="hud-badge-label">{t('rdp.hud.desktopComposition')}</span>
+                  <span className="hud-badge-value">{formData.guacEnableDesktopComposition ? t('formHud.yes') : t('formHud.no')}</span>
                 </div>
 
                 {/* Suavizado fuentes */}
@@ -1410,8 +1410,8 @@ export function EnhancedRDPForm({
                   className={`hud-badge-pill ${formData.guacEnableFontSmoothing ? 'active' : ''}`}
                   onClick={() => handleInputChange('guacEnableFontSmoothing', !formData.guacEnableFontSmoothing)}
                 >
-                  <span className="hud-badge-label">Suavizado fuentes:</span>
-                  <span className="hud-badge-value">{formData.guacEnableFontSmoothing ? 'SÍ' : 'NO'}</span>
+                  <span className="hud-badge-label">{t('rdp.hud.fontSmoothingColon')}</span>
+                  <span className="hud-badge-value">{formData.guacEnableFontSmoothing ? t('formHud.yes') : t('formHud.no')}</span>
                 </div>
 
                 {/* Temas */}
@@ -1419,8 +1419,8 @@ export function EnhancedRDPForm({
                   className={`hud-badge-pill ${formData.guacEnableTheming ? 'active' : ''}`}
                   onClick={() => handleInputChange('guacEnableTheming', !formData.guacEnableTheming)}
                 >
-                  <span className="hud-badge-label">Temas visuales:</span>
-                  <span className="hud-badge-value">{formData.guacEnableTheming ? 'SÍ' : 'NO'}</span>
+                  <span className="hud-badge-label">{t('rdp.hud.themingColon')}</span>
+                  <span className="hud-badge-value">{formData.guacEnableTheming ? t('formHud.yes') : t('formHud.no')}</span>
                 </div>
 
                 {/* Arrastre ventanas */}
@@ -1428,8 +1428,8 @@ export function EnhancedRDPForm({
                   className={`hud-badge-pill ${formData.guacEnableFullWindowDrag ? 'active' : ''}`}
                   onClick={() => handleInputChange('guacEnableFullWindowDrag', !formData.guacEnableFullWindowDrag)}
                 >
-                  <span className="hud-badge-label">Arrastre de ventana:</span>
-                  <span className="hud-badge-value">{formData.guacEnableFullWindowDrag ? 'SÍ' : 'NO'}</span>
+                  <span className="hud-badge-label">{t('rdp.hud.windowDragColon')}</span>
+                  <span className="hud-badge-value">{formData.guacEnableFullWindowDrag ? t('formHud.yes') : t('formHud.no')}</span>
                 </div>
 
                 {/* Animaciones menú */}
@@ -1437,8 +1437,8 @@ export function EnhancedRDPForm({
                   className={`hud-badge-pill ${formData.guacEnableMenuAnimations ? 'active' : ''}`}
                   onClick={() => handleInputChange('guacEnableMenuAnimations', !formData.guacEnableMenuAnimations)}
                 >
-                  <span className="hud-badge-label">Animaciones menú:</span>
-                  <span className="hud-badge-value">{formData.guacEnableMenuAnimations ? 'SÍ' : 'NO'}</span>
+                  <span className="hud-badge-label">{t('rdp.hud.menuAnimations')}</span>
+                  <span className="hud-badge-value">{formData.guacEnableMenuAnimations ? t('formHud.yes') : t('formHud.no')}</span>
                 </div>
 
                 {/* Glyph Caching */}
@@ -1446,8 +1446,8 @@ export function EnhancedRDPForm({
                   className={`hud-badge-pill ${!formData.guacDisableGlyphCaching ? 'active' : ''}`}
                   onClick={() => handleInputChange('guacDisableGlyphCaching', !formData.guacDisableGlyphCaching)}
                 >
-                  <span className="hud-badge-label">Cache Glifos:</span>
-                  <span className="hud-badge-value">{!formData.guacDisableGlyphCaching ? 'SÍ' : 'NO'}</span>
+                  <span className="hud-badge-label">{t('rdp.hud.glyphCacheColon')}</span>
+                  <span className="hud-badge-value">{!formData.guacDisableGlyphCaching ? t('formHud.yes') : t('formHud.no')}</span>
                 </div>
 
                 {/* Offscreen Caching */}
@@ -1455,8 +1455,8 @@ export function EnhancedRDPForm({
                   className={`hud-badge-pill ${!formData.guacDisableOffscreenCaching ? 'active' : ''}`}
                   onClick={() => handleInputChange('guacDisableOffscreenCaching', !formData.guacDisableOffscreenCaching)}
                 >
-                  <span className="hud-badge-label">Cache Offscreen:</span>
-                  <span className="hud-badge-value">{!formData.guacDisableOffscreenCaching ? 'SÍ' : 'NO'}</span>
+                  <span className="hud-badge-label">{t('rdp.hud.offscreenCacheColon')}</span>
+                  <span className="hud-badge-value">{!formData.guacDisableOffscreenCaching ? t('formHud.yes') : t('formHud.no')}</span>
                 </div>
 
                 {/* Bitmap Caching */}
@@ -1464,8 +1464,8 @@ export function EnhancedRDPForm({
                   className={`hud-badge-pill ${!formData.guacDisableBitmapCaching ? 'active' : ''}`}
                   onClick={() => handleInputChange('guacDisableBitmapCaching', !formData.guacDisableBitmapCaching)}
                 >
-                  <span className="hud-badge-label">Cache Bitmaps:</span>
-                  <span className="hud-badge-value">{!formData.guacDisableBitmapCaching ? 'SÍ' : 'NO'}</span>
+                  <span className="hud-badge-label">{t('rdp.hud.bitmapCacheColon')}</span>
+                  <span className="hud-badge-value">{!formData.guacDisableBitmapCaching ? t('formHud.yes') : t('formHud.no')}</span>
                 </div>
               </div>
             </div>
@@ -1476,7 +1476,7 @@ export function EnhancedRDPForm({
         {/* Barra de Estado HUD */}
         <div className="hud-status-line">
           <i className="pi pi-info-circle" style={{ color: 'var(--ui-button-primary)' }}></i>
-          <span>{statusMessage}</span>
+          <span>{statusMessage || t('formHud.clickToEdit')}</span>
         </div>
 
         {/* Footer */}

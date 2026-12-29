@@ -3,76 +3,140 @@
  * Singleton que maneja traducciones, cambio de idioma y persistencia
  */
 
-// Imports estáticos de todos los archivos de traducción
-import esCommon from './locales/es/common.json';
-import esDialogs from './locales/es/dialogs.json';
-import esSettings from './locales/es/settings.json';
+import esCommon from './locales/es/common.json' with { type: 'json' };
+import esDialogs from './locales/es/dialogs.json' with { type: 'json' };
+import esSettings from './locales/es/settings.json' with { type: 'json' };
+import esHome from './locales/es/home.json' with { type: 'json' };
+import esTools from './locales/es/tools.json' with { type: 'json' };
+import esVault from './locales/es/vault.json' with { type: 'json' };
+import esNotes from './locales/es/notes.json' with { type: 'json' };
+import esSession from './locales/es/session.json' with { type: 'json' };
+import esPalette from './locales/es/palette.json' with { type: 'json' };
 
-import enCommon from './locales/en/common.json';
-import enDialogs from './locales/en/dialogs.json';
-import enSettings from './locales/en/settings.json';
+import enCommon from './locales/en/common.json' with { type: 'json' };
+import enDialogs from './locales/en/dialogs.json' with { type: 'json' };
+import enSettings from './locales/en/settings.json' with { type: 'json' };
+import enHome from './locales/en/home.json' with { type: 'json' };
+import enTools from './locales/en/tools.json' with { type: 'json' };
+import enVault from './locales/en/vault.json' with { type: 'json' };
+import enNotes from './locales/en/notes.json' with { type: 'json' };
+import enSession from './locales/en/session.json' with { type: 'json' };
+import enPalette from './locales/en/palette.json' with { type: 'json' };
 
-// Objeto con todas las traducciones pre-cargadas
-// Nota: Algunos bundlers pueden devolver { default: {...} }, otros directamente {...}
+const unwrap = (mod) => mod?.default || mod;
+
+export const I18N_NAMESPACES = [
+  'common',
+  'dialogs',
+  'settings',
+  'home',
+  'tools',
+  'vault',
+  'notes',
+  'session',
+  'palette'
+];
+
+export const I18N_LOCALES = ['es', 'en'];
+
 const allTranslations = {
   es: {
-    common: esCommon?.default || esCommon,
-    dialogs: esDialogs?.default || esDialogs,
-    settings: esSettings?.default || esSettings
+    common: unwrap(esCommon),
+    dialogs: unwrap(esDialogs),
+    settings: unwrap(esSettings),
+    home: unwrap(esHome),
+    tools: unwrap(esTools),
+    vault: unwrap(esVault),
+    notes: unwrap(esNotes),
+    session: unwrap(esSession),
+    palette: unwrap(esPalette)
   },
   en: {
-    common: enCommon?.default || enCommon,
-    dialogs: enDialogs?.default || enDialogs,
-    settings: enSettings?.default || enSettings
+    common: unwrap(enCommon),
+    dialogs: unwrap(enDialogs),
+    settings: unwrap(enSettings),
+    home: unwrap(enHome),
+    tools: unwrap(enTools),
+    vault: unwrap(enVault),
+    notes: unwrap(enNotes),
+    session: unwrap(enSession),
+    palette: unwrap(enPalette)
   }
 };
 
-// Debug: Verificar que las traducciones se cargaron (deshabilitado para reducir logs)
-// console.log('[i18n] Traducciones cargadas:', {
-//   es: Object.keys(allTranslations.es),
-//   en: Object.keys(allTranslations.en),
-//   esDialogsKeys: Object.keys(allTranslations.es.dialogs || {}),
-//   esCommonKeys: Object.keys(allTranslations.es.common || {})
-// });
+function detectDefaultLocale() {
+  try {
+    const savedLocale = typeof localStorage !== 'undefined' ? localStorage.getItem('app_locale') : null;
+    if (savedLocale && I18N_LOCALES.includes(savedLocale)) {
+      return savedLocale;
+    }
+  } catch {
+    /* ignore */
+  }
+
+  const systemLocale = (typeof navigator !== 'undefined' && (navigator.language || navigator.userLanguage))
+    ? navigator.language.toLowerCase().split('-')[0]
+    : 'en';
+
+  return systemLocale === 'es' ? 'es' : 'en';
+}
+
+function lookupPath(tree, path) {
+  let value = tree;
+  for (const part of path) {
+    if (value === undefined || value === null) return undefined;
+    value = value[part];
+  }
+  return value;
+}
+
+function interpolate(value, params) {
+  if (typeof value !== 'string' || !params || Object.keys(params).length === 0) {
+    return value;
+  }
+  return value
+    .replace(/\{\{(\w+)\}\}/g, (match, paramKey) => (
+      params[paramKey] !== undefined ? params[paramKey] : match
+    ))
+    .replace(/\{(\w+)\}/g, (match, paramKey) => (
+      params[paramKey] !== undefined ? params[paramKey] : match
+    ));
+}
 
 class I18nService {
   constructor() {
-    const savedLocale = localStorage.getItem('app_locale');
-    const systemLocale = (typeof navigator !== 'undefined' && (navigator.language || navigator.userLanguage))
-      ? navigator.language.toLowerCase().split('-')[0]
-      : 'en';
-
-    // Si el idioma del sistema es español ('es'), usar 'es'.
-    // Para CUALQUIER OTRO IDIOMA (inglés, francés, alemán, etc.), la aplicación usará 'en' por defecto.
-    const defaultLocale = savedLocale || (systemLocale === 'es' ? 'es' : 'en');
-    
+    const defaultLocale = detectDefaultLocale();
     this.currentLocale = defaultLocale;
-    this.translations = allTranslations[defaultLocale] || allTranslations['en'];
+    this.translations = allTranslations[defaultLocale] || allTranslations.en;
     this.listeners = new Set();
     this.isInitialized = false;
   }
 
-  /**
-   * Inicializa el servicio cargando el idioma guardado
-   */
   async init() {
     if (this.isInitialized) return;
-    
-    // Ya está inicializado en el constructor, solo marcar como inicializado
     this.isInitialized = true;
-    // console.log(`[i18n] Inicializado con idioma: ${this.currentLocale}`);
+    try {
+      if (typeof document !== 'undefined' && document.documentElement) {
+        document.documentElement.lang = this.currentLocale;
+      }
+    } catch {
+      /* ignore */
+    }
+    this.syncNativeLocale();
   }
 
-  /**
-   * Verifica si un locale es válido (tiene traducciones)
-   */
+  syncNativeLocale() {
+    try {
+      window.electron?.ipcRenderer?.send?.('app:locale-changed', this.currentLocale);
+    } catch {
+      /* ignore */
+    }
+  }
+
   isValidLocale(locale) {
-    return ['es', 'en'].includes(locale);
+    return I18N_LOCALES.includes(locale);
   }
 
-  /**
-   * Obtiene los idiomas disponibles
-   */
   getAvailableLocales() {
     return [
       { code: 'es', name: 'Español', flag: '🇪🇸' },
@@ -80,103 +144,68 @@ class I18nService {
     ];
   }
 
-  /**
-   * Cambia el idioma actual
-   */
   async setLocale(locale) {
     if (!this.isValidLocale(locale)) {
-      console.warn(`[i18n] Locale no válido: ${locale}, usando 'es'`);
-      locale = 'es';
+      console.warn(`[i18n] Locale no válido: ${locale}, usando 'en'`);
+      locale = 'en';
     }
 
     this.currentLocale = locale;
-    
-    // Cargar traducciones del locale seleccionado
-    this.translations = allTranslations[locale] || allTranslations['es'];
-    
-    // Guardar preferencia
-    localStorage.setItem('app_locale', locale);
-    
-    // Notificar a todos los suscriptores
+    this.translations = allTranslations[locale] || allTranslations.en;
+
+    try {
+      localStorage.setItem('app_locale', locale);
+    } catch {
+      /* ignore */
+    }
+
+    try {
+      if (typeof document !== 'undefined' && document.documentElement) {
+        document.documentElement.lang = locale;
+      }
+    } catch {
+      /* ignore */
+    }
+
+    this.syncNativeLocale();
+
     this.notifyListeners();
-    
-    // console.log(`[i18n] Idioma cambiado a: ${locale}`, Object.keys(this.translations));
   }
 
-  /**
-   * Obtiene una traducción por su clave
-   * @param {string} key - Clave en formato "namespace.path.to.key" o "path.to.key"
-   * @param {object} params - Parámetros para interpolación
-   * @returns {string} - Texto traducido o la clave si no se encuentra
-   */
   t(key, params = {}) {
     try {
       if (!key) return '';
 
-      // Si no hay traducciones cargadas, intentar cargar por defecto
       if (!this.translations || Object.keys(this.translations).length === 0) {
-        console.warn(`[i18n] No hay traducciones cargadas, usando español por defecto`);
-        this.translations = allTranslations['es'] || {};
+        this.translations = allTranslations.en || {};
       }
 
       const parts = key.split('.');
       let namespace = 'common';
       let path = parts;
 
-      // Si el primer elemento es un namespace conocido, usarlo
       if (this.translations && this.translations[parts[0]]) {
         namespace = parts[0];
         path = parts.slice(1);
       }
 
-      // Navegar por el objeto de traducciones
-      let value = this.translations[namespace];
-      if (!value) {
-        console.warn(`[i18n] Namespace '${namespace}' no encontrado. Traducciones disponibles:`, Object.keys(this.translations || {}));
-        return key;
-      }
+      let value = lookupPath(this.translations[namespace], path);
 
-      for (const part of path) {
-        if (value === undefined || value === null) {
-          break;
-        }
-        value = value[part];
-      }
-
-      // Si no se encontró en el idioma actual, intentar fallback en español
-      if ((value === undefined || value === null) && this.currentLocale !== 'es') {
-        let fallbackVal = allTranslations['es']?.[namespace];
-        for (const part of path) {
-          if (fallbackVal === undefined || fallbackVal === null) break;
-          fallbackVal = fallbackVal[part];
-        }
-        if (fallbackVal !== undefined && fallbackVal !== null) {
-          value = fallbackVal;
-        }
+      if ((value === undefined || value === null) && this.currentLocale !== 'en') {
+        value = lookupPath(allTranslations.en?.[namespace], path);
       }
 
       if (value === undefined || value === null) {
         return key;
       }
 
-      // Interpolación de parámetros: "Hola {name}" -> "Hola Juan"
-      if (typeof value === 'string' && Object.keys(params).length > 0) {
-        return value.replace(/\{(\w+)\}/g, (match, paramKey) => {
-          return params[paramKey] !== undefined ? params[paramKey] : match;
-        });
-      }
-
-      return value;
+      return interpolate(value, params);
     } catch (error) {
       console.error(`[i18n] Error en traducción para clave '${key}':`, error);
       return key;
     }
   }
 
-  /**
-   * Suscribe un callback para cambios de idioma
-   * @returns {function} - Función para cancelar la suscripción
-   */
   subscribe(callback) {
     this.listeners.add(callback);
     return () => {
@@ -184,12 +213,8 @@ class I18nService {
     };
   }
 
-  /**
-   * Notifica a todos los suscriptores de un cambio
-   */
   notifyListeners() {
-    // console.log(`[i18n] Notificando a ${this.listeners.size} listeners`);
-    this.listeners.forEach(callback => {
+    this.listeners.forEach((callback) => {
       try {
         callback(this.currentLocale);
       } catch (error) {
@@ -198,15 +223,11 @@ class I18nService {
     });
   }
 
-  /**
-   * Obtiene el idioma actual
-   */
   getLocale() {
     return this.currentLocale;
   }
 }
 
-// Singleton
 const i18n = new I18nService();
 
 export default i18n;

@@ -2,6 +2,7 @@ import { iconThemes } from '../../../../themes/icon-themes';
 import { resolveRemovedIconThemeId } from '../../../../utils/iconThemeColor';
 import { SSHIconPresets } from '../../../SSHIconSelector';
 import { helpers } from '../../../../utils/connectionStore';
+import { translateOr } from '../../../../i18n/translate';
 
 export { adjustOpacity, homePanelSurface, mapHomePanelOpacity } from '../../../../utils/homePanelOpacity';
 
@@ -11,13 +12,13 @@ export function formatRelativeTime(iso) {
 	const d = new Date(iso);
 	if (isNaN(d.getTime())) return '-';
 	const s = Math.floor((Date.now() - d) / 1000);
-	if (s < 60) return 'Ahora';
-	if (s < 3600) return `Hace ${Math.floor(s / 60)}m`;
-	if (s < 86400) return `Hace ${Math.floor(s / 3600)} h`;
-	if (s < 172800) return 'Ayer';
-	if (s < 604800) return `Hace ${Math.floor(s / 86400)} días`;
-	if (s < 2592000) return `Hace ${Math.floor(s / 604800)} sem`;
-	return `Hace ${Math.floor(s / 2592000)} mes`;
+	if (s < 60) return translateOr('home.time.now', 'Ahora');
+	if (s < 3600) return translateOr('home.time.minutes', `Hace ${Math.floor(s / 60)}m`, { count: Math.floor(s / 60) });
+	if (s < 86400) return translateOr('home.time.hours', `Hace ${Math.floor(s / 3600)} h`, { count: Math.floor(s / 3600) });
+	if (s < 172800) return translateOr('home.time.yesterday', 'Ayer');
+	if (s < 604800) return translateOr('home.time.days', `Hace ${Math.floor(s / 86400)} días`, { count: Math.floor(s / 86400) });
+	if (s < 2592000) return translateOr('home.time.weeks', `Hace ${Math.floor(s / 604800)} sem`, { count: Math.floor(s / 604800) });
+	return translateOr('home.time.months', `Hace ${Math.floor(s / 2592000)} mes`, { count: Math.floor(s / 2592000) });
 }
 
 // Formato compacto para paneles estrechos ("5m", "2h", "ayer", "3d", "1sem", "1mes")
@@ -26,13 +27,13 @@ export function formatRelativeTimeShort(iso) {
 	const d = new Date(iso);
 	if (isNaN(d.getTime())) return '-';
 	const s = Math.floor((Date.now() - d) / 1000);
-	if (s < 60) return 'ahora';
+	if (s < 60) return translateOr('home.time.nowShort', 'ahora');
 	if (s < 3600) return `${Math.floor(s / 60)}m`;
 	if (s < 86400) return `${Math.floor(s / 3600)}h`;
-	if (s < 172800) return 'ayer';
+	if (s < 172800) return translateOr('home.time.yesterdayShort', 'ayer');
 	if (s < 604800) return `${Math.floor(s / 86400)}d`;
-	if (s < 2592000) return `${Math.floor(s / 604800)}sem`;
-	return `${Math.floor(s / 2592000)}mes`;
+	if (s < 2592000) return translateOr('home.time.weeksShort', `${Math.floor(s / 604800)}sem`, { count: Math.floor(s / 604800) });
+	return translateOr('home.time.monthsShort', `${Math.floor(s / 2592000)}mes`, { count: Math.floor(s / 2592000) });
 }
 
 export function hexToRgbString(hex) {
@@ -68,15 +69,15 @@ export function getProtocolBadge(type) {
 		case 'sftp': return 'SFTP';
 		case 'ftp': return 'FTP';
 		case 'scp': return 'SCP';
-		case 'group': return 'GRUPO';
-		case 'sidebar-folder': return 'CARPETA';
+		case 'group': return translateOr('home.time.group', 'GRUPO');
+		case 'sidebar-folder': return translateOr('home.time.folder', 'CARPETA');
 		case 'password':
 		case 'secret': return 'PWD';
 		case 'crypto_wallet': return 'WALLET';
 		case 'api_key': return 'API KEY';
 		case 'secure_note': return 'NOTE';
 		case 'document':
-		case 'quick-note': return 'NOTA';
+		case 'quick-note': return translateOr('home.time.note', 'NOTA');
 		case 'ssh-tunnel': return 'TUNNEL';
 		default: return (type || 'HOST').toUpperCase();
 	}
@@ -95,16 +96,23 @@ export function matchesProtocolFilter(itemType, filter) {
 	return t === filter;
 }
 
-export const CYBER_PROTOCOL_OPTIONS = [
-	{ id: 'all', label: 'TODOS', icon: 'pi pi-list', color: '#ffffff' },
+const CYBER_PROTOCOL_OPTION_DEFS = [
+	{ id: 'all', label: 'TODOS', labelKey: 'home.search.allProtocols', icon: 'pi pi-list', color: '#ffffff' },
 	{ id: 'ssh', label: 'SSH', icon: 'pi pi-terminal', color: '#4fc3f7' },
 	{ id: 'rdp', label: 'RDP', icon: 'pi pi-desktop', color: '#ff6b35' },
 	{ id: 'vnc', label: 'VNC', icon: 'pi pi-eye', color: '#81c784' },
 	{ id: 'sftp', label: 'SFTP', icon: 'pi pi-folder', color: '#FFB300' },
-	{ id: 'password', label: 'SECRETOS', icon: 'pi pi-key', color: '#E91E63' },
-	{ id: 'note', label: 'NOTAS', icon: 'pi pi-file', color: '#64b5f6' },
-	{ id: 'ssh-tunnel', label: 'TÚNEL', icon: 'pi pi-sync', color: '#a78bfa' },
+	{ id: 'password', label: 'SECRETOS', labelKey: 'home.search.secrets', icon: 'pi pi-key', color: '#E91E63' },
+	{ id: 'note', label: 'NOTAS', labelKey: 'home.search.notes', icon: 'pi pi-file', color: '#64b5f6' },
+	{ id: 'ssh-tunnel', label: 'TÚNEL', labelKey: 'home.search.tunnel', icon: 'pi pi-sync', color: '#a78bfa' },
 ];
+
+export const CYBER_PROTOCOL_OPTIONS = CYBER_PROTOCOL_OPTION_DEFS.map((opt) => ({
+	...opt,
+	get label() {
+		return opt.labelKey ? translateOr(opt.labelKey, opt.label) : opt.label;
+	}
+}));
 
 export function defaultPort(type) {
 	const t = type || '';
@@ -117,7 +125,7 @@ export function defaultPort(type) {
 
 export function buildHostLabel(conn) {
 	if (!conn) return '-';
-	if (conn.type === 'group' || conn.type === 'sidebar-folder') return conn.name || 'Carpeta';
+	if (conn.type === 'group' || conn.type === 'sidebar-folder') return conn.name || translateOr('home.time.folderFallback', 'Carpeta');
 
 	// Para secretos (passwords, wallets, etc.), mostrar URL o username
 	if (['password', 'secret', 'crypto_wallet', 'api_key', 'secure_note'].includes(conn.type)) {
@@ -264,15 +272,15 @@ export const getProtocolLabel = (type) => {
 		case 'sftp': return 'SFTP';
 		case 'ftp': return 'FTP';
 		case 'scp': return 'SCP';
-		case 'group': return 'GRUPO';
-		case 'sidebar-folder': return 'CARPETA';
+		case 'group': return translateOr('home.time.group', 'GRUPO');
+		case 'sidebar-folder': return translateOr('home.time.folder', 'CARPETA');
 		case 'password':
 		case 'secret': return 'PWD';
 		case 'crypto_wallet': return 'WALLET';
 		case 'api_key': return 'API';
 		case 'secure_note': return 'NOTE';
 		case 'document':
-		case 'quick-note': return 'NOTA';
+		case 'quick-note': return translateOr('home.time.note', 'NOTA');
 		default: return 'SSH';
 	}
 };

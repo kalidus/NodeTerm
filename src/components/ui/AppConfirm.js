@@ -38,12 +38,12 @@ export function appConfirm(options = {}) {
   } = options;
 
   return appDialogConfirm({
-    title: title || header || 'Confirmar',
+    title: title || header,
     message,
     icon,
     severity,
-    acceptLabel: acceptLabel || 'Aceptar',
-    rejectLabel: rejectLabel || 'Cancelar',
+    acceptLabel,
+    rejectLabel,
     confirmIcon
   }).then((ok) => {
     if (ok) {

@@ -5,6 +5,10 @@
  * Los enteros de 32 bits se manejan siempre como Number sin signo (0 .. 4294967295).
  */
 
+import { translateOr } from '../../../i18n/translate';
+
+const tt = (key, fallback, params) => translateOr(`tools.${key}`, fallback, params);
+
 const MAX_U32 = 0xFFFFFFFF;
 
 /** IPv4 "a.b.c.d" estricto → entero sin signo, o null si no es válida. */
@@ -85,10 +89,10 @@ export function broadcastOfCidr(cidr) {
  */
 export function splitByPrefix(cidr, newPrefix, limit = 1024) {
   const parsed = parseCidr(cidr);
-  if (!parsed) return { ok: false, error: 'CIDR inválido. Usa el formato 192.168.1.0/24.' };
+  if (!parsed) return { ok: false, error: tt('subnet.errInvalid', 'CIDR inválido. Usa el formato 192.168.1.0/24.') };
   const target = Number(newPrefix);
   if (!Number.isInteger(target) || target < parsed.prefix || target > 32) {
-    return { ok: false, error: `El nuevo prefijo debe estar entre /${parsed.prefix} y /32.` };
+    return { ok: false, error: tt('subnet.errPrefix', `El nuevo prefijo debe estar entre /${parsed.prefix} y /32.`, { prefix: parsed.prefix }) };
   }
   const parent = describeBlock(parsed.ip, parsed.prefix);
   const count = 2 ** (target - parsed.prefix);
@@ -107,15 +111,15 @@ export function splitByPrefix(cidr, newPrefix, limit = 1024) {
  */
 export function splitByCount(cidr, count, limit = 1024) {
   const parsed = parseCidr(cidr);
-  if (!parsed) return { ok: false, error: 'CIDR inválido. Usa el formato 192.168.1.0/24.' };
+  if (!parsed) return { ok: false, error: tt('subnet.errInvalid', 'CIDR inválido. Usa el formato 192.168.1.0/24.') };
   const wanted = Number(count);
   if (!Number.isInteger(wanted) || wanted < 1) {
-    return { ok: false, error: 'El número de subredes debe ser un entero mayor o igual que 1.' };
+    return { ok: false, error: tt('subnet.errCount', 'El número de subredes debe ser un entero mayor o igual que 1.') };
   }
   const bits = wanted <= 1 ? 0 : Math.ceil(Math.log2(wanted));
   const newPrefix = parsed.prefix + bits;
   if (newPrefix > 32) {
-    return { ok: false, error: `No se puede dividir un /${parsed.prefix} en ${wanted} subredes (máximo ${2 ** (32 - parsed.prefix)}).` };
+    return { ok: false, error: tt('subnet.errSplit', `No se puede dividir un /${parsed.prefix} en ${wanted} subredes (máximo ${2 ** (32 - parsed.prefix)}).`, { prefix: parsed.prefix, count: wanted, max: 2 ** (32 - parsed.prefix) }) };
   }
   const full = splitByPrefix(cidr, newPrefix, Math.min(wanted, limit));
   if (!full.ok) return full;
@@ -148,9 +152,9 @@ export function rangeToCidrs(start, end) {
 export function ipRangeToCidrs(startText, endText) {
   const start = parseIPv4(startText);
   const end = parseIPv4(endText);
-  if (start == null) return { ok: false, error: 'La IP inicial no es válida.' };
-  if (end == null) return { ok: false, error: 'La IP final no es válida.' };
-  if (start > end) return { ok: false, error: 'La IP inicial debe ser menor o igual que la final.' };
+  if (start == null) return { ok: false, error: tt('subnet.errStart', 'La IP inicial no es válida.') };
+  if (end == null) return { ok: false, error: tt('subnet.errEnd', 'La IP final no es válida.') };
+  if (start > end) return { ok: false, error: tt('subnet.errOrder', 'La IP inicial debe ser menor o igual que la final.') };
   const blocks = rangeToCidrs(start, end).map((b, i) => ({ index: i + 1, ...b }));
   return { ok: true, blocks, total: end - start + 1 };
 }
@@ -174,7 +178,7 @@ export function summarizeCidrs(text) {
     ranges.push([block._network, block._broadcast]);
   });
   if (!ranges.length) {
-    return { ok: false, error: 'No hay ningún CIDR válido que resumir.', invalid };
+    return { ok: false, error: tt('subnet.errSummarize', 'No hay ningún CIDR válido que resumir.'), invalid };
   }
 
   ranges.sort((a, b) => a[0] - b[0]);
@@ -216,7 +220,7 @@ export function summarizeCidrs(text) {
  */
 export function listHosts(cidr, limit = 1024) {
   const parsed = parseCidr(cidr);
-  if (!parsed) return { ok: false, error: 'CIDR inválido.' };
+  if (!parsed) return { ok: false, error: tt('subnet.errCidr', 'CIDR inválido.') };
   const block = describeBlock(parsed.ip, parsed.prefix);
   const first = parsed.prefix < 31 ? block._network + 1 : block._network;
   const last = parsed.prefix < 31 ? block._broadcast - 1 : block._broadcast;

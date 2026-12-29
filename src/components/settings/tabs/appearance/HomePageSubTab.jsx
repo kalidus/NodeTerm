@@ -20,6 +20,7 @@ import Icon from '../../../ui/Icon';
 
 export const HomePageSubTab = () => {
   const { t } = useTranslation('settings');
+  const { t: tHome } = useTranslation('home');
   const mountedRef = useRef(false);
 
   const [actionBarIconTheme, setActionBarIconTheme] = useState(() => {
@@ -114,11 +115,11 @@ export const HomePageSubTab = () => {
               }}
             >
               {[
-                { label: 'Nuevo', icon: 'nuevo' },
-                { label: 'Grupo', icon: 'grupo' },
-                { label: 'Sesiones', icon: 'conexiones' },
-                { label: 'Claves', icon: 'contraseñas' },
-                { label: 'Audit', icon: 'audit' }
+                { label: tHome('settingsHome.previewNew'), icon: 'nuevo' },
+                { label: tHome('settingsHome.previewGroup'), icon: 'grupo' },
+                { label: tHome('settingsHome.previewSessions'), icon: 'conexiones' },
+                { label: tHome('settingsHome.previewKeys'), icon: 'contraseñas' },
+                { label: tHome('settingsHome.previewAudit'), icon: 'audit' }
               ].map((item) => (
                 <div
                   key={item.icon}
@@ -166,7 +167,7 @@ export const HomePageSubTab = () => {
                 fontSize: 'var(--nt-text-sm)'
               }}
             >
-              Área principal de inicio
+              {tHome('settingsHome.previewMain')}
             </div>
           </div>
         </div>
@@ -175,7 +176,7 @@ export const HomePageSubTab = () => {
           icon="Sparkles"
           label={t('appearance.homePage.iconTheme')}
           htmlFor="actionbar-icon-theme"
-          description="Estilo de los iconos del lanzador lateral en la pestaña de inicio."
+          description={tHome('settingsHome.iconThemeDesc')}
           modified={actionBarIconTheme !== 'original'}
           onReset={() => apply(setActionBarIconTheme, 'original')}
           control={
@@ -203,9 +204,9 @@ export const HomePageSubTab = () => {
 
         <SettingRow
           icon="Palette"
-          label="Estilo del contenedor de acciones"
+          label={tHome('settingsHome.actionBarStyle')}
           htmlFor="actionbar-visual-theme"
-          description="Acabado visual y transparencia del dock de acciones rápidas."
+          description={tHome('settingsHome.actionBarStyleDesc')}
           modified={actionBarTheme !== 'default'}
           onReset={() => {
             apply(setActionBarTheme, 'default');

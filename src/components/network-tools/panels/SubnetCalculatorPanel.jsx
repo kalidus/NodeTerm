@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import Button from '../../ui/Button';
 import { findToolMetadata } from '../toolRegistry';
+import { useTranslation } from '../../../i18n/hooks/useTranslation';
 import { useNetworkToolHistory } from '../../../hooks/useNetworkToolHistory';
 import {
   ToolPage,
@@ -36,11 +37,11 @@ import {
 } from './subnetMath';
 import '../../../styles/components/network-tools-local.css';
 
-const MODES = [
-  { id: 'calc', label: 'Calcular', icon: 'Calculator' },
-  { id: 'split', label: 'Dividir', icon: 'Split' },
-  { id: 'summarize', label: 'Resumir', icon: 'Merge' },
-  { id: 'range', label: 'Rango → CIDR', icon: 'Ruler' }
+const modeItems = (t) => [
+  { id: 'calc', label: t('subnet.calc'), icon: 'Calculator' },
+  { id: 'split', label: t('subnet.split'), icon: 'Split' },
+  { id: 'summarize', label: t('subnet.summarize'), icon: 'Merge' },
+  { id: 'range', label: t('subnet.range'), icon: 'Ruler' }
 ];
 
 const DEFAULTS = {
@@ -75,17 +76,17 @@ const CopyCell = ({ value }) => (
 
 const copyBody = (field) => (row) => <CopyCell value={row[field]} />;
 
-const BLOCK_COLUMNS = [
+const blockColumns = (t) => [
   { field: 'index', header: '#', width: '64px', sortable: true },
   { field: 'cidr', header: 'CIDR', mono: true, body: copyBody('cidr') },
-  { field: 'network', header: 'Red', mono: true },
-  { field: 'firstHost', header: 'Primer host', mono: true, body: copyBody('firstHost') },
-  { field: 'lastHost', header: 'Último host', mono: true, body: copyBody('lastHost') },
+  { field: 'network', header: t('subnet.network'), mono: true },
+  { field: 'firstHost', header: t('subnet.firstHost'), mono: true, body: copyBody('firstHost') },
+  { field: 'lastHost', header: t('subnet.lastHost'), mono: true, body: copyBody('lastHost') },
   { field: 'broadcast', header: 'Broadcast', mono: true, body: copyBody('broadcast') },
-  { field: 'mask', header: 'Máscara', mono: true },
+  { field: 'mask', header: t('common.mask'), mono: true },
   {
     field: 'usable',
-    header: 'Hosts útiles',
+    header: t('subnet.usable'),
     sortable: true,
     body: (row) => Number(row.usable).toLocaleString()
   }
@@ -99,7 +100,10 @@ const HOST_COLUMNS = [
 const cidrList = (blocks) => blocks.map((b) => b.cidr).join('\n');
 
 const SubnetCalculatorPanel = ({ isMobile = false }) => {
+  const { t } = useTranslation('tools');
   const tool = findToolMetadata('subnet-calc');
+  const MODES = modeItems(t);
+  const BLOCK_COLUMNS = blockColumns(t);
   const history = useNetworkToolHistory('subnet-calc');
   const run = useToolRun({ tool: 'subnet-calc', channel: 'network-tools:subnet-calc', history });
   const { options, set, reset, changed } = useToolOptions('subnet-calc', DEFAULTS);
@@ -139,7 +143,7 @@ const SubnetCalculatorPanel = ({ isMobile = false }) => {
     if (overrides?.cidr != null) setCidr(String(overrides.cidr));
     if (overrides?.ip != null) setQueryIp(String(overrides.ip));
     if (!trimmed) {
-      setLocalError('Por favor, introduce una dirección IP con máscara CIDR (ej: 192.168.1.0/24).');
+      setLocalError(t('subnet.needCidr'));
       return;
     }
     setLocalError(null);
@@ -148,13 +152,13 @@ const SubnetCalculatorPanel = ({ isMobile = false }) => {
     await run.execute(
       { cidr: trimmed, ip: ipValue || undefined },
       {
-        target: ipValue ? `${ipValue} en ${trimmed}` : trimmed,
+        target: ipValue ? t('subnet.ipIn', { ip: ipValue, cidr: trimmed }) : trimmed,
         historyParams: { cidr: trimmed, ip: ipValue },
         summary: (r) => (ipValue
-          ? (r.contains ? `${ipValue} dentro` : `${ipValue} fuera`)
+          ? (r.contains ? t('subnet.inside', { ip: ipValue }) : t('subnet.outside', { ip: ipValue }))
           : (r.networkAddress || 'CIDR')),
         isError: (r) => !r || r.success === false,
-        errorMessage: (r) => r?.error || 'No se pudieron calcular los parámetros de la subred'
+        errorMessage: (r) => r?.error || t('subnet.calcFailed')
       }
     );
   };
@@ -166,7 +170,7 @@ const SubnetCalculatorPanel = ({ isMobile = false }) => {
     if (mode === 'split') {
       const trimmed = cidr.trim();
       if (!trimmed) {
-        setLocalError('Introduce el CIDR que quieres dividir (ej: 10.0.0.0/16).');
+        setLocalError(t('subnet.needSplit'));
         return;
       }
       const res = ui.splitBy === 'count'
@@ -219,12 +223,12 @@ const SubnetCalculatorPanel = ({ isMobile = false }) => {
 
   // --- Barra de consulta por modo ---------------------------------------------------------
   const cidrField = (
-    <ToolField label="CIDR" grow hint="Solo IPv4">
+    <ToolField label="CIDR" grow hint={t('subnet.ipv4Only')}>
       <ToolInput
         mono
         value={cidr}
         onChange={setCidr}
-        placeholder="192.168.1.0/24 o 10.0.0.0/16"
+        placeholder={t('subnet.cidrPh')}
         autoFocus
       />
     </ToolField>
@@ -235,7 +239,7 @@ const SubnetCalculatorPanel = ({ isMobile = false }) => {
     queryFields = (
       <>
         {cidrField}
-        <ToolField label="IP (opcional)" width="200px" hint="¿Está dentro de la red?">
+        <ToolField label={t('subnet.queryIp')} width="200px" hint={t('subnet.queryIpHint')}>
           <ToolInput mono value={queryIp} onChange={setQueryIp} placeholder="192.168.1.25" />
         </ToolField>
       </>
@@ -244,22 +248,22 @@ const SubnetCalculatorPanel = ({ isMobile = false }) => {
     queryFields = (
       <>
         {cidrField}
-        <ToolField label="Dividir">
+        <ToolField label={t('subnet.split')}>
           <ToolSegmented
             items={[
-              { id: 'prefix', label: 'Por prefijo' },
-              { id: 'count', label: 'Por nº de subredes' }
+              { id: 'prefix', label: t('subnet.byPrefix') },
+              { id: 'count', label: t('subnet.byCount') }
             ]}
             value={ui.splitBy}
             onChange={(v) => setUiValue('splitBy', v)}
           />
         </ToolField>
         {ui.splitBy === 'prefix' ? (
-          <ToolField label="Nuevo prefijo" width="120px">
+          <ToolField label={t('subnet.newPrefix')} width="120px">
             <ToolNumber value={ui.splitPrefix} onChange={(v) => setUiValue('splitPrefix', v)} min={0} max={32} />
           </ToolField>
         ) : (
-          <ToolField label="Nº de subredes" width="130px">
+          <ToolField label={t('subnet.subnetCount')} width="130px">
             <ToolNumber value={ui.splitCount} onChange={(v) => setUiValue('splitCount', v)} min={1} max={65536} />
           </ToolField>
         )}
@@ -267,7 +271,7 @@ const SubnetCalculatorPanel = ({ isMobile = false }) => {
     );
   } else if (mode === 'summarize') {
     queryFields = (
-      <ToolField label="CIDR o IPs (uno por línea)" grow wide hint="Solo IPv4. Se admiten IPs sueltas (/32).">
+      <ToolField label={t('subnet.cidrList')} grow wide hint={t('subnet.cidrListHint')}>
         <ToolTextarea
           mono
           rows={4}
@@ -280,10 +284,10 @@ const SubnetCalculatorPanel = ({ isMobile = false }) => {
   } else {
     queryFields = (
       <>
-        <ToolField label="IP inicial" grow hint="Solo IPv4">
+        <ToolField label={t('subnet.startIp')} grow hint={t('subnet.ipv4Only')}>
           <ToolInput mono value={rangeStart} onChange={setRangeStart} placeholder="192.168.1.10" autoFocus />
         </ToolField>
-        <ToolField label="IP final" grow>
+        <ToolField label={t('subnet.endIp')} grow>
           <ToolInput mono value={rangeEnd} onChange={setRangeEnd} placeholder="192.168.3.200" />
         </ToolField>
       </>
@@ -291,10 +295,10 @@ const SubnetCalculatorPanel = ({ isMobile = false }) => {
   }
 
   const runLabels = {
-    calc: 'Calcular',
-    split: 'Dividir',
-    summarize: 'Resumir',
-    range: 'Convertir'
+    calc: t('subnet.calc'),
+    split: t('subnet.split'),
+    summarize: t('subnet.summarize'),
+    range: t('subnet.convert')
   };
 
   const query = (
@@ -304,7 +308,7 @@ const SubnetCalculatorPanel = ({ isMobile = false }) => {
         onRun={onRun}
         running={mode === 'calc' && run.running}
         runLabel={runLabels[mode]}
-        runningLabel="Calculando…"
+        runningLabel={t('subnet.calculating')}
         runIcon={MODES.find((m) => m.id === mode).icon}
       >
         {queryFields}
@@ -314,17 +318,17 @@ const SubnetCalculatorPanel = ({ isMobile = false }) => {
 
   const advanced = (
     <ToolAdvanced toolId="subnet-calc" changed={changed} onReset={reset}>
-      <ToolField label="Límite de hosts a listar" hint="Máx. 4096 (por defecto 1024)">
+      <ToolField label={t('subnet.hostLimit')} hint={t('subnet.limitHint')}>
         <ToolNumber value={options.hostLimit} onChange={(v) => set('hostLimit', v)} min={16} max={4096} step={16} />
       </ToolField>
-      <ToolField label="Límite de subredes al dividir" hint="Máx. 4096 (por defecto 1024)">
+      <ToolField label={t('subnet.splitLimit')} hint={t('subnet.limitHint')}>
         <ToolNumber value={options.splitLimit} onChange={(v) => set('splitLimit', v)} min={16} max={4096} step={16} />
       </ToolField>
       <ToolSwitch
         checked={options.showBinary}
         onChange={(v) => set('showBinary', v)}
-        label="Mostrar máscara en binario"
-        hint="En el modo Calcular"
+        label={t('subnet.showBinary')}
+        hint={t('subnet.showBinaryHint')}
       />
     </ToolAdvanced>
   );
@@ -333,9 +337,9 @@ const SubnetCalculatorPanel = ({ isMobile = false }) => {
   const renderCalc = () => {
     const r = calcResult;
     const badges = [
-      r.ipClass ? { label: `Clase ${r.ipClass}`, tone: 'accent' } : null,
-      r.isPrivate ? { label: 'Red privada', tone: 'success' } : null,
-      r.queryIp ? { label: r.contains ? `${r.queryIp} dentro` : `${r.queryIp} fuera`, tone: r.contains ? 'success' : 'danger' } : null
+      r.ipClass ? { label: t('subnet.class', { cls: r.ipClass }), tone: 'accent' } : null,
+      r.isPrivate ? { label: t('subnet.private'), tone: 'success' } : null,
+      r.queryIp ? { label: r.contains ? t('subnet.inside', { ip: r.queryIp }) : t('subnet.outside', { ip: r.queryIp }), tone: r.contains ? 'success' : 'danger' } : null
     ];
     const total = r.totalHosts != null ? Number(r.totalHosts).toLocaleString() : null;
     const usable = r.usableHosts != null ? Number(r.usableHosts).toLocaleString() : null;
@@ -344,36 +348,36 @@ const SubnetCalculatorPanel = ({ isMobile = false }) => {
         <ToolResultHead
           icon="Calculator"
           tone="accent"
-          title={`Subred: ${r.input}`}
+          title={t('subnet.subnetTitle', { input: r.input })}
           badges={badges}
           meta={run.duration ? formatDuration(run.duration) : null}
         />
         <ToolStatGrid
           items={[
-            { label: 'Hosts útiles', value: usable, tone: 'success' },
-            { label: 'Total de IPs', value: total },
-            { label: 'Prefijo', value: `/${r.prefix}`, tone: 'accent' },
-            { label: 'Máscara', value: r.subnetMask }
+            { label: t('subnet.usable'), value: usable, tone: 'success' },
+            { label: t('subnet.totalIps'), value: total },
+            { label: t('subnet.prefixShort'), value: `/${r.prefix}`, tone: 'accent' },
+            { label: t('common.mask'), value: r.subnetMask }
           ]}
         />
-        <ToolSection title="Detalle">
+        <ToolSection title={t('common.detail')}>
           <ToolKeyValue
             rows={[
-              { label: 'Dirección de red', value: r.networkAddress, mono: true, tone: 'accent', copy: true },
-              { label: 'Dirección de broadcast', value: r.broadcastAddress, mono: true, copy: true },
-              { label: 'Máscara de subred', value: r.subnetMask, mono: true, copy: true },
-              { label: 'Máscara wildcard', value: r.wildcardMask, mono: true, copy: true },
-              { label: 'Primer host utilizable', value: r.firstHost, mono: true, tone: 'success', copy: true },
-              { label: 'Último host utilizable', value: r.lastHost, mono: true, tone: 'success', copy: true },
-              { label: 'Total de direcciones IP', value: total, mono: true, copy: r.totalHosts != null ? String(r.totalHosts) : false },
-              { label: 'Hosts útiles asignables', value: usable, mono: true, tone: 'success', copy: r.usableHosts != null ? String(r.usableHosts) : false },
-              { label: 'Prefijo CIDR', value: `/${r.prefix}`, mono: true, copy: true },
-              { label: 'Máscara en binario', value: r.binaryMask, mono: true, copy: true, hide: !options.showBinary || !r.binaryMask }
+              { label: t('subnet.networkAddr'), value: r.networkAddress, mono: true, tone: 'accent', copy: true },
+              { label: t('subnet.broadcast'), value: r.broadcastAddress, mono: true, copy: true },
+              { label: t('subnet.subnetMask'), value: r.subnetMask, mono: true, copy: true },
+              { label: t('subnet.wildcard'), value: r.wildcardMask, mono: true, copy: true },
+              { label: t('subnet.firstUsable'), value: r.firstHost, mono: true, tone: 'success', copy: true },
+              { label: t('subnet.lastUsable'), value: r.lastHost, mono: true, tone: 'success', copy: true },
+              { label: t('subnet.totalAddrs'), value: total, mono: true, copy: r.totalHosts != null ? String(r.totalHosts) : false },
+              { label: t('subnet.assignable'), value: usable, mono: true, tone: 'success', copy: r.usableHosts != null ? String(r.usableHosts) : false },
+              { label: t('subnet.prefix'), value: `/${r.prefix}`, mono: true, copy: true },
+              { label: t('subnet.binaryMask'), value: r.binaryMask, mono: true, copy: true, hide: !options.showBinary || !r.binaryMask }
             ]}
           />
         </ToolSection>
         <ToolSection
-          title="Hosts"
+          title={t('subnet.hosts')}
           actions={(
             <>
               <Button
@@ -382,7 +386,7 @@ const SubnetCalculatorPanel = ({ isMobile = false }) => {
                 icon="Split"
                 onClick={() => { setCidr(r.input); changeMode('split'); }}
               >
-                Dividir esta red
+                {t('subnet.splitThis')}
               </Button>
               <Button
                 variant="ghost"
@@ -390,7 +394,7 @@ const SubnetCalculatorPanel = ({ isMobile = false }) => {
                 icon={showHosts ? 'X' : 'ListChecks'}
                 onClick={() => setShowHosts((v) => !v)}
               >
-                {showHosts ? 'Ocultar hosts' : 'Listar hosts'}
+                {showHosts ? t('subnet.hideHosts') : t('subnet.listHosts')}
               </Button>
             </>
           )}
@@ -399,7 +403,7 @@ const SubnetCalculatorPanel = ({ isMobile = false }) => {
             <>
               {hosts.truncated ? (
                 <ToolAlert tone="warning">
-                  Se muestran los primeros {hosts.hosts.length.toLocaleString()} de {hosts.total.toLocaleString()} hosts (límite en opciones avanzadas).
+                  {t('subnet.hostsShown', { shown: hosts.hosts.length.toLocaleString(), total: hosts.total.toLocaleString() })}
                 </ToolAlert>
               ) : null}
               <ToolTable
@@ -409,7 +413,7 @@ const SubnetCalculatorPanel = ({ isMobile = false }) => {
                 exportName={`hosts-${String(r.networkAddress || 'red').replace(/\./g, '_')}-${r.prefix}`}
                 pageSize={100}
                 dataKey="ip"
-                toolbar={<CopyButton text={hosts.hosts.join('\n')} title="Copiar todas las IPs" />}
+                toolbar={<CopyButton text={hosts.hosts.join('\n')} title={t('subnet.copyAllIps')} />}
               />
             </>
           ) : null}
@@ -428,23 +432,23 @@ const SubnetCalculatorPanel = ({ isMobile = false }) => {
           tone="accent"
           title={`${r.parent.cidr} → /${r.newPrefix}`}
           badges={[
-            { label: `${r.count.toLocaleString()} subredes`, tone: 'accent' },
-            r.truncated ? { label: `Mostrando ${r.subnets.length.toLocaleString()}`, tone: 'warning' } : null
+            { label: t('subnet.subnetCountLabel', { count: r.count.toLocaleString() }), tone: 'accent' },
+            r.truncated ? { label: t('subnet.showing', { count: r.subnets.length.toLocaleString() }), tone: 'warning' } : null
           ]}
         />
         <ToolStatGrid
           items={[
-            { label: 'Subredes', value: r.count.toLocaleString(), tone: 'accent' },
-            { label: 'IPs por subred', value: sample.total.toLocaleString() },
-            { label: 'Hosts útiles por subred', value: sample.usable.toLocaleString(), tone: 'success' },
+            { label: t('subnet.subnets'), value: r.count.toLocaleString(), tone: 'accent' },
+            { label: t('subnet.ipsPer'), value: sample.total.toLocaleString() },
+            { label: t('subnet.usablePer'), value: sample.usable.toLocaleString(), tone: 'success' },
             r.by === 'count' && r.spare > 0
-              ? { label: 'Subredes libres', value: r.spare.toLocaleString(), hint: 'Espacio sin asignar del bloque' }
+              ? { label: t('subnet.spare'), value: r.spare.toLocaleString(), hint: t('subnet.spareHint') }
               : null
           ]}
         />
         {r.truncated ? (
           <ToolAlert tone="warning">
-            Se muestran las primeras {r.subnets.length.toLocaleString()} de {r.count.toLocaleString()} subredes (límite en opciones avanzadas).
+            {t('subnet.subnetsShown', { shown: r.subnets.length.toLocaleString(), total: r.count.toLocaleString() })}
           </ToolAlert>
         ) : null}
         <ToolTable
@@ -454,7 +458,7 @@ const SubnetCalculatorPanel = ({ isMobile = false }) => {
           exportName={`subredes-${r.parent.network.replace(/\./g, '_')}-${r.parent.prefix}-a-${r.newPrefix}`}
           pageSize={50}
           dataKey="cidr"
-          toolbar={<CopyButton text={cidrList(r.subnets)} title="Copiar todos los CIDR" />}
+          toolbar={<CopyButton text={cidrList(r.subnets)} title={t('subnet.copyCidrs')} />}
         />
       </>
     );
@@ -467,23 +471,23 @@ const SubnetCalculatorPanel = ({ isMobile = false }) => {
         <ToolResultHead
           icon="Merge"
           tone="accent"
-          title={`${r.inputs} entradas → ${r.blocks.length} ${r.blocks.length === 1 ? 'bloque' : 'bloques'}`}
-          badges={[{ label: `${r.covered.toLocaleString()} IPs`, tone: 'accent' }]}
+          title={t('subnet.summarizeResult', { inputs: r.inputs, blocks: r.blocks.length, noun: r.blocks.length === 1 ? t('subnet.block') : t('subnet.blocks') })}
+          badges={[{ label: t('subnet.covered', { count: r.covered.toLocaleString() }), tone: 'accent' }]}
         />
         {r.invalid?.length ? (
-          <ToolAlert tone="warning" title="Entradas ignoradas:">
+          <ToolAlert tone="warning" title={t('subnet.ignored')}>
             {r.invalid.join(', ')}
           </ToolAlert>
         ) : null}
-        <ToolSection title="Supernet mínimo (un único CIDR que lo cubre todo)">
+        <ToolSection title={t('subnet.supernet')}>
           <ToolKeyValue
             rows={[
-              { label: 'Supernet', value: r.supernet.cidr, mono: true, tone: 'accent', copy: true },
-              { label: 'Rango', value: `${r.supernet.network} – ${r.supernet.broadcast}`, mono: true },
-              { label: 'Máscara', value: r.supernet.mask, mono: true, copy: true },
-              { label: 'Total de IPs', value: r.supernet.total.toLocaleString(), mono: true },
+              { label: t('subnet.supernetLabel'), value: r.supernet.cidr, mono: true, tone: 'accent', copy: true },
+              { label: t('subnet.rangeLabel'), value: `${r.supernet.network} – ${r.supernet.broadcast}`, mono: true },
+              { label: t('common.mask'), value: r.supernet.mask, mono: true, copy: true },
+              { label: t('subnet.totalIps'), value: r.supernet.total.toLocaleString(), mono: true },
               {
-                label: 'IPs de más (no incluidas en la entrada)',
+                label: t('subnet.extraIps'),
                 value: r.extra.toLocaleString(),
                 mono: true,
                 tone: r.extra > 0 ? 'warning' : 'success'
@@ -491,14 +495,14 @@ const SubnetCalculatorPanel = ({ isMobile = false }) => {
             ]}
           />
         </ToolSection>
-        <ToolSection title="Lista mínima exacta (sin direcciones de más)">
+        <ToolSection title={t('subnet.exactList')}>
           <ToolTable
             value={r.blocks}
             columns={BLOCK_COLUMNS}
             exportName="resumen-cidr"
             pageSize={50}
             dataKey="cidr"
-            toolbar={<CopyButton text={cidrList(r.blocks)} title="Copiar todos los CIDR" />}
+            toolbar={<CopyButton text={cidrList(r.blocks)} title={t('subnet.copyCidrs')} />}
           />
         </ToolSection>
       </>
@@ -514,8 +518,8 @@ const SubnetCalculatorPanel = ({ isMobile = false }) => {
           tone="accent"
           title={`${r.start} – ${r.end}`}
           badges={[
-            { label: `${r.blocks.length} CIDR`, tone: 'accent' },
-            { label: `${r.total.toLocaleString()} IPs`, tone: 'neutral' }
+            { label: t('subnet.cidrCount', { count: r.blocks.length }), tone: 'accent' },
+            { label: t('subnet.covered', { count: r.total.toLocaleString() }), tone: 'neutral' }
           ]}
         />
         <ToolTable
@@ -524,7 +528,7 @@ const SubnetCalculatorPanel = ({ isMobile = false }) => {
           exportName={`rango-${r.start.replace(/\./g, '_')}-${r.end.replace(/\./g, '_')}`}
           pageSize={50}
           dataKey="cidr"
-          toolbar={<CopyButton text={cidrList(r.blocks)} title="Copiar todos los CIDR" />}
+          toolbar={<CopyButton text={cidrList(r.blocks)} title={t('subnet.copyCidrs')} />}
         />
       </>
     );
@@ -533,23 +537,23 @@ const SubnetCalculatorPanel = ({ isMobile = false }) => {
   const EMPTY = {
     calc: {
       icon: 'Calculator',
-      title: 'Calcula red, broadcast y rango utilizable',
-      description: 'Introduce una notación CIDR (ej: 192.168.1.0/24) para obtener red, broadcast, máscara, rango utilizable y binario. Opcionalmente indica una IP para saber si pertenece a la red.'
+      title: t('subnet.emptyCalcTitle'),
+      description: t('subnet.emptyCalcDesc')
     },
     split: {
       icon: 'Split',
-      title: 'Divide una red en subredes',
-      description: 'Elige un CIDR y divídelo por nuevo prefijo (p. ej. /24 → /26) o por número de subredes. Solo IPv4.'
+      title: t('subnet.emptySplitTitle'),
+      description: t('subnet.emptySplitDesc')
     },
     summarize: {
       icon: 'Merge',
-      title: 'Resume varios CIDR',
-      description: 'Pega una lista de redes (una por línea). Obtendrás la lista mínima exacta y el supernet que las agrupa. Solo IPv4.'
+      title: t('subnet.emptySumTitle'),
+      description: t('subnet.emptySumDesc')
     },
     range: {
       icon: 'Ruler',
-      title: 'Convierte un rango de IPs en CIDR',
-      description: 'Indica la IP inicial y final para obtener la lista mínima de bloques CIDR que lo cubren. Solo IPv4.'
+      title: t('subnet.emptyRangeTitle'),
+      description: t('subnet.emptyRangeDesc')
     }
   };
 

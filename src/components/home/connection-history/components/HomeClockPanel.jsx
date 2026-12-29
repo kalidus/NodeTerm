@@ -32,6 +32,9 @@ import {
 import { fetchHomeWeather } from '../../../../services/HomeClockWeatherService';
 import HomeWeatherIcon from './HomeWeatherIcon';
 import { weatherVisualKind } from '../../../../utils/homeClockWeatherIcons';
+import { useTranslation } from '../../../../i18n/hooks/useTranslation';
+import { translateOr } from '../../../../i18n/translate';
+import i18n from '../../../../i18n';
 
 function dateFromDailyKey(dateStr) {
   const parts = String(dateStr || '').split('-');
@@ -50,45 +53,45 @@ function buildNowDetailLines(ctx) {
   if (!current) return lines;
 
   if (roundMetric(current.temperature) != null) {
-    lines.push({ k: 'Temperatura', v: `${roundMetric(current.temperature)} ${unit}` });
+    lines.push({ k: translateOr('home.clock.temperature', 'Temperatura'), v: `${roundMetric(current.temperature)} ${unit}` });
   }
   if (roundMetric(current.feelsLike) != null) {
-    lines.push({ k: 'Sensacion', v: `${roundMetric(current.feelsLike)} ${unit}` });
+    lines.push({ k: translateOr('home.clock.feelsLike', 'Sensacion'), v: `${roundMetric(current.feelsLike)} ${unit}` });
   }
   if (today && roundMetric(today.min) != null && roundMetric(today.max) != null) {
-    lines.push({ k: 'Min / max hoy', v: `${roundMetric(today.min)} / ${roundMetric(today.max)} ${unit}` });
+    lines.push({ k: translateOr('home.clock.minMaxToday', 'Min / max hoy'), v: `${roundMetric(today.min)} / ${roundMetric(today.max)} ${unit}` });
   }
   if (roundMetric(current.humidity) != null) {
-    lines.push({ k: 'Humedad', v: `${roundMetric(current.humidity)}%` });
+    lines.push({ k: translateOr('home.clock.humidity', 'Humedad'), v: `${roundMetric(current.humidity)}%` });
   }
   if (roundMetric(current.windSpeed) != null) {
     const dir = windDirectionLabel(current.windDirection);
     lines.push({
-      k: 'Viento',
+      k: translateOr('home.clock.wind', 'Viento'),
       v: `${roundMetric(current.windSpeed)} ${windUnit}${dir ? ` ${dir}` : ''}`
     });
   }
   if (roundMetric(current.pressure) != null) {
-    lines.push({ k: 'Presion', v: `${roundMetric(current.pressure)} hPa` });
+    lines.push({ k: translateOr('home.clock.pressure', 'Presion'), v: `${roundMetric(current.pressure)} hPa` });
   }
   const vis = formatVisibility(current.visibility);
-  if (vis) lines.push({ k: 'Visibilidad', v: vis });
+  if (vis) lines.push({ k: translateOr('home.clock.visibility', 'Visibilidad'), v: vis });
   if (roundMetric(current.precip) != null) {
-    lines.push({ k: 'Prob. lluvia', v: `${roundMetric(current.precip)}%` });
+    lines.push({ k: translateOr('home.clock.precipChance', 'Prob. lluvia'), v: `${roundMetric(current.precip)}%` });
   }
   if (today && Number.isFinite(Number(today.uv))) {
-    lines.push({ k: 'UV max', v: Number(today.uv).toFixed(1) });
+    lines.push({ k: translateOr('home.clock.uvMax', 'UV max'), v: Number(today.uv).toFixed(1) });
   }
   if (today && (today.sunrise || today.sunset)) {
     const rise = clockFromIso(today.sunrise);
     const set = clockFromIso(today.sunset);
-    if (rise || set) lines.push({ k: 'Sol', v: `${rise || '--'} / ${set || '--'}` });
+    if (rise || set) lines.push({ k: translateOr('home.clock.sun', 'Sol'), v: `${rise || '--'} / ${set || '--'}` });
   }
   if (config.showMoon && moon && moon.name) {
-    lines.push({ k: 'Luna', v: moon.name });
+    lines.push({ k: translateOr('home.clock.moon', 'Luna'), v: moon.name });
   }
   if (config.showUpdated && weather && weather.fetchedAt) {
-    lines.push({ k: 'Actualizado', v: formatUpdatedAgo(weather.fetchedAt, now) });
+    lines.push({ k: translateOr('home.clock.updated', 'Actualizado'), v: formatUpdatedAgo(weather.fetchedAt, now) });
   }
   return lines;
 }
@@ -106,20 +109,20 @@ function hourBarPercent(value, min, max) {
 function buildDayDetailLines(row, unit) {
   const lines = [];
   const info = weatherCodeInfo(row.code, true);
-  lines.push({ k: 'Condicion', v: info.label });
+  lines.push({ k: translateOr('home.clock.condition', 'Condicion'), v: info.label });
   if (roundMetric(row.max) != null && roundMetric(row.min) != null) {
-    lines.push({ k: 'Max / min', v: `${roundMetric(row.max)} / ${roundMetric(row.min)} ${unit}` });
+    lines.push({ k: translateOr('home.clock.maxMin', 'Max / min'), v: `${roundMetric(row.max)} / ${roundMetric(row.min)} ${unit}` });
   }
   if (roundMetric(row.precip) != null) {
-    lines.push({ k: 'Prob. lluvia', v: `${roundMetric(row.precip)}%` });
+    lines.push({ k: translateOr('home.clock.precipChance', 'Prob. lluvia'), v: `${roundMetric(row.precip)}%` });
   }
   if (Number.isFinite(Number(row.uv))) {
-    lines.push({ k: 'UV max', v: Number(row.uv).toFixed(1) });
+    lines.push({ k: translateOr('home.clock.uvMax', 'UV max'), v: Number(row.uv).toFixed(1) });
   }
   if (row.sunrise || row.sunset) {
     const rise = clockFromIso(row.sunrise);
     const set = clockFromIso(row.sunset);
-    if (rise || set) lines.push({ k: 'Sol', v: `${rise || '--'} / ${set || '--'}` });
+    if (rise || set) lines.push({ k: translateOr('home.clock.sun', 'Sol'), v: `${rise || '--'} / ${set || '--'}` });
   }
   return lines;
 }
@@ -127,56 +130,57 @@ function buildDayDetailLines(row, unit) {
 const TOGGLE_GROUPS = [
   {
     id: 'reloj',
-    label: 'Reloj',
+    labelKey: 'clock.groupClock',
     items: [
-      { key: 'showTime', label: 'Hora' },
-      { key: 'showSeconds', label: 'Segundos' },
-      { key: 'hour12', label: 'Formato 12 h' },
-      { key: 'showGreeting', label: 'Saludo' },
-      { key: 'showTimezone', label: 'Zona horaria' }
+      { key: 'showTime', labelKey: 'clock.hour' },
+      { key: 'showSeconds', labelKey: 'clock.seconds' },
+      { key: 'hour12', labelKey: 'clock.hour12' },
+      { key: 'showGreeting', labelKey: 'clock.greeting' },
+      { key: 'showTimezone', labelKey: 'clock.timezone' }
     ]
   },
   {
     id: 'fecha',
-    label: 'Fecha',
+    labelKey: 'clock.groupDate',
     items: [
-      { key: 'showLongDate', label: 'Fecha larga' },
-      { key: 'showWeekday', label: 'Dia de la semana' },
-      { key: 'showIsoWeek', label: 'Semana ISO' },
-      { key: 'showDayOfYear', label: 'Dia del ano' }
+      { key: 'showLongDate', labelKey: 'clock.longDate' },
+      { key: 'showWeekday', labelKey: 'clock.weekday' },
+      { key: 'showIsoWeek', labelKey: 'clock.isoWeek' },
+      { key: 'showDayOfYear', labelKey: 'clock.dayOfYear' }
     ]
   },
   {
     id: 'clima',
-    label: 'Clima',
+    labelKey: 'clock.groupWeather',
     items: [
-      { key: 'showCity', label: 'Ciudad' },
-      { key: 'showCondition', label: 'Condicion' },
-      { key: 'showTemperature', label: 'Temperatura' },
-      { key: 'showFeelsLike', label: 'Sensacion termica' },
-      { key: 'showMinMax', label: 'Minima y maxima' },
-      { key: 'showHumidity', label: 'Humedad' },
-      { key: 'showWind', label: 'Viento' },
-      { key: 'showPressure', label: 'Presion' },
-      { key: 'showUv', label: 'Indice UV' },
-      { key: 'showVisibility', label: 'Visibilidad' },
-      { key: 'showPrecip', label: 'Probabilidad de lluvia' },
-      { key: 'showSun', label: 'Amanecer y anochecer' },
-      { key: 'showMoon', label: 'Fase lunar' },
-      { key: 'showUpdated', label: 'Ultima actualizacion' }
+      { key: 'showCity', labelKey: 'clock.city' },
+      { key: 'showCondition', labelKey: 'clock.condition' },
+      { key: 'showTemperature', labelKey: 'clock.temperature' },
+      { key: 'showFeelsLike', labelKey: 'clock.feelsLikeLong' },
+      { key: 'showMinMax', labelKey: 'clock.minMax' },
+      { key: 'showHumidity', labelKey: 'clock.humidity' },
+      { key: 'showWind', labelKey: 'clock.wind' },
+      { key: 'showPressure', labelKey: 'clock.pressure' },
+      { key: 'showUv', labelKey: 'clock.uvIndex' },
+      { key: 'showVisibility', labelKey: 'clock.visibility' },
+      { key: 'showPrecip', labelKey: 'clock.precipLong' },
+      { key: 'showSun', labelKey: 'clock.sunriseSunset' },
+      { key: 'showMoon', labelKey: 'clock.moonPhase' },
+      { key: 'showUpdated', labelKey: 'clock.lastUpdate' }
     ]
   },
   {
     id: 'prevision',
-    label: 'Prevision',
+    labelKey: 'clock.groupForecast',
     items: [
-      { key: 'showHourly', label: 'Proximas 12 horas' },
-      { key: 'showDaily', label: 'Proximos dias' }
+      { key: 'showHourly', labelKey: 'clock.next12Hours' },
+      { key: 'showDaily', labelKey: 'clock.nextDays' }
     ]
   }
 ];
 
 export const HomeClockPanel = () => {
+  const { t } = useTranslation('home');
   const rootRef = useRef(null);
   const hourStripRef = useRef(null);
   const [now, setNow] = useState(() => new Date());
@@ -245,11 +249,11 @@ export const HomeClockPanel = () => {
           return;
         }
         setWeather(null);
-        setWeatherError((data && data.message) || 'No se pudo obtener el clima.');
+        setWeatherError((data && data.message) || t('clock.weatherFailed'));
         return;
       }
       setWeather(data);
-      setWeatherError(data.stale ? (data.message || 'Sin red. Se muestra el ultimo dato guardado.') : '');
+      setWeatherError(data.stale ? (data.message || t('clock.staleWeather')) : '');
     };
 
     run();
@@ -294,8 +298,8 @@ export const HomeClockPanel = () => {
     : [];
 
   const metaBits = [];
-  if (config.showIsoWeek) metaBits.push(`semana ${isoWeekNumber(now)}`);
-  if (config.showDayOfYear) metaBits.push(`dia ${dayOfYear(now)}/${daysInYear(now)}`);
+  if (config.showIsoWeek) metaBits.push(t('clock.week', { week: isoWeekNumber(now) }));
+  if (config.showDayOfYear) metaBits.push(t('clock.dayOfYearValue', { day: dayOfYear(now), total: daysInYear(now) }));
 
   const showWeatherBlock = !!(weather && weather.location && (
     config.showCity || config.showCondition || config.showTemperature
@@ -304,14 +308,14 @@ export const HomeClockPanel = () => {
 
   const heroStats = [];
   if (current && config.showFeelsLike && roundMetric(current.feelsLike) != null) {
-    heroStats.push(`Sensacion ${roundMetric(current.feelsLike)} ${unit}`);
+    heroStats.push(t('clock.feelsLikeValue', { value: roundMetric(current.feelsLike), unit }));
   }
   if (current && config.showWind && roundMetric(current.windSpeed) != null) {
     const dir = windDirectionLabel(current.windDirection);
-    heroStats.push(`Viento ${roundMetric(current.windSpeed)} ${windUnit}${dir ? ` ${dir}` : ''}`);
+    heroStats.push(`${t('clock.windValue', { value: roundMetric(current.windSpeed), unit: windUnit })}${dir ? ` ${dir}` : ''}`);
   }
   if (current && config.showPrecip && roundMetric(current.precip) != null) {
-    heroStats.push(`Lluvia ${roundMetric(current.precip)}%`);
+    heroStats.push(t('clock.rainValue', { value: roundMetric(current.precip) }));
   }
 
   const chips = [];
@@ -319,7 +323,7 @@ export const HomeClockPanel = () => {
     chips.push(`${roundMetric(today.min)} / ${roundMetric(today.max)} ${unit}`);
   }
   if (current && config.showHumidity && roundMetric(current.humidity) != null) {
-    chips.push(`Humedad ${roundMetric(current.humidity)}%`);
+    chips.push(t('clock.humidityValue', { value: roundMetric(current.humidity) }));
   }
   if (current && config.showPressure && roundMetric(current.pressure) != null) {
     chips.push(`${roundMetric(current.pressure)} hPa`);
@@ -333,7 +337,7 @@ export const HomeClockPanel = () => {
   if (config.showSun && today && (today.sunrise || today.sunset)) {
     const rise = clockFromIso(today.sunrise);
     const set = clockFromIso(today.sunset);
-    if (rise || set) chips.push(`Sol ${rise || '--'} / ${set || '--'}`);
+    if (rise || set) chips.push(`${t('clock.sun')} ${rise || '--'} / ${set || '--'}`);
   }
 
   const needsLocation = wantsWeather(config) && !config.city && !config.useIpLocation;
@@ -367,7 +371,7 @@ export const HomeClockPanel = () => {
   const overlayDayMeta = useMemo(() => {
     if (!overlayDayRow) return [];
     return buildDayDetailLines(overlayDayRow, unit).filter((line) => (
-      line.k === 'Prob. lluvia' || line.k === 'UV max' || line.k === 'Sol'
+      line.k === t('clock.precipChance') || line.k === t('clock.uvMax') || line.k === t('clock.sun')
     ));
   }, [overlayDayRow, unit]);
 
@@ -389,18 +393,18 @@ export const HomeClockPanel = () => {
       const info = weatherCodeInfo(overlayDayRow.code, true);
       const weekday = formatWeekday(dateFromDailyKey(overlayDayRow.date));
       const weekdayLabel = weekday ? weekday.charAt(0).toUpperCase() + weekday.slice(1) : '';
-      const monthText = new Intl.DateTimeFormat('es-ES', {
+      const monthText = new Intl.DateTimeFormat(i18n.getLocale?.() === 'en' ? 'en-US' : 'es-ES', {
         day: 'numeric',
         month: 'long'
       }).format(dateFromDailyKey(overlayDayRow.date));
       return {
-        primary: idx === 0 ? 'Hoy' : weekdayLabel,
+        primary: idx === 0 ? t('clock.today') : weekdayLabel,
         secondary: monthText,
         condition: info.label
       };
     }
     return null;
-  }, [overlayDetailKey, weather, condition, overlayDayRow, days]);
+  }, [overlayDetailKey, weather, condition, overlayDayRow, days, t]);
 
   const closeDetailSheet = useCallback(() => {
     setOverlayDetailKey(null);
@@ -470,7 +474,7 @@ export const HomeClockPanel = () => {
           <button
             type="button"
             className={`home-clock-gear home-clock-card-gear no-drag${settingsOpen ? ' is-open' : ''}`}
-            title="Ajustes del reloj"
+            title={t('clock.settings')}
             aria-expanded={settingsOpen}
             onClick={(event) => {
               event.stopPropagation();
@@ -484,7 +488,7 @@ export const HomeClockPanel = () => {
             className={`home-clock-card-hero${canExpandHero ? ' home-clock-card-hero--interactive no-drag' : ''}`}
             role={canExpandHero ? 'button' : undefined}
             tabIndex={canExpandHero ? 0 : undefined}
-            title={canExpandHero ? 'Pulsa para ver mas detalle' : undefined}
+            title={canExpandHero ? t('clock.moreDetail') : undefined}
             onClick={canExpandHero ? openNowDetail : undefined}
             onKeyDown={canExpandHero ? handleHeroKey : undefined}
           >
@@ -560,7 +564,7 @@ export const HomeClockPanel = () => {
           </div>
 
           {config.showDaily && days.length > 0 && (
-            <div className="home-clock-card-forecast-band" aria-label="Proximos dias">
+            <div className="home-clock-card-forecast-band" aria-label={t('clock.upcomingDays')}>
               <div
                 className="home-clock-forecast home-clock-forecast--in-card"
                 style={{ '--day-count': days.length }}
@@ -573,7 +577,7 @@ export const HomeClockPanel = () => {
                       key={row.date}
                       type="button"
                       className={`home-clock-slot home-clock-slot--btn home-clock-slot--in-card no-drag${daySelected ? ' is-selected' : ''}`}
-                      title={`${info.label}. Pulsa para ver las horas`}
+                      title={t('clock.dayHoursHint', { label: info.label })}
                       onClick={(event) => openDayDetail(event, row.date)}
                     >
                       <span className="home-clock-slot-label">{weekdayShortFromDate(row.date)}</span>
@@ -600,7 +604,7 @@ export const HomeClockPanel = () => {
               <button
                 type="button"
                 className="home-clock-detail-sheet__scrim"
-                aria-label="Cerrar detalle"
+                aria-label={t('clock.closeDetail')}
                 onClick={closeDetailSheet}
               />
               <div className="home-clock-detail-sheet__panel">
@@ -632,7 +636,7 @@ export const HomeClockPanel = () => {
                   <button
                     type="button"
                     className="home-clock-detail-sheet__close"
-                    aria-label="Cerrar"
+                    aria-label={t('titleBar.close')}
                     onClick={closeDetailSheet}
                   >
                     <i className="pi pi-times" />
@@ -642,7 +646,7 @@ export const HomeClockPanel = () => {
                   <div
                     className="home-clock-hour-strip"
                     ref={hourStripRef}
-                    aria-label="Horas del dia"
+                    aria-label={t('clock.hoursOfDay')}
                   >
                     {overlayDayHours.map((row) => {
                       const isDay = row.isDay !== 0;
@@ -713,7 +717,7 @@ export const HomeClockPanel = () => {
 
       {config.showHourly && hours.length > 0 && (
         <>
-          <div className="home-clock-section-label">Proximas horas</div>
+          <div className="home-clock-section-label">{t('clock.upcomingHours')}</div>
           <div className="home-clock-forecast">
             {hours.map((row) => {
               const isDay = row.isDay !== 0;
@@ -739,8 +743,8 @@ export const HomeClockPanel = () => {
         </div>
       )}
 
-      {loading && !weather && <div className="home-clock-hint">Cargando clima...</div>}
-      {needsLocation && <div className="home-clock-hint">Escribe una ciudad en el engranaje para ver el clima.</div>}
+      {loading && !weather && <div className="home-clock-hint">{t('clock.loadingWeather')}</div>}
+      {needsLocation && <div className="home-clock-hint">{t('clock.enterCity')}</div>}
       {weatherError && <div className="home-clock-error">{weatherError}</div>}
       {config.showUpdated && weather && weather.fetchedAt && (
         <div className="home-clock-meta">{formatUpdatedAgo(weather.fetchedAt, now)}</div>
@@ -749,7 +753,7 @@ export const HomeClockPanel = () => {
       {settingsOpen && (
         <div className="home-clock-settings no-drag">
           <div className="home-clock-field">
-            <span>Ciudad</span>
+            <span>{t('clock.city')}</span>
             <input
               type="text"
               value={cityDraft}
@@ -764,10 +768,10 @@ export const HomeClockPanel = () => {
               checked={!!config.useIpLocation}
               onChange={(event) => updateConfig({ useIpLocation: event.target.checked })}
             />
-            Si la ciudad esta vacia, usar ubicacion por IP
+            {t('clock.useIpIfEmpty')}
           </label>
           <div className="home-clock-field">
-            <span>Otras zonas (separadas por coma)</span>
+            <span>{t('clock.otherZones')}</span>
             <input
               type="text"
               value={zonesDraft}
@@ -781,21 +785,21 @@ export const HomeClockPanel = () => {
             />
           </div>
           <div className="home-clock-field">
-            <span>Temperatura</span>
+            <span>{t('clock.temperature')}</span>
             <select value={config.tempUnit} onChange={(event) => updateConfig({ tempUnit: event.target.value })}>
-              <option value="c">Celsius</option>
-              <option value="f">Fahrenheit</option>
+              <option value="c">{t('clock.celsius')}</option>
+              <option value="f">{t('clock.fahrenheit')}</option>
             </select>
           </div>
           <div className="home-clock-field">
-            <span>Viento</span>
+            <span>{t('clock.wind')}</span>
             <select value={config.windUnit} onChange={(event) => updateConfig({ windUnit: event.target.value })}>
               <option value="kmh">km/h</option>
               <option value="ms">m/s</option>
             </select>
           </div>
           <div className="home-clock-field">
-            <span>Refresco del clima</span>
+            <span>{t('clock.refresh')}</span>
             <select
               value={String(config.refreshMinutes)}
               onChange={(event) => updateConfig({ refreshMinutes: Number(event.target.value) })}
@@ -807,7 +811,7 @@ export const HomeClockPanel = () => {
           </div>
           {config.showDaily && (
             <div className="home-clock-field">
-              <span>Dias de prevision</span>
+              <span>{t('clock.forecastDays')}</span>
               <select
                 value={String(config.dailyDays)}
                 onChange={(event) => updateConfig({ dailyDays: Number(event.target.value) })}
@@ -820,7 +824,7 @@ export const HomeClockPanel = () => {
           )}
           {TOGGLE_GROUPS.map((group) => (
             <div key={group.id} className="home-clock-settings-group">
-              <div className="home-clock-section-label">{group.label}</div>
+              <div className="home-clock-section-label">{t(group.labelKey)}</div>
               {group.items.map((item) => (
                 <label key={item.key}>
                   <input
@@ -828,7 +832,7 @@ export const HomeClockPanel = () => {
                     checked={!!config[item.key]}
                     onChange={(event) => updateConfig({ [item.key]: event.target.checked })}
                   />
-                  {item.label}
+                  {t(item.labelKey)}
                 </label>
               ))}
             </div>

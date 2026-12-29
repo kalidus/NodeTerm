@@ -4,17 +4,19 @@ import Icon from '../../../ui/Icon';
 import { ToolChips, ToolDetails } from '../../kit';
 import { badgeVariant } from '../web/webUtils';
 import { ISSUE_TONE, protocolMeta, TRUST_META } from './sslMeta';
+import { useTranslation } from '../../../../i18n/hooks/useTranslation';
 
 /** Diagnóstico de confianza, protocolos y ciphers soportados. */
 const SslDiagnostics = ({ result, trustMeta }) => {
+  const { t } = useTranslation('tools');
   const issues = result.trust?.issues || [];
   const negotiatedCipher = result.protocols?.cipher || '';
-  const meta = trustMeta || TRUST_META.unknown;
+  const meta = trustMeta || { ...TRUST_META.unknown, badge: t('ssl.trust.unknown') };
 
   return (
     <div className="nt-web-stack">
       <div className="nt-web-item__head">
-        <h6 className="nt-web-subhead" style={{ margin: 0, flex: 1 }}>Diagnóstico</h6>
+        <h6 className="nt-web-subhead" style={{ margin: 0, flex: 1 }}>{t('ssl.diagnostics')}</h6>
         <Badge variant={badgeVariant(meta.tone)}>{meta.badge}</Badge>
       </div>
 
@@ -31,12 +33,12 @@ const SslDiagnostics = ({ result, trustMeta }) => {
           })}
         </div>
       ) : (
-        <span className="nt-web-muted">Sin incidencias de confianza.</span>
+        <span className="nt-web-muted">{t('ssl.noTrustIssues')}</span>
       )}
 
       {result.supportedProtocols?.length > 0 ? (
         <div>
-          <div className="nt-web-sub-label">Protocolos soportados</div>
+          <div className="nt-web-sub-label">{t('ssl.supportedProtocols')}</div>
           <ToolChips
             items={result.supportedProtocols.map((proto) => {
               const pm = protocolMeta(proto.name);
@@ -57,7 +59,7 @@ const SslDiagnostics = ({ result, trustMeta }) => {
 
       {result.ciphers?.length > 0 ? (
         <div>
-          <div className="nt-web-sub-label">Ciphers soportados</div>
+          <div className="nt-web-sub-label">{t('ssl.supportedCiphers')}</div>
           <div className="nt-web-list">
             {result.ciphers.map((cipher, idx) => {
               const isUsed = negotiatedCipher
@@ -66,7 +68,7 @@ const SslDiagnostics = ({ result, trustMeta }) => {
                 <div key={idx} className={`nt-web-item ${isUsed ? 'nt-web-tone--success' : ''}`}>
                   <div className="nt-web-item__head">
                     <span className="nt-web-item__title nt-web-item__title--mono">{cipher.name}</span>
-                    {isUsed ? <Badge variant="success">EN USO</Badge> : null}
+                    {isUsed ? <Badge variant="success">{t('ssl.inUse')}</Badge> : null}
                   </div>
                   <div className="nt-web-item__text">
                     {(cipher.protocols || []).join(', ') || cipher.version || ''}
@@ -83,9 +85,10 @@ const SslDiagnostics = ({ result, trustMeta }) => {
 
 /** Todos los protocolos probados (soportado / obsoleto / no soportado / no disponible). */
 export const SslTestedProtocols = ({ protocols }) => {
+  const { t } = useTranslation('tools');
   if (!protocols || protocols.length === 0) return null;
   return (
-    <ToolDetails summary={`Todos los protocolos probados (${protocols.length})`}>
+    <ToolDetails summary={t('ssl.allTested', { count: protocols.length })}>
       <div className="nt-web-grid">
         {protocols.map((proto, idx) => {
           let tone = 'danger';

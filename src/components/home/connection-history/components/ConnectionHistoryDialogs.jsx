@@ -1,6 +1,7 @@
 import React from 'react';
 import ReactDOM from 'react-dom';
 import favoriteGroupsStore from '../../../../utils/favoriteGroupsStore';
+import { useTranslation } from '../../../../i18n/hooks/useTranslation';
 
 export const ConnectionHistoryDialogs = ({
 	handleDeleteGroup,
@@ -46,6 +47,7 @@ export const ConnectionHistoryDialogs = ({
 	toggleEditGroup,
 	handleSaveEditGroups
 }) => {
+	const { t } = useTranslation('home');
 	return (
 		<>
 			{/* Filter Configuration Dialog */}
@@ -53,14 +55,14 @@ export const ConnectionHistoryDialogs = ({
 				<div className="create-group-overlay app-dialog-portal-mask" onClick={() => setShowFilterConfig(false)}>
 					<div className="app-dialog create-group-dialog filter-config-dialog" onClick={(e) => e.stopPropagation()}>
 						<div className="dialog-header">
-							<h3><i className="pi pi-cog" /> Configurar Filtros</h3>
+							<h3><i className="pi pi-cog" /> {t('dialogs.configureFilters')}</h3>
 							<button className="dialog-close" onClick={() => setShowFilterConfig(false)}>
 								<i className="pi pi-times" />
 							</button>
 						</div>
 						<div className="dialog-body">
 							<p style={{ color: 'rgba(255,255,255,0.6)', margin: '0 0 16px', fontSize: '0.85rem' }}>
-								Activa o desactiva los filtros que deseas ver en la barra:
+								{t('dialogs.configureFiltersHint')}
 							</p>
 							<div className="filter-config-list">
 								{allFilters.map(filter => (
@@ -75,8 +77,8 @@ export const ConnectionHistoryDialogs = ({
 											)}
 											<i className={`pi ${filter.icon}`} style={{ color: filter.color }} />
 											<span className="filter-config-label">{filter.label}</span>
-											{filter.isProtocol && <span className="filter-config-type">Protocolo</span>}
-											{filter.isGroup && <span className="filter-config-type">Grupo</span>}
+											{filter.isProtocol && <span className="filter-config-type">{t('dialogs.protocol')}</span>}
+											{filter.isGroup && <span className="filter-config-type">{t('dialogs.group')}</span>}
 										</div>
 										<button
 											type="button"
@@ -88,7 +90,7 @@ export const ConnectionHistoryDialogs = ({
 												}
 											}}
 											disabled={filter.id === 'all'}
-											title={filter.id === 'all' ? 'Este filtro siempre está visible' : (filter.visible ? 'Ocultar' : 'Mostrar')}
+											title={filter.id === 'all' ? t('dialogs.alwaysVisible') : (filter.visible ? t('dialogs.hide') : t('dialogs.show'))}
 										>
 											<i className={filter.visible ? 'pi pi-eye' : 'pi pi-eye-slash'} />
 										</button>
@@ -98,7 +100,7 @@ export const ConnectionHistoryDialogs = ({
 						</div>
 						<div className="dialog-footer">
 							<button className="btn-create" onClick={() => setShowFilterConfig(false)}>
-								<i className="pi pi-check" /> Listo
+								<i className="pi pi-check" /> {t('dialogs.done')}
 							</button>
 							<button
 								className="btn-cancel"
@@ -107,7 +109,7 @@ export const ConnectionHistoryDialogs = ({
 									setAllFilters(favoriteGroupsStore.getAllFilters());
 								}}
 							>
-								<i className="pi pi-refresh" /> Restaurar
+								<i className="pi pi-refresh" /> {t('dialogs.restore')}
 							</button>
 						</div>
 					</div>
@@ -120,25 +122,25 @@ export const ConnectionHistoryDialogs = ({
 				<div className="create-group-overlay app-dialog-portal-mask" onClick={() => setShowCreateGroupDialog(false)}>
 					<div className="app-dialog create-group-dialog" onClick={(e) => e.stopPropagation()}>
 						<div className="dialog-header">
-							<h3>Crear Grupo</h3>
+							<h3>{t('dialogs.createGroup')}</h3>
 							<button className="dialog-close" onClick={() => setShowCreateGroupDialog(false)}>
 								<i className="pi pi-times" />
 							</button>
 						</div>
 						<div className="dialog-body">
 							<div className="form-field">
-								<label>Nombre del grupo</label>
+								<label>{t('dialogs.groupName')}</label>
 								<input
 									type="text"
 									value={newGroupName}
 									onChange={(e) => setNewGroupName(e.target.value)}
-									placeholder={"Ej: Producción, Desarrollo..."}
+									placeholder={t('dialogs.groupNamePlaceholder')}
 									autoFocus
 									onKeyDown={(e) => e.key === 'Enter' && handleCreateGroup()}
 								/>
 							</div>
 							<div className="form-field">
-								<label>Color</label>
+								<label>{t('dialogs.color')}</label>
 								<div className="color-picker">
 									{['#4fc3f7', '#ff6b35', '#81c784', '#FFB300', '#E91E63', '#9C27B0', '#00BCD4', '#FF5722'].map(c => (
 										<button
@@ -154,10 +156,10 @@ export const ConnectionHistoryDialogs = ({
 						</div>
 						<div className="dialog-footer">
 							<button className="btn-create" onClick={handleCreateGroup} disabled={!newGroupName.trim()}>
-								<i className="pi pi-check" /> Crear
+								<i className="pi pi-check" /> {t('dialogs.create')}
 							</button>
 							<button className="btn-cancel" onClick={() => setShowCreateGroupDialog(false)}>
-								Cancelar
+								{t('dialogs.cancel')}
 							</button>
 						</div>
 					</div>
@@ -170,7 +172,7 @@ export const ConnectionHistoryDialogs = ({
 				<div className="create-group-overlay app-dialog-portal-mask" onClick={() => setEditingGroup(null)}>
 					<div className="app-dialog create-group-dialog small" onClick={(e) => e.stopPropagation()}>
 						<div className="dialog-header">
-							<h3>Opciones de "{editingGroup.name}"</h3>
+							<h3>{t('dialogs.groupOptions', { name: editingGroup.name })}</h3>
 							<button className="dialog-close" onClick={() => setEditingGroup(null)}>
 								<i className="pi pi-times" />
 							</button>
@@ -183,7 +185,7 @@ export const ConnectionHistoryDialogs = ({
 									setEditingGroup(null);
 								}}
 							>
-								<i className="pi pi-trash" /> Eliminar grupo
+								<i className="pi pi-trash" /> {t('dialogs.deleteGroup')}
 							</button>
 						</div>
 					</div>
@@ -196,14 +198,14 @@ export const ConnectionHistoryDialogs = ({
 				<div className="create-group-overlay app-dialog-portal-mask" onClick={() => setShowGroupSelector(false)}>
 					<div className="app-dialog create-group-dialog" onClick={(e) => e.stopPropagation()}>
 						<div className="dialog-header">
-							<h3>{isFavorite(connectionToFavorite) ? 'Editar favorito' : 'Agregar a favoritos'}</h3>
+							<h3>{isFavorite(connectionToFavorite) ? t('dialogs.editFavorite') : t('dialogs.addFavorite')}</h3>
 							<button className="dialog-close" onClick={() => setShowGroupSelector(false)}>
 								<i className="pi pi-times" />
 							</button>
 						</div>
 						<div className="dialog-body">
 							<p style={{ color: 'rgba(255,255,255,0.7)', margin: '0 0 16px', fontSize: '0.9rem' }}>
-								Selecciona los grupos para <strong style={{ color: '#fff' }}>{connectionToFavorite.name}</strong>:
+								{t('dialogs.selectGroupsFor')} <strong style={{ color: '#fff' }}>{connectionToFavorite.name}</strong>:
 							</p>
 							<div className="groups-selector">
 								{customGroups.map(group => (
@@ -224,16 +226,16 @@ export const ConnectionHistoryDialogs = ({
 							</div>
 							{!customGroups.length && (
 								<p style={{ color: 'rgba(255,255,255,0.5)', margin: '8px 0', fontSize: '0.8rem', fontStyle: 'italic' }}>
-									No hay grupos personalizados.
+									{t('dialogs.noCustomGroups')}
 								</p>
 							)}
 						</div>
 						<div className="dialog-footer">
 							<button className="btn-create" onClick={handleConfirmAddFavorite}>
 								{isFavorite(connectionToFavorite) ? (
-									<><i className="pi pi-save" /> Guardar</>
+									<><i className="pi pi-save" /> {t('dialogs.save')}</>
 								) : (
-									<><i className="pi pi-star-fill" /> Agregar</>
+									<><i className="pi pi-star-fill" /> {t('dialogs.add')}</>
 								)}
 							</button>
 							{isFavorite(connectionToFavorite) ? (
@@ -243,7 +245,7 @@ export const ConnectionHistoryDialogs = ({
 									onClick={handleRemoveFavoriteFromDialog}
 								>
 									<i className="pi pi-trash" style={{ marginRight: 6 }} />
-									Quitar fav
+									{t('dialogs.removeFav')}
 								</button>
 							) : (
 								<button
@@ -255,7 +257,7 @@ export const ConnectionHistoryDialogs = ({
 										setConnectionToFavorite(null);
 									}}
 								>
-									Sin grupos
+									{t('dialogs.noGroups')}
 								</button>
 							)}
 						</div>
@@ -269,14 +271,14 @@ export const ConnectionHistoryDialogs = ({
 				<div className="create-group-overlay app-dialog-portal-mask" onClick={() => setShowEditFavGroups(false)}>
 					<div className="app-dialog create-group-dialog" onClick={(e) => e.stopPropagation()}>
 						<div className="dialog-header">
-							<h3><i className="pi pi-folder" /> Grupos de Favoritos</h3>
+							<h3><i className="pi pi-folder" /> {t('dialogs.favoriteGroups')}</h3>
 							<button className="dialog-close" onClick={() => setShowEditFavGroups(false)}>
 								<i className="pi pi-times" />
 							</button>
 						</div>
 						<div className="dialog-body">
 							<p style={{ color: 'rgba(255,255,255,0.7)', margin: '0 0 16px', fontSize: '0.9rem' }}>
-								Asignar <strong style={{ color: '#fff' }}>{editingFavorite.name}</strong> a grupos:
+								{t('dialogs.assignToGroups')} <strong style={{ color: '#fff' }}>{editingFavorite.name}</strong> {t('dialogs.assignToGroupsSuffix')}
 							</p>
 							<div className="groups-selector">
 								{customGroups.length > 0 ? (
@@ -298,16 +300,16 @@ export const ConnectionHistoryDialogs = ({
 								) : (
 									<div style={{ textAlign: 'center', padding: '20px', color: 'rgba(255,255,255,0.4)', fontSize: '0.9rem' }}>
 										<i className="pi pi-info-circle" style={{ display: 'block', fontSize: '1.5rem', marginBottom: '8px' }} />
-										No hay grupos personalizados creados.
+										{t('dialogs.noCustomGroupsCreated')}
 									</div>
 								)}
 							</div>
 						</div>
 						<div className="dialog-footer">
 							<button className="btn-create" onClick={handleSaveEditGroups}>
-								<i className="pi pi-save" /> Guardar Cambios
+								<i className="pi pi-save" /> {t('dialogs.saveChanges')}
 							</button>
-							<button className="btn-cancel" onClick={() => setShowEditFavGroups(false)}>Cancelar</button>
+							<button className="btn-cancel" onClick={() => setShowEditFavGroups(false)}>{t('dialogs.cancel')}</button>
 						</div>
 					</div>
 				</div>,

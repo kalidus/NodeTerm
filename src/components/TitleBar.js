@@ -10,7 +10,7 @@ import TitleBarUpdateButton from './TitleBarUpdateButton';
 import TitleBarSearch from './TitleBarSearch';
 import VaultSelector from './vault/VaultSelector';
 import {
-  UI_LAYOUT_OPTIONS,
+  getLocalizedUiLayoutOptions,
   getCurrentUILayoutId,
   setUILayout,
 } from '../utils/appearanceLayout';
@@ -201,6 +201,7 @@ const TitleBar = ({
 }) => {
   // Hook de internacionalización
   const { t } = useTranslation('common');
+  const { t: tHome } = useTranslation('home');
 
   const [isMaximized, setIsMaximized] = useState(false);
   const layoutBtnRef = useRef(null);
@@ -532,8 +533,8 @@ const TitleBar = ({
       } else {
         window.toast?.current?.show?.({
           severity: 'info',
-          summary: 'Sin cambios',
-          detail: 'No se han detectado cambios en el archivo vinculado.',
+          summary: tHome('titleBar.noChanges'),
+          detail: tHome('titleBar.noChangesDetail'),
           life: 2600
         });
       }
@@ -753,7 +754,7 @@ const TitleBar = ({
         <div className="title-bar-action-group">
           <div ref={layoutBtnRef} style={{ display: 'inline-flex' }}>
             <TitleBarIconButton
-              title="Personalizar diseño (Layout)"
+              title={tHome('titleBar.customizeLayout')}
               active={layoutPopoverOpen}
               onClick={(e) => {
                 e.preventDefault();
@@ -769,7 +770,7 @@ const TitleBar = ({
           </div>
 
           <TitleBarIconButton
-            title={sidebarCollapsed ? 'Expandir barra lateral' : 'Replegar barra lateral (IconRail)'}
+            title={sidebarCollapsed ? tHome('titleBar.expandSidebar') : tHome('titleBar.collapseSidebar')}
             active={sidebarCollapsed}
             onClick={() => {
               if (!sidebarVisible) {
@@ -783,7 +784,7 @@ const TitleBar = ({
           </TitleBarIconButton>
 
           <TitleBarIconButton
-            title={tabBarCollapsed ? 'Mostrar barra de pestañas' : 'Ocultar barra de pestañas'}
+            title={tabBarCollapsed ? tHome('titleBar.showTabBar') : tHome('titleBar.hideTabBar')}
             active={tabBarCollapsed}
             onClick={() => {
               window.dispatchEvent(new CustomEvent('toggle-tabbar'));
@@ -793,7 +794,7 @@ const TitleBar = ({
           </TitleBarIconButton>
 
           <TitleBarIconButton
-            title={!sidebarVisible ? 'Mostrar barra lateral principal' : 'Ocultar barra lateral principal'}
+            title={!sidebarVisible ? tHome('titleBar.showSidebar') : tHome('titleBar.hideSidebar')}
             active={!sidebarVisible}
             onClick={() => {
               window.dispatchEvent(new CustomEvent('toggle-sidebar'));
@@ -803,7 +804,7 @@ const TitleBar = ({
           </TitleBarIconButton>
 
           <TitleBarIconButton
-            title="Buscar conexiones y comandos (Ctrl+P)"
+            title={tHome('titleBar.search')}
             onClick={() => {
               window.dispatchEvent(new CustomEvent('open-command-palette'));
             }}
@@ -840,7 +841,7 @@ const TitleBar = ({
                         setLayoutPopoverTab('views');
                       }}
                     >
-                      Vistas
+                      {tHome('titleBar.views')}
                     </button>
                     <button
                       type="button"
@@ -853,7 +854,7 @@ const TitleBar = ({
                         setLayoutPopoverTab('layout');
                       }}
                     >
-                      Estilos
+                      {tHome('titleBar.styles')}
                     </button>
                     <button
                       type="button"
@@ -866,7 +867,7 @@ const TitleBar = ({
                         setLayoutPopoverTab('presets');
                       }}
                     >
-                      Presets
+                      {tHome('titleBar.presets')}
                     </button>
                   </div>
                   {isPresetsTab ? (
@@ -882,7 +883,7 @@ const TitleBar = ({
                     </div>
                   ) : isLayoutTab ? (
                     <div className="title-bar-layout-popover-list" role="none">
-                      {UI_LAYOUT_OPTIONS.map((opt) => (
+                      {getLocalizedUiLayoutOptions().map((opt) => (
                         <UiLayoutStyleOption
                           key={opt.id}
                           option={opt}
@@ -893,10 +894,10 @@ const TitleBar = ({
                     </div>
                   ) : (
                     <div className="title-bar-views-menu" role="none">
-                      <div className="title-bar-views-section-label">Visibilidad</div>
+                      <div className="title-bar-views-section-label">{tHome('titleBar.visibility')}</div>
                       <LayoutViewRow
                         icon={<IconSidebarLeft />}
-                        label="Barra lateral principal"
+                        label={tHome('titleBar.mainSidebar')}
                         shortcut="Ctrl+B"
                         visible={sidebarVisible}
                         onClick={() => {
@@ -905,7 +906,7 @@ const TitleBar = ({
                       />
                       <LayoutViewRow
                         icon={<IconSidebarRight />}
-                        label="Barra lateral solo iconos"
+                        label={tHome('titleBar.iconOnlySidebar')}
                         visible={sidebarVisible && sidebarCollapsed}
                         onClick={() => {
                           if (!sidebarVisible) {
@@ -917,7 +918,7 @@ const TitleBar = ({
                       />
                       <LayoutViewRow
                         icon={<IconPanel />}
-                        label="Barra de pestañas"
+                        label={tHome('titleBar.tabBar')}
                         visible={!tabBarCollapsed}
                         onClick={() => {
                           window.dispatchEvent(new CustomEvent('toggle-tabbar'));
@@ -925,7 +926,7 @@ const TitleBar = ({
                       />
                       <LayoutViewRow
                         icon={<IconFrameHeader />}
-                        label="Cabecera de marco de terminal"
+                        label={tHome('titleBar.terminalFrameHeader')}
                         visible={!mainFrameHeaderCollapsed}
                         onClick={() => {
                           window.dispatchEvent(new CustomEvent('toggle-main-frame-header'));
@@ -933,13 +934,13 @@ const TitleBar = ({
                       />
                       <LayoutViewRow
                         icon={<IconStatusBar />}
-                        label="Barra de estado"
+                        label={tHome('titleBar.statusBar')}
                         visible={statusBarVisible}
                         onClick={handleToggleStatusBar}
                       />
                       <LayoutViewRow
                         icon={<IconTitleBar />}
-                        label="Barra de título"
+                        label={tHome('titleBar.titleBar')}
                         visible
                         onClick={() => {
                           if (typeof onToggleTitleBar === 'function') {
@@ -952,7 +953,7 @@ const TitleBar = ({
                       />
                       <LayoutViewRow
                         icon={<IconMinimal />}
-                        label="Modo minimalista"
+                        label={tHome('titleBar.minimalMode')}
                         shortcut="Ctrl+Shift+M"
                         visible={isMinimalMode}
                         onClick={() => {
@@ -972,7 +973,7 @@ const TitleBar = ({
 
         <div className="title-bar-action-group">
           <TitleBarIconButton
-            title="Tema y diseño de pestañas"
+            title={tHome('titleBar.themeAndTabs')}
             onClick={(event) => {
               event.preventDefault();
               event.stopPropagation();
@@ -991,13 +992,13 @@ const TitleBar = ({
         <div className="title-bar-action-sep" aria-hidden="true" />
 
         <div className="title-bar-action-group">
-          <TitleBarIconButton title="Minimizar" onClick={handleMinimize}>
+          <TitleBarIconButton title={tHome('titleBar.minimize')} onClick={handleMinimize}>
             <svg width="12" height="12" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true">
               <rect x="3" y="6.5" width="8" height="1.7" rx="0.85" />
             </svg>
           </TitleBarIconButton>
           <TitleBarIconButton
-            title={isMaximized ? 'Restaurar' : 'Maximizar'}
+            title={isMaximized ? tHome('titleBar.restore') : tHome('titleBar.maximize')}
             onClick={handleMaximizeRestore}
           >
             {isMaximized ? (
@@ -1010,7 +1011,7 @@ const TitleBar = ({
               </svg>
             )}
           </TitleBarIconButton>
-          <TitleBarIconButton title="Cerrar" danger onClick={handleClose}>
+          <TitleBarIconButton title={tHome('titleBar.close')} danger onClick={handleClose}>
             <svg width="12" height="12" viewBox="0 0 14 14" aria-hidden="true">
               <line x1="4" y1="4" x2="10" y2="10" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
               <line x1="10" y1="4" x2="4" y2="10" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />

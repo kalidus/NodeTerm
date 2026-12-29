@@ -7,14 +7,14 @@ import '../styles/components/ai-webview-tabs.css';
 
 const INITIAL_STATUS = {
   phase: 'init',
-  message: 'Preparando OpenClaw...',
+  message: '',
   isRunning: false
 };
 
 const TOKEN_FETCH_MS = 12_000;
 
 const OpenClawTab = () => {
-  const { t } = useTranslation('common');
+  const { t } = useTranslation('settings');
 
   const [status, setStatus] = useState(INITIAL_STATUS);
   const [error, setError] = useState(null);
@@ -43,11 +43,11 @@ const OpenClawTab = () => {
 
   const invokeOpenClaw = useCallback(async (method) => {
     if (!window.electron?.ipcRenderer) {
-      throw new Error('IPC no disponible.');
+      throw new Error(t('aiWebUi.ipcUnavailable'));
     }
     const response = await window.electron.ipcRenderer.invoke(`openclaw:${method}`);
     if (!response || response.success === false) {
-      throw new Error(response?.error || 'No se pudo comunicar con OpenClaw.');
+      throw new Error(response?.error || t('aiWebUi.communicateFailed', { name: 'OpenClaw' }));
     }
     return response;
   }, []);
@@ -60,7 +60,7 @@ const OpenClawTab = () => {
     setStatus((prev) => ({
       ...prev,
       phase: 'starting',
-      message: 'Iniciando contenedor de OpenClaw...'
+      message: t('aiWebUi.startingContainer', { name: 'OpenClaw' })
     }));
     try {
       const response = await invokeOpenClaw('start');
@@ -79,7 +79,7 @@ const OpenClawTab = () => {
     } catch (err) {
       if (!mountedRef.current) return;
       setTokenBootstrap({ loading: false, token: '', error: null, timedOut: false });
-      setError(err.message || 'No se pudo iniciar OpenClaw.');
+      setError(err.message || t('aiWebUi.startFailed', { name: 'OpenClaw' }));
     }
   }, [invokeOpenClaw]);
 
@@ -96,14 +96,14 @@ const OpenClawTab = () => {
             console.log('[OpenClaw] Servicio desactivado en configuración');
             setStatus({
               phase: 'disabled',
-              message: 'OpenClaw está desactivado. Actívalo en Configuración → Clientes de IA',
+              message: t('aiWebUi.disabledMessage', { name: 'OpenClaw' }),
               isRunning: false
             });
           }
         } else {
           setStatus({
             phase: 'disabled',
-            message: 'OpenClaw está desactivado. Actívalo en Configuración → Clientes de IA',
+            message: t('aiWebUi.disabledMessage', { name: 'OpenClaw' }),
             isRunning: false
           });
         }
@@ -111,7 +111,7 @@ const OpenClawTab = () => {
         console.error('[OpenClaw] Error:', e);
         setStatus({
           phase: 'error',
-          message: 'Error al verificar configuración',
+          message: t('aiWebUi.configCheckErrorShort'),
           isRunning: false
         });
       }
@@ -129,7 +129,7 @@ const OpenClawTab = () => {
       if (cancelled) return;
       setTokenBootstrap((prev) => {
         if (!prev.loading || prev.token) return prev;
-        return { loading: false, token: '', error: 'Tiempo de espera al obtener el token', timedOut: true };
+        return { loading: false, token: '', error: t('aiWebUi.openclaw.tokenTimeout'), timedOut: true };
       });
     }, TOKEN_FETCH_MS);
 
@@ -144,7 +144,7 @@ const OpenClawTab = () => {
           setTokenBootstrap({
             loading: false,
             token: '',
-            error: res?.error || 'No se obtuvo el token',
+            error: res?.error || t('aiWebUi.openclaw.tokenMissing'),
             timedOut: false
           });
         }
@@ -154,7 +154,7 @@ const OpenClawTab = () => {
         setTokenBootstrap({
           loading: false,
           token: '',
-          error: e.message || 'Error obteniendo token',
+          error: e.message || t('aiWebUi.openclaw.tokenError'),
           timedOut: false
         });
       }
@@ -181,15 +181,15 @@ const OpenClawTab = () => {
       await navigator.clipboard.writeText(tokenBootstrap.token);
       toast.current?.show({
         severity: 'success',
-        summary: 'Copiado',
-        detail: 'Pégalo en Ajustes del Control UI si hiciera falta.',
+        summary: t('aiWebUi.openclaw.copied'),
+        detail: t('aiWebUi.openclaw.copiedDetail'),
         life: 2500
       });
     } catch {
       toast.current?.show({
         severity: 'warn',
-        summary: 'Portapapeles',
-        detail: 'Selecciona el token en los logs o en openclaw-data y cópialo a mano.',
+        summary: t('aiWebUi.openclaw.clipboard'),
+        detail: t('aiWebUi.openclaw.clipboardDetail'),
         life: 3500
       });
     }
@@ -214,7 +214,7 @@ const OpenClawTab = () => {
       if (e.errorCode === -3) return;
       console.error('[OpenClaw:WebView] Fail load:', e);
       setWebviewState('error');
-      setWebviewError(`${e.errorDescription || 'Error desconocido'} (${e.errorCode})`);
+      setWebviewError(`${e.errorDescription || t('aiWebUi.unknownError')} (${e.errorCode})`);
     };
 
     const safetyTimeout = setTimeout(() => {
@@ -243,11 +243,11 @@ const OpenClawTab = () => {
   const renderStatusCard = () => (
     <div className="agentzero-status-card">
       <ProgressSpinner style={{ width: '40px', height: '40px' }} />
-      <h3>Preparando OpenClaw…</h3>
-      <p>{status.message || 'Inicializando servicios de Docker'}</p>
+      <h3>{t('aiWebUi.preparingNamed', { name: 'OpenClaw' })}</h3>
+      <p>{status.message || t('aiWebUi.initializingDocker')}</p>
       <div className="agentzero-meta">
         <div>
-          <span>Imagen</span>
+          <span>{t('aiWebUi.image')}</span>
           <span>{status.imageName || 'ghcr.io/openclaw/openclaw:latest'}</span>
         </div>
       </div>
@@ -257,17 +257,17 @@ const OpenClawTab = () => {
   const renderTokenBootstrapCard = () => (
     <div className="agentzero-status-card">
       <ProgressSpinner style={{ width: '40px', height: '40px' }} />
-      <h3>Conectando al Control UI…</h3>
-      <p>Obteniendo credenciales para iniciar sesión automáticamente (se guardan en esta pestaña).</p>
+      <h3>{t('aiWebUi.openclaw.connecting')}</h3>
+      <p>{t('aiWebUi.openclaw.connectingDetail')}</p>
     </div>
   );
 
   const renderError = () => (
     <div className="agentzero-error-card">
-      <h3>Problema al iniciar OpenClaw</h3>
+      <h3>{t('aiWebUi.startProblem', { name: 'OpenClaw' })}</h3>
       <p>{error}</p>
       <Button
-        label="Reintentar"
+        label={t('aiWebUi.retry')}
         icon="pi pi-sync"
         severity="warning"
         onClick={startService}
@@ -278,10 +278,10 @@ const OpenClawTab = () => {
   const renderDisabled = () => (
     <div className="agentzero-disabled-card">
       <i className="pi pi-power-off" style={{ fontSize: '4rem', color: '#9E9E9E', marginBottom: '1.5rem' }} />
-      <h3>OpenClaw Desactivado</h3>
-      <p>Este servicio está desactivado en la configuración.</p>
+      <h3>{t('aiWebUi.disabledNamed', { name: 'OpenClaw' })}</h3>
+      <p>{t('aiWebUi.disabledShort')}</p>
       <Button
-        label="Ir a Configuración"
+        label={t('aiWebUi.goToSettings')}
         icon="pi pi-cog"
         severity="info"
         onClick={() => {
@@ -308,13 +308,13 @@ const OpenClawTab = () => {
               borderBottom: '1px solid var(--surface-border, rgba(255,255,255,0.12))'
             }}
           >
-            No se pudo inyectar el token automáticamente ({tokenBootstrap.error}). Usa «Copiar token» en la barra y pégalo en Ajustes del Control UI, o pulsa Reintentar servicio.
+            {t('aiWebUi.openclaw.tokenInjectFailed', { error: tokenBootstrap.error })}
           </div>
         )}
         {webviewState !== 'ready' && (
           <div className={overlayClass}>
             <ProgressSpinner style={{ width: '36px', height: '36px' }} />
-            <p>{webviewState === 'error' ? `Error: ${webviewError || 'Error cargando la UI'}` : 'Cargando interfaz de OpenClaw…'}</p>
+            <p>{webviewState === 'error' ? `Error: ${webviewError || t('aiWebUi.uiLoadError')}` : t('aiWebUi.loadingUi', { name: 'OpenClaw' })}</p>
           </div>
         )}
         <webview
@@ -334,7 +334,7 @@ const OpenClawTab = () => {
     <div className="agentzero-toolbar agentzero-toolbar--floating" role="toolbar" aria-label="OpenClaw">
       <div className="agentzero-status-pill">
         <span className={`state ${isReady ? 'ready' : 'pending'}`}>
-          {isReady ? 'Listo' : '…'}
+          {isReady ? t('aiWebUi.ready') : '…'}
         </span>
       </div>
       <div className="agentzero-actions">
@@ -344,7 +344,7 @@ const OpenClawTab = () => {
             size="small"
             className="agentzero-action-btn"
             onClick={copyGatewayToken}
-            tooltip="Copiar token del gateway (por si falla el inicio automático)"
+            tooltip={t('aiWebUi.openclaw.copyToken')}
             tooltipOptions={{ position: 'left' }}
           />
         ) : null}
@@ -353,7 +353,7 @@ const OpenClawTab = () => {
           size="small"
           className="agentzero-action-btn"
           onClick={startService}
-          tooltip={t('tooltips.retry') || 'Reintentar'}
+          tooltip={t('aiWebUi.retry')}
           tooltipOptions={{ position: 'left' }}
         />
         <Button
@@ -362,7 +362,7 @@ const OpenClawTab = () => {
           className="agentzero-action-btn"
           disabled={!isReady || !webviewSrc}
           onClick={handleReloadWebView}
-          tooltip={t('tooltips.reloadUI') || 'Recargar UI'}
+          tooltip={t('aiWebUi.reloadUi')}
           tooltipOptions={{ position: 'left' }}
         />
       </div>

@@ -5,6 +5,7 @@ import CyberTopologyMap from './CyberTopologyMap';
 import { findToolMetadata } from '../toolRegistry';
 import { useSyncedJsonArray } from '../../../hooks/useSyncedJsonArray';
 import { useNetworkToolHistory } from '../../../hooks/useNetworkToolHistory';
+import { useTranslation } from '../../../i18n/hooks/useTranslation';
 import {
   ToolPage,
   ToolQueryBar,
@@ -51,9 +52,9 @@ const DEFAULTS = {
 };
 
 const ENRICH_PRESETS = [
-  { id: 'default', label: 'Por defecto', ports: DEFAULT_ENRICH_PORTS },
-  { id: 'admin', label: 'Administración', ports: '22,23,3389,5900,5985,5986,8291' },
-  { id: 'web', label: 'Web', ports: '80,443,8080,8443,8000,8888' }
+  { id: 'default', labelKey: 'common.default', ports: DEFAULT_ENRICH_PORTS },
+  { id: 'admin', labelKey: 'net.admin', ports: '22,23,3389,5900,5985,5986,8291' },
+  { id: 'web', labelKey: 'common.web', ports: '80,443,8080,8443,8000,8888' }
 ];
 
 const ipToInt = (ip) => String(ip || '').split('.').reduce((acc, part) => acc * 256 + (Number(part) || 0), 0);
@@ -113,17 +114,8 @@ const detectSubnet = async () => {
   return parts.length === 4 ? `${parts[0]}.${parts[1]}.${parts[2]}.0/24` : null;
 };
 
-const hostColumns = [
-  { field: 'ip', header: 'IP', width: '140px', sortable: true, mono: true },
-  { field: 'hostname', header: 'Hostname', sortable: true, exportValue: (r) => r.hostname || r.netbiosName || '', body: (r) => r.hostname || r.netbiosName || '—' },
-  { field: 'mac', header: 'MAC', width: '150px', mono: true, body: (r) => r.mac || '—' },
-  { field: 'vendor', header: 'Fabricante', body: (r) => r.vendor || '—' },
-  { field: 'os', header: 'Sistema', body: (r) => r.os || '—' },
-  { field: 'openPorts', header: 'Puertos', exportValue: (r) => portsOf(r).join(' '), body: (r) => (portsOf(r).length ? portsOf(r).join(', ') : '—') },
-  { field: 'responseTime', header: 'Respuesta', width: '110px', sortable: true, exportValue: (r) => r.responseTime ?? '', body: (r) => (r.responseTime != null ? `${r.responseTime} ms` : '—') }
-];
-
 const NetworkScannerPanel = ({ isMobile = false }) => {
+  const { t, locale } = useTranslation('tools');
   const tool = findToolMetadata('network-scan');
   const history = useNetworkToolHistory('network-scan');
   const run = useToolRun({ tool: 'network-scan', channel: 'network-tools:network-scan', history });
@@ -138,6 +130,16 @@ const NetworkScannerPanel = ({ isMobile = false }) => {
   const [savedScans, setSavedScans] = useSyncedJsonArray('nodeterm_saved_network_scans');
   const [viewingSaved, setViewingSaved] = useState(null);
 
+  const hostColumns = useMemo(() => [
+    { field: 'ip', header: 'IP', width: '140px', sortable: true, mono: true },
+    { field: 'hostname', header: t('net.hostname'), sortable: true, exportValue: (r) => r.hostname || r.netbiosName || '', body: (r) => r.hostname || r.netbiosName || '—' },
+    { field: 'mac', header: 'MAC', width: '150px', mono: true, body: (r) => r.mac || '—' },
+    { field: 'vendor', header: t('net.vendor'), body: (r) => r.vendor || '—' },
+    { field: 'os', header: t('net.system'), body: (r) => r.os || '—' },
+    { field: 'openPorts', header: t('net.ports'), exportValue: (r) => portsOf(r).join(' '), body: (r) => (portsOf(r).length ? portsOf(r).join(', ') : '—') },
+    { field: 'responseTime', header: t('net.response'), width: '110px', sortable: true, exportValue: (r) => r.responseTime ?? '', body: (r) => (r.responseTime != null ? `${r.responseTime} ms` : '—') }
+  ], [t, locale]);
+
   // Subred por defecto a partir de la interfaz activa.
   useEffect(() => {
     let cancelled = false;
@@ -151,7 +153,7 @@ const NetworkScannerPanel = ({ isMobile = false }) => {
     const target = String(overrides?.subnet ?? subnet).trim();
     if (overrides?.subnet != null) setSubnet(target);
     if (!target) {
-      setFormError('Por favor, introduce una subred (ej: 192.168.1.0/24).');
+      setFormError(t('net.needSubnet'));
       return;
     }
     setFormError(null);
@@ -162,9 +164,9 @@ const NetworkScannerPanel = ({ isMobile = false }) => {
     await run.execute(buildPayload(target, opts), {
       target,
       historyParams: { subnet: target, ...pickOptions(opts) },
-      summary: (r) => `${r.hosts?.length || 0} hosts · ${opts.mode === 'quick' ? 'rápido' : 'completo'}`,
+      summary: (r) => t('net.summary', { count: r.hosts?.length || 0, mode: opts.mode === 'quick' ? t('net.quick') : t('net.full') }),
       isError: (r) => !r || r.success === false || !Array.isArray(r.hosts),
-      errorMessage: (r) => r?.error || 'No se recibieron datos del escaneo'
+      errorMessage: (r) => r?.error || t('net.noData')
     });
   };
 
@@ -236,8 +238,8 @@ const NetworkScannerPanel = ({ isMobile = false }) => {
     <ToolQueryBar
       onRun={() => execute()}
       running={run.running}
-      runLabel={quick ? 'Escanear' : 'Escaneo completo'}
-      runningLabel="Escaneando…"
+      runLabel={quick ? t('kit.scan') : t('net.fullScan')}
+      runningLabel={t('port.scanning')}
       runIcon={quick ? 'Zap' : 'Search'}
       extra={(
         <Button
@@ -245,13 +247,13 @@ const NetworkScannerPanel = ({ isMobile = false }) => {
           icon="Radar"
           onClick={autoDetectAndScan}
           disabled={run.running}
-          title="Detecta tu subred, escanea en modo rápido y abre el mapa Cyber"
+          title={t('net.cyberHint')}
         >
           Cyber
         </Button>
       )}
     >
-      <ToolField label="Subred (CIDR)" grow>
+      <ToolField label={t('net.subnet')} grow>
         <ToolInput
           mono
           value={subnet}
@@ -261,22 +263,22 @@ const NetworkScannerPanel = ({ isMobile = false }) => {
         />
       </ToolField>
       <div className="nt-conn-group">
-        <span className="nt-field__label">Modo</span>
+        <span className="nt-field__label">{t('common.mode')}</span>
         <ToolSegmented
           items={[
-            { id: 'quick', label: 'Rápido', icon: 'Zap' },
-            { id: 'full', label: 'Completo', icon: 'Search' }
+            { id: 'quick', label: t('net.quickMode'), icon: 'Zap' },
+            { id: 'full', label: t('net.fullMode'), icon: 'Search' }
           ]}
           value={options.mode}
           onChange={(v) => set('mode', v)}
         />
       </div>
       <div className="nt-conn-group">
-        <span className="nt-field__label">Vista</span>
+        <span className="nt-field__label">{t('common.view')}</span>
         <ToolSegmented
           items={[
             { id: 'cyber', label: 'Cyber', icon: 'Radar' },
-            { id: 'classic', label: 'Clásica', icon: 'Table2' }
+            { id: 'classic', label: t('net.classic'), icon: 'Table2' }
           ]}
           value={view}
           onChange={setView}
@@ -287,16 +289,16 @@ const NetworkScannerPanel = ({ isMobile = false }) => {
 
   const advanced = (
     <ToolAdvanced toolId="network-scan" changed={changed} onReset={reset}>
-      <ToolField label="Timeout de ping (ms)" hint={quick ? 'En modo rápido solo si lo modificas' : 'Espera por cada host'}>
+      <ToolField label={t('net.pingTimeout')} hint={quick ? t('net.quickIfChanged') : t('net.waitHost')}>
         <ToolNumber value={options.pingTimeout} onChange={(v) => set('pingTimeout', v)} min={100} max={10000} step={100} />
       </ToolField>
-      <ToolField label="Concurrencia" hint={quick ? 'En modo rápido solo si lo modificas' : 'Hosts sondeados en paralelo'}>
+      <ToolField label={t('net.concurrency')} hint={quick ? t('net.quickIfChanged') : t('net.parallelHosts')}>
         <ToolNumber value={options.concurrency} onChange={(v) => set('concurrency', v)} min={1} max={500} />
       </ToolField>
-      <ToolField label="Puertos de descubrimiento" wide hint={options.icmpOnly ? 'Desactivado: solo ICMP' : 'Vacío = lista por defecto. Máximo 32 puertos.'}>
+      <ToolField label={t('net.discoveryPorts')} wide hint={options.icmpOnly ? t('net.icmpOnlyOff') : t('net.discoveryHint')}>
         <ToolInput mono value={options.discoveryPorts || ''} onChange={(v) => set('discoveryPorts', v)} placeholder="80,443,22" disabled={options.icmpOnly} />
       </ToolField>
-      <ToolField label="Puertos a sondear" wide hint="Solo en modo completo. Sin barrer 1-65535.">
+      <ToolField label={t('net.probePorts')} wide hint={t('net.probePortsHint')}>
         <ToolSelect
           value={ENRICH_PRESETS.find((p) => p.ports === String(options.portsToScan || '').trim())?.id || 'custom'}
           onChange={(id) => {
@@ -304,62 +306,62 @@ const NetworkScannerPanel = ({ isMobile = false }) => {
             if (preset) set('portsToScan', preset.ports);
           }}
           disabled={quick}
-          options={[...ENRICH_PRESETS.map((p) => ({ label: p.label, value: p.id })), { label: 'Personalizado', value: 'custom' }]}
+          options={[...ENRICH_PRESETS.map((p) => ({ label: t(p.labelKey), value: p.id })), { label: t('common.custom'), value: 'custom' }]}
         />
       </ToolField>
-      <ToolField label="Lista de enriquecimiento" wide hint="Solo en modo completo (separados por comas)">
+      <ToolField label={t('net.enrichList')} wide hint={t('net.enrichHint')}>
         <ToolInput mono value={options.portsToScan} onChange={(v) => set('portsToScan', v)} disabled={quick || options.probePorts === false} />
       </ToolField>
-      <ToolField label="Excluir IPs" wide hint="IPs o rangos separados por comas: 192.168.1.1, 192.168.1.10-20">
-        <ToolInput mono value={options.excludeIps} onChange={(v) => set('excludeIps', v)} placeholder="Ninguna" />
+      <ToolField label={t('net.exclude')} wide hint={t('net.excludeHint')}>
+        <ToolInput mono value={options.excludeIps} onChange={(v) => set('excludeIps', v)} placeholder={t('net.none')} />
       </ToolField>
-      <ToolField label="Timeout de nmap (s)" hint={quick || !options.nmapEnabled ? 'Solo en modo completo, con nmap activo' : 'Entre 5 y 30 segundos por host'}>
+      <ToolField label={t('net.nmapTimeout')} hint={quick || !options.nmapEnabled ? t('net.nmapTimeoutHint') : t('net.nmapTimeoutRange')}>
         <ToolNumber value={options.nmapTimeout} onChange={(v) => set('nmapTimeout', v)} min={5} max={30} disabled={quick || !options.nmapEnabled} />
       </ToolField>
       <ToolSwitch
         checked={options.icmpOnly}
         onChange={(v) => set('icmpOnly', v)}
-        label="Solo ICMP"
-        hint="Descubrimiento sin sondas TCP"
+        label={t('net.icmpOnly')}
+        hint={t('net.icmpOnlyHint')}
       />
       <ToolSwitch
         checked={options.resolveDns !== false}
         onChange={(v) => set('resolveDns', v)}
-        label="DNS inverso"
-        hint="Resuelve el nombre de cada host activo"
+        label={t('net.reverseDns')}
+        hint={t('net.reverseDnsHint')}
       />
       <ToolSwitch
         checked={options.resolveMac !== false}
         onChange={(v) => set('resolveMac', v)}
-        label="Tabla de vecinos / MAC"
-        hint="Usa la tabla ARP de este equipo"
+        label={t('net.neighbors')}
+        hint={t('net.neighborsHint')}
       />
       <ToolSwitch
         checked={options.probePorts !== false}
         onChange={(v) => set('probePorts', v)}
-        label="Sondear puertos"
-        hint={quick ? 'Solo en modo completo' : 'Puertos de la lista de enriquecimiento'}
+        label={t('net.probeOpen')}
+        hint={quick ? t('net.fullOnly') : t('net.enrichPorts')}
         disabled={quick}
       />
       <ToolSwitch
         checked={options.osHeuristic !== false}
         onChange={(v) => set('osHeuristic', v)}
-        label="Heurística de sistema"
-        hint={quick ? 'Solo en modo completo' : 'Estima el SO con TTL, puertos y banners'}
+        label={t('net.osHeuristic')}
+        hint={quick ? t('net.fullOnly') : t('net.osHeuristicHint')}
         disabled={quick}
       />
       <ToolSwitch
         checked={options.nmapEnabled}
         onChange={(v) => set('nmapEnabled', v)}
-        label="Usar nmap"
-        hint={quick ? 'Solo en modo completo' : 'Detección de SO y servicios si está instalado'}
+        label={t('net.useNmap')}
+        hint={quick ? t('net.fullOnly') : t('net.nmapHint')}
         disabled={quick}
       />
       <ToolSwitch
         checked={options.netbiosEnabled}
         onChange={(v) => set('netbiosEnabled', v)}
-        label="Resolver NetBIOS"
-        hint={quick ? 'Solo en modo completo' : 'Nombres de equipos Windows'}
+        label={t('net.netbios')}
+        hint={quick ? t('net.fullOnly') : t('net.netbiosHint')}
         disabled={quick}
       />
     </ToolAdvanced>
@@ -373,11 +375,11 @@ const NetworkScannerPanel = ({ isMobile = false }) => {
           size="sm"
           icon="Save"
           iconOnly={isMobile}
-          title="Guardar este escaneo"
+          title={t('net.saveScan')}
           disabled={run.running}
           onClick={() => { setSaveName(''); setIsSaving(true); }}
         >
-          Guardar
+          {t('kit.save')}
         </Button>
       ) : null}
       {result && savedScans.length > 0 ? (
@@ -386,10 +388,10 @@ const NetworkScannerPanel = ({ isMobile = false }) => {
           size="sm"
           icon="FolderOpen"
           iconOnly={isMobile}
-          title="Ver escaneos guardados"
+          title={t('net.savedScans')}
           onClick={closeResult}
         >
-          Guardados
+          {t('net.saved')}
         </Button>
       ) : null}
       {result ? <ToolActions data={result} onClear={closeResult} /> : null}
@@ -424,25 +426,25 @@ const NetworkScannerPanel = ({ isMobile = false }) => {
 
       {viewingSaved && result ? (
         <ToolAlert tone="info" onClose={closeResult}>
-          Resultados guardados: <strong>{viewingSaved.name}</strong> ({savedDate})
+          {t('net.savedResults', { name: viewingSaved.name, date: savedDate })}
         </ToolAlert>
       ) : null}
 
       {isSaving && result ? (
         <ToolCard>
           <div className="nt-conn-save">
-            <ToolField label="Nombre del escaneo">
+            <ToolField label={t('net.scanName')}>
               <ToolInput
                 value={saveName}
                 onChange={setSaveName}
                 onEnter={handleSaveScan}
-                placeholder="Ej: Red Oficina"
+                placeholder={t('net.scanNamePh')}
                 autoFocus
               />
             </ToolField>
             <div className="nt-conn-save__actions">
-              <Button variant="primary" icon="Check" onClick={handleSaveScan} disabled={!saveName.trim()}>Guardar</Button>
-              <Button variant="ghost" icon="X" onClick={() => setIsSaving(false)}>Cancelar</Button>
+              <Button variant="primary" icon="Check" onClick={handleSaveScan} disabled={!saveName.trim()}>{t('kit.save')}</Button>
+              <Button variant="ghost" icon="X" onClick={() => setIsSaving(false)}>{t('kit.cancel')}</Button>
             </div>
           </div>
         </ToolCard>
@@ -462,7 +464,7 @@ const NetworkScannerPanel = ({ isMobile = false }) => {
       ) : null}
 
       {!showCyber && run.running && liveHostCount > 0 ? (
-        <ToolStatGrid items={[{ label: 'Hosts activos (en vivo)', value: liveHostCount, tone: 'success' }]} />
+        <ToolStatGrid items={[{ label: t('net.liveHosts'), value: liveHostCount, tone: 'success' }]} />
       ) : null}
 
       {!showCyber && result ? (
@@ -470,10 +472,10 @@ const NetworkScannerPanel = ({ isMobile = false }) => {
           <ToolResultHead
             icon="Radar"
             tone="accent"
-            title={`Red: ${result.subnet}`}
+            title={t('net.network', { subnet: result.subnet })}
             badges={[
-              { label: result.scanMode === 'quick' ? 'Escaneo rápido' : 'Escaneo completo', tone: result.scanMode === 'quick' ? 'accent' : 'warning' },
-              { label: `${hosts.length} hosts encontrados`, tone: 'success' }
+              { label: result.scanMode === 'quick' ? t('net.quickScan') : t('net.fullScan'), tone: result.scanMode === 'quick' ? 'accent' : 'warning' },
+              { label: t('net.hostsFound', { count: hosts.length }), tone: 'success' }
             ]}
             meta={result.scanTime !== undefined ? formatDuration(result.scanTime) : null}
           />
@@ -481,13 +483,13 @@ const NetworkScannerPanel = ({ isMobile = false }) => {
             <>
               <ToolStatGrid
                 items={[
-                  { label: 'Hosts activos', value: hosts.length, tone: 'success' },
-                  { label: 'Con nombre', value: hosts.filter((h) => h.hostname || h.netbiosName).length },
-                  { label: 'Con MAC', value: hosts.filter((h) => h.mac).length },
-                  { label: 'Con puertos abiertos', value: hosts.filter((h) => portsOf(h).length > 0).length }
+                  { label: t('net.activeHosts'), value: hosts.length, tone: 'success' },
+                  { label: t('net.withName'), value: hosts.filter((h) => h.hostname || h.netbiosName).length },
+                  { label: t('net.withMac'), value: hosts.filter((h) => h.mac).length },
+                  { label: t('net.withPorts'), value: hosts.filter((h) => portsOf(h).length > 0).length }
                 ]}
               />
-              <ToolSection title="Hosts">
+              <ToolSection title={t('ssl.hosts')}>
                 <ToolTable
                   value={hosts}
                   columns={hostColumns}
@@ -499,7 +501,7 @@ const NetworkScannerPanel = ({ isMobile = false }) => {
               </ToolSection>
             </>
           ) : (
-            <ToolAlert tone="info">No se encontraron hosts activos en la subred.</ToolAlert>
+            <ToolAlert tone="info">{t('net.noHosts')}</ToolAlert>
           )}
         </>
       ) : null}
@@ -507,7 +509,7 @@ const NetworkScannerPanel = ({ isMobile = false }) => {
       {!result && !run.running ? (
         <>
           {savedScans.length > 0 ? (
-            <ToolSection title="Escaneos de red guardados">
+            <ToolSection title={t('net.savedTitle')}>
               <div className="nt-item-grid">
                 {savedScans.map((scan) => (
                   <div className="nt-item" key={scan.id}>
@@ -518,22 +520,22 @@ const NetworkScannerPanel = ({ isMobile = false }) => {
                         size="sm"
                         iconOnly
                         icon="Trash2"
-                        title="Eliminar escaneo guardado"
+                        title={t('net.deleteSaved')}
                         onClick={() => handleDeleteSaved(scan.id)}
                       />
                     </div>
                     <div className="nt-conn-item-meta">
-                      <span>Subred: <code>{scan.subnet}</code></span>
-                      <span>Hosts: {scan.lastResult?.hosts?.length || 0} detectados</span>
-                      <span>Fecha: {new Date(scan.createdAt).toLocaleDateString()}</span>
+                      <span>{t('net.subnetLabel')} <code>{scan.subnet}</code></span>
+                      <span>{t('net.hostsDetected', { count: scan.lastResult?.hosts?.length || 0 })}</span>
+                      <span>{t('net.dateLabel', { date: new Date(scan.createdAt).toLocaleDateString() })}</span>
                     </div>
                     <div>
                       <Badge variant={scan.lastResult?.scanMode === 'quick' ? 'accent' : 'warning'}>
-                        {scan.lastResult?.scanMode === 'quick' ? 'Rápido' : 'Completo'}
+                        {scan.lastResult?.scanMode === 'quick' ? t('net.quickMode') : t('net.fullMode')}
                       </Badge>
                     </div>
                     <Button variant="secondary" size="sm" icon="ExternalLink" onClick={() => handleLoadScan(scan)}>
-                      Ver resultados
+                      {t('net.viewResults')}
                     </Button>
                   </div>
                 ))}
@@ -542,8 +544,8 @@ const NetworkScannerPanel = ({ isMobile = false }) => {
           ) : (
             <ToolEmpty
               icon="Radar"
-              title="Descubre los equipos de tu red"
-              description="Introduce una subred CIDR y pulsa «Escanear», o usa «Cyber» para detectar tu red local automáticamente. El modo rápido usa ARP + DNS; el completo añade NetBIOS, SO y sondeo de puertos."
+              title={t('net.emptyTitle')}
+              description={t('net.emptyDesc')}
             />
           )}
         </>

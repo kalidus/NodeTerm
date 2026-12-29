@@ -68,7 +68,7 @@ const getSyncPath = (fromSide, currentPathA, newPathA, currentPathB) => {
 };
 
 const FileExplorer = ({ tabId, tab, sshConfig, onClose, iconTheme = 'material', explorerFont = 'Segoe UI', explorerColorTheme = 'Light', setExplorerColorTheme, explorerFontSize = 15, isStandaloneTab = false }) => {
-    const { t } = useTranslation('common');
+    const { t, locale } = useTranslation('common');
     // Password Prompt States
     const [passwordPromptVisible, setPasswordPromptVisible] = useState(false);
     const [promptPassword, setPromptPassword] = useState('');
@@ -358,16 +358,16 @@ const FileExplorer = ({ tabId, tab, sshConfig, onClose, iconTheme = 'material', 
     const handleCancelActiveTransfer = useCallback(async () => {
         if (!activeTransfer) return;
         await cancelTransferById(activeTransfer.transferId);
-        completeTransfer(false, 'Cancelada por usuario', 'cancelled');
-        notify('warn', 'Transferencia cancelada', 'Se canceló la transferencia activa.');
+        completeTransfer(false, t('fileExplorer.cancelledByUser'), 'cancelled');
+        notify('warn', t('fileExplorer.transferCancelled'), t('fileExplorer.transferCancelledDetail'));
     }, [activeTransfer, cancelTransferById, completeTransfer, notify]);
 
     const handlePauseActiveTransfer = useCallback(async () => {
         if (!activeTransfer) return;
         setPausedTransfer({ ...activeTransfer });
         await cancelTransferById(activeTransfer.transferId);
-        completeTransfer(false, 'Pausada por usuario', 'paused');
-        notify('info', 'Transferencia pausada', 'Pulsa reanudar para relanzar la transferencia.');
+        completeTransfer(false, t('fileExplorer.pausedByUser'), 'paused');
+        notify('info', t('fileExplorer.transferPaused'), t('fileExplorer.transferPausedDetail'));
     }, [activeTransfer, cancelTransferById, completeTransfer, notify]);
 
     const handleResumePausedTransfer = useCallback(async () => {
@@ -401,14 +401,14 @@ const FileExplorer = ({ tabId, tab, sshConfig, onClose, iconTheme = 'material', 
             }
             if (result?.success) {
                 completeTransfer(true);
-                notify('success', 'Transferencia reanudada', 'Finalizada correctamente.');
+                notify('success', t('fileExplorer.transferResumed'), t('fileExplorer.transferResumedDetail'));
             } else {
-                completeTransfer(false, result?.error || 'No se pudo reanudar');
-                notify('error', 'Error al reanudar', result?.error || 'No se pudo relanzar la transferencia');
+                completeTransfer(false, result?.error || t('fileExplorer.resumeFailed'));
+                notify('error', t('fileExplorer.resumeError'), result?.error || t('fileExplorer.resumeRelaunchFailed'));
             }
         } catch (error) {
-            completeTransfer(false, error?.message || 'No se pudo reanudar');
-            notify('error', 'Error al reanudar', error?.message || 'No se pudo relanzar la transferencia');
+            completeTransfer(false, error?.message || t('fileExplorer.resumeFailed'));
+            notify('error', t('fileExplorer.resumeError'), error?.message || t('fileExplorer.resumeRelaunchFailed'));
         } finally {
             setPausedTransfer(null);
         }
@@ -646,10 +646,10 @@ const FileExplorer = ({ tabId, tab, sshConfig, onClose, iconTheme = 'material', 
                 setRemoteNodes(prev => updateNodeChildren(prev, path, children));
                 setRemoteExpandedKeys(prev => ({ ...prev, [makeKey(path)]: true }));
             } else {
-                notify('error', 'Error remoto', result?.error || 'No se pudo listar el directorio remoto');
+                notify('error', t('fileExplorer.remoteError'), result?.error || t('fileExplorer.listRemoteFailed'));
             }
         } catch (error) {
-            notify('error', 'Error remoto', error?.message || 'Error listando remoto');
+            notify('error', t('fileExplorer.remoteError'), error?.message || t('fileExplorer.listRemoteError'));
         } finally {
             setLoadingForRemotePath(path, false);
         }
@@ -701,10 +701,10 @@ const FileExplorer = ({ tabId, tab, sshConfig, onClose, iconTheme = 'material', 
                 setLocalNodes(prev => updateNodeChildren(prev, path, children));
                 setLocalExpandedKeys(prev => ({ ...prev, [makeKey(path)]: true }));
             } else {
-                notify('error', 'Error local', result?.error || 'No se pudo listar el directorio local');
+                notify('error', t('fileExplorer.localError'), result?.error || t('fileExplorer.listLocalFailed'));
             }
         } catch (error) {
-            notify('error', 'Error local', error?.message || 'Error listando directorio local');
+            notify('error', t('fileExplorer.localError'), error?.message || t('fileExplorer.listLocalError'));
         } finally {
             setLoadingForLocalPath(path, false);
         }
@@ -902,7 +902,7 @@ const FileExplorer = ({ tabId, tab, sshConfig, onClose, iconTheme = 'material', 
                             }));
                         }
                     } else {
-                        notify('error', 'Error de conexión remota', remoteResult?.error || 'No se pudo conectar al servidor remoto');
+                        notify('error', t('fileExplorer.remoteConnectError'), remoteResult?.error || t('fileExplorer.remoteConnectFailed'));
                         const errStr = remoteResult?.error || '';
                         const activePassword = customPasswordRef.current !== null ? customPasswordRef.current : sshConfig?.password;
                         const isAuthError = errStr.includes('authentication') || errStr.includes('methods failed') || errStr.includes('All configured') || !activePassword;
@@ -919,7 +919,7 @@ const FileExplorer = ({ tabId, tab, sshConfig, onClose, iconTheme = 'material', 
 
             await Promise.allSettled([initLocal(), initRemote()]);
         } catch (error) {
-            notify('error', 'Error de inicialización', error?.message || 'Error al conectar las unidades');
+            notify('error', t('fileExplorer.initError'), error?.message || t('fileExplorer.connectDrivesFailed'));
         } finally {
             setGlobalLoading(false);
             setLocalInitialLoading(false);
@@ -933,7 +933,7 @@ const FileExplorer = ({ tabId, tab, sshConfig, onClose, iconTheme = 'material', 
 
     const handleSaveDefaultPathForSide = useCallback((side, path) => {
         if (!path) {
-            notify('warn', 'Ruta no disponible', 'No hay una ruta cargada para guardar.');
+            notify('warn', t('fileExplorer.pathUnavailable'), t('fileExplorer.noPathToSave'));
             return;
         }
 
@@ -958,7 +958,7 @@ const FileExplorer = ({ tabId, tab, sshConfig, onClose, iconTheme = 'material', 
         }
 
         localStorage.setItem(pathsKey, JSON.stringify(existing));
-        notify('success', 'Ruta guardada', `Se guardó la ruta ${side === 'remote' ? 'remota' : 'local'} predeterminada.`);
+        notify('success', t('fileExplorer.pathSaved'), t('fileExplorer.pathSavedDetail', { side: side === 'remote' ? t('fileExplorer.sideRemote') : t('fileExplorer.sideLocal') }));
     }, [sshConfig, tabId, notify]);
 
     // Close on Escape key
@@ -1207,7 +1207,7 @@ const FileExplorer = ({ tabId, tab, sshConfig, onClose, iconTheme = 'material', 
                 : targetNode.data?.parentPath;
         }
         if (!baseDir) {
-            notify('warn', 'Selecciona una carpeta', 'Elige una carpeta para crear el nuevo directorio.');
+            notify('warn', t('fileExplorer.selectFolder'), t('fileExplorer.chooseFolderCreate'));
             return;
         }
         setPendingBaseDir(baseDir);
@@ -1224,7 +1224,7 @@ const FileExplorer = ({ tabId, tab, sshConfig, onClose, iconTheme = 'material', 
             return;
         }
         if (!newFolderName.trim()) {
-            notify('warn', 'Nombre requerido', 'Ingresa un nombre válido para la carpeta.');
+            notify('warn', t('fileExplorer.nameRequired'), t('fileExplorer.enterFolderName'));
             return;
         }
         const newPath = joinPath(baseDir, newFolderName.trim());
@@ -1242,14 +1242,14 @@ const FileExplorer = ({ tabId, tab, sshConfig, onClose, iconTheme = 'material', 
             }
 
             if (result && result.success) {
-                notify('success', 'Carpeta creada', `Se creó ${newFolderName.trim()}`);
+                notify('success', t('fileExplorer.folderCreated'), t('fileExplorer.folderCreatedDetail', { name: newFolderName.trim() }));
                 const loadDir = side === 'local' ? loadLocalDirectory : loadRemoteDirectory;
                 await loadDir(baseDir, { keepExpanded: true });
             } else {
-                notify('error', 'Error al crear carpeta', result?.error || 'No se pudo crear la carpeta');
+                notify('error', t('fileExplorer.createFolderError'), result?.error || t('fileExplorer.createFolderFailed'));
             }
         } catch (error) {
-            notify('error', 'Error al crear carpeta', error?.message || 'No se pudo crear la carpeta');
+            notify('error', t('fileExplorer.createFolderError'), error?.message || t('fileExplorer.createFolderFailed'));
         } finally {
             setNewFolderName('');
             setPendingBaseDir(null);
@@ -1263,9 +1263,9 @@ const FileExplorer = ({ tabId, tab, sshConfig, onClose, iconTheme = 'material', 
         if (!targetNode?.data?.path) return;
         try {
             await navigator.clipboard.writeText(targetNode.data.path);
-            notify('success', 'Ruta copiada', targetNode.data.path);
+            notify('success', t('fileExplorer.pathCopied'), targetNode.data.path);
         } catch {
-            notify('warn', 'No se pudo copiar', 'Intenta copiar manualmente la ruta.');
+            notify('warn', t('fileExplorer.copyFailed'), t('fileExplorer.copyManual'));
         }
     }, [getActiveContext, localSelectedKey, remoteSelectedKey, notify]);
 
@@ -1276,10 +1276,10 @@ const FileExplorer = ({ tabId, tab, sshConfig, onClose, iconTheme = 'material', 
         const currentName = basename(targetNode.data.path);
         const parentPath = targetNode.data.parentPath;
         if (!parentPath) {
-            notify('warn', 'No se puede renombrar', 'Esta raíz no puede renombrarse.');
+            notify('warn', t('fileExplorer.cannotRename'), t('fileExplorer.rootCannotRename'));
             return;
         }
-        const newName = window.prompt('Nuevo nombre:', currentName);
+        const newName = window.prompt(t('fileExplorer.newNamePrompt'), currentName);
         if (!newName || !newName.trim() || newName.trim() === currentName) return;
         const destinationPath = joinPath(parentPath, newName.trim());
 
@@ -1296,13 +1296,13 @@ const FileExplorer = ({ tabId, tab, sshConfig, onClose, iconTheme = 'material', 
             }
 
             if (result && result.success) {
-                notify('success', 'Elemento renombrado', destinationPath);
+                notify('success', t('fileExplorer.renamed'), destinationPath);
                 await loadDir(parentPath, { keepExpanded: true });
             } else {
-                notify('error', 'Error al renombrar', result?.error || 'No se pudo renombrar el elemento');
+                notify('error', t('fileExplorer.renameError'), result?.error || t('fileExplorer.renameFailed'));
             }
         } catch (error) {
-            notify('error', 'Error al renombrar', error?.message || 'No se pudo renombrar el elemento');
+            notify('error', t('fileExplorer.renameError'), error?.message || t('fileExplorer.renameFailed'));
         } finally {
             setGlobalLoading(false);
         }
@@ -1313,14 +1313,14 @@ const FileExplorer = ({ tabId, tab, sshConfig, onClose, iconTheme = 'material', 
         if (!targetNode) return;
 
         const isDir = targetNode.data?.type === 'directory';
-        const msg = `¿Estás seguro de que deseas eliminar ${isDir ? 'la carpeta' : 'el archivo'} "${targetNode.label}"?`;
+        const msg = t('fileExplorer.confirmDeleteItem', { kind: isDir ? t('fileExplorer.kindFolder') : t('fileExplorer.kindFile'), name: targetNode.label });
 
         const ok = await appConfirm({
             message: msg,
-            header: 'Confirmar',
+            header: t('fileExplorer.confirm'),
             severity: 'danger',
-            acceptLabel: 'Aceptar',
-            rejectLabel: 'Cancelar'
+            acceptLabel: t('fileExplorer.accept'),
+            rejectLabel: t('fileExplorer.cancel')
         });
         if (!ok) return;
 
@@ -1342,15 +1342,15 @@ const FileExplorer = ({ tabId, tab, sshConfig, onClose, iconTheme = 'material', 
             }
 
             if (result && result.success) {
-                notify('success', 'Elemento eliminado', targetNode.data.path);
+                notify('success', t('fileExplorer.itemDeleted'), targetNode.data.path);
                 if (targetNode.data.parentPath) {
                     await loadDir(targetNode.data.parentPath, { keepExpanded: true });
                 }
             } else {
-                notify('error', 'Error al eliminar', result?.error || 'No se pudo eliminar el elemento');
+                notify('error', t('fileExplorer.deleteError'), result?.error || t('fileExplorer.deleteFailed'));
             }
         } catch (error) {
-            notify('error', 'Error al eliminar', error?.message || 'No se pudo eliminar el elemento');
+            notify('error', t('fileExplorer.deleteError'), error?.message || t('fileExplorer.deleteFailed'));
         } finally {
             setGlobalLoading(false);
         }
@@ -1361,7 +1361,7 @@ const FileExplorer = ({ tabId, tab, sshConfig, onClose, iconTheme = 'material', 
 
         // solo descargar de remoto a local cuando clickean el boton
         if (side === 'local') {
-            notify('info', 'Acción no soportada', 'Estás navegando tus archivos locales. Arrastra a la derecha para subir.');
+            notify('info', t('fileExplorer.unsupported'), t('fileExplorer.localDragHint'));
             return;
         }
 
@@ -1390,16 +1390,16 @@ const FileExplorer = ({ tabId, tab, sshConfig, onClose, iconTheme = 'material', 
 
             if (downloadResult && downloadResult.success) {
                 completeTransfer(true);
-                notify('success', 'Descarga completada', `Guardado en: ${result.filePath}`);
+                notify('success', t('fileExplorer.downloadDone'), t('fileExplorer.savedTo', { path: result.filePath }));
             } else {
-                const errMsg = downloadResult?.error || 'No se pudo descargar el archivo';
+                const errMsg = downloadResult?.error || t('fileExplorer.downloadFailed');
                 completeTransfer(false, errMsg);
-                notify('error', 'Error en la descarga', errMsg);
+                notify('error', t('fileExplorer.downloadError'), errMsg);
             }
         } catch (error) {
-            const errMsg = error?.message || 'No se pudo descargar el archivo';
+            const errMsg = error?.message || t('fileExplorer.downloadFailed');
             completeTransfer(false, errMsg);
-            notify('error', 'Error en la descarga', errMsg);
+            notify('error', t('fileExplorer.downloadError'), errMsg);
         }
     }, [getActiveContext, localSelectedKey, remoteSelectedKey, notify, sshConfig, tabId, startTransfer, completeTransfer]);
 
@@ -1407,7 +1407,7 @@ const FileExplorer = ({ tabId, tab, sshConfig, onClose, iconTheme = 'material', 
         const { node: targetNode, side } = getActiveContext(node, localSelectedKey, remoteSelectedKey, sideHint);
 
         if (side === 'local') {
-            notify('info', 'Acción no soportada', 'Estás navegando tus archivos locales. Usa el panel derecho para subir archivos al servidor.');
+            notify('info', t('fileExplorer.unsupported'), t('fileExplorer.localUploadHint'));
             return;
         }
 
@@ -1418,7 +1418,7 @@ const FileExplorer = ({ tabId, tab, sshConfig, onClose, iconTheme = 'material', 
                 : targetNode.data?.parentPath;
         }
         if (!baseDir) {
-            notify('warn', 'Selecciona una carpeta', 'Elige un directorio de destino para subir archivos.');
+            notify('warn', t('fileExplorer.selectFolder'), t('fileExplorer.chooseUploadDest'));
             return;
         }
 
@@ -1447,22 +1447,22 @@ const FileExplorer = ({ tabId, tab, sshConfig, onClose, iconTheme = 'material', 
                     completeTransfer(true);
                     successCount++;
                 } else {
-                    const errMsg = uploadResult?.error || 'Error desconocido';
+                    const errMsg = uploadResult?.error || t('fileExplorer.unknownError');
                     completeTransfer(false, errMsg);
                     failCount++;
                 }
             }
 
             if (successCount > 0) {
-                notify('success', 'Subida completada', `Se subieron ${successCount} archivo(s).`);
+                notify('success', t('fileExplorer.uploadDone'), t('fileExplorer.uploadedCount', { count: successCount }));
                 await loadRemoteDirectory(baseDir, { keepExpanded: true });
             }
             if (failCount > 0) {
-                notify('error', 'Errores en subida', `Falló la subida de ${failCount} archivo(s).`);
+                notify('error', t('fileExplorer.uploadErrors'), t('fileExplorer.uploadFailedCount', { count: failCount }));
             }
         } catch (error) {
             completeTransfer(false, error?.message);
-            notify('error', 'Error en la subida', error?.message || 'No se pudo subir los archivos');
+            notify('error', t('fileExplorer.uploadError'), error?.message || t('fileExplorer.uploadFailed'));
         }
     }, [getActiveContext, joinPath, loadRemoteDirectory, localSelectedKey, notify, remoteSelectedKey, sshConfig, tabId, startTransfer, completeTransfer]);
 
@@ -1516,10 +1516,10 @@ const FileExplorer = ({ tabId, tab, sshConfig, onClose, iconTheme = 'material', 
         const toSide = fromSide === 'local' ? 'remote' : 'local';
 
         if (fromKeys.size === 0) {
-            notify('warn', 'Sin selección', `Selecciona archivos en el panel ${fromSide === 'local' ? 'local' : 'remoto'} primero.`);
+            notify('warn', t('fileExplorer.noSelection'), t('fileExplorer.selectInPanel', { side: fromSide === 'local' ? t('fileExplorer.local') : t('fileExplorer.remote') }));
             return;
         }
-        if (!toPath) { notify('warn', 'Sin destino', 'Navega a una carpeta en el panel destino.'); return; }
+        if (!toPath) { notify('warn', t('fileExplorer.noDest'), t('fileExplorer.navigateDest')); return; }
 
         let ok = 0; let fail = 0;
         for (const key of fromKeys) {
@@ -1543,11 +1543,11 @@ const FileExplorer = ({ tabId, tab, sshConfig, onClose, iconTheme = 'material', 
             } catch (err) { completeTransfer(false, err?.message); fail++; }
         }
         if (ok > 0) {
-            notify('success', 'Copia completada', `${ok} elemento(s) copiado(s).`);
+            notify('success', t('fileExplorer.copyDone'), t('fileExplorer.copiedCount', { count: ok }));
             if (toSide === 'remote') await loadRemoteDirectory(toPath, { keepExpanded: true });
             else await loadLocalDirectory(toPath, { keepExpanded: true });
         }
-        if (fail > 0) notify('error', 'Errores en copia', `${fail} elemento(s) fallaron.`);
+        if (fail > 0) notify('error', t('fileExplorer.copyErrors'), t('fileExplorer.failedCount', { count: fail }));
     }, [localSelectedKeys, remoteSelectedKeys, localNodes, remoteNodes, localCurrentPath, remoteCurrentPath,
         findNodeByKey, joinPath, loadLocalDirectory, loadRemoteDirectory, notify, sshConfig, tabId,
         startTransfer, completeTransfer]);
@@ -1562,14 +1562,14 @@ const FileExplorer = ({ tabId, tab, sshConfig, onClose, iconTheme = 'material', 
         const currentPath = side === 'local' ? localCurrentPath : remoteCurrentPath;
         const loadDir = side === 'local' ? loadLocalDirectory : loadRemoteDirectory;
 
-        if (fromKeys.size === 0) { notify('warn', 'Sin selección', 'Selecciona archivos primero.'); return; }
+        if (fromKeys.size === 0) { notify('warn', t('fileExplorer.noSelection'), t('fileExplorer.selectFirst')); return; }
 
         const okConfirm = await appConfirm({
-            message: `¿Eliminar ${fromKeys.size} elemento(s)?`,
-            header: 'Confirmar',
+            message: t('fileExplorer.confirmDeleteCount', { count: fromKeys.size }),
+            header: t('fileExplorer.confirm'),
             severity: 'danger',
-            acceptLabel: 'Aceptar',
-            rejectLabel: 'Cancelar'
+            acceptLabel: t('fileExplorer.accept'),
+            rejectLabel: t('fileExplorer.cancel')
         });
         if (!okConfirm) return;
 
@@ -1590,11 +1590,11 @@ const FileExplorer = ({ tabId, tab, sshConfig, onClose, iconTheme = 'material', 
             } catch { fail++; }
         }
         if (ok > 0) {
-            notify('success', 'Eliminado', `${ok} elemento(s) eliminado(s).`);
+            notify('success', t('fileExplorer.deleted'), t('fileExplorer.deletedCount', { count: ok }));
             (side === 'local' ? setLocalSelectedKeys : setRemoteSelectedKeys)(new Set());
             if (currentPath) await loadDir(currentPath, { keepExpanded: true });
         }
-        if (fail > 0) notify('error', 'Error al eliminar', `${fail} elemento(s) fallaron.`);
+        if (fail > 0) notify('error', t('fileExplorer.deleteError'), t('fileExplorer.failedCount', { count: fail }));
         setGlobalLoading(false);
     }, [localSelectedKeys, remoteSelectedKeys, localNodes, remoteNodes, localCurrentPath, remoteCurrentPath,
         findNodeByKey, loadLocalDirectory, loadRemoteDirectory, notify, sshConfig, tabId]);
@@ -1641,7 +1641,7 @@ const FileExplorer = ({ tabId, tab, sshConfig, onClose, iconTheme = 'material', 
             }
 
             if (!destBaseDir) {
-                notify('warn', 'Carpeta de destino no encontrada', 'Selecciona primero una carpeta donde soltar los archivos.');
+                notify('warn', t('fileExplorer.destFolderMissing'), t('fileExplorer.dropOnFolder'));
                 return;
             }
 
@@ -1657,16 +1657,16 @@ const FileExplorer = ({ tabId, tab, sshConfig, onClose, iconTheme = 'material', 
                     });
                     if (res?.success) {
                         completeTransfer(true);
-                        notify('success', 'Transferencia completada', `Subido: ${fileName}`);
+                        notify('success', t('fileExplorer.transferDone'), t('fileExplorer.uploadedFile', { name: fileName }));
                         await loadRemoteDirectory(destBaseDir, { keepExpanded: true });
                     } else {
-                        const errMsg = res?.error || 'No se pudo subir';
+                        const errMsg = res?.error || t('fileExplorer.uploadOneFailed');
                         completeTransfer(false, errMsg);
-                        notify('error', 'Error en transferencia', errMsg);
+                        notify('error', t('fileExplorer.transferError'), errMsg);
                     }
                 } catch (err) {
                     completeTransfer(false, err?.message);
-                    notify('error', 'Error en transferencia', err?.message || 'No se pudo subir');
+                    notify('error', t('fileExplorer.transferError'), err?.message || t('fileExplorer.uploadOneFailed'));
                 }
                 return;
             }
@@ -1690,16 +1690,16 @@ const FileExplorer = ({ tabId, tab, sshConfig, onClose, iconTheme = 'material', 
                     });
                     if (res?.success) {
                         completeTransfer(true);
-                        notify('success', 'Transferencia completada', `Descargado: ${fileName}`);
+                        notify('success', t('fileExplorer.transferDone'), t('fileExplorer.downloadedFile', { name: fileName }));
                         await loadLocalDirectory(destBaseDir, { keepExpanded: true });
                     } else {
-                        const errMsg = res?.error || 'No se pudo descargar';
+                        const errMsg = res?.error || t('fileExplorer.downloadOneFailed');
                         completeTransfer(false, errMsg);
-                        notify('error', 'Error en transferencia', errMsg);
+                        notify('error', t('fileExplorer.transferError'), errMsg);
                     }
                 } catch (err) {
                     completeTransfer(false, err?.message);
-                    notify('error', 'Error en transferencia', err?.message || 'No se pudo descargar');
+                    notify('error', t('fileExplorer.transferError'), err?.message || t('fileExplorer.downloadOneFailed'));
                 }
                 return;
             }
@@ -1734,14 +1734,14 @@ const FileExplorer = ({ tabId, tab, sshConfig, onClose, iconTheme = 'material', 
         }
 
         if (!baseDir) {
-            notify('warn', 'Carpeta de destino no encontrada', 'Selecciona primero una carpeta donde soltar los archivos.');
+            notify('warn', t('fileExplorer.destFolderMissing'), t('fileExplorer.dropOnFolder'));
             return;
         }
 
         // Only upload to Remote makes sense for external drag right now,
         // we could do a local file copy if targetSide === 'local' but let's focus on remote for now.
         if (targetSide === 'local') {
-            notify('info', 'Acción no requerida', 'No es necesario arrastrar archivos locales aquí. Usa el panel izquierdo para navegar los archivos locales y arrástralos al panel derecho.');
+            notify('info', t('fileExplorer.noActionNeeded'), t('fileExplorer.localDropHint'));
             return;
         }
 
@@ -1770,22 +1770,22 @@ const FileExplorer = ({ tabId, tab, sshConfig, onClose, iconTheme = 'material', 
                     completeTransfer(true);
                     successCount++;
                 } else {
-                    const errMsg = uploadResult?.error || 'Error desconocido';
+                    const errMsg = uploadResult?.error || t('fileExplorer.unknownError');
                     completeTransfer(false, errMsg);
                     failCount++;
                 }
             }
 
             if (successCount > 0) {
-                notify('success', 'Subida completada', `Se subieron ${successCount} archivo(s).`);
+                notify('success', t('fileExplorer.uploadDone'), t('fileExplorer.uploadedCount', { count: successCount }));
                 await loadRemoteDirectory(baseDir, { keepExpanded: true });
             }
             if (failCount > 0) {
-                notify('error', 'Errores en subida', `Falló la subida de ${failCount} archivo(s).`);
+                notify('error', t('fileExplorer.uploadErrors'), t('fileExplorer.uploadFailedCount', { count: failCount }));
             }
         } catch (error) {
             completeTransfer(false, error?.message);
-            notify('error', 'Error en la subida', error?.message || 'No se pudo procesar la subida por arrastre');
+            notify('error', t('fileExplorer.uploadError'), error?.message || t('fileExplorer.dropUploadFailed'));
         }
     }, [findNodeByKey, joinPath, loadLocalDirectory, loadRemoteDirectory, localNodes, localSelectedKey, notify,
         remoteNodes, remoteSelectedKey, sshConfig, tabId, pendingBaseDir, startTransfer, completeTransfer]);
@@ -1797,12 +1797,12 @@ const FileExplorer = ({ tabId, tab, sshConfig, onClose, iconTheme = 'material', 
 
         if (node.data?.type === 'directory') {
             items.push({
-                label: 'Actualizar',
+                label: t('fileExplorer.refresh'),
                 icon: 'pi pi-refresh',
                 command: () => handleRefreshNode(node, sideHint)
             });
             items.push({
-                label: 'Nueva carpeta',
+                label: t('fileExplorer.newFolder'),
                 icon: 'pi pi-folder-plus',
                 command: () => {
                     setSelection(node.key);
@@ -1811,7 +1811,7 @@ const FileExplorer = ({ tabId, tab, sshConfig, onClose, iconTheme = 'material', 
             });
         }
         items.push({
-            label: 'Renombrar',
+            label: t('fileExplorer.rename'),
             icon: 'pi pi-pencil',
             command: () => {
                 setSelection(node.key);
@@ -1819,7 +1819,7 @@ const FileExplorer = ({ tabId, tab, sshConfig, onClose, iconTheme = 'material', 
             }
         });
         items.push({
-            label: 'Eliminar',
+            label: t('fileExplorer.delete'),
             icon: 'pi pi-trash',
             command: () => {
                 setSelection(node.key);
@@ -1828,20 +1828,20 @@ const FileExplorer = ({ tabId, tab, sshConfig, onClose, iconTheme = 'material', 
         });
         if (node.data?.type !== 'directory') {
             items.push({
-                label: 'Descargar',
+                label: t('fileExplorer.download'),
                 icon: 'pi pi-download',
                 command: () => handleDownload(node, sideHint)
             });
         }
         if (node.data?.type === 'directory' && sideHint === 'remote') {
             items.push({
-                label: 'Subir archivo aquí',
+                label: t('fileExplorer.uploadHere'),
                 icon: 'pi pi-upload',
                 command: () => handleUpload(node, sideHint)
             });
         }
         items.push({
-            label: 'Copiar ruta',
+            label: t('fileExplorer.copyPath'),
             icon: 'pi pi-link',
             command: () => handleCopyPath(node, sideHint)
         });
@@ -2147,7 +2147,7 @@ const FileExplorer = ({ tabId, tab, sshConfig, onClose, iconTheme = 'material', 
                             <span className="explorer-panel-label-dot" style={{ background: accentColor }} />
                             <i className={isRemote ? 'pi pi-server explorer-panel-label-icon' : 'pi pi-desktop explorer-panel-label-icon'} style={{ color: accentColor }} />
                             <span className="explorer-panel-label-text" style={{ color: accentColor }}>
-                                {explorerColorTheme === 'Cyberpunk' ? (isRemote ? 'REMOTE' : 'LOCAL') : (isRemote ? 'Remoto' : 'Local')}
+                                {explorerColorTheme === 'Cyberpunk' ? (isRemote ? 'REMOTE' : 'LOCAL') : (isRemote ? t('fileExplorer.remote') : t('fileExplorer.local'))}
                             </span>
                             {explorerColorTheme === 'Cyberpunk' && (
                                 <span className="cyber-dial-indicator" style={{ color: accentColor, borderColor: accentColor }}>
@@ -2299,24 +2299,24 @@ const FileExplorer = ({ tabId, tab, sshConfig, onClose, iconTheme = 'material', 
                         <button
                             className={`explorer-sel-action-btn transfer ${isRemote ? '' : 'green'}`}
                             onClick={() => handleCopySelectedCrossSide(side)}
-                            title={`Copiar al panel ${isRemote ? 'local' : 'remoto'}`}
-                            aria-label={`Copiar al panel ${isRemote ? 'local' : 'remoto'}`}
+                            title={isRemote ? t('fileExplorer.copyToLocal') : t('fileExplorer.copyToRemote')}
+                            aria-label={isRemote ? t('fileExplorer.copyToLocal') : t('fileExplorer.copyToRemote')}
                         >
                             <i className={`pi ${isRemote ? 'pi-arrow-right' : 'pi-arrow-left'}`} style={{ fontSize: '11px' }} />
                         </button>
                         <button
                             className="explorer-sel-action-btn danger"
                             onClick={() => handleDeleteSelected(side)}
-                            title={`Eliminar ${selectedKeys.size} elemento(s)`}
-                            aria-label={`Eliminar ${selectedKeys.size} elemento(s)`}
+                            title={t('fileExplorer.deleteSelected', { count: selectedKeys.size })}
+                            aria-label={t('fileExplorer.deleteSelected', { count: selectedKeys.size })}
                         >
                             <i className="pi pi-trash" style={{ fontSize: '10px' }} />
                         </button>
                         <button
                             className="explorer-sel-action-btn clear"
                             onClick={() => (isRemote ? setRemoteSelectedKeys : setLocalSelectedKeys)(new Set())}
-                            title="Limpiar selección"
-                            aria-label="Limpiar selección"
+                            title={t('fileExplorer.clearSelection')}
+                            aria-label={t('fileExplorer.clearSelection')}
                         >
                             <i className="pi pi-times" style={{ fontSize: '9px' }} />
                         </button>
@@ -2398,7 +2398,7 @@ const FileExplorer = ({ tabId, tab, sshConfig, onClose, iconTheme = 'material', 
                                 <i className="pi pi-folder-open ssh-monitor-title-icon" style={{ color: '#58a6ff' }} />
                             )}
                             <div className="ssh-monitor-title-text">
-                                <h2>Explorador SSH</h2>
+                                <h2>{t('fileExplorer.sshTitle')}</h2>
                                 {sshConfig?.host && (
                                     <span className="ssh-monitor-server-badge">
                                         <i className="pi pi-circle-fill" />
@@ -2416,14 +2416,14 @@ const FileExplorer = ({ tabId, tab, sshConfig, onClose, iconTheme = 'material', 
                                     const next = !syncNavigation;
                                     setSyncNavigation(next);
                                     localStorage.setItem('ssh_file_explorer_sync_navigation', String(next));
-                                    notify('info', next ? 'Navegación sincronizada activa' : 'Navegación sincronizada inactiva', next ? 'Se intentará replicar los cambios de directorio en ambos paneles.' : 'Los paneles se navegarán de forma independiente.');
+                                    notify('info', next ? t('fileExplorer.syncOn') : t('fileExplorer.syncOff'), next ? t('fileExplorer.syncOnDetail') : t('fileExplorer.syncOffDetail'));
                                 }}
-                                title="Habilitar/Deshabilitar Navegación Sincronizada"
-                                aria-label="Habilitar o deshabilitar navegación sincronizada"
+                                title={t('fileExplorer.syncToggle')}
+                                aria-label={t('fileExplorer.syncToggle')}
                                 aria-pressed={syncNavigation}
                             >
                                 <i className="pi pi-sync" />
-                                <span>Sinc.</span>
+                                <span>{t('fileExplorer.sync')}</span>
                             </button>
 
                             <div className="ssh-monitor-header-sep" />
@@ -2436,8 +2436,8 @@ const FileExplorer = ({ tabId, tab, sshConfig, onClose, iconTheme = 'material', 
                                     setShowTransferStationManual(next);
                                     localStorage.setItem('ssh_file_explorer_show_transfer_station', String(next));
                                 }}
-                                title={showTransferStationManual ? 'Ocultar panel de transferencias' : 'Mostrar panel de transferencias'}
-                                aria-label={showTransferStationManual ? 'Ocultar panel de transferencias' : 'Mostrar panel de transferencias'}
+                                title={showTransferStationManual ? t('fileExplorer.hideTransfers') : t('fileExplorer.showTransfers')}
+                                aria-label={showTransferStationManual ? t('fileExplorer.hideTransfers') : t('fileExplorer.showTransfers')}
                                 aria-expanded={showTransferStationManual}
                             >
                                 <i className={`pi ${activeTransfer ? 'pi-spin pi-spinner' : (showTransferStationManual ? 'pi-chevron-down' : 'pi-history')}`} style={{ fontSize: '12px' }} />
@@ -2449,8 +2449,8 @@ const FileExplorer = ({ tabId, tab, sshConfig, onClose, iconTheme = 'material', 
                                 <button
                                     className={`ssh-explorer-icon-btn ${isOpacityMenuOpen ? 'active' : ''}`}
                                     onClick={() => setIsOpacityMenuOpen(!isOpacityMenuOpen)}
-                                    title="Ajustar opacidad"
-                                    aria-label="Ajustar opacidad"
+                                    title={t('fileExplorer.adjustOpacity')}
+                                    aria-label={t('fileExplorer.adjustOpacity')}
                                     aria-expanded={isOpacityMenuOpen}
                                 >
                                     <i className="pi pi-clone" style={{ fontSize: '12px', transform: 'rotate(45deg)' }} />
@@ -2458,7 +2458,7 @@ const FileExplorer = ({ tabId, tab, sshConfig, onClose, iconTheme = 'material', 
 
                                 {isOpacityMenuOpen && (
                                     <div className="ssh-monitor-opacity-popover" onMouseDown={(e) => e.stopPropagation()}>
-                                        <span className="ssh-monitor-opacity-label">Opacidad — {Math.round(opacity * 100)}%</span>
+                                        <span className="ssh-monitor-opacity-label">{t('fileExplorer.opacity', { percent: Math.round(opacity * 100) })}</span>
                                         <input
                                             type="range"
                                             className="ssh-monitor-opacity-slider"
@@ -2477,8 +2477,8 @@ const FileExplorer = ({ tabId, tab, sshConfig, onClose, iconTheme = 'material', 
                                 <button
                                     className={`ssh-explorer-icon-btn ${isThemeMenuOpen ? 'active' : ''}`}
                                     onClick={() => setIsThemeMenuOpen(!isThemeMenuOpen)}
-                                    title="Seleccionar tema del explorador"
-                                    aria-label="Seleccionar tema del explorador"
+                                    title={t('fileExplorer.selectTheme')}
+                                    aria-label={t('fileExplorer.selectTheme')}
                                     aria-expanded={isThemeMenuOpen}
                                 >
                                     <i className="pi pi-palette" style={{ fontSize: '12px' }} />
@@ -2486,7 +2486,7 @@ const FileExplorer = ({ tabId, tab, sshConfig, onClose, iconTheme = 'material', 
 
                                 {isThemeMenuOpen && (
                                     <div className="ssh-monitor-theme-popover" onMouseDown={(e) => e.stopPropagation()}>
-                                        <div className="ssh-monitor-theme-title">Tema Visual</div>
+                                        <div className="ssh-monitor-theme-title">{t('fileExplorer.visualTheme')}</div>
                                         {['Light', 'Dark', 'Cyberpunk', 'Dracula', 'Nord', 'Matrix', 'Glass', 'OLED'].map(name => (
                                             <button
                                                 key={name}
@@ -2544,16 +2544,16 @@ const FileExplorer = ({ tabId, tab, sshConfig, onClose, iconTheme = 'material', 
                                     <div className="explorer-empty-state-icon">
                                         <i className="pi pi-server" />
                                     </div>
-                                    <span className="explorer-empty-state-title">Sin conexión remota</span>
-                                    <span className="explorer-empty-state-sub">Conecta una sesión SSH para explorar los archivos del servidor</span>
+                                    <span className="explorer-empty-state-title">{t('fileExplorer.noRemote')}</span>
+                                    <span className="explorer-empty-state-sub">{t('fileExplorer.noRemoteHint')}</span>
                                 </div>
                             ) : activeRemoteNodes && activeRemoteNodes.length === 0 ? (
                                 <div className="explorer-empty-state">
                                     <div className="explorer-empty-state-icon">
                                         <i className="pi pi-folder-open" />
                                     </div>
-                                    <span className="explorer-empty-state-title">Carpeta vacía</span>
-                                    <span className="explorer-empty-state-sub">Este directorio no contiene archivos</span>
+                                    <span className="explorer-empty-state-title">{t('fileExplorer.emptyFolder')}</span>
+                                    <span className="explorer-empty-state-sub">{t('fileExplorer.emptyRemote')}</span>
                                 </div>
                             ) : (
                                 (() => {
@@ -2579,7 +2579,7 @@ const FileExplorer = ({ tabId, tab, sshConfig, onClose, iconTheme = 'material', 
                                                 <div className="fs-section-separator">
                                                     <div className="fs-section-separator-line" />
                                                     <span className="fs-section-separator-label">
-                                                        {explorerColorTheme === 'Cyberpunk' ? 'FOLDER' : `${fileCount} archivo${fileCount !== 1 ? 's' : ''}`}
+                                                        {explorerColorTheme === 'Cyberpunk' ? 'FOLDER' : t('fileExplorer.fileCount', { count: fileCount, plural: fileCount !== 1 ? 's' : '' })}
                                                     </span>
                                                     <div className="fs-section-separator-line" />
                                                     {explorerColorTheme === 'Cyberpunk' && (
@@ -2651,8 +2651,8 @@ const FileExplorer = ({ tabId, tab, sshConfig, onClose, iconTheme = 'material', 
                                     <div className="explorer-empty-state-icon" style={{ background: 'rgba(63,185,80,0.08)', border: '1px solid rgba(63,185,80,0.2)', color: '#3fb950' }}>
                                         <i className="pi pi-folder-open" />
                                     </div>
-                                    <span className="explorer-empty-state-title">Carpeta vacía</span>
-                                    <span className="explorer-empty-state-sub">Este directorio local no contiene archivos</span>
+                                    <span className="explorer-empty-state-title">{t('fileExplorer.emptyFolder')}</span>
+                                    <span className="explorer-empty-state-sub">{t('fileExplorer.emptyLocal')}</span>
                                 </div>
                             ) : (
                                 (() => {
@@ -2677,7 +2677,7 @@ const FileExplorer = ({ tabId, tab, sshConfig, onClose, iconTheme = 'material', 
                                                 <div className="fs-section-separator">
                                                     <div className="fs-section-separator-line" />
                                                     <span className="fs-section-separator-label">
-                                                        {explorerColorTheme === 'Cyberpunk' ? 'FILES' : `${fileCount} archivo${fileCount !== 1 ? 's' : ''}`}
+                                                        {explorerColorTheme === 'Cyberpunk' ? 'FILES' : t('fileExplorer.fileCount', { count: fileCount, plural: fileCount !== 1 ? 's' : '' })}
                                                     </span>
                                                     <div className="fs-section-separator-line" />
                                                     {explorerColorTheme === 'Cyberpunk' && (
@@ -2717,16 +2717,16 @@ const FileExplorer = ({ tabId, tab, sshConfig, onClose, iconTheme = 'material', 
                     <div
                         className="transfer-station-resizer"
                         onMouseDown={handleTransferStationResizeDown}
-                        title="Arrastra para redimensionar panel de transferencias"
+                        title={t('fileExplorer.resizeTransfers')}
                     />
 
                     {/* Transfer station header */}
                     <div className="transfer-station-header">
                         <span className={`transfer-station-title-dot ${activeTransfer ? 'active' : ''}`} />
-                        <span className="transfer-station-title">Centro de transferencias</span>
+                        <span className="transfer-station-title">{t('fileExplorer.transferCenter')}</span>
                         {transferLog.length > 0 && (
                             <span style={{ fontSize: '0.6rem', color: '#484f58', fontVariantNumeric: 'tabular-nums' }}>
-                                {transferLog.filter(e => e.success).length}/{transferLog.length} completadas
+                                {t('fileExplorer.completedCount', { ok: transferLog.filter(e => e.success).length, total: transferLog.length })}
                             </span>
                         )}
                     </div>
@@ -2737,8 +2737,8 @@ const FileExplorer = ({ tabId, tab, sshConfig, onClose, iconTheme = 'material', 
                             <div className="transfer-empty-icon">
                                 <i className="pi pi-arrow-right-arrow-left" />
                             </div>
-                            <span style={{ fontSize: '0.78rem', opacity: 0.7, fontWeight: 600 }}>No hay transferencias recientes</span>
-                            <span style={{ fontSize: '0.7rem', opacity: 0.4, marginTop: '2px' }}>Las subidas y descargas de esta sesión aparecerán aquí</span>
+                            <span style={{ fontSize: '0.78rem', opacity: 0.7, fontWeight: 600 }}>{t('fileExplorer.noRecentTransfers')}</span>
+                            <span style={{ fontSize: '0.7rem', opacity: 0.4, marginTop: '2px' }}>{t('fileExplorer.transfersHint')}</span>
                         </div>
                     )}
 
@@ -2748,7 +2748,7 @@ const FileExplorer = ({ tabId, tab, sshConfig, onClose, iconTheme = 'material', 
                             <div className="transfer-active-header">
                                 <span className={`transfer-direction-badge ${activeTransfer.type}`}>
                                     <i className={`pi ${activeTransfer.type === 'upload' ? 'pi-upload' : 'pi-download'}`} />
-                                    {activeTransfer.type === 'upload' ? 'SUBIENDO' : 'DESCARGANDO'}
+                                    {activeTransfer.type === 'upload' ? t('fileExplorer.uploading') : t('fileExplorer.downloading')}
                                 </span>
                                 <span className="transfer-filename" title={activeTransfer.fileName}>
                                     {activeTransfer.fileName}
@@ -2758,14 +2758,14 @@ const FileExplorer = ({ tabId, tab, sshConfig, onClose, iconTheme = 'material', 
                                     <button
                                         className="transfer-action-btn"
                                         onClick={handlePauseActiveTransfer}
-                                        title="Pausar transferencia (reanuda desde cero)"
+                                        title={t('fileExplorer.pauseTransfer')}
                                     >
                                         <i className="pi pi-pause" />
                                     </button>
                                     <button
                                         className="transfer-action-btn danger"
                                         onClick={handleCancelActiveTransfer}
-                                        title="Cancelar transferencia"
+                                        title={t('fileExplorer.cancelTransfer')}
                                     >
                                         <i className="pi pi-stop" />
                                     </button>
@@ -2799,8 +2799,8 @@ const FileExplorer = ({ tabId, tab, sshConfig, onClose, iconTheme = 'material', 
                                     <ProgressBar mode="indeterminate" className={`transfer-progress-bar ${activeTransfer.type}`} style={{ height: '7px', borderRadius: '4px' }} />
                                     <div className="transfer-stats-row">
                                         {activeTransfer.transferred > 0
-                                            ? <span>{formatFileSize(activeTransfer.transferred)} transferidos...</span>
-                                            : <span>Conectando...</span>
+                                            ? <span>{t('fileExplorer.transferred', { size: formatFileSize(activeTransfer.transferred) })}</span>
+                                            : <span>{t('fileExplorer.connecting')}</span>
                                         }
                                     </div>
                                 </>
@@ -2815,7 +2815,7 @@ const FileExplorer = ({ tabId, tab, sshConfig, onClose, iconTheme = 'material', 
                             onClick={() => setShowTransferLog(p => !p)}
                         >
                             <i className={`pi ${showTransferLog ? 'pi-chevron-down' : 'pi-chevron-right'}`} />
-                            <span>Historial de transferencias</span>
+                            <span>{t('fileExplorer.transferHistory')}</span>
                             <span className="transfer-log-count">{transferLog.length}</span>
                             <span style={{ flex: 1 }} />
                             {pausedTransfer && (
@@ -2831,7 +2831,7 @@ const FileExplorer = ({ tabId, tab, sshConfig, onClose, iconTheme = 'material', 
                                             handleResumePausedTransfer();
                                         }
                                     }}
-                                    title="Reanudar transferencia pausada"
+                                    title={t('fileExplorer.resumePaused')}
                                 >
                                     <i className="pi pi-play" style={{ fontSize: '9px' }} />
                                 </span>
@@ -2851,7 +2851,7 @@ const FileExplorer = ({ tabId, tab, sshConfig, onClose, iconTheme = 'material', 
                                         setTransferLog(log => log.filter(item => item.success));
                                     }
                                 }}
-                                title="Eliminar transferencias atascadas/fallidas"
+                                title={t('fileExplorer.removeFailed')}
                             >
                                 <i className="pi pi-filter-slash" style={{ fontSize: '9px' }} />
                             </span>
@@ -2868,7 +2868,7 @@ const FileExplorer = ({ tabId, tab, sshConfig, onClose, iconTheme = 'material', 
                                         setShowTransferLog(false);
                                     }
                                 }}
-                                title="Limpiar historial"
+                                title={t('fileExplorer.clearHistory')}
                             >
                                 <i className="pi pi-trash" style={{ fontSize: '9px' }} />
                             </span>
@@ -2881,17 +2881,17 @@ const FileExplorer = ({ tabId, tab, sshConfig, onClose, iconTheme = 'material', 
                         <div
                             className="transfer-log-resizer"
                             onMouseDown={handleTransferLogResizeDown}
-                            title="Arrastra para redimensionar historial"
+                            title={t('fileExplorer.resizeHistory')}
                         />
                         <div className="transfer-log-list" style={{ height: `${transferLogHeight}px` }}>
                             {/* Log Header for better alignment labels */}
                             <div className="transfer-log-header-row">
                                 <div /> <div />
-                                <span>Archivo</span>
-                                <span style={{ textAlign: 'right' }}>Tamaño</span>
-                                <span style={{ textAlign: 'right' }}>Velocidad</span>
-                                <span style={{ textAlign: 'right' }}>Duración</span>
-                                <span style={{ textAlign: 'right' }}>Hora</span>
+                                <span>{t('fileExplorer.colFile')}</span>
+                                <span style={{ textAlign: 'right' }}>{t('fileExplorer.colSize')}</span>
+                                <span style={{ textAlign: 'right' }}>{t('fileExplorer.colSpeed')}</span>
+                                <span style={{ textAlign: 'right' }}>{t('fileExplorer.colDuration')}</span>
+                                <span style={{ textAlign: 'right' }}>{t('fileExplorer.colTime')}</span>
                             </div>
                             {transferLog.map(entry => (
                                 <div key={entry.id} className={`transfer-log-entry ${entry.success ? 'success' : 'error'}`}>
@@ -2914,7 +2914,7 @@ const FileExplorer = ({ tabId, tab, sshConfig, onClose, iconTheme = 'material', 
                                         </span>
                                     )}
                                     <span className="transfer-log-time">
-                                        {entry.timestamp?.toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
+                                        {entry.timestamp?.toLocaleTimeString(locale === 'es' ? 'es' : 'en', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
                                     </span>
                                 </div>
                             ))}
@@ -2926,7 +2926,7 @@ const FileExplorer = ({ tabId, tab, sshConfig, onClose, iconTheme = 'material', 
             </div>
 
             <AppDialog
-                headerTitle="Nueva carpeta"
+                headerTitle={t('fileExplorer.newFolder')}
                 headerIcon="pi pi-folder"
                 visible={createDialogVisible}
                 onHide={() => {
@@ -2939,14 +2939,14 @@ const FileExplorer = ({ tabId, tab, sshConfig, onClose, iconTheme = 'material', 
                 dismissableMask
                 closable={!globalLoading}
                 size="sm"
-                confirmLabel="Crear"
+                confirmLabel={t('fileExplorer.create')}
                 confirmIcon="pi pi-check"
                 onConfirm={handleCreateFolder}
                 loading={globalLoading}
             >
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
                     <div>
-                        <span style={{ fontSize: '0.75rem', opacity: 0.75 }}>Directorio base</span>
+                        <span style={{ fontSize: '0.75rem', opacity: 0.75 }}>{t('fileExplorer.baseDir')}</span>
                         <div style={{ fontSize: '0.8rem', marginTop: '0.25rem', wordBreak: 'break-all' }}>
                             {pendingBaseDir}
                         </div>
@@ -2954,20 +2954,20 @@ const FileExplorer = ({ tabId, tab, sshConfig, onClose, iconTheme = 'material', 
                     <InputText
                         value={newFolderName}
                         onChange={(e) => setNewFolderName(e.target.value)}
-                        placeholder="Nombre de la carpeta"
+                        placeholder={t('fileExplorer.folderName')}
                         autoFocus
                     />
                 </div>
             </AppDialog>
 
             <AppDialog
-                headerTitle="Introducir contrasena"
+                headerTitle={t('fileExplorer.enterPassword')}
                 headerIcon="pi pi-key"
                 visible={passwordPromptVisible}
                 onHide={() => setPasswordPromptVisible(false)}
                 dismissableMask
                 size="sm"
-                confirmLabel="Conectar"
+                confirmLabel={t('fileExplorer.connect')}
                 confirmIcon="pi pi-check"
                 confirmDisabled={!promptPassword}
                 onConfirm={() => {
@@ -2977,12 +2977,12 @@ const FileExplorer = ({ tabId, tab, sshConfig, onClose, iconTheme = 'material', 
             >
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
                     <div style={{ fontSize: '0.85rem', opacity: 0.8 }}>
-                        La conexion remota ha fallado. Por favor, introduce la contrasena para conectar a <strong>{sshConfig?.host}</strong>:
+                        {t('fileExplorer.passwordFailed', { host: sshConfig?.host })}
                     </div>
                     <Password
                         value={promptPassword}
                         onChange={(e) => setPromptPassword(e.target.value)}
-                        placeholder="Contrasena"
+                        placeholder={t('fileExplorer.passwordPlaceholder')}
                         feedback={false}
                         toggleMask
                         autoFocus

@@ -9,8 +9,7 @@ import { useTranslation } from '../i18n/hooks/useTranslation';
 import { isPlatformWindows, resolveRdpClientType } from '../utils/rdpClientType';
 
 const WallixRefreshDialog = ({ visible, onHide, node, onRefreshComplete, toast }) => {
-  const { t } = useTranslation();
-  const { t: tDialogs } = useTranslation('dialogs');
+  const { t } = useTranslation('dialogs');
   const isWindows = isPlatformWindows();
   const [wallixUsername, setWallixUsername] = useState('');
   const [wallixUrl, setWallixUrl] = useState('');
@@ -32,8 +31,8 @@ const WallixRefreshDialog = ({ visible, onHide, node, onRefreshComplete, toast }
     if (!wallixUrl || !wallixUsername || !password) {
       toast?.current?.show({
         severity: 'error',
-        summary: 'Error',
-        detail: t('dialogs.wallix.requiredFields', 'Todos los campos son obligatorios'),
+        summary: t('common.error'),
+        detail: t('wallix.requiredFields'),
         life: 3000
       });
       return;
@@ -49,13 +48,13 @@ const WallixRefreshDialog = ({ visible, onHide, node, onRefreshComplete, toast }
         onRefreshComplete(result, node.key, { removeDeleted });
         onHide();
       } else {
-        throw new Error(t('dialogs.wallix.emptyResult', 'No se obtuvieron resultados de la API'));
+        throw new Error(t('wallix.emptyResult'));
       }
     } catch (error) {
       console.error('Error refrescando Wallix:', error);
       toast?.current?.show({
         severity: 'error',
-        summary: t('dialogs.wallix.importError', 'Error de importación'),
+        summary: t('wallix.importError'),
         detail: error.message,
         life: 5000
       });
@@ -73,13 +72,13 @@ const WallixRefreshDialog = ({ visible, onHide, node, onRefreshComplete, toast }
   return (
     <AppDialog
       headerIcon="pi pi-refresh"
-      headerTitle={t('dialogs.wallix.title', 'Refrescar Conexiones de Wallix')}
+      headerTitle={t('wallix.title')}
       visible={visible}
       size="sm"
       onHide={onHide}
       closable={!loading}
-      cancelLabel={t('common.cancel', 'Cancelar')}
-      confirmLabel={t('dialogs.wallix.confirm', 'Refrescar')}
+      cancelLabel={t('common.cancel')}
+      confirmLabel={t('wallix.confirm')}
       confirmIcon="pi pi-refresh"
       onConfirm={handleRefresh}
       loading={loading}
@@ -89,20 +88,20 @@ const WallixRefreshDialog = ({ visible, onHide, node, onRefreshComplete, toast }
         {loading ? (
           <div className="flex flex-column align-items-center justify-content-center p-4">
             <ProgressSpinner style={{ width: '50px', height: '50px' }} />
-            <p className="mt-3 text-center">{t('dialogs.wallix.loading', 'Consultando API de Wallix...')}</p>
+            <p className="mt-3 text-center">{t('wallix.loading')}</p>
           </div>
         ) : (
           <>
             <div className="app-form-field">
-              <label htmlFor="wallixUrl" className="app-form-label">{t('dialogs.wallix.url', 'URL Servidor Wallix')}</label>
+              <label htmlFor="wallixUrl" className="app-form-label">{t('wallix.url')}</label>
               <InputText id="wallixUrl" value={wallixUrl} onChange={(e) => setWallixUrl(e.target.value)} placeholder="https://..." />
             </div>
             <div className="app-form-field">
-              <label htmlFor="wallixUser" className="app-form-label">{t('dialogs.wallix.adminUser', 'Usuario Administrador / API')}</label>
+              <label htmlFor="wallixUser" className="app-form-label">{t('wallix.adminUser')}</label>
               <InputText id="wallixUser" value={wallixUsername} onChange={(e) => setWallixUsername(e.target.value)} />
             </div>
             <div className="app-form-field">
-              <label htmlFor="wallixPass" className="app-form-label">{t('dialogs.wallix.password', 'Contraseña')}</label>
+              <label htmlFor="wallixPass" className="app-form-label">{t('wallix.password')}</label>
               <Password
                 id="wallixPass"
                 value={password}
@@ -112,7 +111,7 @@ const WallixRefreshDialog = ({ visible, onHide, node, onRefreshComplete, toast }
               />
             </div>
             <div className="app-form-field">
-              <label className="app-form-label">{tDialogs('wallix.rdpClient', 'Cliente RDP')}</label>
+              <label className="app-form-label">{t('wallix.rdpClient')}</label>
               <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
                 {clientOptions.map((opt) => {
                   const disabled = opt.windowsOnly && !isWindows;
@@ -122,7 +121,7 @@ const WallixRefreshDialog = ({ visible, onHide, node, onRefreshComplete, toast }
                       key={opt.value}
                       type="button"
                       disabled={disabled}
-                      title={disabled ? 'Cliente MSTSC disponible exclusivamente en Windows' : tDialogs(`rdp.clientTypes.${opt.value}`)}
+                      title={disabled ? t('wallix.mstscWindowsOnly') : t(`rdp.clientTypes.${opt.value}`)}
                       onClick={() => {
                         if (!disabled) setWallixRdpClientType(opt.value);
                       }}
@@ -156,7 +155,7 @@ const WallixRefreshDialog = ({ visible, onHide, node, onRefreshComplete, toast }
                 })}
               </div>
               <small style={{ display: 'block', marginTop: '6px', fontSize: '10px', color: 'var(--text-color-secondary)' }}>
-                {tDialogs(`rdp.clientTypes.${wallixRdpClientType}`)}
+                {t(`rdp.clientTypes.${wallixRdpClientType}`)}
               </small>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '4px' }}>
@@ -166,7 +165,7 @@ const WallixRefreshDialog = ({ visible, onHide, node, onRefreshComplete, toast }
                 onChange={(e) => setRemoveDeleted(!!e.checked)}
               />
               <label htmlFor="wallixRemoveDeleted" style={{ fontSize: '12px', cursor: 'pointer', color: 'var(--text-color)' }}>
-                {t('dialogs.wallix.removeDeleted', 'Eliminar conexiones que ya no existen en Wallix')}
+                {t('wallix.removeDeleted')}
               </label>
             </div>
           </>

@@ -39,6 +39,7 @@ export function MatrixLayout(props) {
 }
 
 export function EmberLayout(props) {
+  const { t } = useTranslation();
   const { passwordId, previewMode, ...formProps } = props;
   return (
     <Shell theme="ember" passwordId={passwordId} previewMode={previewMode} titleId={`${passwordId}-title`} formProps={formProps}>
@@ -46,7 +47,7 @@ export function EmberLayout(props) {
       <header className="unlock-brand unlock-brand--ember">
         <h2 id={`${passwordId}-title`} className="unlock-wordmark unlock-wordmark--ember">NodeTerm</h2>
         <p className="unlock-ember-tag">Ember</p>
-        <p className="unlock-subtitle">Ingresa tu contraseña para desbloquear</p>
+        <p className="unlock-subtitle">{t('dialogs.unlock.infoMessage', 'Introduce tu contraseña maestra para desbloquear la aplicación')}</p>
       </header>
     </Shell>
   );

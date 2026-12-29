@@ -698,12 +698,13 @@ function createMainWindow(deps) {
     // Si el crash fue por memoria, mostrar mensaje al usuario
     if (details.reason === 'oom' || details.reason === 'killed') {
       const { dialog } = require('electron');
+      const { nativeT } = require('../utils/app-locale');
       dialog.showMessageBox(mainWindow, {
         type: 'error',
-        title: 'Error de Memoria',
-        message: 'La aplicación se quedó sin memoria',
-        detail: 'Esto puede ocurrir cuando el modelo de IA genera respuestas muy largas. La aplicación se recargará automáticamente.\n\nConsejo: Intenta hacer preguntas más específicas o divide las tareas grandes en partes más pequeñas.',
-        buttons: ['Recargar']
+        title: nativeT('oomTitle'),
+        message: nativeT('oomMessage'),
+        detail: nativeT('oomDetail'),
+        buttons: [nativeT('reload')]
       }).then(() => {
         if (mainWindow) {
           mainWindow.reload();
@@ -720,7 +721,7 @@ function createMainWindow(deps) {
     ...(isMac ? [{ role: 'appMenu' }] : []),
     { role: 'editMenu' },
     {
-      label: 'Ver',
+      label: require('../utils/app-locale').nativeT('viewMenu'),
       submenu: [
         { role: 'reload' },
         { role: 'forcereload' },

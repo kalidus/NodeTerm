@@ -137,7 +137,7 @@ import { useTreeDragHoverExpand } from '../hooks/useTreeDragHoverExpand';
 import { useTreeDragAutoScroll } from '../hooks/useTreeDragAutoScroll';
 import {
   SIDEBAR_APPEARANCE_SECTIONS,
-  SIDEBAR_SECTION_LABELS
+  getSidebarSectionLabel
 } from '../utils/sidebarSectionAppearance';
 
 // Helper para loggear setNodes
@@ -253,6 +253,9 @@ const Sidebar = React.memo(({
 }) => {
   // Hook de internacionalización
   const { t } = useTranslation('common');
+  const { t: tHome } = useTranslation('home');
+  const { t: tNotes } = useTranslation('notes');
+  const { t: tVault } = useTranslation('vault');
   const iconColorTick = useIconColorTick();
   const sectionAppearance = useSidebarSectionAppearance({ treeTheme, iconTheme });
   const noopSetSidebarCollapsed = useCallback(() => {}, []);
@@ -528,7 +531,7 @@ const Sidebar = React.memo(({
         if (totalChildren > currentLimit) {
           processedChildren.push({
             key: `${node.key}-show-more`,
-            label: `Mostrar más (${currentLimit} de ${totalChildren})...`,
+            label: t('sidebarUi.showMore', { current: currentLimit, total: totalChildren }),
             icon: 'pi pi-plus',
             data: { isShowMoreBtn: true, parentKey: node.key, targetLimit: currentLimit + 100 },
             droppable: false,
@@ -592,8 +595,8 @@ const Sidebar = React.memo(({
       if (showToast) {
         showToast({
           severity: 'success',
-          summary: 'Actualizado',
-          detail: 'Cambios guardados correctamente',
+          summary: t('sidebarUi.updated'),
+          detail: t('sidebarUi.saved'),
           life: 2000
         });
       }
@@ -874,7 +877,7 @@ const Sidebar = React.memo(({
   const [editingNode, setEditingNode] = useState(null); // Para saber si estamos editando un nodo existente
   const [inlineRenamingKey, setInlineRenamingKey] = useState(null);
   const [inlineRenameValue, setInlineRenameValue] = useState('');
-  const [inlineRenameFallback, setInlineRenameFallback] = useState('Nueva carpeta');
+  const [inlineRenameFallback, setInlineRenameFallback] = useState(() => t('sidebarUi.newFolder'));
   const inlineRenameInputRef = useRef(null);
   const skipInlineRenameCommitRef = useRef(false);
 
@@ -1292,8 +1295,8 @@ const Sidebar = React.memo(({
       if (!importResult) {
         showToast && showToast({
           severity: 'warn',
-          summary: 'Sin datos',
-          detail: 'No se encontraron conexiones para importar',
+          summary: t('sidebarUi.noData'),
+          detail: t('sidebarUi.noConnectionsImport'),
           life: 3000
         });
         return;
@@ -1482,8 +1485,8 @@ const Sidebar = React.memo(({
         }
         showToast && showToast({
           severity: 'success',
-          summary: 'Importación exitosa',
-          detail: `Se importaron ${addedConnections} conexiones y ${addedFolders} carpetas`,
+          summary: t('sidebarUi.importSuccess'),
+          detail: t('sidebarUi.importedFolders', { connections: addedConnections, folders: addedFolders }),
           life: 5000
         });
         return;
@@ -1494,8 +1497,8 @@ const Sidebar = React.memo(({
       if (!Array.isArray(importedConnections) || importedConnections.length === 0) {
         showToast && showToast({
           severity: 'warn',
-          summary: 'Sin datos',
-          detail: 'No se encontraron conexiones para importar',
+          summary: t('sidebarUi.noData'),
+          detail: t('sidebarUi.noConnectionsImport'),
           life: 3000
         });
         return;
@@ -1543,16 +1546,16 @@ const Sidebar = React.memo(({
       }
       showToast && showToast({
         severity: 'success',
-        summary: 'Importación exitosa',
-        detail: `Se importaron ${importedConnections.length} conexiones`,
+        summary: t('sidebarUi.importSuccess'),
+        detail: t('sidebarUi.importedCount', { count: importedConnections.length }),
         life: 5000
       });
     } catch (error) {
       console.error('Error al procesar importación:', error);
       showToast && showToast({
         severity: 'error',
-        summary: 'Error de importación',
-        detail: 'Error al agregar las conexiones importadas a la sidebar',
+        summary: t('sidebarUi.importError'),
+        detail: t('sidebarUi.importSidebarError'),
         life: 5000
       });
     }
@@ -1641,7 +1644,7 @@ const Sidebar = React.memo(({
       window.removeEventListener('storage', onStorage);
     };
   }, []);
-  const getUniqueSiblingLabel = useCallback((siblings, baseLabel = 'Nueva carpeta') => {
+  const getUniqueSiblingLabel = useCallback((siblings, baseLabel = t('sidebarUi.newFolder')) => {
     const used = new Set(
       (siblings || [])
         .map((item) => String(item?.label || item?.name || '').trim().toLowerCase())
@@ -1653,10 +1656,10 @@ const Sidebar = React.memo(({
       index += 1;
     }
     return `${baseLabel} ${index}`;
-  }, []);
+  }, [t]);
 
   const startInlineFolderRename = useCallback((key, label) => {
-    const nextLabel = label || 'Nueva carpeta';
+    const nextLabel = label || t('sidebarUi.newFolder');
     skipInlineRenameCommitRef.current = false;
     setInlineRenamingKey(key);
     setInlineRenameValue(nextLabel);
@@ -1667,7 +1670,7 @@ const Sidebar = React.memo(({
     skipInlineRenameCommitRef.current = true;
     setInlineRenamingKey(null);
     setInlineRenameValue('');
-    setInlineRenameFallback('Nueva carpeta');
+    setInlineRenameFallback(t('sidebarUi.newFolder'));
   }, []);
 
   const commitInlineFolderRename = useCallback(() => {
@@ -1678,7 +1681,7 @@ const Sidebar = React.memo(({
     if (!inlineRenamingKey) return;
 
     skipInlineRenameCommitRef.current = true;
-    const nextLabel = inlineRenameValue.trim() || inlineRenameFallback || 'Nueva carpeta';
+    const nextLabel = inlineRenameValue.trim() || inlineRenameFallback || t('sidebarUi.newFolder');
     const renameKey = inlineRenamingKey;
 
     if (isFavoriteGroupFolderKey(renameKey)) {
@@ -1692,7 +1695,7 @@ const Sidebar = React.memo(({
         showToast && showToast({
           severity: 'error',
           summary: 'Error',
-          detail: error?.message || 'No se pudo renombrar la carpeta',
+          detail: error?.message || t('sidebarUi.renameFolderFailed'),
           life: 3000
         });
       }
@@ -1844,7 +1847,7 @@ const Sidebar = React.memo(({
         showToast && showToast({
           severity: 'error',
           summary: 'Error',
-          detail: error?.message || 'No se pudo crear la carpeta de favoritos',
+          detail: error?.message || t('sidebarUi.createFavFolderFailed'),
           life: 3000
         });
       }
@@ -1878,7 +1881,7 @@ const Sidebar = React.memo(({
         showToast && showToast({
           severity: 'error',
           summary: 'Error',
-          detail: 'No se pudo crear la carpeta',
+          detail: t('sidebarUi.createFolderFailed'),
           life: 3000
         });
         return;
@@ -1911,7 +1914,7 @@ const Sidebar = React.memo(({
   // Editar carpeta existente (diálogo)
   const createNewFolder = () => {
     if (!folderName.trim()) {
-      showToast && showToast({ severity: 'error', summary: 'Error', detail: 'El nombre de carpeta no puede estar vacío', life: 3000 });
+      showToast && showToast({ severity: 'error', summary: 'Error', detail: t('sidebarUi.folderNameEmpty'), life: 3000 });
       return;
     }
 
@@ -1928,8 +1931,8 @@ const Sidebar = React.memo(({
           });
           showToast && showToast({
             severity: 'success',
-            summary: 'Éxito',
-            detail: `Carpeta "${folderName}" actualizada`,
+            summary: t('sidebarUi.success'),
+            detail: t('sidebarUi.folderUpdated', { name: folderName }),
             life: 3000
           });
         } else {
@@ -1947,8 +1950,8 @@ const Sidebar = React.memo(({
           });
           showToast && showToast({
             severity: 'success',
-            summary: 'Éxito',
-            detail: `Carpeta "${folderName}" creada en Favoritos`,
+            summary: t('sidebarUi.success'),
+            detail: t('sidebarUi.folderCreatedFav', { name: folderName }),
             life: 3000
           });
         }
@@ -1957,7 +1960,7 @@ const Sidebar = React.memo(({
         showToast && showToast({
           severity: 'error',
           summary: 'Error',
-          detail: error?.message || 'No se pudo crear la carpeta de favoritos',
+          detail: error?.message || t('sidebarUi.createFavFolderFailed'),
           life: 3000
         });
         return;
@@ -1991,7 +1994,7 @@ const Sidebar = React.memo(({
       };
       const updatedNodes = updateNodeInTree(nodesCopy, editingNode.key, folderName.trim(), folderColor, folderIcon);
       setNodes(() => logSetNodes('Sidebar', updatedNodes));
-      showToast && showToast({ severity: 'success', summary: 'Éxito', detail: `Carpeta "${folderName}" actualizada`, life: 3000 });
+      showToast && showToast({ severity: 'success', summary: t('sidebarUi.success'), detail: t('sidebarUi.folderUpdated', { name: folderName }), life: 3000 });
     } else {
       // Fallback creación vía diálogo (p.ej. rutas legacy)
       const newKey = `node_${Date.now()}_${Math.floor(Math.random() * 1000000)}`;
@@ -2013,14 +2016,14 @@ const Sidebar = React.memo(({
       } else {
         const parentNode = findNodeByKey(nodesCopy, parentNodeKey);
         if (!parentNode) {
-          showToast && showToast({ severity: 'error', summary: 'Error', detail: 'No se pudo crear la carpeta', life: 3000 });
+          showToast && showToast({ severity: 'error', summary: 'Error', detail: t('sidebarUi.createFolderFailed'), life: 3000 });
           return;
         }
         parentNode.children = parentNode.children || [];
         parentNode.children.unshift(newFolder);
       }
       setNodes(() => logSetNodes('Sidebar', nodesCopy));
-      showToast && showToast({ severity: 'success', summary: 'Éxito', detail: `Carpeta "${folderName}" creada`, life: 3000 });
+      showToast && showToast({ severity: 'success', summary: t('sidebarUi.success'), detail: t('sidebarUi.folderCreated', { name: folderName }), life: 3000 });
     }
 
     // Limpiar formulario
@@ -2065,8 +2068,8 @@ const Sidebar = React.memo(({
     if (targets.length === 0) {
       showToast && showToast({
         severity: 'info',
-        summary: 'Carpeta vacía',
-        detail: `No hay conexiones ejecutables en "${folderNode?.label || 'Carpeta'}"`,
+        summary: t('sidebarUi.emptyFolder'),
+        detail: t('sidebarUi.noLaunchable', { name: folderNode?.label || t('sidebarUi.folderFallback') }),
         life: 2500
       });
       return;
@@ -2098,10 +2101,10 @@ const Sidebar = React.memo(({
 
     showToast && showToast({
       severity: 'success',
-      summary: 'Abriendo grupo',
+      summary: t('sidebarUi.openingGroup'),
       detail: targets.length > MAX_BATCH
-        ? `Abriendo las primeras ${MAX_BATCH} de ${targets.length} conexiones de "${folderNode.label}"`
-        : `Abriendo ${toLaunch.length} ${toLaunch.length === 1 ? 'conexión' : 'conexiones'} de "${folderNode.label}"`,
+        ? t('sidebarUi.openingFirst', { max: MAX_BATCH, total: targets.length, name: folderNode.label })
+        : t('sidebarUi.openingCount', { count: toLaunch.length, noun: toLaunch.length === 1 ? t('sidebarUi.connectionOne') : t('sidebarUi.connectionMany'), name: folderNode.label }),
       life: 2800
     });
   }, [collectFolderConnections, nodes, onOpenSSHConnection, onOpenVncConnection, notifySessionOpened, showToast]);
@@ -2121,8 +2124,8 @@ const Sidebar = React.memo(({
       if (isFavorite(conn)) {
         showToast && showToast({
           severity: 'info',
-          summary: 'Favoritos',
-          detail: `"${sourceNode.label}" ya está en favoritos`,
+          summary: t('sidebarUi.favorites'),
+          detail: t('sidebarUi.alreadyFavorite', { name: sourceNode.label }),
           life: 2200
         });
         return;
@@ -2131,8 +2134,8 @@ const Sidebar = React.memo(({
       bumpFavoritesRevision();
       showToast && showToast({
         severity: 'success',
-        summary: 'Añadido a favoritos',
-        detail: `"${sourceNode.label}" añadido a favoritos`,
+        summary: t('sidebarUi.addedFavorite'),
+        detail: t('sidebarUi.addedFavoriteDetail', { name: sourceNode.label }),
         life: 2400
       });
     } catch (err) {
@@ -2159,8 +2162,8 @@ const Sidebar = React.memo(({
     if (isVaultRoot(dragNode)) {
       showToast && showToast({
         severity: 'warn',
-        summary: 'Operación no permitida',
-        detail: 'No se puede mover la carpeta raíz de un vault.',
+        summary: t('sidebarUi.notAllowed'),
+        detail: t('sidebarUi.cannotMoveVaultRoot'),
         life: 2500
       });
       return;
@@ -2171,8 +2174,8 @@ const Sidebar = React.memo(({
       if (dropPoint === 0 && dropInFull && !isTreeFolderNode(dropInFull)) {
         showToast && showToast({
           severity: 'warn',
-          summary: 'Operación no permitida',
-          detail: 'No se puede arrastrar elementos dentro de una sesión. Solo las carpetas pueden contener otros elementos.',
+          summary: t('sidebarUi.notAllowed'),
+          detail: t('sidebarUi.cannotDropIntoSession'),
           life: 3000
         });
         return;
@@ -2187,8 +2190,8 @@ const Sidebar = React.memo(({
       ) {
         showToast && showToast({
           severity: 'warn',
-          summary: 'Vault bloqueado',
-          detail: 'Desbloquea el vault destino antes de mover conexiones.',
+          summary: t('sidebarUi.vaultLocked'),
+          detail: t('sidebarUi.unlockVaultMove'),
           life: 3000
         });
         return;
@@ -2197,8 +2200,8 @@ const Sidebar = React.memo(({
       if (isDescendantInFullTree(nodes, dragNode.key, dropNode.key)) {
         showToast && showToast({
           severity: 'warn',
-          summary: 'Operación no permitida',
-          detail: 'No puedes mover una carpeta dentro de sí misma.',
+          summary: t('sidebarUi.notAllowed'),
+          detail: t('sidebarUi.cannotMoveIntoSelf'),
           life: 2500
         });
         return;
@@ -2226,8 +2229,8 @@ const Sidebar = React.memo(({
         try {
           window.toast?.current?.show?.({
             severity: 'info',
-            summary: 'Clave maestra',
-            detail: 'Crea la clave maestra en Home para proteger el vault de contraseñas.',
+            summary: t('sidebarUi.masterKey'),
+            detail: t('sidebarUi.createMasterHome'),
             life: 4500
           });
         } catch (_) { /* noop */ }
@@ -2289,7 +2292,7 @@ const Sidebar = React.memo(({
           if (!result.ok) {
             showToast && showToast({
               severity: 'warn',
-              summary: 'No se pudo duplicar',
+              summary: t('sidebarUi.duplicateFailed'),
               detail: duplicateErrorToastDetail(result.error),
               life: 3000
             });
@@ -2298,8 +2301,8 @@ const Sidebar = React.memo(({
           setNodes(() => logSetNodes('Sidebar-DuplicateSSH', nodesCopy));
           showToast && showToast({
             severity: 'success',
-            summary: 'Duplicado',
-            detail: `Conexión SSH "${node.label}" duplicada`,
+            summary: t('sidebarUi.duplicated'),
+            detail: t('sidebarUi.sshDuplicated', { name: node.label }),
             life: 3000
           });
         },
@@ -2311,7 +2314,7 @@ const Sidebar = React.memo(({
           if (!result.ok) {
             showToast && showToast({
               severity: 'warn',
-              summary: 'No se pudo duplicar',
+              summary: t('sidebarUi.duplicateFailed'),
               detail: duplicateErrorToastDetail(result.error),
               life: 3000
             });
@@ -2320,8 +2323,8 @@ const Sidebar = React.memo(({
           setNodes(() => logSetNodes('Sidebar-DuplicateRDP', nodesCopy));
           showToast && showToast({
             severity: 'success',
-            summary: 'Duplicado',
-            detail: `Conexión RDP "${node.label}" duplicada`,
+            summary: t('sidebarUi.duplicated'),
+            detail: t('sidebarUi.rdpDuplicated', { name: node.label }),
             life: 3000
           });
         },
@@ -2333,7 +2336,7 @@ const Sidebar = React.memo(({
           if (!result.ok) {
             showToast && showToast({
               severity: 'warn',
-              summary: 'No se pudo duplicar',
+              summary: t('sidebarUi.duplicateFailed'),
               detail: duplicateErrorToastDetail(result.error),
               life: 3000
             });
@@ -2342,8 +2345,8 @@ const Sidebar = React.memo(({
           setNodes(() => logSetNodes('Sidebar-DuplicateVNC', nodesCopy));
           showToast && showToast({
             severity: 'success',
-            summary: 'Duplicado',
-            detail: `Conexión VNC "${node.label}" duplicada`,
+            summary: t('sidebarUi.duplicated'),
+            detail: t('sidebarUi.vncDuplicated', { name: node.label }),
             life: 3000
           });
         },
@@ -2359,7 +2362,7 @@ const Sidebar = React.memo(({
               ...originalNode,
               key: `${originalNode.key}_copy_${Date.now()}_${Math.floor(Math.random() * 1000000)}`,
               uid: `${originalNode.uid}_copy_${Date.now()}_${Math.floor(Math.random() * 1000000)}`,
-              label: originalNode.droppable ? `${originalNode.label} (Copia)` : originalNode.label
+              label: originalNode.droppable ? `${originalNode.label} (${t('sidebarUi.copySuffix')})` : originalNode.label
             };
 
             if (originalNode.children && originalNode.children.length > 0) {
@@ -2396,8 +2399,8 @@ const Sidebar = React.memo(({
             setNodes(() => logSetNodes('Sidebar-DuplicateFolder', nodesCopy));
             showToast && showToast({
               severity: 'success',
-              summary: 'Duplicado',
-              detail: `Carpeta "${node.label}" y su contenido duplicados`,
+              summary: t('sidebarUi.duplicated'),
+              detail: t('sidebarUi.folderDuplicated', { name: node.label }),
               life: 3000
             });
           }
@@ -2454,8 +2457,8 @@ const Sidebar = React.memo(({
               bumpFavoritesRevision();
               showToast && showToast({
                 severity: 'success',
-                summary: 'Quitado de favoritos',
-                detail: `"${nodeLabel}" ha sido quitado de favoritos`,
+                summary: t('sidebarUi.removedFavorite'),
+                detail: t('sidebarUi.removedFavoriteDetail', { name: nodeLabel }),
                 life: 3000
               });
             }
@@ -2471,8 +2474,8 @@ const Sidebar = React.memo(({
                 bumpFavoritesRevision();
                 showToast && showToast({
                   severity: 'success',
-                  summary: 'Eliminado',
-                  detail: `"${nodeLabel}" ha sido eliminado`,
+                  summary: t('sidebarUi.deleted'),
+                  detail: t('sidebarUi.deletedDetail', { name: nodeLabel }),
                   life: 3000
                 });
                 if (hideContextMenu) hideContextMenu();
@@ -2480,18 +2483,18 @@ const Sidebar = React.memo(({
                 showToast && showToast({
                   severity: 'error',
                   summary: 'Error',
-                  detail: error?.message || `Error al eliminar "${nodeLabel}"`,
+                  detail: error?.message || t('sidebarUi.deleteError', { name: nodeLabel }),
                   life: 5000
                 });
               }
             };
 
             appConfirm({
-              message: `¿Eliminar la carpeta de favoritos "${nodeLabel}"?`,
-              header: 'Confirmar eliminación',
+              message: t('sidebarUi.confirmDeleteFavFolder', { name: nodeLabel }),
+              header: t('sidebarUi.confirmHeader'),
               severity: 'danger',
-              acceptLabel: 'Eliminar',
-              rejectLabel: 'Cancelar',
+              acceptLabel: t('sidebarUi.delete'),
+              rejectLabel: t('sidebarUi.cancel'),
               accept: executeFavoriteGroupDeletion
             });
             return;
@@ -2551,8 +2554,8 @@ const Sidebar = React.memo(({
 
               showToast && showToast({
                 severity: 'success',
-                summary: 'Movido a la papelera',
-                detail: `"${nodeLabel}" movido a la papelera`,
+                summary: t('sidebarUi.movedToTrash'),
+                detail: t('sidebarUi.movedToTrashDetail', { name: nodeLabel }),
                 life: 3000
               });
 
@@ -2566,7 +2569,7 @@ const Sidebar = React.memo(({
               showToast && showToast({
                 severity: 'error',
                 summary: 'Error',
-                detail: `Error al eliminar "${nodeLabel}": ${error.message}`,
+                detail: t('sidebarUi.deleteFailedDetail', { name: nodeLabel, message: error.message }),
                 life: 5000
               });
             }
@@ -2574,15 +2577,15 @@ const Sidebar = React.memo(({
 
           // Mostrar diálogo de confirmación antes de eliminar
           const message = hasChildren
-            ? `¿Estás seguro de que deseas eliminar la carpeta "${nodeLabel}" y todo su contenido? Esta acción no se puede deshacer.`
-            : `¿Estás seguro de que deseas eliminar "${nodeLabel}"? Esta acción no se puede deshacer.`;
+            ? t('sidebarUi.confirmDeleteFolder', { name: nodeLabel })
+            : t('sidebarUi.confirmDeleteItem', { name: nodeLabel });
 
           appConfirm({
             message: message,
-            header: 'Confirmar eliminación',
+            header: t('sidebarUi.confirmHeader'),
             severity: 'danger',
-            acceptLabel: 'Eliminar',
-            rejectLabel: 'Cancelar',
+            acceptLabel: t('sidebarUi.delete'),
+            rejectLabel: t('sidebarUi.cancel'),
             accept: executeDeletion
           });
         }
@@ -2792,7 +2795,7 @@ const Sidebar = React.memo(({
     }
 
     // Determinar el título según el tipo de nodo
-    let title = "Click derecho para más opciones";
+    let title = t('sidebarUi.rightClickOptions');
     if (isSSH) {
       title += " | Doble click para abrir terminal SSH";
     } else if (isRDP) {
@@ -3045,7 +3048,7 @@ const Sidebar = React.memo(({
         {isFolder && isFavoritesTreeNode && node.isSmartGroup && (
           <span
             className="pi pi-bolt fav-smart-indicator"
-            title="Carpeta inteligente"
+            title={tHome('sidebar.smartFolder')}
           />
         )}
         {isFolder && isFavoritesTreeNode && node.badge && (
@@ -3060,8 +3063,8 @@ const Sidebar = React.memo(({
           <span
             className={`fav-folder-count${folderActiveCount > 0 ? ' has-active' : ''}`}
             title={folderActiveCount > 0
-              ? `${folderActiveCount} activas de ${folderLeafConnections.length} conexiones`
-              : `${folderLeafConnections.length} conexiones`}
+              ? tHome('sidebar.activeOfTotal', { active: folderActiveCount, total: folderLeafConnections.length })
+              : tHome('sidebar.connectionCount', { count: folderLeafConnections.length })}
           >
             {folderActiveCount > 0 ? `${folderActiveCount}/${folderLeafConnections.length}` : folderLeafConnections.length}
           </span>
@@ -3070,8 +3073,8 @@ const Sidebar = React.memo(({
           <button
             type="button"
             className="node-connect-btn fav-hover-action-btn"
-            title="Abrir todo el grupo"
-            aria-label="Abrir todo el grupo"
+            title={tHome('sidebar.openGroup')}
+            aria-label={tHome('sidebar.openGroup')}
             onClick={(e) => {
               e.preventDefault();
               e.stopPropagation();
@@ -3091,8 +3094,8 @@ const Sidebar = React.memo(({
               <button
                 type="button"
                 className="fav-hover-action-btn"
-                title={hasOpenSession ? 'Abrir nueva pestaña' : 'Conectar'}
-                aria-label="Conectar"
+                title={hasOpenSession ? tHome('sidebar.openNewTab') : tHome('sidebar.connect')}
+                aria-label={tHome('sidebar.connect')}
                 onClick={(e) => {
                   e.preventDefault();
                   e.stopPropagation();
@@ -3106,8 +3109,8 @@ const Sidebar = React.memo(({
               <button
                 type="button"
                 className="fav-hover-action-btn"
-                title="Abrir SFTP"
-                aria-label="Abrir SFTP"
+                title={tHome('sidebar.openSftp')}
+                aria-label={tHome('sidebar.openSftp')}
                 onClick={(e) => {
                   e.preventDefault();
                   e.stopPropagation();
@@ -3122,16 +3125,16 @@ const Sidebar = React.memo(({
               <button
                 type="button"
                 className="fav-hover-action-btn"
-                title={`Copiar host (${favHostToCopy})`}
-                aria-label="Copiar host"
+                title={tHome('sidebar.copyHostTitle', { host: favHostToCopy })}
+                aria-label={tHome('sidebar.copyHost')}
                 onClick={(e) => {
                   e.preventDefault();
                   e.stopPropagation();
                   navigator.clipboard?.writeText?.(favHostToCopy);
                   showToast && showToast({
                     severity: 'info',
-                    summary: 'Copiado',
-                    detail: `${favHostToCopy} copiado al portapapeles`,
+                    summary: tHome('sidebar.copied'),
+                    detail: tHome('sidebar.copiedDetail', { host: favHostToCopy }),
                     life: 1800
                   });
                 }}
@@ -3143,8 +3146,8 @@ const Sidebar = React.memo(({
               <button
                 type="button"
                 className="fav-hover-action-btn fav-hover-action-btn--star"
-                title="Quitar de favoritos"
-                aria-label="Quitar de favoritos"
+                title={tHome('sidebar.removeFavorite')}
+                aria-label={tHome('sidebar.removeFavorite')}
                 onClick={(e) => {
                   e.preventDefault();
                   e.stopPropagation();
@@ -3161,8 +3164,8 @@ const Sidebar = React.memo(({
             <button
               type="button"
               className="node-connect-btn"
-              title="Conectar"
-              aria-label="Conectar"
+              title={tHome('sidebar.connect')}
+              aria-label={tHome('sidebar.connect')}
               onClick={(e) => {
                 e.preventDefault();
                 e.stopPropagation();
@@ -3181,7 +3184,7 @@ const Sidebar = React.memo(({
         {(hasOpenSession || showTunnelActiveDot) && (
           <span
             className={`session-active-dot${showTunnelActiveDot ? ' session-active-dot--tunnel' : ''}`}
-            title={showTunnelActiveDot ? 'Túnel activo' : 'Sesión abierta'}
+            title={showTunnelActiveDot ? tHome('sidebar.tunnelActive') : tHome('sidebar.sessionOpen')}
           />
         )}
         {/* Botón de refresco SOLO para la carpeta raíz importada de Wallix (tiene wallixUrl en data) */}
@@ -3189,7 +3192,7 @@ const Sidebar = React.memo(({
           <span
             className="pi pi-refresh wallix-refresh-btn"
             style={{ fontSize: '0.8rem', marginLeft: '6px', cursor: 'pointer' }}
-            title="Refrescar conexiones desde Wallix"
+            title={tHome('sidebar.refreshWallix')}
             onClick={(e) => {
               e.stopPropagation();
               if (onOpenWallixRefresh) onOpenWallixRefresh(node);
@@ -3289,33 +3292,33 @@ const Sidebar = React.memo(({
   const [libraryAddAnchor, setLibraryAddAnchor] = useState(null);
   const libraryAddMenuModel = useMemo(() => ([
     {
-      label: 'Importar carpeta a NodeTerm…',
+      label: t('sidebarUi.importFolder'),
       icon: 'pi pi-folder-open',
       command: () => window.dispatchEvent(new CustomEvent('documents-sidebar:import-folder'))
     },
     {
-      label: 'Conectar carpeta de Windows…',
+      label: t('sidebarUi.connectWindowsFolder'),
       icon: 'pi pi-desktop',
       command: () => window.dispatchEvent(new CustomEvent('documents-sidebar:link-folder'))
     },
     {
-      label: 'Montar carpeta de Nextcloud…',
+      label: t('sidebarUi.mountNextcloud'),
       icon: 'pi pi-cloud',
       command: () => window.dispatchEvent(new CustomEvent('documents-sidebar:mount-cloud'))
     },
     { separator: true },
     {
-      label: 'Enlazar archivos sueltos…',
+      label: t('sidebarUi.linkLooseFiles'),
       icon: 'pi pi-file',
       command: () => window.dispatchEvent(new CustomEvent('documents-sidebar:link-files'))
     },
     {
-      label: 'Añadir desde URL…',
+      label: t('sidebarUi.addFromUrl'),
       icon: 'pi pi-cloud-download',
       command: () => window.dispatchEvent(new CustomEvent('documents-sidebar:add-url'))
     },
     {
-      label: 'Pegar del portapapeles',
+      label: t('sidebarUi.pasteClipboard'),
       icon: 'pi pi-clipboard',
       command: () => window.dispatchEvent(new CustomEvent('documents-sidebar:paste'))
     }
@@ -3633,7 +3636,11 @@ const Sidebar = React.memo(({
       window.dispatchEvent(new CustomEvent('connections-sidebar:layout-state', { detail: { layout: id } }));
     };
   } else if (activeTab === 'documents') {
-    appearanceLayouts = NOTES_LAYOUTS;
+    appearanceLayouts = NOTES_LAYOUTS.map((item) => ({
+      ...item,
+      name: tNotes(`layouts.${item.id}.name`),
+      description: tNotes(`layouts.${item.id}.description`)
+    }));
     appearanceLayout = documentsNotesLayout;
     onSelectAppearanceLayout = (id) => {
       if (!isNotesLayout(id)) return;
@@ -3641,7 +3648,11 @@ const Sidebar = React.memo(({
       window.dispatchEvent(new CustomEvent('documents-sidebar:set-layout', { detail: { layout: id } }));
     };
   } else if (activeTab === 'passwords') {
-    appearanceLayouts = VAULT_LAYOUTS;
+    appearanceLayouts = VAULT_LAYOUTS.map((item) => ({
+      ...item,
+      name: tVault(`layouts.${item.id}.name`),
+      description: tVault(`layouts.${item.id}.description`)
+    }));
     appearanceLayout = passwordsVaultLayout;
     onSelectAppearanceLayout = (id) => {
       if (!isVaultLayout(id)) return;
@@ -3749,8 +3760,8 @@ const Sidebar = React.memo(({
             type="button"
             className="sidebar-panel-toolbar-btn"
             onClick={() => window.dispatchEvent(new CustomEvent('documents-sidebar:new-doc'))}
-            title="Nueva nota"
-            aria-label="Nueva nota"
+            title={tHome('sidebar.newNote')}
+            aria-label={tHome('sidebar.newNote')}
           >
             <span style={TB_ICON} aria-hidden="true">{newNoteIcon}</span>
           </button>
@@ -3758,8 +3769,8 @@ const Sidebar = React.memo(({
             type="button"
             className="sidebar-panel-toolbar-btn"
             onClick={() => window.dispatchEvent(new CustomEvent('documents-sidebar:new-folder'))}
-            title={documentsNotesLayout === 'notebook' ? 'Nueva libreta' : 'Nueva carpeta'}
-            aria-label={documentsNotesLayout === 'notebook' ? 'Nueva libreta' : 'Nueva carpeta'}
+            title={documentsNotesLayout === 'notebook' ? tHome('sidebar.newNotebook') : tHome('sidebar.newFolder')}
+            aria-label={documentsNotesLayout === 'notebook' ? tHome('sidebar.newNotebook') : tHome('sidebar.newFolder')}
           >
             <span style={TB_ICON} aria-hidden="true">{sessionIcons?.newFolder}</span>
           </button>
@@ -3772,8 +3783,8 @@ const Sidebar = React.memo(({
               const anchor = event.currentTarget;
               setLibraryAddAnchor((current) => (current === anchor ? null : anchor));
             }}
-            title="Añadir a la biblioteca"
-            aria-label="Añadir a la biblioteca"
+            title={tHome('sidebar.addToLibrary')}
+            aria-label={tHome('sidebar.addToLibrary')}
           >
             <span style={TB_ICON} aria-hidden="true">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -3791,8 +3802,8 @@ const Sidebar = React.memo(({
             type="button"
             className="sidebar-panel-toolbar-btn"
             onClick={() => window.dispatchEvent(new CustomEvent('open-new-unified-connection-dialog', { detail: { initialCategory: 'secrets' } }))}
-            title="Nuevo secreto"
-            aria-label="Nuevo secreto"
+            title={tHome('sidebar.newSecret')}
+            aria-label={tHome('sidebar.newSecret')}
           >
             <span style={TB_ICON} aria-hidden="true">{sessionIcons?.newConnection}</span>
           </button>
@@ -3839,7 +3850,7 @@ const Sidebar = React.memo(({
               setTreeTheme={(value) => sectionAppearance.setSectionTreeTheme(activeTab, value)}
               iconTheme={sectionAppearance.resolve(activeTab).iconTheme}
               setIconTheme={(value) => sectionAppearance.setSectionIconTheme(activeTab, value)}
-              sectionLabel={SIDEBAR_SECTION_LABELS[activeTab]}
+              sectionLabel={getSidebarSectionLabel(activeTab)}
               hasSectionOverride={sectionAppearance.hasOverride(activeTab)}
               onResetSection={() => sectionAppearance.resetSection(activeTab)}
               sessionActionIconTheme={sessionActionIconTheme}
@@ -3849,7 +3860,7 @@ const Sidebar = React.memo(({
               layouts={appearanceLayouts}
               layout={appearanceLayout}
               onSelectLayout={onSelectAppearanceLayout}
-              tooltip={`Apariencia de ${SIDEBAR_SECTION_LABELS[activeTab] || 'la sección'}`}
+              tooltip={tHome('sidebar.appearanceOf', { section: getSidebarSectionLabel(activeTab) || tHome('sidebar.appearanceSection') })}
               panelId={embedded ? 'launcher-sidebar-appearance' : 'sidebar_appearance_panel'}
               overlayZIndex={embedded ? 10050 : 10001}
             />
@@ -3901,8 +3912,8 @@ const Sidebar = React.memo(({
         >
           {vaultLocked ? (
             <SidebarVaultLocked
-              title="Conexiones cifradas"
-              detail="El árbol está cifrado. Desbloquea en Home para verlo."
+              title={tHome('sidebar.encryptedConnections')}
+              detail={tHome('sidebar.encryptedConnectionsDetail')}
             />
           ) : isLoading ? (
             <SidebarSkeleton />
@@ -3918,7 +3929,7 @@ const Sidebar = React.memo(({
               explorerFont={explorerFont}
               explorerFontSize={explorerFontSize}
               favoritesView={showFavoritesView && viewMode === 'connections'}
-              rootLabel={showFavoritesView ? 'Favoritos' : 'Conexiones'}
+              rootLabel={showFavoritesView ? tHome('sidebar.favorites') : tHome('sidebar.connections')}
               openSessionNodeKeys={openSessionNodeKeys}
               sessionKeyFor={sessionKeyForConnection}
               isFavoriteFn={isFavoriteConnection}
@@ -3932,15 +3943,15 @@ const Sidebar = React.memo(({
                 compact
                 surface="sidebar"
                 icon="Search"
-                title="Sin coincidencias"
-                description={`No hay elementos que coincidan con «${String(sidebarFilter).trim()}».`}
+                title={tHome('sidebar.noMatches')}
+                description={tHome('sidebar.noMatchesDetail', { query: String(sidebarFilter).trim() })}
               />
             ) : showFavoritesView ? (
               <EmptyState
                 compact
                 surface="sidebar"
                 icon="Star"
-                title="Sin favoritos todavía"
+                title={tHome('sidebar.noFavorites')}
                 description={totalFavoriteShortcutCount === 0
                   ? t('messages.favoritesEmpty')
                   : t('messages.favoritesFilteredEmpty')}
@@ -3950,9 +3961,9 @@ const Sidebar = React.memo(({
                 compact
                 surface="sidebar"
                 icon="Server"
-                title="Sin conexiones guardadas"
-                description="Añade tu primer servidor SSH, RDP, VNC o SFTP, o crea una carpeta para organizarlos."
-                actionLabel="Nueva conexión"
+                title={tHome('sidebar.noConnections')}
+                description={tHome('sidebar.noConnectionsDetail')}
+                actionLabel={tHome('sidebar.newConnection')}
                 actionIcon="Plus"
                 onAction={() => {
                   if (sidebarCallbacksRef?.current?.showProtocolSelection) {
@@ -3961,7 +3972,7 @@ const Sidebar = React.memo(({
                     window.dispatchEvent(new CustomEvent('open-new-unified-connection-dialog'));
                   }
                 }}
-                secondaryLabel="Nueva carpeta"
+                secondaryLabel={tHome('sidebar.newFolder')}
                 onSecondaryAction={() => createFolderInSidebar(null)}
               />
             )
@@ -4136,8 +4147,8 @@ const Sidebar = React.memo(({
       <div data-sidebar-view="passwords" style={{ display: viewMode === 'passwords' ? 'flex' : 'none', flexDirection: 'column', flex: 1, minHeight: 0 }}>
         {vaultLocked ? (
           <SidebarVaultLocked
-            title="Contraseñas cifradas"
-            detail="El vault de secretos está cifrado. Desbloquea en Home."
+            title={tHome('sidebar.encryptedPasswords')}
+            detail={tHome('sidebar.encryptedPasswordsDetail')}
           />
         ) : (
         <Suspense fallback={<TabChunkFallback />}>
@@ -4181,8 +4192,8 @@ const Sidebar = React.memo(({
       <div data-sidebar-view="documents" style={{ display: viewMode === 'documents' ? 'flex' : 'none', flexDirection: 'column', flex: 1, minHeight: 0 }}>
         {vaultLocked ? (
           <SidebarVaultLocked
-            title="Notas cifradas"
-            detail="Las notas están cifradas. Desbloquea en Home."
+            title={tHome('sidebar.encryptedNotes')}
+            detail={tHome('sidebar.encryptedNotesDetail')}
           />
         ) : (
         <Suspense fallback={<TabChunkFallback />}>
@@ -4427,8 +4438,8 @@ const Sidebar = React.memo(({
               type="button"
               className={`sidebar-trash-fab${trashedConnections.length > 0 ? ' has-items' : ''}`}
               onClick={() => setShowTrashModal(true)}
-              title={`Papelera (${trashedConnections.length})`}
-              aria-label={`Abrir papelera (${trashedConnections.length} elementos)`}
+              title={tHome('sidebar.trash', { count: trashedConnections.length })}
+              aria-label={tHome('sidebar.openTrash', { count: trashedConnections.length })}
               style={{
                 bottom: isDetailsPanelVisible && detailsCollapsed ? '44px' : '10px',
               }}

@@ -84,6 +84,7 @@ const EditableField = ({
   onCopy = null,
   copyValue = null
 }) => {
+  const { t } = useTranslation('dialogs');
   const rowRef = useRef(null);
   const inputRef = useRef(null);
 
@@ -139,7 +140,7 @@ const EditableField = ({
     <div className="detail-row" onClick={onEdit} style={{ cursor: 'pointer' }}>
       <div className="detail-label">{label}</div>
       <div className="detail-value editable-value" style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-        <span style={{ flex: 1 }}>{value || <span style={{ opacity: 0.5 }}>Click para editar</span>}</span>
+        <span style={{ flex: 1 }}>{value || <span style={{ opacity: 0.5 }}>{t('connectionDetails.clickToEdit')}</span>}</span>
         {onCopy && copyValue && (
           <i
             className="pi pi-copy"
@@ -153,7 +154,7 @@ const EditableField = ({
             onClick={handleCopy}
             onMouseEnter={(e) => e.currentTarget.style.opacity = '1'}
             onMouseLeave={(e) => e.currentTarget.style.opacity = '0.5'}
-            title="Copiar"
+            title={t('connectionDetails.copy')}
           ></i>
         )}
         <i className="pi pi-pencil" style={{ fontSize: '10px', opacity: 0.5 }}></i>
@@ -175,7 +176,8 @@ const ConnectionDetailsPanel = ({
   onClose
 }) => {
   // TODOS LOS HOOKS DEBEN IR AL PRINCIPIO, ANTES DE CUALQUIER RETORNO CONDICIONAL
-  const { t } = useTranslation('common');
+  const { t } = useTranslation('dialogs');
+  const { t: tCommon } = useTranslation('common');
   const [localCollapsed, setLocalCollapsed] = useState(false);
   const isControlled = controlledCollapsed !== undefined;
   const collapsed = isControlled ? controlledCollapsed : localCollapsed;
@@ -327,8 +329,8 @@ const ConnectionDetailsPanel = ({
       if (window.toast?.current?.show) {
         window.toast.current.show({
           severity: 'success',
-          summary: 'Copiado',
-          detail: `${fieldName} copiado al portapapeles`,
+          summary: t('connectionDetails.copied'),
+          detail: t('connectionDetails.copiedField', { field: fieldName }),
           life: 2000
         });
       }
@@ -337,13 +339,13 @@ const ConnectionDetailsPanel = ({
       if (window.toast?.current?.show) {
         window.toast.current.show({
           severity: 'error',
-          summary: 'Error',
-          detail: 'No se pudo copiar al portapapeles',
+          summary: tCommon('messages.error'),
+          detail: t('connectionDetails.copyFailed'),
           life: 2000
         });
       }
     }
-  }, []);
+  }, [t, tCommon]);
 
   // DEFINICIONES DE VARIABLES (Movidas antes de los retornos condicionales)
   const data = selectedNode?.data;
@@ -402,7 +404,7 @@ const ConnectionDetailsPanel = ({
       icon="pi pi-times"
       className="p-button-text p-button-sm panel-toggle-button"
       onClick={(e) => { e.stopPropagation(); onClose?.(); }}
-      tooltip="Cerrar"
+      tooltip={t('connectionDetails.close')}
       tooltipOptions={{ showDelay: 500, position: 'bottom' }}
     />
   );
@@ -431,23 +433,23 @@ const ConnectionDetailsPanel = ({
         {...frameControls}
       >
         <div className="details-section">
-          <div className="section-title">Display</div>
+          <div className="section-title">{t('connectionDetails.display')}</div>
           <div className="detail-row">
-            <div className="detail-label">Name</div>
+            <div className="detail-label">{t('connectionDetails.name')}</div>
             <div className="detail-value">{label}</div>
           </div>
           <div className="detail-row">
-            <div className="detail-label">Icon</div>
+            <div className="detail-label">{t('connectionDetails.icon')}</div>
             <div className="detail-value">
               {selectedNode.icon ?
                 <span style={{ fontSize: '16px' }}>{selectedNode.icon.emoji}</span> :
-                'Folder'
+                t('connectionDetails.folder')
               }
             </div>
           </div>
           {selectedNode.color && (
             <div className="detail-row">
-              <div className="detail-label">Color</div>
+              <div className="detail-label">{t('connectionDetails.color')}</div>
               <div className="detail-value">
                 <span
                   className="color-indicator"
@@ -478,26 +480,26 @@ const ConnectionDetailsPanel = ({
         {...frameControls}
       >
         <div className="details-section">
-          <div className="section-title">Display</div>
+          <div className="section-title">{t('connectionDetails.display')}</div>
           <div className="detail-row">
-            <div className="detail-label">Name</div>
+            <div className="detail-label">{t('connectionDetails.name')}</div>
             <div className="detail-value">{label}</div>
           </div>
           {data?.username && (
             <div className="detail-row">
-              <div className="detail-label">Username</div>
+              <div className="detail-label">{t('connectionDetails.username')}</div>
               <div className="detail-value">{data.username}</div>
             </div>
           )}
           {data?.url && (
             <div className="detail-row">
-              <div className="detail-label">URL</div>
+              <div className="detail-label">{t('connectionDetails.url')}</div>
               <div className="detail-value">{data.url}</div>
             </div>
           )}
           {data?.notes && (
             <div className="detail-row">
-              <div className="detail-label">Notes</div>
+              <div className="detail-label">{t('connectionDetails.notes')}</div>
               <div className="detail-value notes-value">{data.notes}</div>
             </div>
           )}
@@ -579,7 +581,7 @@ const ConnectionDetailsPanel = ({
             icon="pi pi-play"
             className="p-button-text p-button-sm panel-toggle-button"
             onClick={handleConnect}
-            tooltip="Connect"
+            tooltip={t('connectionDetails.connect')}
             tooltipOptions={{ showDelay: 500, position: 'bottom' }}
             style={{ color: 'var(--ui-primary-color, #4caf50)', opacity: 0.8 }}
           />
@@ -589,9 +591,9 @@ const ConnectionDetailsPanel = ({
     >
           {/* Sección Display */}
           <div className="details-section">
-            <div className="section-title">Display</div>
+            <div className="section-title">{t('connectionDetails.display')}</div>
             <EditableField
-              label="Name"
+              label={t('connectionDetails.name')}
               value={label}
               onEdit={() => startEdit('display', 'name', label)}
               isEditing={editingField?.section === 'display' && editingField?.field === 'name'}
@@ -601,7 +603,7 @@ const ConnectionDetailsPanel = ({
               onKeyDown={handleKeyDown}
             />
             <EditableField
-              label="Description"
+              label={t('connectionDetails.description')}
               value={data?.description || ''}
               onEdit={() => startEdit('display', 'description', data?.description || '')}
               isEditing={editingField?.section === 'display' && editingField?.field === 'description'}
@@ -614,9 +616,9 @@ const ConnectionDetailsPanel = ({
 
           {/* Sección Connection */}
           <div className="details-section">
-            <div className="section-title">Connection</div>
+            <div className="section-title">{t('connectionDetails.connection')}</div>
             <EditableField
-              label="Hostname/IP"
+              label={t('connectionDetails.hostname')}
               value={displayHost}
               onEdit={() => startEdit('connection', 'hostname', displayHost)}
               isEditing={editingField?.section === 'connection' && editingField?.field === 'hostname'}
@@ -628,7 +630,7 @@ const ConnectionDetailsPanel = ({
               copyValue={displayHost}
             />
             <EditableField
-              label="Username"
+              label={t('connectionDetails.username')}
               value={data?.user || data?.username || ''}
               onEdit={() => startEdit('connection', 'username', data?.user || data?.username || '')}
               isEditing={editingField?.section === 'connection' && editingField?.field === 'username'}
@@ -640,7 +642,7 @@ const ConnectionDetailsPanel = ({
               copyValue={data?.user || data?.username || ''}
             />
             <EditableField
-              label="Password"
+              label={t('connectionDetails.password')}
               value={data?.password ? '••••••••' : ''}
               onEdit={() => startEdit('connection', 'password', data?.password || '')}
               isEditing={editingField?.section === 'connection' && editingField?.field === 'password'}
@@ -654,7 +656,7 @@ const ConnectionDetailsPanel = ({
             />
             {isRDP && (
               <EditableField
-                label="Domain"
+                label={t('connectionDetails.domain')}
                 value={data?.domain || ''}
                 onEdit={() => startEdit('connection', 'domain', data?.domain || '')}
                 isEditing={editingField?.section === 'connection' && editingField?.field === 'domain'}
@@ -668,15 +670,15 @@ const ConnectionDetailsPanel = ({
 
           {/* Sección Protocol */}
           <div className="details-section">
-            <div className="section-title">Protocol</div>
+            <div className="section-title">{t('connectionDetails.protocol')}</div>
             <div className="detail-row">
-              <div className="detail-label">Protocol</div>
+              <div className="detail-label">{t('connectionDetails.protocol')}</div>
               <div className="detail-value">
-                {isSSH ? 'SSH' : isRDP ? 'RDP' : isVNC ? 'VNC' : 'Unknown'}
+                {isSSH ? 'SSH' : isRDP ? 'RDP' : isVNC ? 'VNC' : t('connectionDetails.unknown')}
               </div>
             </div>
             <EditableField
-              label="Port"
+              label={t('connectionDetails.port')}
               value={String(data?.port || (isSSH ? '22' : isRDP ? '3389' : '5900'))}
               onEdit={() => startEdit('protocol', 'port', String(data?.port || (isSSH ? '22' : isRDP ? '3389' : '5900')))}
               isEditing={editingField?.section === 'protocol' && editingField?.field === 'port'}
@@ -689,13 +691,13 @@ const ConnectionDetailsPanel = ({
             {isRDP && (
               <>
                 <div className="detail-row">
-                  <div className="detail-label">Use Console Session</div>
-                  <div className="detail-value">{data?.useConsoleSession ? 'Yes' : 'No'}</div>
+                  <div className="detail-label">{t('connectionDetails.useConsoleSession')}</div>
+                  <div className="detail-value">{data?.useConsoleSession ? t('connectionDetails.yes') : t('connectionDetails.no')}</div>
                 </div>
                 <div className="detail-row">
-                  <div className="detail-label">Server Authentication</div>
+                  <div className="detail-label">{t('connectionDetails.serverAuthentication')}</div>
                   <div className="detail-value">
-                    {data?.serverAuthentication || 'Always connect, even if authentication fails'}
+                    {data?.serverAuthentication || t('connectionDetails.alwaysConnect')}
                   </div>
                 </div>
               </>
@@ -705,22 +707,22 @@ const ConnectionDetailsPanel = ({
           {/* Sección RDP - Resolution */}
           {isRDP && (
             <div className="details-section">
-              <div className="section-title">RDP Settings</div>
+              <div className="section-title">{t('connectionDetails.rdpSettings')}</div>
               <div className="detail-row">
-                <div className="detail-label">Resolution</div>
+                <div className="detail-label">{t('connectionDetails.resolution')}</div>
                 <div className="detail-value">{data?.resolution || '1024x768'}</div>
               </div>
               <div className="detail-row">
-                <div className="detail-label">Colors</div>
-                <div className="detail-value">{data?.colors || '32'} bit</div>
+                <div className="detail-label">{t('connectionDetails.colors')}</div>
+                <div className="detail-value">{data?.colors || '32'} {t('connectionDetails.bit')}</div>
               </div>
               <div className="detail-row">
-                <div className="detail-label">Redirect Keys</div>
-                <div className="detail-value">{data?.redirectKeys === 'true' ? 'Yes' : 'No'}</div>
+                <div className="detail-label">{t('connectionDetails.redirectKeys')}</div>
+                <div className="detail-value">{data?.redirectKeys === 'true' ? t('connectionDetails.yes') : t('connectionDetails.no')}</div>
               </div>
               <div className="detail-row">
-                <div className="detail-label">Redirect Drives</div>
-                <div className="detail-value">{data?.redirectDrives === 'true' ? 'Yes' : 'No'}</div>
+                <div className="detail-label">{t('connectionDetails.redirectDrives')}</div>
+                <div className="detail-value">{data?.redirectDrives === 'true' ? t('connectionDetails.yes') : t('connectionDetails.no')}</div>
               </div>
             </div>
           )}
@@ -728,21 +730,21 @@ const ConnectionDetailsPanel = ({
           {/* Sección SSH - Bastion Wallix */}
           {isSSH && data?.useBastionWallix && (
             <div className="details-section">
-              <div className="section-title">Bastion Wallix</div>
+              <div className="section-title">{t('connectionDetails.bastionWallix')}</div>
               <div className="detail-row">
-                <div className="detail-label">Use Bastion</div>
-                <div className="detail-value">Yes</div>
+                <div className="detail-label">{t('connectionDetails.useBastion')}</div>
+                <div className="detail-value">{t('connectionDetails.yes')}</div>
               </div>
               <div className="detail-row">
-                <div className="detail-label">Bastion Host</div>
+                <div className="detail-label">{t('connectionDetails.bastionHost')}</div>
                 <div className="detail-value">{data?.bastionHost || ''}</div>
               </div>
               <div className="detail-row">
-                <div className="detail-label">Bastion User</div>
+                <div className="detail-label">{t('connectionDetails.bastionUser')}</div>
                 <div className="detail-value">{data?.bastionUser || ''}</div>
               </div>
               <div className="detail-row">
-                <div className="detail-label">Target Server</div>
+                <div className="detail-label">{t('connectionDetails.targetServer')}</div>
                 <div className="detail-value">{data?.targetServer || ''}</div>
               </div>
             </div>
@@ -751,9 +753,9 @@ const ConnectionDetailsPanel = ({
           {/* Sección SSH - Folders */}
           {isSSH && (
             <div className="details-section">
-              <div className="section-title">Folders</div>
+              <div className="section-title">{t('connectionDetails.folders')}</div>
               <EditableField
-                label="Remote Folder"
+                label={t('connectionDetails.remoteFolder')}
                 value={data?.remoteFolder || ''}
                 onEdit={() => startEdit('folders', 'remote', data?.remoteFolder || '')}
                 isEditing={editingField?.section === 'folders' && editingField?.field === 'remote'}
@@ -763,7 +765,7 @@ const ConnectionDetailsPanel = ({
                 onKeyDown={handleKeyDown}
               />
               <EditableField
-                label="Target Folder"
+                label={t('connectionDetails.targetFolder')}
                 value={data?.targetFolder || ''}
                 onEdit={() => startEdit('folders', 'target', data?.targetFolder || '')}
                 isEditing={editingField?.section === 'folders' && editingField?.field === 'target'}
@@ -778,14 +780,14 @@ const ConnectionDetailsPanel = ({
           {/* Sección VNC */}
           {isVNC && (
             <div className="details-section">
-              <div className="section-title">VNC Settings</div>
+              <div className="section-title">{t('connectionDetails.vncSettings')}</div>
               <div className="detail-row">
-                <div className="detail-label">Color Depth</div>
-                <div className="detail-value">{data?.vncColorDepth || 'Default'}</div>
+                <div className="detail-label">{t('connectionDetails.colorDepth')}</div>
+                <div className="detail-value">{data?.vncColorDepth || t('connectionDetails.default')}</div>
               </div>
               <div className="detail-row">
-                <div className="detail-label">Compression</div>
-                <div className="detail-value">{data?.vncCompression || 'Default'}</div>
+                <div className="detail-label">{t('connectionDetails.compression')}</div>
+                <div className="detail-value">{data?.vncCompression || t('connectionDetails.default')}</div>
               </div>
             </div>
           )}

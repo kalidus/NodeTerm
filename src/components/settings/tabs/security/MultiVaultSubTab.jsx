@@ -10,11 +10,15 @@ import Toggle from '../../../ui/Toggle';
 import Button from '../../../ui/Button';
 import Badge from '../../../ui/Badge';
 import Icon from '../../../ui/Icon';
+import { useTranslation } from '../../../../i18n/hooks/useTranslation';
+import { translate } from '../../../../i18n/translate';
 
 const MultiVaultSubTab = ({ showToast }) => {
+  const { t } = useTranslation('settings');
+  const { t: tCommon } = useTranslation('common');
   const [enabled, setEnabled] = useState(() => isMultiVaultEnabled());
   const [vaults, setVaults] = useState([]);
-  const [defaultVaultName, setDefaultVaultName] = useState('Principal');
+  const [defaultVaultName, setDefaultVaultName] = useState(() => translate('settings.vaultsUi.defaultName'));
   const [createVisible, setCreateVisible] = useState(false);
   const [renameId, setRenameId] = useState(null);
   const [renameValue, setRenameValue] = useState('');
@@ -23,18 +27,18 @@ const MultiVaultSubTab = ({ showToast }) => {
   const refresh = useCallback(async () => {
     if (!window.electron?.vaults?.list) {
       setVaults([]);
-      setDefaultVaultName('Principal');
+      setDefaultVaultName(t('vaultsUi.defaultName'));
       return;
     }
     try {
       const res = await window.electron.vaults.list();
       setVaults(res?.vaults || []);
-      setDefaultVaultName(String(res?.defaultVaultName || '').trim() || 'Principal');
+      setDefaultVaultName(String(res?.defaultVaultName || '').trim() || t('vaultsUi.defaultName'));
     } catch {
       setVaults([]);
-      setDefaultVaultName('Principal');
+      setDefaultVaultName(t('vaultsUi.defaultName'));
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     refresh();
@@ -52,10 +56,10 @@ const MultiVaultSubTab = ({ showToast }) => {
     setEnabled(!!checked);
     showToast?.(
       'info',
-      'Bóvedas',
+      t('vaultsUi.title'),
       checked
-        ? 'Activo: puedes crear bóvedas adicionales.'
-        : 'Desactivado: las bóvedas adicionales no se montan en el árbol.'
+        ? t('vaultsUi.enabledToast')
+        : t('vaultsUi.disabledToast')
     );
     window.dispatchEvent(new CustomEvent('extra-vaults-reload'));
   };
@@ -72,9 +76,9 @@ const MultiVaultSubTab = ({ showToast }) => {
       setRenameId(null);
       await refresh();
       window.dispatchEvent(new CustomEvent('extra-vaults-reload'));
-      showToast?.('success', 'Bóveda', 'Nombre actualizado');
+      showToast?.('success', t('vaultsUi.toastTitle'), t('vaultsUi.renamed'));
     } catch (e) {
-      showToast?.('error', 'Bóveda', e?.message || 'No se pudo renombrar');
+      showToast?.('error', t('vaultsUi.toastTitle'), e?.message || t('vaultsUi.renameFailed'));
     } finally {
       setLoading(false);
     }
@@ -82,10 +86,10 @@ const MultiVaultSubTab = ({ showToast }) => {
 
   const handleDelete = async (vault) => {
     const ok = await appConfirm({
-      header: 'Eliminar bóveda',
-      message: `¿Eliminar permanentemente «${vault.name}» y todas sus conexiones? Esta acción no se puede deshacer.`,
-      acceptLabel: 'Eliminar',
-      rejectLabel: 'Cancelar',
+      header: t('vaultsUi.deleteTitle'),
+      message: t('vaultsUi.deleteMessage', { name: vault.name }),
+      acceptLabel: tCommon('buttons.delete'),
+      rejectLabel: tCommon('buttons.cancel'),
       acceptClassName: 'p-button-danger'
     });
     if (!ok) return;
@@ -110,9 +114,9 @@ const MultiVaultSubTab = ({ showToast }) => {
       }
       await refresh();
       window.dispatchEvent(new CustomEvent('extra-vaults-reload'));
-      showToast?.('success', 'Bóveda', `«${vault.name}» eliminada`);
+      showToast?.('success', t('vaultsUi.toastTitle'), t('vaultsUi.deleted', { name: vault.name }));
     } catch (e) {
-      showToast?.('error', 'Bóveda', e?.message || 'No se pudo eliminar');
+      showToast?.('error', t('vaultsUi.toastTitle'), e?.message || t('vaultsUi.deleteFailed'));
     } finally {
       setLoading(false);
     }
@@ -156,7 +160,7 @@ const MultiVaultSubTab = ({ showToast }) => {
                 icon="Check"
                 iconOnly
                 disabled={loading}
-                title="Guardar nombre"
+                title={t('vaultsUi.saveName')}
                 onClick={() => handleRename(vault)}
               />
               <Button
@@ -164,7 +168,7 @@ const MultiVaultSubTab = ({ showToast }) => {
                 size="sm"
                 icon="X"
                 iconOnly
-                title="Cancelar"
+                title={tCommon('buttons.cancel')}
                 onClick={() => setRenameId(null)}
               />
             </>
@@ -174,7 +178,7 @@ const MultiVaultSubTab = ({ showToast }) => {
               size="sm"
               icon="Pencil"
               iconOnly
-              title="Renombrar"
+              title={t('vaultsUi.rename')}
               onClick={() => {
                 setRenameId(vault.id);
                 setRenameValue(vault.name);
@@ -188,7 +192,7 @@ const MultiVaultSubTab = ({ showToast }) => {
               icon="Trash2"
               iconOnly
               disabled={loading}
-              title="Eliminar bóveda"
+              title={t('vaultsUi.deleteTitle')}
               onClick={() => handleDelete(vault)}
               style={{ color: 'var(--nt-color-danger)' }}
             />
@@ -202,16 +206,16 @@ const MultiVaultSubTab = ({ showToast }) => {
 
   return (
     <SettingsPage
-      title="Bóvedas"
-      description="Organiza conexiones, contraseñas y notas en bóvedas separadas, cada una con su propia clave maestra."
+      title={t('vaultsUi.title')}
+      description={t('vaultsUi.description')}
       showSavedIndicator={false}
     >
       <SettingsSection>
         <SettingRow
           icon="Vault"
-          label="Habilitar bóvedas adicionales"
+          label={t('vaultsUi.enable')}
           htmlFor="multi-vault-flag"
-          description="Permite montar bóvedas independientes en el explorador lateral y alternarlas desde la barra superior."
+          description={t('vaultsUi.enableDescription')}
           onRowClick={() => handleToggle(!enabled)}
           control={
             <Toggle
@@ -225,21 +229,21 @@ const MultiVaultSubTab = ({ showToast }) => {
 
       {enabled && (
         <>
-          <SettingsSection title="Bóveda principal">
+          <SettingsSection title={t('vaultsUi.principal')}>
             <ul className="nt-item-list">
               {renderVaultRow({
                 vault: principalVault,
                 icon: 'House',
                 isPrincipal: true,
-                subtitle: 'Protegida por la clave maestra principal de NodeTerm',
-                badgeText: 'Principal',
+                subtitle: t('vaultsUi.principalSubtitle'),
+                badgeText: t('vaultsUi.principalBadge'),
                 badgeVariant: 'accent'
               })}
             </ul>
           </SettingsSection>
 
           <SettingsSection
-            title="Bóvedas adicionales"
+            title={t('vaultsUi.additional')}
             action={
               <Button
                 variant="primary"
@@ -248,16 +252,16 @@ const MultiVaultSubTab = ({ showToast }) => {
                 disabled={loading}
                 onClick={() => setCreateVisible(true)}
               >
-                Nueva bóveda
+                {t('vaultsUi.newVault')}
               </Button>
             }
           >
             {vaults.length === 0 ? (
               <div className="nt-empty-inline">
                 <Icon name="Inbox" size={20} />
-                <p className="nt-empty-inline__title">Todavía no hay bóvedas adicionales</p>
+                <p className="nt-empty-inline__title">{t('vaultsUi.emptyTitle')}</p>
                 <p className="nt-empty-inline__desc">
-                  Crea una bóveda para aislar entornos de clientes, trabajo o laboratorio con otra clave.
+                  {t('vaultsUi.emptyDetail')}
                 </p>
               </div>
             ) : (
@@ -267,8 +271,8 @@ const MultiVaultSubTab = ({ showToast }) => {
                   return renderVaultRow({
                     vault,
                     icon: vault.icon && vault.icon.startsWith('pi ') ? vault.icon : (unlocked ? 'LockOpen' : 'Lock'),
-                    subtitle: unlocked ? 'Desbloqueada en esta sesión' : 'Bloqueada',
-                    badgeText: unlocked ? 'Abierta' : 'Bloqueada',
+                    subtitle: unlocked ? t('vaultsUi.unlocked') : t('vaultsUi.locked'),
+                    badgeText: unlocked ? t('vaultsUi.open') : t('vaultsUi.locked'),
                     badgeVariant: unlocked ? 'success' : 'warning'
                   });
                 })}

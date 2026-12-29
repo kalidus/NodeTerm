@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { Dropdown } from 'primereact/dropdown';
 import { themeManager } from '../utils/themeManager';
-import { applyTabTheme, applyTabLayout, getTabLayoutList, tabThemes, getTabThemePreview } from '../utils/tabThemeLoader';
+import { applyTabTheme, applyTabLayout, getTabLayoutList, tabThemes, getTabThemePreview, getLocalizedTabTheme } from '../utils/tabThemeLoader';
+import { useTranslation } from '../i18n/hooks/useTranslation';
 import {
   SettingsPage,
   SettingsSection,
@@ -61,23 +62,17 @@ const COLS_PER_ROW_KEY = 'nodeterm_tab_themes_cols';
 const FEATURED_TAB_KEYS = ['default', 'termius', 'vscode', 'minimalist', 'nord', 'dracula', 'proSlate', 'uiLight'];
 
 const CATEGORIES = [
-  { id: 'destacados', name: 'Destacados', getKeys: () => FEATURED_TAB_KEYS.filter(k => tabThemes[k]) },
-  { id: 'clasicos', name: 'Clásicos', getKeys: () => Object.keys(tabThemes).filter(k => ![...NEW_FUTURISTIC_KEYS, ...NEW_PRO_KEYS, ...NEW_MINIMAL_KEYS, ...NEW_ANIMATED_KEYS, ...NEW_OTHERS_KEYS].includes(k)) },
-  { id: 'modernos', name: 'Modernos', getKeys: () => NEW_PRO_KEYS.filter(k => tabThemes[k]) },
-  { id: 'minimal', name: 'Minimalistas', getKeys: () => NEW_MINIMAL_KEYS.filter(k => tabThemes[k]) },
-  { id: 'futuristas', name: 'Futuristas', getKeys: () => NEW_FUTURISTIC_KEYS.filter(k => tabThemes[k]) },
-  { id: 'animados', name: 'Animados', getKeys: () => NEW_ANIMATED_KEYS.filter(k => tabThemes[k]) },
-  { id: 'otros', name: 'Otros', getKeys: () => NEW_OTHERS_KEYS.filter(k => tabThemes[k]) }
-];
-
-const SPEED_OPTIONS = [
-  { label: 'Lenta', value: 'slow' },
-  { label: 'Normal', value: 'normal' },
-  { label: 'Rápida', value: 'fast' },
-  { label: 'Instantánea', value: 'turbo' }
+  { id: 'destacados', getKeys: () => FEATURED_TAB_KEYS.filter(k => tabThemes[k]) },
+  { id: 'clasicos', getKeys: () => Object.keys(tabThemes).filter(k => ![...NEW_FUTURISTIC_KEYS, ...NEW_PRO_KEYS, ...NEW_MINIMAL_KEYS, ...NEW_ANIMATED_KEYS, ...NEW_OTHERS_KEYS].includes(k)) },
+  { id: 'modernos', getKeys: () => NEW_PRO_KEYS.filter(k => tabThemes[k]) },
+  { id: 'minimal', getKeys: () => NEW_MINIMAL_KEYS.filter(k => tabThemes[k]) },
+  { id: 'futuristas', getKeys: () => NEW_FUTURISTIC_KEYS.filter(k => tabThemes[k]) },
+  { id: 'animados', getKeys: () => NEW_ANIMATED_KEYS.filter(k => tabThemes[k]) },
+  { id: 'otros', getKeys: () => NEW_OTHERS_KEYS.filter(k => tabThemes[k]) }
 ];
 
 const TabThemeSelector = () => {
+  const { t, locale } = useTranslation('settings');
   const [selectedTheme, setSelectedTheme] = useState('default');
   const [selectedLayout, setSelectedLayout] = useState(() => localStorage.getItem(TAB_LAYOUT_STORAGE_KEY) || 'default');
   const [, setCurrentUITheme] = useState('Light');
@@ -89,7 +84,13 @@ const TabThemeSelector = () => {
     const saved = parseInt(localStorage.getItem(COLS_PER_ROW_KEY) || '3', 10);
     return [2, 3, 4].includes(saved) ? saved : 3;
   });
-  const tabLayoutsList = useMemo(() => getTabLayoutList(), []);
+  const tabLayoutsList = useMemo(() => getTabLayoutList(), [locale]);
+  const speedOptions = useMemo(() => ([
+    { label: t('appearance.tabThemeUi.speed.slow'), value: 'slow' },
+    { label: t('appearance.tabThemeUi.speed.normal'), value: 'normal' },
+    { label: t('appearance.tabThemeUi.speed.fast'), value: 'fast' },
+    { label: t('appearance.tabThemeUi.speed.turbo'), value: 'turbo' }
+  ]), [t]);
 
   useEffect(() => {
     const savedTheme = localStorage.getItem(TAB_THEME_STORAGE_KEY) || 'default';
@@ -192,7 +193,7 @@ const TabThemeSelector = () => {
     notifySettingSaved();
   };
 
-  const activeTheme = Object.hasOwn(tabThemes, selectedTheme) ? tabThemes[selectedTheme] : tabThemes.default;
+  const activeTheme = getLocalizedTabTheme(selectedTheme);
   const previewStyle = {
     ...getTabThemePreview(selectedTheme),
     display: 'inline-flex',
@@ -211,33 +212,33 @@ const TabThemeSelector = () => {
   const filteredThemes = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     if (q) {
-      return Object.entries(tabThemes)
-        .filter(([, th]) => th && (th.name.toLowerCase().includes(q) || (th.description || '').toLowerCase().includes(q)))
-        .map(([key, theme]) => ({ key, theme }));
+      return Object.keys(tabThemes)
+        .map((key) => ({ key, theme: getLocalizedTabTheme(key) }))
+        .filter(({ theme }) => theme && (theme.name.toLowerCase().includes(q) || (theme.description || '').toLowerCase().includes(q)));
     }
     const category = CATEGORIES.find(c => c.id === selectedCategory) || CATEGORIES[0];
     const keys = category.getKeys();
     const effectiveKeys = keys.length > 0 ? keys : CATEGORIES[1].getKeys();
-    return effectiveKeys.map(key => ({ key, theme: tabThemes[key] })).filter(t => t.theme);
-  }, [selectedCategory, searchQuery]);
+    return effectiveKeys.map(key => ({ key, theme: getLocalizedTabTheme(key) })).filter(item => item.theme);
+  }, [selectedCategory, searchQuery, locale]);
 
 
   return (
     <SettingsPage
       wide
-      title="Pestañas"
-      description="Configura la geometría de la barra de pestañas y su estilo cromático."
+      title={t('appearance.tabThemeUi.title')}
+      description={t('appearance.tabThemeUi.description')}
       headerRight={
         <Badge variant="accent" icon="Check">
           {activeTheme.name}
         </Badge>
       }
     >
-      <SettingsSection title="Disposición y comportamiento">
+      <SettingsSection title={t('appearance.tabThemeUi.layoutSection')}>
         <div className="nt-settings-preview">
           <div className="nt-settings-preview__label">
             <Icon name="Eye" size={12} />
-            <span>Vista previa — {activeTheme.name}</span>
+            <span>{t('appearance.tabThemeUi.preview', { name: activeTheme.name })}</span>
           </div>
           <div
             style={{
@@ -261,15 +262,15 @@ const TabThemeSelector = () => {
             </div>
             <div style={inactivePreviewStyle}>
               <Icon name="Server" size={13} />
-              <span>Producción</span>
+              <span>{t('appearance.tabThemeUi.production')}</span>
             </div>
           </div>
         </div>
 
         <SettingRow
           icon="LayoutTemplate"
-          label="Disposición de la barra de pestañas"
-          description="Elige cómo se alinean y separan las pestañas abiertas."
+          label={t('appearance.tabThemeUi.layoutLabel')}
+          description={t('appearance.tabThemeUi.layoutDesc')}
           modified={selectedLayout !== 'default'}
           onReset={() => handleLayoutSelect('default')}
           control={
@@ -291,15 +292,15 @@ const TabThemeSelector = () => {
 
         <SettingRow
           icon="Activity"
-          label="Animaciones en pestañas"
-          description="Activa transiciones y efectos dinámicos en los estilos de pestañas animados."
+          label={t('appearance.tabThemeUi.animations')}
+          description={t('appearance.tabThemeUi.animationsDesc')}
           onRowClick={() => handleReducedMotionToggle(reducedMotion)}
           control={
             <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--nt-space-2)' }}>
               {!reducedMotion && (
                 <Dropdown
                   value={animSpeed}
-                  options={SPEED_OPTIONS}
+                  options={speedOptions}
                   onChange={(e) => handleAnimSpeedChange(e.value)}
                   style={{ width: '132px' }}
                 />
@@ -310,7 +311,7 @@ const TabThemeSelector = () => {
         />
       </SettingsSection>
 
-      <SettingsSection title="Estilos de pestañas">
+      <SettingsSection title={t('appearance.tabThemeUi.stylesSection')}>
         <div className="nt-catalog-toolbar">
           <div className="nt-segmented" role="tablist">
             {CATEGORIES.map((category) => {
@@ -326,7 +327,7 @@ const TabThemeSelector = () => {
                   onClick={() => setSelectedCategory(category.id)}
                 >
                   {category.id === 'destacados' && <Icon name="Sparkles" size={13} />}
-                  <span>{category.name}</span>
+                  <span>{t(`appearance.tabThemeUi.categories.${category.id}`)}</span>
                   <span className="nt-segmented__count">{count}</span>
                 </button>
               );
@@ -341,21 +342,21 @@ const TabThemeSelector = () => {
                 className="nt-inline-search__input"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Buscar estilo…"
+                placeholder={t('appearance.tabThemeUi.searchPlaceholder')}
               />
               {searchQuery && (
                 <button
                   type="button"
                   className="nt-inline-search__clear"
                   onClick={() => setSearchQuery('')}
-                  title="Limpiar"
+                  title={t('appearance.tabThemeUi.clear')}
                 >
                   <Icon name="X" size={13} />
                 </button>
               )}
             </div>
 
-            <div className="nt-segmented" title="Columnas por fila">
+            <div className="nt-segmented" title={t('appearance.tabThemeUi.columnsPerRow')}>
               {[2, 3, 4].map((cols) => (
                 <button
                   key={cols}

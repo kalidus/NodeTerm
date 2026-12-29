@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Dialog } from 'primereact/dialog';
+import { useTranslation } from '../i18n/hooks/useTranslation';
 import { AppDialogHeader } from './ui/AppDialog';
 import { Button } from 'primereact/button';
 import {
@@ -15,6 +16,7 @@ import '../styles/components/browser-tab.css';
  * Ventana flotante minima para previsualizar enlaces sin chrome de navegador.
  */
 const BrowserPopupModal = () => {
+  const { t } = useTranslation('dialogs');
   const [visible, setVisible] = useState(false);
   const [url, setUrl] = useState('');
   const [title, setTitle] = useState('');
@@ -160,9 +162,9 @@ const BrowserPopupModal = () => {
         {hasError && (
           <div className="browser-overlay">
             <span className="pi pi-exclamation-triangle" style={{ fontSize: '32px', color: '#f59e0b', marginBottom: '12px' }} />
-            <p style={{ margin: '0 0 16px 0', fontSize: '13px' }}>No se pudo cargar la pagina.</p>
+            <p style={{ margin: '0 0 16px 0', fontSize: '13px' }}>{t('browser.loadFailedShort')}</p>
             <Button
-              label="Reintentar"
+              label={t('browser.retry')}
               icon="pi pi-sync"
               onClick={handleRetry}
               severity="warning"

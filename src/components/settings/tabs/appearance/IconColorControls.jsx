@@ -9,12 +9,7 @@ import {
 } from '../../../../utils/iconThemeColor';
 import { useIconColorTick } from '../../../../hooks/useIconColorTick';
 import { SettingRow, notifySettingSaved } from '../../../ui/SettingsPage';
-
-const MODE_OPTIONS = [
-  { label: 'Del pack', value: 'pack' },
-  { label: 'Del tema', value: 'theme' },
-  { label: 'Personalizado', value: 'custom' }
-];
+import { useTranslation } from '../../../../i18n/hooks/useTranslation';
 
 export default function IconColorControls({
   surface,
@@ -25,8 +20,14 @@ export default function IconColorControls({
   htmlId,
   compact = false
 }) {
+  const { t } = useTranslation('settings');
   const tick = useIconColorTick();
   void tick;
+  const MODE_OPTIONS = [
+    { label: t('appearance.iconColor.fromPack'), value: 'pack' },
+    { label: t('appearance.iconColor.fromTheme'), value: 'theme' },
+    { label: t('appearance.iconColor.custom'), value: 'custom' }
+  ];
   const keys = ICON_COLOR_SURFACES[surface];
   const currentMode = mode || readIconColorMode(surface);
   const currentColor = color || readIconCustomColor(surface) || readUiAccentColor();
@@ -51,13 +52,13 @@ export default function IconColorControls({
     return (
       <>
         <div className="sap-value-row sap-value-row--static">
-          <span className="sap-value-label">Color iconos</span>
+          <span className="sap-value-label">{t('appearance.iconColor.compactLabel')}</span>
           <span className="sap-color-controls">
             <select
               className="sap-mode-select"
               value={currentMode}
               onChange={(e) => handleMode(e.target.value)}
-              aria-label="Modo de color de iconos"
+              aria-label={t('appearance.iconColor.modeAria')}
             >
               {MODE_OPTIONS.map((option) => (
                 <option key={option.value} value={option.value}>{option.label}</option>
@@ -67,11 +68,11 @@ export default function IconColorControls({
         </div>
         {currentMode === 'custom' && (
           <div className="sap-value-row sap-value-row--static">
-            <span className="sap-value-label">Color propio</span>
+            <span className="sap-value-label">{t('appearance.iconColor.ownColor')}</span>
             <span className="sap-color-controls">
               <label
                 className="sap-swatch"
-                title="Color de los iconos"
+                title={t('appearance.iconColor.title')}
                 style={{ background: currentColor }}
               >
                 <input
@@ -97,9 +98,9 @@ export default function IconColorControls({
     <>
       <SettingRow
         icon="Palette"
-        label="Color de los iconos"
+        label={t('appearance.iconColor.title')}
         htmlFor={htmlId}
-        description="Usa los colores del pack, el acento del tema de interfaz o un color propio."
+        description={t('appearance.iconColor.description')}
         control={
           <Dropdown
             id={htmlId}
@@ -113,9 +114,9 @@ export default function IconColorControls({
       {currentMode === 'custom' && (
         <SettingRow
           icon="Palette"
-          label="Color personalizado"
+          label={t('appearance.iconColor.customLabel')}
           htmlFor={`${htmlId}-custom`}
-          description="Se aplica al pack seleccionado."
+          description={t('appearance.iconColor.customDescription')}
           control={
             <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--nt-space-2)' }}>
               <input

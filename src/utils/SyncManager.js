@@ -15,6 +15,7 @@ import {
   downloadExtraVaultsFromCloud
 } from './nextcloudExtraVaultSync';
 import { TOOL_BACKUP_KEYS } from '../shared/sync-keys';
+import { translate } from '../i18n/translate';
 
 /** Claves empaquetadas en JSON en Nextcloud (mismos nombres en localStorage) */
 const NC_BUNDLE_DOCUMENTS = ['documents_encrypted', 'documentManagerNodes', 'documents_expanded_keys'];
@@ -134,7 +135,7 @@ function parseTreeJsonToNodes(treeJson) {
   const treeData = JSON.parse(treeJson);
   if (Array.isArray(treeData)) return treeData;
   if (treeData?.nodes && Array.isArray(treeData.nodes)) return treeData.nodes;
-  throw new Error('Estructura del árbol inválida');
+  throw new Error(translate('common.sync.invalidTree'));
 }
 
 function sanitizeConnectionNodes(nodes) {
@@ -367,7 +368,7 @@ class SyncManager {
    */
   setAutoSyncInterval(minutes) {
     if (minutes < 1 || minutes > 1440) { // Entre 1 minuto y 24 horas
-      throw new Error('El intervalo debe estar entre 1 minuto y 24 horas');
+      throw new Error(translate('common.sync.intervalRange'));
     }
     
     this.autoSyncIntervalMinutes = minutes;
@@ -482,7 +483,7 @@ class SyncManager {
    */
   applyRemoteData(data) {
     if (!data || typeof data !== 'object') {
-      throw new Error('Datos remotos inválidos');
+      throw new Error(translate('common.sync.invalidRemote'));
     }
 
     data = normalizeTreeSettings(data);
@@ -614,11 +615,11 @@ class SyncManager {
    */
   async syncToCloud(treeJson) {
     if (!this.nextcloudService.isConfigured) {
-      throw new Error('Nextcloud no está configurado');
+      throw new Error(translate('common.sync.nextcloudMissing'));
     }
 
     if (this.syncInProgress) {
-      throw new Error('Sincronización ya en progreso');
+      throw new Error(translate('common.sync.inProgress'));
     }
 
     this.syncInProgress = true;
@@ -678,7 +679,7 @@ class SyncManager {
           } else {
             sessionsResult = {
               success: false,
-              error: 'No se pudo cargar SessionManager'
+              error: translate('common.sync.sessionManagerFailed')
             };
           }
         } catch (error) {
@@ -699,7 +700,7 @@ class SyncManager {
           passwordsResult = {
             success: true,
             count: 'unknown',
-            message: 'Vault de contraseñas subido a Nextcloud'
+            message: translate('common.sync.passwordsUploaded')
           };
           const masterKey = await this.secureStorage.getMasterKey();
           if (masterKey) {
@@ -717,7 +718,7 @@ class SyncManager {
                   success: true,
                   count: counts.total,
                   byType: counts.byType,
-                  message: `Subidos ${counts.total} secreto(s) a Nextcloud`
+                  message: translate('common.sync.secretsUploaded', { count: counts.total })
                 };
               }
             } catch (countError) {
@@ -738,21 +739,21 @@ class SyncManager {
                 success: true,
                 count: counts.total,
                 byType: counts.byType,
-                message: `Subidos ${counts.total} secreto(s) a Nextcloud`
+                message: translate('common.sync.secretsUploaded', { count: counts.total })
               };
             } else {
               // ✅ SEGURIDAD: no sincronizar vault en claro sin master key
               passwordsResult = {
                 success: false,
                 count: 0,
-                message: 'Master key requerida para sincronizar contraseñas de forma cifrada'
+                message: translate('common.sync.masterKeyRequired')
               };
             }
           } else {
             passwordsResult = {
               success: true,
               count: 0,
-              message: 'No hay passwords para sincronizar'
+              message: translate('common.sync.noPasswords')
             };
           }
         }
@@ -870,7 +871,7 @@ class SyncManager {
       
       return {
         success: true,
-        message: 'Datos sincronizados a la nube',
+        message: translate('common.sync.syncedToCloud'),
         timestamp: this.lastSyncTime,
         itemsCount: Object.keys(localData).length - 2, // Excluir metadatos
         sessions: sessionsResult,
@@ -894,11 +895,11 @@ class SyncManager {
    */
   async syncFromCloud() {
     if (!this.nextcloudService.isConfigured) {
-      throw new Error('Nextcloud no está configurado');
+      throw new Error(translate('common.sync.nextcloudMissing'));
     }
 
     if (this.syncInProgress) {
-      throw new Error('Sincronización ya en progreso');
+      throw new Error(translate('common.sync.inProgress'));
     }
 
     this.syncInProgress = true;
@@ -908,7 +909,7 @@ class SyncManager {
       const jsonData = await this.nextcloudService.downloadFile('nodeterm-settings.json');
       
       if (!jsonData) {
-        throw new Error('No se encontró archivo de configuración en la nube');
+        throw new Error(translate('common.sync.configMissing'));
       }
       
       // Parse JSON
@@ -975,7 +976,7 @@ class SyncManager {
         if (skipVaultHydrate) {
           connectionsResult = {
             success: true,
-            message: 'Vault de conexiones omitido: pendiente crear clave maestra tras wipe'
+            message: translate('common.sync.connectionsSkipped')
           };
         } else {
           const connectionsData = await this.nextcloudService.downloadFile(NC_FILE_CONNECTIONS_VAULT);
@@ -992,8 +993,8 @@ class SyncManager {
               connectionsResult = {
                 success: true,
                 message: masterKey
-                  ? 'Conexiones descargadas desde vault cifrado'
-                  : 'Vault de conexiones descargado; configura la misma clave maestra para ver credenciales'
+                  ? translate('common.sync.connectionsDownloaded')
+                  : translate('common.sync.connectionsUnlockHint')
               };
               dispatchConnectionsSyncedFromCloud({ unlocked: !!masterKey });
             }
@@ -1037,7 +1038,7 @@ class SyncManager {
           } else {
             sessionsResult = {
               success: false,
-              error: 'No se pudo cargar SessionManager'
+              error: translate('common.sync.sessionManagerFailed')
             };
           }
         } catch (error) {
@@ -1057,7 +1058,7 @@ class SyncManager {
           passwordsResult = {
             success: true,
             passwordsImported: 0,
-            message: 'Vault de passwords omitido: pendiente crear clave maestra tras wipe'
+            message: translate('common.sync.passwordsSkipped')
           };
         } else {
         const passwordsData = await this.nextcloudService.downloadFile('nodeterm-passwords.enc');
@@ -1088,13 +1089,13 @@ class SyncManager {
                   success: true,
                   passwordsImported: counts.total,
                   byType: counts.byType,
-                  message: `Descargados ${counts.total} secreto(s) desde Nextcloud`
+                  message: translate('common.sync.secretsDownloaded', { count: counts.total })
                 };
               } else {
                 passwordsResult = {
                   success: true,
                   passwordsImported: 0,
-                  message: 'Vault descargado; estructura inválida al descifrar'
+                  message: translate('common.sync.vaultDecryptInvalid')
                 };
               }
             } catch (countError) {
@@ -1102,14 +1103,14 @@ class SyncManager {
               passwordsResult = {
                 success: true,
                 passwordsImported: 'unknown',
-                message: 'Vault descargado (desbloquea la clave maestra para ver los secretos)'
+                message: translate('common.sync.vaultUnlockHint')
               };
             }
           } else {
             passwordsResult = {
               success: true,
               passwordsImported: 'unknown',
-              message: 'Vault descargado; desbloquea la clave maestra para ver los secretos'
+              message: translate('common.sync.vaultUnlock')
             };
           }
 
@@ -1122,7 +1123,7 @@ class SyncManager {
           passwordsResult = {
             success: true,
             passwordsImported: 0,
-            message: 'No se encontró nodeterm-passwords.enc en la nube'
+            message: translate('common.sync.passwordsFileMissing')
           };
         }
         }
@@ -1195,7 +1196,7 @@ class SyncManager {
       
       return {
         success: true,
-        message: 'Datos descargados desde la nube',
+        message: translate('common.sync.downloaded'),
         timestamp: this.lastSyncTime,
         itemsCount: appliedItems.length,
         appliedItems,
@@ -1217,7 +1218,7 @@ class SyncManager {
    */
   async smartSync() {
     if (!this.nextcloudService.isConfigured) {
-      throw new Error('Nextcloud no está configurado');
+      throw new Error(translate('common.sync.nextcloudMissing'));
     }
 
     try {

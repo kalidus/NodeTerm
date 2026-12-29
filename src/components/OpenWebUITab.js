@@ -6,12 +6,12 @@ import '../styles/components/ai-webview-tabs.css';
 
 const INITIAL_STATUS = {
   phase: 'init',
-  message: 'Preparando Open WebUI...',
+  message: '',
   isRunning: false
 };
 
 const OpenWebUITab = () => {
-  const { t } = useTranslation('common');
+  const { t } = useTranslation('settings');
   
   const [status, setStatus] = useState(INITIAL_STATUS);
   const [error, setError] = useState(null);
@@ -31,11 +31,11 @@ const OpenWebUITab = () => {
 
   const invokeOpenWebUI = useCallback(async (method) => {
     if (!window.electron?.openWebUI || typeof window.electron.openWebUI[method] !== 'function') {
-      throw new Error('API Open WebUI no disponible en este entorno.');
+      throw new Error(t('aiWebUi.apiUnavailable', { name: 'Open WebUI' }));
     }
     const response = await window.electron.openWebUI[method]();
     if (!response || response.success === false) {
-      throw new Error(response?.error || 'No se pudo comunicar con Open WebUI.');
+      throw new Error(response?.error || t('aiWebUi.communicateFailed', { name: 'Open WebUI' }));
     }
     return response;
   }, []);
@@ -47,7 +47,7 @@ const OpenWebUITab = () => {
     setStatus((prev) => ({
       ...prev,
       phase: 'starting',
-      message: 'Iniciando contenedor Open WebUI...'
+      message: t('aiWebUi.startingContainer', { name: 'Open WebUI' })
     }));
     try {
       const response = await invokeOpenWebUI('start');
@@ -65,7 +65,7 @@ const OpenWebUITab = () => {
       }
     } catch (err) {
       if (!mountedRef.current) return;
-      setError(err.message || 'No se pudo iniciar Open WebUI.');
+      setError(err.message || t('aiWebUi.startFailed', { name: 'Open WebUI' }));
     }
   }, [invokeOpenWebUI]);
 
@@ -83,7 +83,7 @@ const OpenWebUITab = () => {
             console.log('[OpenWebUI] Servicio desactivado en configuración, no se iniciará automáticamente');
             setStatus({
               phase: 'disabled',
-              message: 'Open WebUI está desactivado. Actívalo en Configuración → Clientes de IA',
+              message: t('aiWebUi.disabledMessage', { name: 'Open WebUI' }),
               isRunning: false
             });
           }
@@ -92,7 +92,7 @@ const OpenWebUITab = () => {
           console.log('[OpenWebUI] Sin configuración, servicio desactivado por defecto');
           setStatus({
             phase: 'disabled',
-            message: 'Open WebUI está desactivado. Actívalo en Configuración → Clientes de IA',
+            message: t('aiWebUi.disabledMessage', { name: 'Open WebUI' }),
             isRunning: false
           });
         }
@@ -101,7 +101,7 @@ const OpenWebUITab = () => {
         // En caso de error, no iniciar el servicio
         setStatus({
           phase: 'error',
-          message: 'Error al verificar configuración de clientes de IA',
+          message: t('aiWebUi.configCheckError'),
           isRunning: false
         });
       }
@@ -173,15 +173,15 @@ const OpenWebUITab = () => {
   const renderStatusCard = () => (
     <div className="openwebui-status-card">
       <ProgressSpinner style={{ width: '40px', height: '40px' }} />
-      <h3>Preparando Open WebUI…</h3>
-      <p>{status.message || 'Inicializando servicio local'}</p>
+      <h3>{t('aiWebUi.preparingNamed', { name: 'Open WebUI' })}</h3>
+      <p>{status.message || t('aiWebUi.initializing')}</p>
       <div className="openwebui-meta">
         <div>
-          <span>Imagen</span>
+          <span>{t('aiWebUi.image')}</span>
           <span>{status.imageName || 'ghcr.io/open-webui/open-webui:main'}</span>
         </div>
         <div>
-          <span>Datos</span>
+          <span>{t('aiWebUi.data')}</span>
           <span>{status.dataDir || '---'}</span>
         </div>
       </div>
@@ -190,15 +190,15 @@ const OpenWebUITab = () => {
 
   const renderError = () => (
     <div className="openwebui-error-card">
-      <h3>Problema al iniciar Open WebUI</h3>
+      <h3>{t('aiWebUi.startProblem', { name: 'Open WebUI' })}</h3>
       <p>{error}</p>
       <ul>
-        <li>Verifica que Docker Desktop esté ejecutándose.</li>
-        <li>Confirma tu conexión a Internet para descargar la imagen.</li>
-        <li>Reintenta con el botón inferior.</li>
+        <li>{t('aiWebUi.dockerHint')}</li>
+        <li>{t('aiWebUi.internetHint')}</li>
+        <li>{t('aiWebUi.retryHint')}</li>
       </ul>
       <Button
-        label="Reintentar"
+        label={t('aiWebUi.retry')}
         icon="pi pi-sync"
         severity="warning"
         onClick={startService}
@@ -217,12 +217,12 @@ const OpenWebUITab = () => {
       textAlign: 'center'
     }}>
       <i className="pi pi-power-off" style={{ fontSize: '4rem', color: '#9E9E9E', marginBottom: '1.5rem' }} />
-      <h3 style={{ marginBottom: '1rem', color: 'var(--text-color)' }}>Open WebUI Desactivado</h3>
+      <h3 style={{ marginBottom: '1rem', color: 'var(--text-color)' }}>{t('aiWebUi.disabledNamed', { name: 'Open WebUI' })}</h3>
       <p style={{ marginBottom: '2rem', color: 'var(--text-color-secondary)', maxWidth: '500px' }}>
-        Este servicio está desactivado en la configuración. Para usarlo, actívalo primero en la gestión de clientes de IA.
+        {t('aiWebUi.disabledDetail')}
       </p>
       <Button
-        label="Ir a Configuración"
+        label={t('aiWebUi.goToSettings')}
         icon="pi pi-cog"
         severity="info"
         onClick={() => {
@@ -245,7 +245,7 @@ const OpenWebUITab = () => {
         {webviewState !== 'ready' && (
           <div className={overlayClass}>
             <ProgressSpinner style={{ width: '36px', height: '36px' }} />
-            <p>{webviewState === 'error' ? 'Error cargando la UI' : 'Cargando interfaz de Open WebUI…'}</p>
+            <p>{webviewState === 'error' ? t('aiWebUi.uiLoadError') : t('aiWebUi.loadingUi', { name: 'Open WebUI' })}</p>
           </div>
         )}
         <webview
@@ -270,7 +270,7 @@ const OpenWebUITab = () => {
       <div className="openwebui-toolbar">
         <div className="openwebui-status-pill">
           <span className={`state ${isReady ? 'ready' : 'pending'}`}>
-            {isReady ? 'Listo' : 'Preparando'}
+            {isReady ? t('aiWebUi.ready') : t('aiWebUi.preparing')}
           </span>
         </div>
         <div className="openwebui-actions">
@@ -279,7 +279,7 @@ const OpenWebUITab = () => {
             size="small"
             className="openwebui-action-btn"
             onClick={startService}
-            tooltip={t('tooltips.retry')}
+            tooltip={t('aiWebUi.retry')}
             tooltipOptions={{ position: 'top' }}
           />
           <Button
@@ -288,7 +288,7 @@ const OpenWebUITab = () => {
             className="openwebui-action-btn"
             disabled={!isReady}
             onClick={handleReloadWebView}
-            tooltip={t('tooltips.reloadUI')}
+            tooltip={t('aiWebUi.reloadUi')}
             tooltipOptions={{ position: 'top' }}
           />
         </div>

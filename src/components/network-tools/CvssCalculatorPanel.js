@@ -15,6 +15,7 @@ import { cvssStore } from '../../stores/cvssStore';
 import { cvssReportService } from '../../services/reports/CvssReportService';
 import { CvssAuditorService } from '../../services/cvss/CvssAuditorService';
 import { findToolMetadata } from './toolRegistry';
+import { useTranslation } from '../../i18n/hooks/useTranslation';
 import {
   ToolPage,
   ToolField,
@@ -149,19 +150,20 @@ function splitTags(value, separator) {
     .filter((part) => part && part !== 'N/A' && part !== 'Desconocido');
 }
 
-const IMPACT_META = {
-  N: { label: 'Ninguno', width: '12%', cls: 'nt-vuln-sev--none' },
-  L: { label: 'Limitado', width: '48%', cls: 'nt-vuln-sev--medium' },
-  H: { label: 'Alto', width: '100%', cls: 'nt-vuln-sev--critical' }
-};
+const impactMeta = (t) => ({
+  N: { label: t('cvss.impactNone'), width: '12%', cls: 'nt-vuln-sev--none' },
+  L: { label: t('cvss.impactLimited'), width: '48%', cls: 'nt-vuln-sev--medium' },
+  H: { label: t('cvss.impactHigh'), width: '100%', cls: 'nt-vuln-sev--critical' }
+});
 
-function impactIndicators(version, metrics) {
+function impactIndicators(version, metrics, t) {
   const keys = version === '4.0'
-    ? [['Confidencialidad', 'VC'], ['Integridad', 'VI'], ['Disponibilidad', 'VA']]
-    : [['Confidencialidad', 'C'], ['Integridad', 'I'], ['Disponibilidad', 'A']];
+    ? [[t('cvss.conf'), 'VC'], [t('cvss.integ'), 'VI'], [t('cvss.avail'), 'VA']]
+    : [[t('cvss.conf'), 'C'], [t('cvss.integ'), 'I'], [t('cvss.avail'), 'A']];
+  const metaMap = impactMeta(t);
   return keys.map(([name, key]) => {
     const value = metrics?.[key] || 'N';
-    const meta = IMPACT_META[value] || { label: value, width: '28%', cls: 'nt-vuln-sev--none' };
+    const meta = metaMap[value] || { label: value, width: '28%', cls: 'nt-vuln-sev--none' };
     return { name, level: meta.label, width: meta.width, cls: meta.cls };
   });
 }
@@ -171,8 +173,9 @@ function FieldLabel({ children }) {
 }
 
 function NumberedPoints({ items }) {
+  const { t } = useTranslation('tools');
   if (!items?.length) {
-    return <div className="nt-vuln-muted">Sin datos para este vector.</div>;
+    return <div className="nt-vuln-muted">{t('cvss.noVectorData')}</div>;
   }
   return (
     <div className="nt-vuln-points">
@@ -196,10 +199,11 @@ function LookupBar({
   cveInput, cveError, loadingCve, onCveChange, onCveLookup,
   vectorInput, vectorError, onVectorChange, onImportVector
 }) {
+  const { t } = useTranslation('tools');
   return (
     <div className="nt-vuln-grid-2">
       <div className="nt-vuln-card">
-        <FieldLabel>Buscar por CVE</FieldLabel>
+        <FieldLabel>{t('cvss.searchCve')}</FieldLabel>
         <div className="nt-vuln-inline">
           <ToolInput
             mono
@@ -207,18 +211,18 @@ function LookupBar({
             onChange={(v) => onCveChange(v.toUpperCase())}
             onEnter={(e) => { e.preventDefault(); onCveLookup(); }}
             placeholder="CVE-2021-44228"
-            aria-label="Identificador CVE"
+            aria-label={t('cvss.cveAria')}
           />
           <Button variant="primary" icon="Search" onClick={onCveLookup} loading={loadingCve}>
-            Consultar NVD
+            {t('cvss.lookupNvd')}
           </Button>
         </div>
         <div className={`nt-vuln-hint ${cveError ? 'is-error' : ''}`}>
-          {cveError || 'Formato CVE-AAAA-NNNN. Pulsa Enter o Consultar NVD.'}
+          {cveError || t('cvss.cveHint')}
         </div>
       </div>
       <div className="nt-vuln-card">
-        <FieldLabel>Importar vector</FieldLabel>
+        <FieldLabel>{t('cvss.importVector')}</FieldLabel>
         <div className="nt-vuln-inline">
           <ToolInput
             mono
@@ -226,14 +230,14 @@ function LookupBar({
             onChange={onVectorChange}
             onEnter={(e) => { e.preventDefault(); onImportVector(); }}
             placeholder="CVSS:3.1/AV:N/AC:L/…"
-            aria-label="Vector CVSS"
+            aria-label={t('cvss.vectorAria')}
           />
           <Button variant="secondary" icon="Check" onClick={onImportVector} disabled={!vectorInput.trim()}>
-            Aplicar vector
+            {t('cvss.applyVector')}
           </Button>
         </div>
         <div className={`nt-vuln-hint ${vectorError ? 'is-error' : ''}`}>
-          {vectorError || 'Si el texto incluye CVSS:3.1 o CVSS:4.0, la versión cambia sola. El vector se queda visible.'}
+          {vectorError || t('cvss.vectorHint')}
         </div>
       </div>
     </div>
@@ -241,10 +245,11 @@ function LookupBar({
 }
 
 function CveCard({ cveData }) {
+  const { t } = useTranslation('tools');
   const [expanded, setExpanded] = useState(false);
   if (!cveData) return null;
   const severity = normalizeSeverityLabel(cveData.cvss?.baseSeverity);
-  const description = cveData.description || 'Sin descripción oficial.';
+  const description = cveData.description || t('cvss.noOfficialDesc');
   const longDescription = description.length > 180;
   const platforms = cveData.affectedPlatforms || [];
   const references = cveData.references || [];
@@ -253,7 +258,7 @@ function CveCard({ cveData }) {
     <div className="nt-vuln-card nt-vuln-cvecard">
       <div className="nt-vuln-cvecard__head">
         <div>
-          <div className="nt-vuln-card__title" style={{ marginBottom: 0 }}>Ficha NVD</div>
+          <div className="nt-vuln-card__title" style={{ marginBottom: 0 }}>{t('cvss.nvdCard')}</div>
           <div className="nt-vuln-cvecard__id">{cveData.cveId}</div>
         </div>
         <div className="nt-vuln-tags">
@@ -273,13 +278,13 @@ function CveCard({ cveData }) {
         </div>
         {longDescription && (
           <button type="button" className="nt-vuln-linkbtn" onClick={() => setExpanded((value) => !value)}>
-            {expanded ? 'Ver menos' : 'Ver descripción completa'}
+            {expanded ? t('cvss.showLess') : t('cvss.showMore')}
           </button>
         )}
       </div>
       {platforms.length > 0 && (
         <div>
-          <div className="nt-vuln-sub">Plataformas</div>
+          <div className="nt-vuln-sub">{t('cvss.platforms')}</div>
           <div className="nt-vuln-tags">
             {platforms.slice(0, 12).map((platform, index) => (
               <span key={`${platform.part}-${platform.name}-${index}`} className="nt-vuln-tag">
@@ -294,7 +299,7 @@ function CveCard({ cveData }) {
       )}
       {references.length > 0 && (
         <div>
-          <div className="nt-vuln-sub">Referencias</div>
+          <div className="nt-vuln-sub">{t('cvss.references')}</div>
           <div className="nt-vuln-tags">
             {references.slice(0, 8).map((url) => (
               <a
@@ -315,17 +320,19 @@ function CveCard({ cveData }) {
   );
 }
 
-const INSIGHT_SCREENS = [
-  { id: 'resumen', label: 'Resumen', icon: 'ChartColumn' },
-  { id: 'tecnico', label: 'Detalle técnico', icon: 'Settings' },
-  { id: 'verificacion', label: 'Verificación', icon: 'Code' }
+const insightScreens = (t) => [
+  { id: 'resumen', label: t('cvss.summary'), icon: 'ChartColumn' },
+  { id: 'tecnico', label: t('cvss.technical'), icon: 'Settings' },
+  { id: 'verificacion', label: t('cvss.verification'), icon: 'Code' }
 ];
 
 function InsightScreens({
   screen, onScreenChange, version, metrics, insights, cveData,
   cveReady, onPocSearch, loadingPocs, pocSearchResults
 }) {
-  const indicators = impactIndicators(version, metrics);
+  const { t } = useTranslation('tools');
+  const indicators = impactIndicators(version, metrics, t);
+  const INSIGHT_SCREENS = insightScreens(t);
   const layers = splitTags(insights?.technicalDetails?.affectedLayers, /\s+y\s+/);
   const cwes = splitTags(insights?.technicalDetails?.cwe, /,\s*/);
   const platforms = cveData?.affectedPlatforms || [];
@@ -335,14 +342,14 @@ function InsightScreens({
   return (
     <div className="nt-vuln-card">
       <div className="nt-vuln-insight__bar">
-        <h5 className="nt-vuln-card__title" style={{ margin: 0 }}>Lectura del vector</h5>
+        <h5 className="nt-vuln-card__title" style={{ margin: 0 }}>{t('cvss.vectorRead')}</h5>
         <ToolSegmented items={INSIGHT_SCREENS} value={screen} onChange={onScreenChange} />
       </div>
 
       {screen === 'resumen' && (
         <div className="nt-vuln-cvss-stack">
           <div className="nt-vuln-insight__profile">
-            {insights?.profile || 'Análisis del vector'}
+            {insights?.profile || t('cvss.vectorAnalysis')}
           </div>
           <div className="nt-vuln-impacts">
             {indicators.map((item) => (
@@ -355,11 +362,11 @@ function InsightScreens({
           </div>
           <div className="nt-vuln-panels">
             <div className="nt-vuln-panel nt-vuln-sev--medium">
-              <div className="nt-vuln-panel__title">Cómo afecta</div>
+              <div className="nt-vuln-panel__title">{t('cvss.howAffects')}</div>
               <NumberedPoints items={insights?.exposure} />
             </div>
             <div className="nt-vuln-panel nt-vuln-sev--ok">
-              <div className="nt-vuln-panel__title">Qué hacer</div>
+              <div className="nt-vuln-panel__title">{t('cvss.whatToDo')}</div>
               <NumberedPoints items={insights?.remediation} />
             </div>
           </div>
@@ -369,15 +376,15 @@ function InsightScreens({
       {screen === 'tecnico' && (
         <div className="nt-vuln-cvss-stack">
           <div>
-            <div className="nt-vuln-sub">Capas</div>
+            <div className="nt-vuln-sub">{t('cvss.layers')}</div>
             <div className="nt-vuln-tags">
-              {(layers.length ? layers : ['Sin capa determinada']).map((layer) => (
+              {(layers.length ? layers : [t('cvss.noLayer')]).map((layer) => (
                 <span key={layer} className="nt-vuln-tag nt-vuln-tag--accent">{layer}</span>
               ))}
             </div>
           </div>
           <div>
-            <div className="nt-vuln-sub">CWE relacionados</div>
+            <div className="nt-vuln-sub">{t('cvss.cwes')}</div>
             <div className="nt-vuln-tags">
               {(cwes.length ? cwes : ['N/A']).map((cwe) => (
                 <span key={cwe} className="nt-vuln-tag">{cwe}</span>
@@ -385,7 +392,7 @@ function InsightScreens({
             </div>
           </div>
           <div>
-            <div className="nt-vuln-sub">Plataformas y entornos</div>
+            <div className="nt-vuln-sub">{t('cvss.platformsEnv')}</div>
             {platforms.length > 0 ? (
               <div className="nt-vuln-tags">
                 {platforms.slice(0, 12).map((platform, index) => (
@@ -403,17 +410,17 @@ function InsightScreens({
           </div>
           <div className="nt-vuln-panels">
             <div className="nt-vuln-panel nt-vuln-panel--plain">
-              <div className="nt-vuln-sub">Mitigación</div>
+              <div className="nt-vuln-sub">{t('cvss.mitigation')}</div>
               <div className="nt-vuln-text">{insights?.technicalDetails?.possibleMitigations}</div>
             </div>
             <div className="nt-vuln-panel nt-vuln-panel--plain">
-              <div className="nt-vuln-sub">Impacto técnico</div>
+              <div className="nt-vuln-sub">{t('cvss.techImpact')}</div>
               <div className="nt-vuln-text">{insights?.technicalDetails?.technicalImpact}</div>
             </div>
           </div>
           {references.length > 0 && (
             <div>
-              <div className="nt-vuln-sub">Referencias oficiales</div>
+              <div className="nt-vuln-sub">{t('cvss.officialRefs')}</div>
               <div className="nt-vuln-tags">
                 {references.slice(0, 6).map((url) => (
                   <a key={url} href={url} target="_blank" rel="noopener noreferrer" title={url} className="nt-vuln-ref">
@@ -437,16 +444,16 @@ function InsightScreens({
               </div>
             ))
           ) : (
-            <div className="nt-vuln-muted">Ajusta las métricas base para obtener comandos de comprobación.</div>
+            <div className="nt-vuln-muted">{t('cvss.needBase')}</div>
           )}
           <div>
             <div className="nt-vuln-insight__bar" style={{ marginBottom: 'var(--nt-space-2)' }}>
               <div>
-                <div className="nt-vuln-step__title">Guías y asesorías</div>
+                <div className="nt-vuln-step__title">{t('cvss.guides')}</div>
                 <div className="nt-vuln-muted">
                   {cveReady
-                    ? 'Busca comprobaciones y avisos públicos para el CVE de la barra superior.'
-                    : 'Escribe un CVE válido arriba, por ejemplo CVE-2021-44228, para buscar guías.'}
+                    ? t('cvss.guidesReady')
+                    : t('cvss.guidesNeedCve')}
                 </div>
               </div>
               <Button
@@ -456,7 +463,7 @@ function InsightScreens({
                 loading={loadingPocs}
                 disabled={!cveReady || loadingPocs}
               >
-                {loadingPocs ? 'Buscando…' : 'Buscar en la web'}
+                {loadingPocs ? t('kit.searching') : t('cvss.searchWeb')}
               </Button>
             </div>
             {pocSearchResults?.length > 0 && (
@@ -485,18 +492,20 @@ function InsightScreens({
 
 // ─── Tooltip de métrica ───────────────────────────────────────────────────────
 function MetricTooltipContent({ metricKey, currentValue, service }) {
+  const { t, locale } = useTranslation('tools');
   const desc = service.METRIC_DESCRIPTIONS?.[metricKey];
   if (!desc) return null;
   const valueDesc = currentValue ? desc.values?.[currentValue] : null;
+  const metricName = locale === 'es' ? (desc.labelEs || desc.label) : (desc.label || desc.labelEs);
   return (
     <div>
       <div className="nt-vuln-tip__title">
-        {desc.label} <span>({desc.labelEs})</span>
+        {metricName} <span>({metricKey})</span>
       </div>
       <div className="nt-vuln-tip__desc">{desc.description}</div>
       {valueDesc && (
         <div className="nt-vuln-tip__value">
-          <strong>Valor actual:</strong> {valueDesc}
+          <strong>{t('cvss.currentValue')}</strong> {valueDesc}
         </div>
       )}
     </div>
@@ -507,6 +516,7 @@ const FEEDBACK_TONE = { success: 'success', error: 'danger', warn: 'warning', in
 
 // ─── Componente principal ─────────────────────────────────────────────────────
 const CvssCalculatorPanel = ({ isMobile = false }) => {
+  const { t, locale } = useTranslation('tools');
   const tool = findToolMetadata('cvss-calculator');
   const [version, setVersion] = useState('4.0');
   const [activeTab, setActiveTab] = useState(0);
@@ -597,14 +607,14 @@ const CvssCalculatorPanel = ({ isMobile = false }) => {
   const copyText = useCallback(async (text, okMessage) => {
     if (!text) return;
     const ok = await copyToClipboard(text);
-    if (ok) showFeedback('success', okMessage || 'Copiado.');
-    else showFeedback('error', 'No se pudo copiar.');
-  }, [showFeedback]);
+    if (ok) showFeedback('success', okMessage || t('cvss.copied'));
+    else showFeedback('error', t('cvss.copyFailed'));
+  }, [showFeedback, t]);
 
   const applyVector = useCallback((raw, { quiet = false } = {}) => {
     const text = String(raw || '').trim();
     if (!text) {
-      setVectorError('Pega un vector CVSS para aplicarlo.');
+      setVectorError(t('cvss.pasteVector'));
       return false;
     }
     const detected = detectVectorVersion(text);
@@ -618,13 +628,13 @@ const CvssCalculatorPanel = ({ isMobile = false }) => {
       if (detected && detected !== version) setVersion(detected);
       setVectorInput(text);
       setVectorError('');
-      if (!quiet) showFeedback('success', `Vector CVSS ${ver} aplicado.`);
+      if (!quiet) showFeedback('success', t('cvss.vectorApplied', { ver }));
       return true;
     } catch (error) {
-      setVectorError(error.message || 'Vector inválido.');
+      setVectorError(error.message || t('cvss.vectorInvalid'));
       return false;
     }
-  }, [showFeedback, version]);
+  }, [showFeedback, version, t]);
 
   const handleCveChange = (value) => {
     setCveInput(value);
@@ -637,7 +647,7 @@ const CvssCalculatorPanel = ({ isMobile = false }) => {
   const handleCveLookup = async () => {
     const cveId = cveInput.trim().toUpperCase();
     if (!CVE_PATTERN.test(cveId)) {
-      setCveError('El formato debe ser CVE-AAAA-NNNN, por ejemplo CVE-2021-44228.');
+      setCveError(t('cvss.cveFormat'));
       return;
     }
     setCveError('');
@@ -655,16 +665,16 @@ const CvssCalculatorPanel = ({ isMobile = false }) => {
         if (res.cvss?.vectorString) {
           const applied = applyVector(res.cvss.vectorString, { quiet: true });
           showFeedback('success', applied
-            ? `Datos de ${cveId} obtenidos de NVD. Vector aplicado.`
-            : `Datos de ${cveId} obtenidos de NVD.`);
+            ? t('cvss.nvdApplied', { cve: cveId })
+            : t('cvss.nvdFetched', { cve: cveId }));
         } else {
-          showFeedback('success', `Datos de ${cveId} obtenidos de NVD.`);
+          showFeedback('success', t('cvss.nvdFetched', { cve: cveId }));
         }
       } else {
-        setCveError(res?.error || 'No se pudieron obtener datos del CVE.');
+        setCveError(res?.error || t('cvss.nvdFailed'));
       }
     } catch (error) {
-      setCveError('Error al consultar NVD: ' + error.message);
+      setCveError(t('cvss.nvdError', { error: error.message }));
     } finally {
       setLoadingCve(false);
     }
@@ -693,12 +703,12 @@ const CvssCalculatorPanel = ({ isMobile = false }) => {
       const res = await window?.electron?.ipcRenderer?.invoke('network-tools:search-cve-verification', { cveId });
       if (res?.success && res.results) {
         setPocSearchResults(res.results);
-        showFeedback('success', `Búsqueda completada. Se encontraron ${res.results.length} resultados.`);
+        showFeedback('success', t('cvss.searchDone', { count: res.results.length }));
       } else {
-        showFeedback('error', res?.error || 'No se pudieron encontrar guías o PoCs para este CVE.');
+        showFeedback('error', res?.error || t('cvss.noGuides'));
       }
     } catch (error) {
-      showFeedback('error', 'Error al buscar en la web: ' + error.message);
+      showFeedback('error', t('cvss.webSearchError', { error: error.message }));
     } finally {
       setLoadingPocs(false);
     }
@@ -714,7 +724,7 @@ const CvssCalculatorPanel = ({ isMobile = false }) => {
       return;
     }
     const entry = cvssStore.addHistoryEntry({
-      title: title.trim() || 'Vulnerabilidad sin título',
+      title: title.trim() || t('cvss.untitled'),
       notes,
       affectedVersions,
       version,
@@ -723,13 +733,13 @@ const CvssCalculatorPanel = ({ isMobile = false }) => {
 
     setHistory(cvssStore.getHistory());
     setSelectedHistoryId(entry.id);
-    showFeedback('success', 'Evaluación guardada en historial.');
+    showFeedback('success', t('cvss.savedHistory'));
     setActiveTab(2);
   };
 
   const handleSaveTemplate = () => {
     if (!templateName.trim()) {
-      showFeedback('warn', 'Escribe un nombre para el template.');
+      showFeedback('warn', t('cvss.needTemplateName'));
       return;
     }
     const saved = cvssStore.saveTemplate({
@@ -743,7 +753,7 @@ const CvssCalculatorPanel = ({ isMobile = false }) => {
     setTemplateName('');
     setTemplateDesc('');
     setShowTemplateDialog(false);
-    showFeedback('success', 'Template guardado correctamente.');
+    showFeedback('success', t('cvss.templateSaved'));
   };
 
   const handleApplyTemplate = (tpl) => {
@@ -756,61 +766,61 @@ const CvssCalculatorPanel = ({ isMobile = false }) => {
     } else {
       setMetrics40({ ...cvssV4Service.DEFAULT_METRICS, ...template.metrics });
     }
-    showFeedback('info', `Template aplicado: ${template.name}`);
+    showFeedback('info', t('cvss.templateApplied', { name: template.name }));
     setActiveTab(0);
   };
 
   const handleDeleteTemplate = (id) => {
     appConfirm({
-      message: '¿Eliminar este template?',
-      header: 'Confirmar eliminación',
+      message: t('cvss.deleteTemplateQ'),
+      header: t('common.confirmDelete'),
       severity: 'danger',
-      acceptLabel: 'Eliminar',
-      rejectLabel: 'Cancelar',
+      acceptLabel: t('common.delete'),
+      rejectLabel: t('kit.cancel'),
       accept: () => {
         cvssStore.deleteTemplate(id);
         setTemplates(cvssStore.getTemplates());
         if (selectedTemplateId === id) setSelectedTemplateId(null);
-        showFeedback('success', 'Template eliminado.');
+        showFeedback('success', t('cvss.templateDeleted'));
       }
     });
   };
 
   const handleDeleteHistory = (id) => {
     appConfirm({
-      message: '¿Eliminar este registro del historial?',
-      header: 'Confirmar eliminación',
+      message: t('cvss.deleteHistoryQ'),
+      header: t('common.confirmDelete'),
       severity: 'danger',
-      acceptLabel: 'Eliminar',
-      rejectLabel: 'Cancelar',
+      acceptLabel: t('common.delete'),
+      rejectLabel: t('kit.cancel'),
       accept: () => {
         cvssStore.removeHistoryEntry(id);
         setHistory(cvssStore.getHistory());
         if (selectedHistoryId === id) setSelectedHistoryId(null);
-        showFeedback('success', 'Registro eliminado.');
+        showFeedback('success', t('cvss.historyDeleted'));
       }
     });
   };
 
   const handleClearHistory = () => {
     appConfirm({
-      message: '¿Limpiar todo el historial?',
-      header: 'Confirmar',
+      message: t('cvss.clearHistoryQ'),
+      header: t('common.confirm'),
       severity: 'danger',
-      acceptLabel: 'Limpiar todo',
-      rejectLabel: 'Cancelar',
+      acceptLabel: t('cvss.clearAll'),
+      rejectLabel: t('kit.cancel'),
       accept: () => {
         cvssStore.clearHistory();
         setHistory([]);
         setSelectedHistoryId(null);
-        showFeedback('success', 'Historial limpiado.');
+        showFeedback('success', t('cvss.historyCleared'));
       }
     });
   };
 
   const handleExportHtml = async () => {
     const report = selectedHistory || (computed.score !== undefined && !computed.error ? {
-      title: title || 'Vulnerabilidad sin título',
+      title: title || t('cvss.untitled'),
       notes,
       affectedVersions,
       version,
@@ -818,19 +828,19 @@ const CvssCalculatorPanel = ({ isMobile = false }) => {
       createdAt: new Date().toISOString()
     } : null);
     if (!report) {
-      showFeedback('warn', 'Configura las métricas o selecciona un reporte del historial.');
+      showFeedback('warn', t('cvss.needReport'));
       return;
     }
     const html = cvssReportService.createHtml(report);
     const name = `cvss-${(report.title || 'report').replace(/[^a-z0-9]+/gi, '-').toLowerCase()}-${new Date().toISOString().slice(0, 10)}.html`;
     const res = await window?.electron?.ipcRenderer?.invoke('network-tools:save-cvss-report-html', { html, suggestedName: name });
-    if (res?.success) showFeedback('success', 'Reporte HTML exportado.');
-    else showFeedback('error', res?.error || 'No se pudo exportar HTML.');
+    if (res?.success) showFeedback('success', t('cvss.htmlExported'));
+    else showFeedback('error', res?.error || t('cvss.htmlFailed'));
   };
 
   const handleExportPdf = async () => {
     const report = selectedHistory || (computed.score !== undefined && !computed.error ? {
-      title: title || 'Vulnerabilidad sin título',
+      title: title || t('cvss.untitled'),
       notes,
       affectedVersions,
       version,
@@ -838,31 +848,31 @@ const CvssCalculatorPanel = ({ isMobile = false }) => {
       createdAt: new Date().toISOString()
     } : null);
     if (!report) {
-      showFeedback('warn', 'Configura las métricas o selecciona un reporte del historial.');
+      showFeedback('warn', t('cvss.needReport'));
       return;
     }
     const html = cvssReportService.createHtml(report);
     const name = `cvss-${(report.title || 'report').replace(/[^a-z0-9]+/gi, '-').toLowerCase()}-${new Date().toISOString().slice(0, 10)}.pdf`;
     const res = await window?.electron?.ipcRenderer?.invoke('network-tools:save-cvss-report-pdf', { html, suggestedName: name });
-    if (res?.success) showFeedback('success', 'Reporte PDF exportado.');
-    else showFeedback('error', res?.error || 'No se pudo exportar PDF.');
+    if (res?.success) showFeedback('success', t('cvss.pdfExported'));
+    else showFeedback('error', res?.error || t('cvss.pdfFailed'));
   };
 
   const metricSections = useMemo(() => {
     if (version === '3.1') {
       return [
-        { key: 'base', title: 'Base (obligatorias)', metrics: service.BASE_METRICS || [] },
-        { key: 'temporal', title: 'Temporal (opcionales)', metrics: service.TEMPORAL_METRICS || [] },
-        { key: 'environmental', title: 'Environmental (opcionales)', metrics: service.ENVIRONMENTAL_METRICS || [] }
+        { key: 'base', title: t('cvss.baseRequired'), metrics: service.BASE_METRICS || [] },
+        { key: 'temporal', title: t('cvss.temporalOptional'), metrics: service.TEMPORAL_METRICS || [] },
+        { key: 'environmental', title: t('cvss.envOptional'), metrics: service.ENVIRONMENTAL_METRICS || [] }
       ];
     }
     return [
-      { key: 'base', title: 'Base (obligatorias)', metrics: service.BASE_METRICS || [] },
-      { key: 'threat', title: 'Threat (opcionales)', metrics: service.THREAT_METRICS || [] },
-      { key: 'environmental', title: 'Environmental (opcionales)', metrics: service.ENVIRONMENTAL_METRICS || [] },
-      { key: 'supplemental', title: 'Supplemental (opcionales)', metrics: service.SUPPLEMENTAL_METRICS || [] }
+      { key: 'base', title: t('cvss.baseRequired'), metrics: service.BASE_METRICS || [] },
+      { key: 'threat', title: t('cvss.threatOptional'), metrics: service.THREAT_METRICS || [] },
+      { key: 'environmental', title: t('cvss.envOptional'), metrics: service.ENVIRONMENTAL_METRICS || [] },
+      { key: 'supplemental', title: t('cvss.suppOptional'), metrics: service.SUPPLEMENTAL_METRICS || [] }
     ];
-  }, [version, service]);
+  }, [version, service, t]);
 
   // ─── Render métricas ──────────────────────────────────────────────────────
   const renderMetricsGrid = (metricList = []) => {
@@ -886,7 +896,7 @@ const CvssCalculatorPanel = ({ isMobile = false }) => {
                   </div>
                   <div>
                     <div className="nt-vuln-metric__name">
-                      {desc?.labelEs || metricKey} <em>({metricKey})</em>
+                      {(locale === 'es' ? (desc?.labelEs || desc?.label) : (desc?.label || desc?.labelEs)) || metricKey} <em>({metricKey})</em>
                     </div>
                     <Dropdown
                       value={metrics[metricKey]}
@@ -953,8 +963,8 @@ const CvssCalculatorPanel = ({ isMobile = false }) => {
                 size="sm"
                 iconOnly
                 icon="Copy"
-                title="Copiar vector"
-                onClick={() => copyText(computed.vector, 'Vector copiado.')}
+                title={t('cvss.copyVector')}
+                onClick={() => copyText(computed.vector, t('cvss.vectorCopied'))}
               />
             )}
           </div>
@@ -962,16 +972,16 @@ const CvssCalculatorPanel = ({ isMobile = false }) => {
       </div>
 
       <div className="nt-vuln-card">
-        <h5 className="nt-vuln-card__title">Datos del hallazgo</h5>
+        <h5 className="nt-vuln-card__title">{t('cvss.findingData')}</h5>
         <div className="nt-vuln-grid-3">
-          <ToolField label="Título">
-            <ToolInput value={title} onChange={setTitle} placeholder="Ej: Inyección SQL en el login" />
+          <ToolField label={t('cvss.title')}>
+            <ToolInput value={title} onChange={setTitle} placeholder={t('cvss.titlePh')} />
           </ToolField>
-          <ToolField label="Tecnologías y versiones">
-            <ToolInput value={affectedVersions} onChange={setAffectedVersions} placeholder="Ej: Apache HTTP Server <= 2.4.49" />
+          <ToolField label={t('cvss.techVersions')}>
+            <ToolInput value={affectedVersions} onChange={setAffectedVersions} placeholder={t('cvss.apachePh')} />
           </ToolField>
-          <ToolField label="Notas">
-            <ToolInput value={notes} onChange={setNotes} placeholder="Contexto y sistemas afectados" />
+          <ToolField label={t('common.notes')}>
+            <ToolInput value={notes} onChange={setNotes} placeholder={t('cvss.notesPh')} />
           </ToolField>
         </div>
       </div>
@@ -993,9 +1003,9 @@ const CvssCalculatorPanel = ({ isMobile = false }) => {
       {/* Métricas */}
       <div className="nt-vuln-card">
         <h5 className="nt-vuln-card__title">
-          Métricas CVSS completas — <span className="nt-tone--accent">CVSS {version}</span>
+          {t('cvss.metricsTitle')} <span className="nt-tone--accent">CVSS {version}</span>
           <span className="nt-vuln-muted" style={{ marginLeft: 'var(--nt-space-2)', textTransform: 'none', letterSpacing: 0, fontWeight: 'var(--nt-weight-regular)' }}>
-            Pasa el ratón por <strong className="nt-tone--accent">?</strong> para ver la descripción de cada métrica
+            {t('cvss.metricsHint')} <strong className="nt-tone--accent">?</strong> {t('cvss.metricsHint2')}
           </span>
         </h5>
         <Accordion
@@ -1019,18 +1029,18 @@ const CvssCalculatorPanel = ({ isMobile = false }) => {
         </Accordion>
         {computed.score === 0 && (
           <div className="nt-vuln-hint">
-            Nota: el score puede ser 0.0 si en Base dejas impactos en <strong>None</strong>. Ajusta métricas Base para obtener una puntuación representativa.
+            {t('cvss.zeroHint')} <strong>None</strong>{t('cvss.zeroHint2')}
           </div>
         )}
       </div>
 
       {/* Acciones */}
       <div className="nt-vuln-actions">
-        <Button variant="primary" icon="Save" onClick={handleSaveToHistory} disabled={!!computed.error}>Guardar en historial</Button>
-        <Button variant="secondary" icon="Star" onClick={() => setShowTemplateDialog(true)} disabled={!!computed.error}>Guardar template</Button>
-        <Button variant="secondary" icon="RotateCcw" onClick={handleReset}>Reset</Button>
-        <Button variant="secondary" icon="FileCode" onClick={handleExportHtml}>Exportar HTML</Button>
-        <Button variant="secondary" icon="FileDown" onClick={handleExportPdf}>Exportar PDF</Button>
+        <Button variant="primary" icon="Save" onClick={handleSaveToHistory} disabled={!!computed.error}>{t('cvss.saveHistory')}</Button>
+        <Button variant="secondary" icon="Star" onClick={() => setShowTemplateDialog(true)} disabled={!!computed.error}>{t('cvss.saveTemplate')}</Button>
+        <Button variant="secondary" icon="RotateCcw" onClick={handleReset}>{t('cvss.reset')}</Button>
+        <Button variant="secondary" icon="FileCode" onClick={handleExportHtml}>{t('cvss.exportHtml')}</Button>
+        <Button variant="secondary" icon="FileDown" onClick={handleExportPdf}>{t('common.exportPdf')}</Button>
       </div>
     </div>
   );
@@ -1041,7 +1051,7 @@ const CvssCalculatorPanel = ({ isMobile = false }) => {
       {templates.length === 0 ? (
         <div className="nt-vuln-empty">
           <Icon name="Star" size={32} />
-          No hay templates guardados. Configura métricas y haz clic en <strong>"Guardar template"</strong> en la pestaña Calculadora.
+          {t('cvss.noTemplates')} <strong>"{t('cvss.saveTemplate')}"</strong> {t('cvss.noTemplates2')}
         </div>
       ) : (
         <div className="nt-vuln-tpls">
@@ -1076,11 +1086,11 @@ const CvssCalculatorPanel = ({ isMobile = false }) => {
                   </div>
                 )}
                 <div className="nt-vuln-muted">
-                  {new Date(tpl.createdAt || tpl.updatedAt).toLocaleDateString('es-ES')}
+                  {new Date(tpl.createdAt || tpl.updatedAt).toLocaleDateString(locale === 'es' ? 'es-ES' : 'en-US')}
                 </div>
                 <div className="nt-vuln-tpl__foot">
-                  <Button size="sm" variant="primary" icon="Check" onClick={(e) => { e.stopPropagation(); handleApplyTemplate(tpl); }}>Aplicar</Button>
-                  <Button size="sm" variant="danger" iconOnly icon="Trash2" title="Eliminar template" onClick={(e) => { e.stopPropagation(); handleDeleteTemplate(tpl.id); }} />
+                  <Button size="sm" variant="primary" icon="Check" onClick={(e) => { e.stopPropagation(); handleApplyTemplate(tpl); }}>{t('cvss.apply')}</Button>
+                  <Button size="sm" variant="danger" iconOnly icon="Trash2" title={t('cvss.deleteTemplate')} onClick={(e) => { e.stopPropagation(); handleDeleteTemplate(tpl.id); }} />
                 </div>
               </div>
             );
@@ -1095,15 +1105,15 @@ const CvssCalculatorPanel = ({ isMobile = false }) => {
     <div className="nt-vuln-cvss-stack">
       {history.length > 0 && (
         <div className="nt-vuln-actions" style={{ justifyContent: 'flex-end' }}>
-          <Button size="sm" variant="secondary" icon="FileCode" onClick={handleExportHtml} disabled={!selectedHistoryId}>Exportar HTML</Button>
-          <Button size="sm" variant="secondary" icon="FileDown" onClick={handleExportPdf} disabled={!selectedHistoryId}>Exportar PDF</Button>
-          <Button size="sm" variant="danger" icon="Trash2" onClick={handleClearHistory}>Limpiar historial</Button>
+          <Button size="sm" variant="secondary" icon="FileCode" onClick={handleExportHtml} disabled={!selectedHistoryId}>{t('cvss.exportHtml')}</Button>
+          <Button size="sm" variant="secondary" icon="FileDown" onClick={handleExportPdf} disabled={!selectedHistoryId}>{t('common.exportPdf')}</Button>
+          <Button size="sm" variant="danger" icon="Trash2" onClick={handleClearHistory}>{t('cvss.clearHistory')}</Button>
         </div>
       )}
       {history.length === 0 ? (
         <div className="nt-vuln-empty">
           <Icon name="History" size={32} />
-          No hay registros en el historial. Guarda evaluaciones desde la pestaña Calculadora.
+          {t('cvss.noHistory')}
         </div>
       ) : (
         <div className="nt-card nt-card--flush">
@@ -1116,22 +1126,22 @@ const CvssCalculatorPanel = ({ isMobile = false }) => {
             paginator
             rows={10}
             size="small"
-            emptyMessage="Sin registros"
+            emptyMessage={t('cvss.noRecords')}
           >
             <Column
               field="title"
-              header="Hallazgo"
+              header={t('cvss.finding')}
               body={(row) => <div className="nt-vuln-histrow-title">{row.title}</div>}
             />
             <Column
               field="version"
-              header="Ver."
+              header={t('cvss.versionCol')}
               style={{ width: '80px' }}
               body={(row) => <span className="nt-vuln-tag nt-vuln-tag--accent">{row.version || '4.0'}</span>}
             />
             <Column
               field="score"
-              header="Score"
+              header={t('common.score')}
               style={{ width: '80px' }}
               body={(row) => (
                 <span className={`nt-vuln-score ${sevCls(row.severity)}`}>{Number(row.score).toFixed(1)}</span>
@@ -1139,15 +1149,15 @@ const CvssCalculatorPanel = ({ isMobile = false }) => {
             />
             <Column
               field="severity"
-              header="Severidad"
+              header={t('common.severity')}
               style={{ width: '110px' }}
               body={(row) => <span className={`nt-vuln-pill ${sevCls(row.severity)}`}>{row.severity}</span>}
             />
             <Column
               field="createdAt"
-              header="Fecha"
+              header={t('common.date')}
               style={{ width: '150px' }}
-              body={(row) => new Date(row.createdAt).toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' })}
+              body={(row) => new Date(row.createdAt).toLocaleString(locale === 'es' ? 'es-ES' : 'en-US', { dateStyle: 'short', timeStyle: 'short' })}
             />
             <Column
               header=""
@@ -1158,7 +1168,7 @@ const CvssCalculatorPanel = ({ isMobile = false }) => {
                   size="sm"
                   iconOnly
                   icon="Trash2"
-                  title="Eliminar registro"
+                  title={t('cvss.deleteEntry')}
                   onClick={(e) => { e.stopPropagation(); handleDeleteHistory(row.id); }}
                 />
               )}
@@ -1170,20 +1180,20 @@ const CvssCalculatorPanel = ({ isMobile = false }) => {
         <div className="nt-vuln-card">
           <div className="nt-vuln-tpl__name">{selectedHistory.title}</div>
           <div className="nt-vuln-muted" style={{ margin: 'var(--nt-space-1) 0 var(--nt-space-2)' }}>
-            {new Date(selectedHistory.createdAt).toLocaleString('es-ES')} · CVSS {selectedHistory.version || '4.0'}
+            {new Date(selectedHistory.createdAt).toLocaleString(locale === 'es' ? 'es-ES' : 'en-US')} · CVSS {selectedHistory.version || '4.0'}
           </div>
           <div className="nt-vuln-vector" style={{ marginBottom: 'var(--nt-space-2)' }}>
             <span className="nt-vuln-vector__text">{selectedHistory.vector}</span>
-            <CopyButton text={selectedHistory.vector} title="Copiar vector" />
+            <CopyButton text={selectedHistory.vector} title={t('cvss.copyVector')} />
           </div>
           {selectedHistory.affectedVersions && (
             <div className="nt-vuln-text" style={{ borderTop: '1px solid var(--nt-color-border)', paddingTop: 'var(--nt-space-2)', marginBottom: 'var(--nt-space-2)' }}>
-              <strong>Versiones afectadas:</strong> {selectedHistory.affectedVersions}
+              <strong>{t('cvss.affectedVersions')}</strong> {selectedHistory.affectedVersions}
             </div>
           )}
           {selectedHistory.notes && (
             <div className="nt-vuln-text" style={{ borderTop: '1px solid var(--nt-color-border)', paddingTop: 'var(--nt-space-2)' }}>
-              <strong>Notas:</strong> {selectedHistory.notes}
+              <strong>{t('cvss.notesLabel')}</strong> {selectedHistory.notes}
             </div>
           )}
         </div>
@@ -1209,33 +1219,33 @@ const CvssCalculatorPanel = ({ isMobile = false }) => {
 
       {/* Tabs principales */}
       <TabView className="nt-vuln-tabs" activeIndex={activeTab} onTabChange={(e) => setActiveTab(e.index)}>
-        <TabPanel header={tabHeader('Calculator', 'Calculadora')}>
+        <TabPanel header={tabHeader('Calculator', t('cvss.calculator'))}>
           {renderMetricsTab()}
         </TabPanel>
-        <TabPanel header={tabHeader('Star', 'Templates', templates.length)}>
+        <TabPanel header={tabHeader('Star', t('cvss.templates'), templates.length)}>
           {renderTemplatesTab()}
         </TabPanel>
-        <TabPanel header={tabHeader('History', 'Historial y reportes', history.length)}>
+        <TabPanel header={tabHeader('History', t('cvss.historyReports'), history.length)}>
           {renderHistoryTab()}
         </TabPanel>
       </TabView>
 
       <AppDialog
-        headerTitle="Guardar template CVSS"
+        headerTitle={t('cvss.saveTemplateTitle')}
         headerIcon={<Icon name="Star" size={16} />}
         visible={showTemplateDialog}
         onHide={() => setShowTemplateDialog(false)}
         size="sm"
-        confirmLabel="Guardar"
+        confirmLabel={t('kit.save')}
         confirmIcon="pi pi-bookmark"
         onConfirm={handleSaveTemplate}
       >
         <div className="nt-vuln-dialog">
-          <ToolField label="Nombre del template *">
-            <ToolInput value={templateName} onChange={setTemplateName} placeholder="Ej: RCE remoto crítico" autoFocus />
+          <ToolField label={t('cvss.templateName')}>
+            <ToolInput value={templateName} onChange={setTemplateName} placeholder={t('cvss.templateNamePh')} autoFocus />
           </ToolField>
-          <ToolField label="Descripción (opcional)">
-            <ToolInput value={templateDesc} onChange={setTemplateDesc} placeholder="Para qué tipo de vulnerabilidad…" />
+          <ToolField label={t('cvss.templateDesc')}>
+            <ToolInput value={templateDesc} onChange={setTemplateDesc} placeholder={t('cvss.templateDescPh')} />
           </ToolField>
           <div className="nt-vuln-inline">
             <ToolBadge variant="accent">CVSS {version}</ToolBadge>

@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from '../../i18n/hooks/useTranslation';
 import {
   NOTEBOOK_QUICK_KEY,
   findQuickNotesGroup,
@@ -46,6 +47,7 @@ function NotebookNavigator({
   onActivate,
   onContextMenu
 }) {
+  const { t } = useTranslation('notes');
   const query = String(searchTerm || '').trim().toLowerCase();
   const searching = query.length > 0;
   const resolved = useMemo(
@@ -93,7 +95,7 @@ function NotebookNavigator({
     [nodes, notebook]
   );
   const showQuick = !searching
-    || labelMatches('Notas rápidas', query)
+    || labelMatches(t('defaults.quickNotes'), query)
     || quickPages.some((page) => labelMatches(page.label, query));
 
   const pages = useMemo(
@@ -187,7 +189,7 @@ function NotebookNavigator({
           <button
             type="button"
             className={`notebook-nav-trigger${menuOpen ? ' is-open' : ''}`}
-            aria-label="Cuaderno"
+            aria-label={t('notebook.notebook')}
             aria-haspopup="listbox"
             aria-expanded={menuOpen}
             style={notebook ? { '--notebook-spine': notebookSpineColor(notebook) } : undefined}
@@ -195,11 +197,11 @@ function NotebookNavigator({
           >
             {notebook && <span className="notebook-nav-spine notebook-nav-spine--trigger" aria-hidden="true" />}
             <i className="pi pi-book notebook-nav-trigger-icon" aria-hidden="true" />
-            <span className="notebook-nav-trigger-label">{notebook?.label || 'Sin cuadernos'}</span>
+            <span className="notebook-nav-trigger-label">{notebook?.label || t('empty.noNotebooks')}</span>
             <i className="pi pi-chevron-down notebook-nav-trigger-chevron" aria-hidden="true" />
           </button>
           {menuOpen && (
-            <div className="notebook-nav-menu" role="listbox" aria-label="Cuadernos">
+            <div className="notebook-nav-menu" role="listbox" aria-label={t('notebook.notebooks')}>
               {menu.map((group) => (
                 <div key={group.key || 'flat'} className="notebook-nav-menu-group">
                   {group.label && (
@@ -235,7 +237,7 @@ function NotebookNavigator({
                       onClick={() => addNotebook(group.key)}
                     >
                       <i className="pi pi-plus" aria-hidden="true" />
-                      Agregar libreta
+                      {t('notebook.addNotebook')}
                     </button>
                   )}
                 </div>
@@ -247,7 +249,7 @@ function NotebookNavigator({
         <div className="notebook-nav-switcher">
           <button type="button" className="notebook-nav-menu-add" onClick={() => onAddNotebook?.(null)}>
             <i className="pi pi-plus" aria-hidden="true" />
-            Agregar libreta
+            {t('notebook.addNotebook')}
           </button>
         </div>
       )}
@@ -256,11 +258,11 @@ function NotebookNavigator({
         <div
           className="notebook-nav-col notebook-nav-col--sections"
           role="listbox"
-          aria-label="Secciones"
+          aria-label={t('notebook.sections')}
           style={sectionWidth != null ? { width: sectionWidth, flex: '0 0 auto', maxWidth: 'none' } : undefined}
         >
           <button type="button" className="notebook-nav-add" onClick={() => onAddSection?.()}>
-            + Agregar sección
+            {t('notebook.addSection')}
           </button>
           {showQuick && (
             <div
@@ -268,7 +270,7 @@ function NotebookNavigator({
               tabIndex={0}
               aria-selected={activeSectionKey === NOTEBOOK_QUICK_KEY}
               className={`notebook-nav-row${activeSectionKey === NOTEBOOK_QUICK_KEY ? ' is-selected' : ''}`}
-              title="Notas rápidas"
+              title={t('defaults.quickNotes')}
               onClick={() => onSelectSection?.(NOTEBOOK_QUICK_KEY)}
               onKeyDown={(event) => {
                 if (event.key === 'Enter' || event.key === ' ') {
@@ -281,7 +283,7 @@ function NotebookNavigator({
               <span className="notebook-nav-mark">
                 <span className="notebook-nav-tab" style={{ '--notebook-spine': '#5b7fc7' }} aria-hidden="true" />
               </span>
-              <span className="notebook-nav-label">Notas rápidas</span>
+              <span className="notebook-nav-label">{t('defaults.quickNotes')}</span>
             </div>
           )}
           {visibleSections.map((section) => {
@@ -311,7 +313,7 @@ function NotebookNavigator({
                     <button
                       type="button"
                       className="notebook-nav-chevron"
-                      aria-label={isCollapsed ? 'Expandir sección' : 'Plegar sección'}
+                      aria-label={isCollapsed ? t('notebook.expandSection') : t('notebook.collapseSection')}
                       onClick={(event) => {
                         event.stopPropagation();
                         onToggleCollapsed?.(section.key);
@@ -328,24 +330,24 @@ function NotebookNavigator({
             );
           })}
           {!notebooks.length && !showQuick && (
-            <div className="notebook-nav-empty">Crea una carpeta para empezar.</div>
+            <div className="notebook-nav-empty">{t('empty.createFolder')}</div>
           )}
         </div>
         <div
           className={`notebook-nav-split${splitDrag ? ' is-dragging' : ''}`}
           role="separator"
           aria-orientation="vertical"
-          aria-label="Redimensionar secciones"
+          aria-label={t('notebook.resizeSections')}
           onPointerDown={onSplitPointerDown}
         />
-        <div className="notebook-nav-col notebook-nav-col--pages" role="listbox" aria-label="Páginas">
+        <div className="notebook-nav-col notebook-nav-col--pages" role="listbox" aria-label={t('notebook.pages')}>
           <button
             type="button"
             className="notebook-nav-add"
             disabled={!canAddPage}
             onClick={() => onAddPage?.()}
           >
-            + Agregar página
+            {t('notebook.addPage')}
           </button>
           {visiblePages.map((page) => {
             const selected = selectedKey != null && page.key === selectedKey;
@@ -371,10 +373,10 @@ function NotebookNavigator({
           {visiblePages.length === 0 && (
             <div className="notebook-nav-empty">
               {!activeSectionKey
-                ? 'Elige una sección.'
+                ? t('empty.chooseSection')
                 : searching
-                  ? 'Sin resultados.'
-                  : 'Esta sección no tiene páginas.'}
+                  ? t('empty.noResultsDot')
+                  : t('empty.sectionNoPages')}
             </div>
           )}
         </div>

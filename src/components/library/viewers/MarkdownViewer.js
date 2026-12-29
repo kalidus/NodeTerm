@@ -1,9 +1,11 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { marked } from 'marked';
 import DOMPurify from 'dompurify';
+import { useTranslation } from '../../../i18n/hooks/useTranslation';
 
 /** Visor de Markdown renderizado, con alternancia a código fuente. */
 const MarkdownViewer = ({ text, onControlsChange }) => {
+  const { t } = useTranslation('notes');
   const [showSource, setShowSource] = useState(false);
 
   const html = useMemo(() => {
@@ -13,9 +15,9 @@ const MarkdownViewer = ({ text, onControlsChange }) => {
         ADD_ATTR: ['target', 'rel']
       });
     } catch (err) {
-      return DOMPurify.sanitize(`<p>No se pudo renderizar el Markdown: ${err.message}</p>`);
+      return DOMPurify.sanitize(`<p>${t('viewer.markdownFailed', { error: err.message })}</p>`);
     }
-  }, [text, showSource]);
+  }, [text, showSource, t]);
 
   useEffect(() => {
     if (typeof onControlsChange !== 'function') return undefined;
@@ -23,13 +25,13 @@ const MarkdownViewer = ({ text, onControlsChange }) => {
       {
         id: 'source',
         icon: 'pi pi-code',
-        title: 'Ver código fuente',
+        title: t('viewer.viewSource'),
         active: showSource,
         onClick: () => setShowSource((s) => !s)
       }
     ]);
     return () => onControlsChange([]);
-  }, [onControlsChange, showSource]);
+  }, [onControlsChange, showSource, t]);
 
   if (showSource) {
     return <pre className="library-viewer__text is-wrapped">{text}</pre>;

@@ -5,6 +5,7 @@
  */
 import React, { useCallback, useEffect, useState } from 'react';
 import AppDialog from './AppDialog';
+import { useTranslation } from '../../i18n/hooks/useTranslation';
 
 const SEVERITY_ICONS = {
   info: 'pi pi-info-circle',
@@ -30,6 +31,7 @@ function CyberExitConfirm({
   onAccept,
   onReject
 }) {
+  const { t } = useTranslation('common');
   useEffect(() => {
     const onKey = (e) => {
       if (e.key === 'Escape') {
@@ -71,14 +73,14 @@ function CyberExitConfirm({
             type="button"
             className="app-exit-confirm-close"
             onClick={onReject}
-            aria-label={rejectLabel || 'Cancelar'}
+            aria-label={rejectLabel || t('buttons.cancel')}
           >
             <i className="pi pi-times" aria-hidden="true" />
           </button>
         </div>
 
         <div className="app-exit-confirm-body">
-          <p className="app-exit-confirm-kicker">Confirmación requerida</p>
+          <p className="app-exit-confirm-kicker">{t('buttons.confirm')}</p>
           <h2 id="app-exit-confirm-title" className="app-exit-confirm-title">
             {title}
           </h2>
@@ -119,6 +121,7 @@ function CyberExitConfirm({
  * Host React del confirm. Montar una sola vez en AppModals.
  */
 export function AppDialogConfirmHost() {
+  const { t } = useTranslation('common');
   const [state, setState] = useState(null);
 
   useEffect(() => {
@@ -147,22 +150,24 @@ export function AppDialogConfirmHost() {
     message = '',
     icon,
     severity = 'info',
-    acceptLabel = 'Aceptar',
-    rejectLabel = 'Cancelar',
+    acceptLabel,
+    rejectLabel,
     confirmSeverity,
     confirmIcon,
     variant
   } = state.options || {};
 
-  const resolvedTitle = title || header || 'Confirmar';
+  const resolvedTitle = title || header || t('buttons.confirm');
+  const resolvedAcceptLabel = acceptLabel || t('buttons.accept');
+  const resolvedRejectLabel = rejectLabel || t('buttons.cancel');
 
   if (variant === 'cyber' || variant === 'exit') {
     return (
       <CyberExitConfirm
         title={resolvedTitle}
         message={message}
-        acceptLabel={acceptLabel}
-        rejectLabel={rejectLabel}
+        acceptLabel={resolvedAcceptLabel}
+        rejectLabel={resolvedRejectLabel}
         onAccept={onAccept}
         onReject={onReject}
       />
@@ -181,8 +186,8 @@ export function AppDialogConfirmHost() {
       onHide={onReject}
       size="sm"
       dismissableMask
-      cancelLabel={rejectLabel}
-      confirmLabel={acceptLabel}
+      cancelLabel={resolvedRejectLabel}
+      confirmLabel={resolvedAcceptLabel}
       confirmIcon={confirmIcon || (resolvedConfirmSeverity === 'danger' ? 'pi pi-trash' : 'pi pi-check')}
       confirmSeverity={resolvedConfirmSeverity}
       onConfirm={onAccept}
@@ -207,7 +212,7 @@ export function AppDialogConfirmHost() {
  * @returns {Promise<boolean>}
  */
 export function appDialogConfirm(options = {}) {
-  const title = options.title || options.header || 'Confirmar';
+  const title = options.title || options.header;
   const message = options.message || '';
 
   if (typeof openConfirm !== 'function') {

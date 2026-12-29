@@ -7,12 +7,15 @@ import ResizeController from '../utils/ResizeController';
 import ErrorMapper from '../utils/guacamoleErrorMapper';
 import { normalizeRdpColorDepth } from '../utils/rdpScreenConfig';
 import { isSessionHandoff } from '../utils/sessionHandoff';
+import { useTranslation } from '../i18n/hooks/useTranslation';
+import { translate } from '../i18n/translate';
 
 const GuacamoleTerminal = forwardRef(({
     tabId = 'default',
     rdpConfig = null,
     isActive = true
 }, ref) => {
+    const { t } = useTranslation('session');
     const containerRef = useRef(null);
     const guacamoleClientRef = useRef(null);
     const mouseRef = useRef(null);
@@ -157,7 +160,7 @@ const GuacamoleTerminal = forwardRef(({
 
                 // Verificar que electron esté disponible
                 if (!window.electron || !window.electron.ipcRenderer) {
-                    throw new Error('Electron IPC no está disponible');
+                    throw new Error(translate('session.guacamole.ipcUnavailable'));
                 }
 
                 // Esperar un poco para asegurar que los servicios estén listos (optimizado)
@@ -187,7 +190,7 @@ const GuacamoleTerminal = forwardRef(({
                     }
 
                     if (!status || !status.server || !status.server.isRunning) {
-                        throw new Error('Servidor Guacamole no está ejecutándose');
+                        throw new Error(translate('session.guacamole.serverNotRunning'));
                     }
                 }
 
@@ -311,14 +314,14 @@ const GuacamoleTerminal = forwardRef(({
                         setIsServiceDisabled(true);
                         hasFatalErrorRef.current = true;
                         setConnectionState('error');
-                        setErrorMessage(tokenResponse.error || 'El servicio Apache Guacamole está desactivado.');
+                        setErrorMessage(tokenResponse.error || translate('session.guacamole.serviceDisabled'));
                         return;
                     }
                     try {
                         const mapped = ErrorMapper && typeof ErrorMapper.mapGuacamoleError === 'function'
                             ? ErrorMapper.mapGuacamoleError({ message: tokenResponse.error, type: 'token' })
                             : null;
-                        const userMsg = mapped && mapped.userMessage ? mapped.userMessage : (tokenResponse.error || 'Error creando token');
+                        const userMsg = mapped && mapped.userMessage ? mapped.userMessage : (tokenResponse.error || translate('session.guacamole.tokenError'));
                         hasFatalErrorRef.current = true;
                         setConnectionState('error');
                         setErrorMessage(userMsg);
@@ -326,7 +329,7 @@ const GuacamoleTerminal = forwardRef(({
                     } catch (_) {
                         hasFatalErrorRef.current = true;
                         setConnectionState('error');
-                        setErrorMessage(tokenResponse.error || 'Error creando token');
+                        setErrorMessage(tokenResponse.error || translate('session.guacamole.tokenError'));
                         return;
                     }
                 }
@@ -923,10 +926,10 @@ const GuacamoleTerminal = forwardRef(({
                             : null;
                         const userMsg = mapped && mapped.userMessage
                             ? mapped.userMessage
-                            : (`Error de conexión: ${error?.message || 'Error desconocido'}`);
+                            : translate('session.guacamole.connectionError', { message: error?.message || translate('session.guacamole.unknownError') });
                         setErrorMessage(userMsg);
                     } catch (_) {
-                        setErrorMessage(`Error de conexión: ${error?.message || 'Error desconocido'}`);
+                        setErrorMessage(translate('session.guacamole.connectionError', { message: error?.message || translate('session.guacamole.unknownError') }));
                     }
                 };
 
@@ -969,10 +972,10 @@ const GuacamoleTerminal = forwardRef(({
                     try {
                         const userMsg = ErrorMapper && typeof ErrorMapper.mapTimeoutError === 'function'
                             ? ErrorMapper.mapTimeoutError(rdpConfig?.hostname || rdpConfig?.server)
-                            : `Timeout: El servidor RDP no responde (${rdpConfig?.hostname || rdpConfig?.server || ''} no existe?)`;
+                            : translate('session.guacamole.timeoutHost', { host: rdpConfig?.hostname || rdpConfig?.server || '' });
                         setErrorMessage(userMsg);
                     } catch (_) {
-                        setErrorMessage(`Timeout: El servidor RDP no responde (${rdpConfig?.hostname || rdpConfig?.server || ''} no existe?)`);
+                        setErrorMessage(translate('session.guacamole.timeoutHost', { host: rdpConfig?.hostname || rdpConfig?.server || '' }));
                     }
                     if (client) {
                         client.disconnect();
@@ -1035,10 +1038,10 @@ const GuacamoleTerminal = forwardRef(({
                     const mapped = ErrorMapper && typeof ErrorMapper.mapGuacamoleError === 'function'
                         ? ErrorMapper.mapGuacamoleError(error)
                         : null;
-                    const userMsg = mapped && mapped.userMessage ? mapped.userMessage : (error?.message || 'Error desconocido');
+                    const userMsg = mapped && mapped.userMessage ? mapped.userMessage : (error?.message || translate('session.guacamole.unknownError'));
                     setErrorMessage(userMsg);
                 } catch (_) {
-                    setErrorMessage(error?.message || 'Error desconocido');
+                    setErrorMessage(error?.message || translate('session.guacamole.unknownError'));
                 }
             }
         };
@@ -2101,8 +2104,8 @@ const GuacamoleTerminal = forwardRef(({
                         backgroundColor: '#1e1e1e'
                     }}>
                         <i className="pi pi-spin pi-spinner" style={{ fontSize: '48px', marginBottom: '16px' }} />
-                        <h3>Conectando a {rdpConfig?.hostname || 'servidor RDP'}...</h3>
-                        <p>Por favor espere mientras se establece la conexión</p>
+                        <h3>{t('guacamole.connectingTo', { host: rdpConfig?.hostname || t('guacamole.serverFallback') })}</h3>
+                        <p>{t('guacamole.pleaseWait')}</p>
                     </div>
                 );
 
@@ -2123,13 +2126,13 @@ const GuacamoleTerminal = forwardRef(({
                             margin: '0 auto'
                         }}>
                             <i className="pi pi-server" style={{ fontSize: '52px', marginBottom: '16px', color: '#059669' }} />
-                            <h3 style={{ fontSize: '1.25rem', marginBottom: '8px' }}>Servicio Guacamole Desactivado</h3>
+                            <h3 style={{ fontSize: '1.25rem', marginBottom: '8px' }}>{t('guacamole.serviceDisabledTitle')}</h3>
                             <p style={{ color: '#9ca3af', fontSize: '0.9rem', lineHeight: 1.5, marginBottom: '24px' }}>
-                                Esta conexión está configurada para usar el túnel <strong>Apache Guacamole (guacd)</strong>, pero el servicio se encuentra apagado en NodeTerm.
+                                {t('guacamole.serviceDisabledBody')}
                             </p>
                             <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', justifyContent: 'center' }}>
                                 <Button
-                                    label={isEnablingService ? "Iniciando servicio..." : "Activar Guacamole y Conectar"}
+                                    label={isEnablingService ? t('guacamole.startingService') : t('guacamole.enableAndConnect')}
                                     icon={isEnablingService ? "pi pi-spin pi-spinner" : "pi pi-play"}
                                     onClick={async () => {
                                         try {
@@ -2140,7 +2143,7 @@ const GuacamoleTerminal = forwardRef(({
                                             setConnectionState('disconnected');
                                             setErrorMessage('');
                                         } catch (err) {
-                                            setErrorMessage(err?.message || 'Error al iniciar servicio Guacamole');
+                                            setErrorMessage(err?.message || t('guacamole.startServiceError'));
                                         } finally {
                                             setIsEnablingService(false);
                                         }
@@ -2149,7 +2152,7 @@ const GuacamoleTerminal = forwardRef(({
                                     className="p-button-success"
                                 />
                                 <Button
-                                    label="Cerrar"
+                                    label={t('guacamole.close')}
                                     icon="pi pi-times"
                                     onClick={() => {
                                         setIsServiceDisabled(false);
@@ -2176,10 +2179,10 @@ const GuacamoleTerminal = forwardRef(({
                         padding: '20px'
                     }}>
                         <i className="pi pi-exclamation-triangle" style={{ fontSize: '48px', marginBottom: '16px', color: '#f44336' }} />
-                        <h3>Error de Conexión</h3>
+                        <h3>{t('guacamole.errorTitle')}</h3>
                         <p style={{ textAlign: 'center', marginBottom: '20px' }}>{errorMessage}</p>
                         <Button
-                            label="Reintentar"
+                            label={t('guacamole.retry')}
                             icon="pi pi-refresh"
                             onClick={() => {
                                 hasFatalErrorRef.current = false;
@@ -2204,7 +2207,7 @@ const GuacamoleTerminal = forwardRef(({
                             backgroundColor: '#1e1e1e'
                         }}>
                             <i className="pi pi-spin pi-spinner" style={{ fontSize: '48px', marginBottom: '16px' }} />
-                            <h3>Cargando Guacamole...</h3>
+                            <h3>{t('guacamole.loading')}</h3>
                         </div>
                     );
                 }
@@ -2220,8 +2223,8 @@ const GuacamoleTerminal = forwardRef(({
                         backgroundColor: '#1e1e1e'
                     }}>
                         <i className="pi pi-desktop" style={{ fontSize: '48px', marginBottom: '16px', color: '#4fc3f7' }} />
-                        <h3>Conexión RDP Lista</h3>
-                        <p>Configure la conexión RDP para comenzar</p>
+                        <h3>{t('guacamole.readyTitle')}</h3>
+                        <p>{t('guacamole.readyHint')}</p>
                     </div>
                 );
 
@@ -2238,14 +2241,14 @@ const GuacamoleTerminal = forwardRef(({
                         fontSize: '12px',
                         zIndex: 100
                     }}>
-                        ✅ RDP Conectado - {rdpConfig?.hostname}
+                        ✅ {t('guacamole.connectedBadge', { host: rdpConfig?.hostname })}
                         <br />
-                        <small>Mueve el mouse o presiona teclas para activar</small>
+                        <small>{t('guacamole.activateHint')}</small>
                         <br />
-                        <small style={{ color: '#4caf50' }}>✅ Conexión RDP real funcionando</small>
+                        <small style={{ color: '#4caf50' }}>✅ {t('guacamole.realConnection')}</small>
                         <br />
                         <Button
-                            label="Probar Conexión"
+                            label={t('guacamole.testConnection')}
                             icon="pi pi-refresh"
                             size="small"
                             onClick={() => {
@@ -2337,7 +2340,7 @@ const GuacamoleTerminal = forwardRef(({
                         }}
                     >
                         <span className="flex align-items-center gap-1 font-semibold text-blue-400" style={{ fontSize: '11px' }}>
-                            <i className="pi pi-globe text-xs"></i> {rdpConfig?.hostname || rdpConfig?.server || 'RDP Web'}
+                            <i className="pi pi-globe text-xs"></i> {rdpConfig?.hostname || rdpConfig?.server || t('guacamole.webRdp')}
                         </span>
 
                         <span style={{ width: '1px', height: '14px', backgroundColor: 'rgba(255,255,255,0.2)' }} />
@@ -2345,7 +2348,7 @@ const GuacamoleTerminal = forwardRef(({
                         <Button
                             icon="pi pi-key"
                             label="Ctrl+Alt+Del"
-                            tooltip="Enviar Ctrl+Alt+Del"
+                            tooltip={t('guacamole.sendCtrlAltDel')}
                             tooltipOptions={{ position: 'bottom' }}
                             size="small"
                             className="p-button-text p-button-secondary p-button-sm text-xs py-0 px-2"
@@ -2369,7 +2372,7 @@ const GuacamoleTerminal = forwardRef(({
 
                         <Button
                             icon="pi pi-send"
-                            tooltip="Enviar texto al portapapeles remoto"
+                            tooltip={t('guacamole.sendClipboard')}
                             tooltipOptions={{ position: 'bottom' }}
                             size="small"
                             className="p-button-text p-button-secondary p-button-sm text-xs py-0 px-2"
@@ -2379,7 +2382,7 @@ const GuacamoleTerminal = forwardRef(({
 
                         <Button
                             icon="pi pi-window-maximize"
-                            tooltip="Pantalla Completa"
+                            tooltip={t('guacamole.fullscreen')}
                             tooltipOptions={{ position: 'bottom' }}
                             size="small"
                             className="p-button-text p-button-secondary p-button-sm text-xs py-0 px-2"
@@ -2396,7 +2399,7 @@ const GuacamoleTerminal = forwardRef(({
 
                         <Button
                             icon={isToolbarPinned ? "pi pi-bookmark-fill" : "pi pi-bookmark"}
-                            tooltip={isToolbarPinned ? "Desfijar barra flotante" : "Fijar barra siempre visible"}
+                            tooltip={isToolbarPinned ? t('guacamole.unpinToolbar') : t('guacamole.pinToolbar')}
                             tooltipOptions={{ position: 'bottom' }}
                             size="small"
                             className="p-button-text p-button-secondary p-button-sm text-xs py-0 px-2"
@@ -2409,13 +2412,13 @@ const GuacamoleTerminal = forwardRef(({
 
             {/* Dialogo para inyectar texto al portapapeles RDP remoto */}
             <AppDialog
-                headerTitle="Enviar Texto a la Sesión RDP"
+                headerTitle={t('guacamole.clipboardDialogTitle')}
                 headerIcon="pi pi-clipboard"
                 visible={showClipboardDialog}
                 size="md"
                 style={{ width: '420px' }}
                 onHide={() => setShowClipboardDialog(false)}
-                confirmLabel="Enviar"
+                confirmLabel={t('guacamole.send')}
                 confirmIcon="pi pi-check"
                 onConfirm={() => {
                     if (guacamoleClientRef.current && clipboardText) {
@@ -2433,7 +2436,7 @@ const GuacamoleTerminal = forwardRef(({
                 }}
             >
                 <div className="flex flex-column gap-2">
-                    <label className="text-xs text-color-secondary">Escribe o pega el texto que deseas enviar a la máquina remota:</label>
+                    <label className="text-xs text-color-secondary">{t('guacamole.clipboardDialogHint')}</label>
                     <InputTextarea
                         value={clipboardText}
                         onChange={(e) => setClipboardText(e.target.value)}

@@ -1,5 +1,6 @@
 import React from 'react';
 import { writeText as clipboardWriteText } from './clipboard';
+import { translateOr } from '../i18n/translate';
 
 // Curated Diceware-style word list (easy to type, high-contrast, no accents)
 const DICEWARE_WORDS = [
@@ -95,7 +96,7 @@ export function renderColoredPassword(password) {
  * Evaluates password strength on a 0..4 scale.
  */
 export function evaluatePasswordStrength(password) {
-  if (!password) return { score: 0, label: 'Sin contraseña', color: '#6b7280' };
+  if (!password) return { score: 0, label: translateOr('vault.tab.strengthNone', 'Sin contraseña'), color: '#6b7280' };
   let score = 0;
   if (password.length >= 8) score += 1;
   if (password.length >= 12) score += 1;
@@ -104,10 +105,10 @@ export function evaluatePasswordStrength(password) {
   if (/\d/.test(password)) score += 1;
   if (/[^a-zA-Z0-9]/.test(password)) score += 1;
 
-  if (score <= 2) return { score: 1, label: 'Débil', color: '#ef4444' };
-  if (score <= 4) return { score: 2, label: 'Media', color: '#f59e0b' };
-  if (score === 5) return { score: 3, label: 'Fuerte', color: '#22c55e' };
-  return { score: 4, label: 'Muy fuerte', color: '#10b981' };
+  if (score <= 2) return { score: 1, label: translateOr('vault.tab.strengthWeak', 'Débil'), color: '#ef4444' };
+  if (score <= 4) return { score: 2, label: translateOr('vault.tab.strengthGood', 'Media'), color: '#f59e0b' };
+  if (score === 5) return { score: 3, label: translateOr('vault.tab.strengthGood', 'Fuerte'), color: '#22c55e' };
+  return { score: 4, label: translateOr('vault.tab.strengthExcellent', 'Muy fuerte'), color: '#10b981' };
 }
 
 /**

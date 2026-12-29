@@ -1,11 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { InputText } from 'primereact/inputtext';
 import AppDialog from '../ui/AppDialog';
+import { useTranslation } from '../../i18n/hooks/useTranslation';
 
 /**
  * Pide una URL. Por defecto se abre sin copiarla; la casilla la guarda en NodeTerm.
  */
 const LibraryUrlImportDialog = ({ visible, folderLabel, defaultSaveCopy = false, onHide, onConfirm }) => {
+  const { t } = useTranslation('notes');
   const [url, setUrl] = useState('');
   const [allowPrivate, setAllowPrivate] = useState(false);
   const [saveCopy, setSaveCopy] = useState(false);
@@ -28,32 +30,32 @@ const LibraryUrlImportDialog = ({ visible, folderLabel, defaultSaveCopy = false,
 
   return (
     <AppDialog
-      headerTitle="Añadir desde URL"
+      headerTitle={t('dialog.addFromUrl')}
       headerIcon="pi pi-cloud-download"
       visible={visible}
       onHide={onHide}
       size="sm"
-      confirmLabel={saveCopy ? 'Guardar copia' : 'Abrir'}
+      confirmLabel={saveCopy ? t('toast.saveCopy') : t('menu.open')}
       confirmIcon={saveCopy ? 'pi pi-save' : 'pi pi-eye'}
       confirmDisabled={!valid}
       onConfirm={submit}
     >
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
         <label htmlFor="library-url" style={{ fontWeight: 600, fontSize: '0.875rem' }}>
-          Dirección del archivo
+          {t('dialog.fileUrl')}
         </label>
         <InputText
           id="library-url"
           value={url}
           onChange={(e) => setUrl(e.target.value)}
-          placeholder="https://ejemplo.com/informe.pdf"
+          placeholder={t('dialog.urlPlaceholder')}
           autoFocus
           onKeyDown={(e) => e.key === 'Enter' && submit()}
         />
         <span style={{ fontSize: '0.75rem', opacity: 0.7 }}>
           {saveCopy
-            ? `Se guardará una copia ${folderLabel ? `en "${folderLabel}"` : 'en NodeTerm'}.`
-            : 'Se abre para verlo y no se copia dentro de NodeTerm.'}
+            ? t('dialog.saveCopyIn', { where: folderLabel ? t('dialog.inFolder', { name: folderLabel }) : t('dialog.inNodeterm') })
+            : t('dialog.openWithoutCopy')}
         </span>
         <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.78rem', opacity: 0.85 }}>
           <input
@@ -61,7 +63,7 @@ const LibraryUrlImportDialog = ({ visible, folderLabel, defaultSaveCopy = false,
             checked={saveCopy}
             onChange={(e) => setSaveCopy(e.target.checked)}
           />
-          Guardar también una copia en NodeTerm
+          {t('dialog.alsoSaveCopy')}
         </label>
         <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.78rem', opacity: 0.85 }}>
           <input
@@ -69,7 +71,7 @@ const LibraryUrlImportDialog = ({ visible, folderLabel, defaultSaveCopy = false,
             checked={allowPrivate}
             onChange={(e) => setAllowPrivate(e.target.checked)}
           />
-          Permitir direcciones de red local (intranet, NAS)
+          {t('dialog.allowPrivate')}
         </label>
       </div>
     </AppDialog>

@@ -1,4 +1,5 @@
 import React from 'react';
+import { translate } from '../../i18n/translate';
 import '../../styles/components/ui/feedback.css';
 
 const TREE_PRESET = [
@@ -31,7 +32,7 @@ const Skeleton = ({
   if (variant === 'tree') {
     const items = TREE_PRESET.slice(0, Math.max(1, rows));
     return (
-      <div className={groupCls} style={style} aria-busy="true" aria-label="Cargando">
+      <div className={groupCls} style={style} aria-busy="true" aria-label={translate('common.labels.loading')}>
         {items.map((row, idx) => (
           <div key={idx} className="nt-skeleton-tree-row" style={{ paddingLeft: row.indent }}>
             <div className="nt-skeleton-bone nt-skeleton-bone--icon" />
@@ -44,7 +45,7 @@ const Skeleton = ({
 
   if (variant === 'card') {
     return (
-      <div className={groupCls} style={style} aria-busy="true" aria-label="Cargando">
+      <div className={groupCls} style={style} aria-busy="true" aria-label={translate('common.labels.loading')}>
         {Array.from({ length: Math.max(1, rows) }).map((_, idx) => (
           <div key={idx} className="nt-skeleton-card">
             <div className="nt-skeleton-bone nt-skeleton-card__avatar" />
@@ -59,7 +60,7 @@ const Skeleton = ({
   }
 
   return (
-    <div className={groupCls} style={style} aria-busy="true" aria-label="Cargando">
+    <div className={groupCls} style={style} aria-busy="true" aria-label={translate('common.labels.loading')}>
       {Array.from({ length: Math.max(1, rows) }).map((_, idx) => (
         <div
           key={idx}

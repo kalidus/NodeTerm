@@ -44,6 +44,8 @@ import {
 } from '../utils/resolveTerminalFontFamily';
 import { getAvailableFonts } from '../utils/fontsList';
 import { isSessionHandoff } from '../utils/sessionHandoff';
+import { useTranslation } from '../i18n/hooks/useTranslation';
+import { translate } from '../i18n/translate';
 import {
     ensureLocalTerminalBuffer,
     stashTerminalScreen,
@@ -85,6 +87,7 @@ const TerminalComponent = forwardRef(({
     /** Si true, al desmontar no se programa ssh:disconnect (hibernación / splits) */
     preserveSessionOnUnmount = false
 }, ref) => {
+    const { t: tSession } = useTranslation('session');
     const preserveSessionRef = useRef(preserveSessionOnUnmount);
     useEffect(() => {
         preserveSessionRef.current = preserveSessionOnUnmount;
@@ -834,10 +837,10 @@ const TerminalComponent = forwardRef(({
             const errorListener = (error) => {
                 let message = error;
                 if (typeof error === 'string' && error.includes('Channel open failure')) {
-                    message = `No se pudo abrir un nuevo canal SSH.\r\n\r\nEsto suele ocurrir porque el servidor solo permite un canal SSH por sesi??n, o el sistema necesita ser reiniciado.\r\n\r\nDetalles: ${error}`;
+                    message = translate('dialogs.terminalClipboard.channelOpenFailed', { error });
                 }
                 if (!message || (typeof message === 'string' && message.trim() === '')) {
-                    message = 'Error desconocido al conectar por SSH.';
+                    message = translate('dialogs.terminalClipboard.unknownConnectError');
                 }
                 term.current?.writeln(`\r\n\x1b[31mConnection Error: ${message}\x1b[0m`);
             };
@@ -1245,7 +1248,7 @@ const TerminalComponent = forwardRef(({
                         {!isSplit && (
                             <button
                                 onClick={(e) => { e.stopPropagation(); onShowSystemMonitor && onShowSystemMonitor(); }}
-                                title="Monitor de Sistema"
+                                title={tSession('terminal.systemMonitor')}
                                 className="quick-action-btn"
                                 style={{
                                     background: 'transparent',
@@ -1277,7 +1280,7 @@ const TerminalComponent = forwardRef(({
                         {!isSplit && (
                             <button
                                 onClick={(e) => { e.stopPropagation(); onShowFileExplorer && onShowFileExplorer(); }}
-                                title="Explorador de Archivos (SFTP)"
+                                title={tSession('terminal.fileExplorer')}
                                 className="quick-action-btn"
                                 style={{
                                     background: 'transparent',
@@ -1310,8 +1313,8 @@ const TerminalComponent = forwardRef(({
                             const isExcluded = broadcastExcludedTargets && broadcastExcludedTargets.includes(tabId);
                             const isActiveForThisTerminal = isBroadcastActive && !isExcluded;
                             const broadcastTitle = !isBroadcastActive
-                                ? 'Activar broadcast en todos los paneles'
-                                : (isActiveForThisTerminal ? 'Quitar este panel del broadcast' : 'Añadir este panel al broadcast');
+                                ? tSession('terminal.broadcastOn')
+                                : (isActiveForThisTerminal ? tSession('terminal.broadcastRemove') : tSession('terminal.broadcastAdd'));
                             return (
                                 <button
                                     onClick={(e) => {
@@ -1430,7 +1433,7 @@ const TerminalComponent = forwardRef(({
                                             e.stopPropagation();
                                             setAppearanceMenuOpen((v) => !v);
                                         }}
-                                        title="Apariencia de la terminal SSH"
+                                        title={tSession('terminal.appearance')}
                                         className="quick-action-btn"
                                         style={{
                                             background: appearanceMenuOpen ? 'var(--ui-sidebar-hover, rgba(255, 255, 255, 0.1))' : 'transparent',
@@ -1486,10 +1489,10 @@ const TerminalComponent = forwardRef(({
                                                 }}
                                             >
                                                 <button type="button" style={chipStyle(appearanceTab === 'theme')} onClick={() => setAppearanceTab('theme')}>
-                                                    Tema
+                                                    {tSession('terminal.theme')}
                                                 </button>
                                                 <button type="button" style={chipStyle(appearanceTab === 'font')} onClick={() => setAppearanceTab('font')}>
-                                                    Tipografía
+                                                    {tSession('terminal.typography')}
                                                 </button>
                                             </div>
 
@@ -1569,7 +1572,7 @@ const TerminalComponent = forwardRef(({
                                                             padding: '4px 2px'
                                                         }}
                                                     >
-                                                        <span style={{ fontSize: '11px', color: 'var(--ui-dialog-text)', opacity: 0.8 }}>Tamaño</span>
+                                                        <span style={{ fontSize: '11px', color: 'var(--ui-dialog-text)', opacity: 0.8 }}>{tSession('terminal.size')}</span>
                                                         <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                                                             <button
                                                                 type="button"
@@ -1669,7 +1672,7 @@ const TerminalComponent = forwardRef(({
                         {!isSplit && (
                             <button
                                 onClick={(e) => { e.stopPropagation(); setLocalStatusBarVisible((v) => !v); }}
-                                title={localStatusBarVisible ? 'Ocultar barra de estado' : 'Mostrar barra de estado'}
+                                title={localStatusBarVisible ? tSession('terminal.hideStatusBar') : tSession('terminal.showStatusBar')}
                                 className="quick-action-btn"
                                 style={{
                                     background: 'transparent',
@@ -1712,7 +1715,7 @@ const TerminalComponent = forwardRef(({
                         {!isSplit && (
                             <button
                                 onClick={(e) => { e.stopPropagation(); isRecording ? onStopRecording(tabId) : onStartRecording(tabId); }}
-                                title={isRecording ? "Detener Grabación" : "Iniciar Grabación"}
+                                title={isRecording ? tSession('terminal.stopRecording') : tSession('terminal.startRecording')}
                                 className="quick-action-btn"
                                 style={{
                                     background: 'transparent',

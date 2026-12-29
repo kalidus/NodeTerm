@@ -5,11 +5,12 @@ import { HomeWidgetPicker } from './connection-history';
 import HomeWallpaperPicker from './HomeWallpaperPicker';
 import { useHomeWallpaper } from '../../utils/homeWallpaper';
 import { HOME_BACKDROP_BLUR_DEFAULT, HOME_BACKDROP_BLUR_MAX } from '../../utils/homeTabSync';
+import { useTranslation } from '../../i18n/hooks/useTranslation';
 
 const TABS = [
-  { id: 'apariencia', label: 'Apariencia' },
-  { id: 'paneles', label: 'Paneles' },
-  { id: 'layout', label: 'Layout' }
+  { id: 'apariencia', labelKey: 'options.appearance' },
+  { id: 'paneles', labelKey: 'options.panels' },
+  { id: 'layout', labelKey: 'options.layout' }
 ];
 
 function AppearanceSliderRow({ label, valueLabel, labelColor, valueColor, valueBg, ...sliderProps }) {
@@ -102,6 +103,7 @@ export default function HomeOptionsOverlay({
   tabBarCollapsed = false,
   isMinimalMode
 }) {
+  const { t } = useTranslation('home');
   const [activeTab, setActiveTab] = useState('apariencia');
   const { state: wallpaperState, setWallpaperDim } = useHomeWallpaper({ loadThumbs: false });
   const primary = themeColors.primaryColor || '#2196f3';
@@ -138,7 +140,7 @@ export default function HomeOptionsOverlay({
               className={`home-options-tab${activeTab === tab.id ? ' is-active' : ''}`}
               onClick={() => handleTabChange(tab.id)}
             >
-              {tab.label}
+              {t(tab.labelKey)}
             </button>
           ))}
         </div>
@@ -148,7 +150,7 @@ export default function HomeOptionsOverlay({
             <>
               <div className="home-options-sliders">
                 <AppearanceSliderRow
-                  label="Opacidad"
+                  label={t('options.opacity')}
                   valueLabel={`${Math.round(terminalOpacity * 100)}%`}
                   labelColor={text}
                   valueColor={primary}
@@ -160,7 +162,7 @@ export default function HomeOptionsOverlay({
                   step={1}
                 />
                 <AppearanceSliderRow
-                  label="Blur"
+                  label={t('options.blur')}
                   valueLabel={`${Math.round(homeBackdropBlur)}px`}
                   labelColor={text}
                   valueColor={primary}
@@ -172,7 +174,7 @@ export default function HomeOptionsOverlay({
                   step={1}
                 />
                 <AppearanceSliderRow
-                  label="Velo"
+                  label={t('options.veil')}
                   valueLabel={`${Math.round(wallpaperState.dim || 0)}%`}
                   labelColor={text}
                   valueColor={primary}
@@ -187,7 +189,7 @@ export default function HomeOptionsOverlay({
 
               <div className="home-options-field">
                 <div className="home-options-field-label">
-                  <span style={{ color: text }}>Tema terminal local</span>
+                  <span style={{ color: text }}>{t('options.localTerminalTheme')}</span>
                   <i className="pi pi-palette" style={{ color: primary, fontSize: '0.8rem', opacity: 0.8 }} />
                 </div>
                 <button
@@ -199,7 +201,7 @@ export default function HomeOptionsOverlay({
                     background: `linear-gradient(90deg, ${(themePreview.background || '#111')}cc 0%, rgba(255,255,255,0.08) 100%)`,
                     color: text
                   }}
-                  title="Tema (Linux/WSL)"
+                  title={t('options.themeLinuxWsl')}
                 >
                   <span className="home-options-select-main">
                     <span
@@ -217,7 +219,7 @@ export default function HomeOptionsOverlay({
 
               <div className="home-options-field">
                 <div className="home-options-field-label">
-                  <span style={{ color: text }}>Estilo de marco (paneles)</span>
+                  <span style={{ color: text }}>{t('options.frameStyle')}</span>
                   <i className="pi pi-desktop" style={{ color: primary, fontSize: '0.8rem', opacity: 0.8 }} />
                 </div>
                 <button
@@ -229,7 +231,7 @@ export default function HomeOptionsOverlay({
                     background: 'rgba(255,255,255,0.04)',
                     color: text
                   }}
-                  title="Solo paneles de la Home"
+                  title={t('options.homePanelsOnly')}
                 >
                   <span className="home-options-select-text">{terminalFrameStyleLabel}</span>
                   <i className="pi pi-chevron-down" />
@@ -237,37 +239,37 @@ export default function HomeOptionsOverlay({
               </div>
 
               <SwitchRow
-                label="Pestañas"
+                label={t('options.tabs')}
                 checked={!!showLocalTerminalTabs}
                 onToggle={onToggleLocalTabs}
                 themeColors={themeColors}
               />
               <SwitchRow
-                label="Status bar terminal local"
+                label={t('options.localTerminalStatusBar')}
                 checked={!!statusBarVisible}
                 onToggle={onToggleStatusBar}
                 themeColors={themeColors}
               />
               <SwitchRow
-                label="Ocultar barra superior en paneles"
+                label={t('options.hidePanelHeader')}
                 checked={!!hideNonTerminalHeaders}
                 onToggle={onToggleHideNonTerminalHeaders}
                 themeColors={themeColors}
               />
               <SwitchRow
-                label="Barra de título"
+                label={t('options.titleBar')}
                 checked={!titleBarCollapsed}
                 onToggle={toggleTitleBar}
                 themeColors={themeColors}
               />
               <SwitchRow
-                label="Barra de pestañas"
+                label={t('options.tabBar')}
                 checked={!tabBarCollapsed}
                 onToggle={toggleTabBar}
                 themeColors={themeColors}
               />
               <SwitchRow
-                label="Modo Minimalista Absoluto"
+                label={t('options.absoluteMinimal')}
                 checked={!!isMinimalMode}
                 onToggle={toggleMinimalMode}
                 themeColors={themeColors}
@@ -279,14 +281,14 @@ export default function HomeOptionsOverlay({
           {activeTab === 'paneles' && (
             <>
               <SwitchRow
-                label="Buscador y Acciones"
+                label={t('options.searchAndActions')}
                 icon="pi pi-search"
                 checked={panelsLayout?.search?.visible !== false}
                 onToggle={() => onTogglePanel?.('search')}
                 themeColors={themeColors}
               />
               <SwitchRow
-                label="Terminal Integrado"
+                label={t('options.integratedTerminal')}
                 icon="pi pi-desktop"
                 checked={!panelsLayout?.terminal?.isMinimized}
                 onToggle={() => onToggleMinimizePanel?.('terminal')}
@@ -302,7 +304,7 @@ export default function HomeOptionsOverlay({
           {activeTab === 'layout' && (
             <>
               <SwitchRow
-                label="Alineación Magnética (Snap)"
+                label={t('options.magneticSnap')}
                 icon="pi pi-table"
                 iconStyle={{ opacity: 1, color: '#00e5ff' }}
                 checked={!!smartSnap}
@@ -315,27 +317,27 @@ export default function HomeOptionsOverlay({
                   type="button"
                   className="home-options-action-btn is-primary"
                   onClick={onEqualizeBottomRow}
-                  title="Alinear al mismo nivel Y, misma altura y distribuir uniformemente los módulos de la fila inferior"
+                  title={t('options.levelRowTitle')}
                 >
-                  <i className="pi pi-align-justify" /> Nivelar Fila
+                  <i className="pi pi-align-justify" /> {t('options.levelRow')}
                 </button>
                 <button
                   type="button"
                   className="home-options-action-btn"
                   onClick={onAutoOrganizePanels}
-                  title="Ajustar y reorganizar inteligentemente todos los paneles activos"
+                  title={t('options.autoFitTitle')}
                 >
-                  <i className="pi pi-sparkles" /> Auto-Ajustar
+                  <i className="pi pi-sparkles" /> {t('options.autoFit')}
                 </button>
               </div>
 
-              <div className="home-options-section-label">Presets Oficiales</div>
+              <div className="home-options-section-label">{t('options.officialPresets')}</div>
               <div className="home-options-presets-grid">
                 <button
                   type="button"
                   className="home-options-preset-btn accent-blue"
                   onClick={() => onApplyBuiltinPreset?.('launcher')}
-                  title="Launcher: buscador, favoritos y terminal"
+                  title={t('options.launcherTitle')}
                 >
                   <i className="pi pi-bolt" />
                   <span>Launcher</span>
@@ -344,7 +346,7 @@ export default function HomeOptionsOverlay({
                   type="button"
                   className="home-options-preset-btn accent-cyan"
                   onClick={() => onApplyBuiltinPreset?.('dashboard-pro')}
-                  title="Dashboard Pro: Terminal ancho arriba y fila con 4 widgets nivelados abajo"
+                  title={t('options.dashboardTitle')}
                 >
                   <i className="pi pi-th-large" />
                   <span>Dashboard</span>
@@ -354,30 +356,30 @@ export default function HomeOptionsOverlay({
                   className="home-options-preset-btn"
                   onClick={onApplySplitPreset}
                   style={{ color: text }}
-                  title="Diseño dividido: Terminal a la izquierda y Recientes a la derecha"
+                  title={t('options.twoColumnsTitle')}
                 >
                   <i className="pi pi-pause" style={{ transform: 'rotate(90deg)' }} />
-                  <span>2 Columnas</span>
+                  <span>{t('options.twoColumns')}</span>
                 </button>
                 <button
                   type="button"
                   className="home-options-preset-btn"
                   onClick={onApplyTerminalMaxPreset}
                   style={{ color: text }}
-                  title="Maximizar terminal en la pantalla de inicio"
+                  title={t('options.terminalMaxTitle')}
                 >
                   <i className="pi pi-window-maximize" />
-                  <span>Terminal Max</span>
+                  <span>{t('options.terminalMax')}</span>
                 </button>
               </div>
 
               <div className="home-presets-section">
-                <div className="home-options-section-label">Mis Presets</div>
+                <div className="home-options-section-label">{t('options.myPresets')}</div>
                 <div className="home-presets-save-row">
                   <input
                     type="text"
                     className="home-presets-input"
-                    placeholder="Nombre de mi preset..."
+                    placeholder={t('options.presetNamePlaceholder')}
                     value={newPresetName}
                     onChange={(e) => onNewPresetNameChange?.(e.target.value)}
                     onKeyDown={(e) => {
@@ -391,9 +393,9 @@ export default function HomeOptionsOverlay({
                     type="button"
                     className="home-presets-save-btn"
                     onClick={onSaveCustomPreset}
-                    title="Guardar distribución actual de paneles"
+                    title={t('options.saveLayoutTitle')}
                   >
-                    <i className="pi pi-bookmark" /> Guardar
+                    <i className="pi pi-bookmark" /> {t('options.save')}
                   </button>
                 </div>
 
@@ -409,15 +411,15 @@ export default function HomeOptionsOverlay({
                             type="button"
                             className="home-preset-apply-btn"
                             onClick={() => onApplyCustomPreset?.(preset)}
-                            title="Aplicar preset"
+                            title={t('options.applyPreset')}
                           >
-                            Cargar
+                            {t('options.load')}
                           </button>
                           <button
                             type="button"
                             className="home-preset-delete-btn"
                             onClick={() => onDeleteCustomPreset?.(preset.id)}
-                            title="Eliminar preset"
+                            title={t('options.deletePreset')}
                           >
                             <i className="pi pi-trash" />
                           </button>
@@ -433,9 +435,9 @@ export default function HomeOptionsOverlay({
                 className="home-options-reset-btn"
                 onClick={onResetLayout}
                 style={{ color: text }}
-                title="Restablecer posición y tamaño de todos los paneles a sus valores por defecto"
+                title={t('options.resetPositionsTitle')}
               >
-                <i className="pi pi-refresh" /> Restablecer Posiciones
+                <i className="pi pi-refresh" /> {t('options.resetPositions')}
               </button>
             </>
           )}

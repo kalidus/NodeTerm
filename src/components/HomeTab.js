@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import '../styles/pages/dashboard.css';
 import { OverlayPanel } from 'primereact/overlaypanel';
 import { getVersionInfo } from '../version-info';
+import { useTranslation } from '../i18n/hooks/useTranslation';
 import TabbedTerminal from './TabbedTerminal';
 import ConnectionHistory from './ConnectionHistory';
 import StandaloneStatusBar from './StandaloneStatusBar';
@@ -24,7 +25,7 @@ import {
 import { persistSyncedSetting } from '../utils/persistSyncedSetting';
 import localStorageSyncService from '../services/LocalStorageSyncService';
 import {
-  TERMINAL_FRAME_STYLE_OPTIONS,
+  getLocalizedTerminalFrameStyleOptions,
   getCurrentHomeTabFrameStyle,
   getTerminalFrameStyleLabel,
   setHomeTabFrameStyle as persistHomeTabFrameStyle
@@ -401,6 +402,7 @@ const HomeTab = ({
   onContextMenu = null,
   terminalRefs = null
 }) => {
+  const { t: tPalette } = useTranslation('palette');
   const [activeIndex, setActiveIndex] = useState(0);
   const [terminalState, setTerminalState] = useState('normal');
   const [terminalFrameStyle, setTerminalFrameStyle] = useState(() => getCurrentHomeTabFrameStyle());
@@ -2537,8 +2539,8 @@ const HomeTab = ({
           appendTo={document.body}
         >
           <div style={{ padding: '8px', maxHeight: 'min(70vh, 420px)', overflowY: 'auto', color: themeColors.textPrimary || '#fff' }}>
-            <h4 style={{ margin: '0 0 10px 8px', color: themeColors.textPrimary || '#fff', fontSize: '0.9rem' }}>Estilo de Marco (paneles)</h4>
-            {TERMINAL_FRAME_STYLE_OPTIONS.map((style) => (
+            <h4 style={{ margin: '0 0 10px 8px', color: themeColors.textPrimary || '#fff', fontSize: '0.9rem' }}>{tPalette('frameStyles.title')}</h4>
+            {getLocalizedTerminalFrameStyleOptions().map((style) => (
               <TerminalFrameStyleOption
                 key={style.id}
                 style={style}

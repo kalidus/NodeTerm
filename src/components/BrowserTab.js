@@ -9,7 +9,7 @@ import {
 import '../styles/components/browser-tab.css';
 
 const BrowserTab = ({ tabId, browserData }) => {
-  const { t } = useTranslation('common');
+  const { t } = useTranslation('dialogs');
   const webviewRef = useRef(null);
   const boundViewRef = useRef(null);
   const userAgentRef = useRef(getBrowserWebviewUserAgent());
@@ -234,7 +234,7 @@ const BrowserTab = ({ tabId, browserData }) => {
             disabled={!canGoBack}
             onClick={handleBack}
             className="p-button-rounded p-button-text p-button-secondary browser-action-btn"
-            tooltip="Atrás"
+            tooltip={t('browser.back')}
             tooltipOptions={{ position: 'bottom' }}
           />
           <Button
@@ -242,14 +242,14 @@ const BrowserTab = ({ tabId, browserData }) => {
             disabled={!canGoForward}
             onClick={handleForward}
             className="p-button-rounded p-button-text p-button-secondary browser-action-btn"
-            tooltip="Adelante"
+            tooltip={t('browser.forward')}
             tooltipOptions={{ position: 'bottom' }}
           />
           <Button
             icon="pi pi-refresh"
             onClick={handleReload}
             className="p-button-rounded p-button-text p-button-secondary browser-action-btn"
-            tooltip="Recargar"
+            tooltip={t('browser.reload')}
             tooltipOptions={{ position: 'bottom' }}
             disabled={webviewState === 'loading'}
           />
@@ -257,7 +257,7 @@ const BrowserTab = ({ tabId, browserData }) => {
             icon="pi pi-home"
             onClick={handleHome}
             className="p-button-rounded p-button-text p-button-secondary browser-action-btn"
-            tooltip="Ir a URL Inicial"
+            tooltip={t('browser.home')}
             tooltipOptions={{ position: 'bottom' }}
           />
         </div>
@@ -272,7 +272,7 @@ const BrowserTab = ({ tabId, browserData }) => {
             value={inputUrl}
             onChange={(e) => setInputUrl(e.target.value)}
             onKeyDown={handleAddressSubmit}
-            placeholder="Introduce una dirección URL (ej. router.local) y pulsa Enter"
+            placeholder={t('browser.placeholder')}
           />
           {webviewState === 'loading' && (
             <span className="pi pi-spin pi-spinner" style={{ color: 'var(--ui-button-primary)', opacity: 0.8 }}></span>
@@ -286,7 +286,7 @@ const BrowserTab = ({ tabId, browserData }) => {
               icon="pi pi-key"
               onClick={handleAutofill}
               className="p-button-rounded p-button-text p-button-secondary browser-action-btn"
-              tooltip="Rellenar Credenciales (Auto-completar)"
+              tooltip={t('browser.autofill')}
               tooltipOptions={{ position: 'bottom' }}
             />
           )}
@@ -294,7 +294,7 @@ const BrowserTab = ({ tabId, browserData }) => {
             icon="pi pi-external-link"
             onClick={handleExternalOpen}
             className="p-button-rounded p-button-text p-button-secondary browser-action-btn"
-            tooltip="Abrir en Navegador Externo"
+            tooltip={t('browser.openExternal')}
             tooltipOptions={{ position: 'bottom' }}
           />
         </div>
@@ -304,17 +304,17 @@ const BrowserTab = ({ tabId, browserData }) => {
         {webviewState === 'error' && (
           <div className="browser-overlay">
             <span className="pi pi-exclamation-triangle" style={{ fontSize: '32px', color: 'var(--ui-button-primary)', marginBottom: '12px' }}></span>
-            <p style={{ margin: '0 0 16px 0' }}>No se pudo cargar la pagina. Verifica la URL o tu conexion de red.</p>
+            <p style={{ margin: '0 0 16px 0' }}>{t('browser.loadFailed')}</p>
             <div style={{ display: 'flex', gap: '8px' }}>
               <Button
-                label="Reintentar"
+                label={t('browser.retry')}
                 icon="pi pi-sync"
                 onClick={handleReloadWebViewForce}
                 severity="warning"
                 size="small"
               />
               <Button
-                label="Abrir Externo"
+                label={t('browser.openExternalShort')}
                 icon="pi pi-external-link"
                 onClick={handleExternalOpen}
                 severity="secondary"
@@ -338,11 +338,11 @@ const BrowserTab = ({ tabId, browserData }) => {
 
       {/* Barra de Estado Inferior */}
       <div className="browser-status-bar">
-        <span>{webviewState === 'loading' ? 'Cargando...' : webviewState === 'error' ? 'Error al cargar' : 'Listo'}</span>
+        <span>{webviewState === 'loading' ? t('browser.loading') : webviewState === 'error' ? t('browser.loadError') : t('browser.ready')}</span>
         {username && (
           <div className="browser-credential-badge">
             <span className="pi pi-user"></span>
-            <span>Credenciales listas para: {username}</span>
+            <span>{t('browser.credentialsReady', { username })}</span>
           </div>
         )}
       </div>

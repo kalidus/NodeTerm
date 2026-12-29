@@ -23,6 +23,7 @@ import { applySurfaceTint, getTintedSessionActionIcons } from './sidebar/tintIco
 import { useIconColorTick } from '../hooks/useIconColorTick';
 import SidebarLayoutMiniPreview from './sidebar/SidebarLayoutMiniPreview';
 import SidebarTreeLivePreview from './sidebar/SidebarTreeLivePreview';
+import { useTranslation } from '../i18n/hooks/useTranslation';
 import '../styles/components/tree-themes.css';
 import '../styles/components/sidebar-appearance-panel.css';
 
@@ -81,10 +82,12 @@ const SidebarAppearanceMenu = ({
   layouts = null,
   layout = null,
   onSelectLayout,
-  tooltip = 'Apariencia del árbol',
+  tooltip,
   panelId = 'sidebar_appearance_panel',
   overlayZIndex = 10001,
 }) => {
+  const { t } = useTranslation('home');
+  const resolvedTooltip = tooltip || t('appearance.treeAppearance');
   const panelRef = useRef(null);
   const hasLayouts = Array.isArray(layouts) && layouts.length > 0;
   const [mainTab, setMainTab] = useState(() => (hasLayouts ? 'vista' : 'estilo'));
@@ -171,11 +174,11 @@ const SidebarAppearanceMenu = ({
   }, [search, groupFilter]);
 
   const pickerTitle = picker === 'tree'
-    ? 'Tema del árbol'
+    ? t('appearance.treeTheme')
     : picker === 'treeIcons'
-      ? 'Iconos del árbol'
+      ? t('appearance.treeIcons')
       : picker === 'actionIcons'
-        ? 'Iconos de barra'
+        ? t('appearance.barIcons')
         : '';
 
   const pickerGroups = picker === 'treeIcons' ? iconGroups : picker === 'actionIcons' ? actionGroups : [];
@@ -265,8 +268,8 @@ const SidebarAppearanceMenu = ({
         type="button"
         className="sidebar-panel-toolbar-btn sidebar-panel-toolbar-btn--appearance"
         onClick={(e) => panelRef.current?.toggle(e)}
-        title={tooltip}
-        aria-label={tooltip}
+        title={resolvedTooltip}
+        aria-label={resolvedTooltip}
       >
         <span style={TB_ICON}>
           {themeIcons?.settings ?? <i className="pi pi-cog" style={{ fontSize: '1rem' }} />}
@@ -296,8 +299,8 @@ const SidebarAppearanceMenu = ({
                   type="button"
                   className="sap-icon-btn"
                   onClick={closePicker}
-                  title="Volver"
-                  aria-label="Volver"
+                  title={t('appearance.back')}
+                  aria-label={t('appearance.back')}
                 >
                   <i className="pi pi-arrow-left" />
                 </button>
@@ -308,7 +311,7 @@ const SidebarAppearanceMenu = ({
                 <input
                   type="search"
                   className="sap-search"
-                  placeholder="Buscar…"
+                  placeholder={t('appearance.search')}
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   autoFocus
@@ -318,14 +321,14 @@ const SidebarAppearanceMenu = ({
                     type="button"
                     className="sap-icon-btn sap-icon-btn--tiny"
                     onClick={() => setSearch('')}
-                    aria-label="Limpiar búsqueda"
+                    aria-label={t('appearance.clearSearch')}
                   >
                     <i className="pi pi-times" />
                   </button>
                 )}
               </div>
               {pickerGroups.length > 0 && (
-                <div className="sap-chips" role="tablist" aria-label="Grupo">
+                <div className="sap-chips" role="tablist" aria-label={t('appearance.group')}>
                   <button
                     type="button"
                     role="tab"
@@ -333,7 +336,7 @@ const SidebarAppearanceMenu = ({
                     className={`sap-chip${groupFilter === 'all' ? ' is-active' : ''}`}
                     onClick={() => setGroupFilter('all')}
                   >
-                    Todos
+                    {t('appearance.all')}
                   </button>
                   {pickerGroups.map((group) => (
                     <button
@@ -361,7 +364,7 @@ const SidebarAppearanceMenu = ({
                 {(picker === 'tree' ? filteredTreeThemes
                   : picker === 'treeIcons' ? filteredIconThemes
                     : filteredActionThemes).length === 0 && (
-                  <div className="sap-empty">Sin resultados</div>
+                  <div className="sap-empty">{t('appearance.noResults')}</div>
                 )}
               </div>
             </div>
@@ -370,23 +373,23 @@ const SidebarAppearanceMenu = ({
               <div className="sap-head">
                 <div className="sap-head-left">
                   <i className="pi pi-palette" aria-hidden="true" />
-                  <span className="sap-title">{sectionLabel || 'Sidebar'}</span>
+                  <span className="sap-title">{sectionLabel || t('appearance.sidebar')}</span>
                 </div>
                 {hasSectionOverride && onResetSection && (
                   <button
                     type="button"
                     className="sap-reset"
                     onClick={onResetSection}
-                    title="Usar tema general"
+                    title={t('appearance.useGeneralTheme')}
                   >
                     <i className="pi pi-refresh" aria-hidden="true" />
-                    General
+                    {t('appearance.general')}
                   </button>
                 )}
               </div>
 
               {hasLayouts && (
-                <div className="sap-tabs" role="tablist" aria-label="Sección">
+                <div className="sap-tabs" role="tablist" aria-label={t('appearance.section')}>
                   <button
                     type="button"
                     role="tab"
@@ -394,7 +397,7 @@ const SidebarAppearanceMenu = ({
                     className={`sap-tab${mainTab === 'vista' ? ' is-active' : ''}`}
                     onClick={() => setMainTab('vista')}
                   >
-                    Vista
+                    {t('appearance.view')}
                   </button>
                   <button
                     type="button"
@@ -403,13 +406,13 @@ const SidebarAppearanceMenu = ({
                     className={`sap-tab${mainTab === 'estilo' ? ' is-active' : ''}`}
                     onClick={() => setMainTab('estilo')}
                   >
-                    Estilo
+                    {t('appearance.style')}
                   </button>
                 </div>
               )}
 
               {(!hasLayouts || mainTab === 'vista') && hasLayouts && (
-                <div className="sap-vista" role="radiogroup" aria-label="Vista">
+                <div className="sap-vista" role="radiogroup" aria-label={t('appearance.view')}>
                   <div className="sap-layout-grid">
                     {layouts.map((item) => {
                       const active = layout === item.id;
@@ -442,12 +445,12 @@ const SidebarAppearanceMenu = ({
 
                   <div className="sap-value-group">
                     <button type="button" className="sap-value-row" onClick={() => openPicker('tree')}>
-                      <span className="sap-value-label">Tema del árbol</span>
+                      <span className="sap-value-label">{t('appearance.treeTheme')}</span>
                       <span className="sap-value-current">{treeThemeLabel}</span>
                       <i className="pi pi-chevron-right sap-value-chevron" aria-hidden="true" />
                     </button>
                     <button type="button" className="sap-value-row" onClick={() => openPicker('treeIcons')}>
-                      <span className="sap-value-label">Iconos del árbol</span>
+                      <span className="sap-value-label">{t('appearance.treeIcons')}</span>
                       <span className="sap-value-current">
                         <span className="sap-value-thumb">{folderThumb || <i className="pi pi-folder" />}</span>
                         {iconThemeLabel}
@@ -456,7 +459,7 @@ const SidebarAppearanceMenu = ({
                     </button>
                     <IconColorControls surface="sidebar" compact />
                     <button type="button" className="sap-value-row" onClick={() => openPicker('actionIcons')}>
-                      <span className="sap-value-label">Barra (global)</span>
+                      <span className="sap-value-label">{t('appearance.barGlobal')}</span>
                       <span className="sap-value-current">
                         <span className="sap-value-thumb">{actionThumb || <i className="pi pi-plus-circle" />}</span>
                         {actionThemeLabel}
@@ -465,11 +468,11 @@ const SidebarAppearanceMenu = ({
                     </button>
                     <IconColorControls surface="action" compact />
                     <div className="sap-value-row sap-value-row--static">
-                      <span className="sap-value-label">Color</span>
+                      <span className="sap-value-label">{t('appearance.color')}</span>
                       <span className="sap-color-controls">
                         <label
                           className="sap-swatch"
-                          title="Color del texto"
+                          title={t('appearance.textColor')}
                           style={{ background: explorerFontColor || '#a9b1d6' }}
                         >
                           <input
@@ -482,7 +485,7 @@ const SidebarAppearanceMenu = ({
                           type="text"
                           className="sap-hex"
                           value={explorerFontColor || ''}
-                          placeholder="Auto"
+                          placeholder={t('appearance.auto')}
                           onChange={(e) => setExplorerFontColor?.(e.target.value)}
                         />
                         {explorerFontColor && (
@@ -490,8 +493,8 @@ const SidebarAppearanceMenu = ({
                             type="button"
                             className="sap-icon-btn sap-icon-btn--tiny"
                             onClick={() => setExplorerFontColor?.('')}
-                            title="Restablecer color"
-                            aria-label="Restablecer color"
+                            title={t('appearance.resetColor')}
+                            aria-label={t('appearance.resetColor')}
                           >
                             <i className="pi pi-times" />
                           </button>
@@ -510,7 +513,7 @@ const SidebarAppearanceMenu = ({
                     }}
                   >
                     <i className="pi pi-pencil" aria-hidden="true" />
-                    Tipografía de la interfaz
+                    {t('appearance.typography')}
                   </button>
                 </div>
               )}

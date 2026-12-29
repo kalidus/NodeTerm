@@ -556,7 +556,7 @@ const App = () => {
     };
 
     if (!importResult) {
-      toast.current?.show({ severity: 'warn', summary: 'Sin datos', detail: 'No se encontraron conexiones para importar', life: 3000 });
+      toast.current?.show({ severity: 'warn', summary: i18n.t('common.appToasts.noData'), detail: i18n.t('common.appToasts.noConnectionsImport'), life: 3000 });
       return;
     }
 
@@ -692,14 +692,14 @@ const App = () => {
         localStorage.setItem('IMPORT_SOURCES', JSON.stringify(filtered));
       }
 
-      toast.current?.show({ severity: 'success', summary: 'Importación exitosa', detail: `Añadidas ${addedConnections} conexiones y ${addedFolders} carpetas`, life: 5000 });
+      toast.current?.show({ severity: 'success', summary: i18n.t('common.appToasts.importSuccess'), detail: i18n.t('common.appToasts.addedFolders', { connections: addedConnections, folders: addedFolders }), life: 5000 });
       return;
     }
 
     // Lista plana
     const importedConnections = importResult.connections || importResult;
     if (!Array.isArray(importedConnections) || importedConnections.length === 0) {
-      toast.current?.show({ severity: 'warn', summary: 'Sin datos', detail: 'No se encontraron conexiones para importar', life: 3000 });
+      toast.current?.show({ severity: 'warn', summary: i18n.t('common.appToasts.noData'), detail: i18n.t('common.appToasts.noConnectionsImport'), life: 3000 });
       return;
     }
 
@@ -783,7 +783,7 @@ const App = () => {
       localStorage.setItem('IMPORT_SOURCES', JSON.stringify(filtered));
     }
 
-    toast.current?.show({ severity: 'success', summary: 'Importación exitosa', detail: `Añadidas ${addedConnections} conexiones`, life: 5000 });
+    toast.current?.show({ severity: 'success', summary: i18n.t('common.appToasts.importSuccess'), detail: i18n.t('common.appToasts.addedCount', { count: addedConnections }), life: 5000 });
   };
 
   // Función para manejar la importación completa (estructura + conexiones)
@@ -792,8 +792,8 @@ const App = () => {
       if (!importResult) {
         toast.current?.show({
           severity: 'warn',
-          summary: 'Sin datos',
-          detail: 'No se encontraron conexiones para importar',
+          summary: i18n.t('common.appToasts.noData'),
+          detail: i18n.t('common.appToasts.noConnectionsImport'),
           life: 3000
         });
         return;
@@ -810,7 +810,7 @@ const App = () => {
         const newNodes = importResult.structure?.nodes || [];
         let targetKey = importResult.targetBaseFolderKey || 'ROOT';
         const createContainer = importResult.createContainerFolder === true && !!importResult.containerFolderName;
-        const containerLabel = importResult.containerFolderName || 'Importado de Joplin';
+        const containerLabel = importResult.containerFolderName || i18n.t('common.appToasts.joplinImported');
         const overwrite = importResult.overwrite === true;
 
         const containerize = (children) => ({
@@ -842,7 +842,7 @@ const App = () => {
           } else {
             const vaultTree = await loadVaultDomainTree('documents', targetVaultId, masterKey, secureStorage);
             if (vaultTree.locked) {
-              throw new Error('El vault destino de documentos está bloqueado');
+              throw new Error(i18n.t('common.appToasts.docsVaultLocked'));
             }
             baseNodes = vaultTree.nodes || [];
           }
@@ -872,7 +872,7 @@ const App = () => {
                 : [...(existing || []), ...incoming]
           });
           if (!inserted.inserted) {
-            throw new Error('No se pudo insertar las notas en el vault seleccionado');
+            throw new Error(i18n.t('common.appToasts.notesInsertFailed'));
           }
           await saveDocumentTree(inserted.tree, secureStorage, masterKey);
         }
@@ -1033,7 +1033,7 @@ const App = () => {
         }
         const loaded = await loadVaultConnectionTree(vaultId, masterKey, secureStorage);
         if (loaded.locked) {
-          throw new Error('El vault destino está bloqueado');
+          throw new Error(i18n.t('common.appToasts.vaultLocked'));
         }
         return loaded.nodes || [];
       };
@@ -1067,7 +1067,7 @@ const App = () => {
             { allowShrink: true }
           );
           if (!saved.ok) {
-            throw new Error(saved.reason || 'No se pudo guardar en el vault destino');
+            throw new Error(saved.reason || i18n.t('common.appToasts.vaultSaveFailed'));
           }
           return;
         }
@@ -1094,7 +1094,7 @@ const App = () => {
             { allowShrink: true }
           );
           if (!saved.ok) {
-            throw new Error(saved.reason || 'No se pudo guardar en el vault destino');
+            throw new Error(saved.reason || i18n.t('common.appToasts.vaultSaveFailed'));
           }
           return;
         }
@@ -1119,8 +1119,8 @@ const App = () => {
         addedConnections = importResult.structure.connectionCount || 0;
         toast.current?.show({
           severity: 'success',
-          summary: 'Importación exitosa',
-          detail: `Se importaron ${addedConnections} conexiones y ${addedFolders} carpetas`,
+          summary: i18n.t('common.appToasts.importSuccess'),
+          detail: i18n.t('common.appToasts.importedFolders', { connections: addedConnections, folders: addedFolders }),
           life: 5000
         });
         return;
@@ -1131,8 +1131,8 @@ const App = () => {
       if (!Array.isArray(importedConnections) || importedConnections.length === 0) {
         toast.current?.show({
           severity: 'warn',
-          summary: 'Sin datos',
-          detail: 'No se encontraron conexiones para importar',
+          summary: i18n.t('common.appToasts.noData'),
+          detail: i18n.t('common.appToasts.noConnectionsImport'),
           life: 3000
         });
         return;
@@ -1141,8 +1141,8 @@ const App = () => {
       await insertIntoTarget(importedConnections);
       toast.current?.show({
         severity: 'success',
-        summary: 'Importación exitosa',
-        detail: `Se importaron ${importedConnections.length} conexiones`,
+        summary: i18n.t('common.appToasts.importSuccess'),
+        detail: i18n.t('common.appToasts.importedCount', { count: importedConnections.length }),
         life: 5000
       });
 
@@ -1158,8 +1158,8 @@ const App = () => {
       });
       toast.current?.show({
         severity: 'error',
-        summary: 'Error de importación',
-        detail: 'Error al agregar las conexiones importadas a la sidebar',
+        summary: i18n.t('common.appToasts.importError'),
+        detail: i18n.t('common.appToasts.importSidebarError'),
         life: 5000
       });
     }
@@ -1205,7 +1205,7 @@ const App = () => {
         
         const containerNode = findNodeByKey(nodesCopy, containerNodeKey);
         if (!containerNode) {
-            toast.current?.show({ severity: 'error', summary: 'Error', detail: 'La carpeta raíz de Wallix ya no existe', life: 3000 });
+            toast.current?.show({ severity: 'error', summary: 'Error', detail: i18n.t('common.appToasts.wallixRootMissing'), life: 3000 });
             return prev;
         }
 
@@ -1252,7 +1252,7 @@ const App = () => {
            // verdaderamente nuevo
            console.log(`[Wallix Sync] NUEVO: ${incomingKey}`);
            
-           let targetGroupName = "Nuevos (Wallix)";
+           let targetGroupName = i18n.t('common.appToasts.wallixNewFolder');
            const originalGroup = result.structure.nodes.find(g => 
                g.children && g.children.some(child => child.data.host === incomingNode.data.host && child.data.user === incomingNode.data.user)
            );
@@ -1311,15 +1311,15 @@ const App = () => {
             containerNode.children = pruneDeleted(containerNode.children);
         }
 
-        const detailParts = [`${updated} actualizados`, `${inserted} nuevos añadidos`];
+        const detailParts = [i18n.t('common.appToasts.wallixUpdated', { count: updated }), i18n.t('common.appToasts.wallixInserted', { count: inserted })];
         if (removed > 0) {
-            detailParts.push(`${removed} eliminados`);
+            detailParts.push(i18n.t('common.appToasts.wallixRemoved', { count: removed }));
         }
 
         toast.current?.show({ 
              severity: 'success', 
-             summary: 'Refresco Wallix', 
-             detail: `Finalizado: ${detailParts.join(', ')}.`, 
+             summary: i18n.t('common.appToasts.wallixRefresh'), 
+             detail: i18n.t('common.appToasts.wallixDone', { parts: detailParts.join(', ') }), 
              life: 6000 
          });
          return nodesCopy;
@@ -2373,11 +2373,11 @@ const App = () => {
         console.error('[App] Guardado conexiones rechazado:', reason);
         toast.current?.show({
           severity: 'error',
-          summary: 'No se pudo guardar',
+          summary: i18n.t('common.appToasts.saveFailed'),
           detail:
             reason === 'catastrophic_shrink'
-              ? 'El cambio no se persistió en el vault. Reinicia o vuelve a intentar el borrado.'
-              : `Error al guardar el árbol de sesiones (${reason || 'desconocido'}).`,
+              ? i18n.t('common.appToasts.saveShrink')
+              : i18n.t('common.appToasts.saveTreeError', { reason: reason || i18n.t('common.appToasts.unknown') }),
           life: 6000
         });
       };
@@ -2453,8 +2453,8 @@ const App = () => {
         console.error('Error saving nodes:', error);
         toast.current?.show({
           severity: 'error',
-          summary: 'No se pudo guardar',
-          detail: error?.message || 'Error al guardar el árbol de sesiones.',
+          summary: i18n.t('common.appToasts.saveFailed'),
+          detail: error?.message || i18n.t('common.appToasts.saveTreeFailed'),
           life: 6000
         });
       }
@@ -2528,7 +2528,7 @@ const App = () => {
           toggleVisibleVault(vaultId, false);
         }
       }
-      showToastMsg('info', 'Vault', 'Vault bloqueado (las sesiones abiertas siguen activas)');
+      showToastMsg('info', i18n.t('common.appToasts.vault'), i18n.t('common.appToasts.vaultLockedSessions'));
     };
 
     const onCreateRequest = () => setShowCreateExtraVault(true);
@@ -2537,10 +2537,10 @@ const App = () => {
       const { vaultId, name } = ev?.detail || {};
       if (!vaultId) return;
       const ok = await appConfirm({
-        header: 'Eliminar vault',
-        message: `¿Eliminar permanentemente «${name || vaultId}» y sus conexiones, passwords y notas?`,
-        acceptLabel: 'Eliminar',
-        rejectLabel: 'Cancelar',
+        header: i18n.t('common.appToasts.deleteVault'),
+        message: i18n.t('common.appToasts.deleteVaultMessage', { name: name || vaultId }),
+        acceptLabel: i18n.t('common.appToasts.delete'),
+        rejectLabel: i18n.t('common.appToasts.cancel'),
         acceptClassName: 'p-button-danger'
       });
       if (!ok) return;
@@ -2557,9 +2557,9 @@ const App = () => {
             await toggleVisibleVault(vaultId, false);
           }
         }
-        showToastMsg('success', 'Vault', 'Vault eliminado');
+        showToastMsg('success', i18n.t('common.appToasts.vault'), i18n.t('common.appToasts.vaultDeleted'));
       } catch (e) {
-        showToastMsg('error', 'Vault', e?.message || 'No se pudo eliminar');
+        showToastMsg('error', i18n.t('common.appToasts.vault'), e?.message || i18n.t('common.appToasts.vaultDeleteFailed'));
       }
     };
 
@@ -2705,7 +2705,7 @@ const App = () => {
       return JSON.stringify(treeData, null, 2);
     } catch (error) {
       console.error('[SYNC] Error exportando árbol:', error);
-      throw new Error(`Error exportando árbol: ${error.message}`);
+      throw new Error(i18n.t('common.appToasts.exportTreeError', { message: error.message }));
     }
   }, [nodes]);
 
@@ -2713,7 +2713,7 @@ const App = () => {
   const importTreeFromJson = useCallback((treeJson) => {
     try {
       if (!treeJson || typeof treeJson !== 'string') {
-        throw new Error('JSON del árbol inválido');
+        throw new Error(i18n.t('common.appToasts.invalidTreeJson'));
       }
 
       const treeData = JSON.parse(treeJson);
@@ -2727,7 +2727,7 @@ const App = () => {
         // Formato con wrapper: { nodes: [...] }
         nodes = treeData.nodes;
       } else {
-        throw new Error('Estructura del árbol inválida');
+        throw new Error(i18n.t('common.appToasts.invalidTree'));
       }
 
       // Migrar nodos si es necesario
@@ -2761,7 +2761,7 @@ const App = () => {
       return true;
     } catch (error) {
       console.error('[SYNC] Error importando árbol:', error);
-      throw new Error(`Error importando árbol: ${error.message}`);
+      throw new Error(i18n.t('common.appToasts.importTreeError', { message: error.message }));
     }
   }, [setNodes, isExternalReloadRef]);
 
@@ -3017,7 +3017,7 @@ const App = () => {
       ? handleCloudRestoreMasterKeySuccess
       : handleUnlockSuccess,
     unlockHint: showCloudRestoreMasterKey
-      ? 'Hay un backup cifrado. Usa la misma clave maestra para verlo.'
+      ? i18n.t('common.appToasts.cloudBackupHint')
       : '',
     // Edit connection tab handlers
     onOpenFileConnection,

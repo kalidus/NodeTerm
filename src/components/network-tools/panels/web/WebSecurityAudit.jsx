@@ -9,6 +9,7 @@ import Icon from '../../../ui/Icon';
 import { findToolMetadata } from '../../toolRegistry';
 import { webSecurityReportService } from '../../../../services/reports/WebSecurityReportService';
 import { useNetworkToolHistory } from '../../../../hooks/useNetworkToolHistory';
+import { useTranslation } from '../../../../i18n/hooks/useTranslation';
 import {
   ToolPage,
   ToolQueryBar,
@@ -60,10 +61,10 @@ const CATEGORIES = ['SSL/TLS', 'Headers', 'Cookies', 'CORS', 'Information Disclo
 const OPEN_CATEGORIES = ['SSL/TLS', 'Headers'];
 
 const SEVERITIES = [
-  { id: 'critical', label: 'Críticas', tone: 'danger' },
-  { id: 'high', label: 'Altas', tone: 'warning' },
-  { id: 'medium', label: 'Medias', tone: 'info' },
-  { id: 'low', label: 'Bajas', tone: 'muted' }
+  { id: 'critical', labelKey: 'web.criticals', tone: 'danger' },
+  { id: 'high', labelKey: 'web.highs', tone: 'warning' },
+  { id: 'medium', labelKey: 'web.mediums', tone: 'info' },
+  { id: 'low', labelKey: 'web.lows', tone: 'muted' }
 ];
 
 const CHECK_STATUS = {
@@ -94,6 +95,7 @@ const buildPayload = (url, o) => {
 const isAuditError = (r) => !r || (r.success === false && !(r.checks && r.checks.length));
 
 const WebSecurityAudit = ({ isMobile = false, views = null }) => {
+  const { t } = useTranslation('tools');
   const tool = findToolMetadata('web-security-scan');
   const history = useNetworkToolHistory('web-security-scan');
   const run = useToolRun({ tool: 'web-security-scan', channel: 'network-tools:web-security-scan', history });
@@ -118,7 +120,7 @@ const WebSecurityAudit = ({ isMobile = false, views = null }) => {
     }
     const eff = overrides ? { ...options, ...overrides } : options;
     if (!eff.checkSsl && !eff.checkHeaders && !eff.checkCookies && !eff.checkCors) {
-      setLocalError('Activa al menos un grupo de chequeos en las opciones avanzadas.');
+      setLocalError(t('web.needChecks'));
       return;
     }
     setUrl(target);
@@ -150,7 +152,7 @@ const WebSecurityAudit = ({ isMobile = false, views = null }) => {
   const handleExportJson = () => {
     if (!result) return;
     downloadText(`${exportBase()}.json`, JSON.stringify(result, null, 2), 'application/json;charset=utf-8');
-    notify(true, 'Informe JSON exportado');
+    notify(true, t('common.jsonExported'));
   };
 
   const handleExportPdf = async () => {
@@ -160,11 +162,11 @@ const WebSecurityAudit = ({ isMobile = false, views = null }) => {
     const res = await exportPdfReport({
       html,
       suggestedName: `${exportBase()}.pdf`,
-      title: 'Guardar informe de seguridad web (PDF)'
+      title: t('web.savePdf')
     });
     if (mountedRef.current) {
       setExportingPdf(false);
-      if (res.ok) notify(true, 'Informe PDF exportado');
+      if (res.ok) notify(true, t('common.pdfExported'));
       else if (!res.cancelled) notify(false, null, res.error);
     }
   };
@@ -177,15 +179,15 @@ const WebSecurityAudit = ({ isMobile = false, views = null }) => {
       <ToolQueryBar
         onRun={() => execute()}
         running={run.running}
-        runLabel="Auditar web"
-        runningLabel="Auditando…"
+        runLabel={t('web.audit')}
+        runningLabel={t('web.auditing')}
         runIcon="ShieldCheck"
       >
-        <ToolField label="URL" grow>
+        <ToolField label={t('common.url')} grow>
           <ToolInput
             value={url}
             onChange={(v) => { setUrl(v); setUrlError(false); }}
-            placeholder="https://ejemplo.com"
+            placeholder={t('http.exampleUrl')}
             error={urlError}
             autoFocus
           />
@@ -196,7 +198,7 @@ const WebSecurityAudit = ({ isMobile = false, views = null }) => {
 
   const advanced = (
     <ToolAdvanced toolId="web-security-scan" changed={changed} onReset={reset}>
-      <ToolField label="Timeout (s)">
+      <ToolField label={t('common.timeoutS')}>
         <ToolNumber value={options.timeout} onChange={(v) => set('timeout', v ?? DEFAULTS.timeout)} min={1} max={120} />
       </ToolField>
       <UserAgentField
@@ -208,22 +210,22 @@ const WebSecurityAudit = ({ isMobile = false, views = null }) => {
       <ToolSwitch
         checked={options.verifyTls}
         onChange={(v) => set('verifyTls', v)}
-        label="Verificar certificado TLS"
-        hint="Falla si el certificado no es confiable"
+        label={t('common.verifyTls')}
+        hint={t('common.verifyTlsFail')}
       />
       <ToolSwitch
         checked={options.followRedirects}
         onChange={(v) => set('followRedirects', v)}
-        label="Seguir redirecciones"
-        hint="Analiza la respuesta final y no la primera"
+        label={t('common.followRedirects')}
+        hint={t('web.followHint')}
       />
       <div className="nt-adv__full nt-field">
-        <span className="nt-field__label">Grupos de chequeos</span>
+        <span className="nt-field__label">{t('web.checkGroups')}</span>
         <div className="nt-adv__switches" style={{ paddingTop: 0, marginTop: 0, borderTop: 0 }}>
-          <ToolSwitch checked={options.checkSsl} onChange={(v) => set('checkSsl', v)} label="SSL/TLS" hint="Certificado y caducidad" />
-          <ToolSwitch checked={options.checkHeaders} onChange={(v) => set('checkHeaders', v)} label="Cabeceras" hint="CSP, HSTS, X-Frame…" />
-          <ToolSwitch checked={options.checkCookies} onChange={(v) => set('checkCookies', v)} label="Cookies" hint="HttpOnly, Secure, SameSite" />
-          <ToolSwitch checked={options.checkCors} onChange={(v) => set('checkCors', v)} label="CORS" hint="Orígenes y credenciales" />
+          <ToolSwitch checked={options.checkSsl} onChange={(v) => set('checkSsl', v)} label="SSL/TLS" hint={t('web.certExpiry')} />
+          <ToolSwitch checked={options.checkHeaders} onChange={(v) => set('checkHeaders', v)} label={t('suite.webHeaders')} hint={t('web.headersHint')} />
+          <ToolSwitch checked={options.checkCookies} onChange={(v) => set('checkCookies', v)} label="Cookies" hint={t('web.cookiesHint')} />
+          <ToolSwitch checked={options.checkCors} onChange={(v) => set('checkCors', v)} label="CORS" hint={t('web.corsHint')} />
         </div>
       </div>
     </ToolAdvanced>
@@ -231,10 +233,10 @@ const WebSecurityAudit = ({ isMobile = false, views = null }) => {
 
   const actions = result ? (
     <>
-      <CopyButton text={() => JSON.stringify(result, null, 2)} title="Copiar informe JSON" />
-      <Button variant="ghost" size="sm" iconOnly icon="FileJson" title="Exportar JSON" onClick={handleExportJson} />
-      <Button variant="ghost" size="sm" iconOnly icon="FileDown" title="Exportar PDF" onClick={handleExportPdf} loading={exportingPdf} />
-      <Button variant="ghost" size="sm" iconOnly icon="Trash2" title="Limpiar resultados" onClick={clear} />
+      <CopyButton text={() => JSON.stringify(result, null, 2)} title={t('common.copyJsonReport')} />
+      <Button variant="ghost" size="sm" iconOnly icon="FileJson" title={t('common.exportJson')} onClick={handleExportJson} />
+      <Button variant="ghost" size="sm" iconOnly icon="FileDown" title={t('common.exportPdf')} onClick={handleExportPdf} loading={exportingPdf} />
+      <Button variant="ghost" size="sm" iconOnly icon="Trash2" title={t('kit.clearResults')} onClick={clear} />
     </>
   ) : null;
 
@@ -265,8 +267,8 @@ const WebSecurityAudit = ({ isMobile = false, views = null }) => {
       {!result && !run.running && run.status !== 'error' && !localError ? (
         <ToolEmpty
           icon="ShieldCheck"
-          title="Audita la seguridad de un sitio web"
-          description="Introduce una URL para analizar el certificado, las cabeceras CSP/HSTS, las cookies y CORS. En opciones avanzadas puedes activar o desactivar cada grupo de chequeos."
+          title={t('web.emptyTitle')}
+          description={t('web.emptyDesc')}
         />
       ) : null}
 
@@ -277,22 +279,22 @@ const WebSecurityAudit = ({ isMobile = false, views = null }) => {
             tone={gTone}
             title={result.url}
             badges={[
-              { label: `Grado ${summary.grade || 'F'}`, tone: badgeVariant(gTone) },
+              { label: t('web.grade', { grade: summary.grade || 'F' }), tone: badgeVariant(gTone) },
               { label: `${summary.score || 0}/100`, tone: badgeVariant(scoreTone(summary.score)) }
             ]}
             meta={result.scanTime ? formatDuration(result.scanTime) : null}
           />
 
-          {result.error ? <ToolAlert tone="warning" title="Aviso:">{result.error}</ToolAlert> : null}
+          {result.error ? <ToolAlert tone="warning" title={t('web.warningColon')}>{result.error}</ToolAlert> : null}
 
           <ToolStatGrid
             items={[
-              { label: 'Grado', value: summary.grade || 'F', tone: gTone },
-              { label: 'Score', value: `${summary.score || 0}/100`, tone: scoreTone(summary.score) },
-              { label: 'Pasados', value: summary.passed || 0, tone: 'success' },
-              { label: 'Fallidos', value: summary.failed || 0, tone: (summary.failed || 0) > 0 ? 'danger' : undefined },
+              { label: t('web.gradeLabel'), value: summary.grade || 'F', tone: gTone },
+              { label: t('common.score'), value: `${summary.score || 0}/100`, tone: scoreTone(summary.score) },
+              { label: t('web.passed'), value: summary.passed || 0, tone: 'success' },
+              { label: t('web.failed'), value: summary.failed || 0, tone: (summary.failed || 0) > 0 ? 'danger' : undefined },
               ...SEVERITIES.map((sev) => ({
-                label: sev.label,
+                label: t(sev.labelKey),
                 value: summary.issues?.[sev.id] || 0,
                 tone: (summary.issues?.[sev.id] || 0) > 0 ? sev.tone : undefined
               }))
@@ -300,7 +302,7 @@ const WebSecurityAudit = ({ isMobile = false, views = null }) => {
           />
 
           {result.recommendations?.length > 0 ? (
-            <ToolSection title="Recomendaciones">
+            <ToolSection title={t('common.recommendations')}>
               <div className="nt-web-list">
                 {result.recommendations.map((rec, idx) => {
                   const tone = rec.priority === 'CRITICAL' ? 'danger' : 'warning';
@@ -319,12 +321,12 @@ const WebSecurityAudit = ({ isMobile = false, views = null }) => {
           ) : null}
 
           {categories.length > 0 ? (
-            <ToolSection title="Chequeos">
+            <ToolSection title={t('web.checks')}>
               {categories.map(({ category, items }) => (
                 <ToolDetails
                   key={category}
                   open={OPEN_CATEGORIES.includes(category)}
-                  summary={`${category} (${items.filter((c) => c.status === 'PASS').length}/${items.length} correctos)`}
+                  summary={t('web.categoryPass', { category, pass: items.filter((c) => c.status === 'PASS').length, total: items.length })}
                 >
                   <div className="nt-web-list">
                     {items.map((check, idx) => {
@@ -353,7 +355,7 @@ const WebSecurityAudit = ({ isMobile = false, views = null }) => {
           ) : null}
 
           {result.technologies?.length > 0 ? (
-            <ToolSection title="Tecnologías detectadas">
+            <ToolSection title={t('web.tech')}>
               <div className="nt-web-flags" style={{ marginTop: 0 }}>
                 {result.technologies.map((tech, idx) => (
                   <Badge key={idx} variant="accent" icon="Wrench">{`${tech.type}: ${tech.value}`}</Badge>
@@ -363,7 +365,7 @@ const WebSecurityAudit = ({ isMobile = false, views = null }) => {
           ) : null}
 
           {result.cookies?.length > 0 ? (
-            <ToolDetails summary={`Cookies detectadas (${result.cookies.length})`}>
+            <ToolDetails summary={t('web.cookies', { count: result.cookies.length })}>
               <div className="nt-web-list">
                 {result.cookies.map((cookie, idx) => {
                   const tone = cookie.issues?.length > 0 ? 'danger' : 'success';
@@ -391,8 +393,8 @@ const WebSecurityAudit = ({ isMobile = false, views = null }) => {
           <ToolKeyValue
             rows={[
               { label: 'URL', value: result.url, mono: true, copy: true },
-              { label: 'Tiempo de análisis', value: `${((result.scanTime || 0) / 1000).toFixed(2)} s` },
-              { label: 'Chequeos ejecutados', value: Array.isArray(result.checksRun) ? result.checksRun.join(', ') : null }
+              { label: t('web.scanTime'), value: `${((result.scanTime || 0) / 1000).toFixed(2)} s` },
+              { label: t('web.checksRun'), value: Array.isArray(result.checksRun) ? result.checksRun.join(', ') : null }
             ]}
           />
         </>

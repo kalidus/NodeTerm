@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Button from '../../ui/Button';
 import { findToolMetadata } from '../toolRegistry';
 import { useNetworkToolHistory } from '../../../hooks/useNetworkToolHistory';
+import { useTranslation } from '../../../i18n/hooks/useTranslation';
 import {
   ToolPage,
   ToolQueryBar,
@@ -68,6 +69,7 @@ const buildPayload = (host, o) => {
 };
 
 const PingPanel = ({ isMobile = false }) => {
+  const { t } = useTranslation('tools');
   const tool = findToolMetadata('ping');
   const history = useNetworkToolHistory('ping');
   const run = useToolRun({ tool: 'ping', channel: 'network-tools:ping', history });
@@ -98,7 +100,7 @@ const PingPanel = ({ isMobile = false }) => {
     await run.execute(buildPayload(target, opts), {
       target,
       historyParams: { host: target, count: opts.count, timeout: opts.timeout },
-      summary: (r) => (r.success ? `Activo · ${r.received || 0}/${r.sent || 0}` : 'Inactivo'),
+      summary: (r) => (r.success ? t('ping.summaryUp', { recv: r.received || 0, sent: r.sent || 0 }) : t('common.inactive')),
       isError: (r) => !r || (r.success === false && r.sent == null)
     });
   };
@@ -154,23 +156,23 @@ const PingPanel = ({ isMobile = false }) => {
     <ToolQueryBar
       onRun={options.continuous ? startContinuous : () => execute()}
       running={run.running || !!live?.active}
-      runLabel={options.continuous ? 'Iniciar' : 'Ejecutar'}
-      runningLabel={live?.active ? 'En curso…' : 'Ejecutando…'}
+      runLabel={options.continuous ? t('kit.start') : t('kit.run')}
+      runningLabel={live?.active ? t('common.inProgress') : t('kit.running')}
       extra={live?.active ? (
-        <Button variant="danger" icon="Square" onClick={stopLive}>Detener</Button>
+        <Button variant="danger" icon="Square" onClick={stopLive}>{t('kit.stop')}</Button>
       ) : null}
     >
-      <ToolField label="Host o IP" grow>
+      <ToolField label={t('common.hostOrIp')} grow>
         <ToolInput
           value={host}
           onChange={(v) => { setHost(v); setHostError(false); }}
-          placeholder="ejemplo.com o 192.168.1.1"
+          placeholder={t('common.exampleHost')}
           error={hostError}
           autoFocus
         />
       </ToolField>
       {!options.continuous ? (
-        <ToolField label="Paquetes" width="96px">
+        <ToolField label={t('ping.packets')} width="96px">
           <ToolNumber value={options.count} onChange={(v) => set('count', v)} min={1} max={100} />
         </ToolField>
       ) : null}
@@ -179,60 +181,60 @@ const PingPanel = ({ isMobile = false }) => {
 
   const advanced = (
     <ToolAdvanced toolId="ping" changed={changed} onReset={reset}>
-      <ToolField label="Timeout por paquete (s)">
+      <ToolField label={t('ping.timeoutPacket')}>
         <ToolNumber value={options.timeout} onChange={(v) => set('timeout', v)} min={1} max={60} />
       </ToolField>
-      <ToolField label="Tamaño (bytes)" hint="Vacío = por defecto del sistema">
+      <ToolField label={t('ping.size')} hint={t('common.emptySystem')}>
         <ToolNumber value={options.size} onChange={(v) => set('size', v)} min={1} max={65500} placeholder="56" />
       </ToolField>
-      <ToolField label="Intervalo (s)" hint={PING_CAPS.interval ? 'Entre paquetes / sondas' : 'No aplica en Windows'}>
+      <ToolField label={t('ping.interval')} hint={PING_CAPS.interval ? t('ping.intervalHint') : t('common.windowsNa')}>
         <ToolNumber value={options.interval} onChange={(v) => set('interval', v)} min={0.2} max={60} step={0.1} placeholder="1" disabled={!PING_CAPS.interval} />
       </ToolField>
       <ToolField label="TTL">
         <ToolNumber value={options.ttl} onChange={(v) => set('ttl', v)} min={1} max={255} placeholder="64" />
       </ToolField>
-      <ToolField label="Protocolo IP">
+      <ToolField label={t('ping.protocol')}>
         <ToolSelect
           value={options.ipVersion}
           onChange={(v) => set('ipVersion', v)}
           options={[
-            { label: 'Automático', value: 'auto' },
-            { label: 'Solo IPv4', value: '4' },
-            { label: 'Solo IPv6', value: '6' }
+            { label: t('common.auto'), value: 'auto' },
+            { label: t('common.ipv4Only'), value: '4' },
+            { label: t('common.ipv6Only'), value: '6' }
           ]}
         />
       </ToolField>
-      <ToolField label="DSCP" hint="0–63 · se envía como TOS">
+      <ToolField label="DSCP" hint={t('ping.dscpHint')}>
         <ToolNumber value={options.dscp} onChange={(v) => set('dscp', v)} min={0} max={63} placeholder="0" />
       </ToolField>
-      <ToolField label="Origen" wide hint="Interfaz o dirección de este equipo. No se acepta una IP ajena.">
-        <ToolInput value={options.source || ''} onChange={(v) => set('source', v)} placeholder={PLATFORM === 'linux' ? 'eth0 o 192.168.1.10' : '192.168.1.10'} />
+      <ToolField label={t('ping.source')} wide hint={t('ping.sourceHint')}>
+        <ToolInput value={options.source || ''} onChange={(v) => set('source', v)} placeholder={PLATFORM === 'linux' ? t('common.sourcePh') : '192.168.1.10'} />
       </ToolField>
       <ToolSwitch
         checked={options.dontFragment}
         onChange={(v) => set('dontFragment', v)}
-        label="No fragmentar (DF)"
-        hint="Útil para localizar problemas de MTU"
+        label={t('ping.df')}
+        hint={t('ping.dfHint')}
       />
       <ToolSwitch
         checked={options.noDns}
         onChange={(v) => set('noDns', v)}
-        label="Sin resolución DNS"
-        hint={PING_CAPS.noDns ? 'Muestra solo direcciones' : 'No aplica en Windows'}
+        label={t('ping.noDns')}
+        hint={PING_CAPS.noDns ? t('ping.noDnsHint') : t('common.windowsNa')}
         disabled={!PING_CAPS.noDns}
       />
       <ToolSwitch
         checked={options.timestamp}
         onChange={(v) => set('timestamp', v)}
-        label="Marca de tiempo"
-        hint={PING_CAPS.timestamp ? 'Hora de cada respuesta en la salida' : 'Solo disponible en Linux'}
+        label={t('ping.timestamp')}
+        hint={PING_CAPS.timestamp ? t('ping.timestampHint') : t('common.linuxOnly')}
         disabled={!PING_CAPS.timestamp}
       />
       <ToolSwitch
         checked={options.continuous}
         onChange={(v) => { stopLive(); set('continuous', v); }}
-        label="Modo continuo"
-        hint="Una sonda cada intervalo hasta detener"
+        label={t('ping.continuous')}
+        hint={t('ping.continuousHint')}
       />
     </ToolAdvanced>
   );
@@ -258,8 +260,8 @@ const PingPanel = ({ isMobile = false }) => {
       {!result && !live && !run.running && run.status !== 'error' ? (
         <ToolEmpty
           icon="Clock"
-          title="Mide latencia y pérdida de paquetes"
-          description='Introduce un host o IP y pulsa "Ejecutar". En opciones avanzadas puedes cambiar tamaño, TTL, IPv4/IPv6 o activar el modo continuo.'
+          title={t('ping.emptyTitle')}
+          description={t('ping.emptyDesc')}
         />
       ) : null}
 
@@ -269,20 +271,20 @@ const PingPanel = ({ isMobile = false }) => {
             icon="Activity"
             tone={live.active ? 'accent' : undefined}
             title={live.host}
-            badges={[{ label: live.active ? 'En vivo' : 'Detenido', tone: live.active ? 'accent' : 'neutral', dot: live.active }]}
-            meta={`${live.sent} sondas`}
+            badges={[{ label: live.active ? t('common.live') : t('common.stopped'), tone: live.active ? 'accent' : 'neutral', dot: live.active }]}
+            meta={t('ping.probes', { count: live.sent })}
           />
           <ToolStatGrid
             items={[
-              { label: 'Enviados', value: live.sent },
-              { label: 'Recibidos', value: live.received, tone: 'success' },
-              { label: 'Pérdida', value: `${liveStats.lossPct.toFixed(1)}%`, tone: liveStats.lossPct > 0 ? 'danger' : 'success' },
-              { label: 'Media', value: fmt(liveStats.avg), tone: 'accent' },
-              { label: 'Jitter', value: fmt(liveStats.jitter) },
-              { label: 'Mín / Máx', value: `${liveStats.min != null ? liveStats.min.toFixed(1) : '—'} / ${liveStats.max != null ? liveStats.max.toFixed(1) : '—'}` }
+              { label: t('common.sent'), value: live.sent },
+              { label: t('common.received'), value: live.received, tone: 'success' },
+              { label: t('common.loss'), value: `${liveStats.lossPct.toFixed(1)}%`, tone: liveStats.lossPct > 0 ? 'danger' : 'success' },
+              { label: t('common.avg'), value: fmt(liveStats.avg), tone: 'accent' },
+              { label: t('ping.jitter'), value: fmt(liveStats.jitter) },
+              { label: t('common.minMax'), value: `${liveStats.min != null ? liveStats.min.toFixed(1) : '—'} / ${liveStats.max != null ? liveStats.max.toFixed(1) : '—'}` }
             ]}
           />
-          <ToolSection title="Latencia (últimas 120 sondas)">
+          <ToolSection title={t('ping.latencyRecent')}>
             <ToolCard><ToolSparkline values={live.samples} height={80} /></ToolCard>
           </ToolSection>
         </>
@@ -294,45 +296,45 @@ const PingPanel = ({ isMobile = false }) => {
             icon={result.success ? 'CircleCheck' : 'CircleX'}
             tone={result.success ? 'success' : 'danger'}
             title={result.host}
-            badges={[{ label: result.success ? 'Activo' : 'Inactivo', tone: result.success ? 'success' : 'danger' }]}
+            badges={[{ label: result.success ? t('common.active') : t('common.inactive'), tone: result.success ? 'success' : 'danger' }]}
             meta={result.duration ? formatDuration(result.duration) : null}
           />
           <ToolStatGrid
             items={[
-              { label: 'Enviados', value: result.sent || 0 },
-              { label: 'Recibidos', value: result.received || 0, tone: 'success' },
-              { label: 'Perdidos', value: `${result.lost || 0} (${result.lossPercent || 0}%)`, tone: (result.lost || 0) > 0 ? 'danger' : 'success' },
-              { label: 'Media', value: fmt(result.avg), tone: 'accent' }
+              { label: t('common.sent'), value: result.sent || 0 },
+              { label: t('common.received'), value: result.received || 0, tone: 'success' },
+              { label: t('ping.lost'), value: `${result.lost || 0} (${result.lossPercent || 0}%)`, tone: (result.lost || 0) > 0 ? 'danger' : 'success' },
+              { label: t('common.avg'), value: fmt(result.avg), tone: 'accent' }
             ]}
           />
           {result.times?.length > 1 ? (
-            <ToolSection title="Tiempos de respuesta">
+            <ToolSection title={t('ping.responseTimes')}>
               <ToolCard><ToolSparkline values={result.times} height={64} /></ToolCard>
             </ToolSection>
           ) : null}
           {result.min != null ? (
-            <ToolSection title="Estadísticas">
+            <ToolSection title={t('common.stats')}>
               <ToolKeyValue
                 rows={[
-                  { label: 'Tiempo mínimo', value: fmt(result.min) },
-                  { label: 'Tiempo medio', value: fmt(result.avg), tone: 'accent' },
-                  { label: 'Tiempo máximo', value: fmt(result.max) }
+                  { label: t('ping.minTime'), value: fmt(result.min) },
+                  { label: t('ping.avgTime'), value: fmt(result.avg), tone: 'accent' },
+                  { label: t('ping.maxTime'), value: fmt(result.max) }
                 ]}
               />
             </ToolSection>
           ) : null}
           {result.ignored?.length ? (
             <ToolAlert tone="info">
-              {`Opciones no aplicadas en este sistema: ${result.ignored.map((item) => `${item.option} (${item.reason})`).join('; ')}.`}
+              {t('common.ignored', { list: result.ignored.map((item) => `${item.option} (${item.reason})`).join('; ') })}
             </ToolAlert>
           ) : null}
           {result.commandLine ? (
-            <ToolDetails summary="Comando ejecutado">
+            <ToolDetails summary={t('common.command')}>
               <ToolCode>{result.commandLine}</ToolCode>
             </ToolDetails>
           ) : null}
           {result.rawOutput ? (
-            <ToolDetails summary="Ver salida completa">
+            <ToolDetails summary={t('common.fullOutput')}>
               <ToolCode>{result.rawOutput}</ToolCode>
             </ToolDetails>
           ) : null}

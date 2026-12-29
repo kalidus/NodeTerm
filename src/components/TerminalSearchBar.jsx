@@ -5,11 +5,13 @@ import {
   setLastTerminalSearchTerm,
   subscribeTerminalSearchOpen
 } from '../utils/terminalSearch';
+import { useTranslation } from '../i18n/hooks/useTranslation';
 
 /**
  * Barra de búsqueda embebida en un panel de terminal (una instancia por tabId).
  */
 export default function TerminalSearchBar({ tabId }) {
+  const { t } = useTranslation('session');
   const inputRef = useRef(null);
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
@@ -92,7 +94,7 @@ export default function TerminalSearchBar({ tabId }) {
   const resultLabel = !query
     ? ''
     : resultCount === 0
-      ? 'Sin resultados'
+      ? t('terminal.searchNoResults')
       : resultIndex < 0
         ? `${resultCount}+`
         : `${resultIndex + 1} / ${resultCount}`;
@@ -101,7 +103,7 @@ export default function TerminalSearchBar({ tabId }) {
     <div
       className="terminal-search-bar"
       role="search"
-      aria-label="Buscar en el terminal"
+      aria-label={t('terminal.searchAria')}
       onMouseDown={(e) => e.stopPropagation()}
     >
       <i className="pi pi-search terminal-search-bar__icon" aria-hidden="true" />
@@ -110,7 +112,7 @@ export default function TerminalSearchBar({ tabId }) {
         className="terminal-search-bar__input"
         type="text"
         value={query}
-        placeholder="Buscar…"
+        placeholder={t('terminal.searchPlaceholder')}
         spellCheck={false}
         autoComplete="off"
         onChange={(e) => {
@@ -135,7 +137,7 @@ export default function TerminalSearchBar({ tabId }) {
       <button
         type="button"
         className={`terminal-search-bar__btn ${caseSensitive ? 'is-active' : ''}`}
-        title="Distinguir mayúsculas"
+        title={t('terminal.searchCaseSensitive')}
         aria-pressed={caseSensitive}
         onClick={() => {
           setCaseSensitive((prev) => {
@@ -153,7 +155,7 @@ export default function TerminalSearchBar({ tabId }) {
       <button
         type="button"
         className="terminal-search-bar__btn"
-        title="Anterior (Shift+Enter)"
+        title={t('terminal.searchPrev')}
         onClick={() => runFind('prev', query, false)}
       >
         <i className="pi pi-chevron-up" aria-hidden="true" />
@@ -161,7 +163,7 @@ export default function TerminalSearchBar({ tabId }) {
       <button
         type="button"
         className="terminal-search-bar__btn"
-        title="Siguiente (Enter)"
+        title={t('terminal.searchNext')}
         onClick={() => runFind('next', query, false)}
       >
         <i className="pi pi-chevron-down" aria-hidden="true" />
@@ -169,7 +171,7 @@ export default function TerminalSearchBar({ tabId }) {
       <button
         type="button"
         className="terminal-search-bar__btn"
-        title="Cerrar (Esc)"
+        title={t('terminal.searchClose')}
         onClick={close}
       >
         <i className="pi pi-times" aria-hidden="true" />

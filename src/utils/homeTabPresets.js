@@ -1,6 +1,7 @@
 import { STORAGE_KEYS } from './constants.js';
 import { SNAP_CONFIG, MINIMIZED_PANEL_HEIGHT } from './homeTabSnapping.js';
 import { ensureHomeWidgetLayout } from './homeWidgets.js';
+import { translateOr } from '../i18n/translate.js';
 
 const USER_PRESETS_KEY = 'nodeterm_home_user_presets';
 export const MONITOR_LAYOUTS_KEY = 'nodeterm_home_monitor_layouts';
@@ -511,29 +512,29 @@ export function getBuiltinPresets(width = 1200, height = 800) {
   return {
     launcher: {
       id: 'launcher',
-      name: 'Launcher',
-      description: 'Buscador y favoritos para conectar en 2 segundos, con terminal debajo',
+      name: translateOr('home.presets.launcher.name', 'Launcher'),
+      description: translateOr('home.presets.launcher.description', 'Buscador y favoritos para conectar en 2 segundos, con terminal debajo'),
       icon: 'pi pi-bolt',
       layout: launcherLayout
     },
     'dashboard-pro': {
       id: 'dashboard-pro',
-      name: 'Dashboard Pro',
-      description: 'Terminal ancho superior + fila de 4 módulos nivelados abajo (Buscador, Recientes, Hardware, Favoritos)',
+      name: translateOr('home.presets.dashboardPro.name', 'Dashboard Pro'),
+      description: translateOr('home.presets.dashboardPro.description', 'Terminal ancho superior + fila de 4 módulos nivelados abajo (Buscador, Recientes, Hardware, Favoritos)'),
       icon: 'pi pi-th-large',
       layout: dashboardProLayout
     },
     'two-columns': {
       id: 'two-columns',
-      name: '2 Columnas (Split)',
-      description: 'Terminal a la izquierda y módulos apilados en columna a la derecha',
+      name: translateOr('home.presets.twoColumns.name', '2 Columnas (Split)'),
+      description: translateOr('home.presets.twoColumns.description', 'Terminal a la izquierda y módulos apilados en columna a la derecha'),
       icon: 'pi pi-pause',
       layout: splitLayout
     },
     'terminal-max': {
       id: 'terminal-max',
-      name: 'Terminal Completa',
-      description: 'Terminal ampliado ocupando la mayor parte de la pantalla',
+      name: translateOr('home.presets.terminalMax.name', 'Terminal Completa'),
+      description: translateOr('home.presets.terminalMax.description', 'Terminal ampliado ocupando la mayor parte de la pantalla'),
       icon: 'pi pi-window-maximize',
       layout: termMaxLayout
     }

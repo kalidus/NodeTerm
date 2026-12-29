@@ -15,6 +15,7 @@ const MasterKeySubTab = ({
   showToast
 }) => {
   const { t } = useTranslation('settings');
+  const { t: tCommon } = useTranslation('common');
   const [secureStorage] = useState(() => new SecureStorage());
 
   const [hasMasterKey, setHasMasterKey] = useState(false);
@@ -63,14 +64,14 @@ const MasterKeySubTab = ({
 
   const handleSaveMasterPassword = async () => {
     if (!validateMasterPassword()) {
-      showToast?.('error', 'Error', 'Las contraseñas deben tener al menos 6 caracteres y coincidir');
+      showToast?.('error', t('security.masterPassword.errorTitle'), t('security.masterPassword.mismatch'));
       return;
     }
     if (hasEncryptedVaultData()) {
       showToast?.(
         'error',
-        'Error',
-        'Ya hay datos cifrados. Usa "Cambiar clave maestra" con la clave actual.'
+        t('security.masterPassword.errorTitle'),
+        t('security.masterPassword.alreadyEncrypted')
       );
       return;
     }
@@ -82,10 +83,10 @@ const MasterKeySubTab = ({
       onMasterPasswordConfigured?.(masterPassword);
       setMasterPassword('');
       setConfirmPassword('');
-      showToast?.('success', 'Clave configurada', 'Clave maestra configurada correctamente');
+      showToast?.('success', t('security.masterPassword.savedTitle'), t('security.masterPassword.savedDetail'));
     } catch (error) {
       console.error('Error guardando clave maestra:', error);
-      showToast?.('error', 'Error', 'Error al guardar la clave maestra');
+      showToast?.('error', t('security.masterPassword.errorTitle'), t('security.masterPassword.saveFailed'));
     } finally {
       setIsLoading(false);
     }
@@ -93,7 +94,7 @@ const MasterKeySubTab = ({
 
   const handleChangeMasterPassword = async () => {
     if (!validatePasswordChange()) {
-      showToast?.('error', 'Error', 'Verifica que las contraseñas sean válidas y diferentes');
+      showToast?.('error', t('security.masterPassword.errorTitle'), t('security.masterPassword.changeInvalid'));
       return;
     }
 
@@ -104,10 +105,10 @@ const MasterKeySubTab = ({
       setCurrentPassword('');
       setNewPassword('');
       setConfirmNewPassword('');
-      showToast?.('success', 'Clave actualizada', 'Clave maestra actualizada correctamente');
+      showToast?.('success', t('security.masterPassword.changedTitle'), t('security.masterPassword.changedDetail'));
     } catch (error) {
       console.error('Error cambiando clave maestra:', error);
-      showToast?.('error', 'Error', error.message || 'Error al cambiar la clave maestra');
+      showToast?.('error', t('security.masterPassword.errorTitle'), error.message || t('security.masterPassword.changeFailed'));
     } finally {
       setIsLoading(false);
     }
@@ -115,12 +116,11 @@ const MasterKeySubTab = ({
 
   const handleRemoveMasterKey = async () => {
     const ok = await appConfirm({
-      message:
-        'Se borrarán permanentemente la clave maestra y todos los datos cifrados locales (conexiones, contraseñas, notas y sesiones). No se pueden recuperar. ¿Continuar?',
-      header: 'Eliminar bóveda',
+      message: t('security.masterPassword.wipeConfirm'),
+      header: t('security.masterPassword.wipeHeader'),
       severity: 'danger',
-      acceptLabel: 'Eliminar todo',
-      rejectLabel: 'Cancelar'
+      acceptLabel: t('security.masterPassword.wipeAccept'),
+      rejectLabel: tCommon('buttons.cancel')
     });
     if (!ok) return;
 
@@ -135,7 +135,7 @@ const MasterKeySubTab = ({
       onMasterKeyWiped?.();
     } catch (error) {
       console.error('Error eliminando clave maestra:', error);
-      showToast?.('error', 'Error', error?.message || 'Error al eliminar la clave maestra');
+      showToast?.('error', t('security.masterPassword.errorTitle'), error?.message || t('security.masterPassword.wipeFailed'));
     }
   };
 
@@ -145,10 +145,10 @@ const MasterKeySubTab = ({
       await secureStorage.setRememberPassword(checked);
       showToast?.(
         checked ? 'success' : 'info',
-        'Preferencia actualizada',
+        t('security.masterPassword.prefUpdated'),
         checked
-          ? 'La clave se recordará de forma segura en este dispositivo'
-          : 'Se pedirá la clave maestra al iniciar la aplicación'
+          ? t('security.masterPassword.rememberOn')
+          : t('security.masterPassword.rememberOff')
       );
     } catch (err) {
       console.error('Error actualizando recordar contraseña:', err);
@@ -157,35 +157,32 @@ const MasterKeySubTab = ({
 
   return (
     <SettingsPage
-      title="Clave maestra"
-      description="Protege tus conexiones, contraseñas y notas locales mediante cifrado AES-256."
+      title={t('security.masterPassword.pageTitle')}
+      description={t('security.masterPassword.pageDescription')}
       showSavedIndicator={false}
       headerRight={
         <Badge variant={hasMasterKey ? 'success' : 'warning'} dot>
-          {hasMasterKey ? 'Configurada' : 'Sin configurar'}
+          {hasMasterKey ? t('security.masterPassword.configured') : t('security.masterPassword.notConfigured')}
         </Badge>
       }
     >
-      <SettingsSection title="Estado del cifrado">
+      <SettingsSection title={t('security.masterPassword.statusTitle')}>
         <SettingRow
           icon={hasMasterKey ? 'ShieldCheck' : 'ShieldAlert'}
-          label={hasMasterKey ? 'Cifrado local activo' : 'Aún no has definido una clave maestra'}
+          label={hasMasterKey ? t('security.masterPassword.statusActive') : t('security.masterPassword.statusMissing')}
           description={
             hasMasterKey
-              ? 'Tus credenciales se cifran automáticamente antes de escribirse en disco o sincronizarse.'
-              : 'Configura una clave maestra abajo para habilitar el cifrado y la sincronización segura.'
+              ? t('security.masterPassword.statusActiveHint')
+              : t('security.masterPassword.statusMissingHint')
           }
         />
 
         {hasMasterKey && (
           <SettingRow
             icon="KeyRound"
-            label={t('security.masterPassword.rememberPassword') || 'Recordar clave en este dispositivo'}
+            label={t('security.masterPassword.rememberPassword')}
             htmlFor="remember-password-settings"
-            description={
-              t('security.masterPassword.rememberPasswordHint') ||
-              'Guarda la clave en el llavero seguro del sistema para no pedirla en cada arranque.'
-            }
+            description={t('security.masterPassword.rememberPasswordHint')}
             onRowClick={() => handleRememberPasswordChange(!rememberPassword)}
             control={
               <Toggle
@@ -200,19 +197,19 @@ const MasterKeySubTab = ({
 
       {!hasMasterKey ? (
         <SettingsSection
-          title={t('security.masterPassword.configureTitle') || 'Configurar clave maestra'}
-          description="Elige una contraseña de al menos 6 caracteres. Si la olvidas no podrás recuperar los datos cifrados."
+          title={t('security.masterPassword.configureTitle')}
+          description={t('security.masterPassword.configureHint')}
         >
           <div className="nt-form-stack">
             <div className="nt-field">
               <label htmlFor="master-password" className="nt-field__label">
-                {t('security.masterPassword.newPassword') || 'Nueva clave maestra'}
+                {t('security.masterPassword.newPassword')}
               </label>
               <Password
                 id="master-password"
                 value={masterPassword}
                 onChange={(e) => setMasterPassword(e.target.value)}
-                placeholder={t('security.masterPassword.placeholders.minChars') || 'Mínimo 6 caracteres'}
+                placeholder={t('security.masterPassword.placeholders.minChars')}
                 feedback={false}
                 toggleMask
                 disabled={isLoading}
@@ -221,13 +218,13 @@ const MasterKeySubTab = ({
 
             <div className="nt-field">
               <label htmlFor="confirm-password" className="nt-field__label">
-                {t('security.masterPassword.confirmPassword') || 'Confirmar clave maestra'}
+                {t('security.masterPassword.confirmPassword')}
               </label>
               <Password
                 id="confirm-password"
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
-                placeholder={t('security.masterPassword.placeholders.repeat') || 'Repetir la clave'}
+                placeholder={t('security.masterPassword.placeholders.repeat')}
                 feedback={false}
                 toggleMask
                 disabled={isLoading}
@@ -245,7 +242,7 @@ const MasterKeySubTab = ({
                 disabled={!validateMasterPassword()}
                 onClick={handleSaveMasterPassword}
               >
-                {t('security.masterPassword.buttons.save') || 'Guardar clave maestra'}
+                {t('security.masterPassword.buttons.save')}
               </Button>
             </div>
           </div>
@@ -253,19 +250,19 @@ const MasterKeySubTab = ({
       ) : (
         <>
           <SettingsSection
-            title={t('security.masterPassword.changeTitle') || 'Cambiar clave maestra'}
-            description="Vuelve a cifrar todos tus datos con una clave diferente."
+            title={t('security.masterPassword.changeTitle')}
+            description={t('security.masterPassword.changeHint')}
           >
             <div className="nt-form-stack">
               <div className="nt-field">
                 <label htmlFor="current-password" className="nt-field__label">
-                  {t('security.masterPassword.currentPassword') || 'Clave actual'}
+                  {t('security.masterPassword.currentPassword')}
                 </label>
                 <Password
                   id="current-password"
                   value={currentPassword}
                   onChange={(e) => setCurrentPassword(e.target.value)}
-                  placeholder={t('security.masterPassword.placeholders.current') || 'Clave maestra actual'}
+                  placeholder={t('security.masterPassword.placeholders.current')}
                   feedback={false}
                   toggleMask
                   disabled={isLoading}
@@ -275,13 +272,13 @@ const MasterKeySubTab = ({
               <div className="nt-settings-grid-2">
                 <div className="nt-field">
                   <label htmlFor="new-password" className="nt-field__label">
-                    {t('security.masterPassword.newPassword') || 'Nueva clave maestra'}
+                    {t('security.masterPassword.newPassword')}
                   </label>
                   <Password
                     id="new-password"
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
-                    placeholder={t('security.masterPassword.placeholders.new') || 'Mínimo 6 caracteres'}
+                    placeholder={t('security.masterPassword.placeholders.new')}
                     feedback={false}
                     toggleMask
                     disabled={isLoading}
@@ -290,13 +287,13 @@ const MasterKeySubTab = ({
 
                 <div className="nt-field">
                   <label htmlFor="confirm-new-password" className="nt-field__label">
-                    {t('security.masterPassword.confirmNewPassword') || 'Confirmar nueva clave'}
+                    {t('security.masterPassword.confirmNewPassword')}
                   </label>
                   <Password
                     id="confirm-new-password"
                     value={confirmNewPassword}
                     onChange={(e) => setConfirmNewPassword(e.target.value)}
-                    placeholder={t('security.masterPassword.placeholders.repeatNew') || 'Repetir la nueva clave'}
+                    placeholder={t('security.masterPassword.placeholders.repeatNew')}
                     feedback={false}
                     toggleMask
                     disabled={isLoading}
@@ -315,17 +312,17 @@ const MasterKeySubTab = ({
                   disabled={!validatePasswordChange()}
                   onClick={handleChangeMasterPassword}
                 >
-                  {t('security.masterPassword.buttons.change') || 'Actualizar clave'}
+                  {t('security.masterPassword.buttons.change')}
                 </Button>
               </div>
             </div>
           </SettingsSection>
 
-          <SettingsSection title="Zona de riesgo">
+          <SettingsSection title={t('security.masterPassword.dangerTitle')}>
             <SettingRow
               icon="Trash2"
-              label="Restablecer bóveda y borrar datos cifrados"
-              description="Elimina de forma irreversible la clave maestra y todas las conexiones, contraseñas y notas locales."
+              label={t('security.masterPassword.resetLabel')}
+              description={t('security.masterPassword.resetDescription')}
               control={
                 <Button
                   variant="danger"
@@ -333,7 +330,7 @@ const MasterKeySubTab = ({
                   disabled={isLoading}
                   onClick={handleRemoveMasterKey}
                 >
-                  Eliminar bóveda
+                  {t('security.masterPassword.resetButton')}
                 </Button>
               }
             />

@@ -1,4 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { useTranslation } from '../../../../i18n/hooks/useTranslation';
+import { translateOr } from '../../../../i18n/translate';
+import i18n from '../../../../i18n';
 
 const RECENT_LIMIT = 10;
 
@@ -24,21 +27,22 @@ function titleOf(recording) {
   const who = identity(recording);
   const named = recording.sessionName || recording.title;
   if (named && named !== who) return named;
-  return who || named || 'Grabación';
+  return who || named || translateOr('home.recordings.fallback', 'Grabación');
 }
 
 function formatRelative(timestamp) {
   const ts = Number(timestamp);
   if (!ts) return '';
   const sec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
-  if (sec < 45) return 'ahora';
+  if (sec < 45) return translateOr('home.recordings.now', 'ahora');
   const min = Math.floor(sec / 60);
-  if (min < 60) return `hace ${min} min`;
+  if (min < 60) return translateOr('home.recordings.minutesAgo', `hace ${min} min`, { count: min });
   const hours = Math.floor(min / 60);
-  if (hours < 24) return `hace ${hours} h`;
+  if (hours < 24) return translateOr('home.recordings.hoursAgo', `hace ${hours} h`, { count: hours });
   const days = Math.floor(hours / 24);
-  if (days < 7) return `hace ${days} d`;
-  return new Date(ts).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
+  if (days < 7) return translateOr('home.recordings.daysAgo', `hace ${days} d`, { count: days });
+  const locale = (i18n.getLocale?.() === 'en') ? 'en-US' : 'es-ES';
+  return new Date(ts).toLocaleDateString(locale, { day: 'numeric', month: 'short' });
 }
 
 function formatDuration(seconds) {
@@ -77,20 +81,21 @@ async function openAllRecordings() {
       window.dispatchEvent(new CustomEvent('create-audit-tab', {
         detail: {
           tabId: `audit_global_${Date.now()}`,
-          title: 'Auditoría global',
+          title: translateOr('home.recordings.auditTitle', 'Auditoría global'),
           recordings: result.recordings
         }
       }));
       return;
     }
-    window.showToast?.('info', 'Sin grabaciones', 'No hay grabaciones disponibles para mostrar');
+    window.showToast?.('info', translateOr('home.recordings.noneTitle', 'Sin grabaciones'), translateOr('home.recordings.noneDetail', 'No hay grabaciones disponibles para mostrar'));
   } catch (err) {
     console.warn('[HomeRecordings] Error abriendo auditoría:', err?.message || err);
-    window.showToast?.('error', 'Grabaciones', 'No se pudo abrir la auditoría');
+    window.showToast?.('error', translateOr('home.recordings.errorTitle', 'Grabaciones'), translateOr('home.recordings.openFailed', 'No se pudo abrir la auditoría'));
   }
 }
 
 export const HomeRecordingsPanel = ({ isActiveTab = false }) => {
+  const { t } = useTranslation('home');
   const [recordings, setRecordings] = useState([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(() => !!isActiveTab);
@@ -129,18 +134,18 @@ export const HomeRecordingsPanel = ({ isActiveTab = false }) => {
   }, [isActiveTab, loadRecordings]);
 
   const countLabel = total > recordings.length
-    ? `${recordings.length} de ${total}`
-    : `${total} ${total === 1 ? 'grabación' : 'grabaciones'}`;
+    ? t('recordings.countOf', { shown: recordings.length, total })
+    : (total === 1 ? t('recordings.countOne', { count: total }) : t('recordings.countMany', { count: total }));
 
   return (
     <div className="home-recordings">
       <div className="home-recordings-toolbar">
-        <span className="home-recordings-count">{loading && total === 0 ? 'Cargando…' : countLabel}</span>
+        <span className="home-recordings-count">{loading && total === 0 ? t('recordings.loading') : countLabel}</span>
         <button
           type="button"
           className="home-recordings-tool"
           onClick={loadRecordings}
-          title="Actualizar"
+          title={t('recordings.refresh')}
           disabled={loading}
         >
           <i className={`pi pi-refresh${loading ? ' pi-spin' : ''}`} />
@@ -149,24 +154,24 @@ export const HomeRecordingsPanel = ({ isActiveTab = false }) => {
           type="button"
           className="home-recordings-tool is-primary"
           onClick={openAllRecordings}
-          title="Abrir auditoría completa"
+          title={t('recordings.openAudit')}
           disabled={!loading && total === 0}
         >
-          Todas
+          {t('recordings.all')}
         </button>
       </div>
 
       {failed && !recordings.length ? (
         <div className="home-widget-empty">
-          No se pudieron cargar las grabaciones.
+          {t('recordings.loadFailed')}
           <div>
-            <button type="button" onClick={loadRecordings}>Reintentar</button>
+            <button type="button" onClick={loadRecordings}>{t('recordings.retry')}</button>
           </div>
         </div>
       ) : !loading && !recordings.length ? (
         <div className="home-widget-empty">
-          Aún no hay grabaciones.
-          <div className="home-recordings-hint">Las sesiones grabadas aparecerán aquí.</div>
+          {t('recordings.empty')}
+          <div className="home-recordings-hint">{t('recordings.emptyHint')}</div>
         </div>
       ) : (
         <div className="home-widget-list-scroll">
@@ -183,7 +188,7 @@ export const HomeRecordingsPanel = ({ isActiveTab = false }) => {
                   type="button"
                   className="home-widget-row-main"
                   onClick={() => playRecording(recording)}
-                  title={`Reproducir ${title}`}
+                  title={t('recordings.playNamed', { title })}
                 >
                   <div className="home-fav-name">{title}</div>
                   <div className="home-widget-meta">{metaOf(recording)}</div>
@@ -192,7 +197,7 @@ export const HomeRecordingsPanel = ({ isActiveTab = false }) => {
                   type="button"
                   className="home-recordings-play"
                   onClick={() => playRecording(recording)}
-                  title="Reproducir"
+                  title={t('recordings.play')}
                 >
                   <i className="pi pi-play" />
                 </button>

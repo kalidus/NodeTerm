@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { STORAGE_KEYS } from '../utils/constants';
+import { useTranslation } from '../i18n/hooks/useTranslation';
 import '../styles/components/terminal-frame.css';
 
 const TerminalFrame = ({
@@ -20,6 +21,7 @@ const TerminalFrame = ({
     onMinimize = () => {},
     onMaximize = () => {}
 }) => {
+    const { t } = useTranslation('home');
     const [frameStyle, setFrameStyle] = useState(() => {
         try {
             return localStorage.getItem(STORAGE_KEYS.TERMINAL_FRAME_STYLE) || 'default';
@@ -71,142 +73,142 @@ const TerminalFrame = ({
                             showControls && frameStyle !== 'minimal' && (
                                 frameStyle === 'macos' ? (
                                     <div className="terminal-frame-controls no-drag" onMouseDown={(e) => e.stopPropagation()} style={isDraggable ? { WebkitAppRegion: 'no-drag' } : {}}>
-                                        <div className="terminal-frame-dot red" onClick={onClose} title="Cerrar" />
-                                        <div className="terminal-frame-dot yellow" onClick={onMinimize} title="Minimizar" />
-                                        <div className="terminal-frame-dot green" onClick={onMaximize} title={isMaximized ? "Restaurar" : "Maximizar"} />
+                                        <div className="terminal-frame-dot red" onClick={onClose} title={t('titleBar.close')} />
+                                        <div className="terminal-frame-dot yellow" onClick={onMinimize} title={t('titleBar.minimize')} />
+                                        <div className="terminal-frame-dot green" onClick={onMaximize} title={isMaximized ? t('titleBar.restore') : t('titleBar.maximize')} />
                                     </div>
                                 ) : frameStyle === 'gnome' ? (
                                     <div className="terminal-frame-controls gnome-controls no-drag" onMouseDown={(e) => e.stopPropagation()} style={{ marginRight: 0, marginLeft: '8px', ...(isDraggable ? { WebkitAppRegion: 'no-drag' } : {}) }}>
-                                        <div className="gnome-dot minimize" onClick={onMinimize} title="Minimizar">
+                                        <div className="gnome-dot minimize" onClick={onMinimize} title={t('titleBar.minimize')}>
                                             <span style={{ fontSize: 10 }}>−</span>
                                         </div>
-                                        <div className="gnome-dot maximize" onClick={onMaximize} title={isMaximized ? "Restaurar" : "Maximizar"}>
+                                        <div className="gnome-dot maximize" onClick={onMaximize} title={isMaximized ? t('titleBar.restore') : t('titleBar.maximize')}>
                                             <span style={{ fontSize: 10 }}>{isMaximized ? "❐" : "□"}</span>
                                         </div>
-                                        <div className="gnome-dot close" onClick={onClose} title="Cerrar">
+                                        <div className="gnome-dot close" onClick={onClose} title={t('titleBar.close')}>
                                             <span style={{ fontSize: 10 }}>×</span>
                                         </div>
                                     </div>
                                 ) : frameStyle === 'kde' ? (
                                     <div className="terminal-frame-controls kde-controls no-drag" onMouseDown={(e) => e.stopPropagation()} style={{ marginRight: 0, marginLeft: '8px', ...(isDraggable ? { WebkitAppRegion: 'no-drag' } : {}) }}>
-                                        <div className="kde-dot minimize" onClick={onMinimize} title="Minimizar">
+                                        <div className="kde-dot minimize" onClick={onMinimize} title={t('titleBar.minimize')}>
                                             <div className="custom-icon icon-min" />
                                         </div>
-                                        <div className="kde-dot maximize" onClick={onMaximize} title={isMaximized ? "Restaurar" : "Maximizar"}>
+                                        <div className="kde-dot maximize" onClick={onMaximize} title={isMaximized ? t('titleBar.restore') : t('titleBar.maximize')}>
                                             <div className={`custom-icon ${isMaximized ? 'icon-restore' : 'icon-max'}`} />
                                         </div>
-                                        <div className="kde-dot close" onClick={onClose} title="Cerrar">
+                                        <div className="kde-dot close" onClick={onClose} title={t('titleBar.close')}>
                                             <div className="custom-icon icon-close" />
                                         </div>
                                     </div>
                                 ) : frameStyle === 'windows' ? (
                                     <div className="terminal-frame-controls windows-controls no-drag" onMouseDown={(e) => e.stopPropagation()} style={{ marginRight: 0, marginLeft: '8px', ...(isDraggable ? { WebkitAppRegion: 'no-drag' } : {}) }}>
-                                        <div className="win-dot minimize" onClick={onMinimize} title="Minimizar">
+                                        <div className="win-dot minimize" onClick={onMinimize} title={t('titleBar.minimize')}>
                                             <div className="custom-icon icon-min" />
                                         </div>
-                                        <div className="win-dot maximize" onClick={onMaximize} title={isMaximized ? "Restaurar" : "Maximizar"}>
+                                        <div className="win-dot maximize" onClick={onMaximize} title={isMaximized ? t('titleBar.restore') : t('titleBar.maximize')}>
                                             <div className={`custom-icon ${isMaximized ? 'icon-restore' : 'icon-max'}`} />
                                         </div>
-                                        <div className="win-dot close" onClick={onClose} title="Cerrar">
+                                        <div className="win-dot close" onClick={onClose} title={t('titleBar.close')}>
                                             <div className="custom-icon icon-close" />
                                         </div>
                                     </div>
                                 ) : frameStyle === 'matcha' ? (
                                     <div className="terminal-frame-controls matcha-controls no-drag" onMouseDown={(e) => e.stopPropagation()} style={{ marginRight: 0, marginLeft: '8px', ...(isDraggable ? { WebkitAppRegion: 'no-drag' } : {}) }}>
-                                        <div className="matcha-dot minimize" onClick={onMinimize} title="Minimizar">
+                                        <div className="matcha-dot minimize" onClick={onMinimize} title={t('titleBar.minimize')}>
                                             <span style={{ fontSize: 11 }}>−</span>
                                         </div>
-                                        <div className="matcha-dot maximize" onClick={onMaximize} title={isMaximized ? "Restaurar" : "Maximizar"}>
+                                        <div className="matcha-dot maximize" onClick={onMaximize} title={isMaximized ? t('titleBar.restore') : t('titleBar.maximize')}>
                                             <span style={{ fontSize: 11 }}>{isMaximized ? "❐" : "□"}</span>
                                         </div>
-                                        <div className="matcha-dot close" onClick={onClose} title="Cerrar">
+                                        <div className="matcha-dot close" onClick={onClose} title={t('titleBar.close')}>
                                             <span style={{ fontSize: 11 }}>✕</span>
                                         </div>
                                     </div>
                                 ) : frameStyle === 'futuristic' ? (
                                     <div className="terminal-frame-controls futuristic-controls no-drag" onMouseDown={(e) => e.stopPropagation()} style={{ marginRight: 0, marginLeft: '8px', ...(isDraggable ? { WebkitAppRegion: 'no-drag' } : {}) }}>
-                                        <div className="cyber-dot minimize" onClick={onMinimize} title="Minimizar">MIN</div>
-                                        <div className="cyber-dot maximize" onClick={onMaximize} title={isMaximized ? "Restaurar" : "Maximizar"}>{isMaximized ? "RST" : "MAX"}</div>
-                                        <div className="cyber-dot close" onClick={onClose} title="Cerrar">EXE</div>
+                                        <div className="cyber-dot minimize" onClick={onMinimize} title={t('titleBar.minimize')}>MIN</div>
+                                        <div className="cyber-dot maximize" onClick={onMaximize} title={isMaximized ? t('titleBar.restore') : t('titleBar.maximize')}>{isMaximized ? "RST" : "MAX"}</div>
+                                        <div className="cyber-dot close" onClick={onClose} title={t('titleBar.close')}>EXE</div>
                                     </div>
                                 ) : frameStyle === 'modern' ? (
                                     <div className="terminal-frame-controls modern-controls no-drag" onMouseDown={(e) => e.stopPropagation()} style={{ marginRight: 0, marginLeft: '8px', ...(isDraggable ? { WebkitAppRegion: 'no-drag' } : {}) }}>
-                                        <div className="glass-dot minimize" onClick={onMinimize} title="Minimizar">
+                                        <div className="glass-dot minimize" onClick={onMinimize} title={t('titleBar.minimize')}>
                                             <span style={{ fontSize: 10 }}>−</span>
                                         </div>
-                                        <div className="glass-dot maximize" onClick={onMaximize} title={isMaximized ? "Restaurar" : "Maximizar"}>
+                                        <div className="glass-dot maximize" onClick={onMaximize} title={isMaximized ? t('titleBar.restore') : t('titleBar.maximize')}>
                                             <span style={{ fontSize: 10 }}>{isMaximized ? "❐" : "□"}</span>
                                         </div>
-                                        <div className="glass-dot close" onClick={onClose} title="Cerrar">
+                                        <div className="glass-dot close" onClick={onClose} title={t('titleBar.close')}>
                                             <span style={{ fontSize: 10 }}>✕</span>
                                         </div>
                                     </div>
                                 ) : frameStyle === 'retro' ? (
                                     <div className="terminal-frame-controls retro-controls no-drag" onMouseDown={(e) => e.stopPropagation()} style={{ marginRight: 0, marginLeft: '8px', ...(isDraggable ? { WebkitAppRegion: 'no-drag' } : {}) }}>
-                                        <div className="retro-switch minimize" onClick={onMinimize} title="Minimizar" />
-                                        <div className="retro-switch maximize" onClick={onMaximize} title={isMaximized ? "Restaurar CRT" : "Maximizar CRT"} />
-                                        <div className="retro-switch on close" onClick={onClose} title="Cerrar" />
+                                        <div className="retro-switch minimize" onClick={onMinimize} title={t('titleBar.minimize')} />
+                                        <div className="retro-switch maximize" onClick={onMaximize} title={isMaximized ? t('titleBar.restore') : t('titleBar.maximize')} />
+                                        <div className="retro-switch on close" onClick={onClose} title={t('titleBar.close')} />
                                     </div>
                                 ) : frameStyle === 'cyberpunk-pro' ? (
                                     <div className="terminal-frame-controls cyberpunk-pro-controls no-drag" onMouseDown={(e) => e.stopPropagation()} style={{ marginRight: 0, marginLeft: '8px', ...(isDraggable ? { WebkitAppRegion: 'no-drag' } : {}) }}>
                                         <span className="cyber-pro-tag">SYS</span>
-                                        <div className="cyber-pro-btn minimize" onClick={onMinimize} title="Minimizar">_</div>
-                                        <div className="cyber-pro-btn maximize" onClick={onMaximize} title={isMaximized ? "Restaurar" : "Maximizar"}>{isMaximized ? "⬡" : "◈"}</div>
-                                        <div className="cyber-pro-btn close" onClick={onClose} title="Cerrar">✕</div>
+                                        <div className="cyber-pro-btn minimize" onClick={onMinimize} title={t('titleBar.minimize')}>_</div>
+                                        <div className="cyber-pro-btn maximize" onClick={onMaximize} title={isMaximized ? t('titleBar.restore') : t('titleBar.maximize')}>{isMaximized ? "⬡" : "◈"}</div>
+                                        <div className="cyber-pro-btn close" onClick={onClose} title={t('titleBar.close')}>✕</div>
                                     </div>
                                 ) : ['hologram', 'holo-amber', 'holo-emerald', 'holo-crimson', 'holo-violet', 'plasma-cyan'].includes(frameStyle) ? (
                                     <div className={`terminal-frame-controls ${frameStyle === 'hologram' ? 'hologram-controls' : `${frameStyle}-controls`} no-drag`} onMouseDown={(e) => e.stopPropagation()} style={{ marginRight: 0, marginLeft: '8px', ...(isDraggable ? { WebkitAppRegion: 'no-drag' } : {}) }}>
-                                        <div className="holo-btn minimize" onClick={onMinimize} title="Minimizar">─</div>
-                                        <div className="holo-btn maximize" onClick={onMaximize} title={isMaximized ? "Restaurar HUD" : "Maximizar HUD"}>{isMaximized ? "◈" : "⬡"}</div>
-                                        <div className="holo-btn close" onClick={onClose} title="Cerrar HUD">✕</div>
+                                        <div className="holo-btn minimize" onClick={onMinimize} title={t('titleBar.minimize')}>─</div>
+                                        <div className="holo-btn maximize" onClick={onMaximize} title={isMaximized ? t('titleBar.restore') : t('titleBar.maximize')}>{isMaximized ? "◈" : "⬡"}</div>
+                                        <div className="holo-btn close" onClick={onClose} title={t('titleBar.close')}>✕</div>
                                     </div>
                                 ) : ['synthwave', 'synthwave-sunset', 'synthwave-ocean', 'synthwave-emerald', 'synthwave-crimson', 'synthwave-arctic', 'synthwave-violet', 'synthwave-toxic', 'synthwave-copper', 'synthwave-sakura', 'synthwave-lemon', 'synthwave-lagoon'].includes(frameStyle) ? (
                                     <div className="terminal-frame-controls synthwave-controls no-drag" onMouseDown={(e) => e.stopPropagation()} style={{ marginRight: 0, marginLeft: '8px', ...(isDraggable ? { WebkitAppRegion: 'no-drag' } : {}) }}>
-                                        <div className="synth-dot min" onClick={onMinimize} title="Minimizar" />
-                                        <div className="synth-dot max" onClick={onMaximize} title={isMaximized ? "Restaurar" : "Maximizar"} />
-                                        <div className="synth-dot close" onClick={onClose} title="Cerrar" />
+                                        <div className="synth-dot min" onClick={onMinimize} title={t('titleBar.minimize')} />
+                                        <div className="synth-dot max" onClick={onMaximize} title={isMaximized ? t('titleBar.restore') : t('titleBar.maximize')} />
+                                        <div className="synth-dot close" onClick={onClose} title={t('titleBar.close')} />
                                     </div>
                                 ) : frameStyle === 'matrix' ? (
                                     <div className="terminal-frame-controls matrix-controls no-drag" onMouseDown={(e) => e.stopPropagation()} style={{ marginRight: 0, marginLeft: '8px', ...(isDraggable ? { WebkitAppRegion: 'no-drag' } : {}) }}>
-                                        <div className="matrix-btn minimize" onClick={onMinimize} title="Minimizar">[01]</div>
-                                        <div className="matrix-btn maximize" onClick={onMaximize} title={isMaximized ? "Restaurar [10]" : "Maximizar [10]"}>{isMaximized ? "[00]" : "[10]"}</div>
-                                        <div className="matrix-btn close" onClick={onClose} title="Cerrar">[11]</div>
+                                        <div className="matrix-btn minimize" onClick={onMinimize} title={t('titleBar.minimize')}>[01]</div>
+                                        <div className="matrix-btn maximize" onClick={onMaximize} title={isMaximized ? t('titleBar.restore') : t('titleBar.maximize')}>{isMaximized ? "[00]" : "[10]"}</div>
+                                        <div className="matrix-btn close" onClick={onClose} title={t('titleBar.close')}>[11]</div>
                                     </div>
                                 ) : frameStyle === 'aurora-glass' ? (
                                     <div className="terminal-frame-controls aurora-controls no-drag" onMouseDown={(e) => e.stopPropagation()} style={{ marginRight: 0, marginLeft: '8px', ...(isDraggable ? { WebkitAppRegion: 'no-drag' } : {}) }}>
-                                        <div className="aurora-pill minimize" onClick={onMinimize} title="Minimizar">
+                                        <div className="aurora-pill minimize" onClick={onMinimize} title={t('titleBar.minimize')}>
                                             <span style={{ fontSize: 10 }}>−</span>
                                         </div>
-                                        <div className="aurora-pill maximize" onClick={onMaximize} title={isMaximized ? "Restaurar" : "Maximizar"}>
+                                        <div className="aurora-pill maximize" onClick={onMaximize} title={isMaximized ? t('titleBar.restore') : t('titleBar.maximize')}>
                                             <span style={{ fontSize: 10 }}>{isMaximized ? "❐" : "□"}</span>
                                         </div>
-                                        <div className="aurora-pill close" onClick={onClose} title="Cerrar">
+                                        <div className="aurora-pill close" onClick={onClose} title={t('titleBar.close')}>
                                             <span style={{ fontSize: 10 }}>✕</span>
                                         </div>
                                     </div>
                                 ) : frameStyle === 'stealth' ? (
                                     <div className="terminal-frame-controls stealth-controls no-drag" onMouseDown={(e) => e.stopPropagation()} style={{ marginRight: 0, marginLeft: '8px', ...(isDraggable ? { WebkitAppRegion: 'no-drag' } : {}) }}>
-                                        <div className="stealth-btn minimize" onClick={onMinimize} title="Minimizar">—</div>
-                                        <div className="stealth-btn maximize" onClick={onMaximize} title={isMaximized ? "Restaurar" : "Maximizar"}>{isMaximized ? "—" : "□"}</div>
-                                        <div className="stealth-btn close" onClick={onClose} title="Cerrar">✕</div>
+                                        <div className="stealth-btn minimize" onClick={onMinimize} title={t('titleBar.minimize')}>—</div>
+                                        <div className="stealth-btn maximize" onClick={onMaximize} title={isMaximized ? t('titleBar.restore') : t('titleBar.maximize')}>{isMaximized ? "—" : "□"}</div>
+                                        <div className="stealth-btn close" onClick={onClose} title={t('titleBar.close')}>✕</div>
                                     </div>
                                 ) : frameStyle === 'frameless' ? (
                                     <div className="terminal-frame-controls no-drag" onMouseDown={(e) => e.stopPropagation()} style={isDraggable ? { WebkitAppRegion: 'no-drag' } : {}}>
-                                        <div className="terminal-frame-dot red" onClick={onClose} title="Cerrar" />
-                                        <div className="terminal-frame-dot yellow" onClick={onMinimize} title="Minimizar" />
-                                        <div className="terminal-frame-dot green" onClick={onMaximize} title={isMaximized ? "Restaurar" : "Maximizar"} />
+                                        <div className="terminal-frame-dot red" onClick={onClose} title={t('titleBar.close')} />
+                                        <div className="terminal-frame-dot yellow" onClick={onMinimize} title={t('titleBar.minimize')} />
+                                        <div className="terminal-frame-dot green" onClick={onMaximize} title={isMaximized ? t('titleBar.restore') : t('titleBar.maximize')} />
                                     </div>
                                 ) : frameStyle === 'minimal' ? (
                                     null
                                 ) : (
                                     <div className="terminal-frame-controls no-drag" onMouseDown={(e) => e.stopPropagation()} style={{ marginRight: 0, marginLeft: '8px', ...(isDraggable ? { WebkitAppRegion: 'no-drag' } : {}) }}>
-                                        <div className="terminal-frame-window-btn minimize" onClick={onMinimize} title="Minimizar">
+                                        <div className="terminal-frame-window-btn minimize" onClick={onMinimize} title={t('titleBar.minimize')}>
                                             <span className="window-icon window-icon-min" />
                                         </div>
-                                        <div className="terminal-frame-window-btn maximize" onClick={onMaximize} title={isMaximized ? "Restaurar" : "Maximizar"}>
+                                        <div className="terminal-frame-window-btn maximize" onClick={onMaximize} title={isMaximized ? t('titleBar.restore') : t('titleBar.maximize')}>
                                             <span className={`window-icon ${isMaximized ? 'window-icon-restore' : 'window-icon-max'}`} />
                                         </div>
-                                        <div className="terminal-frame-window-btn close" onClick={onClose} title="Cerrar">
+                                        <div className="terminal-frame-window-btn close" onClick={onClose} title={t('titleBar.close')}>
                                             <span className="window-icon window-icon-close" />
                                         </div>
                                     </div>

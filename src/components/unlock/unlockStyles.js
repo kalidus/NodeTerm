@@ -3,6 +3,8 @@
  * Preferencia: localStorage `nodeterm_unlock_style` (default: classic).
  */
 
+import { translateOr } from '../../i18n/translate';
+
 export const UNLOCK_STYLE_STORAGE_KEY = 'nodeterm_unlock_style';
 export const DEFAULT_UNLOCK_STYLE = 'classic';
 
@@ -34,7 +36,7 @@ export const UNLOCK_FULLSCREEN_STYLES = new Set([
 ]);
 
 /** Estilos en Apariencia (con preview fotorealista). */
-export const UNLOCK_STYLE_META = [
+const UNLOCK_STYLE_META_DEFS = [
   {
     id: 'classic',
     nameKey: 'unlockScreen.styles.classic.name',
@@ -124,6 +126,36 @@ export const UNLOCK_STYLE_META = [
     accentColor: '#818cf8'
   }
 ];
+
+const UNLOCK_STYLE_I18N_ID = {
+  classic: 'classic',
+  'vault-gate': 'vaultGate',
+  terminal: 'terminal',
+  'premium-card': 'premiumCard',
+  'glass-hud': 'glassHud',
+  synthwave: 'synthwave',
+  aurora: 'aurora',
+  matrix: 'matrix',
+  ember: 'ember',
+  nord: 'nord',
+  midnight: 'midnight'
+};
+
+function localizeUnlockStyleMeta(meta) {
+  if (!meta) return meta;
+  const key = UNLOCK_STYLE_I18N_ID[meta.id] || meta.id;
+  return {
+    ...meta,
+    get name() {
+      return translateOr(`home.unlockStyles.${key}.name`, meta.name);
+    },
+    get desc() {
+      return translateOr(`home.unlockStyles.${key}.desc`, meta.desc);
+    }
+  };
+}
+
+export const UNLOCK_STYLE_META = UNLOCK_STYLE_META_DEFS.map(localizeUnlockStyleMeta);
 
 export function isValidUnlockStyle(style) {
   return UNLOCK_STYLE_IDS.includes(style);

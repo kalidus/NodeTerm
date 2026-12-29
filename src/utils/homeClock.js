@@ -1,5 +1,8 @@
 'use strict';
 
+const esHome = require('../i18n/locales/es/home.json');
+const enHome = require('../i18n/locales/en/home.json');
+
 const CLOCK_CONFIG_KEY = 'nodeterm_home_clock_config';
 const WEATHER_CACHE_KEY = 'nodeterm_home_clock_weather_cache';
 
@@ -111,6 +114,50 @@ const MOON_PHASES = [
 
 const WIND_DIRS = ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'];
 
+function clockLocale() {
+  try {
+    const saved = typeof localStorage !== 'undefined' ? localStorage.getItem('app_locale') : null;
+    if (saved === 'es' || saved === 'en') return saved;
+  } catch (err) {
+    /* ignore */
+  }
+  try {
+    const lang = typeof navigator !== 'undefined' && (navigator.language || navigator.userLanguage);
+    if (lang) return String(lang).toLowerCase().split('-')[0] === 'es' ? 'es' : 'en';
+  } catch (err) {
+    /* ignore */
+  }
+  return 'en';
+}
+
+function clockCatalog() {
+  return clockLocale() === 'es' ? esHome : enHome;
+}
+
+function clockDateLocale() {
+  return clockLocale() === 'es' ? 'es-ES' : 'en-US';
+}
+
+function clockLookup(path, fallback) {
+  try {
+    let value = clockCatalog();
+    for (const part of path) {
+      if (value == null) return fallback;
+      value = value[part];
+    }
+    return typeof value === 'string' && value ? value : fallback;
+  } catch (err) {
+    return fallback;
+  }
+}
+
+function clockInterpolate(template, params) {
+  if (!template || !params) return template;
+  return String(template).replace(/\{(\w+)\}/g, (match, key) => (
+    params[key] !== undefined ? params[key] : match
+  ));
+}
+
 function defaultStorage() {
   if (typeof localStorage === 'undefined') return null;
   return localStorage;
@@ -186,7 +233,11 @@ function saveClockConfig(config, storage) {
 }
 
 function weatherCodeInfo(code, isDay) {
-  const info = WMO_CODES[Number(code)] || { label: 'Sin datos', icon: 'pi pi-cloud' };
+  const raw = WMO_CODES[Number(code)] || { label: 'Sin datos', icon: 'pi pi-cloud' };
+  const label = WMO_CODES[Number(code)]
+    ? clockLookup(['clock', 'wmo', String(Number(code))], raw.label)
+    : clockLookup(['clock', 'noData'], 'Sin datos');
+  const info = { label, icon: raw.icon };
   if ((Number(code) === 0 || Number(code) === 1) && isDay === false) {
     return { label: info.label, icon: 'pi pi-moon' };
   }
@@ -232,21 +283,29 @@ function moonPhase(date) {
   age -= Math.floor(age);
   if (age < 0) age += 1;
   const index = Math.round(age * 8) % 8;
-  return { ...MOON_PHASES[index], age, index };
+  const phase = MOON_PHASES[index];
+  return {
+    ...phase,
+    name: clockLookup(['clock', 'moon', String(index)], phase.name),
+    age,
+    index
+  };
 }
 
 function greetingForHour(hour) {
   const h = Number(hour);
-  if (h >= 5 && h < 12) return 'Buenos dias';
-  if (h >= 12 && h < 20) return 'Buenas tardes';
-  return 'Buenas noches';
+  if (h >= 5 && h < 12) return clockLookup(['clock', 'greetingMorning'], 'Buenos dias');
+  if (h >= 12 && h < 20) return clockLookup(['clock', 'greetingAfternoon'], 'Buenas tardes');
+  return clockLookup(['clock', 'greetingEvening'], 'Buenas noches');
 }
 
 function windDirectionLabel(degrees) {
   const value = Number(degrees);
   if (!Number.isFinite(value)) return '';
-  const index = Math.round(value / 45) % 8;
-  return WIND_DIRS[(index + 8) % 8];
+  const index = (Math.round(value / 45) % 8 + 8) % 8;
+  const dirs = clockCatalog()?.clock?.windDirs;
+  if (Array.isArray(dirs) && dirs[index]) return dirs[index];
+  return WIND_DIRS[index];
 }
 
 function formatUpdatedAgo(iso, now) {
@@ -254,11 +313,11 @@ function formatUpdatedAgo(iso, now) {
   const then = new Date(iso).getTime();
   if (!iso || Number.isNaN(then)) return '';
   const minutes = Math.max(0, Math.floor((current.getTime() - then) / 60000));
-  if (minutes < 1) return 'ahora';
-  if (minutes < 60) return `hace ${minutes} min`;
+  if (minutes < 1) return clockLookup(['clock', 'updatedNow'], 'ahora');
+  if (minutes < 60) return clockInterpolate(clockLookup(['clock', 'updatedMinutes'], 'hace {count} min'), { count: minutes });
   const hours = Math.floor(minutes / 60);
-  if (hours < 48) return `hace ${hours} h`;
-  return `hace ${Math.floor(hours / 24)} d`;
+  if (hours < 48) return clockInterpolate(clockLookup(['clock', 'updatedHours'], 'hace {count} h'), { count: hours });
+  return clockInterpolate(clockLookup(['clock', 'updatedDays'], 'hace {count} d'), { count: Math.floor(hours / 24) });
 }
 
 function formatClockTime(date, options) {
@@ -270,7 +329,7 @@ function formatClockTime(date, options) {
   };
   if (opts.showSeconds) format.second = '2-digit';
   if (opts.timeZone) format.timeZone = opts.timeZone;
-  return new Intl.DateTimeFormat('es-ES', format).format(date);
+  return new Intl.DateTimeFormat(clockDateLocale(), format).format(date);
 }
 
 function formatLongDate(date, timeZone) {
@@ -281,13 +340,13 @@ function formatLongDate(date, timeZone) {
     year: 'numeric'
   };
   if (timeZone) format.timeZone = timeZone;
-  const text = new Intl.DateTimeFormat('es-ES', format).format(date);
+  const text = new Intl.DateTimeFormat(clockDateLocale(), format).format(date);
   if (!text) return '';
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
 function formatWeekday(date) {
-  return new Intl.DateTimeFormat('es-ES', { weekday: 'long' }).format(date);
+  return new Intl.DateTimeFormat(clockDateLocale(), { weekday: 'long' }).format(date);
 }
 
 function formatUtcOffset(date, timeZone) {
@@ -364,7 +423,7 @@ function hourLabel(iso) {
 function weekdayShortFromDate(isoDate) {
   const parts = String(isoDate || '').split('-').map(Number);
   if (parts.length < 3 || parts.some((n) => !Number.isFinite(n))) return '';
-  return new Intl.DateTimeFormat('es-ES', { weekday: 'short' }).format(new Date(parts[0], parts[1] - 1, parts[2]));
+  return new Intl.DateTimeFormat(clockDateLocale(), { weekday: 'short' }).format(new Date(parts[0], parts[1] - 1, parts[2]));
 }
 
 function zoneHourStamp(now, timeZone) {

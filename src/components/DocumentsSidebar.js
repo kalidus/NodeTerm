@@ -16,6 +16,7 @@ import {
 } from '../themes/session-action-icons';
 import { FUTURISTIC_UI_KEYS } from '../themes/ui-themes';
 import { useTranslation } from '../i18n/hooks/useTranslation';
+import { translate } from '../i18n/translate';
 import {
   loadDocumentTreeVisible,
   saveDocumentTree,
@@ -158,7 +159,7 @@ function collectDocumentLabels(nodes, acc = []) {
   return acc;
 }
 
-function getUniqueNoteLabel(tree, base = 'Nueva nota') {
+function getUniqueNoteLabel(tree, base = translate('notes.defaults.newNote')) {
   const labels = collectDocumentLabels(tree);
   if (!labels.includes(base)) return base;
   let i = 2;
@@ -433,6 +434,7 @@ const DocumentsSidebar = ({
   onSessionOpened
 }) => {
   const { t: tCommon } = useTranslation('common');
+  const { t } = useTranslation('notes');
   const iconColorTick = useIconColorTick();
   void iconColorTick;
   const sessionIcons = getTintedSessionActionIcons(sessionActionIconThemes, sessionActionIconTheme || 'modern');
@@ -612,7 +614,7 @@ const DocumentsSidebar = ({
       if (idx < 0) {
         arr.unshift({
           key: 'quick_note',
-          label: 'Notas rápidas',
+          label: t('defaults.quickNotes'),
           type: 'quick-notes-group',
           droppable: false,
           children: []
@@ -625,7 +627,7 @@ const DocumentsSidebar = ({
         if (qn.data?.content && qn.data.content.trim() && qn.data.content.trim() !== '<p></p>') {
           const migratedChild = {
             key: `quick_note_child_${Date.now()}`,
-            label: 'Nota rápida',
+            label: t('defaults.quickNote'),
             type: 'document',
             data: { ...qn.data }
           };
@@ -646,7 +648,7 @@ const DocumentsSidebar = ({
       });
     }
     return migrateQuickNote(tree);
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     // Soft reload on sync/events: never flip isLoading (avoids tree flash after first paint)
@@ -807,7 +809,7 @@ const DocumentsSidebar = ({
 
   // Crea una nueva nota dentro del contenedor de notas rápidas
   const createNewQuickNote = useCallback(() => {
-    const newNote = createDocumentNode('Nueva nota rápida');
+    const newNote = createDocumentNode(t('defaults.newQuickNote'));
     setDocumentNodes(prev => {
       const group = findNodeInTree(prev, 'quick_note');
       if (!group) return prev;
@@ -844,7 +846,7 @@ const DocumentsSidebar = ({
       const trashItem = {
         id: `dtrash_${Date.now()}_${Math.random().toString(36).slice(2)}`,
         key: noteNode.key,
-        label: noteNode.label || 'Sin nombre',
+        label: noteNode.label || t('defaults.unnamed'),
         isFolder: false,
         isQuickNote: true,
         deletedAt: new Date().toISOString(),
@@ -854,18 +856,18 @@ const DocumentsSidebar = ({
       connectionStore.removeFavoritesForTreeNode(noteNode);
       showToast?.({
         severity: 'success',
-        summary: 'Movido a la papelera',
-        detail: `"${noteNode.label}" movido a la papelera`,
+        summary: t('toast.movedToTrash'),
+        detail: t('toast.movedToTrashDetail', { name: noteNode.label }),
         life: 3000
       });
     };
 
     appConfirm({
-      message: `¿Eliminar la nota rápida "${noteNode.label}"?`,
-      header: 'Confirmar eliminación',
+      message: t('toast.deleteQuickNote', { name: noteNode.label }),
+      header: t('toast.confirmDelete'),
       severity: 'danger',
-      acceptLabel: 'Eliminar',
-      rejectLabel: 'Cancelar',
+      acceptLabel: tCommon('buttons.delete'),
+      rejectLabel: tCommon('buttons.cancel'),
       accept: performDelete
     });
   }, [showToast, setTrashedDocuments]);
@@ -886,7 +888,7 @@ const DocumentsSidebar = ({
 
   const commitInlineRename = useCallback(() => {
     if (!inlineRenamingKey) return;
-    const trimmed = inlineRenameValue.trim() || 'Nueva nota';
+    const trimmed = inlineRenameValue.trim() || t('defaults.newNote');
     setDocumentNodes(prev =>
       updateNodeInTree(prev, inlineRenamingKey, { label: trimmed })
     );
@@ -938,8 +940,8 @@ const DocumentsSidebar = ({
     setParentKeyForNew(null);
     showToast?.({
       severity: 'success',
-      summary: 'Carpeta creada',
-      detail: `"${newFolder.label}" creada correctamente`,
+      summary: t('toast.folderCreated'),
+      detail: t('toast.folderCreatedDetail', { name: newFolder.label }),
       life: 3000
     });
   };
@@ -961,8 +963,8 @@ const DocumentsSidebar = ({
     setRenamingNode(null);
     showToast?.({
       severity: 'success',
-      summary: 'Renombrado',
-      detail: `Nombre actualizado a "${newName}"`,
+      summary: t('toast.renamed'),
+      detail: t('toast.renamedDetail', { name: newName }),
       life: 3000
     });
   };
@@ -984,8 +986,8 @@ const DocumentsSidebar = ({
     setIconTargetNode(null);
     showToast?.({
       severity: 'success',
-      summary: 'Icono actualizado',
-      detail: 'Icono de la carpeta actualizado',
+      summary: t('toast.iconUpdated'),
+      detail: t('toast.iconUpdatedDetail'),
       life: 2500
     });
   }, [iconTargetNode, showToast]);
@@ -1016,7 +1018,7 @@ const DocumentsSidebar = ({
       setDocumentNodes(prev => [item.nodeData, ...prev]);
     }
     setTrashedDocuments(prev => prev.filter(i => i.id !== trashId));
-    showToast && showToast({ severity: 'success', summary: 'Restaurado', detail: `"${item.label}" restaurado`, life: 3000 });
+    showToast && showToast({ severity: 'success', summary: t('toast.restored'), detail: t('toast.restoredDetail', { name: item.label }), life: 3000 });
   }, [trashedDocuments, showToast]);
 
   const executeDocTrashConfirm = useCallback(() => {
@@ -1062,11 +1064,11 @@ const DocumentsSidebar = ({
   /** El portapapeles pregunta si se guarda copia: no hay carpeta de origen. */
   const pasteIntoLibrary = useCallback(async (folderKey) => {
     const saveCopy = await appConfirm({
-      header: 'Pegar en la biblioteca',
-      message: '¿Guardar una copia dentro de NodeTerm? Si eliges solo abrir, el contenido se muestra y no se copia.',
+      header: t('toast.pasteToLibrary'),
+      message: t('toast.pasteCopyQuestion'),
       severity: 'info',
-      acceptLabel: 'Guardar copia',
-      rejectLabel: 'Solo abrir'
+      acceptLabel: t('toast.saveCopy'),
+      rejectLabel: t('toast.openOnly')
     });
     await importFromClipboard(folderKey, { saveCopy });
   }, [importFromClipboard]);
@@ -1074,33 +1076,33 @@ const DocumentsSidebar = ({
   /** Cada acción dice si copia o solo lee en el sitio. */
   const buildIngestMenuItems = useCallback((folderKey, folderLabel) => ([
     {
-      label: 'Importar carpeta a NodeTerm…',
+      label: t('menu.importFolder'),
       icon: 'pi pi-folder-open',
       command: () => pickAndImportFolder(folderKey)
     },
     {
-      label: 'Conectar carpeta de Windows…',
+      label: t('menu.connectWindowsFolder'),
       icon: 'pi pi-desktop',
       command: () => linkLocalFolder(folderKey)
     },
     {
-      label: 'Montar carpeta de Nextcloud…',
+      label: t('menu.mountNextcloud'),
       icon: 'pi pi-cloud',
       command: () => setCloudMountTarget({ key: folderKey, label: folderLabel })
     },
     { separator: true },
     {
-      label: 'Enlazar archivos sueltos…',
+      label: t('menu.linkFiles'),
       icon: 'pi pi-link',
       command: () => pickAndAddFiles(folderKey, { saveCopy: false })
     },
     {
-      label: 'Añadir desde URL…',
+      label: t('menu.addFromUrl'),
       icon: 'pi pi-cloud-download',
       command: () => setUrlImportTarget({ key: folderKey, label: folderLabel })
     },
     {
-      label: 'Pegar del portapapeles',
+      label: t('menu.pasteClipboard'),
       icon: 'pi pi-clipboard',
       command: () => pasteIntoLibrary(folderKey)
     }
@@ -1150,8 +1152,8 @@ const DocumentsSidebar = ({
         if (!result?.success) {
           showToast?.({
             severity: 'error',
-            summary: 'No se pudo cambiar el cifrado',
-            detail: result?.error || 'Revisa que el vault esté desbloqueado.',
+            summary: t('toast.encryptionFailed'),
+            detail: result?.error || t('toast.unlockVault'),
             life: 6000
           });
           return;
@@ -1159,8 +1161,8 @@ const DocumentsSidebar = ({
         if (result.failed?.length) {
           showToast?.({
             severity: 'warn',
-            summary: 'Cifrado parcialmente aplicado',
-            detail: `${result.converted} convertidos, ${result.failed.length} con errores.`,
+            summary: t('toast.encryptionPartial'),
+            detail: t('toast.encryptionPartialDetail', { converted: result.converted, failed: result.failed.length }),
             life: 6000
           });
         }
@@ -1172,8 +1174,8 @@ const DocumentsSidebar = ({
     }));
     showToast?.({
       severity: 'success',
-      summary: 'Propiedades guardadas',
-      detail: `"${target.label}": ${vaultMode === 'encrypted' ? 'copias cifradas' : 'copias sin cifrar'}, ${syncMode === 'nextcloud' ? 'se copian a otros equipos' : 'solo en este equipo'}.`,
+      summary: t('toast.propertiesSaved'),
+      detail: t('toast.propertiesSavedDetail', { name: target.label, vault: vaultMode === 'encrypted' ? t('toast.copiesEncrypted') : t('toast.copiesPlain'), sync: syncMode === 'nextcloud' ? t('toast.copiedToOtherDevices') : t('toast.onlyThisDevice') }),
       life: 3500
     });
   }, [folderPropsNode, policyFor, documentNodes, showToast]);
@@ -1185,7 +1187,7 @@ const DocumentsSidebar = ({
     if (!result?.success) {
       showToast?.({
         severity: 'error',
-        summary: 'No se pudo leer la carpeta',
+        summary: t('toast.folderReadFailed'),
         detail: result?.error || node.data.absPath,
         life: 5000
       });
@@ -1237,7 +1239,7 @@ const DocumentsSidebar = ({
       showToast?.({
         severity: 'warn',
         summary: 'Nextcloud',
-        detail: 'Configura la cuenta en Ajustes → Sincronización.',
+        detail: t('toast.nextcloudSetup'),
         life: 5000
       });
       return;
@@ -1252,7 +1254,7 @@ const DocumentsSidebar = ({
     if (!result?.success) {
       showToast?.({
         severity: 'error',
-        summary: 'No se pudo leer Nextcloud',
+        summary: t('toast.nextcloudReadFailed'),
         detail: result?.error || node.data?.remotePath,
         life: 5000
       });
@@ -1372,7 +1374,7 @@ const DocumentsSidebar = ({
     const trashItem = {
       id: `dtrash_${Date.now()}_${Math.random().toString(36).slice(2)}`,
       key: node.key,
-      label: node.label || 'Sin nombre',
+      label: node.label || t('defaults.unnamed'),
       isFolder: !!(node.droppable || node.data?.type === 'document-folder'),
       deletedAt: new Date().toISOString(),
       nodeData: nodeCopy,
@@ -1381,8 +1383,8 @@ const DocumentsSidebar = ({
     connectionStore.removeFavoritesForTreeNode(findNodeInTree(documentNodes, node.key) || node);
     showToast?.({
       severity: 'success',
-      summary: 'Movido a la papelera',
-      detail: `"${node.label}" movido a la papelera`,
+      summary: t('toast.movedToTrash'),
+      detail: t('toast.movedToTrashDetail', { name: node.label }),
       life: 3000
     });
   };
@@ -1407,14 +1409,14 @@ const DocumentsSidebar = ({
       if (!folderFav) return null;
       const isFav = connectionStore.isFavorite(folderFav);
       return {
-        label: isFav ? 'Quitar de favoritos' : 'Añadir a favoritos',
+        label: isFav ? t('menu.removeFavorite') : t('menu.addFavorite'),
         icon: isFav ? 'pi pi-star-fill' : 'pi pi-star',
         command: () => {
           connectionStore.toggleFavorite(folderFav);
           showToast && showToast({
             severity: 'success',
-            summary: isFav ? 'Quitado de favoritos' : 'Añadido a favoritos',
-            detail: `"${target.label}" ${isFav ? 'quitado de' : 'añadido a'} favoritos`,
+            summary: isFav ? t('toast.removedFavorite') : t('toast.addedFavorite'),
+            detail: t(isFav ? 'toast.removedFavoriteDetail' : 'toast.addedFavoriteDetail', { name: target.label }),
             life: 3000
           });
         }
@@ -1423,7 +1425,7 @@ const DocumentsSidebar = ({
 
     if (node.key === 'quick_note') {
       items.push({
-        label: 'Abrir notas rápidas',
+        label: t('menu.openQuickNotes'),
         icon: 'pi pi-bolt',
         command: () => {
           setSelectedNodeKey('quick_note');
@@ -1438,7 +1440,7 @@ const DocumentsSidebar = ({
     if (isCloudFolder(node)) {
       items.push(
         {
-          label: 'Actualizar contenido',
+          label: t('menu.refreshContent'),
           icon: 'pi pi-refresh',
           command: () => loadCloudFolderChildren(node)
         }
@@ -1447,7 +1449,7 @@ const DocumentsSidebar = ({
         items.push(
           { separator: true },
           {
-            label: 'Quitar montaje',
+            label: t('menu.unmount'),
             icon: 'pi pi-times',
             className: 'p-menuitem-danger',
             command: () => handleDelete(node)
@@ -1464,12 +1466,12 @@ const DocumentsSidebar = ({
     if (isLinkedFolder(node)) {
       items.push(
         {
-          label: 'Actualizar contenido',
+          label: t('menu.refreshContent'),
           icon: 'pi pi-refresh',
           command: () => loadLinkedFolderChildren(node)
         },
         {
-          label: 'Abrir en el explorador',
+          label: t('menu.openInExplorer'),
           icon: 'pi pi-folder-open',
           command: () => window.electron?.library?.reveal({ storage: 'linked', absPath: node.data?.absPath })
         }
@@ -1479,7 +1481,7 @@ const DocumentsSidebar = ({
         items.push(
           { separator: true },
           {
-            label: 'Quitar enlace',
+            label: t('menu.unlink'),
             icon: 'pi pi-times',
             className: 'p-menuitem-danger',
             command: () => handleDelete(node)
@@ -1495,13 +1497,13 @@ const DocumentsSidebar = ({
 
     if (isLibraryFile(node)) {
       items.push(
-        { label: 'Abrir', icon: 'pi pi-external-link', command: () => handleOpenDocument(node, 'reuse') },
-        { label: 'Abrir en pestaña nueva', icon: 'pi pi-plus', command: () => handleOpenDocument(node, 'new') },
+        { label: t('menu.open'), icon: 'pi pi-external-link', command: () => handleOpenDocument(node, 'reuse') },
+        { label: t('menu.openNewTab'), icon: 'pi pi-plus', command: () => handleOpenDocument(node, 'new') },
         { separator: true }
       );
       if (node.data?.storage === 'linked' || node.data?.storage === 'webdav') {
         items.push({
-          label: 'Guardar copia en NodeTerm',
+          label: t('menu.saveCopyNodeterm'),
           icon: 'pi pi-save',
           command: () => saveCopyOfNode(node)
         });
@@ -1509,7 +1511,7 @@ const DocumentsSidebar = ({
       if (node.data?.storage !== 'webdav') {
         items.push(
         {
-          label: 'Abrir con aplicación externa',
+          label: t('menu.openExternal'),
           icon: 'pi pi-desktop',
           command: () => window.electron?.library?.openExternal({
             storage: node.data?.storage,
@@ -1518,7 +1520,7 @@ const DocumentsSidebar = ({
           })
         },
         {
-          label: 'Mostrar en el explorador',
+          label: t('menu.showInExplorer'),
           icon: 'pi pi-folder-open',
           command: () => window.electron?.library?.reveal({
             storage: node.data?.storage,
@@ -1527,7 +1529,7 @@ const DocumentsSidebar = ({
           })
         },
         {
-          label: 'Guardar una copia…',
+          label: t('menu.saveCopy'),
           icon: 'pi pi-download',
           command: () => window.electron?.library?.exportFile({
             storage: node.data?.storage,
@@ -1542,7 +1544,7 @@ const DocumentsSidebar = ({
         items.push(
           { separator: true },
           {
-            label: 'Renombrar',
+            label: t('menu.rename'),
             icon: 'pi pi-pencil',
             command: () => {
               setRenamingNode(node);
@@ -1551,7 +1553,7 @@ const DocumentsSidebar = ({
             }
           },
           {
-            label: 'Eliminar',
+            label: t('menu.delete'),
             icon: 'pi pi-trash',
             className: 'p-menuitem-danger',
             command: () => handleDelete(node)
@@ -1566,7 +1568,7 @@ const DocumentsSidebar = ({
     if (isFolder) {
       items.push(
         {
-          label: 'Nueva nota',
+          label: t('menu.newNote'),
           icon: 'pi pi-file-plus',
           command: () => {
             if (notesLayout !== 'notebook') {
@@ -1589,7 +1591,7 @@ const DocumentsSidebar = ({
           }
         },
         {
-          label: 'Nueva subcarpeta',
+          label: t('menu.newSubfolder'),
           icon: 'pi pi-folder-plus',
           command: () => {
             setParentKeyForNew(node.key);
@@ -1599,18 +1601,18 @@ const DocumentsSidebar = ({
         },
         { separator: true },
         {
-          label: 'Añadir o importar…',
+          label: t('menu.addOrImport'),
           icon: 'pi pi-cloud-upload',
           items: buildIngestMenuItems(node.key, node.label)
         },
         {
-          label: 'Pegar del portapapeles',
+          label: t('menu.pasteClipboard'),
           icon: 'pi pi-clipboard',
           command: () => pasteIntoLibrary(node.key)
         },
         { separator: true },
         {
-          label: 'Cambiar icono',
+          label: t('menu.changeIcon'),
           icon: 'pi pi-image',
           command: () => {
             setIconTargetNode(node);
@@ -1618,7 +1620,7 @@ const DocumentsSidebar = ({
           }
         },
         {
-          label: 'Propiedades…',
+          label: t('menu.properties'),
           icon: 'pi pi-sliders-h',
           command: () => setFolderPropsNode(node)
         },
@@ -1636,17 +1638,17 @@ const DocumentsSidebar = ({
       const isFav = connectionStore.isFavorite(noteConnection);
 
       items.push({
-        label: 'Abrir nota',
+        label: t('menu.openNote'),
         icon: 'pi pi-external-link',
         command: () => handleOpenDocument(node, 'reuse')
       });
       items.push({
-        label: 'Abrir en pestaña nueva',
+        label: t('menu.openNewTab'),
         icon: 'pi pi-plus',
         command: () => handleOpenDocument(node, 'new')
       });
       items.push({
-        label: 'Añadir a la home',
+        label: t('menu.addToHome'),
         icon: 'pi pi-home',
         command: () => {
           requestOpenHomeNotePanel({
@@ -1658,14 +1660,14 @@ const DocumentsSidebar = ({
         }
       });
       items.push({
-        label: isFav ? 'Quitar de favoritos' : 'Añadir a favoritos',
+        label: isFav ? t('menu.removeFavorite') : t('menu.addFavorite'),
         icon: isFav ? 'pi pi-star-fill' : 'pi pi-star',
         command: () => {
           connectionStore.toggleFavorite(noteConnection);
           showToast && showToast({
             severity: 'success',
-            summary: isFav ? 'Quitado de favoritos' : 'Añadido a favoritos',
-            detail: `"${node.label}" ${isFav ? 'quitado de' : 'añadido a'} favoritos`,
+            summary: isFav ? t('toast.removedFavorite') : t('toast.addedFavorite'),
+            detail: t(isFav ? 'toast.removedFavoriteDetail' : 'toast.addedFavoriteDetail', { name: node.label }),
             life: 3000
           });
         }
@@ -1675,7 +1677,7 @@ const DocumentsSidebar = ({
 
     items.push(
       {
-        label: 'Renombrar',
+        label: t('menu.rename'),
         icon: 'pi pi-pencil',
         command: () => {
           setRenamingNode(node);
@@ -1684,7 +1686,7 @@ const DocumentsSidebar = ({
         }
       },
       {
-        label: 'Eliminar',
+        label: t('menu.delete'),
         icon: 'pi pi-trash',
         className: 'p-menuitem-danger',
         command: () => handleDelete(node)
@@ -1708,12 +1710,12 @@ const DocumentsSidebar = ({
 
     const items = [
       {
-        label: 'Nueva nota',
+        label: t('menu.newNote'),
         icon: 'pi pi-file-plus',
         command: () => handleCreateNewNote()
       },
       {
-        label: 'Nueva carpeta',
+        label: t('menu.newFolder'),
         icon: 'pi pi-folder-plus',
         command: () => {
           setParentKeyForNew(null);
@@ -1723,12 +1725,12 @@ const DocumentsSidebar = ({
       },
       { separator: true },
       {
-        label: 'Añadir o importar…',
+        label: t('menu.addOrImport'),
         icon: 'pi pi-cloud-upload',
         items: buildIngestMenuItems(targetKey, targetLabel)
       },
       {
-        label: 'Pegar del portapapeles',
+        label: t('menu.pasteClipboard'),
         icon: 'pi pi-clipboard',
         command: () => pasteIntoLibrary(targetKey)
       }
@@ -2105,8 +2107,8 @@ const DocumentsSidebar = ({
           if (result.conflicts?.length) {
             showToast?.({
               severity: 'warn',
-              summary: 'Conflictos en la biblioteca',
-              detail: `${result.conflicts.length} archivo(s) cambiaron en los dos lados. Se conservó la versión remota como copia aparte.`,
+              summary: t('toast.libraryConflicts'),
+              detail: t('toast.libraryConflictsDetail', { count: result.conflicts.length }),
               life: 8000
             });
           }
@@ -2137,9 +2139,9 @@ const DocumentsSidebar = ({
   }, [selectedNodeKey, documentNodes]);
 
   const activePanelTitle = useMemo(() => {
-    if (isQuickNoteSelected) return 'Notas rápidas';
+    if (isQuickNoteSelected) return t('defaults.quickNotes');
     if (isFolderSelected && selectedNodeForDetails) return selectedNodeForDetails.label;
-    return 'Biblioteca';
+    return t('defaults.library');
   }, [isQuickNoteSelected, isFolderSelected, selectedNodeForDetails]);
 
   const activePanelIconClass = useMemo(() => {
@@ -2177,7 +2179,7 @@ const DocumentsSidebar = ({
       const folderKey = selectedNodeForDetails.key;
       let newDoc;
       setDocumentNodes(prev => {
-        const label = getUniqueNoteLabel(prev, 'Nueva nota');
+        const label = getUniqueNoteLabel(prev, t('defaults.newNote'));
         newDoc = createDocumentNode(label);
         return addNodeToTree(prev, folderKey, newDoc);
       });
@@ -2220,7 +2222,7 @@ const DocumentsSidebar = ({
     if (!noteNode) {
       setQuickNotesCtxItems([
         {
-          label: 'Nueva nota',
+          label: t('menu.newNote'),
           icon: 'pi pi-plus',
           command: () => handleCreateNoteInPanel()
         }
@@ -2239,17 +2241,17 @@ const DocumentsSidebar = ({
 
     setQuickNotesCtxItems([
       {
-        label: 'Abrir nota',
+        label: t('menu.openNote'),
         icon: 'pi pi-external-link',
         command: () => handleOpenQuickNote(noteNode, 'reuse')
       },
       {
-        label: 'Abrir en pestaña nueva',
+        label: t('menu.openNewTab'),
         icon: 'pi pi-plus',
         command: () => handleOpenQuickNote(noteNode, 'new')
       },
       {
-        label: 'Añadir a la home',
+        label: t('menu.addToHome'),
         icon: 'pi pi-home',
         command: () => {
           requestOpenHomeNotePanel({
@@ -2261,33 +2263,33 @@ const DocumentsSidebar = ({
         }
       },
       {
-        label: isFav ? 'Quitar de favoritos' : 'Añadir a favoritos',
+        label: isFav ? t('menu.removeFavorite') : t('menu.addFavorite'),
         icon: isFav ? 'pi pi-star-fill' : 'pi pi-star',
         command: () => {
           connectionStore.toggleFavorite(noteConnection);
           showToast && showToast({
             severity: 'success',
-            summary: isFav ? 'Quitado de favoritos' : 'Añadido a favoritos',
-            detail: `"${noteNode.label}" ${isFav ? 'quitado de' : 'añadido a'} favoritos`,
+            summary: isFav ? t('toast.removedFavorite') : t('toast.addedFavorite'),
+            detail: t(isFav ? 'toast.removedFavoriteDetail' : 'toast.addedFavoriteDetail', { name: noteNode.label }),
             life: 3000
           });
         }
       },
       { separator: true },
       {
-        label: 'Renombrar',
+        label: t('menu.rename'),
         icon: 'pi pi-pencil',
         command: () => handleRenameNoteInPanel(noteNode)
       },
       {
-        label: 'Eliminar',
+        label: t('menu.delete'),
         icon: 'pi pi-trash',
         className: 'p-menuitem-danger',
         command: () => handleDeleteNoteInPanel(noteNode)
       },
       { separator: true },
       {
-        label: 'Nueva nota',
+        label: t('menu.newNote'),
         icon: 'pi pi-file',
         command: () => handleCreateNoteInPanel()
       }
@@ -2400,7 +2402,7 @@ const DocumentsSidebar = ({
             <Button
               className="p-button-rounded p-button-text sidebar-action-button glass-button"
               onClick={handleCreateNewNote}
-              tooltip="Nueva nota"
+              tooltip={t('toolbar.newNote')}
               tooltipOptions={{ position: 'bottom' }}
               style={DOC_HEADER_GLASS_BTN}
             >
@@ -2412,7 +2414,7 @@ const DocumentsSidebar = ({
             <Button
               className="p-button-rounded p-button-text sidebar-action-button glass-button"
               onClick={openNewFolderDialog}
-              tooltip={notesLayout === 'notebook' ? 'Nueva libreta' : 'Nueva carpeta'}
+              tooltip={notesLayout === 'notebook' ? t('toolbar.newNotebook') : t('toolbar.newFolder')}
               tooltipOptions={{ position: 'bottom' }}
               style={DOC_HEADER_GLASS_BTN}
             >
@@ -2435,7 +2437,7 @@ const DocumentsSidebar = ({
                 const anchor = event.currentTarget;
                 setLibraryAddAnchor((current) => (current === anchor ? null : anchor));
               }}
-              tooltip="Añadir a la biblioteca"
+              tooltip={t('toolbar.addToLibrary')}
               tooltipOptions={{ position: 'bottom' }}
               style={DOC_HEADER_GLASS_BTN}
             >
@@ -2520,13 +2522,13 @@ const DocumentsSidebar = ({
       >
         {dropTargetKey && (
           <div className="library-drop-hint">
-            Soltar para enlazar, sin copiar
+            {t('toolbar.dropToLink')}
           </div>
         )}
         {ingestBusy && (
           <div className="library-ingest-progress">
             <span>
-              {ingestBusy.label || `Importando ${ingestBusy.done + 1} de ${ingestBusy.total}…`}
+              {ingestBusy.label || t('toolbar.importing', { done: ingestBusy.done + 1, total: ingestBusy.total })}
             </span>
             <div className="library-ingest-progress__bar">
               <div
@@ -2605,7 +2607,7 @@ const DocumentsSidebar = ({
                 <i className="pi pi-bolt" style={{ fontSize: '0.9rem', color: '#ffc107' }} />
               </span>
               <span className="node-label" style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontWeight: 'bold', color: 'var(--ui-primary-color, #64b5f6)' }}>
-                Notas rápidas
+                {t('defaults.quickNotes')}
               </span>
               {/* Indicador del número de notas rápidas */}
               {(() => {
@@ -2627,17 +2629,17 @@ const DocumentsSidebar = ({
                   compact
                   surface="sidebar"
                   icon="Search"
-                  title="Sin resultados"
-                  description={`Ninguna nota coincide con «${String(sidebarFilter).trim()}».`}
+                  title={t('empty.noResults')}
+                  description={t('empty.noMatch', { query: String(sidebarFilter).trim() })}
                 />
               ) : (
                 <EmptyState
                   compact
                   surface="sidebar"
                   icon="FileText"
-                  title="Tu biblioteca está vacía"
-                  description="Crea una nota o enlaza una carpeta local o de Nextcloud."
-                  actionLabel="Nueva nota"
+                  title={t('empty.emptyLibrary')}
+                  description={t('empty.emptyLibraryDetail')}
+                  actionLabel={t('menu.newNote')}
                   actionIcon="Plus"
                   onAction={handleCreateNewNote}
                 />
@@ -2750,25 +2752,25 @@ const DocumentsSidebar = ({
 
       {/* New Folder Dialog */}
       <AppDialog
-        headerTitle={folderDialogKind === 'libreta' ? 'Nueva libreta' : folderDialogKind === 'section' ? 'Nueva sección' : 'Nueva carpeta'}
+        headerTitle={folderDialogKind === 'libreta' ? t('dialog.newNotebook') : folderDialogKind === 'section' ? t('dialog.newSection') : t('dialog.newFolder')}
         headerIcon="pi pi-folder-plus"
         visible={showNewFolderDialog}
         onHide={() => setShowNewFolderDialog(false)}
         size="sm"
-        confirmLabel="Crear"
+        confirmLabel={tCommon('buttons.create')}
         confirmIcon="pi pi-check"
         confirmDisabled={!newItemName.trim()}
         onConfirm={handleCreateFolder}
       >
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           <label htmlFor="notebook-name" style={{ fontWeight: 600, fontSize: '0.875rem' }}>
-            {folderDialogKind === 'libreta' ? 'Nombre de la libreta' : folderDialogKind === 'section' ? 'Nombre de la sección' : 'Nombre de la carpeta'}
+            {folderDialogKind === 'libreta' ? t('dialog.notebookName') : folderDialogKind === 'section' ? t('dialog.sectionName') : t('dialog.folderName')}
           </label>
           <InputText
             id="notebook-name"
             value={newItemName}
             onChange={(e) => setNewItemName(e.target.value)}
-            placeholder={folderDialogKind === 'libreta' ? 'Mi libreta...' : folderDialogKind === 'section' ? 'Mi sección...' : 'Mi carpeta...'}
+            placeholder={folderDialogKind === 'libreta' ? t('dialog.notebookPlaceholder') : folderDialogKind === 'section' ? t('dialog.sectionPlaceholder') : t('dialog.folderPlaceholder')}
             autoFocus
             onKeyDown={(e) => e.key === 'Enter' && handleCreateFolder()}
           />
@@ -2777,18 +2779,18 @@ const DocumentsSidebar = ({
 
       {/* Rename Dialog */}
       <AppDialog
-        headerTitle="Renombrar"
+        headerTitle={t('dialog.rename')}
         headerIcon="pi pi-pencil"
         visible={showRenameDialog}
         onHide={() => setShowRenameDialog(false)}
         size="sm"
-        confirmLabel="Renombrar"
+        confirmLabel={t('dialog.rename')}
         confirmIcon="pi pi-check"
         confirmDisabled={!newItemName.trim()}
         onConfirm={handleRename}
       >
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <label htmlFor="rename-input" style={{ fontWeight: 600, fontSize: '0.875rem' }}>Nuevo nombre</label>
+          <label htmlFor="rename-input" style={{ fontWeight: 600, fontSize: '0.875rem' }}>{t('dialog.newName')}</label>
           <InputText
             id="rename-input"
             value={newItemName}
@@ -2843,7 +2845,7 @@ const DocumentsSidebar = ({
       <button
         id="doc-trash-btn"
         onClick={() => setShowDocTrashModal(true)}
-        title={`Papelera (${trashedDocuments.length})`}
+        title={t('trash.title', { count: trashedDocuments.length })}
         style={{
           position: 'absolute',
           bottom: isDetailsPanelVisible && detailsCollapsed ? '44px' : '12px',
@@ -2886,9 +2888,9 @@ const DocumentsSidebar = ({
             <div className="app-dialog-header">
               <span className="app-dialog-header-icon" aria-hidden="true"><i className="pi pi-trash" /></span>
               <div className="app-dialog-header-text">
-                <span className="app-dialog-header-title">Papelera de la biblioteca</span>
+                <span className="app-dialog-header-title">{t('trash.libraryTitle')}</span>
                 <span className="app-dialog-header-subtitle">
-                  {trashedDocuments.length === 0 ? 'Vacía' : `${trashedDocuments.length} elemento${trashedDocuments.length !== 1 ? 's' : ''} • Se pueden restaurar`}
+                  {trashedDocuments.length === 0 ? t('trash.empty') : t(trashedDocuments.length === 1 ? 'trash.countRestorable' : 'trash.countRestorablePlural', { count: trashedDocuments.length })}
                 </span>
               </div>
             </div>
@@ -2901,18 +2903,18 @@ const DocumentsSidebar = ({
             <div style={{ padding: '12px 16px', background: 'rgba(239,68,68,0.12)', borderBottom: '1px solid rgba(239,68,68,0.25)', display: 'flex', alignItems: 'center', gap: '10px' }}>
               <i className="pi pi-exclamation-triangle" style={{ color: '#f87171', fontSize: '14px', flexShrink: 0 }} />
               <span style={{ flex: 1, fontSize: '12px', color: '#fca5a5', lineHeight: 1.4 }}>
-                {docTrashConfirm.type === 'empty' ? '¿Vaciar toda la papelera? No se puede deshacer.' : `¿Eliminar permanentemente «${docTrashConfirm.label}»?`}
+                {docTrashConfirm.type === 'empty' ? t('trash.emptyConfirm') : t('trash.deleteConfirm', { name: docTrashConfirm.label })}
               </span>
-              <button onClick={executeDocTrashConfirm} style={{ background: '#ef4444', border: 'none', color: '#fff', borderRadius: '7px', padding: '5px 12px', fontSize: '11px', cursor: 'pointer', fontWeight: 700, flexShrink: 0 }}>Confirmar</button>
-              <button onClick={() => setDocTrashConfirm(null)} style={{ background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.1)', color: '#94a3b8', borderRadius: '7px', padding: '5px 10px', fontSize: '11px', cursor: 'pointer', flexShrink: 0 }}>Cancelar</button>
+              <button onClick={executeDocTrashConfirm} style={{ background: '#ef4444', border: 'none', color: '#fff', borderRadius: '7px', padding: '5px 12px', fontSize: '11px', cursor: 'pointer', fontWeight: 700, flexShrink: 0 }}>{tCommon('buttons.confirm')}</button>
+              <button onClick={() => setDocTrashConfirm(null)} style={{ background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.1)', color: '#94a3b8', borderRadius: '7px', padding: '5px 10px', fontSize: '11px', cursor: 'pointer', flexShrink: 0 }}>{tCommon('buttons.cancel')}</button>
             </div>
           )}
           {/* Toolbar */}
           {trashedDocuments.length > 0 && (
             <div style={{ padding: '10px 16px', borderBottom: '1px solid rgba(255,255,255,0.05)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'rgba(0,0,0,0.15)' }}>
-              <span style={{ fontSize: '11px', color: '#475569' }}>Haz clic en «Restaurar» para recuperar</span>
+              <span style={{ fontSize: '11px', color: '#475569' }}>{t('trash.restoreHint')}</span>
               <button onClick={() => setDocTrashConfirm({ type: 'empty' })} style={{ background: 'rgba(239,68,68,0.12)', border: '1px solid rgba(239,68,68,0.25)', color: '#f87171', borderRadius: '7px', padding: '5px 12px', fontSize: '11px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '5px', fontWeight: 600 }}>
-                <i className="pi pi-trash" style={{ fontSize: '10px' }} /> Vaciar todo
+                <i className="pi pi-trash" style={{ fontSize: '10px' }} /> {t('trash.emptyAll')}
               </button>
             </div>
           )}
@@ -2923,8 +2925,8 @@ const DocumentsSidebar = ({
                 <div style={{ width: '64px', height: '64px', borderRadius: '50%', background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px' }}>
                   <i className="pi pi-check" style={{ fontSize: '24px', color: '#4ade80' }} />
                 </div>
-                <div style={{ fontSize: '14px', fontWeight: 600, color: '#94a3b8', marginBottom: '6px' }}>Papelera vacía</div>
-                <div style={{ fontSize: '12px', color: '#475569' }}>Las notas y archivos eliminados aparecerán aquí</div>
+                <div style={{ fontSize: '14px', fontWeight: 600, color: '#94a3b8', marginBottom: '6px' }}>{t('trash.emptyTitle')}</div>
+                <div style={{ fontSize: '12px', color: '#475569' }}>{t('trash.emptyDetail')}</div>
               </div>
             ) : trashedDocuments.map((item, idx) => (
               <div key={item.id} className="dtrash-item" style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '10px 16px', borderBottom: idx < trashedDocuments.length - 1 ? '1px solid rgba(255,255,255,0.04)' : 'none' }}>
@@ -2935,12 +2937,12 @@ const DocumentsSidebar = ({
                   <div style={{ fontSize: '13px', fontWeight: 600, color: '#e2e8f0', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{item.label}</div>
                   <div style={{ fontSize: '10px', color: '#475569', marginTop: '2px', display: 'flex', alignItems: 'center', gap: '4px' }}>
                     <i className="pi pi-clock" style={{ fontSize: '9px' }} />
-                    {new Date(item.deletedAt).toLocaleString('es-ES', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}
+                    {new Date(item.deletedAt).toLocaleString(undefined, { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}
                   </div>
                 </div>
                 <div style={{ display: 'flex', gap: '6px', flexShrink: 0 }}>
                   <button className="dtrash-restore" onClick={() => restoreDocumentFromTrash(item.id)} style={{ background: 'rgba(34,197,94,0.12)', border: '1px solid rgba(34,197,94,0.25)', color: '#4ade80', borderRadius: '7px', padding: '5px 10px', fontSize: '11px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px', fontWeight: 600 }}>
-                    <i className="pi pi-undo" style={{ fontSize: '10px' }} /> Restaurar
+                    <i className="pi pi-undo" style={{ fontSize: '10px' }} /> {t('trash.restore')}
                   </button>
                   <button className="dtrash-del" onClick={() => setDocTrashConfirm({ type: 'single', id: item.id, label: item.label })} style={{ background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.22)', color: '#f87171', borderRadius: '7px', padding: '5px 8px', fontSize: '11px', cursor: 'pointer', display: 'flex', alignItems: 'center' }}>
                     <i className="pi pi-times" style={{ fontSize: '10px' }} />

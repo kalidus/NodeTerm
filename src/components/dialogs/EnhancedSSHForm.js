@@ -71,7 +71,7 @@ export function EnhancedSSHForm({
   const [advancedOptionsTab, setAdvancedOptionsTab] = useState('general');
   const [activeFormTab, setActiveFormTab] = useState('general'); // 'general', 'auth', 'advanced'
   const [editingField, setEditingField] = useState(null);
-  const [statusMessage, setStatusMessage] = useState('Haz clic en cualquier pastilla para editar su valor.');
+  const [statusMessage, setStatusMessage] = useState(t('formHud.clickToEdit'));
   
   const privateKeyInputRef = useRef(null);
   const jumpPrivateKeyInputRef = useRef(null);
@@ -111,17 +111,17 @@ export function EnhancedSSHForm({
   const sidebarTabs = useMemo(() => {
     const tabs = [
       { id: 'general', label: 'General', icon: 'pi pi-info-circle' },
-      { id: 'folders', label: 'Carpetas', icon: 'pi pi-folder' }
+      { id: 'folders', label: t('ssh.sidebar.folders'), icon: 'pi pi-folder' }
     ];
     if (!isWallixUser) {
       tabs.push(
-        { id: 'proxy', label: 'Salto SSH', icon: 'pi pi-share-alt' },
-        { id: 'security', label: 'Seguridad', icon: 'pi pi-shield' }
+        { id: 'proxy', label: t('ssh.sidebar.jump'), icon: 'pi pi-share-alt' },
+        { id: 'security', label: t('ssh.sidebar.security'), icon: 'pi pi-shield' }
       );
     }
-    tabs.push({ id: 'advanced', label: 'Avanzado', icon: 'pi pi-cog' });
+    tabs.push({ id: 'advanced', label: t('ssh.sidebar.advanced'), icon: 'pi pi-cog' });
     return tabs;
-  }, [isWallixUser]);
+  }, [isWallixUser, t]);
 
   useEffect(() => {
     if (!advancedOptionTabs.some((tab) => tab.id === advancedOptionsTab)) {
@@ -206,20 +206,20 @@ export function EnhancedSSHForm({
   const renderHostPort = () => (
     <div className="terminal-host-port-row mb-3">
       <div className="terminal-host-port-host">
-        <label className="terminal-label">Host / Dirección IP</label>
+        <label className="terminal-label">{t('ssh.fields.hostIp')}</label>
         <div className="terminal-input-wrap">
           <i className="pi pi-server terminal-icon-left"></i>
           <InputText 
             value={sshHost} 
             onChange={(e) => setSSHHost(e.target.value)}
-            placeholder="ssh.ejemplo.com"
+            placeholder={t('ssh.placeholders.hostExample')}
             className={`terminal-input ${validationErrors.host ? 'p-invalid' : ''}`}
           />
           <i className="pi pi-ellipsis-h terminal-icon-right opacity-30"></i>
         </div>
       </div>
       <div className="terminal-host-port-port">
-        <label className="terminal-label">Puerto</label>
+        <label className="terminal-label">{t('ssh.fields.port')}</label>
         <div className="terminal-input-wrap terminal-port-input-wrap">
           <InputText
             value={sshPort}
@@ -237,18 +237,18 @@ export function EnhancedSSHForm({
       <div className="flex align-items-center gap-2 mb-3">
         <i className="pi pi-info-circle" style={{ color: 'var(--ui-button-primary, #6366f1)', fontSize: '0.85rem' }}></i>
         <span style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--ui-button-primary, #6366f1)', letterSpacing: '0.05em', textTransform: 'uppercase' }}>
-          Información General
+          {t('formHud.generalInfo')}
         </span>
       </div>
       <div className="terminal-row grid grid-nogutter gap-3 mb-3">
         <div className="col">
-          <label className="terminal-label">Nombre de Conexión</label>
+          <label className="terminal-label">{t('ssh.fields.connectionName')}</label>
           <div className="terminal-input-wrap">
-            <InputText value={sshName} onChange={(e) => setSSHName(e.target.value)} placeholder="Mi Servidor" className="terminal-input" />
+            <InputText value={sshName} onChange={(e) => setSSHName(e.target.value)} placeholder={t('ssh.placeholders.serverExample')} className="terminal-input" />
           </div>
         </div>
         <div className="col">
-          <label className="terminal-label">Descripción</label>
+          <label className="terminal-label">{t('ssh.fields.description')}</label>
           <div className="terminal-input-wrap">
             <InputText value={sshDescription} onChange={(e) => setSSHDescription(e.target.value)} placeholder="..." className="terminal-input" />
           </div>
@@ -262,7 +262,7 @@ export function EnhancedSSHForm({
       <div className="flex align-items-center gap-2 mb-2">
         <i className="pi pi-lock" style={{ color: 'var(--ui-button-primary, #6366f1)', fontSize: '0.85rem' }}></i>
         <span style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--ui-button-primary, #6366f1)', letterSpacing: '0.05em', textTransform: 'uppercase' }}>
-          Autenticación
+          {t('formHud.authentication')}
         </span>
       </div>
       <label className="terminal-label">{t('ssh.auth.method')}</label>
@@ -293,10 +293,10 @@ export function EnhancedSSHForm({
   const renderUserAndAuthInput = () => (
     <>
       <div className="terminal-row mb-3">
-        <label className="terminal-label">Usuario</label>
+        <label className="terminal-label">{t('ssh.fields.user')}</label>
         <div className="terminal-input-wrap">
           <i className="pi pi-user terminal-icon-left"></i>
-          <InputText value={sshUser} onChange={(e) => setSSHUser(e.target.value)} placeholder="admin_usuario" className="terminal-input" />
+          <InputText value={sshUser} onChange={(e) => setSSHUser(e.target.value)} placeholder={t('ssh.placeholders.userExample')} className="terminal-input" />
         </div>
       </div>
 
@@ -376,18 +376,18 @@ export function EnhancedSSHForm({
       <div className="flex align-items-center gap-2 mb-3">
         <i className="pi pi-folder" style={{ color: 'var(--ui-button-primary, #6366f1)', fontSize: '0.85rem' }}></i>
         <span style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--ui-button-primary, #6366f1)', letterSpacing: '0.05em', textTransform: 'uppercase' }}>
-          Carpetas
+          {t('formHud.folders')}
         </span>
       </div>
       {renderFolderSelector()}
       <div className="terminal-row mb-4">
-        <label className="terminal-label">CARPETA REMOTA (INICIAL) <span className="opacity-50">({tCommon('labels.optional')})</span></label>
+        <label className="terminal-label">{t('ssh.fields.remoteFolderInitial')} <span className="opacity-50">({tCommon('labels.optional')})</span></label>
         <div className="terminal-input-wrap">
           <i className="pi pi-folder-open terminal-icon-left"></i>
           <InputText
             value={sshRemoteFolder}
             onChange={(e) => setSSHRemoteFolder && setSSHRemoteFolder(e.target.value)}
-            placeholder={t('ssh.placeholders.remoteFolder') || '/var/www o /home/usuario'}
+            placeholder={t('ssh.placeholders.remoteFolder')}
             className="terminal-input"
           />
         </div>
@@ -515,8 +515,8 @@ export function EnhancedSSHForm({
             <div className="terminal-option-item">
               <div className="flex align-items-center">
                 <i className="pi pi-shield terminal-option-icon"></i>
-                <span className="terminal-option-text">Bastión / Proxy PAM (Wallix, CyberArk)</span>
-                <TerminalOptionHelp text="Optimiza la sesión para pasarelas de salto y bastiones PAM, usando túnel dedicado sin reenvíos innecesarios." />
+                <span className="terminal-option-text">{t('ssh.bastion.label')}</span>
+                <TerminalOptionHelp text={t('ssh.bastion.help')} />
               </div>
               <div className="terminal-dotted-spacer"></div>
               <InputSwitch
@@ -709,17 +709,17 @@ export function EnhancedSSHForm({
           {/* Grupo 1: Conexión y Acceso */}
           <div style={{ marginBottom: '1.5rem' }}>
             <h4 style={{ margin: '0 0 0.75rem 0.25rem', fontSize: '0.8rem', fontWeight: 700, color: 'var(--ui-button-primary)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-              ⚙️ Conexión y Acceso Básicos
+              {t('ssh.hud.accessBasics')}
             </h4>
             <div className="hud-badge-container">
               
               {/* Nombre */}
               <div 
                 className={`hud-badge-pill ${editingField === 'name' ? 'editing' : ''} ${isFieldWarning('name') ? 'warning' : ''}`}
-                onClick={() => { setEditingField('name'); setStatusMessage('Editando nombre de la conexión.'); }}
+                onClick={() => { setEditingField('name'); setStatusMessage(t('ssh.hud.editName')); }}
               >
                 <i className="pi pi-tag hud-badge-icon"></i>
-                <span className="hud-badge-label">Nombre:</span>
+                <span className="hud-badge-label">{t('formHud.nameColon')}</span>
                 {editingField === 'name' ? (
                   <input 
                     type="text" 
@@ -731,17 +731,17 @@ export function EnhancedSSHForm({
                     autoFocus 
                   />
                 ) : (
-                  <span className="hud-badge-value">{sshName || 'Definir nombre...'}</span>
+                  <span className="hud-badge-value">{sshName || t('formHud.defineName')}</span>
                 )}
               </div>
 
               {/* Host */}
               <div 
                 className={`hud-badge-pill ${editingField === 'host' ? 'editing' : ''} ${isFieldWarning('host') ? 'warning' : ''}`}
-                onClick={() => { setEditingField('host'); setStatusMessage('Editando dirección IP o host del servidor.'); }}
+                onClick={() => { setEditingField('host'); setStatusMessage(t('ssh.hud.editHost')); }}
               >
                 <i className="pi pi-server hud-badge-icon"></i>
-                <span className="hud-badge-label">Host:</span>
+                <span className="hud-badge-label">{t('ssh.hud.hostColon')}</span>
                 {editingField === 'host' ? (
                   <input 
                     type="text" 
@@ -753,17 +753,17 @@ export function EnhancedSSHForm({
                     autoFocus 
                   />
                 ) : (
-                  <span className="hud-badge-value">{sshHost || 'Definir host...'}</span>
+                  <span className="hud-badge-value">{sshHost || t('formHud.defineHost')}</span>
                 )}
               </div>
 
               {/* Puerto */}
               <div 
                 className={`hud-badge-pill ${editingField === 'port' ? 'editing' : ''}`}
-                onClick={() => { setEditingField('port'); setStatusMessage('Editando puerto SSH (por defecto 22).'); }}
+                onClick={() => { setEditingField('port'); setStatusMessage(t('ssh.hud.editPort')); }}
               >
                 <i className="pi pi-info-circle hud-badge-icon"></i>
-                <span className="hud-badge-label">Puerto:</span>
+                <span className="hud-badge-label">{t('formHud.portColon')}</span>
                 {editingField === 'port' ? (
                   <input 
                     type="number" 
@@ -783,10 +783,10 @@ export function EnhancedSSHForm({
               {/* Usuario */}
               <div 
                 className={`hud-badge-pill ${editingField === 'user' ? 'editing' : ''} ${isFieldWarning('user') ? 'warning' : ''}`}
-                onClick={() => { setEditingField('user'); setStatusMessage('Editando nombre de usuario SSH.'); }}
+                onClick={() => { setEditingField('user'); setStatusMessage(t('ssh.hud.editUser')); }}
               >
                 <i className="pi pi-user hud-badge-icon"></i>
-                <span className="hud-badge-label">Usuario:</span>
+                <span className="hud-badge-label">{t('formHud.userColon')}</span>
                 {editingField === 'user' ? (
                   <input 
                     type="text" 
@@ -798,7 +798,7 @@ export function EnhancedSSHForm({
                     autoFocus 
                   />
                 ) : (
-                  <span className="hud-badge-value">{sshUser || 'Definir usuario...'}</span>
+                  <span className="hud-badge-value">{sshUser || t('formHud.defineUser')}</span>
                 )}
               </div>
 
@@ -808,22 +808,22 @@ export function EnhancedSSHForm({
                 onClick={() => {
                   const nextMethod = sshAuthMethod === 'password' ? 'key' : 'password';
                   setSSHAuthMethod(nextMethod);
-                  setStatusMessage(`Cambiado método de autenticación a: ${nextMethod === 'password' ? 'Contraseña' : 'Clave privada'}`);
+                  setStatusMessage(t('ssh.hud.authMethodChanged', { method: nextMethod === 'password' ? t('ssh.auth.password') : t('ssh.privateKey') }));
                 }}
               >
                 <i className="pi pi-key hud-badge-icon"></i>
-                <span className="hud-badge-label">Auth:</span>
-                <span className="hud-badge-value">{sshAuthMethod === 'password' ? 'Contraseña' : 'Clave privada'}</span>
+                <span className="hud-badge-label">{t('ssh.hud.authColon')}</span>
+                <span className="hud-badge-value">{sshAuthMethod === 'password' ? t('ssh.auth.password') : t('ssh.privateKey')}</span>
               </div>
 
               {/* Contraseña (si es contraseña) */}
               {sshAuthMethod === 'password' && (
                 <div 
                   className={`hud-badge-pill ${editingField === 'password' ? 'editing' : ''} ${isFieldWarning('password') ? 'warning' : ''}`}
-                  onClick={() => { setEditingField('password'); setStatusMessage('Editando contraseña de acceso.'); }}
+                  onClick={() => { setEditingField('password'); setStatusMessage(t('ssh.hud.editPassword')); }}
                 >
                   <i className="pi pi-lock hud-badge-icon"></i>
-                  <span className="hud-badge-label">Contraseña:</span>
+                  <span className="hud-badge-label">{t('formHud.passwordColon')}</span>
                   {editingField === 'password' ? (
                     <input 
                       type="password" 
@@ -835,7 +835,7 @@ export function EnhancedSSHForm({
                       autoFocus 
                     />
                   ) : (
-                    <span className="hud-badge-value">{sshPassword ? '••••••••' : 'Definir contraseña...'}</span>
+                    <span className="hud-badge-value">{sshPassword ? '••••••••' : t('formHud.definePassword')}</span>
                   )}
                 </div>
               )}
@@ -846,13 +846,13 @@ export function EnhancedSSHForm({
                   className={`hud-badge-pill ${isFieldWarning('privateKey') ? 'warning' : 'active'}`}
                   onClick={() => {
                     privateKeyInputRef.current?.click();
-                    setStatusMessage('Abre el explorador de archivos para cargar tu clave privada.');
+                    setStatusMessage(t('ssh.hud.openKeyBrowser'));
                   }}
                 >
                   <i className="pi pi-file hud-badge-icon"></i>
-                  <span className="hud-badge-label">Clave:</span>
+                  <span className="hud-badge-label">{t('ssh.hud.keyColon')}</span>
                   <span className="hud-badge-value">
-                    {privateKeyFileName || (sshPrivateKey ? 'Clave cargada' : 'Cargar clave...')}
+                    {privateKeyFileName || (sshPrivateKey ? t('ssh.hud.keyLoaded') : t('ssh.hud.loadKey'))}
                   </span>
                   <input
                     ref={privateKeyInputRef}
@@ -867,17 +867,17 @@ export function EnhancedSSHForm({
               {/* Carpeta destino */}
               <div className="hud-badge-pill">
                 <i className="pi pi-folder hud-badge-icon"></i>
-                <span className="hud-badge-label">Carpeta local:</span>
+                <span className="hud-badge-label">{t('ssh.hud.localFolder')}</span>
                 <Dropdown
                   value={sshTargetFolder}
                   options={foldersOptions}
                   onChange={(e) => {
                     setSSHTargetFolder(e.value);
-                    setStatusMessage(`Carpeta local destino cambiada.`);
+                    setStatusMessage(t('ssh.hud.localFolderChanged'));
                   }}
                   optionLabel="label"
                   optionValue="value"
-                  placeholder="Sin carpeta"
+                  placeholder={t('formHud.noFolder')}
                   showClear
                   className="hud-dropdown-inline"
                   panelClassName="terminal-folder-dropdown-panel"
@@ -890,7 +890,7 @@ export function EnhancedSSHForm({
                 onClick={() => { setEditingField('remoteFolder'); setStatusMessage('Editando directorio inicial en el servidor.'); }}
               >
                 <i className="pi pi-folder-open hud-badge-icon"></i>
-                <span className="hud-badge-label">Dir. remoto:</span>
+                <span className="hud-badge-label">{t('ssh.hud.remoteDir')}</span>
                 {editingField === 'remoteFolder' ? (
                   <input 
                     type="text" 
@@ -909,10 +909,10 @@ export function EnhancedSSHForm({
               {/* Descripción */}
               <div 
                 className={`hud-badge-pill ${editingField === 'description' ? 'editing' : ''}`}
-                onClick={() => { setEditingField('description'); setStatusMessage('Editando descripción para esta conexión.'); }}
+                onClick={() => { setEditingField('description'); setStatusMessage(t('ssh.hud.editDescription')); }}
               >
                 <i className="pi pi-align-left hud-badge-icon"></i>
-                <span className="hud-badge-label">Nota:</span>
+                <span className="hud-badge-label">{t('ssh.hud.noteColon')}</span>
                 {editingField === 'description' ? (
                   <input 
                     type="text" 
@@ -924,7 +924,7 @@ export function EnhancedSSHForm({
                     autoFocus 
                   />
                 ) : (
-                  <span className="hud-badge-value">{sshDescription || 'Sin descripción...'}</span>
+                  <span className="hud-badge-value">{sshDescription || t('formHud.noDescription')}</span>
                 )}
               </div>
             </div>
@@ -933,7 +933,7 @@ export function EnhancedSSHForm({
           {/* Grupo 2: Opciones de Sesión (Switches) */}
           <div style={{ marginBottom: '1.5rem' }}>
             <h4 style={{ margin: '0 0 0.75rem 0.25rem', fontSize: '0.8rem', fontWeight: 700, color: 'var(--ui-button-primary)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-              ⚡ Opciones de Sesión (Clic para alternar)
+              {t('formHud.sessionOptions')}
             </h4>
             <div className="hud-badge-container" style={{ minHeight: 'auto' }}>
               
@@ -942,12 +942,12 @@ export function EnhancedSSHForm({
                 className={`hud-badge-pill ${sshAutoCopyPassword ? 'active' : ''}`}
                 onClick={() => {
                   setSSHAutoCopyPassword(!sshAutoCopyPassword);
-                  setStatusMessage(`Auto-copiar contraseña: ${!sshAutoCopyPassword ? 'Activado' : 'Desactivado'}`);
+                  setStatusMessage(t('ssh.hud.autoCopyStatus', { state: !sshAutoCopyPassword ? t('formHud.activated') : t('formHud.deactivated') }));
                 }}
               >
                 <i className="pi pi-save hud-badge-icon"></i>
-                <span className="hud-badge-label">Auto copiar clave:</span>
-                <span className="hud-badge-value">{sshAutoCopyPassword ? 'SÍ' : 'NO'}</span>
+                <span className="hud-badge-label">{t('ssh.hud.autoCopyPassword')}</span>
+                <span className="hud-badge-value">{sshAutoCopyPassword ? t('formHud.yes') : t('formHud.no')}</span>
               </div>
 
               {/* Auto Recording */}
@@ -955,12 +955,12 @@ export function EnhancedSSHForm({
                 className={`hud-badge-pill ${sshAutoRecording ? 'active' : ''}`}
                 onClick={() => {
                   setSSHAutoRecording(!sshAutoRecording);
-                  setStatusMessage(`Grabación automática de sesión: ${!sshAutoRecording ? 'Activada' : 'Desactivada'}`);
+                  setStatusMessage(t('ssh.hud.recordStatus', { state: !sshAutoRecording ? t('formHud.activatedF') : t('formHud.deactivatedF') }));
                 }}
               >
                 <i className="pi pi-video hud-badge-icon"></i>
-                <span className="hud-badge-label">Grabar sesión:</span>
-                <span className="hud-badge-value">{sshAutoRecording ? 'SÍ' : 'NO'}</span>
+                <span className="hud-badge-label">{t('ssh.hud.recordSession')}</span>
+                <span className="hud-badge-value">{sshAutoRecording ? t('formHud.yes') : t('formHud.no')}</span>
               </div>
 
               {/* Agent Forwarding */}
@@ -968,12 +968,12 @@ export function EnhancedSSHForm({
                 className={`hud-badge-pill ${sshAgentForwarding ? 'active' : ''}`}
                 onClick={() => {
                   setSSHAgentForwarding(!sshAgentForwarding);
-                  setStatusMessage(`Reenvío de agente SSH: ${!sshAgentForwarding ? 'Activado' : 'Desactivado'}`);
+                  setStatusMessage(t('ssh.hud.agentStatus', { state: !sshAgentForwarding ? t('formHud.activated') : t('formHud.deactivated') }));
                 }}
               >
                 <i className="pi pi-shield hud-badge-icon"></i>
-                <span className="hud-badge-label">Agente SSH:</span>
-                <span className="hud-badge-value">{sshAgentForwarding ? 'SÍ' : 'NO'}</span>
+                <span className="hud-badge-label">{t('ssh.hud.agentColon')}</span>
+                <span className="hud-badge-value">{sshAgentForwarding ? t('formHud.yes') : t('formHud.no')}</span>
               </div>
 
               {/* X11 Forwarding */}
@@ -981,12 +981,12 @@ export function EnhancedSSHForm({
                 className={`hud-badge-pill ${sshX11Forwarding ? 'active' : ''}`}
                 onClick={() => {
                   setSSHX11Forwarding(!sshX11Forwarding);
-                  setStatusMessage(`Reenvío de servidor gráfico X11: ${!sshX11Forwarding ? 'Activado' : 'Desactivado'}`);
+                  setStatusMessage(t('ssh.hud.x11Status', { state: !sshX11Forwarding ? t('formHud.activated') : t('formHud.deactivated') }));
                 }}
               >
                 <i className="pi pi-desktop hud-badge-icon"></i>
-                <span className="hud-badge-label">Gráficos X11:</span>
-                <span className="hud-badge-value">{sshX11Forwarding ? 'SÍ' : 'NO'}</span>
+                <span className="hud-badge-label">{t('ssh.hud.x11Graphics')}</span>
+                <span className="hud-badge-value">{sshX11Forwarding ? t('formHud.yes') : t('formHud.no')}</span>
               </div>
 
               {/* Modo compatibilidad legacy */}
@@ -994,12 +994,12 @@ export function EnhancedSSHForm({
                 className={`hud-badge-pill ${sshLegacyCompatibility ? 'active' : ''}`}
                 onClick={() => {
                   setSSHLegacyCompatibility(!sshLegacyCompatibility);
-                  setStatusMessage(`Modo compatibilidad legacy: ${!sshLegacyCompatibility ? 'Activado (algoritmos clásicos)' : 'Desactivado (PQC automático)'}`);
+                  setStatusMessage(t('ssh.hud.legacyStatus', { state: !sshLegacyCompatibility ? t('ssh.hud.legacyOn') : t('ssh.hud.legacyOff') }));
                 }}
               >
                 <i className="pi pi-history hud-badge-icon"></i>
                 <span className="hud-badge-label">{t('ssh.auth.legacyCompatibility')}:</span>
-                <span className="hud-badge-value">{sshLegacyCompatibility ? 'SÍ' : 'NO'}</span>
+                <span className="hud-badge-value">{sshLegacyCompatibility ? t('formHud.yes') : t('formHud.no')}</span>
               </div>
             </div>
           </div>
@@ -1009,17 +1009,17 @@ export function EnhancedSSHForm({
             <div style={{ marginBottom: '1.5rem' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', margin: '0 0 0.75rem 0.25rem' }}>
                 <h4 style={{ margin: 0, fontSize: '0.8rem', fontWeight: 700, color: 'var(--ui-button-primary)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                  🚀 Túnel y Salto (Proxy Jump)
+                  {t('ssh.hud.jumpTitle')}
                 </h4>
                 <div 
                   className={`hud-badge-pill ${sshProxyJumpEnabled ? 'active' : ''}`}
                   style={{ padding: '0.2rem 0.6rem', fontSize: '0.7rem' }}
                   onClick={() => {
                     setSSHProxyJumpEnabled(!sshProxyJumpEnabled);
-                    setStatusMessage(`Bastión de Salto SSH: ${!sshProxyJumpEnabled ? 'Habilitado' : 'Deshabilitado'}`);
+                    setStatusMessage(t('ssh.hud.jumpStatus', { state: !sshProxyJumpEnabled ? t('formHud.activated') : t('formHud.deactivated') }));
                   }}
                 >
-                  <span className="hud-badge-value">{sshProxyJumpEnabled ? 'HABILITADO' : 'DESHABILITADO'}</span>
+                  <span className="hud-badge-value">{sshProxyJumpEnabled ? t('formHud.enabled') : t('formHud.disabled')}</span>
                 </div>
               </div>
 
@@ -1031,7 +1031,7 @@ export function EnhancedSSHForm({
                     onClick={() => { setEditingField('jumpHost'); setStatusMessage('Editando host del servidor de salto.'); }}
                   >
                     <i className="pi pi-server hud-badge-icon"></i>
-                    <span className="hud-badge-label">Host salto:</span>
+                    <span className="hud-badge-label">{t('ssh.hud.jumpHostColon')}</span>
                     {editingField === 'jumpHost' ? (
                       <input 
                         type="text" 
@@ -1043,17 +1043,17 @@ export function EnhancedSSHForm({
                         autoFocus 
                       />
                     ) : (
-                      <span className="hud-badge-value">{sshJumpHost || 'Definir host...'}</span>
+                      <span className="hud-badge-value">{sshJumpHost || t('formHud.defineHost')}</span>
                     )}
                   </div>
 
                   {/* Puerto Salto */}
                   <div 
                     className={`hud-badge-pill ${editingField === 'jumpPort' ? 'editing' : ''}`}
-                    onClick={() => { setEditingField('jumpPort'); setStatusMessage('Editando puerto de salto (por defecto 22).'); }}
+                    onClick={() => { setEditingField('jumpPort'); setStatusMessage(t('ssh.hud.editJumpPort')); }}
                   >
                     <i className="pi pi-info-circle hud-badge-icon"></i>
-                    <span className="hud-badge-label">Puerto salto:</span>
+                    <span className="hud-badge-label">{t('ssh.hud.jumpPort')}</span>
                     {editingField === 'jumpPort' ? (
                       <input 
                         type="number" 
@@ -1073,10 +1073,10 @@ export function EnhancedSSHForm({
                   {/* Usuario Salto */}
                   <div 
                     className={`hud-badge-pill ${editingField === 'jumpUser' ? 'editing' : ''}`}
-                    onClick={() => { setEditingField('jumpUser'); setStatusMessage('Editando usuario de salto.'); }}
+                    onClick={() => { setEditingField('jumpUser'); setStatusMessage(t('ssh.hud.editJumpUser')); }}
                   >
                     <i className="pi pi-user hud-badge-icon"></i>
-                    <span className="hud-badge-label">Usuario salto:</span>
+                    <span className="hud-badge-label">{t('ssh.hud.jumpUser')}</span>
                     {editingField === 'jumpUser' ? (
                       <input 
                         type="text" 
@@ -1088,7 +1088,7 @@ export function EnhancedSSHForm({
                         autoFocus 
                       />
                     ) : (
-                      <span className="hud-badge-value">{sshJumpUser || 'Definir usuario...'}</span>
+                      <span className="hud-badge-value">{sshJumpUser || t('formHud.defineUser')}</span>
                     )}
                   </div>
 
@@ -1098,22 +1098,22 @@ export function EnhancedSSHForm({
                     onClick={() => {
                       const nextMethod = sshJumpAuthMethod === 'password' ? 'key' : 'password';
                       setSSHJumpAuthMethod(nextMethod);
-                      setStatusMessage(`Cambiado método de autenticación de salto a: ${nextMethod === 'password' ? 'Contraseña' : 'Clave privada'}`);
+                      setStatusMessage(t('ssh.hud.jumpAuthChanged', { method: nextMethod === 'password' ? t('ssh.auth.password') : t('ssh.privateKey') }));
                     }}
                   >
                     <i className="pi pi-key hud-badge-icon"></i>
-                    <span className="hud-badge-label">Auth salto:</span>
-                    <span className="hud-badge-value">{sshJumpAuthMethod === 'password' ? 'Contraseña' : 'Clave privada'}</span>
+                    <span className="hud-badge-label">{t('ssh.hud.jumpAuthColon')}</span>
+                    <span className="hud-badge-value">{sshJumpAuthMethod === 'password' ? t('ssh.auth.password') : t('ssh.privateKey')}</span>
                   </div>
 
                   {/* Contraseña Salto */}
                   {sshJumpAuthMethod === 'password' && (
                     <div 
                       className={`hud-badge-pill ${editingField === 'jumpPassword' ? 'editing' : ''}`}
-                      onClick={() => { setEditingField('jumpPassword'); setStatusMessage('Editando contraseña de salto.'); }}
+                      onClick={() => { setEditingField('jumpPassword'); setStatusMessage(t('ssh.hud.editJumpPassword')); }}
                     >
                       <i className="pi pi-lock hud-badge-icon"></i>
-                      <span className="hud-badge-label">Contraseña salto:</span>
+                      <span className="hud-badge-label">{t('ssh.hud.jumpPassword')}</span>
                       {editingField === 'jumpPassword' ? (
                         <input 
                           type="password" 
@@ -1125,7 +1125,7 @@ export function EnhancedSSHForm({
                           autoFocus 
                         />
                       ) : (
-                        <span className="hud-badge-value">{sshJumpPassword ? '••••••••' : 'Definir contraseña...'}</span>
+                        <span className="hud-badge-value">{sshJumpPassword ? '••••••••' : t('formHud.definePassword')}</span>
                       )}
                     </div>
                   )}
@@ -1140,9 +1140,9 @@ export function EnhancedSSHForm({
                       }}
                     >
                       <i className="pi pi-file hud-badge-icon"></i>
-                      <span className="hud-badge-label">Clave salto:</span>
+                      <span className="hud-badge-label">{t('ssh.hud.jumpKey')}</span>
                       <span className="hud-badge-value">
-                        {jumpPrivateKeyFileName || (sshJumpPrivateKey ? 'Clave cargada' : 'Cargar clave...')}
+                        {jumpPrivateKeyFileName || (sshJumpPrivateKey ? t('ssh.hud.keyLoaded') : t('ssh.hud.loadKey'))}
                       </span>
                       <input
                         ref={jumpPrivateKeyInputRef}
@@ -1162,19 +1162,19 @@ export function EnhancedSSHForm({
           {!isWallixUser && (
             <div style={{ marginBottom: '1.5rem' }}>
               <h4 style={{ margin: '0 0 0.75rem 0.25rem', fontSize: '0.8rem', fontWeight: 700, color: 'var(--ui-button-primary)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                🛡️ Políticas de Seguridad
+                {t('ssh.hud.securityPolicies')}
               </h4>
               <div className="hud-badge-container" style={{ minHeight: 'auto' }}>
                 {/* Host Key Policy */}
                 <div className="hud-badge-pill">
                   <i className="pi pi-shield hud-badge-icon"></i>
-                  <span className="hud-badge-label">Host Key:</span>
+                  <span className="hud-badge-label">{t('ssh.hud.hostKeyColon')}</span>
                   <Dropdown
                     value={sshHostKeyPolicy}
                     options={hostKeyPolicyOptions}
                     onChange={(e) => {
                       setSSHHostKeyPolicy(e.value);
-                      setStatusMessage(`Política Host Key cambiada.`);
+                      setStatusMessage(t('ssh.hud.hostKeyChanged'));
                     }}
                     optionLabel="label"
                     optionValue="value"
@@ -1198,7 +1198,7 @@ export function EnhancedSSHForm({
         {!hideFooter && (
           <div className="terminal-footer" style={{ marginTop: '0.5rem' }}>
             <button type="button" className="terminal-btn-outline" onClick={() => {}}>
-              <i className="pi pi-sync mr-2"></i> PROBAR CONEXIÓN
+              <i className="pi pi-sync mr-2"></i> {t('formHud.testConnection')}
             </button>
             <div className="flex gap-2">
               <button
@@ -1208,9 +1208,9 @@ export function EnhancedSSHForm({
                 disabled={!isFormValid() || sshLoading}
               >
                 <i className={sshLoading ? 'pi pi-spin pi-spinner mr-2' : isEditMode ? 'pi pi-save mr-2' : 'pi pi-angle-right mr-2'}></i>
-                {sshLoading ? '_ CARGANDO...' : isEditMode ? tCommon('buttons.save').toUpperCase() : '_ CONECTAR'}
+                {sshLoading ? t('formHud.loadingUpper') : isEditMode ? tCommon('buttons.save').toUpperCase() : t('formHud.connectUpper')}
               </button>
-              <button type="button" className="terminal-btn-text app-dialog-btn-cancel" onClick={onHide}>CANCELAR</button>
+              <button type="button" className="terminal-btn-text app-dialog-btn-cancel" onClick={onHide}>{t('formHud.cancelUpper')}</button>
             </div>
           </div>
         )}
@@ -1251,7 +1251,7 @@ export function EnhancedSSHForm({
                 <div className="flex align-items-center gap-2 mb-3">
                   <i className="pi pi-share-alt" style={{ color: 'var(--ui-button-primary, #6366f1)', fontSize: '0.85rem' }}></i>
                   <span style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--ui-button-primary, #6366f1)', letterSpacing: '0.05em', textTransform: 'uppercase' }}>
-                    Configuración de Salto SSH (Proxy Jump)
+                    {t('ssh.hud.jumpConfig')}
                   </span>
                 </div>
                 <p className="terminal-proxyjump-intro" style={{ marginBottom: '1.25rem', fontSize: '0.8rem', display: 'flex', alignItems: 'center', gap: '0.5rem', opacity: 0.7 }}>
@@ -1260,7 +1260,7 @@ export function EnhancedSSHForm({
                 </p>
                 <div className="terminal-host-port-row mb-3">
                   <div className="terminal-host-port-host">
-                    <label className="terminal-label">HOST / IP DE SALTO</label>
+                    <label className="terminal-label">{t('ssh.hud.jumpHostIp')}</label>
                     <div className="terminal-input-wrap">
                       <InputText
                         value={sshJumpHost}
@@ -1271,7 +1271,7 @@ export function EnhancedSSHForm({
                     </div>
                   </div>
                   <div className="terminal-host-port-port">
-                    <label className="terminal-label">PUERTO</label>
+                    <label className="terminal-label">{t('ssh.fields.port').toUpperCase()}</label>
                     <div className="terminal-input-wrap terminal-port-input-wrap">
                       <InputText
                         value={sshJumpPort}
@@ -1284,7 +1284,7 @@ export function EnhancedSSHForm({
                 </div>
                 
                 <div className="terminal-row mb-3">
-                  <label className="terminal-label">USUARIO DE SALTO</label>
+                  <label className="terminal-label">{t('ssh.hud.jumpUserLabel')}</label>
                   <div className="terminal-input-wrap">
                     <i className="pi pi-user terminal-icon-left"></i>
                     <InputText
@@ -1297,7 +1297,7 @@ export function EnhancedSSHForm({
                 </div>
 
                 <div className="terminal-row mb-3">
-                  <label className="terminal-label">MÉTODO DE AUTENTICACIÓN</label>
+                  <label className="terminal-label">{t('ssh.hud.jumpAuthMethod')}</label>
                   <div className="terminal-auth-selector">
                     <div
                       className={`terminal-auth-chip ${sshJumpAuthMethod === 'password' ? 'active' : ''}`}
@@ -1307,7 +1307,7 @@ export function EnhancedSSHForm({
                         setJumpPrivateKeyFileName('');
                       }}
                     >
-                      <i className="pi pi-lock"></i> Contraseña
+                      <i className="pi pi-lock"></i> {t('ssh.auth.password')}
                     </div>
                     <div
                       className={`terminal-auth-chip ${sshJumpAuthMethod === 'key' ? 'active' : ''}`}
@@ -1316,21 +1316,21 @@ export function EnhancedSSHForm({
                         setSSHJumpPassword('');
                       }}
                     >
-                      <i className="pi pi-key"></i> Clave privada
+                      <i className="pi pi-key"></i> {t('ssh.privateKey')}
                     </div>
                   </div>
                 </div>
 
                 {sshJumpAuthMethod === 'password' ? (
                   <div className="terminal-row mb-0">
-                    <label className="terminal-label">CONTRASEÑA DE SALTO</label>
+                    <label className="terminal-label">{t('ssh.hud.jumpPasswordLabel')}</label>
                     <div className="terminal-input-wrap">
                       <i className="pi pi-lock terminal-icon-left"></i>
                       <InputText
                         type={showJumpPassword ? 'text' : 'password'}
                         value={sshJumpPassword}
                         onChange={(e) => setSSHJumpPassword(e.target.value)}
-                        placeholder="Contraseña"
+                        placeholder={t('ssh.placeholders.password')}
                         className="terminal-input"
                       />
                       <i
@@ -1341,11 +1341,11 @@ export function EnhancedSSHForm({
                   </div>
                 ) : (
                   <div className="terminal-row mb-0">
-                    <label className="terminal-label">CLAVE PRIVADA DE SALTO</label>
+                    <label className="terminal-label">{t('ssh.hud.jumpPrivateKeyLabel')}</label>
                     <div className="terminal-input-wrap terminal-key-file-wrap">
                       <i className="pi pi-file terminal-icon-left"></i>
                       <span className="terminal-key-file-name opacity-60 truncate">
-                        {jumpPrivateKeyFileName || (sshJumpPrivateKey ? 'Clave cargada' : 'Selecciona archivo de clave')}
+                        {jumpPrivateKeyFileName || (sshJumpPrivateKey ? t('ssh.hud.keyLoaded') : t('ssh.hud.selectKeyFile'))}
                       </span>
                       <input
                         ref={jumpPrivateKeyInputRef}
@@ -1359,7 +1359,7 @@ export function EnhancedSSHForm({
                         className="terminal-key-file-btn"
                         onClick={() => jumpPrivateKeyInputRef.current?.click()}
                       >
-                        Examinar
+                        {t('ssh.auth.browseKeyFile')}
                       </button>
                     </div>
                   </div>
@@ -1371,7 +1371,7 @@ export function EnhancedSSHForm({
                 <div className="flex align-items-center gap-2 mb-3">
                   <i className="pi pi-shield" style={{ color: 'var(--ui-button-primary, #6366f1)', fontSize: '0.85rem' }}></i>
                   <span style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--ui-button-primary, #6366f1)', letterSpacing: '0.05em', textTransform: 'uppercase' }}>
-                    Políticas de Seguridad de Host
+                    {t('ssh.hud.hostSecurity')}
                   </span>
                 </div>
                 <div className="terminal-row">
@@ -1495,8 +1495,8 @@ export function EnhancedSSHForm({
                   <div className="terminal-option-item" style={{ padding: '0.5rem 0' }}>
                     <div className="flex align-items-center">
                       <i className="pi pi-shield terminal-option-icon"></i>
-                      <span className="terminal-option-text">Bastión / Proxy PAM (Wallix, CyberArk)</span>
-                      <TerminalOptionHelp text="Optimiza la sesión para pasarelas de salto y bastiones PAM, usando túnel dedicado sin reenvíos innecesarios." />
+                      <span className="terminal-option-text">{t('ssh.bastion.label')}</span>
+                      <TerminalOptionHelp text={t('ssh.bastion.help')} />
                     </div>
                     <div className="terminal-dotted-spacer"></div>
                     <InputSwitch
@@ -1532,7 +1532,7 @@ export function EnhancedSSHForm({
         {!hideFooter && (
           <div className="terminal-footer">
             <button type="button" className="terminal-btn-outline" onClick={() => {}}>
-              <i className="pi pi-sync mr-2"></i> PROBAR CONEXIÓN
+              <i className="pi pi-sync mr-2"></i> {t('formHud.testConnection')}
             </button>
             <div className="flex gap-2">
               <button
@@ -1542,9 +1542,9 @@ export function EnhancedSSHForm({
                 disabled={!isFormValid() || sshLoading}
               >
                 <i className={sshLoading ? 'pi pi-spin pi-spinner mr-2' : isEditMode ? 'pi pi-save mr-2' : 'pi pi-angle-right mr-2'}></i>
-                {sshLoading ? '_ CARGANDO...' : isEditMode ? tCommon('buttons.save').toUpperCase() : '_ CONECTAR'}
+                {sshLoading ? t('formHud.loadingUpper') : isEditMode ? tCommon('buttons.save').toUpperCase() : t('formHud.connectUpper')}
               </button>
-              <button type="button" className="terminal-btn-text app-dialog-btn-cancel" onClick={onHide}>CANCELAR</button>
+              <button type="button" className="terminal-btn-text app-dialog-btn-cancel" onClick={onHide}>{t('formHud.cancelUpper')}</button>
             </div>
           </div>
         )}
@@ -1652,7 +1652,7 @@ export function EnhancedSSHForm({
       {!hideFooter && (
         <div className="terminal-footer">
           <button className="terminal-btn-outline" onClick={() => {}}>
-            <i className="pi pi-sync mr-2"></i> PROBAR CONEXIÓN
+            <i className="pi pi-sync mr-2"></i> {t('formHud.testConnection')}
           </button>
           <div className="flex gap-2">
             <button
@@ -1661,9 +1661,9 @@ export function EnhancedSSHForm({
               disabled={!isFormValid() || sshLoading}
             >
               <i className={sshLoading ? 'pi pi-spin pi-spinner mr-2' : isEditMode ? 'pi pi-save mr-2' : 'pi pi-angle-right mr-2'}></i>
-              {sshLoading ? '_ CARGANDO...' : isEditMode ? tCommon('buttons.save').toUpperCase() : '_ CONECTAR'}
+              {sshLoading ? t('formHud.loadingUpper') : isEditMode ? tCommon('buttons.save').toUpperCase() : t('formHud.connectUpper')}
             </button>
-            <button className="terminal-btn-text app-dialog-btn-cancel" onClick={onHide}>CANCELAR</button>
+            <button className="terminal-btn-text app-dialog-btn-cancel" onClick={onHide}>{t('formHud.cancelUpper')}</button>
           </div>
         </div>
       )}

@@ -1,6 +1,7 @@
 import React from 'react';
 import FilterBadge from '../../../FilterBadge';
 import { CyberConnectionList, usePanelBreakpoints } from './CyberConnectionList';
+import { useTranslation } from '../../../../i18n/hooks/useTranslation';
 
 export const HomeRecentsPanel = ({
 	activeRecentFilters = { protocols: [], groups: [], states: [] },
@@ -17,6 +18,7 @@ export const HomeRecentsPanel = ({
 	onOpenFilter,
 	filterOpen = false
 }) => {
+	const { t } = useTranslation('home');
 	const activeCount = getActiveFilterCount ? getActiveFilterCount(activeRecentFilters) : 0;
 	const { ref, className: breakpointClass } = usePanelBreakpoints();
 	const count = filteredRecentsForDisplay.length;
@@ -66,8 +68,8 @@ export const HomeRecentsPanel = ({
 			<CyberConnectionList
 				connections={filteredRecentsForDisplay}
 				accent="#2196F3"
-				title={`RECENT SESSIONS // ${count.toString().padStart(2, '0')}`}
-				subtitle="HISTORIAL RECIENTE"
+				title={t('search.recentSessionsTitle', { count: count.toString().padStart(2, '0') })}
+				subtitle={t('search.recentHistory')}
 				headerRight={onOpenFilter ? (
 					<button
 						type="button"
@@ -76,13 +78,13 @@ export const HomeRecentsPanel = ({
 							e.stopPropagation();
 							onOpenFilter(e);
 						}}
-						title={filterOpen ? 'Cerrar panel de filtros' : 'Filtrar recientes'}
+						title={filterOpen ? t('search.closeFilters') : t('search.filterRecents')}
 					>
 						<i className={`pi ${activeCount > 0 ? 'pi-filter-fill' : 'pi-filter'}`} />
 						{activeCount > 0 && <span>{activeCount}</span>}
 					</button>
 				) : null}
-				emptyMessage="// NO SE REGISTRARON SESIONES RECIENTES"
+				emptyMessage={t('search.noRecentSessions')}
 				activeIds={activeIds}
 				onConnect={onConnectToHistory}
 				onEdit={onEdit}

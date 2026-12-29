@@ -1,6 +1,7 @@
 import { useCallback } from 'react';
 import { MAX_SPLIT_PANES } from '../utils/splitTreeLayout';
 import { resolvePtyChannel } from '../utils/localPtyChannel';
+import { translate } from '../i18n/translate';
 
 export const useSplitManagement = ({
   activeGroupId,
@@ -137,8 +138,8 @@ export const useSplitManagement = ({
     if (treeHasLocal(targetRootTab)) {
       toast.current?.show({
         severity: 'warn',
-        summary: 'Split no disponible',
-        detail: 'No se pueden mezclar terminales locales y SSH en la misma pestaña',
+        summary: translate('session.split.unavailable'),
+        detail: translate('session.split.cannotMix'),
         life: 3000
       });
       return;
@@ -150,8 +151,8 @@ export const useSplitManagement = ({
     if (currentTerminalCount >= MAX_SPLIT_PANES) {
       toast.current.show({
         severity: 'warn',
-        summary: 'Límite alcanzado',
-        detail: `Ya tienes ${MAX_SPLIT_PANES} terminales en esta pestaña (máximo permitido)`,
+        summary: translate('session.split.limitReached'),
+        detail: translate('session.split.limitDetail', { max: MAX_SPLIT_PANES }),
         life: 3000
       });
       return;
@@ -255,8 +256,8 @@ export const useSplitManagement = ({
 
     toast.current.show({
       severity: 'success',
-      summary: 'Split creado',
-      detail: `Terminal ${sshNode.label} agregado (${newTerminalCount}/${MAX_SPLIT_PANES} terminales)`,
+      summary: translate('session.split.created'),
+      detail: translate('session.split.createdDetail', { label: sshNode.label, count: newTerminalCount, max: MAX_SPLIT_PANES }),
       life: 3000
     });
   }, [activeGroupId, activeTabIndex, setGroupActiveIndices, setActiveGroupId, sshTabs, setSshTabs, homeTabs, fileExplorerTabs, setActiveTabIndex, toast, countTerminals, getAllTerminals, getFilteredTabs]);
@@ -266,8 +267,8 @@ export const useSplitManagement = ({
     if (!channel || !existingTab?.key) {
       toast.current?.show({
         severity: 'warn',
-        summary: 'No se puede dividir',
-        detail: 'Este terminal local no admite splits',
+        summary: translate('session.split.cannotSplit'),
+        detail: translate('session.split.localNoSplit'),
         life: 3000
       });
       return;
@@ -320,8 +321,8 @@ export const useSplitManagement = ({
     if (treeHasSsh(targetRootTab) || source.sshConfig) {
       toast.current?.show({
         severity: 'warn',
-        summary: 'Split no disponible',
-        detail: 'No se pueden mezclar terminales locales y SSH en la misma pestaña',
+        summary: translate('session.split.unavailable'),
+        detail: translate('session.split.cannotMix'),
         life: 3000
       });
       return;
@@ -331,8 +332,8 @@ export const useSplitManagement = ({
     if (currentTerminalCount >= MAX_SPLIT_PANES) {
       toast.current?.show({
         severity: 'warn',
-        summary: 'Límite alcanzado',
-        detail: `Ya tienes ${MAX_SPLIT_PANES} terminales en esta pestaña (máximo permitido)`,
+        summary: translate('session.split.limitReached'),
+        detail: translate('session.split.limitDetail', { max: MAX_SPLIT_PANES }),
         life: 3000
       });
       return;
@@ -351,7 +352,7 @@ export const useSplitManagement = ({
     const newTerminal = {
       type: 'terminal',
       key: newTabId,
-      label: source.label || 'Terminal',
+      label: source.label || translate('session.tabs.terminalFallback'),
       terminalType: sourceTerminalType,
       distroInfo: source.distroInfo,
       ptyChannel: channel,
@@ -419,8 +420,8 @@ export const useSplitManagement = ({
 
     toast.current?.show({
       severity: 'success',
-      summary: 'Split creado',
-      detail: `Terminal ${newTerminal.label} agregado (${currentTerminalCount + 1}/${MAX_SPLIT_PANES} terminales)`,
+      summary: translate('session.split.created'),
+      detail: translate('session.split.createdDetail', { label: newTerminal.label, count: currentTerminalCount + 1, max: MAX_SPLIT_PANES }),
       life: 3000
     });
   }, [activeGroupId, activeTabIndex, setGroupActiveIndices, setActiveGroupId, sshTabs, setSshTabs, homeTabs, fileExplorerTabs, setActiveTabIndex, toast, countTerminals, getAllTerminals, getFilteredTabs]);
@@ -569,8 +570,8 @@ export const useSplitManagement = ({
 
     toast.current.show({
       severity: 'info',
-      summary: 'Terminal cerrado',
-      detail: 'Terminal cerrado exitosamente',
+      summary: translate('session.split.closed'),
+      detail: translate('session.split.closedDetail'),
       life: 2000
     });
   }, [setSshTabs, toast, countTerminals, getAllTerminals, sshTabs, disconnectSSHSession, findTerminalToClose]);

@@ -1,36 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import AppDialog from '../ui/AppDialog';
 import { formatFileSize } from '../../shared/library-mime';
-
-const VAULT_OPTIONS = [
-  {
-    value: 'plain',
-    icon: 'pi pi-unlock',
-    title: 'Sin cifrar',
-    text: 'Solo afecta a las copias guardadas dentro de NodeTerm. Un enlace de Windows o una carpeta de Nextcloud se lee tal cual.'
-  },
-  {
-    value: 'encrypted',
-    icon: 'pi pi-lock',
-    title: 'Cifrada',
-    text: 'Cada copia guardada en NodeTerm se cifra con la clave maestra. Los archivos que solo están enlazados no se modifican.'
-  }
-];
-
-const SYNC_OPTIONS = [
-  {
-    value: 'none',
-    icon: 'pi pi-desktop',
-    title: 'Solo en este equipo',
-    text: 'Las copias guardadas en NodeTerm se quedan aquí. Esto no monta ninguna carpeta de Nextcloud.'
-  },
-  {
-    value: 'nextcloud',
-    icon: 'pi pi-cloud',
-    title: 'Copiar a mis otros equipos',
-    text: 'Sube estas copias guardadas a NodeTerm/library para verlas en otros equipos. No sustituye a montar una carpeta tuya.'
-  }
-];
+import { useTranslation } from '../../i18n/hooks/useTranslation';
 
 function OptionList({ name, options, value, onChange, disabled }) {
   return (
@@ -77,8 +48,40 @@ const LibraryFolderPropertiesDialog = ({
   onHide,
   onConfirm
 }) => {
+  const { t } = useTranslation('notes');
+  const { t: tCommon } = useTranslation('common');
   const [vaultMode, setVaultMode] = useState('plain');
   const [syncMode, setSyncMode] = useState('none');
+
+  const vaultOptions = [
+    {
+      value: 'plain',
+      icon: 'pi pi-unlock',
+      title: t('dialog.plainTitle'),
+      text: t('dialog.plainText')
+    },
+    {
+      value: 'encrypted',
+      icon: 'pi pi-lock',
+      title: t('dialog.encryptedTitle'),
+      text: t('dialog.encryptedText')
+    }
+  ];
+
+  const syncOptions = [
+    {
+      value: 'none',
+      icon: 'pi pi-desktop',
+      title: t('dialog.localOnlyTitle'),
+      text: t('dialog.localOnlyText')
+    },
+    {
+      value: 'nextcloud',
+      icon: 'pi pi-cloud',
+      title: t('dialog.syncTitle'),
+      text: t('dialog.syncText')
+    }
+  ];
 
   useEffect(() => {
     if (!visible) return;
@@ -88,15 +91,16 @@ const LibraryFolderPropertiesDialog = ({
 
   const vaultChanged = vaultMode !== (policy?.vaultMode || 'plain');
   const needsUnlock = vaultChanged && !vaultUnlocked;
+  const fileCount = stats?.files || 0;
 
   return (
     <AppDialog
-      headerTitle={folder?.label ? `Propiedades de "${folder.label}"` : 'Propiedades de la carpeta'}
+      headerTitle={folder?.label ? t('dialog.folderPropertiesNamed', { name: folder.label }) : t('dialog.folderProperties')}
       headerIcon="pi pi-sliders-h"
       visible={visible}
       onHide={onHide}
       size="md"
-      confirmLabel="Guardar"
+      confirmLabel={tCommon('buttons.save')}
       confirmIcon="pi pi-check"
       confirmDisabled={needsUnlock}
       onConfirm={() => onConfirm({ vaultMode, syncMode })}
@@ -104,37 +108,36 @@ const LibraryFolderPropertiesDialog = ({
       <div className="library-props">
         <div className="library-props__summary">
           <span>
-            <i className="pi pi-file" /> {stats?.files || 0} archivo{stats?.files === 1 ? '' : 's'} en esta carpeta
+            <i className="pi pi-file" /> {fileCount === 1 ? t('dialog.filesInFolder', { count: fileCount }) : t('dialog.filesInFolderPlural', { count: fileCount })}
           </span>
           {stats?.bytes ? <span><i className="pi pi-database" /> {formatFileSize(stats.bytes)}</span> : null}
         </div>
 
         <section className="library-props__section">
-          <h4>Cifrado en disco</h4>
-          <OptionList name="vaultMode" options={VAULT_OPTIONS} value={vaultMode} onChange={setVaultMode} />
+          <h4>{t('dialog.encryptionOnDisk')}</h4>
+          <OptionList name="vaultMode" options={vaultOptions} value={vaultMode} onChange={setVaultMode} />
           {inheritedPolicy?.inheritedFrom ? (
             <p className="library-props__hint">
-              <i className="pi pi-info-circle" /> Las subcarpetas heredan este ajuste salvo que lo cambies en ellas.
+              <i className="pi pi-info-circle" /> {t('dialog.inheritHint')}
             </p>
           ) : null}
           {needsUnlock ? (
             <p className="library-props__hint library-props__hint--warn">
-              <i className="pi pi-exclamation-triangle" /> Desbloquea el vault para cambiar el cifrado de esta carpeta.
+              <i className="pi pi-exclamation-triangle" /> {t('dialog.unlockToEncrypt')}
             </p>
           ) : null}
           {vaultChanged && vaultUnlocked ? (
             <p className="library-props__hint library-props__hint--warn">
-              <i className="pi pi-exclamation-triangle" /> Se reescribirán {stats?.files || 0} archivo
-              {stats?.files === 1 ? '' : 's'} al guardar. No cierres NodeTerm durante el proceso.
+              <i className="pi pi-exclamation-triangle" /> {fileCount === 1 ? t('dialog.rewriteWarning', { count: fileCount }) : t('dialog.rewriteWarningPlural', { count: fileCount })}
             </p>
           ) : null}
         </section>
 
         <section className="library-props__section">
-          <h4>Copias guardadas en NodeTerm</h4>
-          <OptionList name="syncMode" options={SYNC_OPTIONS} value={syncMode} onChange={setSyncMode} />
+          <h4>{t('dialog.savedCopies')}</h4>
+          <OptionList name="syncMode" options={syncOptions} value={syncMode} onChange={setSyncMode} />
           <p className="library-props__hint">
-            <i className="pi pi-info-circle" /> Para ver una carpeta de Nextcloud sin copiarla, usa «Montar carpeta de Nextcloud».
+            <i className="pi pi-info-circle" /> {t('dialog.mountHintProps')}
           </p>
         </section>
       </div>

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { isInlineTextKind } from '../../shared/library-mime';
 import NextcloudService from '../../services/NextcloudService';
+import { translate } from '../../i18n/translate';
 
 const api = () => (typeof window !== 'undefined' ? window.electron?.library : null);
 
@@ -9,19 +10,19 @@ export function describeLibraryError(result) {
   const code = result?.code || '';
   switch (code) {
     case 'LIBRARY_LOCKED':
-      return 'El contenido está cifrado. Desbloquea el vault para verlo.';
+      return translate('notes.viewer.locked');
     case 'FILE_NOT_FOUND':
-      return 'El archivo ya no existe en su ubicación.';
+      return translate('notes.viewer.notFound');
     case 'FILE_TOO_LARGE':
-      return 'El archivo supera el tamaño máximo que puede mostrar el visor.';
+      return translate('notes.viewer.tooLarge');
     case 'PATH_OUTSIDE_LIBRARY':
-      return 'La ruta del archivo no es válida.';
+      return translate('notes.viewer.invalidPath');
     case 'INVALID_BLOB':
-      return 'El archivo está dañado o fue cifrado con otra clave.';
+      return translate('notes.viewer.invalidBlob');
     case 'NOT_CONFIGURED':
-      return 'Nextcloud no está configurado. Revísalo en Ajustes → Sincronización.';
+      return translate('notes.viewer.nextcloudMissing');
     default:
-      return result?.error || 'No se pudo abrir el archivo.';
+      return result?.error || translate('notes.viewer.openFailed');
   }
 }
 
@@ -70,7 +71,7 @@ export function useLibraryFile(fileData, kind) {
 
     const run = async () => {
       if (!library) {
-        fail({ error: 'La API de la biblioteca no está disponible.' });
+        fail({ error: translate('notes.viewer.apiUnavailable') });
         return;
       }
       setState((prev) => ({ ...prev, status: 'loading', error: null, code: null }));

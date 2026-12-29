@@ -17,13 +17,13 @@ export const ImportExportSettingsTab = ({
 
   return (
     <SettingsPage
-      title={t('sidebar.importExport') || 'Importar / Exportar'}
-      description="Crea copias de seguridad cifradas o importa sesiones y contraseñas desde otras herramientas."
+      title={t('sidebar.importExport')}
+      description={t('importExportPage.description')}
       showSavedIndicator={false}
     >
       <SettingsSection
-        title="Asistente de importación y exportación"
-        description="Flujo guiado para respaldar tus datos locales o migrar desde gestores externos."
+        title={t('importExportPage.wizardTitle')}
+        description={t('importExportPage.wizardDescription')}
         padded
       >
         <ImportWizardDialog

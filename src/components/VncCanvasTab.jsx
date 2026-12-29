@@ -6,6 +6,8 @@ import { ProgressSpinner } from 'primereact/progressspinner';
 import { Toast } from 'primereact/toast';
 import RFB from '@novnc/novnc';
 import '../styles/components/vnc-toolbar.css';
+import { useTranslation } from '../i18n/hooks/useTranslation';
+import { translate } from '../i18n/translate';
 
 const VncCanvasTab = forwardRef(({
   tabId,
@@ -19,6 +21,7 @@ const VncCanvasTab = forwardRef(({
   const port = parseInt(config.port, 10) || 5900;
   const initialUsername = config.username || config.user || '';
   const initialPassword = config.password || '';
+  const { t } = useTranslation('session');
 
   const toastRef = useRef(null);
   const containerRef = useRef(null);
@@ -108,18 +111,18 @@ const VncCanvasTab = forwardRef(({
       } else if (window.electronAPI?.vnc?.createNativeBridgeToken) {
         tokenResponse = await window.electronAPI.vnc.createNativeBridgeToken(tokenPayload);
       } else {
-        throw new Error('API de IPC de Electron no disponible para VNC');
+        throw new Error(translate('session.vnc.ipcUnavailable'));
       }
 
       if (!tokenResponse || !tokenResponse.success) {
         setConnectionState('error');
-        setErrorMessage(tokenResponse?.error || 'No se pudo contactar con el servidor VNC.');
+        setErrorMessage(tokenResponse?.error || translate('session.vnc.contactFailed'));
         return;
       }
 
       if (!containerRef.current) {
         setConnectionState('error');
-        setErrorMessage('El contenedor del lienzo VNC no está disponible.');
+        setErrorMessage(translate('session.vnc.canvasUnavailable'));
         return;
       }
 
@@ -177,8 +180,8 @@ const VncCanvasTab = forwardRef(({
         }
         toastRef.current?.show({
           severity: 'success',
-          summary: 'VNC Conectado',
-          detail: `Conectado exitosamente a ${host}:${port}`,
+          summary: translate('session.vnc.connected'),
+          detail: translate('session.vnc.connectedDetail', { host, port }),
           life: 2500
         });
       });
@@ -187,7 +190,7 @@ const VncCanvasTab = forwardRef(({
         setConnectionState('disconnected');
         const clean = e.detail?.clean;
         if (!clean && !isManualDisconnectRef.current) {
-          setErrorMessage('La conexión con el servidor VNC se interrumpió.');
+          setErrorMessage(translate('session.vnc.interrupted'));
           if (config.autoReconnect !== false) {
             cancelAutoReconnect();
             let secondsLeft = 5;
@@ -214,7 +217,7 @@ const VncCanvasTab = forwardRef(({
       rfb.addEventListener('securityfailure', (e) => {
         setConnectionState('error');
         const status = e.detail?.status;
-        setErrorMessage(`Fallo de seguridad o autenticación VNC (código: ${status || 'desconocido'}). Comprueba la contraseña.`);
+        setErrorMessage(translate('session.vnc.securityFailure', { status: status || translate('session.vnc.unknownCode') }));
       });
 
       rfb.addEventListener('clipboard', (e) => {
@@ -242,7 +245,7 @@ const VncCanvasTab = forwardRef(({
     } catch (err) {
       console.error('Error iniciando conexión VNC:', err);
       setConnectionState('error');
-      setErrorMessage(err.message || 'Error inesperado al conectar.');
+      setErrorMessage(err.message || translate('session.vnc.unexpectedError'));
     }
   }, [host, port, initialUsername, initialPassword, usernameInput, passwordInput, isReadOnly, scaleViewport, cancelAutoReconnect, config.imageQuality, config.enableCompression, config.colorDepth, config.autoResize, config.redirectClipboard, config.autoReconnect]);
 
@@ -281,8 +284,8 @@ const VncCanvasTab = forwardRef(({
       rfbRef.current.sendCtrlAltDel();
       toastRef.current?.show({
         severity: 'info',
-        summary: 'Secuencia Enviada',
-        detail: 'Ctrl+Alt+Del enviado al servidor VNC',
+        summary: t('vnc.sequenceSent'),
+        detail: t('vnc.ctrlAltDelSent'),
         life: 1800
       });
     }
@@ -298,8 +301,8 @@ const VncCanvasTab = forwardRef(({
       }, 100);
       toastRef.current?.show({
         severity: 'info',
-        summary: 'Secuencia Enviada',
-        detail: 'Tecla Windows enviada al servidor',
+        summary: t('vnc.sequenceSent'),
+        detail: t('vnc.winKeySent'),
         life: 1500
       });
     }
@@ -317,8 +320,8 @@ const VncCanvasTab = forwardRef(({
       setClipboardText('');
       toastRef.current?.show({
         severity: 'success',
-        summary: 'Portapapeles',
-        detail: 'Texto enviado a la sesión remota',
+        summary: t('vnc.clipboard'),
+        detail: t('vnc.textSent'),
         life: 2000
       });
     }
@@ -329,8 +332,8 @@ const VncCanvasTab = forwardRef(({
     if (config.redirectClipboard === false) {
       toastRef.current?.show({
         severity: 'warn',
-        summary: 'Portapapeles Desactivado',
-        detail: 'La redirección del portapapeles está desactivada en la configuración de la conexión',
+        summary: t('vnc.clipboardDisabled'),
+        detail: t('vnc.clipboardDisabledDetail'),
         life: 2500
       });
       return;
@@ -382,7 +385,7 @@ const VncCanvasTab = forwardRef(({
         >
           <div className="vnc-cyber-bar">
             {/* Host Badge con resolución remota si está disponible */}
-            <span className="vnc-badge-host" title={`Servidor VNC: ${host}:${port}${serverDimensions ? ` (${serverDimensions.width}x${serverDimensions.height})` : ''} - Calidad: ${config.imageQuality || 'lossless'}`}>
+            <span className="vnc-badge-host" title={t('vnc.hostTitle', { host, port, resolution: serverDimensions ? ` (${serverDimensions.width}x${serverDimensions.height})` : '', quality: config.imageQuality || 'lossless' })}>
               <i className="pi pi-desktop"></i>
               <span>{desktopName || `${host}:${port}`}</span>
               {serverDimensions && (
@@ -398,11 +401,11 @@ const VncCanvasTab = forwardRef(({
             <button
               type="button"
               className={`vnc-badge-scale ${scaleViewport ? 'active' : ''}`}
-              title="Alternar entre ajustar a ventana o escala real 1:1"
+              title={t('vnc.scaleToggle')}
               onClick={() => setScaleViewport(!scaleViewport)}
             >
               <i className={`pi ${scaleViewport ? 'pi-expand' : 'pi-arrows-alt'}`}></i>
-              <span>{scaleViewport ? 'Auto-Ajuste' : '1:1 Real'}</span>
+              <span>{scaleViewport ? t('vnc.autoFit') : t('vnc.realScale')}</span>
             </button>
 
             <span className="vnc-cyber-divider" />
@@ -411,7 +414,7 @@ const VncCanvasTab = forwardRef(({
             <button
               type="button"
               className="vnc-cyber-btn vnc-cyber-btn-cad"
-              title={isReadOnly ? "Deshabilitado en modo Solo Lectura" : "Enviar Ctrl+Alt+Del"}
+              title={isReadOnly ? t('vnc.readOnlyDisabled') : t('vnc.sendCtrlAltDel')}
               disabled={isReadOnly}
               style={isReadOnly ? { opacity: 0.45, cursor: 'not-allowed' } : undefined}
               onClick={handleSendCtrlAltDel}
@@ -424,7 +427,7 @@ const VncCanvasTab = forwardRef(({
             <button
               type="button"
               className="vnc-cyber-btn"
-              title={isReadOnly ? "Deshabilitado en modo Solo Lectura" : "Enviar Tecla Windows"}
+              title={isReadOnly ? t('vnc.readOnlyDisabled') : t('vnc.sendWinKey')}
               disabled={isReadOnly}
               style={isReadOnly ? { opacity: 0.45, cursor: 'not-allowed' } : undefined}
               onClick={handleSendWinKey}
@@ -437,31 +440,31 @@ const VncCanvasTab = forwardRef(({
             <button
               type="button"
               className="vnc-cyber-btn"
-              title={isReadOnly ? "Deshabilitado en modo Solo Lectura" : (config.redirectClipboard === false ? "Portapapeles desactivado en la configuración" : "Enviar texto al portapapeles remoto")}
+              title={isReadOnly ? t('vnc.readOnlyDisabled') : (config.redirectClipboard === false ? t('vnc.clipboardOffConfig') : t('vnc.sendClipboard'))}
               disabled={isReadOnly || config.redirectClipboard === false}
               style={(isReadOnly || config.redirectClipboard === false) ? { opacity: 0.45, cursor: 'not-allowed' } : undefined}
               onClick={handleOpenClipboardDialog}
             >
               <i className="pi pi-send"></i>
-              <span>Portapapeles</span>
+              <span>{t('vnc.clipboard')}</span>
             </button>
 
             {/* Solo Lectura */}
             <button
               type="button"
               className={`vnc-cyber-btn ${isReadOnly ? 'active' : ''}`}
-              title={isReadOnly ? 'Modo Solo Lectura activo (haz clic para interactuar)' : 'Activar Modo Solo Lectura (sin eventos de teclado/ratón)'}
+              title={isReadOnly ? t('vnc.readOnlyActive') : t('vnc.enableReadOnly')}
               onClick={() => setIsReadOnly(!isReadOnly)}
             >
               <i className={`pi ${isReadOnly ? 'pi-eye' : 'pi-pencil'}`}></i>
-              <span>{isReadOnly ? 'Solo Lectura' : 'Control'}</span>
+              <span>{isReadOnly ? t('vnc.readOnly') : t('vnc.control')}</span>
             </button>
 
             {/* Pantalla Completa */}
             <button
               type="button"
               className="vnc-cyber-btn"
-              title="Pantalla Completa"
+              title={t('vnc.fullscreen')}
               onClick={handleToggleFullscreen}
             >
               <i className="pi pi-window-maximize"></i>
@@ -471,7 +474,7 @@ const VncCanvasTab = forwardRef(({
             <button
               type="button"
               className={`vnc-cyber-btn ${isToolbarPinned ? 'active' : ''}`}
-              title={isToolbarPinned ? 'Desfijar barra flotante' : 'Fijar barra siempre visible'}
+              title={isToolbarPinned ? t('vnc.unpinToolbar') : t('vnc.pinToolbar')}
               onClick={() => setIsToolbarPinned(!isToolbarPinned)}
             >
               <i className={isToolbarPinned ? 'pi pi-bookmark-fill' : 'pi pi-bookmark'}></i>
@@ -481,7 +484,7 @@ const VncCanvasTab = forwardRef(({
             <button
               type="button"
               className="vnc-cyber-btn vnc-cyber-btn-disconnect"
-              title="Desconectar sesión VNC"
+              title={t('vnc.disconnect')}
               onClick={() => {
                 isManualDisconnectRef.current = true;
                 cancelAutoReconnect();
@@ -496,7 +499,7 @@ const VncCanvasTab = forwardRef(({
             <div
               onClick={() => setIsToolbarPinned(true)}
               className="vnc-cyber-handle"
-              title="Mostrar barra de herramientas VNC"
+              title={t('vnc.showToolbar')}
             />
           )}
         </div>
@@ -507,8 +510,8 @@ const VncCanvasTab = forwardRef(({
         <div className="vnc-status-overlay">
           <div className="vnc-status-card">
             <ProgressSpinner style={{ width: '50px', height: '50px' }} strokeWidth="4" />
-            <h3 className="vnc-status-title" style={{ marginTop: '1rem' }}>Conectando a VNC...</h3>
-            <p className="vnc-status-desc">{host}:{port} (noVNC Nativo sin Guacamole)</p>
+            <h3 className="vnc-status-title" style={{ marginTop: '1rem' }}>{t('vnc.connecting')}</h3>
+            <p className="vnc-status-desc">{t('vnc.nativeHint', { host, port })}</p>
           </div>
         </div>
       )}
@@ -518,18 +521,18 @@ const VncCanvasTab = forwardRef(({
         <div className="vnc-status-overlay">
           <div className="vnc-status-card" style={{ borderColor: 'rgba(239, 68, 68, 0.4)' }}>
             <i className="pi pi-exclamation-triangle" style={{ fontSize: '2.5rem', color: '#ef4444', marginBottom: '1rem' }}></i>
-            <h3 className="vnc-status-title" style={{ color: '#ef4444' }}>Error de Conexión VNC</h3>
-            <p className="vnc-status-desc">{errorMessage || 'No se pudo establecer la sesión con el servidor remoto.'}</p>
+            <h3 className="vnc-status-title" style={{ color: '#ef4444' }}>{t('vnc.connectionError')}</h3>
+            <p className="vnc-status-desc">{errorMessage || t('vnc.sessionFailed')}</p>
             <div className="flex justify-content-center gap-3">
               <Button
-                label="Reintentar"
+                label={t('vnc.retry')}
                 icon="pi pi-refresh"
                 className="p-button-outlined p-button-success"
                 onClick={startConnection}
               />
               {onClose && (
                 <Button
-                  label="Cerrar Pestaña"
+                  label={t('vnc.closeTab')}
                   icon="pi pi-times"
                   className="p-button-outlined p-button-secondary"
                   onClick={onClose}
@@ -545,15 +548,15 @@ const VncCanvasTab = forwardRef(({
         <div className="vnc-status-overlay">
           <div className="vnc-status-card">
             <i className="pi pi-info-circle" style={{ fontSize: '2.5rem', color: '#00ff9d', marginBottom: '1rem' }}></i>
-            <h3 className="vnc-status-title">Sesión VNC Finalizada</h3>
+            <h3 className="vnc-status-title">{t('vnc.sessionEnded')}</h3>
             <p className="vnc-status-desc">
               {reconnectCountdown !== null
-                ? `La conexión se interrumpió. Reconectando automáticamente en ${reconnectCountdown}s...`
-                : `La conexión con ${host}:${port} se ha cerrado.`}
+                ? t('vnc.reconnecting', { seconds: reconnectCountdown })
+                : t('vnc.closedWithHost', { host, port })}
             </p>
             <div className="flex justify-content-center gap-3">
               <Button
-                label={reconnectCountdown !== null ? "Reconectar Ahora" : "Reconectar"}
+                label={reconnectCountdown !== null ? t('vnc.reconnectNow') : t('vnc.reconnect')}
                 icon="pi pi-refresh"
                 className="p-button-outlined p-button-success"
                 onClick={() => {
@@ -563,7 +566,7 @@ const VncCanvasTab = forwardRef(({
               />
               {reconnectCountdown !== null && (
                 <Button
-                  label="Cancelar Reconexión"
+                  label={t('vnc.cancelReconnect')}
                   icon="pi pi-ban"
                   className="p-button-outlined p-button-warning"
                   onClick={cancelAutoReconnect}
@@ -571,7 +574,7 @@ const VncCanvasTab = forwardRef(({
               )}
               {onClose && (
                 <Button
-                  label="Cerrar Pestaña"
+                  label={t('vnc.closeTab')}
                   icon="pi pi-times"
                   className="p-button-outlined p-button-secondary"
                   onClick={onClose}
@@ -600,61 +603,61 @@ const VncCanvasTab = forwardRef(({
 
       {/* Diálogo para Enviar Portapapeles */}
       <AppDialog
-        headerTitle="Enviar Texto al Portapapeles Remoto"
+        headerTitle={t('vnc.clipboardDialogTitle')}
         headerIcon="pi pi-clipboard"
         visible={showClipboardDialog}
         onHide={() => setShowClipboardDialog(false)}
         size="md"
         style={{ width: '450px' }}
-        confirmLabel="Enviar"
+        confirmLabel={t('vnc.send')}
         confirmIcon="pi pi-send"
         onConfirm={handlePasteClipboard}
       >
         <p className="text-sm text-color-secondary mb-2">
-          El texto introducido se sincronizará con el portapapeles del servidor VNC remoto:
+          {t('vnc.clipboardDialogHint')}
         </p>
         <InputTextarea
           value={clipboardText}
           onChange={(e) => setClipboardText(e.target.value)}
           rows={5}
           className="w-full"
-          placeholder="Escribe o pega el texto aquí..."
+          placeholder={t('vnc.clipboardPlaceholder')}
           autoFocus
         />
       </AppDialog>
 
       {/* Diálogo para Autenticación interactiva (si no se proveyó contraseña o requiere credenciales) */}
       <AppDialog
-        headerTitle="Autenticación VNC Requerida"
+        headerTitle={t('vnc.authTitle')}
         headerIcon="pi pi-lock"
         visible={showPasswordDialog}
         onHide={() => setShowPasswordDialog(false)}
         size="sm"
         style={{ width: '400px' }}
-        confirmLabel="Conectar"
+        confirmLabel={t('vnc.connect')}
         confirmIcon="pi pi-check"
         onConfirm={handleSubmitPassword}
       >
         <p className="text-sm text-color-secondary mb-3">
-          El servidor VNC en {host}:{port} requiere credenciales para autorizar el acceso:
+          {t('vnc.authHint', { host, port })}
         </p>
         <div className="mb-3">
-          <label className="block text-xs font-semibold mb-1 opacity-70">USUARIO (OPCIONAL)</label>
+          <label className="block text-xs font-semibold mb-1 opacity-70">{t('vnc.usernameOptional')}</label>
           <input
             type="text"
             className="p-inputtext w-full"
-            placeholder="Usuario VNC (si el servidor lo requiere)"
+            placeholder={t('vnc.usernamePlaceholder')}
             value={usernameInput}
             onChange={(e) => setUsernameInput(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && handleSubmitPassword()}
           />
         </div>
         <div>
-          <label className="block text-xs font-semibold mb-1 opacity-70">CONTRASEÑA VNC</label>
+          <label className="block text-xs font-semibold mb-1 opacity-70">{t('vnc.passwordLabel')}</label>
           <input
             type="password"
             className="p-inputtext w-full"
-            placeholder="Contraseña VNC"
+            placeholder={t('vnc.passwordPlaceholder')}
             value={passwordInput}
             onChange={(e) => setPasswordInput(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && handleSubmitPassword()}

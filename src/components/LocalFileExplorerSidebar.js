@@ -213,7 +213,7 @@ const LocalFileExplorerSidebar = ({
         showToast && showToast({
           severity: 'error',
           summary: 'Error',
-          detail: result?.error || 'No se pudo listar el directorio',
+          detail: result?.error || t('localExplorer.listFailed'),
           life: 3000
         });
       }
@@ -222,7 +222,7 @@ const LocalFileExplorerSidebar = ({
       showToast && showToast({
         severity: 'error',
         summary: 'Error',
-        detail: error.message || 'Error al cargar directorio',
+        detail: error.message || t('localExplorer.loadFailed'),
         life: 3000
       });
     } finally {
@@ -533,7 +533,7 @@ const LocalFileExplorerSidebar = ({
           icon="pi pi-arrow-left"
           className="p-button-rounded p-button-text sidebar-action-button"
           onClick={onBackToConnections}
-          tooltip="Volver a conexiones"
+          tooltip={t('localExplorer.back')}
           style={{ flexShrink: 0 }}
         />
         {currentPath && currentPath !== initialPath && (
@@ -541,7 +541,7 @@ const LocalFileExplorerSidebar = ({
             icon="pi pi-arrow-up"
             className="p-button-rounded p-button-text sidebar-action-button"
             onClick={handleNavigateUp}
-            tooltip="Subir nivel"
+            tooltip={t('localExplorer.up')}
             style={{ flexShrink: 0 }}
           />
         )}
@@ -562,7 +562,7 @@ const LocalFileExplorerSidebar = ({
             textOverflow: 'ellipsis',
             lineHeight: '1.2'
           }}>
-            Explorador Local
+            {t('localExplorer.title')}
           </span>
           {currentPath && (
             <span style={{ 
@@ -594,14 +594,14 @@ const LocalFileExplorerSidebar = ({
               loadDirectory(currentPath);
             }
           }}
-          tooltip={showHiddenFiles ? "Ocultar archivos ocultos" : "Mostrar archivos ocultos"}
+          tooltip={showHiddenFiles ? t('localExplorer.hideHidden') : t('localExplorer.showHidden')}
           style={{ flexShrink: 0 }}
         />
         <Button
           icon="pi pi-refresh"
           className="p-button-rounded p-button-text sidebar-action-button"
           onClick={() => currentPath && loadDirectory(currentPath)}
-          tooltip="Actualizar"
+          tooltip={t('localExplorer.refresh')}
           disabled={!currentPath || loading}
           style={{ flexShrink: 0 }}
         />
@@ -647,11 +647,11 @@ const LocalFileExplorerSidebar = ({
               opacity: 0.7,
               fontSize: '0.9rem'
             }}>
-              No hay archivos visibles
+              {t('localExplorer.empty')}
             </div>
             <Button
               icon={showHiddenFiles ? 'pi pi-eye-slash' : 'pi pi-eye'}
-              label={showHiddenFiles ? 'Ocultar archivos ocultos' : 'Mostrar archivos ocultos'}
+              label={showHiddenFiles ? t('localExplorer.hideHidden') : t('localExplorer.showHidden')}
               className="p-button-rounded p-button-text"
               onClick={() => {
                 const newValue = !showHiddenFiles;

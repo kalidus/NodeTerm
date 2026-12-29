@@ -133,7 +133,7 @@ export function EnhancedVNCForm({
   const [showAdvancedOptions, setShowAdvancedOptions] = useState(true);
   const [advancedOptionsTab, setAdvancedOptionsTab] = useState((layoutMode === 'tabbed' || layoutMode === 'sidebar') ? 'general' : 'screen');
   const [editingField, setEditingField] = useState(null);
-  const [statusMessage, setStatusMessage] = useState('Haz clic en cualquier pastilla para editar su valor.');
+  const [statusMessage, setStatusMessage] = useState('');
 
   const resolutionOptions = useMemo(
     () => RDP_RESOLUTION_VALUES.map((value) => ({
@@ -166,7 +166,7 @@ export function EnhancedVNCForm({
     if (layoutMode === 'tabbed' || layoutMode === 'sidebar') {
       tabs.push({
         id: 'general',
-        label: 'General',
+        label: t('formHud.general'),
         icon: 'pi-info-circle'
       });
     }
@@ -209,7 +209,7 @@ export function EnhancedVNCForm({
       <div className="flex align-items-center gap-2 mb-3">
         <i className="pi pi-info-circle" style={{ color: 'var(--ui-button-primary, #6366f1)', fontSize: '0.85rem' }}></i>
         <span style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--ui-button-primary, #6366f1)', letterSpacing: '0.05em', textTransform: 'uppercase' }}>
-          Información General
+          {t('formHud.generalInfo')}
         </span>
       </div>
 
@@ -231,15 +231,15 @@ export function EnhancedVNCForm({
 
       <div className="terminal-row mb-3">
         <label className="terminal-label" htmlFor={`${p}-clientType`}>
-          CLIENTE VNC
+          {t('vnc.clientLabel')}
         </label>
         <div className="terminal-input-wrap terminal-folder-dropdown-wrap">
           <Dropdown
             inputId={`${p}-clientType`}
             value={formData.clientType || 'web-vnc'}
             options={[
-              { label: 'VNC Nativo (noVNC - Recomendado)', value: 'web-vnc' },
-              { label: 'VNC Web (Guacamole - Legacy)', value: 'guacamole' }
+              { label: t('vnc.clientTypes.web-vnc'), value: 'web-vnc' },
+              { label: t('vnc.clientTypes.guacamole'), value: 'guacamole' }
             ]}
             onChange={(e) => {
               handleInputChange('clientType', e.value);
@@ -290,7 +290,7 @@ export function EnhancedVNCForm({
         <div className="flex align-items-center gap-2 mb-2">
           <i className="pi pi-lock" style={{ color: 'var(--ui-button-primary, #6366f1)', fontSize: '0.85rem' }}></i>
           <span style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--ui-button-primary, #6366f1)', letterSpacing: '0.05em', textTransform: 'uppercase' }}>
-            Autenticación
+            {t('formHud.authentication')}
           </span>
         </div>
       </div>
@@ -520,16 +520,16 @@ export function EnhancedVNCForm({
           {/* Grupo 1: Acceso VNC */}
           <div style={{ marginBottom: '1.5rem' }}>
             <h4 style={{ margin: '0 0 0.75rem 0.25rem', fontSize: '0.8rem', fontWeight: 700, color: 'var(--ui-button-primary)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-              🖥️ Configuración de Acceso VNC
+              {t('vnc.hud.accessConfig')}
             </h4>
             <div className="hud-badge-container">
               {/* Nombre */}
               <div 
                 className={`hud-badge-pill ${editingField === 'name' ? 'editing' : ''} ${isFieldWarning('name') ? 'warning' : ''}`}
-                onClick={() => { setEditingField('name'); setStatusMessage('Editando nombre de conexión VNC.'); }}
+                onClick={() => { setEditingField('name'); setStatusMessage(t('vnc.hud.editName')); }}
               >
                 <i className="pi pi-tag hud-badge-icon"></i>
-                <span className="hud-badge-label">Nombre:</span>
+                <span className="hud-badge-label">{t('formHud.nameColon')}</span>
                 {editingField === 'name' ? (
                   <input 
                     type="text" 
@@ -541,17 +541,17 @@ export function EnhancedVNCForm({
                     autoFocus 
                   />
                 ) : (
-                  <span className="hud-badge-value">{formData.name || 'Definir nombre...'}</span>
+                  <span className="hud-badge-value">{formData.name || t('formHud.defineName')}</span>
                 )}
               </div>
 
               {/* Servidor */}
               <div 
                 className={`hud-badge-pill ${editingField === 'server' ? 'editing' : ''} ${isFieldWarning('server') ? 'warning' : ''}`}
-                onClick={() => { setEditingField('server'); setStatusMessage('Editando servidor o dirección IP VNC.'); }}
+                onClick={() => { setEditingField('server'); setStatusMessage(t('vnc.hud.editServer')); }}
               >
                 <i className="pi pi-server hud-badge-icon"></i>
-                <span className="hud-badge-label">Servidor:</span>
+                <span className="hud-badge-label">{t('formHud.serverColon')}</span>
                 {editingField === 'server' ? (
                   <input 
                     type="text" 
@@ -563,17 +563,17 @@ export function EnhancedVNCForm({
                     autoFocus 
                   />
                 ) : (
-                  <span className="hud-badge-value">{formData.server || 'Definir servidor...'}</span>
+                  <span className="hud-badge-value">{formData.server || t('formHud.defineServer')}</span>
                 )}
               </div>
 
               {/* Puerto */}
               <div 
                 className={`hud-badge-pill ${editingField === 'port' ? 'editing' : ''}`}
-                onClick={() => { setEditingField('port'); setStatusMessage('Editando puerto VNC (por defecto 5900).'); }}
+                onClick={() => { setEditingField('port'); setStatusMessage(t('vnc.hud.editPort')); }}
               >
                 <i className="pi pi-info-circle hud-badge-icon"></i>
-                <span className="hud-badge-label">Puerto:</span>
+                <span className="hud-badge-label">{t('formHud.portColon')}</span>
                 {editingField === 'port' ? (
                   <input 
                     type="number" 
@@ -593,10 +593,10 @@ export function EnhancedVNCForm({
               {/* Usuario */}
               <div 
                 className={`hud-badge-pill ${editingField === 'username' ? 'editing' : ''}`}
-                onClick={() => { setEditingField('username'); setStatusMessage('Editando usuario de acceso VNC (opcional).'); }}
+                onClick={() => { setEditingField('username'); setStatusMessage(t('vnc.hud.editUser')); }}
               >
                 <i className="pi pi-user hud-badge-icon"></i>
-                <span className="hud-badge-label">Usuario:</span>
+                <span className="hud-badge-label">{t('formHud.userColon')}</span>
                 {editingField === 'username' ? (
                   <input 
                     type="text" 
@@ -608,17 +608,17 @@ export function EnhancedVNCForm({
                     autoFocus 
                   />
                 ) : (
-                  <span className="hud-badge-value">{formData.username || 'Sin usuario...'}</span>
+                  <span className="hud-badge-value">{formData.username || t('formHud.noUser')}</span>
                 )}
               </div>
 
               {/* Contraseña */}
               <div 
                 className={`hud-badge-pill ${editingField === 'password' ? 'editing' : ''}`}
-                onClick={() => { setEditingField('password'); setStatusMessage('Editando contraseña de acceso VNC (si requiere).'); }}
+                onClick={() => { setEditingField('password'); setStatusMessage(t('vnc.hud.editPassword')); }}
               >
                 <i className="pi pi-lock hud-badge-icon"></i>
-                <span className="hud-badge-label">Contraseña:</span>
+                <span className="hud-badge-label">{t('formHud.passwordColon')}</span>
                 {editingField === 'password' ? (
                   <input 
                     type="password" 
@@ -630,7 +630,7 @@ export function EnhancedVNCForm({
                     autoFocus 
                   />
                 ) : (
-                  <span className="hud-badge-value">{formData.password ? '••••••••' : 'Sin contraseña...'}</span>
+                  <span className="hud-badge-value">{formData.password ? '••••••••' : t('formHud.noPassword')}</span>
                 )}
               </div>
 
@@ -642,13 +642,13 @@ export function EnhancedVNCForm({
                   const nextClient = current === 'web-vnc' ? 'guacamole' : 'web-vnc';
                   handleInputChange('clientType', nextClient);
                   handleInputChange('explicitGuacamole', nextClient === 'guacamole');
-                  setStatusMessage(`Cambiado cliente VNC a: ${nextClient === 'web-vnc' ? 'VNC Nativo (noVNC)' : 'VNC Web (Guacamole)'}`);
+                  setStatusMessage(t('vnc.hud.clientChanged', { client: nextClient === 'web-vnc' ? t('vnc.clientNativeStatus') : t('vnc.clientGuacamoleStatus') }));
                 }}
               >
                 <i className={`pi ${formData.clientType !== 'guacamole' ? 'pi-globe' : 'pi-server'} hud-badge-icon`}></i>
-                <span className="hud-badge-label">Cliente:</span>
+                <span className="hud-badge-label">{t('formHud.clientColon')}</span>
                 <span className="hud-badge-value">
-                  {formData.clientType !== 'guacamole' ? 'noVNC (Nativo)' : 'Guacamole'}
+                  {formData.clientType !== 'guacamole' ? t('vnc.clientNativeShort') : t('vnc.clientGuacamoleShort')}
                 </span>
               </div>
             </div>
@@ -657,21 +657,21 @@ export function EnhancedVNCForm({
           {/* Grupo 2: Pantalla y Calidad */}
           <div style={{ marginBottom: '1.5rem' }}>
             <h4 style={{ margin: '0 0 0.75rem 0.25rem', fontSize: '0.8rem', fontWeight: 700, color: 'var(--ui-button-primary)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-              📺 Pantalla y Calidad de Imagen VNC
+              {t('vnc.hud.screenQuality')}
             </h4>
             <div className="hud-badge-container">
               {/* Resolución */}
               <div className="hud-badge-pill">
                 <i className="pi pi-desktop hud-badge-icon"></i>
-                <span className="hud-badge-label">Resolución:</span>
+                <span className="hud-badge-label">{t('formHud.resolutionColon')}</span>
                 <Dropdown
                   value={formData.resolution}
                   options={resolutionOptions}
                   onChange={(e) => {
                     handleInputChange('resolution', e.value);
-                    setStatusMessage(`Resolución de pantalla cambiada.`);
+                    setStatusMessage(t('vnc.hud.resolutionChanged'));
                   }}
-                  placeholder="Seleccionar..."
+                  placeholder={t('common.select')}
                   className="hud-dropdown-inline"
                   panelClassName="terminal-folder-dropdown-panel"
                 />
@@ -680,15 +680,15 @@ export function EnhancedVNCForm({
               {/* Color */}
               <div className="hud-badge-pill">
                 <i className="pi pi-palette hud-badge-icon"></i>
-                <span className="hud-badge-label">Color:</span>
+                <span className="hud-badge-label">{t('vnc.hud.colorColon')}</span>
                 <Dropdown
                   value={formData.colorDepth}
                   options={colorDepthOptions}
                   onChange={(e) => {
                     handleInputChange('colorDepth', e.value);
-                    setStatusMessage(`Profundidad de color cambiada.`);
+                    setStatusMessage(t('vnc.hud.colorChanged'));
                   }}
-                  placeholder="Seleccionar..."
+                  placeholder={t('common.select')}
                   className="hud-dropdown-inline"
                   panelClassName="terminal-folder-dropdown-panel"
                 />
@@ -697,10 +697,10 @@ export function EnhancedVNCForm({
               {/* DPI */}
               <div 
                 className={`hud-badge-pill ${editingField === 'guacDpi' ? 'editing' : ''}`}
-                onClick={() => { setEditingField('guacDpi'); setStatusMessage('Editando resolución DPI (por defecto 96).'); }}
+                onClick={() => { setEditingField('guacDpi'); setStatusMessage(t('vnc.hud.editDpi')); }}
               >
                 <i className="pi pi-info-circle hud-badge-icon"></i>
-                <span className="hud-badge-label">DPI:</span>
+                <span className="hud-badge-label">{t('vnc.hud.dpiColon')}</span>
                 {editingField === 'guacDpi' ? (
                   <input 
                     type="number" 
@@ -720,15 +720,15 @@ export function EnhancedVNCForm({
               {/* Calidad de Imagen */}
               <div className="hud-badge-pill">
                 <i className="pi pi-images hud-badge-icon"></i>
-                <span className="hud-badge-label">Calidad:</span>
+                <span className="hud-badge-label">{t('vnc.hud.qualityColon')}</span>
                 <Dropdown
                   value={formData.imageQuality}
                   options={imageQualityOptions}
                   onChange={(e) => {
                     handleInputChange('imageQuality', e.value);
-                    setStatusMessage(`Calidad de imagen cambiada a: ${e.value}`);
+                    setStatusMessage(t('vnc.hud.qualityChanged', { quality: e.value }));
                   }}
-                  placeholder="Seleccionar..."
+                  placeholder={t('common.select')}
                   className="hud-dropdown-inline"
                   panelClassName="terminal-folder-dropdown-panel"
                 />
@@ -739,7 +739,7 @@ export function EnhancedVNCForm({
           {/* Grupo 3: Opciones de Sesión (Switches) */}
           <div style={{ marginBottom: '1.5rem' }}>
             <h4 style={{ margin: '0 0 0.75rem 0.25rem', fontSize: '0.8rem', fontWeight: 700, color: 'var(--ui-button-primary)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-              ⚡ Opciones de Sesión (Clic para alternar)
+              {t('formHud.sessionOptions')}
             </h4>
             <div className="hud-badge-container" style={{ minHeight: 'auto' }}>
               
@@ -748,12 +748,12 @@ export function EnhancedVNCForm({
                 className={`hud-badge-pill ${formData.readOnly ? 'active' : ''}`}
                 onClick={() => {
                   handleInputChange('readOnly', !formData.readOnly);
-                  setStatusMessage(`Modo Solo Lectura (sin enviar ratón/teclado): ${!formData.readOnly ? 'Activado' : 'Desactivado'}`);
+                  setStatusMessage(t('vnc.hud.readOnlyStatus', { state: !formData.readOnly ? t('formHud.activated') : t('formHud.deactivated') }));
                 }}
               >
                 <i className="pi pi-eye hud-badge-icon"></i>
-                <span className="hud-badge-label">Solo Lectura:</span>
-                <span className="hud-badge-value">{formData.readOnly ? 'SÍ' : 'NO'}</span>
+                <span className="hud-badge-label">{t('vnc.hud.readOnlyColon')}</span>
+                <span className="hud-badge-value">{formData.readOnly ? t('formHud.yes') : t('formHud.no')}</span>
               </div>
 
               {/* Compresión */}
@@ -761,12 +761,12 @@ export function EnhancedVNCForm({
                 className={`hud-badge-pill ${formData.enableCompression ? 'active' : ''}`}
                 onClick={() => {
                   handleInputChange('enableCompression', !formData.enableCompression);
-                  setStatusMessage(`Compresión de imagen en red: ${!formData.enableCompression ? 'Activada' : 'Desactivada'}`);
+                  setStatusMessage(t('vnc.hud.compressionStatus', { state: !formData.enableCompression ? t('formHud.activatedF') : t('formHud.deactivatedF') }));
                 }}
               >
                 <i className="pi pi-compress hud-badge-icon"></i>
-                <span className="hud-badge-label">Compresión:</span>
-                <span className="hud-badge-value">{formData.enableCompression ? 'SÍ' : 'NO'}</span>
+                <span className="hud-badge-label">{t('vnc.hud.compressionColon')}</span>
+                <span className="hud-badge-value">{formData.enableCompression ? t('formHud.yes') : t('formHud.no')}</span>
               </div>
 
               {/* Reconectar Automático */}
@@ -774,12 +774,12 @@ export function EnhancedVNCForm({
                 className={`hud-badge-pill ${formData.autoReconnect ? 'active' : ''}`}
                 onClick={() => {
                   handleInputChange('autoReconnect', !formData.autoReconnect);
-                  setStatusMessage(`Reconectar automáticamente si se pierde la conexión: ${!formData.autoReconnect ? 'Activado' : 'Desactivado'}`);
+                  setStatusMessage(t('vnc.hud.reconnectStatus', { state: !formData.autoReconnect ? t('formHud.activated') : t('formHud.deactivated') }));
                 }}
               >
                 <i className="pi pi-refresh hud-badge-icon"></i>
-                <span className="hud-badge-label">Reconexión Auto:</span>
-                <span className="hud-badge-value">{formData.autoReconnect ? 'SÍ' : 'NO'}</span>
+                <span className="hud-badge-label">{t('vnc.hud.reconnectColon')}</span>
+                <span className="hud-badge-value">{formData.autoReconnect ? t('formHud.yes') : t('formHud.no')}</span>
               </div>
 
               {/* Auto Redimensionar */}
@@ -787,12 +787,12 @@ export function EnhancedVNCForm({
                 className={`hud-badge-pill ${formData.autoResize ? 'active' : ''}`}
                 onClick={() => {
                   handleInputChange('autoResize', !formData.autoResize);
-                  setStatusMessage(`Redimensionar resolución según el tamaño de la ventana: ${!formData.autoResize ? 'Activado' : 'Desactivado'}`);
+                  setStatusMessage(t('vnc.hud.autoResizeStatus', { state: !formData.autoResize ? t('formHud.activated') : t('formHud.deactivated') }));
                 }}
               >
                 <i className="pi pi-arrows-alt hud-badge-icon"></i>
-                <span className="hud-badge-label">Auto Ajuste:</span>
-                <span className="hud-badge-value">{formData.autoResize ? 'SÍ' : 'NO'}</span>
+                <span className="hud-badge-label">{t('vnc.hud.autoResizeColon')}</span>
+                <span className="hud-badge-value">{formData.autoResize ? t('formHud.yes') : t('formHud.no')}</span>
               </div>
 
               {/* Portapapeles */}
@@ -800,12 +800,12 @@ export function EnhancedVNCForm({
                 className={`hud-badge-pill ${formData.redirectClipboard ? 'active' : ''}`}
                 onClick={() => {
                   handleInputChange('redirectClipboard', !formData.redirectClipboard);
-                  setStatusMessage(`Redirección de portapapeles bidireccional: ${!formData.redirectClipboard ? 'Activada' : 'Desactivada'}`);
+                  setStatusMessage(t('vnc.hud.clipboardStatus', { state: !formData.redirectClipboard ? t('formHud.activatedF') : t('formHud.deactivatedF') }));
                 }}
               >
                 <i className="pi pi-copy hud-badge-icon"></i>
-                <span className="hud-badge-label">Portapapeles:</span>
-                <span className="hud-badge-value">{formData.redirectClipboard ? 'SÍ' : 'NO'}</span>
+                <span className="hud-badge-label">{t('vnc.hud.clipboardColon')}</span>
+                <span className="hud-badge-value">{formData.redirectClipboard ? t('formHud.yes') : t('formHud.no')}</span>
               </div>
             </div>
           </div>
@@ -815,7 +815,7 @@ export function EnhancedVNCForm({
         {/* Barra de Estado HUD */}
         <div className="hud-status-line">
           <i className="pi pi-info-circle" style={{ color: 'var(--ui-button-primary)' }}></i>
-          <span>{statusMessage}</span>
+          <span>{statusMessage || t('formHud.clickToEdit')}</span>
         </div>
 
         {/* Footer */}

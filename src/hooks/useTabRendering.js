@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useLayoutEffect, useRef, useCallback } from 'react';
 import { getGroupTabIcon } from '../themes/group-tab-icons';
+import { translate } from '../i18n/translate';
 
 const GROUPS_INLINE_STORAGE_KEY = 'nodeterm_groups_inline';
 
@@ -195,8 +196,8 @@ export const useTabRendering = ({
         className={`groups-inline-toggle${groupsInline ? ' groups-inline-toggle--active' : ''}`}
         onClick={toggleGroupsInline}
         aria-pressed={groupsInline}
-        aria-label={groupsInline ? 'Separar barra de grupos' : 'Integrar grupos en la barra de pestañas'}
-        title={groupsInline ? 'Separar barra de grupos' : 'Integrar grupos en la barra de pestañas'}
+        aria-label={groupsInline ? translate('session.tabs.splitGroups') : translate('session.tabs.inlineGroups')}
+        title={groupsInline ? translate('session.tabs.splitGroups') : translate('session.tabs.inlineGroups')}
         style={{ WebkitAppRegion: isDraggable ? 'no-drag' : 'inherit' }}
       >
         <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -250,8 +251,8 @@ export const useTabRendering = ({
         if (toast && toast.current) {
           toast.current.show({
             severity: 'success',
-            summary: 'Grupo eliminado',
-            detail: `El grupo "${group.name}" ha sido eliminado`,
+            summary: translate('session.tabs.groupDeleted'),
+            detail: translate('session.tabs.groupDeletedDetail', { name: group.name }),
             life: 3000
           });
         }
@@ -303,10 +304,10 @@ export const useTabRendering = ({
       if (toast && toast.current) {
         toast.current.show({
           severity: 'info',
-          summary: targetGroupId ? 'Pestaña movida al grupo' : 'Pestaña desagrupada',
+          summary: targetGroupId ? translate('session.tabs.movedToGroup') : translate('session.tabs.ungrouped'),
           detail: targetGroupId
-            ? `Movida a "${targetLabel}"`
-            : 'Movida a Workspace (sin grupo)',
+            ? translate('session.tabs.movedTo', { name: targetLabel })
+            : translate('session.tabs.movedToWorkspace'),
           life: 2200
         });
       }
@@ -319,8 +320,8 @@ export const useTabRendering = ({
         onDragOver={(e) => handleGroupDragOver(e, null)}
         onDragLeave={handleGroupDragLeave}
         onDrop={(e) => handleGroupDrop(e, null, 'Workspace')}
-        title="Todas las pestañas (Workspace)"
-        aria-label="Workspace (sin grupo)"
+        title={translate('session.tabs.allTabsWorkspace')}
+        aria-label={translate('session.tabs.workspaceUngrouped')}
         style={{ WebkitAppRegion: isDraggable ? 'no-drag' : 'inherit' }}
       >
         {isTermiusLayout ? (
@@ -379,8 +380,8 @@ export const useTabRendering = ({
                   group: group
                 });
               }}
-              title={`${group.name} (${tabCount} pestañas) · Clic para alternar · Arrastra pestañas aquí`}
-              aria-label={`Grupo: ${group.name}`}
+              title={translate('session.tabs.groupTitle', { name: group.name, count: tabCount })}
+              aria-label={translate('session.tabs.groupAria', { name: group.name })}
               style={{
                 '--gp-color': group.color,
                 WebkitAppRegion: isDraggable ? 'no-drag' : 'inherit'
@@ -396,7 +397,7 @@ export const useTabRendering = ({
               />
               <span className="group-tab-item__label group-pill__label">{group.name}</span>
               {tabCount > 0 && (
-                <span className="group-tab-item__badge" aria-label={`${tabCount} pestanas`}>
+                <span className="group-tab-item__badge" aria-label={translate('session.tabs.tabCountAria', { count: tabCount })}>
                   {tabCount}
                 </span>
               )}
@@ -404,7 +405,7 @@ export const useTabRendering = ({
                 className="group-tab-item__close group-pill__close"
                 role="button"
                 tabIndex={-1}
-                aria-label={`Eliminar grupo ${group.name}`}
+                aria-label={translate('session.tabs.deleteGroupAria', { name: group.name })}
                 onMouseDown={(e) => handleDeleteGroup(e, group)}
                 onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}
               >

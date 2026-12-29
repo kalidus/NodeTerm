@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from '../../i18n/hooks/useTranslation';
 
 function formatShortDate(ts) {
   if (!ts) return '—';
@@ -27,6 +28,7 @@ const NoteTagsBar = ({
   onRemoveTag,
   onToggleFavorite
 }) => {
+  const { t } = useTranslation('notes');
   const [draft, setDraft] = useState('');
 
   const commitTag = () => {
@@ -47,7 +49,7 @@ const NoteTagsBar = ({
               type="button"
               className="note-tag-remove"
               onClick={() => onRemoveTag?.(tag)}
-              title={`Quitar #${tag}`}
+              title={t('tags.remove', { tag })}
             >
               <i className="pi pi-times" />
             </button>
@@ -56,7 +58,7 @@ const NoteTagsBar = ({
         <input
           type="text"
           className="note-tag-input"
-          placeholder="+ etiqueta"
+          placeholder={t('tags.placeholder')}
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={(e) => {
@@ -73,14 +75,14 @@ const NoteTagsBar = ({
           type="button"
           className={`note-fav-btn ${isFavorite ? 'active' : ''}`}
           onClick={onToggleFavorite}
-          title={isFavorite ? 'Quitar de favoritos' : 'Añadir a favoritos'}
+          title={isFavorite ? t('menu.removeFavorite') : t('menu.addFavorite')}
         >
           <i className={isFavorite ? 'pi pi-star-fill' : 'pi pi-star'} />
         </button>
-        <span className="note-prop-date" title="Creada">
+        <span className="note-prop-date" title={t('tags.created')}>
           <i className="pi pi-calendar" /> {formatShortDate(createdAt)}
         </span>
-        <span className="note-prop-date" title="Modificada">
+        <span className="note-prop-date" title={t('tags.modified')}>
           <i className="pi pi-clock" /> {formatShortDate(updatedAt)}
         </span>
       </div>

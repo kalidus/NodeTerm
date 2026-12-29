@@ -875,7 +875,7 @@ export const SSHIconRenderer = ({ preset, size = 'medium', pixelSize = null }) =
 // ── Modal selector ─────────────────────────────────────────────────────────────
 
 export const SSHIconSelectorModal = ({ visible, onHide, selectedIconId, onSelectIcon, theme }) => {
-  const { t } = useTranslation();
+  const { t } = useTranslation('settings');
   const [hoveredId, setHoveredId] = useState(null);
   const [themeVersion, setThemeVersion] = useState(0);
 
@@ -933,8 +933,8 @@ export const SSHIconSelectorModal = ({ visible, onHide, selectedIconId, onSelect
         style={{ width: '880px', maxHeight: '90vh', overflowY: 'auto' }}
       >
         <div className="app-dialog-portal-header">
-          <AppDialogHeader icon="pi pi-server" title={t('dialogs.sshIconSelector.title', 'Selecciona el icono de la conexión SSH')} />
-          <button type="button" className="app-dialog-portal-close" onClick={onHide} aria-label="Cerrar">
+          <AppDialogHeader icon="pi pi-server" title={t('sshIconUi.title')} />
+          <button type="button" className="app-dialog-portal-close" onClick={onHide} aria-label={t('sshIconUi.close')}>
             <i className="pi pi-times" />
           </button>
         </div>
@@ -966,7 +966,7 @@ export const SSHIconSelectorModal = ({ visible, onHide, selectedIconId, onSelect
                 onMouseLeave={e => { if (!isActive) e.currentTarget.style.backgroundColor = 'transparent'; }}
               >
                 <span style={{ fontSize: '1rem' }}>{category.icon}</span>
-                <span>{category.name}</span>
+                <span>{t(`sshIconUi.categories.${category.id}.name`)}</span>
               </button>
             );
           })}
@@ -1012,10 +1012,10 @@ export const SSHIconSelectorModal = ({ visible, onHide, selectedIconId, onSelect
                     <SSHIconRenderer preset={preset} pixelSize={52} />
                   </div>
                   <div style={{ fontSize: '0.78rem', fontWeight: '600', color: themeColors.dialogText, textAlign: 'center', width: '100%', pointerEvents: 'none', lineHeight: '1.2' }}>
-                    {preset.name}
+                    {t(`sshIconUi.presets.${preset.id}.name`)}
                   </div>
                   <div style={{ fontSize: '0.66rem', color: 'rgba(255,255,255,0.45)', textAlign: 'center', width: '100%', pointerEvents: 'none', lineHeight: '1.2' }}>
-                    {preset.description}
+                    {t(`sshIconUi.presets.${preset.id}.description`)}
                   </div>
                   {isSelected && (
                     <div style={{
@@ -1048,7 +1048,7 @@ export const SSHIconSelectorModal = ({ visible, onHide, selectedIconId, onSelect
               cursor: 'pointer', fontSize: '0.9rem', fontWeight: '600'
             }}
           >
-            {t('dialogs.sshIconSelector.useThemeIcon', 'Usar icono del tema')}
+            {t('sshIconUi.useThemeIcon')}
           </button>
           <button
             onClick={onHide}
@@ -1059,7 +1059,7 @@ export const SSHIconSelectorModal = ({ visible, onHide, selectedIconId, onSelect
               cursor: 'pointer', fontSize: '0.9rem', fontWeight: '600'
             }}
           >
-            {t('dialogs.sshIconSelector.close', 'Cerrar')}
+            {t('sshIconUi.close')}
           </button>
         </div>
       </div>

@@ -16,10 +16,14 @@ import { uiThemes } from '../themes/ui-themes';
 import {
   TOOL_CATEGORIES,
   TOOL_COMPONENTS,
-  findToolMetadata
+  findToolMetadata,
+  getLocalizedToolCategories
 } from './network-tools/toolRegistry';
+import { useTranslation } from '../i18n/hooks/useTranslation';
 
 const NetworkToolsDialog = ({ visible, onHide, standalone = false, toolId = null, compact = null }) => {
+  const { t, locale } = useTranslation('tools');
+  const localizedCategories = useMemo(() => getLocalizedToolCategories(), [locale]);
   // Categoría y herramienta seleccionada
   const [selectedCategory, setSelectedCategory] = useState(() => {
     if (toolId) {
@@ -131,17 +135,17 @@ const NetworkToolsDialog = ({ visible, onHide, standalone = false, toolId = null
   // Filtrado de categorías según el texto de búsqueda (para el modal)
   const filteredCategories = useMemo(() => {
     const query = sidebarSearch.trim().toLowerCase();
-    if (!query) return TOOL_CATEGORIES;
+    if (!query) return localizedCategories;
 
-    return TOOL_CATEGORIES.map(cat => {
-      const matchingTools = cat.tools.filter(t =>
-        t.label.toLowerCase().includes(query) ||
-        t.description.toLowerCase().includes(query) ||
-        t.id.toLowerCase().includes(query)
+    return localizedCategories.map(cat => {
+      const matchingTools = cat.tools.filter(tool =>
+        tool.label.toLowerCase().includes(query) ||
+        tool.description.toLowerCase().includes(query) ||
+        tool.id.toLowerCase().includes(query)
       );
       return { ...cat, tools: matchingTools };
     }).filter(cat => cat.tools.length > 0);
-  }, [sidebarSearch]);
+  }, [sidebarSearch, localizedCategories]);
 
   // En modo standalone, priorizar toolId directo si se proporciona
   const activeToolId = (standalone && toolId) ? toolId : selectedTool;
@@ -186,7 +190,7 @@ const NetworkToolsDialog = ({ visible, onHide, standalone = false, toolId = null
             <InputText
               value={sidebarSearch}
               onChange={(e) => setSidebarSearch(e.target.value)}
-              placeholder="Buscar herramienta..."
+              placeholder={t('dialog.search')}
               style={{
                 width: '100%',
                 fontSize: '0.78rem',
@@ -266,7 +270,7 @@ const NetworkToolsDialog = ({ visible, onHide, standalone = false, toolId = null
           fallback={
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100%', minHeight: '300px', gap: '1rem', color: 'var(--text-color-secondary)' }}>
               <ProgressSpinner style={{ width: '40px', height: '40px' }} strokeWidth="4" />
-              <span style={{ fontSize: '0.85rem' }}>Cargando herramienta...</span>
+              <span style={{ fontSize: '0.85rem' }}>{t('dialog.loading')}</span>
             </div>
           }
         >
@@ -274,7 +278,7 @@ const NetworkToolsDialog = ({ visible, onHide, standalone = false, toolId = null
             <ActiveToolComponent isMobile={isMobile} standalone={false} />
           ) : (
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', color: 'var(--text-color-secondary)' }}>
-              <span>Selecciona una herramienta del menú lateral.</span>
+              <span>{t('dialog.pick')}</span>
             </div>
           )}
         </Suspense>
@@ -369,7 +373,7 @@ const NetworkToolsDialog = ({ visible, onHide, standalone = false, toolId = null
                 }}
               >
                 <ProgressSpinner style={{ width: '40px', height: '40px' }} strokeWidth="4" />
-                <span style={{ fontSize: '0.85rem' }}>Cargando herramienta...</span>
+                <span style={{ fontSize: '0.85rem' }}>{t('dialog.loading')}</span>
               </div>
             }
           >
@@ -385,7 +389,7 @@ const NetworkToolsDialog = ({ visible, onHide, standalone = false, toolId = null
                   color: 'var(--text-color-secondary)'
                 }}
               >
-                <span>Herramienta no encontrada ({activeToolId}).</span>
+                <span>{t('dialog.notFound', { id: activeToolId })}</span>
               </div>
             )}
           </Suspense>
@@ -402,8 +406,8 @@ const NetworkToolsDialog = ({ visible, onHide, standalone = false, toolId = null
         header={
           <AppDialogHeader
             icon="pi pi-globe"
-            title="Herramientas de Red y Seguridad"
-            subtitle="Diagnóstico, escaneo y análisis"
+            title={t('dialog.title')}
+            subtitle={t('dialog.subtitle')}
           />
         }
         visible={visible}

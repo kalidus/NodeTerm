@@ -6,13 +6,12 @@ import {
   notifySettingSaved
 } from './ui/SettingsPage';
 import Icon from './ui/Icon';
+import { useTranslation } from '../i18n/hooks/useTranslation';
 import '../styles/components/ui/theme-pickers.css';
 
 const LAYOUTS = [
   {
     id: 'unified',
-    name: 'Unificado',
-    description: 'Superficies continuas con divisores de 1px entre barra superior, panel lateral y contenido.',
     preview: () => (
       <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', backgroundColor: '#0a0f1d' }}>
         <div style={{ height: '14px', backgroundColor: '#111827', borderBottom: '1px solid rgba(255,255,255,0.07)' }} />
@@ -31,8 +30,6 @@ const LAYOUTS = [
   },
   {
     id: 'atelier',
-    name: 'Atelier',
-    description: 'Consola sobria con radios suaves, un único acento y superficies homogéneas en toda la app.',
     preview: () => (
       <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', backgroundColor: '#0e1116' }}>
         <div style={{ height: '11px', backgroundColor: '#161b22', borderBottom: '1px solid rgba(255,255,255,0.08)' }} />
@@ -50,8 +47,6 @@ const LAYOUTS = [
   },
   {
     id: 'default',
-    name: 'Moderno redondeado',
-    description: 'Paneles con márgenes sutiles, esquinas redondeadas y separación flotante.',
     preview: () => (
       <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', backgroundColor: '#0a0f1d', padding: '6px', gap: '5px', boxSizing: 'border-box' }}>
         <div style={{ height: '12px', backgroundColor: '#111827', borderRadius: '4px' }} />
@@ -64,8 +59,6 @@ const LAYOUTS = [
   },
   {
     id: 'unified-rounded',
-    name: 'Continuo con marco redondeado',
-    description: 'Integra cabecera y lateral, redondeando únicamente el área central de sesiones.',
     preview: () => (
       <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', backgroundColor: '#0a0f1d' }}>
         <div style={{ height: '13px', backgroundColor: '#111827', borderBottom: '1px solid rgba(255,255,255,0.06)' }} />
@@ -80,8 +73,6 @@ const LAYOUTS = [
   },
   {
     id: 'unified-app-rounded',
-    name: 'Ventana redondeada',
-    description: 'Diseño continuo sin márgenes interiores y con esquinas exteriores suaves en la ventana.',
     preview: () => (
       <div style={{ width: '100%', height: '100%', padding: '4px', backgroundColor: '#060912', boxSizing: 'border-box', display: 'flex' }}>
         <div style={{ flex: 1, borderRadius: '8px', overflow: 'hidden', border: '1px solid rgba(255,255,255,0.12)', display: 'flex', flexDirection: 'column', backgroundColor: '#0a0f1d' }}>
@@ -96,8 +87,6 @@ const LAYOUTS = [
   },
   {
     id: 'studio',
-    name: 'Studio',
-    description: 'Barra lateral situada a la derecha del espacio de trabajo, al estilo de editores técnicos.',
     preview: () => (
       <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', backgroundColor: '#101216' }}>
         <div style={{ height: '10px', backgroundColor: '#1a1d24', borderBottom: '1px solid rgba(255,255,255,0.08)' }} />
@@ -110,8 +99,6 @@ const LAYOUTS = [
   },
   {
     id: 'mux',
-    name: 'Mux',
-    description: 'Inspirado en multiplexores de consola (tmux/zellij): paneles limpios con bordes definidos.',
     preview: () => (
       <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', backgroundColor: '#0a0c0f', gap: '3px', padding: '4px', boxSizing: 'border-box' }}>
         <div style={{ height: '10px', backgroundColor: '#101418', border: '1px solid rgba(125,206,160,0.28)', borderRadius: '2px' }} />
@@ -124,8 +111,6 @@ const LAYOUTS = [
   },
   {
     id: 'islas',
-    name: 'Islas',
-    description: 'Cada región flota como una tarjeta independiente con separación amplia sobre el lienzo.',
     preview: () => (
       <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', gap: '5px', padding: '5px', backgroundColor: '#07080a', boxSizing: 'border-box' }}>
         <div style={{ height: '10px', borderRadius: '6px', backgroundColor: '#1c1f26' }} />
@@ -138,8 +123,6 @@ const LAYOUTS = [
   },
   {
     id: 'dock',
-    name: 'Dock',
-    description: 'Cabecera minimalista y barra inferior prominente con pestañas y acciones en píldora.',
     preview: () => (
       <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', backgroundColor: '#12141a' }}>
         <div style={{ display: 'flex', flex: 1 }}>
@@ -152,8 +135,6 @@ const LAYOUTS = [
   },
   {
     id: 'tablero',
-    name: 'Tablero',
-    description: 'Banda superior sólida y tarjetas estructuradas sobre un lienzo plano.',
     preview: () => (
       <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', backgroundColor: '#1a1c1e' }}>
         <div style={{ height: '11px', backgroundColor: '#1e3a8a' }} />
@@ -169,8 +150,6 @@ const LAYOUTS = [
   },
   {
     id: 'cyberpunk',
-    name: 'Cyberpunk angular',
-    description: 'Esquinas rectas y alto contraste con bordes acentuados.',
     preview: () => (
       <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', backgroundColor: '#05070f', padding: '5px', gap: '4px', boxSizing: 'border-box' }}>
         <div style={{ height: '11px', backgroundColor: '#0d1117', border: '1px solid #00f0ff' }} />
@@ -184,6 +163,7 @@ const LAYOUTS = [
 ];
 
 const LayoutThemeSelector = () => {
+  const { t } = useTranslation('settings');
   const [currentLayout, setCurrentLayout] = useState('unified');
 
   const syncLayoutFromStorage = useCallback(() => {
@@ -211,10 +191,10 @@ const LayoutThemeSelector = () => {
   return (
     <SettingsPage
       wide
-      title="Estilos de disposición"
-      description="Define cómo se ensamblan la barra superior, el panel lateral y el espacio central de sesiones."
+      title={t('appearance.layoutUi.title')}
+      description={t('appearance.layoutUi.description')}
     >
-      <SettingsSection title="Disposiciones de ventana">
+      <SettingsSection title={t('appearance.layoutUi.section')}>
         <div className="nt-picker-grid" style={{ '--nt-picker-cols': 3 }}>
           {LAYOUTS.map((layout) => {
             const isActive = currentLayout === layout.id;
@@ -235,9 +215,9 @@ const LayoutThemeSelector = () => {
                 </div>
                 <div className="nt-picker-card__foot">
                   <div className="nt-picker-card__foot-row">
-                    <span className="nt-picker-card__title">{layout.name}</span>
+                    <span className="nt-picker-card__title">{t(`appearance.layoutUi.layouts.${layout.id}.name`)}</span>
                   </div>
-                  <p className="nt-picker-card__subtitle">{layout.description}</p>
+                  <p className="nt-picker-card__subtitle">{t(`appearance.layoutUi.layouts.${layout.id}.description`)}</p>
                 </div>
               </button>
             );

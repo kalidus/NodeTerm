@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import { useTranslation } from '../../i18n/hooks/useTranslation';
 
 /**
  * Barra buscar / reemplazar estilo Joplin para el editor de notas.
@@ -19,6 +20,7 @@ const NoteFindBar = ({
   onReplaceAll,
   onToggleReplace
 }) => {
+  const { t } = useTranslation('notes');
   const inputRef = useRef(null);
 
   useEffect(() => {
@@ -45,7 +47,7 @@ const NoteFindBar = ({
           ref={inputRef}
           type="text"
           className="note-find-input"
-          placeholder="Buscar en la nota..."
+          placeholder={t('find.placeholder')}
           value={query}
           onChange={(e) => onQueryChange?.(e.target.value)}
           onKeyDown={(e) => {
@@ -60,21 +62,21 @@ const NoteFindBar = ({
           }}
         />
         <span className="note-find-count">{label}</span>
-        <button type="button" className="note-find-btn" title="Anterior (Shift+F3)" onClick={onPrev}>
+        <button type="button" className="note-find-btn" title={t('find.prev')} onClick={onPrev}>
           <i className="pi pi-chevron-up" />
         </button>
-        <button type="button" className="note-find-btn" title="Siguiente (F3)" onClick={onNext}>
+        <button type="button" className="note-find-btn" title={t('find.next')} onClick={onNext}>
           <i className="pi pi-chevron-down" />
         </button>
         <button
           type="button"
           className={`note-find-btn ${replaceMode ? 'active' : ''}`}
-          title="Reemplazar (Ctrl+H)"
+          title={t('find.replace')}
           onClick={onToggleReplace}
         >
           <i className="pi pi-sync" />
         </button>
-        <button type="button" className="note-find-btn" title="Cerrar (Esc)" onClick={onClose}>
+        <button type="button" className="note-find-btn" title={t('find.close')} onClick={onClose}>
           <i className="pi pi-times" />
         </button>
       </div>
@@ -84,7 +86,7 @@ const NoteFindBar = ({
           <input
             type="text"
             className="note-find-input"
-            placeholder="Reemplazar con..."
+            placeholder={t('find.replacePlaceholder')}
             value={replaceText}
             onChange={(e) => onReplaceTextChange?.(e.target.value)}
             onKeyDown={(e) => {
@@ -98,10 +100,10 @@ const NoteFindBar = ({
             }}
           />
           <button type="button" className="note-find-action" onClick={onReplace}>
-            Reemplazar
+            {t('find.replaceAction')}
           </button>
           <button type="button" className="note-find-action" onClick={onReplaceAll}>
-            Todos
+            {t('find.replaceAll')}
           </button>
         </div>
       )}

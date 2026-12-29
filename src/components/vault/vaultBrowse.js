@@ -1,11 +1,13 @@
+import { translate } from '../../i18n/translate';
+
 const SECRET_TYPES = ['password', 'crypto_wallet', 'api_key', 'secure_note'];
 
 export const VAULT_SECTIONS = [
-  { id: 'folders', title: 'Carpetas' },
-  { id: 'passwords', title: 'Contraseñas' },
-  { id: 'wallets', title: 'Wallets' },
-  { id: 'api', title: 'Claves de API' },
-  { id: 'notes', title: 'Notas' }
+  { id: 'folders', titleKey: 'browser.folders' },
+  { id: 'passwords', titleKey: 'browser.passwords' },
+  { id: 'wallets', titleKey: 'browser.wallets' },
+  { id: 'api', titleKey: 'browser.api' },
+  { id: 'notes', titleKey: 'browser.notes' }
 ];
 
 export function isVaultFolder(node) {
@@ -83,7 +85,7 @@ export function findFolderPath(nodes, key, trail = []) {
 }
 
 export function resolveBrowse(nodes, stack) {
-  const crumbs = [{ key: null, label: 'Vault' }];
+  const crumbs = [{ key: null, label: translate('vault.browser.vault') }];
   let children = nodes || [];
   const nextStack = [];
 
@@ -91,7 +93,7 @@ export function resolveBrowse(nodes, stack) {
     const folder = children.find((node) => node && node.key === key && isVaultFolder(node));
     if (!folder) break;
     nextStack.push(key);
-    crumbs.push({ key: folder.key, label: folder.label || 'Carpeta' });
+    crumbs.push({ key: folder.key, label: folder.label || translate('vault.browser.folder') });
     children = folder.children || [];
   }
 
@@ -103,30 +105,30 @@ export function resolveBrowse(nodes, stack) {
 }
 
 export function vaultTypeLabel(node) {
-  if (isVaultFolder(node)) return 'Carpeta';
+  if (isVaultFolder(node)) return translate('vault.types.folder');
   switch (node?.data?.type) {
     case 'crypto_wallet':
-      return 'Wallet';
+      return translate('vault.types.wallet');
     case 'api_key':
-      return 'Clave de API';
+      return translate('vault.browser.api');
     case 'secure_note':
-      return 'Nota';
+      return translate('vault.types.note');
     default:
-      return 'Contraseña';
+      return translate('vault.types.password');
   }
 }
 
 export function vaultSubtitle(node) {
   if (isVaultFolder(node)) {
     const count = (node.children || []).filter((child) => child && !child.data?.isShowMoreBtn).length;
-    return count === 1 ? '1 elemento' : `${count} elementos`;
+    return count === 1 ? translate('vault.browser.oneItem') : translate('vault.browser.itemsCount', { count });
   }
   const type = node?.data?.type || 'password';
-  if (type === 'password') return node.data?.username || 'Contraseña';
-  if (type === 'crypto_wallet') return node.data?.network || node.data?.address || 'Wallet';
-  if (type === 'api_key') return node.data?.serviceName || 'Clave de API';
-  if (type === 'secure_note') return 'Nota segura';
-  return 'Secreto';
+  if (type === 'password') return node.data?.username || translate('vault.types.password');
+  if (type === 'crypto_wallet') return node.data?.network || node.data?.address || translate('vault.types.wallet');
+  if (type === 'api_key') return node.data?.serviceName || translate('vault.browser.api');
+  if (type === 'secure_note') return translate('vault.types.secureNote');
+  return translate('vault.types.secret');
 }
 
 export function vaultSectionId(node) {

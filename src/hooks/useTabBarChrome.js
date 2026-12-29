@@ -18,6 +18,7 @@ import {
   buildDefaultTerminalOptions,
   setDefaultLocalTerminal as persistDefaultLocalTerminal
 } from '../utils/defaultLocalTerminal';
+import { translate } from '../i18n/translate';
 import { themeManager } from '../utils/themeManager';
 import { isLiteEffectsEnabled } from '../utils/uiLiteEffects';
 
@@ -207,7 +208,7 @@ export function useTabBarChrome({
       pointer-events: auto !important;
     `;
 
-    plusButton.title = 'Nueva terminal local';
+    plusButton.title = translate('session.tabs.newLocalTerminal');
     plusButton.addEventListener('click', () => {
       const storedDefault = localStorage.getItem('nodeterm_default_local_terminal');
       const lastType = lastLocalTerminalTypeRef.current;
@@ -266,7 +267,7 @@ export function useTabBarChrome({
       pointer-events: auto !important;
     `;
 
-    dropdownButton.title = 'Seleccionar tipo de terminal';
+    dropdownButton.title = translate('session.terminal.selectTerminalType');
     dropdownButton.addEventListener('click', (e) => {
       e.preventDefault();
       e.stopPropagation();
@@ -461,7 +462,7 @@ export function useTabBarChrome({
 
       const defaultWrap = document.createElement('label');
       defaultWrap.className = 'launcher-default-terminal';
-      defaultWrap.title = 'Terminal por defecto al pulsar +';
+      defaultWrap.title = translate('session.terminal.defaultOnPlus');
 
       const defaultLabel = document.createElement('span');
       defaultLabel.className = 'launcher-default-terminal-label';
@@ -469,7 +470,7 @@ export function useTabBarChrome({
 
       const defaultSelect = document.createElement('select');
       defaultSelect.className = 'launcher-default-terminal-select';
-      defaultSelect.setAttribute('aria-label', 'Terminal por defecto');
+      defaultSelect.setAttribute('aria-label', translate('session.terminal.defaultTerminal'));
 
       const platform = window.electron?.platform || 'unknown';
       let aiEnabled = aiClientsEnabled;
@@ -520,8 +521,8 @@ export function useTabBarChrome({
       const sidebarToggle = document.createElement('button');
       sidebarToggle.type = 'button';
       sidebarToggle.className = 'launcher-sidebar-toggle';
-      sidebarToggle.title = 'Mostrar u ocultar la sidebar';
-      sidebarToggle.setAttribute('aria-label', 'Mostrar u ocultar la sidebar');
+      sidebarToggle.title = translate('session.tabs.toggleSidebar');
+      sidebarToggle.setAttribute('aria-label', translate('session.tabs.toggleSidebar'));
 
       const sidebarToggleIcon = document.createElement('i');
       sidebarToggleIcon.className = 'pi pi-bars';
@@ -733,7 +734,7 @@ export function useTabBarChrome({
         const labelWrap = document.createElement('div');
         labelWrap.style.cssText = 'display:flex;align-items:center;min-width:0;flex:1;';
         const name = document.createElement('div');
-        name.textContent = item.label || 'Terminal';
+        name.textContent = item.label || translate('session.tabs.terminalFallback');
         name.style.cssText = `
           font-weight: 700;
           white-space: nowrap;
@@ -794,7 +795,7 @@ export function useTabBarChrome({
         const hasItems = groups.some((group) => Array.isArray(group.items) && group.items.length > 0);
         if (!hasItems) {
           const empty = document.createElement('div');
-          empty.textContent = 'Cargando perfiles... vuelve a abrir en un instante.';
+          empty.textContent = translate('session.tabs.loadingProfiles');
           empty.style.cssText = 'font-size:13px;opacity:0.8;padding:10px 4px;color:rgba(200, 235, 255, 0.82);';
           contentHost.appendChild(empty);
           return;
@@ -857,7 +858,7 @@ export function useTabBarChrome({
           sectionIcon.style.cssText = 'font-size: 10px;';
           
           const sectionText = document.createElement('span');
-          sectionText.textContent = `${group.label || 'Grupo'} (${filteredItems.length})`;
+          sectionText.textContent = `${group.label || translate('session.tabs.groupFallback')} (${filteredItems.length})`;
           
           titleLeft.appendChild(sectionIcon);
           titleLeft.appendChild(sectionText);
@@ -904,7 +905,7 @@ export function useTabBarChrome({
 
         if (renderedCount === 0) {
           const noResults = document.createElement('div');
-          noResults.textContent = 'Sin resultados para tu busqueda.';
+          noResults.textContent = translate('session.tabs.noSearchResults');
           noResults.style.cssText = 'font-size:13px;opacity:0.8;padding:10px 4px;color:rgba(200, 235, 255, 0.82);';
           contentHost.appendChild(noResults);
         }
@@ -943,7 +944,7 @@ export function useTabBarChrome({
     const appearanceButton = document.createElement('div');
     appearanceButton.setAttribute('role', 'button');
     appearanceButton.setAttribute('tabIndex', '0');
-    appearanceButton.title = 'Tema y diseño de pestañas';
+    appearanceButton.title = translate('session.tabs.appearanceTitle');
     appearanceButton.className = 'tab-appearance-quick-button';
     const appearanceIcon = document.createElement('i');
     appearanceIcon.className = 'pi pi-cog';
@@ -987,8 +988,8 @@ export function useTabBarChrome({
     const frameToggleButton = document.createElement('div');
     frameToggleButton.setAttribute('role', 'button');
     frameToggleButton.setAttribute('tabIndex', '0');
-    frameToggleButton.title = 'Mostrar barra de título';
-    frameToggleButton.setAttribute('aria-label', 'Mostrar barra de título');
+    frameToggleButton.title = translate('session.tabs.showTitleBar');
+    frameToggleButton.setAttribute('aria-label', translate('session.tabs.showTitleBar'));
     frameToggleButton.className = 'tab-frame-toggle-button';
     const frameIcon = document.createElement('i');
     frameIcon.className = 'pi pi-window-maximize';

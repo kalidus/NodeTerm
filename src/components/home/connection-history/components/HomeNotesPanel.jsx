@@ -1,9 +1,11 @@
 import React, { useMemo } from 'react';
 import { flattenVaultNodes, NOTE_TYPES } from '../../../../utils/homeWidgets';
+import { useTranslation } from '../../../../i18n/hooks/useTranslation';
 
 export const HomeNotesPanel = ({
   documentNodes = []
 }) => {
+  const { t } = useTranslation('home');
   const notes = useMemo(() => {
     const flat = flattenVaultNodes(documentNodes, NOTE_TYPES);
     return flat
@@ -24,13 +26,13 @@ export const HomeNotesPanel = ({
   if (!notes.length) {
     return (
       <div className="home-widget-empty">
-        No hay notas rápidas.
+        {t('widgets.notesEmpty')}
         <div>
           <button
             type="button"
             onClick={() => window.dispatchEvent(new CustomEvent('open-documents-sidebar'))}
           >
-            Abrir notas
+            {t('widgets.openNotes')}
           </button>
         </div>
       </div>
@@ -50,7 +52,7 @@ export const HomeNotesPanel = ({
           >
             <i className="pi pi-file" style={{ color: '#64b5f6' }} />
             <div style={{ minWidth: 0, flex: 1 }}>
-              <div className="home-fav-name">{item.name || item.label || 'Nota'}</div>
+              <div className="home-fav-name">{item.name || item.label || t('widgets.noteFallback')}</div>
               <div className="home-widget-meta">
                 {Array.isArray(item.tags) && item.tags.length
                   ? item.tags.slice(0, 2).map((t) => `#${t}`).join(' ')

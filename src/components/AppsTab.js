@@ -27,15 +27,16 @@ const APP_CATEGORY_META = {
   webapps: { label: 'IA WEB', mod: 'ia-web' }
 };
 
-const CategoryTypeBadge = ({ category, size = 'md' }) => {
+const CategoryTypeBadge = ({ category, size = 'md', t }) => {
   const meta = APP_CATEGORY_META[category];
   if (!meta) return null;
+  const label = category === 'cli' ? t('appsUi.pillCli') : category === 'webapps' ? t('appsUi.pillWeb') : t('appsUi.service');
   return (
     <span
       className={`apps-type-badge apps-type-badge--${meta.mod} apps-type-badge--${size}`}
-      title={meta.label}
+      title={label}
     >
-      {meta.label}
+      {label}
     </span>
   );
 };
@@ -90,13 +91,13 @@ const AppsTab = ({
 
   const methodOptions = useMemo(() => isWindows
     ? [
-        { label: 'Docker Desktop (Recomendado)', value: 'docker' },
-        { label: 'WSL (Windows Subsystem for Linux)', value: 'wsl' }
+        { label: t('appsUi.methodDockerWin'), value: 'docker' },
+        { label: t('appsUi.methodWsl'), value: 'wsl' }
       ]
     : [
-        { label: 'Docker (Contenedor)', value: 'docker' },
-        { label: 'Nativo (Servicio del sistema)', value: 'native' }
-      ], [isWindows]);
+        { label: t('appsUi.methodDocker'), value: 'docker' },
+        { label: t('appsUi.methodNative'), value: 'native' }
+      ], [isWindows, t]);
 
   // Estado de carga para verificar servicios Docker
   const [dockerStatus, setDockerStatus] = useState({
@@ -143,8 +144,8 @@ const AppsTab = ({
   });
   const [cygwinTier, setCygwinTier] = useState('medium');
   const cygwinTierOptions = [
-    { label: 'Cygwin Medium (~150-300 MB) - + git, vim, tar, rsync...', value: 'medium' },
-    { label: 'Cygwin Full (~500-800 MB) - + gcc, make, cmake', value: 'full' }
+    { label: t('appsUi.cygwinMedium'), value: 'medium' },
+    { label: t('appsUi.cygwinFull'), value: 'full' }
   ];
 
   // Estados para configuración detallada de los CLIs
@@ -355,7 +356,7 @@ const AppsTab = ({
           ...prev,
           loading: false,
           installing: false,
-          error: result?.error || 'No se pudo verificar Claude CLI'
+          error: result?.error || t('appsUi.verifyClaude')
         }));
       }
     } catch (error) {
@@ -363,7 +364,7 @@ const AppsTab = ({
         ...prev,
         loading: false,
         installing: false,
-        error: error.message || 'No se pudo verificar Claude CLI'
+        error: error.message || t('appsUi.verifyClaude')
       }));
     }
   };
@@ -373,7 +374,7 @@ const AppsTab = ({
     try {
       const result = await window.electron?.claude?.installCli?.();
       if (!result?.success) {
-        throw new Error(result?.error || 'No se pudo instalar Claude CLI');
+        throw new Error(result?.error || t('appsUi.installClaude'));
       }
       await checkClaudeCliStatus();
       return true;
@@ -381,7 +382,7 @@ const AppsTab = ({
       setClaudeCliStatus(prev => ({
         ...prev,
         installing: false,
-        error: error.message || 'No se pudo instalar Claude CLI'
+        error: error.message || t('appsUi.installClaude')
       }));
       return false;
     }
@@ -405,7 +406,7 @@ const AppsTab = ({
           ...prev,
           loading: false,
           installing: false,
-          error: result?.error || 'No se pudo verificar OpenCode CLI'
+          error: result?.error || t('appsUi.verifyOpenCode')
         }));
       }
     } catch (error) {
@@ -413,7 +414,7 @@ const AppsTab = ({
         ...prev,
         loading: false,
         installing: false,
-        error: error.message || 'No se pudo verificar OpenCode CLI'
+        error: error.message || t('appsUi.verifyOpenCode')
       }));
     }
   };
@@ -423,7 +424,7 @@ const AppsTab = ({
     try {
       const result = await window.electron?.opencode?.installCli?.();
       if (!result?.success) {
-        throw new Error(result?.error || 'No se pudo instalar OpenCode CLI');
+        throw new Error(result?.error || t('appsUi.installOpenCode'));
       }
       await checkOpenCodeCliStatus();
       return true;
@@ -431,7 +432,7 @@ const AppsTab = ({
       setOpenCodeCliStatus(prev => ({
         ...prev,
         installing: false,
-        error: error.message || 'No se pudo instalar OpenCode CLI'
+        error: error.message || t('appsUi.installOpenCode')
       }));
       return false;
     }
@@ -459,7 +460,7 @@ const AppsTab = ({
           ...prev,
           loading: false,
           installing: false,
-          error: result?.error || 'No se pudo verificar Codex CLI'
+          error: result?.error || t('appsUi.verifyCodex')
         }));
       }
     } catch (error) {
@@ -467,7 +468,7 @@ const AppsTab = ({
         ...prev,
         loading: false,
         installing: false,
-        error: error.message || 'No se pudo verificar Codex CLI'
+        error: error.message || t('appsUi.verifyCodex')
       }));
     }
   };
@@ -477,7 +478,7 @@ const AppsTab = ({
     try {
       const result = await window.electron?.codexcli?.installCli?.();
       if (!result?.success) {
-        throw new Error(result?.error || 'No se pudo instalar Codex CLI');
+        throw new Error(result?.error || t('appsUi.installCodex'));
       }
       await checkCodexCliStatus();
       return true;
@@ -485,7 +486,7 @@ const AppsTab = ({
       setCodexCliStatus(prev => ({
         ...prev,
         installing: false,
-        error: error.message || 'No se pudo instalar Codex CLI'
+        error: error.message || t('appsUi.installCodex')
       }));
       return false;
     }
@@ -506,13 +507,13 @@ const AppsTab = ({
       } else {
         setCodexCliStatus(prev => ({
           ...prev,
-          error: result?.error || 'No se pudo guardar la API key'
+          error: result?.error || t('appsUi.saveApiKey')
         }));
       }
     } catch (error) {
       setCodexCliStatus(prev => ({
         ...prev,
-        error: error.message || 'No se pudo guardar la API key'
+        error: error.message || t('appsUi.saveApiKey')
       }));
     }
   };
@@ -535,7 +536,7 @@ const AppsTab = ({
           ...prev,
           loading: false,
           installing: false,
-          error: result?.error || 'No se pudo verificar Antigravity CLI'
+          error: result?.error || t('appsUi.verifyAntigravity')
         }));
       }
     } catch (error) {
@@ -543,7 +544,7 @@ const AppsTab = ({
         ...prev,
         loading: false,
         installing: false,
-        error: error.message || 'No se pudo verificar Antigravity CLI'
+        error: error.message || t('appsUi.verifyAntigravity')
       }));
     }
   };
@@ -553,7 +554,7 @@ const AppsTab = ({
     try {
       const result = await window.electron?.antigravitycli?.installCli?.();
       if (!result?.success) {
-        throw new Error(result?.error || 'No se pudo instalar Antigravity CLI');
+        throw new Error(result?.error || t('appsUi.installAntigravity'));
       }
       await checkAntigravityCliStatus();
       return true;
@@ -561,7 +562,7 @@ const AppsTab = ({
       setAntigravityCliStatus(prev => ({
         ...prev,
         installing: false,
-        error: error.message || 'No se pudo instalar Antigravity CLI'
+        error: error.message || t('appsUi.installAntigravity')
       }));
       return false;
     }
@@ -585,7 +586,7 @@ const AppsTab = ({
           ...prev,
           loading: false,
           installing: false,
-          error: result?.error || 'No se pudo verificar Hermes CLI'
+          error: result?.error || t('appsUi.verifyHermes')
         }));
       }
     } catch (error) {
@@ -593,7 +594,7 @@ const AppsTab = ({
         ...prev,
         loading: false,
         installing: false,
-        error: error.message || 'No se pudo verificar Hermes CLI'
+        error: error.message || t('appsUi.verifyHermes')
       }));
     }
   };
@@ -603,7 +604,7 @@ const AppsTab = ({
     try {
       const result = await window.electron?.hermescli?.installCli?.();
       if (!result?.success) {
-        throw new Error(result?.error || 'No se pudo instalar Hermes CLI');
+        throw new Error(result?.error || t('appsUi.installHermes'));
       }
       await checkHermesCliStatus();
       return true;
@@ -611,7 +612,7 @@ const AppsTab = ({
       setHermesCliStatus(prev => ({
         ...prev,
         installing: false,
-        error: error.message || 'No se pudo instalar Hermes CLI'
+        error: error.message || t('appsUi.installHermes')
       }));
       return false;
     }
@@ -641,7 +642,7 @@ const AppsTab = ({
         upgraded: !!result?.upgraded,
         progressPhase: result?.installing ? prev.progressPhase : null,
         progressPercent: result?.installing ? prev.progressPercent : 0,
-        error: result?.success === false ? (result?.error || 'No se pudo verificar NodeTerm Terminal') : null
+        error: result?.success === false ? (result?.error || t('appsUi.verifyCygwin')) : null
       }));
       if (result?.tier === 'lite' || result?.source === 'bundled') {
         setCygwinTier('medium');
@@ -651,7 +652,7 @@ const AppsTab = ({
         ...prev,
         loading: false,
         installing: false,
-        error: error.message || 'No se pudo verificar NodeTerm Terminal'
+        error: error.message || t('appsUi.verifyCygwin')
       }));
     }
   };
@@ -669,13 +670,13 @@ const AppsTab = ({
       const invoke = window.electronAPI?.invoke || window.electron?.ipcRenderer?.invoke;
       const result = await invoke?.('cygwin:install', { tier: cygwinTier || 'medium' });
       if (!result?.success) {
-        throw new Error(result?.error || 'No se pudo ampliar NodeTerm Terminal');
+        throw new Error(result?.error || t('appsUi.expandCygwin'));
       }
       await checkCygwinStatus();
       toast.current?.show({
         severity: 'success',
-        summary: 'NodeTerm (cygwin) ampliado',
-        detail: `Cygwin ${result.tier || cygwinTier} en ${result.root || 'AppData'}`,
+        summary: t('appsUi.cygwinExpanded'),
+        detail: t('appsUi.cygwinExpandedDetail', { tier: result.tier || cygwinTier, root: result.root || 'AppData' }),
         life: 4000
       });
       window.dispatchEvent(new CustomEvent('cygwin-install-changed', { detail: { installed: true } }));
@@ -686,12 +687,12 @@ const AppsTab = ({
         installing: false,
         progressPhase: null,
         progressPercent: 0,
-        error: error.message || 'No se pudo ampliar NodeTerm Terminal'
+        error: error.message || t('appsUi.expandCygwin')
       }));
       toast.current?.show({
         severity: 'error',
-        summary: 'Error ampliando NodeTerm (cygwin)',
-        detail: error.message || 'Error desconocido',
+        summary: t('appsUi.expandError'),
+        detail: error.message || t('appsUi.unknownError'),
         life: 7000
       });
       return false;
@@ -705,13 +706,13 @@ const AppsTab = ({
       const invoke = window.electronAPI?.invoke || window.electron?.ipcRenderer?.invoke;
       const result = await invoke?.('cygwin:uninstall');
       if (!result?.success) {
-        throw new Error(result?.error || 'No se pudo quitar la ampliacion');
+        throw new Error(result?.error || t('appsUi.removeUpgrade'));
       }
       await checkCygwinStatus();
       toast.current?.show({
         severity: 'success',
-        summary: 'Ampliacion eliminada',
-        detail: 'Se quito AppData; NodeTerm (cygwin) LITE sigue disponible',
+        summary: t('appsUi.upgradeRemoved'),
+        detail: t('appsUi.upgradeRemovedDetail'),
         life: 4000
       });
       window.dispatchEvent(new CustomEvent('cygwin-install-changed', { detail: { installed: true } }));
@@ -720,7 +721,7 @@ const AppsTab = ({
       setCygwinStatus((prev) => ({
         ...prev,
         uninstalling: false,
-        error: error.message || 'No se pudo quitar la ampliacion'
+        error: error.message || t('appsUi.removeUpgrade')
       }));
       return false;
     } finally {
@@ -732,7 +733,7 @@ const AppsTab = ({
     try {
       const validation = await window.electron?.claude?.validateConfig?.(claudeConfig);
       if (validation && validation.valid === false) {
-        setClaudeCliStatus(prev => ({ ...prev, error: validation.error || 'Configuración inválida' }));
+        setClaudeCliStatus(prev => ({ ...prev, error: validation.error || t('appsUi.invalidConfig') }));
         return;
       }
       const result = await window.electron?.claude?.setConfig?.(claudeConfig);
@@ -741,7 +742,7 @@ const AppsTab = ({
         setClaudeCliStatus(prev => ({ ...prev, error: null }));
         await checkClaudeCliStatus();
       } else {
-        setClaudeCliStatus(prev => ({ ...prev, error: result?.error || 'Error al guardar' }));
+        setClaudeCliStatus(prev => ({ ...prev, error: result?.error || t('appsUi.saveError') }));
       }
     } catch (error) {
       setClaudeCliStatus(prev => ({ ...prev, error: error.message }));
@@ -752,7 +753,7 @@ const AppsTab = ({
     try {
       const validation = await window.electron?.opencode?.validateConfig?.(openCodeConfig);
       if (validation && validation.valid === false) {
-        setOpenCodeCliStatus(prev => ({ ...prev, error: validation.error || 'Configuración inválida' }));
+        setOpenCodeCliStatus(prev => ({ ...prev, error: validation.error || t('appsUi.invalidConfig') }));
         return;
       }
       const result = await window.electron?.opencode?.setConfig?.(openCodeConfig);
@@ -760,7 +761,7 @@ const AppsTab = ({
         setOpenCodeCliStatus(prev => ({ ...prev, error: null }));
         await checkOpenCodeCliStatus();
       } else {
-        setOpenCodeCliStatus(prev => ({ ...prev, error: result?.error || 'Error al guardar' }));
+        setOpenCodeCliStatus(prev => ({ ...prev, error: result?.error || t('appsUi.saveError') }));
       }
     } catch (error) {
       setOpenCodeCliStatus(prev => ({ ...prev, error: error.message }));
@@ -771,7 +772,7 @@ const AppsTab = ({
     try {
       const validation = await window.electron?.antigravitycli?.validateConfig?.(antigravityCliConfig);
       if (validation && validation.valid === false) {
-        setAntigravityCliStatus(prev => ({ ...prev, error: validation.error || 'Configuración inválida' }));
+        setAntigravityCliStatus(prev => ({ ...prev, error: validation.error || t('appsUi.invalidConfig') }));
         return;
       }
       const result = await window.electron?.antigravitycli?.setConfig?.(antigravityCliConfig);
@@ -779,7 +780,7 @@ const AppsTab = ({
         setAntigravityCliStatus(prev => ({ ...prev, error: null }));
         await checkAntigravityCliStatus();
       } else {
-        setAntigravityCliStatus(prev => ({ ...prev, error: result?.error || 'Error al guardar' }));
+        setAntigravityCliStatus(prev => ({ ...prev, error: result?.error || t('appsUi.saveError') }));
       }
     } catch (error) {
       setAntigravityCliStatus(prev => ({ ...prev, error: error.message }));
@@ -790,7 +791,7 @@ const AppsTab = ({
     try {
       const validation = await window.electron?.hermescli?.validateConfig?.(hermesCliConfig);
       if (validation && validation.valid === false) {
-        setHermesCliStatus(prev => ({ ...prev, error: validation.error || 'Configuración inválida' }));
+        setHermesCliStatus(prev => ({ ...prev, error: validation.error || t('appsUi.invalidConfig') }));
         return;
       }
       const result = await window.electron?.hermescli?.setConfig?.(hermesCliConfig);
@@ -798,7 +799,7 @@ const AppsTab = ({
         setHermesCliStatus(prev => ({ ...prev, error: null }));
         await checkHermesCliStatus();
       } else {
-        setHermesCliStatus(prev => ({ ...prev, error: result?.error || 'Error al guardar' }));
+        setHermesCliStatus(prev => ({ ...prev, error: result?.error || t('appsUi.saveError') }));
       }
     } catch (error) {
       setHermesCliStatus(prev => ({ ...prev, error: error.message }));
@@ -809,7 +810,7 @@ const AppsTab = ({
     try {
       const validation = await window.electron?.codexcli?.validateConfig?.(codexCliConfig);
       if (validation && validation.valid === false) {
-        setCodexCliStatus(prev => ({ ...prev, error: validation.error || 'Configuración inválida' }));
+        setCodexCliStatus(prev => ({ ...prev, error: validation.error || t('appsUi.invalidConfig') }));
         return;
       }
       const result = await window.electron?.codexcli?.setConfig?.(codexCliConfig);
@@ -818,7 +819,7 @@ const AppsTab = ({
         setCodexCliStatus(prev => ({ ...prev, error: null }));
         await checkCodexCliStatus();
       } else {
-        setCodexCliStatus(prev => ({ ...prev, error: result?.error || 'Error al guardar' }));
+        setCodexCliStatus(prev => ({ ...prev, error: result?.error || t('appsUi.saveError') }));
       }
     } catch (error) {
       setCodexCliStatus(prev => ({ ...prev, error: error.message }));
@@ -837,14 +838,14 @@ const AppsTab = ({
       toast.current?.show({
         severity: res?.success ? 'success' : 'warn',
         summary: 'Guacamole',
-        detail: res?.success ? `Método cambiado a ${newMethod.toUpperCase()}` : (res?.error || 'No se pudo cambiar el método'),
+        detail: res?.success ? t('appsUi.methodChanged', { method: newMethod.toUpperCase() }) : (res?.error || t('appsUi.methodChangeFailed')),
         life: 3000
       });
     } catch (err) {
       toast.current?.show({
         severity: 'error',
         summary: 'Guacamole',
-        detail: err?.message || 'Error cambiando método',
+        detail: err?.message || t('appsUi.methodChangeError'),
         life: 4000
       });
     } finally {
@@ -863,14 +864,14 @@ const AppsTab = ({
       toast.current?.show({
         severity: res?.success ? 'success' : 'warn',
         summary: 'Guacamole',
-        detail: res?.success ? 'Servicio Guacamole reiniciado correctamente' : (res?.error || 'Error al reiniciar'),
+        detail: res?.success ? t('appsUi.guacRestarted') : (res?.error || t('appsUi.restartFailed')),
         life: 3000
       });
     } catch (err) {
       toast.current?.show({
         severity: 'error',
         summary: 'Guacamole',
-        detail: err?.message || 'Error al reiniciar Guacamole',
+        detail: err?.message || t('appsUi.restartGuacError'),
         life: 4000
       });
     } finally {
@@ -886,8 +887,8 @@ const AppsTab = ({
     setRdpGuacdInactivityMs(0);
     toast.current?.show({
       severity: 'info',
-      summary: 'Valores Restaurados',
-      detail: 'Parámetros de Guacamole restaurados a los valores por defecto.',
+      summary: t('appsUi.valuesRestored'),
+      detail: t('appsUi.valuesRestoredDetail'),
       life: 2500
     });
   };
@@ -909,7 +910,7 @@ const AppsTab = ({
           toast.current?.show({
             severity: res?.success ? 'success' : 'warn',
             summary: 'Guacamole',
-            detail: res?.success ? 'Servicio Apache Guacamole iniciado correctamente.' : (res?.error || 'No se pudo iniciar el servicio'),
+            detail: res?.success ? t('appsUi.guacStarted') : (res?.error || t('appsUi.guacStartFailed')),
             life: 3000
           });
         } else {
@@ -918,7 +919,7 @@ const AppsTab = ({
           toast.current?.show({
             severity: 'info',
             summary: 'Guacamole',
-            detail: 'Servicio Apache Guacamole detenido.',
+            detail: t('appsUi.guacStopped'),
             life: 3000
           });
         }
@@ -928,7 +929,7 @@ const AppsTab = ({
         toast.current?.show({
           severity: 'error',
           summary: 'Guacamole',
-          detail: err?.message || 'Error al cambiar estado de Guacamole',
+          detail: err?.message || t('appsUi.guacToggleError'),
           life: 4000
         });
       } finally {
@@ -942,7 +943,7 @@ const AppsTab = ({
         toast.current?.show({
           severity: 'warn',
           summary: 'NodeTerm (cygwin)',
-          detail: 'Solo disponible en Windows.',
+          detail: t('appsUi.windowsOnly'),
           life: 4000
         });
         return;
@@ -1002,8 +1003,8 @@ const AppsTab = ({
         if (!ok) {
           toast.current?.show({
             severity: 'warn',
-            summary: 'Antigravity CLI activado',
-            detail: 'El cliente quedó habilitado, pero la instalación automática falló. Expande la configuración y pulsa "Instalar CLI".',
+            summary: t('appsUi.antigravityEnabled'),
+            detail: t('appsUi.autoInstallFailed'),
             life: 6000
           });
         }
@@ -1020,8 +1021,8 @@ const AppsTab = ({
         if (!ok) {
           toast.current?.show({
             severity: 'warn',
-            summary: 'Hermes Agent activado',
-            detail: 'El cliente quedó habilitado, pero la instalación automática falló. Expande la configuración y pulsa "Instalar CLI".',
+            summary: t('appsUi.hermesEnabled'),
+            detail: t('appsUi.autoInstallFailed'),
             life: 6000
           });
         }
@@ -1075,7 +1076,7 @@ const AppsTab = ({
             loading: false,
             running: false,
             updateAvailable: false,
-            error: result.error || 'Error al verificar estado'
+            error: result.error || t('appsUi.statusCheckError')
           }
         }));
       }
@@ -1086,7 +1087,7 @@ const AppsTab = ({
           loading: false,
           running: false,
           updateAvailable: false,
-          error: error.message || 'Error de conexión'
+          error: error.message || t('appsUi.connectionError')
         }
       }));
     }
@@ -1114,15 +1115,15 @@ const AppsTab = ({
         }));
         
         if (statusResult.status?.updateAvailable) {
-          toast.current?.show({ severity: 'info', summary: 'Actualización Detectada', detail: `Hay una nueva versión para ${serviceId}`, life: 3000 });
+          toast.current?.show({ severity: 'info', summary: t('appsUi.updateDetected'), detail: t('appsUi.updateDetectedDetail', { service: serviceId }), life: 3000 });
         } else {
-          toast.current?.show({ severity: 'success', summary: 'Actualizado', detail: `${serviceId} ya está en la última versión`, life: 2000 });
+          toast.current?.show({ severity: 'success', summary: t('appsUi.updated'), detail: t('appsUi.alreadyLatest', { service: serviceId }), life: 2000 });
         }
       } else {
-        throw new Error(result.error || 'Error desconocido');
+        throw new Error(result.error || t('appsUi.unknownError'));
       }
     } catch (error) {
-      toast.current?.show({ severity: 'error', summary: 'Error', detail: `No se pudo verificar ${serviceId}: ${error.message}`, life: 3000 });
+      toast.current?.show({ severity: 'error', summary: t('appsUi.error'), detail: t('appsUi.verifyFailed', { service: serviceId, error: error.message }), life: 3000 });
       setDockerStatus(prev => ({
         ...prev,
         [serviceId]: { ...prev[serviceId], loading: false, error: error.message }
@@ -1139,13 +1140,13 @@ const AppsTab = ({
     try {
       const result = await window.electron.ipcRenderer.invoke(`${serviceId}:apply-update`);
       if (result.success) {
-        toast.current?.show({ severity: 'success', summary: 'Completado', detail: `${serviceId} se ha actualizado y reiniciado`, life: 5000 });
+        toast.current?.show({ severity: 'success', summary: t('appsUi.completed'), detail: t('appsUi.updatedRestarted', { service: serviceId }), life: 5000 });
         await checkDockerServiceStatus(serviceId);
       } else {
-        throw new Error(result.error || 'Error en la actualización');
+        throw new Error(result.error || t('appsUi.updateError'));
       }
     } catch (error) {
-      toast.current?.show({ severity: 'error', summary: 'Error en la actualización', detail: error.message, life: 5000 });
+      toast.current?.show({ severity: 'error', summary: t('appsUi.updateError'), detail: error.message, life: 5000 });
       setDockerStatus(prev => ({
         ...prev,
         [serviceId]: { ...prev[serviceId], loading: false, error: error.message }
@@ -1178,7 +1179,7 @@ const AppsTab = ({
           [serviceKey]: {
             loading: false,
             running: false,
-            error: result.error || 'Error al iniciar servicio'
+            error: result.error || t('appsUi.startServiceError')
           }
         }));
       }
@@ -1188,7 +1189,7 @@ const AppsTab = ({
         [serviceKey]: {
           loading: false,
           running: false,
-          error: error.message || 'Error al iniciar'
+          error: error.message || t('appsUi.startError')
         }
       }));
     }
@@ -1224,8 +1225,8 @@ const AppsTab = ({
       key: 'guacamole', category: 'services',
       name: 'Guacamole', shortName: 'Guacamole',
       color: '#059669',
-      description: 'Servidor proxy y túnel Apache Guacamole (guacd) para sesiones remotas RDP y VNC que requieran intermediación web mediante Docker o WSL. (Nota: NodeTerm ya cuenta con RDP Web Nativo integrado sin dependencias externas).',
-      features: ['Proxy RDP / VNC', 'Backend Docker / WSL / Nativo', 'Watchdog configurable', 'Audio y Portapapeles'],
+      description: t('appsUi.clients.guacamole.description'),
+      features: t('appsUi.clients.guacamole.features'),
       get badges() { return getGuacamoleReqBadges(); },
       requiresDocker: false,
       isGuacamole: true
@@ -1234,10 +1235,8 @@ const AppsTab = ({
       key: 'cygwin', category: 'services',
       name: 'NodeTerm (cygwin)', shortName: 'NodeTerm (cygwin)',
       color: '#00AA00',
-      description: isWindows
-        ? 'Runtime Cygwin LITE embebido (bash, coreutils, ssh, curl). Activado por defecto. Desde aqui puedes ampliar a Medium/Full (Cygwin) en AppData.'
-        : 'NodeTerm (cygwin) solo esta disponible en Windows.',
-      features: ['Cygwin LITE', 'ssh + curl', 'Upgrade Medium/Full', 'Sin admin'],
+      description: isWindows ? t('appsUi.clients.cygwinWin.description') : t('appsUi.clients.cygwinOther.description'),
+      features: t('appsUi.clients.cygwinWin.features'),
       badges: [
         { label: 'WINDOWS', severity: 'info' },
         { label: 'CYGWIN', severity: 'success' }
@@ -1247,12 +1246,12 @@ const AppsTab = ({
     },
     {
       key: 'browser', category: 'services',
-      name: 'Navegador Web', shortName: 'Navegador',
+      name: t('appsUi.browserName'), shortName: t('appsUi.browserShort'),
       color: '#38bdf8',
-      description: 'Navegador web integrado en pestañas de NodeTerm. Abre URLs, autocompleta credenciales y previsualiza enlaces del terminal sin salir de la app.',
-      features: ['Pestañas integradas', 'Webview persistente', 'Autocompletar passwords', 'Sin Docker'],
+      description: t('appsUi.clients.browser.description'),
+      features: t('appsUi.clients.browser.features'),
       badges: [
-        { label: 'INTEGRADO', severity: 'info' },
+        { label: t('appsUi.badgeIntegrated'), severity: 'info' },
         { label: 'STANDALONE', severity: 'success' }
       ],
       requiresDocker: false,
@@ -1262,8 +1261,8 @@ const AppsTab = ({
       key: 'claude', category: 'cli',
       name: 'Claude Code', shortName: 'Claude Code',
       color: '#f59e0b',
-      description: 'Integra Claude Code como terminal local en NodeTerm. Instalación automática del CLI incluida.',
-      features: ['Instalación automática', 'Terminal local dedicada', 'Multi-modelo'],
+      description: t('appsUi.clients.claude.description'),
+      features: t('appsUi.clients.claude.features'),
       badges: [{ label: 'LOCAL CLI', severity: 'warning' }, { label: 'STANDALONE', severity: 'success' }],
       requiresDocker: false, isLocalCli: true
     },
@@ -1271,8 +1270,8 @@ const AppsTab = ({
       key: 'opencode', category: 'cli',
       name: 'OpenCode', shortName: 'OpenCode',
       color: '#6366f1',
-      description: 'Agente de IA open-source para codificación en terminal. Soporta 75+ proveedores de modelos.',
-      features: ['Open Source', '75+ proveedores', 'Terminal dedicada'],
+      description: t('appsUi.clients.opencode.description'),
+      features: t('appsUi.clients.opencode.features'),
       badges: [{ label: 'LOCAL CLI', severity: 'warning' }, { label: 'STANDALONE', severity: 'success' }],
       requiresDocker: false, isLocalCli: true
     },
@@ -1280,8 +1279,8 @@ const AppsTab = ({
       key: 'codexcli', category: 'cli',
       name: 'Codex CLI', shortName: 'Codex CLI',
       color: '#10b981',
-      description: 'CLI de OpenAI Codex. Agente de codificación ligero y open-source que ejecuta comandos y lee archivos.',
-      features: ['OpenAI Codex', 'Ligero', 'Terminal dedicada'],
+      description: t('appsUi.clients.codexcli.description'),
+      features: t('appsUi.clients.codexcli.features'),
       badges: [{ label: 'LOCAL CLI', severity: 'warning' }, { label: 'STANDALONE', severity: 'success' }],
       requiresDocker: false, isLocalCli: true
     },
@@ -1289,8 +1288,8 @@ const AppsTab = ({
       key: 'antigravitycli', category: 'cli',
       name: 'Antigravity CLI', shortName: 'Antigravity CLI',
       color: '#4285f4',
-      description: 'CLI de Google Antigravity. Ejecución paralela, subagentes y sincronización de estado de la conversación.',
-      features: ['Google Antigravity', 'Subagentes', 'Terminal dedicada'],
+      description: t('appsUi.clients.antigravitycli.description'),
+      features: t('appsUi.clients.antigravitycli.features'),
       badges: [{ label: 'LOCAL CLI', severity: 'warning' }, { label: 'STANDALONE', severity: 'success' }],
       requiresDocker: false, isLocalCli: true
     },
@@ -1298,8 +1297,8 @@ const AppsTab = ({
       key: 'hermescli', category: 'cli',
       name: 'Hermes Agent', shortName: 'Hermes',
       color: '#14b8a6',
-      description: 'Agente IA autónomo de Nous Research con memoria persistente, skills y TUI. Configura el modelo con hermes model o hermes setup.',
-      features: ['Memoria persistente', 'Skills', 'TUI interactivo'],
+      description: t('appsUi.clients.hermescli.description'),
+      features: t('appsUi.clients.hermescli.features'),
       badges: [{ label: 'LOCAL CLI', severity: 'warning' }, { label: 'BETA WIN', severity: 'info' }],
       requiresDocker: false, isLocalCli: true
     },
@@ -1307,8 +1306,8 @@ const AppsTab = ({
       key: 'anythingllm', category: 'webapps',
       name: 'AnythingLLM', shortName: 'AnythingLLM',
       color: '#4CAF50',
-      description: 'Plataforma completa de IA con RAG, documentos, embeddings y soporte multi-modelo.',
-      features: ['RAG avanzado', 'Múltiples LLMs', 'Documentos'],
+      description: t('appsUi.clients.anythingllm.description'),
+      features: t('appsUi.clients.anythingllm.features'),
       badges: [{ label: 'DOCKER REQUIRED', severity: 'info' }],
       requiresDocker: true, port: 3001, url: 'http://127.0.0.1:3001'
     },
@@ -1316,8 +1315,8 @@ const AppsTab = ({
       key: 'openwebui', category: 'webapps',
       name: 'Open WebUI', shortName: 'Open WebUI',
       color: '#2196F3',
-      description: 'Interfaz web moderna tipo ChatGPT para Ollama y modelos de lenguaje locales.',
-      features: ['Ollama nativo', 'Historial', 'Plugins/Modelfiles'],
+      description: t('appsUi.clients.openwebui.description'),
+      features: t('appsUi.clients.openwebui.features'),
       badges: [{ label: 'DOCKER REQUIRED', severity: 'info' }],
       requiresDocker: true, port: 3000, url: 'http://127.0.0.1:3000'
     },
@@ -1325,8 +1324,8 @@ const AppsTab = ({
       key: 'librechat', category: 'webapps',
       name: 'LibreChat', shortName: 'LibreChat',
       color: '#9C27B0',
-      description: 'Interfaz de chat avanzada y personalizable. Soporta múltiples proveedores (OpenAI, Anthropic).',
-      features: ['Multi-proveedor', 'Historial avanzado', 'Presets de agente'],
+      description: t('appsUi.clients.librechat.description'),
+      features: t('appsUi.clients.librechat.features'),
       badges: [{ label: 'DOCKER REQUIRED', severity: 'info' }],
       requiresDocker: true, port: 3080, url: 'http://127.0.0.1:3080'
     },
@@ -1334,8 +1333,8 @@ const AppsTab = ({
       key: 'agentzero', category: 'webapps',
       name: 'Agent Zero', shortName: 'Agent Zero',
       color: '#E91E63',
-      description: 'Framework de IA agente para interactuar con agentes autónomos usando modelos locales o nube.',
-      features: ['Agentes autónomos', 'Ejecución de código', 'Búsqueda web'],
+      description: t('appsUi.clients.agentzero.description'),
+      features: t('appsUi.clients.agentzero.features'),
       badges: [{ label: 'DOCKER REQUIRED', severity: 'info' }],
       requiresDocker: true, port: 3081, url: 'http://127.0.0.1:3081'
     },
@@ -1343,8 +1342,8 @@ const AppsTab = ({
       key: 'openclaw', category: 'webapps',
       name: 'OpenClaw', shortName: 'OpenClaw',
       color: '#FF6B35',
-      description: 'Gateway de agentes IA con sandboxing Docker, multi-modelo y soporte de mensajería.',
-      features: ['Sandbox seguro', 'Multi-proveedor', 'Agentes concurrentes'],
+      description: t('appsUi.clients.openclaw.description'),
+      features: t('appsUi.clients.openclaw.features'),
       badges: [{ label: 'DOCKER REQUIRED', severity: 'info' }],
       requiresDocker: true, port: 18789, url: 'http://127.0.0.1:18789'
     },
@@ -1352,8 +1351,8 @@ const AppsTab = ({
       key: 'opennotebook', category: 'webapps',
       name: 'Open Notebook', shortName: 'Open Notebook',
       color: '#10B981',
-      description: 'Alternativa local auto-hospedada a Google NotebookLM. Analiza PDFs y documentos.',
-      features: ['Google Gemini RAG', 'Privacidad local', 'Notas inteligentes'],
+      description: t('appsUi.clients.opennotebook.description'),
+      features: t('appsUi.clients.opennotebook.features'),
       badges: [{ label: 'DOCKER REQUIRED', severity: 'info' }],
       requiresDocker: true, port: 8502, url: 'http://127.0.0.1:8502'
     }
@@ -1384,77 +1383,77 @@ const AppsTab = ({
 
   const StatusDot = ({ client }) => {
     if (client.isGuacamole || client.isRdp) {
-      if (!clients.guacamole) return <span className="ai-status-dot stopped" title="Guacamole desactivado" />;
-      if (guacdRestarting) return <span className="ai-status-dot loading" title="Reiniciando..." />;
-      if (guacdStatus?.isRunning) return <span className="ai-status-dot running" title="Guacamole activo" />;
-      return <span className="ai-status-dot stopped" title="Guacd inactivo" />;
+      if (!clients.guacamole) return <span className="ai-status-dot stopped" title={t('appsUi.guacamoleOff')} />;
+      if (guacdRestarting) return <span className="ai-status-dot loading" title={t('appsUi.restarting')} />;
+      if (guacdStatus?.isRunning) return <span className="ai-status-dot running" title={t('appsUi.guacamoleOn')} />;
+      return <span className="ai-status-dot stopped" title={t('appsUi.guacdOff')} />;
     }
     if (client.isCygwin) {
       if (cygwinStatus.loading || cygwinStatus.installing) {
-        return <span className="ai-status-dot loading" title={cygwinStatus.installing ? 'Instalando...' : 'Verificando...'} />;
+        return <span className="ai-status-dot loading" title={cygwinStatus.installing ? t('appsUi.installing') : t('appsUi.verifying')} />;
       }
-      if (cygwinStatus.installed) return <span className="ai-status-dot installed" title="Instalado" />;
-      return <span className="ai-status-dot not-installed" title="No instalado" />;
+      if (cygwinStatus.installed) return <span className="ai-status-dot installed" title={t('appsUi.installed')} />;
+      return <span className="ai-status-dot not-installed" title={t('appsUi.notInstalled')} />;
     }
     if (client.isBrowser) {
-      if (clients.browser) return <span className="ai-status-dot running" title="Activada" />;
-      return <span className="ai-status-dot stopped" title="Desactivada" />;
+      if (clients.browser) return <span className="ai-status-dot running" title={t('appsUi.enabledF')} />;
+      return <span className="ai-status-dot stopped" title={t('appsUi.disabledF')} />;
     }
     if (client.isLocalCli) {
       const s = getCliStatus(client.key);
       if (!s) return null;
-      if (s.loading) return <span className="ai-status-dot loading" title="Verificando..." />;
-      if (s.installed) return <span className="ai-status-dot installed" title={`Instalado${s.version ? ` (${s.version})` : ''}`} />;
-      return <span className="ai-status-dot not-installed" title="No instalado" />;
+      if (s.loading) return <span className="ai-status-dot loading" title={t('appsUi.verifying')} />;
+      if (s.installed) return <span className="ai-status-dot installed" title={`${t('appsUi.installed')}${s.version ? ` (${s.version})` : ''}`} />;
+      return <span className="ai-status-dot not-installed" title={t('appsUi.notInstalled')} />;
     }
     if (client.requiresDocker) {
       const s = dockerStatus[client.key];
       if (!clients[client.key]) return null;
       if (!s) return null;
-      if (s.loading) return <span className="ai-status-dot loading" title="Verificando..." />;
-      if (s.running) return <span className="ai-status-dot running" title="En ejecución" />;
+      if (s.loading) return <span className="ai-status-dot loading" title={t('appsUi.verifying')} />;
+      if (s.running) return <span className="ai-status-dot running" title={t('appsUi.running')} />;
       if (s.error) return <span className="ai-status-dot error" title={s.error} />;
-      return <span className="ai-status-dot stopped" title="Detenido" />;
+      return <span className="ai-status-dot stopped" title={t('appsUi.stopped')} />;
     }
     return null;
   };
 
   const StatusLabel = ({ client }) => {
     if (client.isGuacamole || client.isRdp) {
-      if (!clients.guacamole) return <span className="ai-status-label not-installed">Desactivada</span>;
-      if (guacdRestarting) return <span className="ai-status-label stopped">Reiniciando...</span>;
-      if (guacdStatus?.isRunning) return <span className="ai-status-label running">Activo</span>;
-      return <span className="ai-status-label stopped">Detenido</span>;
+      if (!clients.guacamole) return <span className="ai-status-label not-installed">{t('appsUi.disabledF')}</span>;
+      if (guacdRestarting) return <span className="ai-status-label stopped">{t('appsUi.restarting')}</span>;
+      if (guacdStatus?.isRunning) return <span className="ai-status-label running">{t('appsUi.active')}</span>;
+      return <span className="ai-status-label stopped">{t('appsUi.stopped')}</span>;
     }
     if (client.isCygwin) {
       if (cygwinStatus.installing) {
-        return <span className="ai-status-label stopped">Instalando {cygwinStatus.progressPercent || 0}%</span>;
+        return <span className="ai-status-label stopped">{t('appsUi.installingPct', { pct: cygwinStatus.progressPercent || 0 })}</span>;
       }
       if (cygwinStatus.loading) return null;
       if (cygwinStatus.installed) {
         const tier = cygwinStatus.bundled && !cygwinStatus.upgraded
           ? ' lite'
           : (cygwinStatus.tier ? ` ${cygwinStatus.tier}` : '');
-        return <span className="ai-status-label installed">Instalado{tier}</span>;
+        return <span className="ai-status-label installed">{t('appsUi.installedTier', { tier })}</span>;
       }
-      return <span className="ai-status-label not-installed">No instalado</span>;
+      return <span className="ai-status-label not-installed">{t('appsUi.notInstalled')}</span>;
     }
     if (client.isBrowser) {
-      if (clients.browser) return <span className="ai-status-label running">Activada</span>;
-      return <span className="ai-status-label not-installed">Desactivada</span>;
+      if (clients.browser) return <span className="ai-status-label running">{t('appsUi.enabledF')}</span>;
+      return <span className="ai-status-label not-installed">{t('appsUi.disabledF')}</span>;
     }
     if (client.isLocalCli) {
       const s = getCliStatus(client.key);
       if (!s || s.loading) return null;
-      if (s.installed) return <span className="ai-status-label installed">{s.version && s.version !== 'unknown' ? `v${s.version}` : 'Instalado'}</span>;
-      return <span className="ai-status-label not-installed">No instalado</span>;
+      if (s.installed) return <span className="ai-status-label installed">{s.version && s.version !== 'unknown' ? `v${s.version}` : t('appsUi.installed')}</span>;
+      return <span className="ai-status-label not-installed">{t('appsUi.notInstalled')}</span>;
     }
     if (client.requiresDocker && clients[client.key]) {
       const s = dockerStatus[client.key];
       if (!s || s.loading) return null;
-      if (s.running) return <span className="ai-status-label running">Running</span>;
-      if (s.error) return <span className="ai-status-label error">Error</span>;
-      return <span className="ai-status-label stopped">Detenido</span>;
+      if (s.running) return <span className="ai-status-label running">{t('appsUi.running')}</span>;
+      if (s.error) return <span className="ai-status-label error">{t('appsUi.connectionError')}</span>;
+      return <span className="ai-status-label stopped">{t('appsUi.stopped')}</span>;
     }
     return null;
   };
@@ -1465,10 +1464,10 @@ const AppsTab = ({
     const isRunning = guacdStatus?.isRunning && isEnabled;
     const statusClass = isRunning ? 'apps-status-active' : 'apps-status-inactive';
     const statusText = isRunning
-      ? 'Activo (En ejecución)'
+      ? t('appsUi.statusActiveRunning')
       : isEnabled
-        ? 'Iniciando / Detenido'
-        : 'Desactivado';
+        ? t('appsUi.statusStartingStopped')
+        : t('appsUi.statusDisabled');
     const activeMethodLabel = methodOptions.find(o => o.value === guacdPreferredMethod)?.label || guacdPreferredMethod;
 
     return (
@@ -1480,8 +1479,8 @@ const AppsTab = ({
               <i className="pi pi-server apps-card-icon" />
             </div>
             <div className="apps-card-header-text">
-              <h3>Backend Guacamole (guacd)</h3>
-              <p className="apps-card-subtitle">Servicio de túnel y proxy de protocolos</p>
+              <h3>{t('appsUi.backendTitle')}</h3>
+              <p className="apps-card-subtitle">{t('appsUi.backendSubtitle')}</p>
             </div>
           </div>
 
@@ -1490,23 +1489,23 @@ const AppsTab = ({
               <div className="apps-status-main">
                 <span className={`apps-status-indicator ${statusClass}`}></span>
                 <span className="apps-status-text">
-                  Estado: <strong>{statusText}</strong>
+                  {t('appsUi.statusLabel')} <strong>{statusText}</strong>
                 </span>
               </div>
               <div className="apps-status-technical">
-                <span className="apps-tech-label">Dirección:</span>
+                <span className="apps-tech-label">{t('appsUi.address')}</span>
                 <code className="apps-tech-code">
                   guacd://{guacdStatus?.host || '127.0.0.1'}:{guacdStatus?.port || 4822}
                 </code>
               </div>
               <div className="apps-status-technical">
-                <span className="apps-tech-label">Método preferido:</span>
+                <span className="apps-tech-label">{t('appsUi.preferredMethod')}</span>
                 <span className="apps-tech-value">{activeMethodLabel}</span>
               </div>
             </div>
 
             <div className="config-field">
-              <label htmlFor="guacd-preferred-method" style={{ fontWeight: 'bold' }}>{t('rdp.guacdMethod') || 'Método backend Guacd preferido'}</label>
+              <label htmlFor="guacd-preferred-method" style={{ fontWeight: 'bold' }}>{t('rdp.guacdMethod')}</label>
               <Dropdown
                 id="guacd-preferred-method"
                 value={guacdPreferredMethod}
@@ -1516,28 +1515,28 @@ const AppsTab = ({
                 className="rdp-dropdown-premium"
               />
               <small className="apps-field-hint">
-                {t('rdp.guacdMethodHint') || 'Preferencia → alternativa (Windows: Docker/WSL, Linux: Docker/Nativo)'}
+                {t('rdp.guacdMethodHint')}
               </small>
             </div>
 
             <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', marginTop: '0.5rem' }}>
               {!isEnabled ? (
                 <Button
-                  label="Iniciar Servicio"
+                  label={t('appsUi.startService')}
                   icon="pi pi-play"
                   className="p-button-success p-button-sm"
                   onClick={() => handleToggleClient('guacamole')}
                 />
               ) : (
                 <Button
-                  label="Detener Servicio"
+                  label={t('appsUi.stopService')}
                   icon="pi pi-power-off"
                   className="p-button-danger p-button-sm"
                   onClick={() => handleToggleClient('guacamole')}
                 />
               )}
               <Button
-                label={guacdRestarting ? "Reiniciando..." : (t('rdp.restartGuacd') || "Reiniciar Guacd")}
+                label={guacdRestarting ? t('appsUi.restarting') : t('rdp.restartGuacd')}
                 icon={guacdRestarting ? "pi pi-spin pi-spinner" : "pi pi-refresh"}
                 className="p-button-secondary p-button-sm"
                 onClick={handleRestartGuacd}
@@ -1554,13 +1553,13 @@ const AppsTab = ({
               <i className="pi pi-sliders-h apps-card-icon" />
             </div>
             <div className="apps-card-header-text">
-              <h3>Parámetros de Guacamole</h3>
-              <p className="apps-card-subtitle">Rendimiento, optimización y tiempos límite</p>
+              <h3>{t('appsUi.paramsTitle')}</h3>
+              <p className="apps-card-subtitle">{t('appsUi.paramsSubtitle')}</p>
             </div>
             <Button
               icon="pi pi-undo"
-              title={t('rdp.resetDefaults') || "Restaurar por defecto"}
-              aria-label="Restaurar valores por defecto"
+              title={t('rdp.resetDefaults')}
+              aria-label={t('appsUi.restoreDefaultsAria')}
               className="p-button-rounded p-button-text p-button-sm rdp-reset-btn"
               onClick={handleResetRdpDefaults}
             />
@@ -1571,7 +1570,7 @@ const AppsTab = ({
               {/* Field 1: Inactividad de sesión */}
               <div className="apps-param-field">
                 <label htmlFor="rdp-session-activity-min">
-                  {t('rdp.sessionActivity') || 'Inactividad de Sesión (min)'}
+                  {t('rdp.sessionActivity')}
                 </label>
                 <InputNumber
                   id="rdp-session-activity-min"
@@ -1582,14 +1581,14 @@ const AppsTab = ({
                   className="rdp-inputnumber-premium"
                 />
                 <span className="apps-param-desc">
-                  {t('rdp.sessionActivityHint') || 'Tiempo máximo de sesión antes de reconexión.'}
+                  {t('rdp.sessionActivityHint')}
                 </span>
               </div>
 
               {/* Field 2: Umbral de inactividad */}
               <div className="apps-param-field">
                 <label htmlFor="rdp-idle-min">
-                  {t('rdp.idleMinutes') || 'Umbral de Inactividad (min)'}
+                  {t('rdp.idleMinutes')}
                 </label>
                 <InputNumber
                   id="rdp-idle-min"
@@ -1600,14 +1599,14 @@ const AppsTab = ({
                   className="rdp-inputnumber-premium"
                 />
                 <span className="apps-param-desc">
-                  {t('rdp.idleMinutesHint') || 'Pausa la conexión tras inactividad para ahorrar recursos.'}
+                  {t('rdp.idleMinutesHint')}
                 </span>
               </div>
 
               {/* Field 3: Debounce de redimensión */}
               <div className="apps-param-field">
                 <label htmlFor="rdp-resize-debounce">
-                  {t('rdp.resizeDebounce') || 'Debounce de Redimensión (ms)'}
+                  {t('rdp.resizeDebounce')}
                 </label>
                 <InputNumber
                   id="rdp-resize-debounce"
@@ -1618,14 +1617,14 @@ const AppsTab = ({
                   className="rdp-inputnumber-premium"
                 />
                 <span className="apps-param-desc">
-                  {t('rdp.resizeDebounceHint') || 'Espera antes de enviar el nuevo tamaño al servidor.'}
+                  {t('rdp.resizeDebounceHint')}
                 </span>
               </div>
 
               {/* Field 4: Timeout ACK */}
               <div className="apps-param-field">
                 <label htmlFor="rdp-resize-ack-timeout">
-                  {t('rdp.resizeAckTimeout') || 'Timeout de ACK (ms)'}
+                  {t('rdp.resizeAckTimeout')}
                 </label>
                 <InputNumber
                   id="rdp-resize-ack-timeout"
@@ -1636,7 +1635,7 @@ const AppsTab = ({
                   className="rdp-inputnumber-premium"
                 />
                 <span className="apps-param-desc">
-                  {t('rdp.resizeAckTimeoutHint') || 'Espera de confirmación de pantalla antes de permitir otra redimensión.'}
+                  {t('rdp.resizeAckTimeoutHint')}
                 </span>
               </div>
             </div>
@@ -1649,15 +1648,15 @@ const AppsTab = ({
   const cygwinPhaseLabel = (phase) => {
     switch (phase) {
       case 'downloading':
-        return 'Descargando setup-x86_64.exe (cygwin.com)';
+        return t('appsUi.cygwinDownloading');
       case 'installing':
-        return 'Instalando paquetes desde el mirror oficial (puede tardar varios minutos)';
+        return t('appsUi.cygwinInstalling');
       case 'finalizing':
-        return 'Finalizando instalacion';
+        return t('appsUi.cygwinFinalizing');
       case 'completed':
-        return 'Completado';
+        return t('appsUi.completed');
       default:
-        return 'Preparando';
+        return t('appsUi.cygwinPreparing');
     }
   };
 
@@ -1667,12 +1666,12 @@ const AppsTab = ({
     const brandColor = '#00AA00';
     const isBundledOnly = !!cygwinStatus.bundled && !cygwinStatus.upgraded;
     const statusLabel = cygwinStatus.installing
-      ? `ampliando (${cygwinStatus.progressPercent || 0}%)`
+      ? t('appsUi.expandingPct', { pct: cygwinStatus.progressPercent || 0 })
       : isInstalled
         ? (isBundledOnly
-          ? 'LITE embebido'
-          : `AppData (${cygwinStatus.tier || 'upgrade'})`)
-        : 'No disponible';
+          ? t('appsUi.liteEmbedded')
+          : t('appsUi.appDataUpgrade', { tier: cygwinStatus.tier || 'upgrade' }))
+        : t('appsUi.notAvailable');
 
     return (
       <div className="apps-config-container">
@@ -1682,9 +1681,9 @@ const AppsTab = ({
               <i className="pi pi-info-circle apps-card-icon" />
             </div>
             <div className="apps-card-header-text">
-              <h3>Estado de NodeTerm (cygwin)</h3>
+              <h3>{t('appsUi.cygwinStatusTitle')}</h3>
               <p className="apps-card-subtitle">
-                Runtime Cygwin LITE embebido; Medium/Full opcional desde mirrors de Cygwin en AppData
+                {t('appsUi.cygwinStatusSubtitle')}
               </p>
             </div>
           </div>
@@ -1699,14 +1698,14 @@ const AppsTab = ({
               </div>
               {cygwinStatus.root && (
                 <div className="apps-status-technical">
-                  <span className="apps-tech-label">Ruta:</span>
+                  <span className="apps-tech-label">{t('appsUi.path')}</span>
                   <code className="apps-tech-code">{cygwinStatus.root}</code>
                 </div>
               )}
             </div>
 
             <div className="apps-param-field" style={{ marginTop: '0.75rem' }}>
-              <label htmlFor="cygwin-tier">Ampliar paquetes Cygwin (descarga)</label>
+              <label htmlFor="cygwin-tier">{t('appsUi.expandPackages')}</label>
               <Dropdown
                 id="cygwin-tier"
                 value={cygwinTier === 'minimal' || cygwinTier === 'lite' ? 'medium' : cygwinTier}
@@ -1729,7 +1728,7 @@ const AppsTab = ({
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', marginTop: '0.75rem' }}>
               <Button
-                label={cygwinStatus.upgraded ? 'Reinstalar / cambiar nivel' : 'Ampliar a Medium/Full'}
+                label={cygwinStatus.upgraded ? t('appsUi.reinstallChangeTier') : t('appsUi.expandMediumFull')}
                 icon="pi pi-download"
                 className="apps-restart-btn p-button-sm"
                 onClick={installCygwinApp}
@@ -1738,7 +1737,7 @@ const AppsTab = ({
               />
               {cygwinStatus.upgraded && (
                 <Button
-                  label="Quitar ampliacion (volver a LITE)"
+                  label={t('appsUi.removeUpgradeLite')}
                   icon="pi pi-trash"
                   className="apps-restart-btn p-button-danger p-button-sm"
                   onClick={uninstallCygwinApp}
@@ -1747,7 +1746,7 @@ const AppsTab = ({
                 />
               )}
               <Button
-                label="Verificar Estado"
+                label={t('appsUi.checkStatus')}
                 icon="pi pi-search"
                 className="apps-restart-btn p-button-secondary p-button-sm"
                 onClick={checkCygwinStatus}
@@ -1757,7 +1756,7 @@ const AppsTab = ({
             </div>
 
             <p style={{ margin: '0.5rem 0 0 0', fontSize: '0.66rem', opacity: 0.8, color: 'var(--text-color-secondary)', lineHeight: 1.35 }}>
-              El LITE Cygwin (bash, coreutils, ssh, curl) viene en el instalador. Ampliar descarga setup-x86_64.exe desde cygwin.com a AppData y tiene prioridad sobre el embebido. Medium: 5-10 min.
+              {t('appsUi.cygwinHint')}
             </p>
 
             {cygwinStatus.error && (
@@ -1787,10 +1786,10 @@ const AppsTab = ({
       const isInstalled = status?.installed;
       const cliStatusClass = isInstalled ? 'apps-status-active' : 'apps-status-inactive';
       const cliStatusText = status?.loading 
-        ? 'verificando...' 
+        ? t('appsUi.verifyingLower') 
         : isInstalled 
-          ? `Listo${status.version && status.version !== 'unknown' ? ` (v${status.version})` : ''}` 
-          : 'No instalado';
+          ? (status.version && status.version !== 'unknown' ? t('appsUi.readyVersion', { version: status.version }) : t('appsUi.ready')) 
+          : t('appsUi.notInstalled');
       
       // Determine dynamic functions, configs and save handlers based on key
       let config, setConfig, installFn, checkFn, saveFn, brandClass, brandColor;
@@ -1825,8 +1824,8 @@ const AppsTab = ({
                 <i className="pi pi-info-circle apps-card-icon" />
               </div>
               <div className="apps-card-header-text">
-                <h3>Estado del CLI</h3>
-                <p className="apps-card-subtitle">Verificación e instalación del binario</p>
+                <h3>{t('appsUi.cliStatusTitle')}</h3>
+                <p className="apps-card-subtitle">{t('appsUi.cliStatusSubtitle')}</p>
               </div>
             </div>
 
@@ -1840,7 +1839,7 @@ const AppsTab = ({
                 </div>
                 {status?.binaryPath && (
                   <div className="apps-status-technical">
-                    <span className="apps-tech-label">Binario:</span>
+                    <span className="apps-tech-label">{t('appsUi.binary')}</span>
                     <code className="apps-tech-code">{status.binaryPath}</code>
                   </div>
                 )}
@@ -1849,7 +1848,7 @@ const AppsTab = ({
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', marginTop: '0.25rem' }}>
                 {!isInstalled && (
                   <Button 
-                    label="Instalar CLI" 
+                    label={t('appsUi.installCli')} 
                     icon="pi pi-download" 
                     className={`apps-restart-btn p-button-sm ${brandClass}`} 
                     onClick={installFn} 
@@ -1858,7 +1857,7 @@ const AppsTab = ({
                 )}
                 {isInstalled && (
                   <Button 
-                    label="Reinstalar" 
+                    label={t('appsUi.reinstall')} 
                     icon="pi pi-refresh" 
                     className="apps-restart-btn p-button-secondary p-button-sm" 
                     onClick={installFn} 
@@ -1866,7 +1865,7 @@ const AppsTab = ({
                   />
                 )}
                 <Button 
-                  label="Verificar Estado" 
+                  label={t('appsUi.checkStatus')} 
                   icon="pi pi-search" 
                   className="apps-restart-btn p-button-secondary p-button-sm" 
                   onClick={checkFn} 
@@ -1876,12 +1875,12 @@ const AppsTab = ({
               
               {key === 'antigravitycli' && (
                 <p style={{ margin: '0.5rem 0 0 0', fontSize: '0.66rem', opacity: 0.8, color: 'var(--text-color-secondary)', lineHeight: 1.35 }}>
-                  La autenticación se realiza dentro del CLI con tu cuenta Google. Tras instalar, reinicia NodeTerm si no se detecta el binario.
+                  {t('appsUi.antigravityHint')}
                 </p>
               )}
               {key === 'hermescli' && (
                 <p style={{ margin: '0.5rem 0 0 0', fontSize: '0.66rem', opacity: 0.8, color: 'var(--text-color-secondary)', lineHeight: 1.35 }}>
-                  Hermes en Windows nativo está en beta. Tras instalar, ejecuta hermes model o hermes setup. Multilínea: Ctrl+J.
+                  {t('appsUi.hermesHint')}
                 </p>
               )}
               {status?.error && (
@@ -1900,15 +1899,15 @@ const AppsTab = ({
                 <i className="pi pi-cog apps-card-icon" />
               </div>
               <div className="apps-card-header-text">
-                <h3>Configuración</h3>
-                <p className="apps-card-subtitle">Parámetros y credenciales del proceso</p>
+                <h3>{t('appsUi.configTitle')}</h3>
+                <p className="apps-card-subtitle">{t('appsUi.configSubtitle')}</p>
               </div>
             </div>
 
             <div className="apps-card-content">
               <div className="apps-params-grid">
                 <div className="apps-param-field" style={{ gridColumn: 'span 2' }}>
-                  <label htmlFor={`${key}-binary-path`}>Ruta Binario</label>
+                  <label htmlFor={`${key}-binary-path`}>{t('appsUi.binaryPath')}</label>
                   <InputText 
                     id={`${key}-binary-path`}
                     value={config.binaryPath} 
@@ -1921,7 +1920,7 @@ const AppsTab = ({
 
                 {key === 'claude' && (
                   <div className="apps-param-field">
-                    <label htmlFor="claude-model">Modelo por defecto</label>
+                    <label htmlFor="claude-model">{t('appsUi.defaultModel')}</label>
                     <InputText 
                       id="claude-model"
                       value={claudeConfig.defaultModel} 
@@ -1934,7 +1933,7 @@ const AppsTab = ({
                 )}
 
                 <div className="apps-param-field" style={{ gridColumn: key !== 'claude' ? 'span 2' : 'span 1' }}>
-                  <label htmlFor={`${key}-extra-args`}>Argumentos Extra</label>
+                  <label htmlFor={`${key}-extra-args`}>{t('appsUi.extraArgs')}</label>
                   <InputText 
                     id={`${key}-extra-args`}
                     value={config.extraArgs} 
@@ -1954,7 +1953,7 @@ const AppsTab = ({
                       onChange={(e) => setConfig(p => ({ ...p, authToken: e.target.value }))} 
                       feedback={false} 
                       toggleMask 
-                      placeholder="Token opcional" 
+                      placeholder={t('appsUi.optionalToken')} 
                       className="p-inputtext-sm" 
                       style={{ width: '100%' }} 
                       inputStyle={{ width: '100%' }} 
@@ -1966,28 +1965,28 @@ const AppsTab = ({
               {key === 'codexcli' && (
                 <div style={{ borderTop: '1px solid rgba(255,255,255,0.06)', paddingTop: '0.85rem', marginTop: '0.25rem' }}>
                   <div className="apps-param-field">
-                    <label htmlFor={`${key}-api-key`}>API Key de OpenAI</label>
+                    <label htmlFor={`${key}-api-key`}>{t('appsUi.openaiApiKey')}</label>
                     <Password 
                       id={`${key}-api-key`}
                       value={codexApiKeyInput} 
                       onChange={(e) => setCodexApiKeyInput(e.target.value)} 
                       feedback={false} 
                       toggleMask 
-                      placeholder={codexApiKeySaved ? 'API key guardada (escribe para reemplazar)' : 'Pegar API key OpenAI'} 
+                      placeholder={codexApiKeySaved ? t('appsUi.apiKeySavedReplace') : t('appsUi.pasteOpenaiKey')} 
                       style={{ width: '100%' }} 
                       inputStyle={{ width: '100%' }} 
                     />
                   </div>
                   <div style={{ marginTop: '0.65rem', display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
                     <Button 
-                      label={codexApiKeyInput.trim() ? 'Guardar API key' : 'Eliminar API key'} 
+                      label={codexApiKeyInput.trim() ? t('appsUi.saveApiKeyBtn') : t('appsUi.deleteApiKey')} 
                       icon="pi pi-key" 
                       className="p-button-secondary p-button-sm" 
                       onClick={saveCodexApiKey} 
                     />
                     {codexApiKeySaved && (
                       <span style={{ color: '#22c55e', fontSize: '0.75rem', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '4px' }}>
-                        <i className="pi pi-check" /> Guardada
+                        <i className="pi pi-check" /> {t('appsUi.saved')}
                       </span>
                     )}
                   </div>
@@ -1995,7 +1994,7 @@ const AppsTab = ({
               )}
 
               <Button 
-                label="Guardar Configuración" 
+                label={t('appsUi.saveConfig')} 
                 icon="pi pi-save" 
                 className={`p-button-sm p-button-text ${brandClass}`}
                 style={{ marginTop: '0.5rem', color: brandColor, alignSelf: 'flex-start' }} 
@@ -2020,8 +2019,8 @@ const AppsTab = ({
                 <i className="pi pi-docker apps-card-icon" />
               </div>
               <div className="apps-card-header-text">
-                <h3>Servidor Docker</h3>
-                <p className="apps-card-subtitle">Administración de imagen y actualizaciones del contenedor</p>
+                <h3>{t('appsUi.dockerServer')}</h3>
+                <p className="apps-card-subtitle">{t('appsUi.dockerSubtitle')}</p>
               </div>
             </div>
 
@@ -2030,20 +2029,20 @@ const AppsTab = ({
                 <div className="apps-status-main">
                   <span className={`apps-status-indicator ${dockerStatusClass}`}></span>
                   <span className="apps-status-text">
-                    Estado del contenedor: <strong>{status?.running ? 'En ejecución' : 'Detenido'}</strong>
+                    {t('appsUi.containerStatus')} <strong>{status?.running ? t('appsUi.running') : t('appsUi.stopped')}</strong>
                   </span>
                 </div>
                 <div className="apps-status-technical">
-                  <span className="apps-tech-label">Imagen:</span>
+                  <span className="apps-tech-label">{t('appsUi.image')}</span>
                   <span className="apps-tech-value" style={{ color: status?.updateAvailable ? '#eab308' : '#22c55e', fontWeight: 600 }}>
-                    {status?.updateAvailable ? 'Actualización disponible' : 'Actualizado a la última versión'}
+                    {status?.updateAvailable ? t('appsUi.updateAvailable') : t('appsUi.upToDateImage')}
                   </span>
                 </div>
               </div>
 
               <div style={{ display: 'flex', gap: '0.65rem', flexWrap: 'wrap', marginTop: '0.25rem' }}>
                 <Button 
-                  label="Buscar actualización" 
+                  label={t('appsUi.checkUpdate')} 
                   icon="pi pi-search" 
                   className="p-button-secondary p-button-sm" 
                   onClick={() => checkDockerUpdate(client.key)} 
@@ -2051,7 +2050,7 @@ const AppsTab = ({
                 />
                 {status?.updateAvailable && (
                   <Button 
-                    label="Actualizar ahora" 
+                    label={t('appsUi.updateNow')} 
                     icon="pi pi-download" 
                     className="p-button-success p-button-sm" 
                     onClick={() => applyDockerUpdate(client.key)} 
@@ -2060,7 +2059,7 @@ const AppsTab = ({
                 )}
               </div>
               <p style={{ margin: '0.5rem 0 0 0', fontSize: '0.68rem', color: 'var(--text-color-secondary)', lineHeight: 1.35 }}>
-                Las actualizaciones descargarán la última imagen de Docker Hub y reiniciarán el contenedor automáticamente.
+                {t('appsUi.dockerUpdateHint')}
               </p>
             </div>
           </div>
@@ -2118,19 +2117,19 @@ const AppsTab = ({
     const status = dockerStatus[client.key];
     const extras = [];
     if (client.requiresDocker && status?.updateAvailable) {
-      extras.push(<Badge key="upd" value="Nueva versión" severity="warning" style={{ fontSize: '0.6rem' }} />);
+      extras.push(<Badge key="upd" value={t('appsUi.newVersion')} severity="warning" style={{ fontSize: '0.6rem' }} />);
     }
     if (client.requiresDocker && status && !status.updateAvailable && !status.loading && !status.error) {
-      extras.push(<Badge key="ok" value="Actualizado" severity="success" style={{ fontSize: '0.6rem' }} />);
+      extras.push(<Badge key="ok" value={t('appsUi.updatedBadge')} severity="success" style={{ fontSize: '0.6rem' }} />);
     }
     if (client.isLocalCli && getCliStatus(client.key)?.installed) {
-      extras.push(<Badge key="cli" value="CLI listo" severity="success" style={{ fontSize: '0.6rem' }} />);
+      extras.push(<Badge key="cli" value={t('appsUi.cliReady')} severity="success" style={{ fontSize: '0.6rem' }} />);
     }
     if (client.isCygwin && cygwinStatus.installed) {
       extras.push(
         <Badge
           key="cyg"
-          value={cygwinStatus.bundled && !cygwinStatus.upgraded ? 'LITE embebido' : 'Runtime listo'}
+          value={cygwinStatus.bundled && !cygwinStatus.upgraded ? t('appsUi.liteEmbedded') : t('appsUi.runtimeReady')}
           severity="success"
           style={{ fontSize: '0.6rem' }}
         />
@@ -2141,46 +2140,46 @@ const AppsTab = ({
 
   const getThumbnailStatus = (client) => {
     if (client.isGuacamole || client.isRdp) {
-      if (!clients.guacamole) return { text: 'Desactivada', className: 'stopped' };
-      if (guacdRestarting) return { text: 'Reiniciando…', className: 'stopped' };
-      if (guacdStatus?.isRunning) return { text: 'Activo', className: 'running' };
-      return { text: 'Inactivo', className: 'stopped' };
+      if (!clients.guacamole) return { text: t('appsUi.disabledF'), className: 'stopped' };
+      if (guacdRestarting) return { text: t('appsUi.restartingEllipsis'), className: 'stopped' };
+      if (guacdStatus?.isRunning) return { text: t('appsUi.active'), className: 'running' };
+      return { text: t('appsUi.inactive'), className: 'stopped' };
     }
     if (client.isCygwin) {
       if (cygwinStatus.installing) {
-        return { text: `Instalando ${cygwinStatus.progressPercent || 0}%`, className: 'stopped' };
+        return { text: t('appsUi.installingPct', { pct: cygwinStatus.progressPercent || 0 }), className: 'stopped' };
       }
       if (cygwinStatus.loading) return { text: '…', className: 'stopped' };
       if (cygwinStatus.installed) {
         return {
-          text: cygwinStatus.bundled && !cygwinStatus.upgraded ? 'LITE' : 'Instalado',
+          text: cygwinStatus.bundled && !cygwinStatus.upgraded ? 'LITE' : t('appsUi.installed'),
           className: 'installed'
         };
       }
-      return { text: 'No instalado', className: 'not-installed' };
+      return { text: t('appsUi.notInstalled'), className: 'not-installed' };
     }
     if (client.isBrowser) {
-      if (clients.browser) return { text: 'Activada', className: 'running' };
-      return { text: 'Desactivada', className: 'stopped' };
+      if (clients.browser) return { text: t('appsUi.enabledF'), className: 'running' };
+      return { text: t('appsUi.disabledF'), className: 'stopped' };
     }
     if (client.isLocalCli) {
       const s = getCliStatus(client.key);
       if (!s || s.loading) return { text: '…', className: 'stopped' };
       if (s.installed) {
         const ver = s.version && s.version !== 'unknown' ? ` v${s.version}` : '';
-        return { text: `Instalado${ver}`, className: 'installed' };
+        return { text: `${t('appsUi.installed')}${ver}`, className: 'installed' };
       }
-      return { text: 'No instalado', className: 'not-installed' };
+      return { text: t('appsUi.notInstalled'), className: 'not-installed' };
     }
     if (client.requiresDocker && clients[client.key]) {
       const s = dockerStatus[client.key];
       if (!s || s.loading) return { text: '…', className: 'stopped' };
-      if (s.running) return { text: 'En ejecución', className: 'running' };
-      if (s.error) return { text: 'Error', className: 'error' };
-      return { text: 'Detenido', className: 'stopped' };
+      if (s.running) return { text: t('appsUi.running'), className: 'running' };
+      if (s.error) return { text: t('appsUi.connectionError'), className: 'error' };
+      return { text: t('appsUi.stopped'), className: 'stopped' };
     }
     if (!clients[client.key] && client.requiresDocker) {
-      return { text: 'Desactivada', className: 'stopped' };
+      return { text: t('appsUi.disabledF'), className: 'stopped' };
     }
     return null;
   };
@@ -2206,12 +2205,12 @@ const AppsTab = ({
       ctas.push(
         <Button
           key="open-browser"
-          label="Abrir"
+          label={t('appsUi.open')}
           icon="pi pi-external-link"
           className="p-button-sm"
           onClick={() => {
             window.dispatchEvent(new CustomEvent('open-browser-tab', {
-              detail: { url: 'about:blank', title: 'Navegador' }
+              detail: { url: 'about:blank', title: t('appsUi.browserTab') }
             }));
           }}
         />
@@ -2234,7 +2233,7 @@ const AppsTab = ({
         ctas.push(
           <Button
             key="install"
-            label="Instalar"
+            label={t('appsUi.install')}
             icon="pi pi-download"
             className="p-button-sm"
             onClick={installCygwinApp}
@@ -2246,7 +2245,7 @@ const AppsTab = ({
         ctas.push(
           <Button
             key="reinstall"
-            label="Reinstalar"
+            label={t('appsUi.reinstall')}
             icon="pi pi-refresh"
             className="p-button-secondary p-button-sm"
             onClick={installCygwinApp}
@@ -2264,7 +2263,7 @@ const AppsTab = ({
         ctas.push(
           <Button
             key="install"
-            label="Instalar"
+            label={t('appsUi.install')}
             icon="pi pi-download"
             className={`p-button-sm ${h.brandClass}`}
             onClick={h.installFn}
@@ -2280,7 +2279,7 @@ const AppsTab = ({
         ctas.push(
           <Button
             key="open"
-            label="Abrir"
+            label={t('appsUi.open')}
             icon="pi pi-external-link"
             className="p-button-sm"
             onClick={() => openWebAppUrl(client.url)}
@@ -2290,7 +2289,7 @@ const AppsTab = ({
         ctas.push(
           <Button
             key="start"
-            label="Iniciar"
+            label={t('appsUi.start')}
             icon="pi pi-play"
             className="p-button-success p-button-sm"
             onClick={() => handleStartDockerService(client.key)}
@@ -2304,7 +2303,7 @@ const AppsTab = ({
         ctas.push(
           <Button
             key="start-guac"
-            label="Iniciar"
+            label={t('appsUi.start')}
             icon="pi pi-play"
             className="p-button-success p-button-sm"
             onClick={() => handleToggleClient('guacamole')}
@@ -2314,7 +2313,7 @@ const AppsTab = ({
         ctas.push(
           <Button
             key="stop-guac"
-            label="Detener"
+            label={t('appsUi.stop')}
             icon="pi pi-power-off"
             className="p-button-danger p-button-sm"
             onClick={() => handleToggleClient('guacamole')}
@@ -2323,7 +2322,7 @@ const AppsTab = ({
         ctas.push(
           <Button
             key="guacd"
-            label={guacdRestarting ? 'Reiniciando…' : 'Reiniciar Guacd'}
+            label={guacdRestarting ? t('appsUi.restartingEllipsis') : t('rdp.restartGuacd')}
             icon={guacdRestarting ? 'pi pi-spin pi-spinner' : 'pi pi-refresh'}
             className="p-button-secondary p-button-sm"
             onClick={handleRestartGuacd}
@@ -2355,7 +2354,7 @@ const AppsTab = ({
               </span>
             </div>
             <Button
-              label="Verificar"
+              label={t('appsUi.verify')}
               icon="pi pi-refresh"
               className="p-button-secondary p-button-sm"
               onClick={() => checkDockerServiceStatus(client.key)}
@@ -2400,7 +2399,7 @@ const AppsTab = ({
         }}
       >
         <span className="apps-thumbnail-type">
-          <CategoryTypeBadge category={client.category} size="xs" />
+          <CategoryTypeBadge category={client.category} size="xs" t={t} />
         </span>
         <div
           className="apps-thumbnail-toggle"
@@ -2438,12 +2437,12 @@ const AppsTab = ({
     const isEnabled = isClientEnabled(client);
     const hasAdvanced = client.isLocalCli || client.requiresDocker || client.isGuacamole || client.isRdp || client.isCygwin;
     const advancedTitle = (client.isGuacamole || client.isRdp)
-      ? 'Backend y conexión'
+      ? t('appsUi.advancedGuac')
       : client.isCygwin
-        ? 'Instalacion Cygwin y runtime'
+        ? t('appsUi.advancedCygwin')
         : client.requiresDocker
-          ? 'Docker y actualizaciones'
-          : 'Opciones avanzadas';
+          ? t('appsUi.advancedDocker')
+          : t('appsUi.advancedOptions');
 
     return (
       <section key={client.key} className="apps-hero-section" aria-label={client.name}>
@@ -2460,7 +2459,7 @@ const AppsTab = ({
 
           <div className="apps-hero-info">
             <div className="apps-hero-title-row">
-              <CategoryTypeBadge category={client.category} size="md" />
+              <CategoryTypeBadge category={client.category} size="md" t={t} />
               <h2 className="apps-hero-title">{client.name}</h2>
               <StatusDot client={client} />
             </div>
@@ -2475,7 +2474,7 @@ const AppsTab = ({
             </div>
             <p className="apps-hero-desc">{client.description}</p>
             <div className="apps-hero-features">
-              {client.features.slice(0, 3).map((f, idx) => (
+              {(Array.isArray(client.features) ? client.features : []).slice(0, 3).map((f, idx) => (
                 <span
                   key={idx}
                   className="apps-hero-feature"
@@ -2490,7 +2489,7 @@ const AppsTab = ({
 
           <div className="apps-hero-actions">
             <div className="apps-hero-enable">
-              <span className="apps-hero-enable-label">{isEnabled ? 'Activada' : 'Desactivada'}</span>
+              <span className="apps-hero-enable-label">{isEnabled ? t('appsUi.enabledF') : t('appsUi.disabledF')}</span>
               <Toggle
                 checked={isEnabled}
                 onChange={() => handleToggleClient(client.key)}
@@ -2521,10 +2520,10 @@ const AppsTab = ({
   };
 
   const CATEGORY_PILLS = [
-    { key: 'all', label: 'Todas' },
-    { key: 'services', label: 'Servicios' },
-    { key: 'cli', label: 'IA CLI' },
-    { key: 'webapps', label: 'IA WEB' }
+    { key: 'all', label: t('appsUi.pillAll') },
+    { key: 'services', label: t('appsUi.pillServices') },
+    { key: 'cli', label: t('appsUi.pillCli') },
+    { key: 'webapps', label: t('appsUi.pillWeb') }
   ];
 
   const categoryCounts = {
@@ -2540,21 +2539,21 @@ const AppsTab = ({
 
       {selectedClient && renderHeroSection(selectedClient)}
 
-      <section className="apps-explore-section" aria-label="Explorar aplicaciones">
+      <section className="apps-explore-section" aria-label={t('appsUi.explore')}>
         <div className="apps-explore-header">
           <div className="apps-explore-header-left">
             <div className="apps-explore-title">
               <i className="pi pi-th-large" />
-              Explorar aplicaciones
+              {t('appsUi.explore')}
             </div>
             <div className="apps-explore-stats">
               <span className="apps-explore-stat">
                 <span className="apps-stat-dot ok" />
-                <strong>{totalActive}</strong>/{totalCount} activas
+                {t('appsUi.activeCount', { active: totalActive, total: totalCount })}
               </span>
               <span className="apps-explore-stat">
                 <span className={`apps-stat-dot ${guacdStatus?.isRunning && clients.guacamole ? 'ok' : 'warn'}`} />
-                Guacamole {guacdStatus?.isRunning && clients.guacamole ? 'activo' : 'inactivo'}
+                {guacdStatus?.isRunning && clients.guacamole ? t('appsUi.guacamoleActive') : t('appsUi.guacamoleInactive')}
               </span>
               {dockerEnabledCount > 0 && (
                 <span className="apps-explore-stat">
@@ -2584,7 +2583,7 @@ const AppsTab = ({
             {visibleClients.length === 0 ? (
               <div className="apps-explore-empty">
                 <i className="pi pi-inbox" style={{ display: 'block', marginBottom: '0.5rem', opacity: 0.4 }} />
-                No hay aplicaciones en esta categoría
+                {t('appsUi.emptyCategory')}
               </div>
             ) : (
               visibleClients.map((c) => renderAppThumbnail(c))

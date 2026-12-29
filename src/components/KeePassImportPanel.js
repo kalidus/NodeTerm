@@ -3,6 +3,7 @@ import { Button } from 'primereact/button';
 import { InputText } from 'primereact/inputtext';
 import { Password } from 'primereact/password';
 import { ProgressBar } from 'primereact/progressbar';
+import { useTranslation } from '../i18n/hooks/useTranslation';
 
 // Panel embebido (sin Dialog) para importar KeePass. Reutiliza la lógica del diálogo.
 
@@ -11,6 +12,7 @@ const KeePassImportPanel = ({
   showToast,
   defaultContainerName
 }) => {
+  const { t } = useTranslation('dialogs');
   const fileInputRef = useRef(null);
   const keyFileInputRef = useRef(null);
   const [selectedFile, setSelectedFile] = useState(null);
@@ -31,15 +33,15 @@ const KeePassImportPanel = ({
     const script = document.createElement('script');
     script.src = 'vendor/kdbxweb.min.js';
     script.async = true;
-    script.onload = () => window.kdbxweb ? resolve(window.kdbxweb) : reject(new Error('kdbxweb no se cargó'));
-    script.onerror = () => reject(new Error('No se pudo cargar kdbxweb'));
+    script.onload = () => window.kdbxweb ? resolve(window.kdbxweb) : reject(new Error(t('keepassImport.kdbxLoadFailed')));
+    script.onerror = () => reject(new Error(t('keepassImport.kdbxLoadError')));
     document.head.appendChild(script);
   });
 
   const readFileAsArrayBuffer = (file) => new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(reader.result);
-    reader.onerror = () => reject(new Error('Error al leer el archivo'));
+    reader.onerror = () => reject(new Error(t('keepassImport.readError')));
     reader.readAsArrayBuffer(file);
   });
 
@@ -133,7 +135,7 @@ const KeePassImportPanel = ({
       const key = genKey('password');
       return {
         key,
-        label: title || username || url || '(Sin título)',
+        label: title || username || url || t('keepassImport.untitled'),
         data: { type: 'password', username: username || '', password: password || '', url: url || '', group: groupPath || '', notes: notes || '', iconImage, iconId },
         uid: key,
         createdAt: new Date().toISOString(),
@@ -157,7 +159,7 @@ const KeePassImportPanel = ({
         const url = data ? bytesToDataUrl(data, 'image/png') : null;
         if (url) folderIcon = url;
       } catch {}
-      const folder = toFolderNode(group.name || 'Carpeta', folderIcon, folderIconId);
+      const folder = toFolderNode(group.name || t('keepassImport.folder'), folderIcon, folderIconId);
       if (Array.isArray(group.entries)) {
         for (const entry of group.entries) {
           folder.children.push(await toPasswordNode(entry, currentPath.join(' / ')));
@@ -179,7 +181,7 @@ const KeePassImportPanel = ({
     const f = e.target.files && e.target.files[0];
     if (!f) return;
     if (!f.name.toLowerCase().endsWith('.kdbx')) {
-      showToast && showToast({ severity: 'error', summary: 'Error', detail: 'Seleccione un archivo .kdbx', life: 3000 });
+      showToast && showToast({ severity: 'error', summary: t('common.error'), detail: t('keepassImport.selectKdbx'), life: 3000 });
       return;
     }
     setSelectedFile(f);
@@ -194,11 +196,11 @@ const KeePassImportPanel = ({
 
   const handleImport = async () => {
     if (!selectedFile) {
-      showToast && showToast({ severity: 'error', summary: 'Error', detail: 'Seleccione un archivo .kdbx', life: 3000 });
+      showToast && showToast({ severity: 'error', summary: t('common.error'), detail: t('keepassImport.selectKdbx'), life: 3000 });
       return;
     }
     if (!dbPassword && !selectedKeyFile) {
-      showToast && showToast({ severity: 'warn', summary: 'Falta clave', detail: 'Proporcione contraseña y/o archivo clave de KeePass', life: 4000 });
+      showToast && showToast({ severity: 'warn', summary: t('keepassImport.missingKey'), detail: t('keepassImport.missingKeyDetail'), life: 4000 });
       return;
     }
     setImporting(true);
@@ -218,12 +220,12 @@ const KeePassImportPanel = ({
       if (onImportPasswordsComplete) onImportPasswordsComplete(payload);
       else window.dispatchEvent(new CustomEvent('import-passwords-to-manager', { detail: payload }));
       setProgress(100);
-      showToast && showToast({ severity: 'success', summary: 'Importación exitosa', detail: 'Passwords importados', life: 3000 });
+      showToast && showToast({ severity: 'success', summary: t('keepassImport.success'), detail: t('keepassImport.imported'), life: 3000 });
     } catch (err) {
       const rawMsg = (err && (err.message || err.toString())) || '';
       const isInvalidKey = /InvalidKey/i.test(rawMsg) || (err && err.code === 'InvalidKey');
-      const msg = isInvalidKey ? 'Contraseña o archivo clave incorrecto.' : (rawMsg || 'Error al importar .kdbx');
-      showToast && showToast({ severity: 'error', summary: 'Error', detail: msg, life: 6000 });
+      const msg = isInvalidKey ? t('keepassImport.invalidKey') : (rawMsg || t('keepassImport.importError'));
+      showToast && showToast({ severity: 'error', summary: t('common.error'), detail: msg, life: 6000 });
     } finally {
       setImporting(false);
       setProgress(0);
@@ -237,11 +239,11 @@ const KeePassImportPanel = ({
           <div className="mb-3">
             <div className="flex align-items-center" style={{ gap: 8 }}>
               <input type="checkbox" id="kp-placeInFolder" checked={placeInFolder} onChange={(e) => setPlaceInFolder(e.target.checked)} disabled={importing} />
-              <label htmlFor="kp-placeInFolder" style={{ fontWeight: 500 }}>Crear carpeta</label>
+              <label htmlFor="kp-placeInFolder" style={{ fontWeight: 500 }}>{t('keepassImport.createFolder')}</label>
             </div>
             {placeInFolder && (
               <div style={{ marginLeft: 26, marginTop: 6 }}>
-                <label style={{ display: 'block', fontSize: 13, fontWeight: 500, marginBottom: 6 }}>Nombre de la carpeta</label>
+                <label style={{ display: 'block', fontSize: 13, fontWeight: 500, marginBottom: 6 }}>{t('keepassImport.folderName')}</label>
                 <InputText value={containerFolderName} onChange={(e) => setContainerFolderName(e.target.value)} placeholder="KeePass imported - ..." style={{ width: 320 }} />
               </div>
             )}
@@ -251,12 +253,12 @@ const KeePassImportPanel = ({
           {/* Archivo DB */}
           <div className="flex align-items-center" style={{ gap: 8, marginBottom: 6 }}>
             <i className="pi pi-file" />
-            <span style={{ fontWeight: 600 }}>Archivo .kdbx</span>
+            <span style={{ fontWeight: 600 }}>{t('keepassImport.kdbxFile')}</span>
           </div>
           {!selectedFile ? (
             <div className="border-2 border-dashed rounded-lg text-center" style={{ padding: 16, cursor: 'pointer' }} onClick={chooseFile}>
               <i className="pi pi-cloud-upload" style={{ color: 'var(--text-color-secondary)' }} />
-              <div style={{ marginTop: 6 }}>Haz clic para seleccionar un archivo .kdbx</div>
+              <div style={{ marginTop: 6 }}>{t('keepassImport.clickToSelect')}</div>
             </div>
           ) : (
             <div style={{ background: 'var(--blue-50)', border: '1px solid var(--blue-200)', borderRadius: 8, padding: 12 }}>
@@ -283,12 +285,12 @@ const KeePassImportPanel = ({
           <div style={{ marginTop: 12 }}>
             <div className="flex align-items-center" style={{ gap: 8, marginBottom: 6 }}>
               <i className="pi pi-key" />
-              <span style={{ fontWeight: 600 }}>Archivo clave (opcional)</span>
+              <span style={{ fontWeight: 600 }}>{t('keepassImport.keyFile')}</span>
             </div>
             {!selectedKeyFile ? (
               <div className="border-2 border-dashed rounded-lg text-center" style={{ padding: 12, cursor: 'pointer' }} onClick={chooseKeyFile}>
                 <i className="pi pi-plus" style={{ color: 'var(--text-color-secondary)' }} />
-                <div style={{ marginTop: 6, fontSize: 12 }}>Agregar archivo clave (.key/.bin)</div>
+                <div style={{ marginTop: 6, fontSize: 12 }}>{t('keepassImport.addKeyFile')}</div>
               </div>
             ) : (
               <div style={{ background: 'var(--surface-ground)', border: '1px solid var(--surface-border)', borderRadius: 8, padding: 10 }}>
@@ -306,7 +308,7 @@ const KeePassImportPanel = ({
             )}
             <input ref={keyFileInputRef} type="file" accept=".key,.bin,.txt,*" style={{ display: 'none' }} onChange={onKeyFileChange} />
             <div style={{ marginTop: 6, fontSize: 12, color: 'var(--text-color-secondary)' }}>
-              Puede usar contraseña, archivo clave o ambos (clave compuesta).
+              {t('keepassImport.compositeHint')}
             </div>
           </div>
 
@@ -314,15 +316,15 @@ const KeePassImportPanel = ({
           <div style={{ marginTop: 12 }}>
             <div className="flex align-items-center" style={{ gap: 8, marginBottom: 6 }}>
               <i className="pi pi-lock" />
-              <span style={{ fontWeight: 600 }}>Contraseña de la base</span>
+              <span style={{ fontWeight: 600 }}>{t('keepassImport.dbPassword')}</span>
             </div>
-            <Password value={dbPassword} onChange={(e) => setDbPassword(e.target.value)} placeholder="Contraseña" feedback={false} toggleMask inputStyle={{ width: '100%' }} />
+            <Password value={dbPassword} onChange={(e) => setDbPassword(e.target.value)} placeholder={t('keepassImport.password')} feedback={false} toggleMask inputStyle={{ width: '100%' }} />
           </div>
 
           {importing && (
             <div style={{ marginTop: 12, background: 'var(--surface-ground)', borderRadius: 6, padding: 10 }}>
               <div className="flex align-items-center justify-content-between" style={{ marginBottom: 6 }}>
-                <span style={{ fontWeight: 500 }}>Importando...</span>
+                <span style={{ fontWeight: 500 }}>{t('keepassImport.importing')}</span>
                 <span style={{ color: 'var(--text-color-secondary)' }}>{progress}%</span>
               </div>
               <ProgressBar value={progress} style={{ height: 6 }} />
@@ -330,7 +332,7 @@ const KeePassImportPanel = ({
           )}
 
           <div style={{ marginTop: 12 }}>
-            <Button label={importing ? 'Importando…' : 'Importar passwords'} icon={importing ? 'pi pi-spin pi-spinner' : 'pi pi-upload'} onClick={handleImport} disabled={!selectedFile || importing} />
+            <Button label={importing ? t('keepassImport.importingEllipsis') : t('keepassImport.importPasswords')} icon={importing ? 'pi pi-spin pi-spinner' : 'pi pi-upload'} onClick={handleImport} disabled={!selectedFile || importing} />
           </div>
         </div>
       </div>

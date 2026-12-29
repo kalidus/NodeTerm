@@ -1,6 +1,7 @@
 import React from 'react';
 import { gradeTone, scoreTone } from '../web/webUtils';
-import { SCORE_BREAKDOWN } from './sslMeta';
+import { getScoreBreakdown } from './sslMeta';
+import { useTranslation } from '../../../../i18n/hooks/useTranslation';
 
 const RADIUS = 30;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
@@ -45,7 +46,9 @@ const BreakdownRow = ({ label, hint, title, value }) => {
 
 /** Nota de cifrado (anillo + letra + desglose por protocolo/clave/cifrado). */
 const SslScoreCard = ({ score, grade, breakdown, gradeReason }) => {
+  const { t } = useTranslation('tools');
   const tone = gradeTone(grade);
+  const items = getScoreBreakdown();
   return (
     <div className="nt-web-stack">
       <div className="nt-web-gauge nt-web-tone--accent">
@@ -55,20 +58,20 @@ const SslScoreCard = ({ score, grade, breakdown, gradeReason }) => {
             {grade ? (
               <span
                 className={`nt-web-grade nt-tone--${tone}`}
-                title="El score mide protocolo, clave y cifrado. La letra baja si falla la confianza."
+                title={t('ssl.scoreHint')}
               >
                 {grade}
               </span>
             ) : null}
             <span className="nt-web-muted"> /100</span>
           </div>
-          <span className="nt-web-gauge__sub">Nota de cifrado</span>
+          <span className="nt-web-gauge__sub">{t('ssl.cipherGrade')}</span>
           {gradeReason ? <span className={`nt-web-gauge__sub nt-tone--${tone}`}>{gradeReason}</span> : null}
         </div>
       </div>
       {breakdown ? (
         <div className="nt-web-bd">
-          {SCORE_BREAKDOWN.map((item) => (
+          {items.map((item) => (
             <BreakdownRow key={item.key} label={item.label} hint={item.hint} title={item.title} value={breakdown[item.key]} />
           ))}
         </div>

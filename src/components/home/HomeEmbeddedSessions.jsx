@@ -8,6 +8,8 @@ import {
   subscribeHomeSessionHost
 } from '../../utils/homeSessionHostBus';
 import { allocHomePanelZ } from '../../utils/homePanelStack';
+import { useTranslation } from '../../i18n/hooks/useTranslation';
+import { translateOr } from '../../i18n/translate';
 
 function panelIdFor(tabKey) {
   return `home-session-${tabKey}`;
@@ -29,7 +31,7 @@ function sessionPath(tab) {
   const host = cfg.host || cfg.hostname || cfg.server || cfg.sshHost || '';
   if (user && host) return `${user}@${host}`;
   if (host) return String(host);
-  return tab?.label || 'sesión';
+  return tab?.label || translateOr('home.sessions.fallback', 'sesión');
 }
 
 function collectEmbedded(sshTabs, rdpTabs, guacamoleTabs, fileExplorerTabs) {
@@ -60,6 +62,7 @@ export default function HomeEmbeddedSessions({
   onShowFileExplorer,
   onToggleBroadcast
 }) {
+  const { t } = useTranslation('home');
   const embeddedTabs = useMemo(
     () => collectEmbedded(sshTabs, rdpTabs, guacamoleTabs, fileExplorerTabs),
     [sshTabs, rdpTabs, guacamoleTabs, fileExplorerTabs]
@@ -194,7 +197,7 @@ export default function HomeEmbeddedSessions({
         <HomePanelWrapper
           key={id}
           id={id}
-          title={tab.label || 'sesión'}
+          title={tab.label || t('sessions.fallback')}
           path={`session · ${sessionPath(tab)}`}
           panelState={box}
           terminalFrameStyle={options.terminalFrameStyle || 'default'}

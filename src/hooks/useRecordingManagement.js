@@ -2,6 +2,7 @@
  * Hook para gestionar grabaciones de sesiones SSH
  */
 import { useState, useCallback, useRef } from 'react';
+import { translate } from '../i18n/translate';
 
 export const useRecordingManagement = (toast) => {
   // Validar que toast existe
@@ -48,21 +49,21 @@ export const useRecordingManagement = (toast) => {
 
         toast?.current?.show({
           severity: 'success',
-          summary: '🔴 Grabación iniciada',
-          detail: `Grabando sesión: ${metadata.title}`,
+          summary: translate('session.recording.started'),
+          detail: translate('session.recording.startedDetail', { title: metadata.title }),
           life: 3000
         });
 
         return { success: true, recordingId: result.recordingId };
       } else {
-        throw new Error(result.error || 'Error desconocido');
+        throw new Error(result.error || translate('session.recording.unknownError'));
       }
     } catch (error) {
       console.error('Error iniciando grabación:', error);
       toast?.current?.show({
         severity: 'error',
         summary: 'Error',
-        detail: `No se pudo iniciar la grabación: ${error.message}`,
+        detail: translate('session.recording.startFailed', { message: error.message }),
         life: 5000
       });
       return { success: false, error: error.message };
@@ -92,8 +93,8 @@ export const useRecordingManagement = (toast) => {
 
         toast?.current?.show({
           severity: 'success',
-          summary: '⏹️ Grabación detenida',
-          detail: `Grabación guardada (${duration}s, ${result.eventCount || 0} eventos)`,
+          summary: translate('session.recording.stoppedToast'),
+          detail: translate('session.recording.savedDetail', { duration, events: result.eventCount || 0 }),
           life: 4000
         });
 
@@ -103,14 +104,14 @@ export const useRecordingManagement = (toast) => {
 
         return { success: true, ...result };
       } else {
-        throw new Error(result.error || 'Error desconocido');
+        throw new Error(result.error || translate('session.recording.unknownError'));
       }
     } catch (error) {
       console.error('Error deteniendo grabación:', error);
       toast?.current?.show({
         severity: 'error',
         summary: 'Error',
-        detail: `No se pudo detener la grabación: ${error.message}`,
+        detail: translate('session.recording.stopFailed', { message: error.message }),
         life: 5000
       });
       return { success: false, error: error.message };
@@ -143,8 +144,8 @@ export const useRecordingManagement = (toast) => {
       if (result.success) {
         toast?.current?.show({
           severity: 'info',
-          summary: '⏸️ Grabación pausada',
-          detail: 'La grabación se ha pausado',
+          summary: translate('session.recording.paused'),
+          detail: translate('session.recording.pausedDetail'),
           life: 2000
         });
         return { success: true };
@@ -167,8 +168,8 @@ export const useRecordingManagement = (toast) => {
       if (result.success) {
         toast?.current?.show({
           severity: 'info',
-          summary: '▶️ Grabación reanudada',
-          detail: 'La grabación continúa',
+          summary: translate('session.recording.resumed'),
+          detail: translate('session.recording.resumedDetail'),
           life: 2000
         });
         return { success: true };

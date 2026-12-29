@@ -5,8 +5,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { loadXtermModules, getCachedXtermModules } from '../utils/xtermLoader';
 import { attachTerminalRenderer, getTerminalScrollback, registerScrollbackSync } from '../utils/xtermRenderer';
+import { useTranslation } from '../i18n/hooks/useTranslation';
 
 const RecordingPlayerTab = ({ recording, fontFamily, fontSize, theme }) => {
+  const { t } = useTranslation('session');
   const terminalRef = useRef(null);
   const terminalInstance = useRef(null);
   const fitAddon = useRef(null);
@@ -141,7 +143,7 @@ const RecordingPlayerTab = ({ recording, fontFamily, fontSize, theme }) => {
         menu.style.boxShadow = '0 2px 8px rgba(0,0,0,0.3)';
 
         const copyOption = document.createElement('div');
-        copyOption.textContent = '📋 Copiar';
+        copyOption.textContent = '📋 ' + t('recording.copy');
         copyOption.style.padding = '8px 16px';
         copyOption.style.cursor = 'pointer';
         copyOption.style.color = 'var(--ui-dialog-text)';
@@ -177,10 +179,10 @@ const RecordingPlayerTab = ({ recording, fontFamily, fontSize, theme }) => {
 
     // Mensaje inicial
     term.writeln('\x1b[1;36m╔═══════════════════════════════════════════════╗\x1b[0m');
-    term.writeln('\x1b[1;36m║       REPRODUCTOR DE GRABACIONES SSH         ║\x1b[0m');
+    term.writeln('\x1b[1;36m║       ' + t('recording.playerBanner') + '         ║\x1b[0m');
     term.writeln('\x1b[1;36m╚═══════════════════════════════════════════════╝\x1b[0m');
     term.writeln('');
-    term.writeln('\x1b[33mCargando grabación...\x1b[0m');
+    term.writeln('\x1b[33m' + t('recording.loading') + '\x1b[0m');
   };
 
   const loadRecording = async () => {
@@ -194,13 +196,13 @@ const RecordingPlayerTab = ({ recording, fontFamily, fontSize, theme }) => {
       });
 
       if (!result.success) {
-        throw new Error(result.error || 'Error cargando grabación');
+        throw new Error(result.error || t('recording.loadError'));
       }
 
       // Parsear formato asciicast
       const lines = result.recording.content.trim().split('\n');
       if (lines.length < 1) {
-        throw new Error('Archivo de grabación vacío');
+        throw new Error(t('recording.emptyFile'));
       }
 
       // Primera línea: header
@@ -217,14 +219,14 @@ const RecordingPlayerTab = ({ recording, fontFamily, fontSize, theme }) => {
       // Limpiar terminal y mostrar info
       if (terminalInstance.current) {
         terminalInstance.current.clear();
-        terminalInstance.current.writeln('\x1b[1;32m✓ Grabación cargada correctamente\x1b[0m');
+        terminalInstance.current.writeln('\x1b[1;32m✓ ' + t('recording.loaded') + '\x1b[0m');
         terminalInstance.current.writeln('');
-        terminalInstance.current.writeln(`\x1b[36mTítulo:\x1b[0m ${header.title || 'Sin título'}`);
-        terminalInstance.current.writeln(`\x1b[36mFecha:\x1b[0m ${new Date(header.timestamp * 1000).toLocaleString()}`);
-        terminalInstance.current.writeln(`\x1b[36mDuración:\x1b[0m ${formatDuration(duration)}`);
-        terminalInstance.current.writeln(`\x1b[36mEventos:\x1b[0m ${events.length}`);
+        terminalInstance.current.writeln(`\x1b[36m${t('recording.titleLabel')}\x1b[0m ${header.title || t('recording.untitled')}`);
+        terminalInstance.current.writeln(`\x1b[36m${t('recording.dateLabel')}\x1b[0m ${new Date(header.timestamp * 1000).toLocaleString()}`);
+        terminalInstance.current.writeln(`\x1b[36m${t('recording.durationLabel')}\x1b[0m ${formatDuration(duration)}`);
+        terminalInstance.current.writeln(`\x1b[36m${t('recording.eventsLabel')}\x1b[0m ${events.length}`);
         terminalInstance.current.writeln('');
-        terminalInstance.current.writeln('\x1b[33mPresiona el botón PLAY para iniciar la reproducción\x1b[0m');
+        terminalInstance.current.writeln('\x1b[33m' + t('recording.pressPlay') + '\x1b[0m');
       }
 
       setIsLoading(false);
@@ -288,7 +290,7 @@ const RecordingPlayerTab = ({ recording, fontFamily, fontSize, theme }) => {
 
     if (terminalInstance.current) {
       terminalInstance.current.clear();
-      terminalInstance.current.writeln('\x1b[33mReproducción detenida\x1b[0m');
+      terminalInstance.current.writeln('\x1b[33m' + t('recording.stopped') + '\x1b[0m');
     }
 
     setPlaybackState(prev => ({ ...prev, isPlaying: false, currentTime: 0 }));
@@ -366,7 +368,7 @@ const RecordingPlayerTab = ({ recording, fontFamily, fontSize, theme }) => {
         setPlaybackState(prev => ({ ...prev, isPlaying: false }));
         if (terminalInstance.current) {
           terminalInstance.current.writeln('');
-          terminalInstance.current.writeln('\x1b[1;32m✓ Reproducción finalizada\x1b[0m');
+          terminalInstance.current.writeln('\x1b[1;32m✓ ' + t('recording.finished') + '\x1b[0m');
         }
       }
       return;
@@ -452,7 +454,7 @@ const RecordingPlayerTab = ({ recording, fontFamily, fontSize, theme }) => {
         {/* Título */}
         <div style={{ flex: 1 }}>
           <div style={{ fontSize: '14px', fontWeight: '500', color: 'var(--ui-dialog-text)' }}>
-            {recording?.metadata?.title || recording?.title || 'Grabación'}
+            {recording?.metadata?.title || recording?.title || t('recording.defaultTitle')}
           </div>
           <div style={{ fontSize: '11px', color: 'var(--ui-dialog-text)', opacity: 0.6 }}>
             {recording?.metadata?.username || recording?.username}@{recording?.metadata?.host || recording?.host}
@@ -479,7 +481,7 @@ const RecordingPlayerTab = ({ recording, fontFamily, fontSize, theme }) => {
               }}
             >
               <span className="pi pi-play"></span>
-              {playbackData.current.currentEventIndex > 0 ? 'Reanudar' : 'Play'}
+              {playbackData.current.currentEventIndex > 0 ? t('recording.resume') : t('recording.play')}
             </button>
           ) : (
             <button
@@ -497,7 +499,7 @@ const RecordingPlayerTab = ({ recording, fontFamily, fontSize, theme }) => {
               }}
             >
               <span className="pi pi-pause"></span>
-              Pausar
+              {t('recording.pause')}
             </button>
           )}
 
@@ -512,7 +514,7 @@ const RecordingPlayerTab = ({ recording, fontFamily, fontSize, theme }) => {
               color: 'var(--ui-button-secondary-text)',
               cursor: 'pointer'
             }}
-            title="Detener"
+            title={t('recording.stop')}
           >
             <span className="pi pi-stop"></span>
           </button>
@@ -528,7 +530,7 @@ const RecordingPlayerTab = ({ recording, fontFamily, fontSize, theme }) => {
               color: 'var(--ui-button-secondary-text)',
               cursor: 'pointer'
             }}
-            title="Reiniciar"
+            title={t('recording.restart')}
           >
             <span className="pi pi-refresh"></span>
           </button>
@@ -560,7 +562,7 @@ const RecordingPlayerTab = ({ recording, fontFamily, fontSize, theme }) => {
               color: 'var(--ui-button-secondary-text)',
               cursor: 'pointer'
             }}
-            title="Copiar texto seleccionado (Ctrl+C)"
+            title={t('recording.copySelection')}
           >
             <span className="pi pi-copy"></span>
           </button>
@@ -669,7 +671,7 @@ const RecordingPlayerTab = ({ recording, fontFamily, fontSize, theme }) => {
             }
           }
         }}
-        title={`Click o arrastra para navegar. Tiempo actual: ${formatDuration(playbackState.currentTime)} / ${formatDuration(playbackState.duration)}`}
+        title={t('recording.seekHint', { current: formatDuration(playbackState.currentTime), duration: formatDuration(playbackState.duration) })}
       >
         <div style={{
           height: '100%',
@@ -714,7 +716,7 @@ const RecordingPlayerTab = ({ recording, fontFamily, fontSize, theme }) => {
           margin: '16px',
           color: '#d32f2f'
         }}>
-          <strong>Error:</strong> {error}
+          <strong>{t('recording.errorPrefix')}</strong> {error}
         </div>
       )}
     </div>

@@ -638,7 +638,7 @@ const SettingsContent = ({
             </TabPanel>
 
             {/* Tab 2: Usuarios */}
-            <TabPanel header="Usuarios">
+            <TabPanel header={t('sidebar.users')}>
               <div style={{ height: '100%', minHeight: 0, overflow: 'hidden', position: 'relative' }}>
                 <UsersSettingsTab
                   nodes={nodes}

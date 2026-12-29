@@ -5,6 +5,7 @@ import { EVENT_NAMES, CONNECTION_STATUS } from '../utils/constants';
 import { writeText as clipboardWriteText, readText as clipboardReadText } from '../utils/clipboard';
 import { shouldBlockHumanInput } from '../services/terminalAgentState';
 import { sshStatsStore } from '../services/SshStatsStore';
+import { translate } from '../i18n/translate';
 
 export const useSessionManagement = (toast, {
   sshTabs = [],
@@ -205,8 +206,8 @@ export const useSessionManagement = (toast, {
       if (toast?.current?.show) {
         toast.current.show({
           severity: 'warn',
-          summary: 'Copiar',
-          detail: 'Terminal no disponible',
+          summary: translate('dialogs.terminalClipboard.copy'),
+          detail: translate('dialogs.terminalClipboard.unavailable'),
           life: 2000
         });
       }
@@ -217,8 +218,8 @@ export const useSessionManagement = (toast, {
       if (toast?.current?.show) {
         toast.current.show({
           severity: 'info',
-          summary: 'Copiar',
-          detail: 'No hay texto seleccionado',
+          summary: translate('dialogs.terminalClipboard.copy'),
+          detail: translate('dialogs.terminalClipboard.noSelection'),
           life: 2000
         });
       }
@@ -229,8 +230,8 @@ export const useSessionManagement = (toast, {
       if (toast?.current?.show) {
         toast.current.show({
           severity: 'success',
-          summary: 'Copiado',
-          detail: 'Texto copiado al portapapeles',
+          summary: translate('dialogs.terminalClipboard.copied'),
+          detail: translate('dialogs.terminalClipboard.copiedDetail'),
           life: 2000
         });
       }
@@ -239,8 +240,8 @@ export const useSessionManagement = (toast, {
       if (toast?.current?.show) {
         toast.current.show({
           severity: 'error',
-          summary: 'Error',
-          detail: 'No se pudo copiar el texto',
+          summary: translate('common.messages.error'),
+          detail: translate('dialogs.terminalClipboard.copyFailed'),
           life: 3000
         });
       }
@@ -255,8 +256,8 @@ export const useSessionManagement = (toast, {
       if (toast?.current?.show) {
         toast.current.show({
           severity: 'warn',
-          summary: 'Terminal bloqueado',
-          detail: 'El agente MCP controla este terminal',
+          summary: translate('dialogs.terminalClipboard.locked'),
+          detail: translate('dialogs.terminalClipboard.lockedDetail'),
           life: 2500
         });
       }
@@ -274,8 +275,8 @@ export const useSessionManagement = (toast, {
         if (toast?.current?.show) {
           toast.current.show({
             severity: 'info',
-            summary: 'Pegado',
-            detail: 'Texto pegado en el terminal',
+            summary: translate('dialogs.terminalClipboard.pasted'),
+            detail: translate('dialogs.terminalClipboard.pastedDetail'),
             life: 2000
           });
         }
@@ -285,8 +286,8 @@ export const useSessionManagement = (toast, {
       if (toast?.current?.show) {
         toast.current.show({
           severity: 'error',
-          summary: 'Error',
-          detail: 'No se pudo pegar el texto',
+          summary: translate('common.messages.error'),
+          detail: translate('dialogs.terminalClipboard.pasteFailed'),
           life: 3000
         });
       }
@@ -300,8 +301,8 @@ export const useSessionManagement = (toast, {
       if (toast?.current?.show) {
         toast.current.show({
           severity: 'info',
-          summary: 'Seleccionado',
-          detail: 'Todo el texto del terminal seleccionado',
+          summary: translate('dialogs.terminalClipboard.selected'),
+          detail: translate('dialogs.terminalClipboard.selectedDetail'),
           life: 2000
         });
       }
@@ -315,8 +316,8 @@ export const useSessionManagement = (toast, {
       if (toast?.current?.show) {
         toast.current.show({
           severity: 'info',
-          summary: 'Terminal limpiado',
-          detail: 'Pantalla del terminal borrada',
+          summary: translate('dialogs.terminalClipboard.cleared'),
+          detail: translate('dialogs.terminalClipboard.clearedDetail'),
           life: 2000
         });
       }

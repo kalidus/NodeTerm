@@ -297,7 +297,7 @@ export const useGlobalAppEvents = ({
 
     const newTab = {
       key: tabKey,
-      label: `Editar: ${node.label || node.name || 'Conexión'}`,
+      label: i18n.t('session.tabs.editTab', { name: node.label || node.name || i18n.t('session.tabs.connectionFallback') }),
       type: 'edit-connection',
       node: node,
       createdAt: Date.now()
@@ -324,7 +324,7 @@ export const useGlobalAppEvents = ({
 
     const oldKey = activeTab.key;
     const newKey = `edit_connection_${node.key}`;
-    const newLabel = `Editar: ${node.label || node.name || 'Conexión'}`;
+    const newLabel = i18n.t('session.tabs.editTab', { name: node.label || node.name || i18n.t('session.tabs.connectionFallback') });
 
     setSshTabs(prev => {
       const withoutDest = prev.filter(t => t.key !== newKey);
@@ -347,14 +347,14 @@ export const useGlobalAppEvents = ({
     const protocolUpper = (protocol || 'ssh').toUpperCase();
     const dummyNode = {
       key: `temp_${Date.now()}`,
-      label: `Nueva Conexión ${protocolUpper}`,
+      label: i18n.t('session.tabs.newConnection', { protocol: protocolUpper }),
       type: protocol,
       data: { type: protocol },
       isNew: true
     };
     const newTab = {
       key: tabKey,
-      label: `Nueva Conexión (${protocolUpper})`,
+      label: i18n.t('session.tabs.newConnectionParen', { protocol: protocolUpper }),
       type: 'edit-connection',
       node: dummyNode,
       createdAt: Date.now()
@@ -526,7 +526,7 @@ export const useGlobalAppEvents = ({
         url: targetUrl,
         username,
         password,
-        title: title || (targetUrl === 'about:blank' ? 'Navegador' : targetUrl.replace(/^https?:\/\//i, '').split('/')[0])
+        title: title || (targetUrl === 'about:blank' ? i18n.t('session.tabs.browser') : targetUrl.replace(/^https?:\/\//i, '').split('/')[0])
       };
 
       const newTab = {
@@ -914,7 +914,7 @@ export const useGlobalAppEvents = ({
       const recording = event.detail?.recording;
       if (!recording?.id) return;
       const tabId = `player_${recording.id}_${Date.now()}`;
-      const label = recording.sessionName || recording.title || recording.metadata?.title || 'Reproducción';
+      const label = recording.sessionName || recording.title || recording.metadata?.title || i18n.t('session.recording.playbackFallback');
       insertPinnedTab({
         key: tabId,
         label: `▶️ ${label}`,
@@ -1035,7 +1035,7 @@ export const useGlobalAppEvents = ({
       const detail = event?.detail || {};
       const mode = detail.mode === 'new' ? 'new' : 'reuse';
       const target = detail.target || null;
-      const label = target?.label ? `Forense: ${target.label}` : 'Análisis forense';
+      const label = target?.label ? i18n.t('session.tabs.forensicsNamed', { name: target.label }) : i18n.t('session.tabs.forensics');
 
       const createNewTab = () => {
         const tabId = `forensics-${Date.now()}`;
@@ -1289,8 +1289,8 @@ export const useGlobalAppEvents = ({
         if (toast?.current?.show) {
           toast.current.show({
             severity: 'warn',
-            summary: 'Conexión no encontrada',
-            detail: 'Esta conexión ya no existe en el árbol lateral.',
+            summary: i18n.t('session.tabs.connectionNotFound'),
+            detail: i18n.t('session.tabs.connectionGone'),
             life: 4000
           });
         }
@@ -1458,8 +1458,8 @@ export const useGlobalAppEvents = ({
       if (toast?.current?.show) {
         toast.current.show({
           severity: 'success',
-          summary: 'Password guardado',
-          detail: 'El password se ha actualizado automáticamente.',
+          summary: i18n.t('session.tabs.passwordSaved'),
+          detail: i18n.t('session.tabs.passwordUpdated'),
           life: 3000
         });
       }

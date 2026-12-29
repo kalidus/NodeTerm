@@ -15,6 +15,7 @@ import {
   getTopLevelFoldersForNode,
   getSiblingFoldersForNode
 } from '../utils/duplicateSidebarConnection';
+import { translate } from '../i18n/translate';
 
 const DUPLICATE_SIBLING_FLAT_MAX = 20;
 
@@ -42,7 +43,7 @@ function buildDuplicateMenuItems(node, treeNodes, duplicateFn) {
     folderItems.push({ separator: true });
     if (principalWithListedChildren) {
       folderItems.push({
-        label: `En «${principalWithListedChildren.label}»`,
+        label: translate('session.sidebarMenu.inFolder', { name: principalWithListedChildren.label }),
         icon: 'pi pi-folder',
         command: () => duplicateFn(node, { targetParentKey: principalWithListedChildren.key })
       });
@@ -59,7 +60,7 @@ function buildDuplicateMenuItems(node, treeNodes, duplicateFn) {
         icon: 'pi pi-folder',
         items: [
           {
-            label: `En «${folder.label}»`,
+            label: translate('session.sidebarMenu.inFolder', { name: folder.label }),
             icon: 'pi pi-folder',
             command: () => duplicateFn(node, { targetParentKey: folder.key })
           },
@@ -81,17 +82,17 @@ function buildDuplicateMenuItems(node, treeNodes, duplicateFn) {
   }
 
   return {
-    label: 'Duplicar',
+    label: translate('session.sidebarMenu.duplicate'),
     icon: 'pi pi-copy',
     items: [
       {
-        label: 'En esta carpeta',
+        label: translate('session.sidebarMenu.inThisFolder'),
         icon: 'pi pi-copy',
         command: () => duplicateFn(node)
       },
       { separator: true },
       {
-        label: 'Raíz',
+        label: translate('session.sidebarMenu.root'),
         icon: 'pi pi-home',
         command: () => duplicateFn(node, { targetParentKey: null })
       },
@@ -640,7 +641,7 @@ export const useSidebarManagement = (toast, tabManagementProps = {}) => {
       const parentFavoriteId = node.parentFavoriteId;
       const sourceKey = node.sourceKey;
       items.push({
-        label: 'Abrir todo el grupo',
+        label: translate('session.sidebarMenu.openGroup'),
         icon: 'pi pi-play',
         command: () => {
           sidebarCallbacksRef.current?.launchFavoriteFolder?.(node);
@@ -648,7 +649,7 @@ export const useSidebarManagement = (toast, tabManagementProps = {}) => {
       });
       if (parentFavoriteId && sourceKey != null) {
         items.push({
-          label: 'Quitar de favoritos',
+          label: translate('session.sidebarMenu.removeFavorite'),
           icon: 'pi pi-star-fill',
           command: () => {
             connectionStore.removeProjectedChildFromFavorites(parentFavoriteId, sourceKey);
@@ -661,14 +662,14 @@ export const useSidebarManagement = (toast, tabManagementProps = {}) => {
     if (node.isFavoriteFolderShortcut || node.data?.type === 'sidebar-folder') {
       const favId = node.favoriteId || node.data?.id;
       items.push({
-        label: 'Abrir todo el grupo',
+        label: translate('session.sidebarMenu.openGroup'),
         icon: 'pi pi-play',
         command: () => {
           sidebarCallbacksRef.current?.launchFavoriteFolder?.(node);
         }
       });
       items.push({
-        label: 'Quitar de favoritos',
+        label: translate('session.sidebarMenu.removeFavorite'),
         icon: 'pi pi-star-fill',
         command: () => {
           if (favId) connectionStore.removeFavorite(favId);
@@ -679,7 +680,7 @@ export const useSidebarManagement = (toast, tabManagementProps = {}) => {
 
     const pushProjectedRemove = (individualPayload) => {
       items.push({
-        label: 'Quitar de favoritos',
+        label: translate('session.sidebarMenu.removeFavorite'),
         icon: 'pi pi-star-fill',
         command: () => {
           connectionStore.removeProjectedChildFromFavorites(
@@ -701,7 +702,7 @@ export const useSidebarManagement = (toast, tabManagementProps = {}) => {
         || (favoritePayload && connectionStore.isFavorite(favoritePayload))
       );
       items.push({
-        label: isFav ? 'Quitar de favoritos' : 'Añadir a favoritos',
+        label: isFav ? translate('session.sidebarMenu.removeFavorite') : translate('session.sidebarMenu.addFavorite'),
         icon: isFav ? 'pi pi-star-fill' : 'pi pi-star',
         command: () => {
           if (isFav && existingFavId) {
@@ -719,7 +720,7 @@ export const useSidebarManagement = (toast, tabManagementProps = {}) => {
       const label = node.label || node.name || node.data?.name || '';
 
       items.push({
-        label: nodeType === 'library-file' ? 'Abrir' : (isDocument ? 'Abrir nota' : 'Abrir'),
+        label: nodeType === 'library-file' ? translate('session.sidebarMenu.open') : (isDocument ? translate('session.sidebarMenu.openNote') : translate('session.sidebarMenu.open')),
         icon: 'pi pi-external-link',
         command: () => {
           if (nodeType === 'library-file') {
@@ -758,7 +759,7 @@ export const useSidebarManagement = (toast, tabManagementProps = {}) => {
 
       if (isPassword && node.data?.password) {
         items.push({
-          label: 'Copiar contraseña',
+          label: translate('session.sidebarMenu.copyPassword'),
           icon: 'pi pi-key',
           command: async () => {
             try {
@@ -766,8 +767,8 @@ export const useSidebarManagement = (toast, tabManagementProps = {}) => {
               if (window.toast?.current?.show) {
                 window.toast.current.show({
                   severity: 'success',
-                  summary: 'Copiado',
-                  detail: 'Contraseña copiada al portapapeles',
+                  summary: translate('session.sidebarMenu.copied'),
+                  detail: translate('session.sidebarMenu.passwordCopied'),
                   life: 1500
                 });
               }
@@ -791,7 +792,7 @@ export const useSidebarManagement = (toast, tabManagementProps = {}) => {
       }
       if (!isProjection) {
         items.push({
-          label: 'Eliminar',
+          label: translate('session.sidebarMenu.delete'),
           icon: 'pi pi-trash',
           command: () => {
             if (favId) {
@@ -809,7 +810,7 @@ export const useSidebarManagement = (toast, tabManagementProps = {}) => {
 
     if (isSSH) {
       items.push({
-        label: 'Abrir Terminal',
+        label: translate('session.sidebarMenu.openTerminal'),
         icon: 'pi pi-desktop',
         command: () => {
           notifyLauncherSessionOpened();
@@ -872,7 +873,7 @@ export const useSidebarManagement = (toast, tabManagementProps = {}) => {
 
       // Opción de explorador de archivos
       items.push({
-        label: 'Abrir Explorador de Archivos',
+        label: translate('session.sidebarMenu.openExplorer'),
         icon: 'pi pi-folder-open',
         command: () => {
           notifyLauncherSessionOpened();
@@ -882,7 +883,7 @@ export const useSidebarManagement = (toast, tabManagementProps = {}) => {
 
       // Opción de auditoría de sesiones
       items.push({
-        label: '📼 Auditoría',
+        label: '📼 ' + translate('session.sidebarMenu.audit'),
         icon: 'pi pi-video',
         command: () => {
           // Crear tab de auditoría
@@ -939,7 +940,7 @@ export const useSidebarManagement = (toast, tabManagementProps = {}) => {
         }
       } else {
         items.push({
-          label: 'Agregar/Quitar de Favoritos',
+          label: translate('session.sidebarMenu.toggleFavorite'),
           icon: 'pi pi-star',
           command: () => {
             try {
@@ -999,7 +1000,7 @@ export const useSidebarManagement = (toast, tabManagementProps = {}) => {
 
       if (sshTabsFiltered.length > 0) {
         items.push({
-          label: 'Abrir en Split',
+          label: translate('session.sidebarMenu.openInSplit'),
           icon: 'pi pi-window-maximize',
           items: sshTabsFiltered.map(tab => {
             const termCount = countTerminalsInTab(tab);
@@ -1026,7 +1027,7 @@ export const useSidebarManagement = (toast, tabManagementProps = {}) => {
                 icon: 'pi pi-desktop',
                 items: [
                   {
-                    label: 'Dividir vertical',
+                    label: translate('session.sidebarMenu.splitVertical'),
                     icon: 'pi pi-arrows-v',
                     command: () => {
                       notifyLauncherSessionOpened();
@@ -1034,7 +1035,7 @@ export const useSidebarManagement = (toast, tabManagementProps = {}) => {
                     }
                   },
                   {
-                    label: 'Dividir horizontal',
+                    label: translate('session.sidebarMenu.splitHorizontal'),
                     icon: 'pi pi-arrows-h',
                     command: () => {
                       notifyLauncherSessionOpened();
@@ -1051,7 +1052,7 @@ export const useSidebarManagement = (toast, tabManagementProps = {}) => {
               icon: 'pi pi-window-maximize',
               items: [
                 {
-                  label: 'Dividir vertical',
+                  label: translate('session.sidebarMenu.splitVertical'),
                   icon: 'pi pi-arrows-v',
                   command: () => {
                     notifyLauncherSessionOpened();
@@ -1059,7 +1060,7 @@ export const useSidebarManagement = (toast, tabManagementProps = {}) => {
                   }
                 },
                 {
-                  label: 'Dividir horizontal',
+                  label: translate('session.sidebarMenu.splitHorizontal'),
                   icon: 'pi pi-arrows-h',
                   command: () => {
                     notifyLauncherSessionOpened();
@@ -1075,7 +1076,7 @@ export const useSidebarManagement = (toast, tabManagementProps = {}) => {
       // Opción para copiar contraseña
       if (node.data?.password) {
         items.push({
-          label: 'Copiar contraseña',
+          label: translate('session.sidebarMenu.copyPassword'),
           icon: 'pi pi-key',
           command: async () => {
             try {
@@ -1084,8 +1085,8 @@ export const useSidebarManagement = (toast, tabManagementProps = {}) => {
               if (window.toast?.current?.show) {
                 window.toast.current.show({
                   severity: 'success',
-                  summary: 'Copiado',
-                  detail: 'Contraseña copiada al portapapeles',
+                  summary: translate('session.sidebarMenu.copied'),
+                  detail: translate('session.sidebarMenu.passwordCopied'),
                   life: 1500
                 });
               }
@@ -1095,7 +1096,7 @@ export const useSidebarManagement = (toast, tabManagementProps = {}) => {
                 window.toast.current.show({
                   severity: 'error',
                   summary: 'Error',
-                  detail: 'No se pudo copiar la contraseña',
+                  detail: translate('session.sidebarMenu.copyPasswordFailed'),
                   life: 3000
                 });
               }
@@ -1109,7 +1110,7 @@ export const useSidebarManagement = (toast, tabManagementProps = {}) => {
         sidebarCallbacksRef.current?.duplicateSSH?.(n, opts);
       }));
       items.push({
-        label: 'Análisis forense',
+        label: translate('session.sidebarMenu.forensics'),
         icon: 'pi pi-search',
         command: () => {
           notifyLauncherSessionOpened();
@@ -1129,7 +1130,7 @@ export const useSidebarManagement = (toast, tabManagementProps = {}) => {
         }
       });
       items.push({
-        label: 'Editar',
+        label: translate('session.sidebarMenu.edit'),
         icon: 'pi pi-pencil',
         command: () => {
           if (sidebarCallbacksRef.current?.editSSH) {
@@ -1138,7 +1139,7 @@ export const useSidebarManagement = (toast, tabManagementProps = {}) => {
         }
       });
       items.push({
-        label: 'Eliminar',
+        label: translate('session.sidebarMenu.delete'),
         icon: 'pi pi-trash',
         command: () => {
           if (sidebarCallbacksRef.current?.deleteNode) {
@@ -1148,7 +1149,7 @@ export const useSidebarManagement = (toast, tabManagementProps = {}) => {
       });
     } else if (isRDP) {
       items.push({
-        label: 'Conectar RDP',
+        label: translate('session.sidebarMenu.connectRdp'),
         icon: 'pi pi-desktop',
         command: () => {
           notifyLauncherSessionOpened();
@@ -1156,7 +1157,7 @@ export const useSidebarManagement = (toast, tabManagementProps = {}) => {
         }
       });
       items.push({
-        label: 'Agregar/Quitar de Favoritos',
+        label: translate('session.sidebarMenu.toggleFavorite'),
         icon: 'pi pi-star',
         command: () => {
           try {
@@ -1178,7 +1179,7 @@ export const useSidebarManagement = (toast, tabManagementProps = {}) => {
       // Opción para copiar contraseña en RDP
       if (node.data?.password) {
         items.push({
-          label: 'Copiar contraseña',
+          label: translate('session.sidebarMenu.copyPassword'),
           icon: 'pi pi-key',
           command: async () => {
             try {
@@ -1187,8 +1188,8 @@ export const useSidebarManagement = (toast, tabManagementProps = {}) => {
               if (window.toast?.current?.show) {
                 window.toast.current.show({
                   severity: 'success',
-                  summary: 'Copiado',
-                  detail: 'Contraseña copiada al portapapeles',
+                  summary: translate('session.sidebarMenu.copied'),
+                  detail: translate('session.sidebarMenu.passwordCopied'),
                   life: 1500
                 });
               }
@@ -1198,7 +1199,7 @@ export const useSidebarManagement = (toast, tabManagementProps = {}) => {
                 window.toast.current.show({
                   severity: 'error',
                   summary: 'Error',
-                  detail: 'No se pudo copiar la contraseña',
+                  detail: translate('session.sidebarMenu.copyPasswordFailed'),
                   life: 3000
                 });
               }
@@ -1212,7 +1213,7 @@ export const useSidebarManagement = (toast, tabManagementProps = {}) => {
         sidebarCallbacksRef.current?.duplicateRDP?.(n, opts);
       }));
       items.push({
-        label: 'Editar',
+        label: translate('session.sidebarMenu.edit'),
         icon: 'pi pi-pencil',
         command: () => {
           if (sidebarCallbacksRef.current?.editRDP) {
@@ -1221,7 +1222,7 @@ export const useSidebarManagement = (toast, tabManagementProps = {}) => {
         }
       });
       items.push({
-        label: 'Eliminar',
+        label: translate('session.sidebarMenu.delete'),
         icon: 'pi pi-trash',
         command: () => {
           if (sidebarCallbacksRef.current?.deleteNode) {
@@ -1231,7 +1232,7 @@ export const useSidebarManagement = (toast, tabManagementProps = {}) => {
       });
     } else if (isVNC) {
       items.push({
-        label: 'Conectar VNC',
+        label: translate('session.sidebarMenu.connectVnc'),
         icon: 'pi pi-desktop',
         command: () => {
           notifyLauncherSessionOpened();
@@ -1239,7 +1240,7 @@ export const useSidebarManagement = (toast, tabManagementProps = {}) => {
         }
       });
       items.push({
-        label: 'Agregar/Quitar de Favoritos',
+        label: translate('session.sidebarMenu.toggleFavorite'),
         icon: 'pi pi-star',
         command: () => {
           try {
@@ -1260,7 +1261,7 @@ export const useSidebarManagement = (toast, tabManagementProps = {}) => {
       // Opción para copiar contraseña en VNC
       if (node.data?.password) {
         items.push({
-          label: 'Copiar contraseña',
+          label: translate('session.sidebarMenu.copyPassword'),
           icon: 'pi pi-key',
           command: async () => {
             try {
@@ -1269,8 +1270,8 @@ export const useSidebarManagement = (toast, tabManagementProps = {}) => {
               if (window.toast?.current?.show) {
                 window.toast.current.show({
                   severity: 'success',
-                  summary: 'Copiado',
-                  detail: 'Contraseña copiada al portapapeles',
+                  summary: translate('session.sidebarMenu.copied'),
+                  detail: translate('session.sidebarMenu.passwordCopied'),
                   life: 1500
                 });
               }
@@ -1280,7 +1281,7 @@ export const useSidebarManagement = (toast, tabManagementProps = {}) => {
                 window.toast.current.show({
                   severity: 'error',
                   summary: 'Error',
-                  detail: 'No se pudo copiar la contraseña',
+                  detail: translate('session.sidebarMenu.copyPasswordFailed'),
                   life: 3000
                 });
               }
@@ -1294,7 +1295,7 @@ export const useSidebarManagement = (toast, tabManagementProps = {}) => {
         sidebarCallbacksRef.current?.duplicateVNC?.(n, opts);
       }));
       items.push({
-        label: 'Editar',
+        label: translate('session.sidebarMenu.edit'),
         icon: 'pi pi-pencil',
         command: () => {
           if (sidebarCallbacksRef.current?.editVNC) {
@@ -1303,7 +1304,7 @@ export const useSidebarManagement = (toast, tabManagementProps = {}) => {
         }
       });
       items.push({
-        label: 'Eliminar',
+        label: translate('session.sidebarMenu.delete'),
         icon: 'pi pi-trash',
         command: () => {
           if (sidebarCallbacksRef.current?.deleteNode) {
@@ -1316,7 +1317,7 @@ export const useSidebarManagement = (toast, tabManagementProps = {}) => {
       const protocolLabel = protocol.toUpperCase();
 
       items.push({
-        label: `Abrir Explorador ${protocolLabel}`,
+        label: translate('session.sidebarMenu.openExplorerProtocol', { protocol: protocolLabel }),
         icon: 'pi pi-folder-open',
         command: () => {
           notifyLauncherSessionOpened();
@@ -1333,7 +1334,7 @@ export const useSidebarManagement = (toast, tabManagementProps = {}) => {
       });
 
       items.push({
-        label: 'Agregar/Quitar de Favoritos',
+        label: translate('session.sidebarMenu.toggleFavorite'),
         icon: 'pi pi-star',
         command: () => {
           try {
@@ -1354,7 +1355,7 @@ export const useSidebarManagement = (toast, tabManagementProps = {}) => {
 
       items.push({ separator: true });
       items.push({
-        label: 'Editar',
+        label: translate('session.sidebarMenu.edit'),
         icon: 'pi pi-pencil',
         command: () => {
           if (sidebarCallbacksRef.current?.editFileConnection) {
@@ -1363,7 +1364,7 @@ export const useSidebarManagement = (toast, tabManagementProps = {}) => {
         }
       });
       items.push({
-        label: 'Eliminar',
+        label: translate('session.sidebarMenu.delete'),
         icon: 'pi pi-trash',
         command: () => {
           if (sidebarCallbacksRef.current?.deleteNode) {
@@ -1375,7 +1376,7 @@ export const useSidebarManagement = (toast, tabManagementProps = {}) => {
       // Opción para copiar contraseña en conexiones de tipo password
       if (node.data?.password) {
         items.push({
-          label: 'Copiar contraseña',
+          label: translate('session.sidebarMenu.copyPassword'),
           icon: 'pi pi-key',
           command: async () => {
             try {
@@ -1384,8 +1385,8 @@ export const useSidebarManagement = (toast, tabManagementProps = {}) => {
               if (window.toast?.current?.show) {
                 window.toast.current.show({
                   severity: 'success',
-                  summary: 'Copiado',
-                  detail: 'Contraseña copiada al portapapeles',
+                  summary: translate('session.sidebarMenu.copied'),
+                  detail: translate('session.sidebarMenu.passwordCopied'),
                   life: 1500
                 });
               }
@@ -1395,7 +1396,7 @@ export const useSidebarManagement = (toast, tabManagementProps = {}) => {
                 window.toast.current.show({
                   severity: 'error',
                   summary: 'Error',
-                  detail: 'No se pudo copiar la contraseña',
+                  detail: translate('session.sidebarMenu.copyPasswordFailed'),
                   life: 3000
                 });
               }
@@ -1405,7 +1406,7 @@ export const useSidebarManagement = (toast, tabManagementProps = {}) => {
       }
 
       items.push({
-        label: 'Eliminar',
+        label: translate('session.sidebarMenu.delete'),
         icon: 'pi pi-trash',
         command: () => {
           if (sidebarCallbacksRef.current?.deleteNode) {
@@ -1416,7 +1417,7 @@ export const useSidebarManagement = (toast, tabManagementProps = {}) => {
     } else if (isSSHTunnel) {
       // Abrir túnel
       items.push({
-        label: 'Abrir Túnel',
+        label: translate('session.sidebarMenu.openTunnel'),
         icon: 'pi pi-share-alt',
         command: () => {
           notifyLauncherSessionOpened();
@@ -1428,7 +1429,7 @@ export const useSidebarManagement = (toast, tabManagementProps = {}) => {
 
 
       items.push({
-        label: 'Agregar/Quitar de Favoritos',
+        label: translate('session.sidebarMenu.toggleFavorite'),
         icon: 'pi pi-star',
         command: () => {
           try {
@@ -1458,7 +1459,7 @@ export const useSidebarManagement = (toast, tabManagementProps = {}) => {
 
       if (node.data?.sshPassword) {
         items.push({
-          label: 'Copiar contraseña',
+          label: translate('session.sidebarMenu.copyPassword'),
           icon: 'pi pi-key',
           command: async () => {
             try {
@@ -1467,8 +1468,8 @@ export const useSidebarManagement = (toast, tabManagementProps = {}) => {
               if (window.toast?.current?.show) {
                 window.toast.current.show({
                   severity: 'success',
-                  summary: 'Copiado',
-                  detail: 'Contraseña copiada al portapapeles',
+                  summary: translate('session.sidebarMenu.copied'),
+                  detail: translate('session.sidebarMenu.passwordCopied'),
                   life: 1500
                 });
               }
@@ -1478,7 +1479,7 @@ export const useSidebarManagement = (toast, tabManagementProps = {}) => {
                 window.toast.current.show({
                   severity: 'error',
                   summary: 'Error',
-                  detail: 'No se pudo copiar la contraseña',
+                  detail: translate('session.sidebarMenu.copyPasswordFailed'),
                   life: 3000
                 });
               }
@@ -1492,7 +1493,7 @@ export const useSidebarManagement = (toast, tabManagementProps = {}) => {
         sidebarCallbacksRef.current?.duplicateSSHTunnel?.(n, opts);
       }));
       items.push({
-        label: 'Editar',
+        label: translate('session.sidebarMenu.edit'),
         icon: 'pi pi-pencil',
         command: () => {
           if (sidebarCallbacksRef.current?.editSSHTunnel) {
@@ -1501,7 +1502,7 @@ export const useSidebarManagement = (toast, tabManagementProps = {}) => {
         }
       });
       items.push({
-        label: 'Eliminar',
+        label: translate('session.sidebarMenu.delete'),
         icon: 'pi pi-trash',
         command: () => {
           if (sidebarCallbacksRef.current?.deleteNode) {
@@ -1519,7 +1520,7 @@ export const useSidebarManagement = (toast, tabManagementProps = {}) => {
         if (folderFav) {
           const isFav = connectionStore.isFavorite(folderFav);
           items.push({
-            label: isFav ? 'Quitar de favoritos' : 'Añadir a favoritos',
+            label: isFav ? translate('session.sidebarMenu.removeFavorite') : translate('session.sidebarMenu.addFavorite'),
             icon: isFav ? 'pi pi-star-fill' : 'pi pi-star',
             command: () => {
               connectionStore.toggleFavorite(folderFav);
@@ -1529,7 +1530,7 @@ export const useSidebarManagement = (toast, tabManagementProps = {}) => {
         }
       }
       items.push({
-        label: 'Nueva Conexión',
+        label: translate('session.sidebarMenu.newConnection'),
         icon: 'pi pi-desktop',
         command: () => {
           if (sidebarCallbacksRef.current?.createSSH) {
@@ -1539,7 +1540,7 @@ export const useSidebarManagement = (toast, tabManagementProps = {}) => {
       });
       items.push({ separator: true });
       items.push({
-        label: 'Nueva Carpeta',
+        label: translate('session.sidebarMenu.newFolder'),
         icon: 'pi pi-folder-plus',
         command: () => {
           if (sidebarCallbacksRef.current?.createFolder) {
@@ -1548,7 +1549,7 @@ export const useSidebarManagement = (toast, tabManagementProps = {}) => {
         }
       });
       items.push({
-        label: 'Duplicar Carpeta',
+        label: translate('session.sidebarMenu.duplicateFolder'),
         icon: 'pi pi-copy',
         command: () => {
           if (sidebarCallbacksRef.current?.duplicateFolder) {
@@ -1558,7 +1559,7 @@ export const useSidebarManagement = (toast, tabManagementProps = {}) => {
       });
       if (node.isFavoriteGroupFolder || node.favoriteGroupId) {
         items.push({
-          label: 'Abrir todo el grupo',
+          label: translate('session.sidebarMenu.openGroup'),
           icon: 'pi pi-play',
           command: () => {
             sidebarCallbacksRef.current?.launchFavoriteFolder?.(node);
@@ -1566,7 +1567,7 @@ export const useSidebarManagement = (toast, tabManagementProps = {}) => {
         });
       }
       items.push({
-        label: 'Editar Carpeta',
+        label: translate('session.sidebarMenu.editFolder'),
         icon: 'pi pi-pencil',
         command: () => {
           if (sidebarCallbacksRef.current?.editFolder) {
@@ -1575,7 +1576,7 @@ export const useSidebarManagement = (toast, tabManagementProps = {}) => {
         }
       });
       items.push({
-        label: 'Eliminar',
+        label: translate('session.sidebarMenu.delete'),
         icon: 'pi pi-trash',
         command: () => {
           if (sidebarCallbacksRef.current?.deleteNode) {
@@ -1586,7 +1587,7 @@ export const useSidebarManagement = (toast, tabManagementProps = {}) => {
     } else {
       // Fallback para cualquier otro tipo de conexión personalizada o no clasificada
       items.push({
-        label: 'Editar',
+        label: translate('session.sidebarMenu.edit'),
         icon: 'pi pi-pencil',
         command: () => {
           if (sidebarCallbacksRef.current?.editSSH) {
@@ -1595,7 +1596,7 @@ export const useSidebarManagement = (toast, tabManagementProps = {}) => {
         }
       });
       items.push({
-        label: 'Eliminar',
+        label: translate('session.sidebarMenu.delete'),
         icon: 'pi pi-trash',
         command: () => {
           if (sidebarCallbacksRef.current?.deleteNode) {
@@ -1608,17 +1609,17 @@ export const useSidebarManagement = (toast, tabManagementProps = {}) => {
     // Proyecciones: conservar abrir/conectar/copiar/estrella; quitar editar/eliminar/duplicar del origen.
     if (isProjection) {
       const blockedLabels = new Set([
-        'Eliminar',
-        'Editar',
-        'Duplicar',
-        'Editar Carpeta',
-        'Duplicar Carpeta',
-        'Nueva Conexión',
-        'Nueva Carpeta',
-        'Análisis forense',
-        '📼 Auditoría',
-        'Agregar/Quitar de Favoritos',
-        'Abrir en Split'
+        translate('session.sidebarMenu.delete'),
+        translate('session.sidebarMenu.edit'),
+        translate('session.sidebarMenu.duplicate'),
+        translate('session.sidebarMenu.editFolder'),
+        translate('session.sidebarMenu.duplicateFolder'),
+        translate('session.sidebarMenu.newConnection'),
+        translate('session.sidebarMenu.newFolder'),
+        translate('session.sidebarMenu.forensics'),
+        '📼 ' + translate('session.sidebarMenu.audit'),
+        translate('session.sidebarMenu.toggleFavorite'),
+        translate('session.sidebarMenu.openInSplit')
       ]);
       const safeItems = [];
       for (const item of items) {
@@ -1634,7 +1635,7 @@ export const useSidebarManagement = (toast, tabManagementProps = {}) => {
       while (safeItems.length > 0 && safeItems[safeItems.length - 1].separator) {
         safeItems.pop();
       }
-      const hasStar = safeItems.some((item) => item.label === 'Quitar de favoritos');
+      const hasStar = safeItems.some((item) => item.label === translate('session.sidebarMenu.removeFavorite'));
       if (!hasStar) {
         let individualPayload = null;
         try {
@@ -1646,7 +1647,7 @@ export const useSidebarManagement = (toast, tabManagementProps = {}) => {
           individualPayload = null;
         }
         safeItems.push({
-          label: 'Quitar de favoritos',
+          label: translate('session.sidebarMenu.removeFavorite'),
           icon: 'pi pi-star-fill',
           command: () => {
             connectionStore.removeProjectedChildFromFavorites(
@@ -1667,7 +1668,7 @@ export const useSidebarManagement = (toast, tabManagementProps = {}) => {
   const getGeneralTreeContextMenuItems = useCallback(() => {
     const items = [
       {
-        label: 'Nueva Carpeta',
+        label: translate('session.sidebarMenu.newFolder'),
         icon: 'pi pi-folder-plus',
         command: () => {
           if (sidebarCallbacksRef.current?.createFolder) {
@@ -1676,7 +1677,7 @@ export const useSidebarManagement = (toast, tabManagementProps = {}) => {
         }
       },
       {
-        label: 'Nueva Conexión',
+        label: translate('session.sidebarMenu.newConnection'),
         icon: 'pi pi-sitemap',
         command: () => {
           // Abrir diálogo de selección de protocolo o diálogo unificado
@@ -1691,7 +1692,7 @@ export const useSidebarManagement = (toast, tabManagementProps = {}) => {
     if (isMultiVaultEnabled()) {
       items.push({ separator: true });
       items.push({
-        label: 'Nuevo vault…',
+        label: translate('session.sidebarMenu.newVault'),
         icon: 'pi pi-box',
         command: () => {
           window.dispatchEvent(new CustomEvent('request-create-extra-vault'));

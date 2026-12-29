@@ -20,12 +20,14 @@ import {
   gradeCapReason,
   keyLabelOf
 } from './sslMeta';
+import { useTranslation } from '../../../../i18n/hooks/useTranslation';
 
 /**
  * Resultado completo de un host: cabecera + nota + sesión + certificado + diagnóstico
  * + protocolos probados + cadena + PEM + recomendaciones.
  */
 const SslResultCard = ({ result, warnDays = 90, critDays = 30 }) => {
+  const { t } = useTranslation('tools');
   if (!result) return null;
 
   const cert = result.certificate;
@@ -43,8 +45,8 @@ const SslResultCard = ({ result, warnDays = 90, critDays = 30 }) => {
       {hasDays && dayTone !== 'success' && dayTone !== 'muted' ? (
         <ToolAlert tone={dayTone === 'danger' ? 'danger' : 'warning'}>
           {expired
-            ? `El certificado expiró hace ${Math.abs(days)} días.`
-            : `El certificado caduca en ${days} días (umbral de aviso: ${dayTone === 'danger' ? critDays : warnDays} días).`}
+            ? t('ssl.expiredAgo', { days: Math.abs(days) })
+            : t('ssl.expiresWarn', { days, threshold: dayTone === 'danger' ? critDays : warnDays })}
         </ToolAlert>
       ) : null}
 
@@ -56,7 +58,7 @@ const SslResultCard = ({ result, warnDays = 90, critDays = 30 }) => {
           { label: `:${result.port}`, tone: 'accent' },
           { label: trustMeta.badge, tone: badgeVariant(trustMeta.tone) }
         ]}
-        meta="Certificado SSL/TLS"
+        meta={t('ssl.certTitle')}
       />
 
       <div className="nt-web-split">
@@ -69,23 +71,23 @@ const SslResultCard = ({ result, warnDays = 90, critDays = 30 }) => {
           />
         </ToolCard>
         <ToolCard className={`nt-web-card--tone nt-web-tone--${trustMeta.tone}`}>
-          <h6 className="nt-web-subhead">Sesión actual</h6>
+          <h6 className="nt-web-subhead">{t('ssl.session')}</h6>
           <ToolStatGrid
             items={[
               {
-                label: expired ? 'Expirado hace' : 'Vigencia',
-                value: hasDays ? `${Math.abs(days)} días` : 'N/A',
+                label: expired ? t('ssl.expiredFor') : t('ssl.validity'),
+                value: hasDays ? t('common.days', { count: Math.abs(days) }) : 'N/A',
                 tone: hasDays ? dayTone : undefined,
-                hint: cert?.validTo ? (expired ? `el ${cert.validTo}` : `hasta ${cert.validTo}`) : ''
+                hint: cert?.validTo ? (expired ? t('ssl.onDate', { date: cert.validTo }) : t('ssl.untilDate', { date: cert.validTo })) : ''
               },
               {
-                label: 'Protocolo negociado',
+                label: t('ssl.negotiated'),
                 value: result.protocols?.version || 'N/A',
                 tone: 'info',
                 hint: negotiatedCipher
               },
               {
-                label: 'Clave del certificado',
+                label: t('ssl.certKey'),
                 value: keyLabelOf(cert),
                 tone: 'accent',
                 hint: cert?.signatureAlgorithm || ''
@@ -97,7 +99,7 @@ const SslResultCard = ({ result, warnDays = 90, critDays = 30 }) => {
 
       <div className="nt-web-split">
         <ToolCard>
-          <h6 className="nt-web-subhead">Certificado</h6>
+          <h6 className="nt-web-subhead">{t('ssl.certificate')}</h6>
           <SslCertificateInfo result={result} />
         </ToolCard>
         <ToolCard>
@@ -109,13 +111,13 @@ const SslResultCard = ({ result, warnDays = 90, critDays = 30 }) => {
       <SslChainView chain={result.chain} />
 
       {cert?.pem ? (
-        <ToolDetails summary="PEM del certificado">
+        <ToolDetails summary={t('ssl.pem')}>
           <ToolCode>{cert.pem}</ToolCode>
         </ToolDetails>
       ) : null}
 
       {recommendations.length > 0 ? (
-        <ToolSection title="Recomendaciones">
+        <ToolSection title={t('common.recommendations')}>
           <div className="nt-web-list">
             {recommendations.map((rec, idx) => (
               <div key={idx} className="nt-web-item nt-web-tone--warning">
@@ -126,7 +128,7 @@ const SslResultCard = ({ result, warnDays = 90, critDays = 30 }) => {
         </ToolSection>
       ) : null}
 
-      {result.error ? <ToolAlert tone="danger" title="Error:">{result.error}</ToolAlert> : null}
+      {result.error ? <ToolAlert tone="danger" title={t('kit.errorColon')}>{result.error}</ToolAlert> : null}
     </>
   );
 };

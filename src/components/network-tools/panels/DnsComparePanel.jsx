@@ -3,6 +3,7 @@ import Badge from '../../ui/Badge';
 import Button from '../../ui/Button';
 import { findToolMetadata } from '../toolRegistry';
 import { useNetworkToolHistory } from '../../../hooks/useNetworkToolHistory';
+import { useTranslation } from '../../../i18n/hooks/useTranslation';
 import {
   ToolPage,
   ToolQueryBar,
@@ -21,7 +22,7 @@ import {
   useToolOptions
 } from '../kit';
 import {
-  COMPARE_TYPES,
+  getCompareTypes,
   DEFAULT_COMPARE_RESOLVERS,
   ViewsSlot,
   ValueLines
@@ -69,6 +70,7 @@ const analyze = (resolvers) => {
 };
 
 const DnsComparePanel = ({ isMobile = false, views }) => {
+  const { t } = useTranslation('tools');
   const tool = findToolMetadata('dns-compare');
   const history = useNetworkToolHistory('dns-compare');
   const run = useToolRun({ tool: 'dns-compare', channel: 'network-tools:dns-compare', history });
@@ -77,7 +79,15 @@ const DnsComparePanel = ({ isMobile = false, views }) => {
   const [recordType, setRecordType] = useState('A');
   const [formError, setFormError] = useState(null);
 
-  const rows = Array.isArray(options.resolvers) && options.resolvers.length ? options.resolvers : DEFAULT_COMPARE_RESOLVERS;
+  const defaultRows = DEFAULT_COMPARE_RESOLVERS.map((row) => (
+    row.ip === 'system' ? { ...row, label: t('dns.system') } : row
+  ));
+  const rawRows = Array.isArray(options.resolvers) && options.resolvers.length ? options.resolvers : defaultRows;
+  const rows = rawRows.map((row) => (
+    row.ip === 'system' && (!row.label || row.label === 'Sistema' || row.label === 'System')
+      ? { ...row, label: t('dns.system') }
+      : row
+  ));
 
   const updateRow = (index, key, value) => set('resolvers', rows.map((r, i) => (i === index ? { ...r, [key]: value } : r)));
   const addRow = () => rows.length < MAX_RESOLVERS && set('resolvers', [...rows, { label: '', ip: '' }]);
@@ -89,7 +99,7 @@ const DnsComparePanel = ({ isMobile = false, views }) => {
     if (overrides?.domain != null) setDomain(target);
     if (overrides?.type != null) setRecordType(type);
     if (!target) {
-      setFormError('Introduce un dominio.');
+      setFormError(t('common.needDomain'));
       return;
     }
     setFormError(null);
@@ -103,7 +113,7 @@ const DnsComparePanel = ({ isMobile = false, views }) => {
       historyParams: { domain: target, type, resolvers },
       summary: (r) => {
         const { distinct } = analyze(r.resolvers || []);
-        return distinct <= 1 ? 'Coinciden' : `${distinct} respuestas distintas`;
+        return distinct <= 1 ? t('dnsCompare.matchAll') : t('dnsCompare.distinctSummary', { count: distinct });
       }
     });
   };
@@ -112,54 +122,54 @@ const DnsComparePanel = ({ isMobile = false, views }) => {
   const analysis = useMemo(() => (result ? analyze(result.resolvers || []) : null), [result]);
 
   const query = (
-    <ToolQueryBar onRun={() => execute()} running={run.running} runLabel="Comparar" runningLabel="Comparando…" runIcon="Columns3">
+    <ToolQueryBar onRun={() => execute()} running={run.running} runLabel={t('dnsCompare.run')} runningLabel={t('dnsCompare.running')} runIcon="Columns3">
       <ViewsSlot views={views} />
-      <ToolField label="Dominio" grow>
+      <ToolField label={t('common.domain')} grow>
         <ToolInput
           value={domain}
           onChange={(v) => { setDomain(v); setFormError(null); }}
-          placeholder="ejemplo.com"
+          placeholder={t('common.exampleDomain')}
           error={!!formError}
           autoFocus
         />
       </ToolField>
-      <ToolField label="Tipo" width="160px">
-        <ToolSelect value={recordType} onChange={setRecordType} options={COMPARE_TYPES} />
+      <ToolField label={t('common.type')} width="160px">
+        <ToolSelect value={recordType} onChange={setRecordType} options={getCompareTypes()} />
       </ToolField>
     </ToolQueryBar>
   );
 
   const advanced = (
     <ToolAdvanced toolId="dns-compare" changed={changed} onReset={reset}>
-      <ToolField label="Timeout (ms)">
+      <ToolField label={t('common.timeoutMs')}>
         <ToolNumber value={options.timeout} onChange={(v) => set('timeout', v)} min={200} max={60000} step={100} />
       </ToolField>
-      <ToolField label="Reintentos" hint="Intentos por servidor">
+      <ToolField label={t('common.retries')} hint={t('common.tries')}>
         <ToolNumber value={options.tries} onChange={(v) => set('tries', v)} min={1} max={5} />
       </ToolField>
       <div className="nt-adv__full nt-domain-resolvers">
-        <span className="nt-field__label">Resolvers a comparar</span>
+        <span className="nt-field__label">{t('dnsCompare.resolvers')}</span>
         {rows.map((row, index) => (
           <div className="nt-domain-resolver-row" key={index}>
             <ToolInput
               value={row.label}
               onChange={(v) => updateRow(index, 'label', v)}
-              placeholder="Nombre"
-              aria-label={`Nombre del resolver ${index + 1}`}
+              placeholder={t('common.name')}
+              aria-label={t('dnsCompare.resolverName', { n: index + 1 })}
             />
             <ToolInput
               mono
               value={row.ip}
               onChange={(v) => updateRow(index, 'ip', v)}
-              placeholder="IP (o «system»)"
-              aria-label={`IP del resolver ${index + 1}`}
+              placeholder={t('dnsCompare.ipOrSystem')}
+              aria-label={t('dnsCompare.resolverIp', { n: index + 1 })}
             />
             <Button
               variant="ghost"
               size="sm"
               iconOnly
               icon="Trash2"
-              title="Quitar resolver"
+              title={t('dnsCompare.removeResolver')}
               disabled={rows.length <= 1}
               onClick={() => removeRow(index)}
             />
@@ -167,12 +177,12 @@ const DnsComparePanel = ({ isMobile = false, views }) => {
         ))}
         <div className="nt-domain-row-actions">
           <Button variant="secondary" size="sm" icon="Plus" onClick={addRow} disabled={rows.length >= MAX_RESOLVERS}>
-            Añadir resolver
+            {t('dnsCompare.addResolver')}
           </Button>
-          <Button variant="ghost" size="sm" icon="RotateCcw" onClick={() => set('resolvers', DEFAULT_COMPARE_RESOLVERS)}>
-            Restaurar por defecto
+          <Button variant="ghost" size="sm" icon="RotateCcw" onClick={() => set('resolvers', defaultRows)}>
+            {t('dnsCompare.restore')}
           </Button>
-          <span className="nt-domain-note">Las filas sin IP se ignoran. Máximo {MAX_RESOLVERS}.</span>
+          <span className="nt-domain-note">{t('dnsCompare.ignoreEmpty', { max: MAX_RESOLVERS })}</span>
         </div>
       </div>
     </ToolAdvanced>
@@ -193,19 +203,19 @@ const DnsComparePanel = ({ isMobile = false, views }) => {
           title={result.domain}
           badges={[
             { label: result.type },
-            { label: same ? 'Coinciden' : 'Difieren', tone: same ? 'success' : 'warning', icon: same ? 'CircleCheck' : 'TriangleAlert' }
+            { label: same ? t('dnsCompare.matchAll') : t('dnsCompare.differAll'), tone: same ? 'success' : 'warning', icon: same ? 'CircleCheck' : 'TriangleAlert' }
           ]}
-          meta={`${list.length} resolvers`}
+          meta={t('dnsCompare.resolverCount', { count: list.length })}
         />
         <ToolStatGrid
           items={[
-            { label: 'Resolvers', value: list.length },
-            { label: 'Respuestas distintas', value: analysis.distinct, tone: same ? 'success' : 'warning' },
-            fastest ? { label: 'Más rápido', value: `${fastest.queryTime} ms`, hint: fastest.label, tone: 'accent' } : null,
-            slowest ? { label: 'Más lento', value: `${slowest.queryTime} ms`, hint: slowest.label } : null
+            { label: t('dnsCompare.resolvers'), value: list.length },
+            { label: t('dnsCompare.distinct'), value: analysis.distinct, tone: same ? 'success' : 'warning' },
+            fastest ? { label: t('dnsCompare.fastest'), value: `${fastest.queryTime} ms`, hint: fastest.label, tone: 'accent' } : null,
+            slowest ? { label: t('dnsCompare.slowest'), value: `${slowest.queryTime} ms`, hint: slowest.label } : null
           ]}
         />
-        <ToolSection title="Respuestas por resolver">
+        <ToolSection title={t('dnsCompare.byResolver')}>
           <div className="nt-domain-grid">
             {list.map((resolver, i) => {
               const records = resolver.records || [];
@@ -225,21 +235,21 @@ const DnsComparePanel = ({ isMobile = false, views }) => {
                 <ToolCard key={resolver.id || i} className={`nt-domain-item ${diverges ? 'nt-domain-item--diff' : ''}`}>
                   <div className="nt-domain-card__head">
                     <span className="nt-domain-card__title">{resolver.label}</span>
-                    {!hasRecords ? <Badge variant="danger">Sin respuesta</Badge> : null}
-                    {matches ? <Badge variant={same ? 'success' : 'neutral'}>{same ? 'Coincide' : 'Mayoría'}</Badge> : null}
-                    {diverges ? <Badge variant="warning" icon="TriangleAlert">Difiere</Badge> : null}
+                    {!hasRecords ? <Badge variant="danger">{t('common.noResponse')}</Badge> : null}
+                    {matches ? <Badge variant={same ? 'success' : 'neutral'}>{same ? t('dnsCompare.match') : t('dnsCompare.majority')}</Badge> : null}
+                    {diverges ? <Badge variant="warning" icon="TriangleAlert">{t('dnsCompare.differs')}</Badge> : null}
                   </div>
                   <div className="nt-domain-note">
-                    {(resolver.servers && resolver.servers.length) ? resolver.servers.join(', ') : 'Resolver del sistema'}
+                    {(resolver.servers && resolver.servers.length) ? resolver.servers.join(', ') : t('dnsCompare.systemResolver')}
                     {resolver.queryTime != null ? ` · ${resolver.queryTime} ms` : ''}
                   </div>
                   {hasRecords ? (
                     <ValueLines lines={lines} />
                   ) : (
-                    <div className="nt-tone--warning">{resolver.error || 'Sin registros'}</div>
+                    <div className="nt-tone--warning">{resolver.error || t('dnsCompare.noRecords')}</div>
                   )}
                   {diverges && missing.length ? (
-                    <div className="nt-domain-note">Tachado: valores de la mayoría que este resolver no devuelve.</div>
+                    <div className="nt-domain-note">{t('dnsCompare.struckHint')}</div>
                   ) : null}
                 </ToolCard>
               );
@@ -273,8 +283,8 @@ const DnsComparePanel = ({ isMobile = false, views }) => {
       {!result && !run.running && run.status !== 'error' ? (
         <ToolEmpty
           icon="Columns3"
-          title="Compara resolvers"
-          description="Lanza la misma consulta en el resolver del sistema, Cloudflare, Google y Quad9 (editable en opciones avanzadas) y detecta divergencias."
+          title={t('dnsCompare.emptyTitle')}
+          description={t('dnsCompare.emptyDesc')}
         />
       ) : null}
       {result ? renderResult() : null}

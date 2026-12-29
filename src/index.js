@@ -56,7 +56,7 @@ if (typeof window !== 'undefined') {
     // Configuraciones adicionales para evitar errores
     ripple: false,
     inputStyle: 'outlined',
-    locale: 'es'
+    locale: (typeof navigator !== 'undefined' && String(navigator.language || '').toLowerCase().startsWith('es')) ? 'es' : 'en'
   };
 
   // Configuración adicional para overlays

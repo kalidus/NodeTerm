@@ -13,7 +13,7 @@ const BrowserImportPanel = ({
   showToast,
   defaultContainerName
 }) => {
-  const { t } = useTranslation('common');
+  const { t } = useTranslation('dialogs');
   const [profiles, setProfiles] = useState([]);
   const [selectedProfileId, setSelectedProfileId] = useState(null);
   const [firefoxMasterPassword, setFirefoxMasterPassword] = useState('');
@@ -50,8 +50,8 @@ const BrowserImportPanel = ({
       if (!res?.ok) {
         showToast?.({
           severity: 'error',
-          summary: t('browserImport.error') || 'Error',
-          detail: res?.error || 'No se pudieron detectar perfiles',
+          summary: t('browserImport.error'),
+          detail: res?.error || t('browserImport.detectFailed'),
           life: 4000
         });
         return;
@@ -63,8 +63,8 @@ const BrowserImportPanel = ({
     } catch (err) {
       showToast?.({
         severity: 'error',
-        summary: t('browserImport.error') || 'Error',
-        detail: err?.message || 'Error al listar perfiles',
+        summary: t('browserImport.error'),
+        detail: err?.message || t('browserImport.listError'),
         life: 4000
       });
     } finally {
@@ -81,8 +81,8 @@ const BrowserImportPanel = ({
     if (!selectedProfile) {
       showToast?.({
         severity: 'warn',
-        summary: t('browserImport.warning') || 'Aviso',
-        detail: t('browserImport.selectProfile') || 'Seleccione un perfil de navegador',
+        summary: t('browserImport.warning'),
+        detail: t('browserImport.selectProfile'),
         life: 3000
       });
       return;
@@ -112,14 +112,14 @@ const BrowserImportPanel = ({
       if (!res?.ok) {
         showToast?.({
           severity: 'error',
-          summary: t('browserImport.error') || 'Error',
-          detail: res?.error || 'Error al importar',
+          summary: t('browserImport.error'),
+          detail: res?.error || t('browserImport.importError'),
           life: 5000
         });
         if (res?.needsMasterPassword) {
           showToast?.({
             severity: 'warn',
-            summary: t('browserImport.firefoxMasterRequired') || 'Contraseña maestra',
+            summary: t('browserImport.firefoxMasterRequired'),
             detail: res.error,
             life: 5000
           });
@@ -146,18 +146,18 @@ const BrowserImportPanel = ({
 
       showToast?.({
         severity: 'info',
-        summary: t('browserImport.previewReady') || 'Listo para importar',
+        summary: t('browserImport.previewReady'),
         detail: t('browserImport.previewDetail', {
           imported: stats.imported ?? entries.length,
           skipped: stats.skipped ?? 0
-        }) || `${stats.imported ?? entries.length} credenciales · ${stats.skipped ?? 0} omitidas`,
+        }),
         life: 4000
       });
     } catch (err) {
       showToast?.({
         severity: 'error',
-        summary: t('browserImport.error') || 'Error',
-        detail: err?.message || 'Error inesperado',
+        summary: t('browserImport.error'),
+        detail: err?.message || t('browserImport.unexpected'),
         life: 4000
       });
     } finally {
@@ -169,8 +169,8 @@ const BrowserImportPanel = ({
     if (!preview?.entries?.length) {
       showToast?.({
         severity: 'warn',
-        summary: t('browserImport.warning') || 'Aviso',
-        detail: t('browserImport.noEntries') || 'No hay entradas para importar',
+        summary: t('browserImport.warning'),
+        detail: t('browserImport.noEntries'),
         life: 3000
       });
       return;
@@ -193,8 +193,8 @@ const BrowserImportPanel = ({
 
     showToast?.({
       severity: 'success',
-      summary: t('browserImport.success') || 'Importación exitosa',
-      detail: t('browserImport.importedCount', { count: nodes.length }) || `${nodes.length} contraseñas importadas`,
+      summary: t('browserImport.success'),
+      detail: t('browserImport.importedCount', { count: nodes.length }),
       life: 3000
     });
 
@@ -207,7 +207,7 @@ const BrowserImportPanel = ({
       <Message
         severity="warn"
         className="w-full"
-        text={t('browserImport.windowsOnly') || 'La importación directa desde navegadores solo está disponible en Windows.'}
+        text={t('browserImport.windowsOnly')}
       />
     );
   }
@@ -218,8 +218,7 @@ const BrowserImportPanel = ({
         severity="info"
         className="w-full mb-3"
         text={
-          t('browserImport.hintCloseBrowser') ||
-          'Cierra el navegador si la lectura falla. En Chrome 127+ algunas contraseñas (cifrado App-Bound) no se pueden importar directamente.'
+          t('browserImport.hintCloseBrowser')
         }
       />
 
@@ -235,13 +234,13 @@ const BrowserImportPanel = ({
                 disabled={importing}
               />
               <label htmlFor="browser-placeInFolder" style={{ fontWeight: 500 }}>
-                {t('browserImport.createFolder') || 'Crear carpeta'}
+                {t('browserImport.createFolder')}
               </label>
             </div>
             {placeInFolder && (
               <div style={{ marginLeft: 26, marginTop: 6 }}>
                 <label style={{ display: 'block', fontSize: 13, fontWeight: 500, marginBottom: 6 }}>
-                  {t('browserImport.folderName') || 'Nombre de la carpeta'}
+                  {t('browserImport.folderName')}
                 </label>
                 <InputText
                   value={containerFolderName}
@@ -265,18 +264,16 @@ const BrowserImportPanel = ({
               }}
             >
               <div style={{ fontWeight: 600, marginBottom: 8 }}>
-                {t('browserImport.previewTitle') || 'Vista previa'}
+                {t('browserImport.previewTitle')}
               </div>
               <div style={{ fontSize: 13, marginBottom: 6 }}>
                 {t('browserImport.previewStats', {
                   imported: preview.stats?.imported ?? preview.entries.length,
                   skipped: preview.stats?.skipped ?? 0
-                }) ||
-                  `Importables: ${preview.stats?.imported ?? preview.entries.length} · Omitidas: ${preview.stats?.skipped ?? 0}`}
+                })}
                 {(preview.stats?.skippedAbe ?? 0) > 0 && (
                   <span style={{ display: 'block', color: 'var(--orange-500)', marginTop: 4 }}>
-                    {t('browserImport.skippedAbe', { count: preview.stats.skippedAbe }) ||
-                      `${preview.stats.skippedAbe} omitidas por cifrado App-Bound (Chrome 127+)`}
+                    {t('browserImport.skippedAbe', { count: preview.stats.skippedAbe })}
                   </span>
                 )}
               </div>
@@ -298,12 +295,11 @@ const BrowserImportPanel = ({
                 <div style={{ fontSize: 12, marginTop: 8, color: 'var(--orange-500)' }}>
                   {t('browserImport.usernameOnlyHint', {
                     count: preview.stats.importedUsernameOnly
-                  }) ||
-                    `${preview.stats.importedUsernameOnly} entradas con usuario/URL; la contraseña puede requerir exportar CSV del navegador.`}
+                  })}
                 </div>
               )}
               <Button
-                label={t('browserImport.confirmImport') || 'Confirmar importación'}
+                label={t('browserImport.confirmImport')}
                 icon="pi pi-check"
                 className="mt-3"
                 onClick={confirmImport}
@@ -316,7 +312,7 @@ const BrowserImportPanel = ({
         <div>
           <div style={{ marginBottom: 8 }}>
             <label style={{ display: 'block', fontSize: 13, fontWeight: 600, marginBottom: 6 }}>
-              {t('browserImport.selectProfileLabel') || 'Perfil del navegador'}
+              {t('browserImport.selectProfileLabel')}
             </label>
             <Dropdown
               value={selectedProfileId}
@@ -325,7 +321,7 @@ const BrowserImportPanel = ({
                 setSelectedProfileId(e.value);
                 setPreview(null);
               }}
-              placeholder={loadingProfiles ? '...' : t('browserImport.noProfiles') || 'Sin perfiles detectados'}
+              placeholder={loadingProfiles ? '...' : t('browserImport.noProfiles')}
               style={{ width: '100%', maxWidth: 420 }}
               disabled={importing || loadingProfiles || !profileOptions.length}
             />
@@ -334,19 +330,19 @@ const BrowserImportPanel = ({
               className="p-button-text p-button-sm ml-2"
               onClick={loadProfiles}
               disabled={importing || loadingProfiles}
-              tooltip={t('browserImport.refresh') || 'Actualizar lista'}
+              tooltip={t('browserImport.refresh')}
             />
           </div>
 
           {selectedProfile?.type === 'firefox' && (
             <div style={{ marginBottom: 12 }}>
               <label style={{ display: 'block', fontSize: 13, fontWeight: 600, marginBottom: 6 }}>
-                {t('browserImport.firefoxMaster') || 'Contraseña maestra de Firefox (opcional)'}
+                {t('browserImport.firefoxMaster')}
               </label>
               <Password
                 value={firefoxMasterPassword}
                 onChange={(e) => setFirefoxMasterPassword(e.target.value)}
-                placeholder={t('browserImport.firefoxMasterPlaceholder') || 'Solo si configuraste una en Firefox'}
+                placeholder={t('browserImport.firefoxMasterPlaceholder')}
                 feedback={false}
                 toggleMask
                 inputStyle={{ width: '100%', maxWidth: 420 }}
@@ -358,7 +354,7 @@ const BrowserImportPanel = ({
           {importing && (
             <div style={{ marginTop: 12, background: 'var(--surface-ground)', borderRadius: 6, padding: 10 }}>
               <div className="flex align-items-center justify-content-between" style={{ marginBottom: 6 }}>
-                <span style={{ fontWeight: 500 }}>{t('browserImport.scanning') || 'Escaneando...'}</span>
+                <span style={{ fontWeight: 500 }}>{t('browserImport.scanning')}</span>
                 <span style={{ color: 'var(--text-color-secondary)' }}>{progress}%</span>
               </div>
               <ProgressBar value={progress} style={{ height: 6 }} />
@@ -367,7 +363,7 @@ const BrowserImportPanel = ({
 
           <div style={{ marginTop: 12, display: 'flex', gap: 8 }}>
             <Button
-              label={importing ? (t('browserImport.scanning') || 'Escaneando…') : (t('browserImport.scan') || 'Escanear credenciales')}
+              label={importing ? (t('browserImport.scanning')) : (t('browserImport.scan'))}
               icon={importing ? 'pi pi-spin pi-spinner' : 'pi pi-search'}
               onClick={runImport}
               disabled={!selectedProfile || importing}

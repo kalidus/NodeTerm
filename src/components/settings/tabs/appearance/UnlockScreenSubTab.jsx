@@ -16,6 +16,7 @@ import {
 
 export const UnlockScreenSubTab = () => {
   const { t } = useTranslation('settings');
+  const { t: tHome } = useTranslation('home');
   const [unlockStyle, setUnlockStyle] = useState(() => loadUnlockStyle());
   const [previewOpen, setPreviewOpen] = useState(false);
   const [previewStyleId, setPreviewStyleId] = useState(() => loadUnlockStyle());
@@ -42,13 +43,13 @@ export const UnlockScreenSubTab = () => {
   return (
     <SettingsPage
       wide
-      title={t('sidebar.unlockScreen') || 'Pantalla de bloqueo'}
+      title={t('sidebar.unlockScreen') || tHome('settingsHome.unlockTitle')}
       description={t(
         'unlockScreen.description',
-        'Elige el diseño visual que se muestra al solicitar la clave maestra para desbloquear NodeTerm.'
+        tHome('settingsHome.unlockDescription')
       )}
     >
-      <SettingsSection title={t('unlockScreen.selectionTitle', 'Estilo visual')} padded>
+      <SettingsSection title={t('unlockScreen.selectionTitle', tHome('settingsHome.styleVisual'))} padded>
         <div className="style-picker-grid">
           {UNLOCK_STYLE_META.map((opt) => {
             const isSelected = unlockStyle === opt.id;
@@ -88,11 +89,11 @@ export const UnlockScreenSubTab = () => {
                   </div>
                   <Button
                     type="button"
-                    label={t('unlockScreen.cardPreviewButton', 'Vista previa')}
+                    label={t('unlockScreen.cardPreviewButton', tHome('settingsHome.preview'))}
                     icon="pi pi-eye"
                     className="p-button-sm p-button-outlined unlock-style-preview-btn"
                     onClick={(e) => openPreview(opt.id, e)}
-                    aria-label={`${t('unlockScreen.cardPreviewButton', 'Vista previa')}: ${name}`}
+                    aria-label={`${t('unlockScreen.cardPreviewButton', tHome('settingsHome.preview'))}: ${name}`}
                   />
                 </div>
                 <p className="style-picker-card-desc">{desc}</p>

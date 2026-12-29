@@ -11,6 +11,8 @@ import {
   generateDicewarePassphrase,
   renderColoredPassword
 } from '../utils/passwordUtils';
+import { useTranslation } from '../i18n/hooks/useTranslation';
+import { translate } from '../i18n/translate';
 
 /**
  * Extrae el dominio limpio de una URL para obtener el favicon o mostrar el host.
@@ -58,7 +60,7 @@ function generateSecurePassword(length = 18) {
  */
 function getPasswordStrength(password) {
   if (!password) {
-    return { score: 0, label: 'Sin contraseña', color: '#6b7280', percent: 0, desc: 'Introduce una clave para evaluar su seguridad' };
+    return { score: 0, label: translate('vault.tab.strengthNone'), color: '#6b7280', percent: 0, desc: translate('vault.tab.strengthNoneDesc') };
   }
 
   let score = 0;
@@ -70,18 +72,19 @@ function getPasswordStrength(password) {
   if (/[^a-zA-Z0-9]/.test(password)) score += 1;
 
   if (score <= 2) {
-    return { score: 1, label: 'Muy débil', color: '#ef4444', percent: 25, desc: 'Poco segura, vulnerable a ataques de diccionario' };
+    return { score: 1, label: translate('vault.tab.strengthVeryWeak'), color: '#ef4444', percent: 25, desc: translate('vault.tab.strengthVeryWeakDesc') };
   }
   if (score === 3) {
-    return { score: 2, label: 'Débil', color: '#f97316', percent: 50, desc: 'Seguridad básica, se recomienda añadir más caracteres' };
+    return { score: 2, label: translate('vault.tab.strengthWeak'), color: '#f97316', percent: 50, desc: translate('vault.tab.strengthWeakDesc') };
   }
   if (score === 4 || score === 5) {
-    return { score: 3, label: 'Buena', color: '#eab308', percent: 75, desc: 'Contraseña robusta y adecuada para la mayoría de servicios' };
+    return { score: 3, label: translate('vault.tab.strengthGood'), color: '#eab308', percent: 75, desc: translate('vault.tab.strengthGoodDesc') };
   }
-  return { score: 4, label: 'Excelente', color: '#10b981', percent: 100, desc: 'Máxima seguridad criptográfica y alta entropía' };
+  return { score: 4, label: translate('vault.tab.strengthExcellent'), color: '#10b981', percent: 100, desc: translate('vault.tab.strengthExcellentDesc') };
 }
 
 const PasswordTabContent = ({ tab, masterKey, secureStorage, setSshTabs }) => {
+  const { t } = useTranslation('vault');
   const p = tab?.passwordData || {};
   const secretType = p.type || 'password';
 
@@ -191,8 +194,8 @@ const PasswordTabContent = ({ tab, masterKey, secureStorage, setSshTabs }) => {
       if (window.toast?.current?.show) {
         window.toast.current.show({
           severity: 'success',
-          summary: 'Copiado',
-          detail: `${label} copiado (se limpiará en 20s)`,
+          summary: t('toast.copied'),
+          detail: t('toast.copiedClear', { label }),
           life: 1800
         });
       }
@@ -209,8 +212,8 @@ const PasswordTabContent = ({ tab, masterKey, secureStorage, setSshTabs }) => {
     if (window.toast?.current?.show) {
       window.toast.current.show({
         severity: 'info',
-        summary: 'Contraseña generada',
-        detail: 'Nueva contraseña robusta asignada (18 caracteres)',
+        summary: t('toast.passwordGenerated'),
+        detail: t('toast.passwordGeneratedDetail'),
         life: 2000
       });
     }
@@ -224,8 +227,8 @@ const PasswordTabContent = ({ tab, masterKey, secureStorage, setSshTabs }) => {
     if (window.toast?.current?.show) {
       window.toast.current.show({
         severity: 'info',
-        summary: 'Frase de paso generada',
-        detail: 'Nueva passphrase Diceware asignada',
+        summary: t('toast.passphraseGenerated'),
+        detail: t('toast.passphraseGeneratedDetail'),
         life: 2000
       });
     }
@@ -245,7 +248,7 @@ const PasswordTabContent = ({ tab, masterKey, secureStorage, setSshTabs }) => {
         url: formData.url,
         username: formData.username,
         password: formData.password,
-        title: formData.title || 'Navegador'
+        title: formData.title || t('tab.browserTitle')
       }
     }));
   };
@@ -267,7 +270,7 @@ const PasswordTabContent = ({ tab, masterKey, secureStorage, setSshTabs }) => {
         return {
           icon: 'pi pi-wallet',
           color: net?.color || '#F7931A',
-          label: 'Billetera Crypto',
+          label: t('types.cryptoWallet'),
           badgeText: net?.label || 'Crypto Wallet',
           tabIcon: '💰'
         };
@@ -276,16 +279,16 @@ const PasswordTabContent = ({ tab, masterKey, secureStorage, setSshTabs }) => {
         return {
           icon: 'pi pi-key',
           color: '#06b6d4',
-          label: 'API Key',
-          badgeText: formData.serviceName || 'API Service',
+          label: t('types.apiKey'),
+          badgeText: formData.serviceName || t('types.apiService'),
           tabIcon: '🔑'
         };
       case 'secure_note':
         return {
           icon: 'pi pi-file-edit',
           color: '#a855f7',
-          label: 'Nota Segura',
-          badgeText: 'Secure Note',
+          label: t('tab.secretNote'),
+          badgeText: t('types.secureNoteEn'),
           tabIcon: '📝'
         };
       case 'password':
@@ -293,12 +296,12 @@ const PasswordTabContent = ({ tab, masterKey, secureStorage, setSshTabs }) => {
         return {
           icon: 'pi pi-lock',
           color: '#6366f1',
-          label: 'Contraseña Web',
-          badgeText: domain || 'Cuenta Web',
+          label: t('types.webPassword'),
+          badgeText: domain || t('types.webAccount'),
           tabIcon: '🔐'
         };
     }
-  }, [secretType, formData.network, formData.serviceName, domain]);
+  }, [secretType, formData.network, formData.serviceName, domain, t]);
 
   // Auto-guardado debounced (500ms)
   useEffect(() => {
@@ -489,7 +492,7 @@ const PasswordTabContent = ({ tab, masterKey, secureStorage, setSshTabs }) => {
             <InputText
               value={formData.title}
               onChange={(e) => setFormData(prev => ({ ...prev, title: e.target.value }))}
-              placeholder="Nombre o título de la cuenta..."
+              placeholder={t('placeholders.accountTitle')}
               className="password-hero-title-input"
             />
             <div className="password-hero-badges">
@@ -505,9 +508,9 @@ const PasswordTabContent = ({ tab, masterKey, secureStorage, setSshTabs }) => {
                 </span>
               )}
 
-              <span className="password-badge password-badge-sync" title="Los cambios se guardan de forma instantánea y cifrada">
+              <span className="password-badge password-badge-sync" title={t('tab.syncTitle')}>
                 <span className="sync-dot"></span>
-                Autoguardado
+                {t('tab.autosave')}
               </span>
             </div>
           </div>
@@ -520,11 +523,11 @@ const PasswordTabContent = ({ tab, masterKey, secureStorage, setSshTabs }) => {
             <button
               type="button"
               className={`password-action-btn ${copiedField === 'header_user' ? 'copied-success' : ''}`}
-              onClick={() => copyValue(usernameToCopy, 'header_user', secretType === 'crypto_wallet' ? 'Dirección' : 'Usuario')}
-              title={copiedField === 'header_user' ? '¡Copiado!' : (secretType === 'crypto_wallet' ? 'Copiar Dirección' : 'Copiar Usuario')}
+              onClick={() => copyValue(usernameToCopy, 'header_user', secretType === 'crypto_wallet' ? t('tab.address') : t('tab.user'))}
+              title={copiedField === 'header_user' ? t('tab.copied') : (secretType === 'crypto_wallet' ? t('tab.copyAddress') : t('tab.copyUser'))}
             >
               <i className={copiedField === 'header_user' ? 'pi pi-check' : 'pi pi-user'} style={{ color: copiedField === 'header_user' ? '#10b981' : undefined }}></i>
-              <span>{copiedField === 'header_user' ? 'Copiado' : 'Usuario'}</span>
+              <span>{copiedField === 'header_user' ? t('tab.copiedShort') : t('tab.user')}</span>
             </button>
           )}
 
@@ -533,11 +536,11 @@ const PasswordTabContent = ({ tab, masterKey, secureStorage, setSshTabs }) => {
             <button
               type="button"
               className={`password-action-btn ${copiedField === 'header_pass' ? 'copied-success' : ''}`}
-              onClick={() => copyValue(passwordToCopy, 'header_pass', secretType === 'secure_note' ? 'Contenido' : 'Contraseña')}
-              title={copiedField === 'header_pass' ? '¡Copiado!' : (secretType === 'secure_note' ? 'Copiar Contenido' : 'Copiar Contraseña')}
+              onClick={() => copyValue(passwordToCopy, 'header_pass', secretType === 'secure_note' ? t('tab.content') : t('tab.password'))}
+              title={copiedField === 'header_pass' ? t('tab.copied') : (secretType === 'secure_note' ? t('tab.copyContent') : t('tab.copyPassword'))}
             >
               <i className={copiedField === 'header_pass' ? 'pi pi-check' : 'pi pi-key'} style={{ color: copiedField === 'header_pass' ? '#10b981' : undefined }}></i>
-              <span>{copiedField === 'header_pass' ? 'Copiado' : 'Contraseña'}</span>
+              <span>{copiedField === 'header_pass' ? t('tab.copiedShort') : t('tab.password')}</span>
             </button>
           )}
 
@@ -547,10 +550,10 @@ const PasswordTabContent = ({ tab, masterKey, secureStorage, setSshTabs }) => {
               type="button"
               className="password-action-btn"
               onClick={() => handleOpenExternal(formData.url)}
-              title="Abrir en navegador predeterminado del sistema"
+              title={t('tab.openSystemBrowser')}
             >
               <i className="pi pi-external-link"></i>
-              <span>Abrir URL</span>
+              <span>{t('tab.openUrl')}</span>
             </button>
           )}
 
@@ -559,7 +562,7 @@ const PasswordTabContent = ({ tab, masterKey, secureStorage, setSshTabs }) => {
             type="button"
             className={`password-action-btn ${favStatus ? 'favorite-active' : ''}`}
             onClick={handleToggleFav}
-            title={favStatus ? 'Quitar de favoritos' : 'Añadir a favoritos'}
+            title={favStatus ? t('menu.removeFavorite') : t('menu.addFavorite')}
           >
             <i className={favStatus ? 'pi pi-star-fill' : 'pi pi-star'}></i>
           </button>
@@ -580,10 +583,10 @@ const PasswordTabContent = ({ tab, masterKey, secureStorage, setSshTabs }) => {
               </div>
               <div className="password-smart-banner-text">
                 <div className="password-smart-banner-title">
-                  Contraseña protegida por el navegador (Cifrado App-Bound)
+                  {t('tab.appBoundTitle')}
                 </div>
                 <div className="password-smart-banner-desc">
-                  Chrome/Edge v127+ protegen esta contraseña a nivel de sistema. Puedes asignarla manualmente aquí o generar una nueva y quedará cifrada en NodeTerm.
+                  {t('tab.appBoundDesc')}
                 </div>
               </div>
               <div className="password-smart-banner-actions">
@@ -595,16 +598,16 @@ const PasswordTabContent = ({ tab, masterKey, secureStorage, setSshTabs }) => {
                   }}
                 >
                   <i className="pi pi-pencil"></i>
-                  <span>Escribir clave</span>
+                  <span>{t('tab.writeKey')}</span>
                 </button>
                 <button
                   type="button"
                   className="password-action-btn"
                   onClick={handleGeneratePassword}
-                  title="Generar una contraseña criptográficamente segura"
+                  title={t('tab.generateSecure')}
                 >
                   <i className="pi pi-refresh"></i>
-                  <span>Generar</span>
+                  <span>{t('tab.generate')}</span>
                 </button>
               </div>
             </div>
@@ -617,7 +620,7 @@ const PasswordTabContent = ({ tab, masterKey, secureStorage, setSshTabs }) => {
             <div className="password-card-header">
               <div className="password-card-title">
                 <i className="pi pi-shield"></i>
-                <span>Credenciales de Acceso</span>
+                <span>{t('tab.credentials')}</span>
               </div>
             </div>
 
@@ -627,13 +630,13 @@ const PasswordTabContent = ({ tab, masterKey, secureStorage, setSshTabs }) => {
                 {/* Usuario */}
                 <div className="password-field">
                   <div className="password-field-label">
-                    <span>Usuario / Correo / ID</span>
+                    <span>{t('tab.usernameEmail')}</span>
                   </div>
                   <div className="password-input-group">
                     <InputText
                       value={formData.username}
                       onChange={(e) => setFormData(prev => ({ ...prev, username: e.target.value }))}
-                      placeholder="Ej: usuario@correo.com o admin"
+                      placeholder={t('placeholders.usernameExample')}
                       className="password-input-control monospace"
                     />
                     <div className="password-input-buttons">
@@ -641,8 +644,8 @@ const PasswordTabContent = ({ tab, masterKey, secureStorage, setSshTabs }) => {
                         <button
                           type="button"
                           className={`password-inline-btn ${copiedField === 'username' ? 'copied-success' : ''}`}
-                          onClick={() => copyValue(formData.username, 'username', 'Usuario')}
-                          title={copiedField === 'username' ? '¡Copiado!' : 'Copiar usuario'}
+                          onClick={() => copyValue(formData.username, 'username', t('tab.user'))}
+                          title={copiedField === 'username' ? t('tab.copied') : t('tab.copyUserLower')}
                         >
                           <i className={copiedField === 'username' ? 'pi pi-check' : 'pi pi-copy'}></i>
                         </button>
@@ -654,7 +657,7 @@ const PasswordTabContent = ({ tab, masterKey, secureStorage, setSshTabs }) => {
                 {/* Contraseña */}
                 <div className="password-field">
                   <div className="password-field-label">
-                    <span>Contraseña</span>
+                    <span>{t('tab.password')}</span>
                     {formData.password && (
                       <span style={{ fontSize: '0.75rem', color: passwordStrength.color, fontWeight: '600' }}>
                         {passwordStrength.label}
@@ -667,7 +670,7 @@ const PasswordTabContent = ({ tab, masterKey, secureStorage, setSshTabs }) => {
                       type={showMasked.password ? 'text' : 'password'}
                       value={formData.password}
                       onChange={(e) => setFormData(prev => ({ ...prev, password: e.target.value }))}
-                      placeholder={isAppBoundWarning ? 'Sin contraseña importada • Escribe o genera una...' : 'Introduce una contraseña...'}
+                      placeholder={isAppBoundWarning ? t('placeholders.passwordMissing') : t('placeholders.passwordEnter')}
                       className="password-input-control monospace"
                     />
                     <div className="password-input-buttons">
@@ -676,7 +679,7 @@ const PasswordTabContent = ({ tab, masterKey, secureStorage, setSshTabs }) => {
                         type="button"
                         className="password-inline-btn generator-btn"
                         onClick={handleGeneratePassword}
-                        title="Generar contraseña segura aleatoria"
+                        title={t('tab.generateRandom')}
                       >
                         <i className="pi pi-refresh"></i>
                       </button>
@@ -686,7 +689,7 @@ const PasswordTabContent = ({ tab, masterKey, secureStorage, setSshTabs }) => {
                         type="button"
                         className="password-inline-btn generator-btn"
                         onClick={handleGeneratePassphrase}
-                        title="Generar frase de paso (Diceware)"
+                        title={t('tab.generateDiceware')}
                       >
                         <i className="pi pi-sparkles"></i>
                       </button>
@@ -697,7 +700,7 @@ const PasswordTabContent = ({ tab, masterKey, secureStorage, setSshTabs }) => {
                           type="button"
                           className="password-inline-btn"
                           onClick={() => toggleMask('password')}
-                          title={showMasked.password ? 'Ocultar contraseña' : 'Ver contraseña'}
+                          title={showMasked.password ? t('tab.hidePassword') : t('tab.showPassword')}
                         >
                           <i className={`pi ${showMasked.password ? 'pi-eye-slash' : 'pi-eye'}`}></i>
                         </button>
@@ -708,8 +711,8 @@ const PasswordTabContent = ({ tab, masterKey, secureStorage, setSshTabs }) => {
                         <button
                           type="button"
                           className={`password-inline-btn ${copiedField === 'password' ? 'copied-success' : ''}`}
-                          onClick={() => copyValue(formData.password, 'password', 'Contraseña')}
-                          title={copiedField === 'password' ? '¡Copiado!' : 'Copiar contraseña'}
+                          onClick={() => copyValue(formData.password, 'password', t('tab.password'))}
+                          title={copiedField === 'password' ? t('tab.copied') : t('tab.copyPasswordLower')}
                         >
                           <i className={copiedField === 'password' ? 'pi pi-check' : 'pi pi-copy'}></i>
                         </button>
@@ -731,7 +734,7 @@ const PasswordTabContent = ({ tab, masterKey, secureStorage, setSshTabs }) => {
                         letterSpacing: '0.04em',
                         wordBreak: 'break-all'
                       }}
-                      title="Coloreado de caracteres: azul = números, ámbar = símbolos"
+                      title={t('tab.colorHint')}
                     >
                       {renderColoredPassword(formData.password)}
                     </div>
@@ -751,7 +754,7 @@ const PasswordTabContent = ({ tab, masterKey, secureStorage, setSshTabs }) => {
                       </div>
                       <div className="password-strength-meta">
                         <span style={{ color: 'var(--ui-dialog-text)', opacity: 0.6 }}>
-                          {formData.password.length} caracteres • {passwordStrength.desc}
+                          {t('tab.characters', { count: formData.password.length, desc: passwordStrength.desc })}
                         </span>
                       </div>
                     </div>
@@ -761,7 +764,7 @@ const PasswordTabContent = ({ tab, masterKey, secureStorage, setSshTabs }) => {
                   {Array.isArray(p.passwordHistory) && p.passwordHistory.length > 0 && (
                     <details style={{ marginTop: '8px', fontSize: '0.78rem', opacity: 0.85 }}>
                       <summary style={{ cursor: 'pointer', color: 'var(--ui-dialog-text)', userSelect: 'none' }}>
-                        Historial de contraseñas ({p.passwordHistory.length})
+                        {t('tab.history', { count: p.passwordHistory.length })}
                       </summary>
                       <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', marginTop: '6px' }}>
                         {p.passwordHistory.map((entry, idx) => (
@@ -778,13 +781,13 @@ const PasswordTabContent = ({ tab, masterKey, secureStorage, setSshTabs }) => {
                             }}
                           >
                             <span style={{ fontFamily: 'monospace' }}>
-                              {entry.changedAt ? new Date(entry.changedAt).toLocaleDateString() : 'Anterior'}
+                              {entry.changedAt ? new Date(entry.changedAt).toLocaleDateString() : t('tab.previous')}
                             </span>
                             <button
                               type="button"
                               className="password-inline-btn"
-                              onClick={() => copyValue(entry.value, `history_${idx}`, 'Contraseña anterior')}
-                              title="Copiar contraseña anterior"
+                              onClick={() => copyValue(entry.value, `history_${idx}`, t('tab.previousPassword'))}
+                              title={t('tab.copyPrevious')}
                             >
                               <i className={copiedField === `history_${idx}` ? 'pi pi-check' : 'pi pi-copy'}></i>
                             </button>
@@ -798,13 +801,13 @@ const PasswordTabContent = ({ tab, masterKey, secureStorage, setSshTabs }) => {
                 {/* URL del Sitio Web */}
                 <div className="password-field full-width">
                   <div className="password-field-label">
-                    <span>Sitio Web / URL de Acceso</span>
+                    <span>{t('tab.websiteUrl')}</span>
                   </div>
                   <div className="password-input-group">
                     <InputText
                       value={formData.url}
                       onChange={(e) => setFormData(prev => ({ ...prev, url: e.target.value }))}
-                      placeholder="https://ejemplo.com/login"
+                      placeholder={t('placeholders.urlLogin')}
                       className="password-input-control"
                     />
                     <div className="password-input-buttons">
@@ -813,7 +816,7 @@ const PasswordTabContent = ({ tab, masterKey, secureStorage, setSshTabs }) => {
                           type="button"
                           className={`password-inline-btn ${copiedField === 'url' ? 'copied-success' : ''}`}
                           onClick={() => copyValue(formData.url, 'url', 'URL')}
-                          title={copiedField === 'url' ? '¡Copiado!' : 'Copiar enlace URL'}
+                          title={copiedField === 'url' ? t('tab.copied') : t('tab.copyUrl')}
                         >
                           <i className={copiedField === 'url' ? 'pi pi-check' : 'pi pi-copy'}></i>
                         </button>
@@ -830,27 +833,27 @@ const PasswordTabContent = ({ tab, masterKey, secureStorage, setSshTabs }) => {
                         onClick={() => handleOpenExternal(formData.url)}
                       >
                         <i className="pi pi-external-link"></i>
-                        <span>Abrir en Navegador</span>
+                        <span>{t('tab.openBrowser')}</span>
                       </button>
 
                       <button
                         type="button"
                         className="password-url-chip-btn"
                         onClick={handleOpenInternalBrowser}
-                        title="Abre en una pestaña interna de NodeTerm e inyecta tus credenciales automáticamente"
+                        title={t('tab.openInternal')}
                       >
                         <i className="pi pi-desktop"></i>
-                        <span>Abrir en NodeTerm (Autocompletar)</span>
+                        <span>{t('tab.openNodeterm')}</span>
                       </button>
 
                       {domain && (
                         <button
                           type="button"
                           className="password-url-chip-btn"
-                          onClick={() => copyValue(domain, 'domain', 'Dominio')}
+                          onClick={() => copyValue(domain, 'domain', t('tab.domain'))}
                         >
                           <i className="pi pi-globe"></i>
-                          <span>Copiar dominio ({domain})</span>
+                          <span>{t('tab.copyDomain', { domain })}</span>
                         </button>
                       )}
                     </div>
@@ -865,7 +868,7 @@ const PasswordTabContent = ({ tab, masterKey, secureStorage, setSshTabs }) => {
                 {/* Red */}
                 <div className="password-field">
                   <div className="password-field-label">
-                    <span>Red / Blockchain</span>
+                    <span>{t('dialog.network')}</span>
                   </div>
                   <Dropdown
                     value={formData.network}
@@ -883,7 +886,7 @@ const PasswordTabContent = ({ tab, masterKey, secureStorage, setSshTabs }) => {
                 {/* Dirección Pública */}
                 <div className="password-field">
                   <div className="password-field-label">
-                    <span>Dirección Pública de Billetera</span>
+                    <span>{t('tab.publicWalletAddress')}</span>
                   </div>
                   <div className="password-input-group">
                     <InputText
@@ -897,8 +900,8 @@ const PasswordTabContent = ({ tab, masterKey, secureStorage, setSshTabs }) => {
                         <button
                           type="button"
                           className={`password-inline-btn ${copiedField === 'address' ? 'copied-success' : ''}`}
-                          onClick={() => copyValue(formData.address, 'address', 'Dirección')}
-                          title="Copiar dirección"
+                          onClick={() => copyValue(formData.address, 'address', t('tab.address'))}
+                          title={t('tab.copyAddressLower')}
                         >
                           <i className={copiedField === 'address' ? 'pi pi-check' : 'pi pi-copy'}></i>
                         </button>
@@ -910,7 +913,7 @@ const PasswordTabContent = ({ tab, masterKey, secureStorage, setSshTabs }) => {
                 {/* Clave Privada */}
                 <div className="password-field">
                   <div className="password-field-label">
-                    <span>Clave Privada</span>
+                    <span>{t('tab.privateKey')}</span>
                   </div>
                   <div className="password-input-group">
                     <InputText
@@ -927,15 +930,15 @@ const PasswordTabContent = ({ tab, masterKey, secureStorage, setSshTabs }) => {
                             type="button"
                             className="password-inline-btn"
                             onClick={() => toggleMask('privateKey')}
-                            title={showMasked.privateKey ? 'Ocultar clave privada' : 'Ver clave privada'}
+                            title={showMasked.privateKey ? t('tab.hidePrivateKey') : t('tab.showPrivateKey')}
                           >
                             <i className={`pi ${showMasked.privateKey ? 'pi-eye-slash' : 'pi-eye'}`}></i>
                           </button>
                           <button
                             type="button"
                             className={`password-inline-btn ${copiedField === 'privateKey' ? 'copied-success' : ''}`}
-                            onClick={() => copyValue(formData.privateKey, 'privateKey', 'Clave Privada')}
-                            title="Copiar clave privada"
+                            onClick={() => copyValue(formData.privateKey, 'privateKey', t('tab.privateKey'))}
+                            title={t('tab.copyPrivateKey')}
                           >
                             <i className={copiedField === 'privateKey' ? 'pi pi-check' : 'pi pi-copy'}></i>
                           </button>
@@ -948,14 +951,14 @@ const PasswordTabContent = ({ tab, masterKey, secureStorage, setSshTabs }) => {
                 {/* Passphrase */}
                 <div className="password-field">
                   <div className="password-field-label">
-                    <span>Passphrase Adicional (Opcional)</span>
+                    <span>{t('tab.passphraseOptional')}</span>
                   </div>
                   <div className="password-input-group">
                     <InputText
                       type={showMasked.passphrase ? 'text' : 'password'}
                       value={formData.passphrase}
                       onChange={(e) => setFormData(prev => ({ ...prev, passphrase: e.target.value }))}
-                      placeholder="Passphrase opcional"
+                      placeholder={t('tab.passphrasePlaceholder')}
                       className="password-input-control monospace"
                     />
                     <div className="password-input-buttons">
@@ -965,7 +968,7 @@ const PasswordTabContent = ({ tab, masterKey, secureStorage, setSshTabs }) => {
                             type="button"
                             className="password-inline-btn"
                             onClick={() => toggleMask('passphrase')}
-                            title={showMasked.passphrase ? 'Ocultar' : 'Ver'}
+                            title={showMasked.passphrase ? t('tab.hide') : t('tab.show')}
                           >
                             <i className={`pi ${showMasked.passphrase ? 'pi-eye-slash' : 'pi-eye'}`}></i>
                           </button>
@@ -973,7 +976,7 @@ const PasswordTabContent = ({ tab, masterKey, secureStorage, setSshTabs }) => {
                             type="button"
                             className={`password-inline-btn ${copiedField === 'passphrase' ? 'copied-success' : ''}`}
                             onClick={() => copyValue(formData.passphrase, 'passphrase', 'Passphrase')}
-                            title="Copiar passphrase"
+                            title={t('tab.copyPassphrase')}
                           >
                             <i className={copiedField === 'passphrase' ? 'pi pi-check' : 'pi pi-copy'}></i>
                           </button>
@@ -986,7 +989,7 @@ const PasswordTabContent = ({ tab, masterKey, secureStorage, setSshTabs }) => {
                 {/* Seed Phrase */}
                 <div className="password-field full-width">
                   <div className="password-field-label">
-                    <span>Seed Phrase ({seedWords.length} palabras)</span>
+                    <span>{t('tab.seedPhraseWords', { count: seedWords.length })}</span>
                     <div style={{ display: 'flex', gap: '8px' }}>
                       {formData.seedPhrase && (
                         <>
@@ -996,7 +999,7 @@ const PasswordTabContent = ({ tab, masterKey, secureStorage, setSshTabs }) => {
                             onClick={() => toggleMask('seedPhrase')}
                           >
                             <i className={`pi ${showMasked.seedPhrase ? 'pi-eye-slash' : 'pi-eye'}`}></i>
-                            <span>{showMasked.seedPhrase ? 'Ocultar palabras' : 'Mostrar palabras'}</span>
+                            <span>{showMasked.seedPhrase ? t('tab.hideWords') : t('tab.showWords')}</span>
                           </button>
                           <button
                             type="button"
@@ -1004,7 +1007,7 @@ const PasswordTabContent = ({ tab, masterKey, secureStorage, setSshTabs }) => {
                             onClick={() => copyValue(formData.seedPhrase, 'seedPhrase', 'Seed Phrase')}
                           >
                             <i className={copiedField === 'seedPhrase' ? 'pi pi-check' : 'pi pi-copy'}></i>
-                            <span>Copiar completa</span>
+                            <span>{t('tab.copyFull')}</span>
                           </button>
                         </>
                       )}
@@ -1014,7 +1017,7 @@ const PasswordTabContent = ({ tab, masterKey, secureStorage, setSshTabs }) => {
                   <InputTextarea
                     value={formData.seedPhrase}
                     onChange={(e) => setFormData(prev => ({ ...prev, seedPhrase: e.target.value }))}
-                    placeholder="Palabras semilla separadas por espacio (12 o 24 palabras)..."
+                    placeholder={t('tab.seedPlaceholder')}
                     className="password-textarea"
                     rows={2}
                     style={{ fontFamily: 'monospace' }}
@@ -1030,8 +1033,8 @@ const PasswordTabContent = ({ tab, masterKey, secureStorage, setSshTabs }) => {
                           <button
                             type="button"
                             style={{ background: 'transparent', border: 'none', color: 'inherit', opacity: 0.5, cursor: 'pointer', padding: '2px' }}
-                            onClick={() => copyValue(word, `word_${idx}`, `Palabra #${idx + 1}`)}
-                            title={`Copiar palabra ${idx + 1}`}
+                            onClick={() => copyValue(word, `word_${idx}`, t('tab.wordN', { index: idx + 1 }))}
+                            title={t('tab.copyWord', { index: idx + 1 })}
                           >
                             <i className="pi pi-copy" style={{ fontSize: '0.75rem' }}></i>
                           </button>
@@ -1049,13 +1052,13 @@ const PasswordTabContent = ({ tab, masterKey, secureStorage, setSshTabs }) => {
                 {/* Nombre de Servicio */}
                 <div className="password-field">
                   <div className="password-field-label">
-                    <span>Proveedor / Servicio</span>
+                    <span>{t('tab.serviceProvider')}</span>
                   </div>
                   <div className="password-input-group">
                     <InputText
                       value={formData.serviceName}
                       onChange={(e) => setFormData(prev => ({ ...prev, serviceName: e.target.value }))}
-                      placeholder="Ej: OpenAI, Anthropic, AWS, Stripe..."
+                      placeholder={t('tab.servicePlaceholder')}
                       className="password-input-control"
                     />
                   </div>
@@ -1079,7 +1082,7 @@ const PasswordTabContent = ({ tab, masterKey, secureStorage, setSshTabs }) => {
                           type="button"
                           className="password-inline-btn"
                           onClick={() => copyValue(formData.endpoint, 'endpoint', 'Endpoint')}
-                          title="Copiar Endpoint"
+                          title={t('tab.copyEndpoint')}
                         >
                           <i className="pi pi-copy"></i>
                         </button>
@@ -1091,7 +1094,7 @@ const PasswordTabContent = ({ tab, masterKey, secureStorage, setSshTabs }) => {
                 {/* API Key */}
                 <div className="password-field">
                   <div className="password-field-label">
-                    <span>API Key / Client ID</span>
+                    <span>{t('tab.apiKeyClient')}</span>
                   </div>
                   <div className="password-input-group">
                     <InputText
@@ -1108,7 +1111,7 @@ const PasswordTabContent = ({ tab, masterKey, secureStorage, setSshTabs }) => {
                             type="button"
                             className="password-inline-btn"
                             onClick={() => toggleMask('password')}
-                            title={showMasked.password ? 'Ocultar' : 'Ver'}
+                            title={showMasked.password ? t('tab.hide') : t('tab.show')}
                           >
                             <i className={`pi ${showMasked.password ? 'pi-eye-slash' : 'pi-eye'}`}></i>
                           </button>
@@ -1116,7 +1119,7 @@ const PasswordTabContent = ({ tab, masterKey, secureStorage, setSshTabs }) => {
                             type="button"
                             className={`password-inline-btn ${copiedField === 'apiKey' ? 'copied-success' : ''}`}
                             onClick={() => copyValue(formData.apiKey, 'apiKey', 'API Key')}
-                            title="Copiar API Key"
+                            title={t('tab.copyApiKey')}
                           >
                             <i className={copiedField === 'apiKey' ? 'pi pi-check' : 'pi pi-copy'}></i>
                           </button>
@@ -1129,7 +1132,7 @@ const PasswordTabContent = ({ tab, masterKey, secureStorage, setSshTabs }) => {
                 {/* API Secret */}
                 <div className="password-field">
                   <div className="password-field-label">
-                    <span>API Secret / Private Token</span>
+                    <span>{t('tab.apiSecretToken')}</span>
                   </div>
                   <div className="password-input-group">
                     <InputText
@@ -1146,7 +1149,7 @@ const PasswordTabContent = ({ tab, masterKey, secureStorage, setSshTabs }) => {
                             type="button"
                             className="password-inline-btn"
                             onClick={() => toggleMask('apiSecret')}
-                            title={showMasked.apiSecret ? 'Ocultar' : 'Ver'}
+                            title={showMasked.apiSecret ? t('tab.hide') : t('tab.show')}
                           >
                             <i className={`pi ${showMasked.apiSecret ? 'pi-eye-slash' : 'pi-eye'}`}></i>
                           </button>
@@ -1154,7 +1157,7 @@ const PasswordTabContent = ({ tab, masterKey, secureStorage, setSshTabs }) => {
                             type="button"
                             className={`password-inline-btn ${copiedField === 'apiSecret' ? 'copied-success' : ''}`}
                             onClick={() => copyValue(formData.apiSecret, 'apiSecret', 'API Secret')}
-                            title="Copiar API Secret"
+                            title={t('tab.copyApiSecret')}
                           >
                             <i className={copiedField === 'apiSecret' ? 'pi pi-check' : 'pi pi-copy'}></i>
                           </button>
@@ -1171,22 +1174,22 @@ const PasswordTabContent = ({ tab, masterKey, secureStorage, setSshTabs }) => {
               <div className="password-form-grid single-col">
                 <div className="password-field full-width">
                   <div className="password-field-label">
-                    <span>Contenido de la Nota Segura</span>
+                    <span>{t('tab.secureNoteContent')}</span>
                     {formData.noteContent && (
                       <button
                         type="button"
                         className="password-url-chip-btn"
-                        onClick={() => copyValue(formData.noteContent, 'noteContent', 'Contenido')}
+                        onClick={() => copyValue(formData.noteContent, 'noteContent', t('tab.content'))}
                       >
                         <i className={copiedField === 'noteContent' ? 'pi pi-check' : 'pi pi-copy'}></i>
-                        <span>Copiar nota completa</span>
+                        <span>{t('tab.copyFullNote')}</span>
                       </button>
                     )}
                   </div>
                   <InputTextarea
                     value={formData.noteContent}
                     onChange={(e) => setFormData(prev => ({ ...prev, noteContent: e.target.value }))}
-                    placeholder="Escribe aquí tu información confidencial, claves de recuperación, certificados o notas privadas..."
+                    placeholder={t('placeholders.secureNoteLong')}
                     className="password-textarea"
                     rows={8}
                   />
@@ -1202,20 +1205,20 @@ const PasswordTabContent = ({ tab, masterKey, secureStorage, setSshTabs }) => {
             <div className="password-card-header">
               <div className="password-card-title">
                 <i className="pi pi-folder"></i>
-                <span>Organización</span>
+                <span>{t('tab.organization')}</span>
               </div>
             </div>
 
             <div className="password-form-grid">
               <div className="password-field full-width">
                 <div className="password-field-label">
-                  <span>Carpeta / Grupo</span>
+                  <span>{t('tab.folderGroup')}</span>
                 </div>
                 <div className="password-input-group">
                   <InputText
                     value={formData.group}
                     onChange={(e) => setFormData(prev => ({ ...prev, group: e.target.value }))}
-                    placeholder="Ej: Personal, Servidores, Curro, Cryptos..."
+                    placeholder={t('tab.groupPlaceholder')}
                     className="password-input-control"
                   />
                 </div>
@@ -1230,7 +1233,7 @@ const PasswordTabContent = ({ tab, masterKey, secureStorage, setSshTabs }) => {
             <div className="password-card-header">
               <div className="password-card-title">
                 <i className="pi pi-file-edit"></i>
-                <span>Notas Adicionales</span>
+                <span>{t('tab.additionalNotes')}</span>
               </div>
             </div>
 
@@ -1239,7 +1242,7 @@ const PasswordTabContent = ({ tab, masterKey, secureStorage, setSshTabs }) => {
                 <InputTextarea
                   value={formData.notes}
                   onChange={(e) => setFormData(prev => ({ ...prev, notes: e.target.value }))}
-                  placeholder="Añade notas, preguntas de seguridad, observaciones o instrucciones..."
+                  placeholder={t('placeholders.notesExtra')}
                   className="password-textarea"
                   rows={4}
                 />

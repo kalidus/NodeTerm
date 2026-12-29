@@ -295,8 +295,7 @@ const ImportWizardDialog = ({
     initialSource = null,
     initialStep = 0
 }) => {
-    const { t } = useTranslation('common');
-    const { t: tDialogs } = useTranslation('dialogs');
+    const { t } = useTranslation('dialogs');
     const isWindows = isPlatformWindows();
     const toast = useRef(null);
 
@@ -403,13 +402,14 @@ const ImportWizardDialog = ({
     const keyFileInputRef = useRef(null);
 
     const isExport = selectedSource === 'export_nodeterm';
+    const sourceLabel = (id) => t(`importWizard.sources.${id}.label`);
 
     // Pasos del wizard dinámicos
     const steps = [
-        { label: isExport ? 'Acción' : 'Fuente', icon: 'pi pi-box' },
-        { label: 'Configurar', icon: 'pi pi-cog' },
-        { label: isExport ? 'Análisis' : 'Vista Previa', icon: 'pi pi-eye' },
-        { label: isExport ? 'Descargar' : 'Importar', icon: 'pi pi-check' }
+        { label: isExport ? t('importWizard.steps.action') : t('importWizard.steps.source'), icon: 'pi pi-box' },
+        { label: t('importWizard.steps.configure'), icon: 'pi pi-cog' },
+        { label: isExport ? t('importWizard.steps.analysis') : t('importWizard.steps.preview'), icon: 'pi pi-eye' },
+        { label: isExport ? t('importWizard.steps.download') : t('importWizard.steps.import'), icon: 'pi pi-check' }
     ];
 
     // Resetear estado al cerrar
@@ -474,10 +474,10 @@ const ImportWizardDialog = ({
         if (selectedSource) {
             const source = IMPORT_SOURCES[selectedSource];
             if (source) {
-                setContainerFolderName(`${source.label} - ${new Date().toLocaleDateString()}`);
+                setContainerFolderName(`${sourceLabel(selectedSource)} - ${new Date().toLocaleDateString()}`);
             }
         }
-    }, [selectedSource]);
+    }, [selectedSource, t]);
 
     // Manejar selección de fuente
     const loadBrowserProfiles = useCallback(async () => {
@@ -548,8 +548,8 @@ const ImportWizardDialog = ({
         if (!isAllowed) {
             showToastSafe({
                 severity: 'error',
-                summary: 'Error',
-                detail: `Solo se permiten archivos ${source.extension}`,
+                summary: t('importWizard.error'),
+                detail: t('importWizard.onlyExtensions', { extensions: source.extension }),
                 life: 3000
             });
             return;
@@ -651,12 +651,12 @@ const ImportWizardDialog = ({
         const name = exportVaultOptions.find((v) => v.id === vaultId)?.name || vaultId;
         showToastSafe({
             severity: 'warn',
-            summary: 'Vault bloqueado',
-            detail: `Desbloquea «${name}» antes de importar en ese vault.`,
+            summary: t('importWizard.vaultLocked'),
+            detail: t('importWizard.unlockVault', { name }),
             life: 5000
         });
         return false;
-    }, [selectedSource, exportVaultOptions, importTargetVaultId, showToastSafe]);
+    }, [selectedSource, exportVaultOptions, importTargetVaultId, showToastSafe, t]);
 
     const handleNext = async () => {
         if (currentStep === 1) {
@@ -701,7 +701,7 @@ const ImportWizardDialog = ({
         if (!selectedSource) return;
 
         setPreviewLoading(true);
-        setPreviewStatus('Iniciando análisis...');
+        setPreviewStatus(t('importWizard.startingAnalysis'));
         setPreviewError(null);
 
         try {
@@ -728,11 +728,11 @@ const ImportWizardDialog = ({
                     await generateJoplinPreview();
                     break;
                 default:
-                    throw new Error('Fuente no soportada');
+                    throw new Error(t('importWizard.unsupportedSource'));
             }
         } catch (error) {
             console.error('[ImportWizard] Error generando preview:', error);
-            setPreviewError(error.message || 'Error al procesar el archivo');
+            setPreviewError(error.message || t('importWizard.processFileError'));
         } finally {
             setPreviewLoading(false);
         }
@@ -740,28 +740,28 @@ const ImportWizardDialog = ({
 
     const generateNodeTermPreview = async () => {
         try {
-            setPreviewStatus('Leyendo backup de NodeTerm...');
+            setPreviewStatus(t('importWizard.readingNodeTerm'));
             const text = await readFileAsText(selectedFile);
             let data = JSON.parse(text);
 
             // Si está encriptado, intentar desencriptar
             if (data.encrypted && data.encryptedData) {
                 if (!password) {
-                    throw new Error('Este archivo está encriptado. Ingrese la contraseña.');
+                    throw new Error(t('importWizard.encryptedNeedPassword'));
                 }
-                setPreviewStatus('Desencriptando archivo...');
+                setPreviewStatus(t('importWizard.decrypting'));
                 data = await exportImportService.decryptData(data.encryptedData, password);
             }
 
             // Validar estructura
-            setPreviewStatus('Validando estructura...');
+            setPreviewStatus(t('importWizard.validatingStructure'));
             const validation = await exportImportService.validateExportFile(data);
             if (!validation.valid) {
-                throw new Error(validation.error || 'Archivo inválido');
+                throw new Error(validation.error || t('importWizard.invalidFile'));
             }
 
             // Generar preview
-            setPreviewStatus('Generando vista previa...');
+            setPreviewStatus(t('importWizard.generatingPreview'));
             const preview = await exportImportService.getExportPreview(data);
             setPreviewData({
                 type: 'nodeterm',
@@ -783,11 +783,11 @@ const ImportWizardDialog = ({
 
     const generateMRemoteNGPreview = async () => {
         try {
-            setPreviewStatus('Parseando XML de mRemoteNG...');
+            setPreviewStatus(t('importWizard.parsingMremote'));
             const result = await ImportService.importFromMRemoteNG(selectedFile);
 
             if (!result.success) {
-                throw new Error(result.error || 'Error al procesar el archivo XML');
+                throw new Error(result.error || t('importWizard.xmlProcessError'));
             }
 
             // Convertir estructura a árbol para preview
@@ -812,9 +812,9 @@ const ImportWizardDialog = ({
 
     const generateBrowserPreview = async () => {
         if (!selectedBrowserProfile) {
-            throw new Error('Seleccione un perfil de navegador');
+            throw new Error(t('importWizard.selectBrowserProfile'));
         }
-        setPreviewStatus('Leyendo credenciales del navegador...');
+        setPreviewStatus(t('importWizard.readingBrowser'));
         let res;
         if (selectedBrowserProfile.type === 'firefox') {
             res = await window.electron.browserImport.importFirefox({
@@ -829,7 +829,7 @@ const ImportWizardDialog = ({
             });
         }
         if (!res?.ok) {
-            throw new Error(res?.error || 'Error al leer el perfil del navegador');
+            throw new Error(res?.error || t('importWizard.browserReadError'));
         }
         const entries = res.entries || [];
         const stats = res.stats || { imported: entries.length, skipped: 0 };
@@ -847,18 +847,18 @@ const ImportWizardDialog = ({
 
     const generatePasswordCsvPreview = async () => {
         if (!selectedFile) {
-            throw new Error('Seleccione un archivo CSV');
+            throw new Error(t('importWizard.selectCsv'));
         }
-        setPreviewStatus('Leyendo archivo CSV de contraseñas...');
+        setPreviewStatus(t('importWizard.readingCsv'));
         const text = await readFileAsText(selectedFile);
 
-        setPreviewStatus('Analizando credenciales y columnas...');
+        setPreviewStatus(t('importWizard.analyzingCsv'));
         const parsed = parsePasswordCsv(text, { defaultGroup: containerFolderName || 'CSV' });
         if (!parsed.ok) {
-            throw new Error(parsed.error || 'Error al procesar el archivo CSV');
+            throw new Error(parsed.error || t('importWizard.csvProcessError'));
         }
         if (!parsed.entries || parsed.entries.length === 0) {
-            throw new Error('No se encontraron contraseñas válidas en el archivo CSV.');
+            throw new Error(t('importWizard.noValidPasswords'));
         }
 
         setPreviewData({
@@ -872,11 +872,11 @@ const ImportWizardDialog = ({
 
     const generateKeePassPreview = async () => {
         try {
-            setPreviewStatus('Cargando librería KeePass...');
+            setPreviewStatus(t('importWizard.loadingKeePass'));
             // Cargar kdbxweb si no está cargado
             const kdbxweb = await ensureKdbxwebLoaded();
 
-            setPreviewStatus('Leyendo base de datos KeePass...');
+            setPreviewStatus(t('importWizard.readingKeePass'));
             const ab = await readFileAsArrayBuffer(selectedFile);
             const keyAb = selectedKeyFile ? await readFileAsArrayBuffer(selectedKeyFile) : null;
 
@@ -885,7 +885,7 @@ const ImportWizardDialog = ({
                 keyAb ? new Uint8Array(keyAb) : null
             );
 
-            setPreviewStatus('Descifrando y analizando entradas...');
+            setPreviewStatus(t('importWizard.decryptingKeePass'));
             const db = await kdbxweb.Kdbx.load(ab, credentials);
 
             // Contar entradas
@@ -913,7 +913,7 @@ const ImportWizardDialog = ({
         } catch (error) {
             const rawMsg = error?.message || error?.toString() || '';
             if (/InvalidKey/i.test(rawMsg)) {
-                throw new Error('Contraseña o archivo clave incorrecto');
+                throw new Error(t('importWizard.invalidKeePass'));
             }
             throw error;
         }
@@ -921,16 +921,16 @@ const ImportWizardDialog = ({
 
     const generateWallixPreview = async () => {
         try {
-            setPreviewStatus('Conectando con API de Wallix...');
+            setPreviewStatus(t('importWizard.connectingWallix'));
             const result = await ImportService.importFromWallix(wallixUrl, wallixUsername, password, {
                 rdpClientType: resolveRdpClientType(wallixRdpClientType)
             });
 
             if (!result.success) {
-                throw new Error(result.error || 'Error al conectar con la API de Wallix');
+                throw new Error(result.error || t('importWizard.wallixApiError'));
             }
 
-            setPreviewStatus('Construyendo estructura de conexiones...');
+            setPreviewStatus(t('importWizard.buildingWallix'));
             const treeNodes = convertStructureToTree(result.structure?.nodes || []);
 
             setPreviewData({
@@ -952,10 +952,10 @@ const ImportWizardDialog = ({
 
     const generateJoplinPreview = async () => {
         try {
-            setPreviewStatus('Parseando archivo de Joplin...');
+            setPreviewStatus(t('importWizard.parsingJoplin'));
             let filePath = window.electron?.fileUtils?.getPathForFile(selectedFile);
             if (!filePath) {
-                setPreviewStatus('Guardando archivo temporal para procesamiento...');
+                setPreviewStatus(t('importWizard.savingTemp'));
                 const ab = await readFileAsArrayBuffer(selectedFile);
                 const tempRes = await window.electron?.fileUtils?.saveTempFile(selectedFile.name, ab);
                 if (tempRes && tempRes.ok) {
@@ -963,12 +963,12 @@ const ImportWizardDialog = ({
                 }
             }
             if (!filePath) {
-                throw new Error('No se pudo determinar la ruta del archivo seleccionado');
+                throw new Error(t('importWizard.pathUnknown'));
             }
             
             const res = await window.electron.import.importJoplinJex(filePath);
             if (!res || !res.ok) {
-                throw new Error(res?.error || 'Error al importar archivo de Joplin');
+                throw new Error(res?.error || t('importWizard.joplinImportError'));
             }
 
             const result = res.result;
@@ -996,7 +996,7 @@ const ImportWizardDialog = ({
 
         setImporting(true);
         setImportProgress(0);
-        setImportStatus(selectedSource === 'export_nodeterm' ? 'Iniciando empaquetado...' : 'Iniciando importación...');
+        setImportStatus(selectedSource === 'export_nodeterm' ? t('importWizard.startingPack') : t('importWizard.startingImport'));
         setCurrentStep(3);
 
         try {
@@ -1026,18 +1026,18 @@ const ImportWizardDialog = ({
                     await importJoplin();
                     break;
                 default:
-                    throw new Error('Fuente no soportada');
+                    throw new Error(t('importWizard.unsupportedSource'));
             }
         } catch (error) {
             console.error('[ImportWizard] Error procesando:', error);
             setImportResult({
                 success: false,
-                error: error.message || 'Error durante la operación'
+                error: error.message || t('importWizard.operationError')
             });
             showToastSafe({
                 severity: 'error',
-                summary: 'Error',
-                detail: error.message || 'Error durante la operación',
+                summary: t('importWizard.error'),
+                detail: error.message || t('importWizard.operationError'),
                 life: 5000
             });
         } finally {
@@ -1046,16 +1046,16 @@ const ImportWizardDialog = ({
     };
 
     const exportNodeTerm = async () => {
-        setImportStatus('Preparando empaquetado...');
+        setImportStatus(t('importWizard.preparingPack'));
         setImportProgress(20);
 
         try {
             // Exportar datos usando el servicio
             setImportProgress(40);
-            setImportStatus('Empaquetando datos cifrados...');
+            setImportStatus(t('importWizard.packingEncrypted'));
 
             if (!exportVaultIds.length) {
-                throw new Error('Selecciona al menos un vault para exportar');
+                throw new Error(t('importWizard.selectVault'));
             }
             const includesPrimary = exportVaultIds.includes('default');
             const onlySingleExtra =
@@ -1080,7 +1080,7 @@ const ImportWizardDialog = ({
             });
 
             setImportProgress(70);
-            setImportStatus('Guardando archivo encriptado...');
+            setImportStatus(t('importWizard.savingEncrypted'));
 
             const cleanFileName = fileName.endsWith('.nodeterm') ? fileName : `${fileName}.nodeterm`;
             const jsonString = JSON.stringify(exportData, null, 2);
@@ -1096,52 +1096,52 @@ const ImportWizardDialog = ({
                 setImportResult({
                     success: true,
                     stats: {
-                        'Vaults': selectedNames.join(', '),
-                        'Conexiones': nodetermOptions.connections ? 'Guardado' : 'Omitido',
-                        'Contraseñas': nodetermOptions.passwords ? 'Guardado' : 'Omitido',
-                        'Configuración': nodetermOptions.config ? 'Guardado' : 'Omitido',
-                        'Notas': nodetermOptions.documents ? 'Guardado' : 'Omitido'
+                        [t('importWizard.vaults')]: selectedNames.join(', '),
+                        [t('importWizard.connections')]: nodetermOptions.connections ? t('importWizard.saved') : t('importWizard.skipped'),
+                        [t('importWizard.passwords')]: nodetermOptions.passwords ? t('importWizard.saved') : t('importWizard.skipped'),
+                        [t('importWizard.config')]: nodetermOptions.config ? t('importWizard.saved') : t('importWizard.skipped'),
+                        [t('importWizard.notes')]: nodetermOptions.documents ? t('importWizard.saved') : t('importWizard.skipped')
                     }
                 });
                 showToastSafe({
                     severity: 'success',
-                    summary: 'Exportación completada',
-                    detail: 'Copia de seguridad guardada con éxito',
+                    summary: t('importWizard.exportDone'),
+                    detail: t('importWizard.backupSaved'),
                     life: 5000
                 });
             } else if (result && result.canceled) {
                 // Cancelado
                 setImportResult({
                     success: false,
-                    error: 'Exportación cancelada por el usuario'
+                    error: t('importWizard.exportCancelled')
                 });
             } else {
-                throw new Error('Error al guardar el archivo de backup');
+                throw new Error(t('importWizard.backupSaveError'));
             }
         } catch (error) {
             console.error('[ImportWizard] Error exportando:', error);
             setImportResult({
                 success: false,
-                error: error.message || 'Error durante la exportación'
+                error: error.message || t('importWizard.exportErrorDuring')
             });
             showToastSafe({
                 severity: 'error',
-                summary: 'Error de exportación',
-                detail: error.message || 'Error durante la exportación',
+                summary: t('importWizard.exportError'),
+                detail: error.message || t('importWizard.exportErrorDuring'),
                 life: 5000
             });
         }
     };
 
     const importNodeTerm = async () => {
-        setImportStatus('Procesando datos...');
+        setImportStatus(t('importWizard.processingData'));
         setImportProgress(20);
 
         const data = previewData.data;
 
         // Importar usando el servicio
         setImportProgress(40);
-        setImportStatus('Importando...');
+        setImportStatus(t('importWizard.importing'));
 
         const result = await exportImportService.importAllData(data, {
             merge: importMode === 'merge',
@@ -1155,7 +1155,7 @@ const ImportWizardDialog = ({
         });
 
         setImportProgress(100);
-        setImportStatus('Completado');
+        setImportStatus(t('importWizard.completed'));
 
         setImportResult({
             success: true,
@@ -1172,10 +1172,10 @@ const ImportWizardDialog = ({
 
         showToastSafe({
             severity: 'success',
-            summary: 'Importación exitosa',
+            summary: t('importWizard.importSuccess'),
             detail: result.newVault
-                ? `Conexiones importadas como vault «${result.newVault.name || result.newVault.id}». Desbloquéalo con su clave.`
-                : 'Datos de NodeTerm importados correctamente',
+                ? t('importWizard.importedAsVault', { name: result.newVault.name || result.newVault.id })
+                : t('importWizard.importedNodeTerm'),
             life: 5000
         });
 
@@ -1186,17 +1186,17 @@ const ImportWizardDialog = ({
     };
 
     const importMRemoteNG = async () => {
-        setImportStatus('Procesando sesiones...');
+        setImportStatus(t('importWizard.processingSessions'));
         setImportProgress(30);
 
         const result = await ImportService.importFromMRemoteNG(selectedFile);
 
         if (!result.success) {
-            throw new Error(result.error || 'Error al procesar el archivo');
+            throw new Error(result.error || t('importWizard.processFileError'));
         }
 
         setImportProgress(60);
-        setImportStatus('Creando estructura...');
+        setImportStatus(t('importWizard.creatingStructure'));
 
         if (onImportComplete) {
             await onImportComplete({
@@ -1210,11 +1210,11 @@ const ImportWizardDialog = ({
                 targetVaultId: importTargetVaultId || DEFAULT_VAULT_ID
             });
         } else {
-            throw new Error('No se pudo actualizar la sidebar: falta el callback de importacion');
+            throw new Error(t('importWizard.sidebarCallbackMissing'));
         }
 
         setImportProgress(100);
-        setImportStatus('Completado');
+        setImportStatus(t('importWizard.completed'));
 
         setImportResult({
             success: true,
@@ -1226,18 +1226,18 @@ const ImportWizardDialog = ({
 
         showToastSafe({
             severity: 'success',
-            summary: 'Importación exitosa',
-            detail: `Se importaron ${result.structure?.connectionCount || result.count} conexiones`,
+            summary: t('importWizard.importSuccess'),
+            detail: t('importWizard.importedConnections', { count: result.structure?.connectionCount || result.count }),
             life: 5000
         });
     };
 
     const importWallix = async () => {
-        setImportStatus('Procesando datos de Wallix...');
+        setImportStatus(t('importWizard.processingWallix'));
         setImportProgress(30);
 
         setImportProgress(60);
-        setImportStatus('Creando estructura...');
+        setImportStatus(t('importWizard.creatingStructure'));
 
         if (onImportComplete) {
             await onImportComplete({
@@ -1251,11 +1251,11 @@ const ImportWizardDialog = ({
                 targetVaultId: importTargetVaultId || DEFAULT_VAULT_ID
             });
         } else {
-            throw new Error('No se pudo actualizar la sidebar: falta el callback de importacion');
+            throw new Error(t('importWizard.sidebarCallbackMissing'));
         }
 
         setImportProgress(100);
-        setImportStatus('Completado');
+        setImportStatus(t('importWizard.completed'));
 
         setImportResult({
             success: true,
@@ -1267,19 +1267,19 @@ const ImportWizardDialog = ({
 
         showToastSafe({
             severity: 'success',
-            summary: 'Importación exitosa',
-            detail: `Se importaron ${previewData.stats.connections} conexiones de Wallix`,
+            summary: t('importWizard.importSuccess'),
+            detail: t('importWizard.importedWallix', { count: previewData.stats.connections }),
             life: 5000
         });
     };
 
     const importJoplin = async () => {
-        setImportStatus('Procesando notas de Joplin...');
+        setImportStatus(t('importWizard.processingJoplinNotes'));
         setImportProgress(30);
 
         let filePath = window.electron?.fileUtils?.getPathForFile(selectedFile);
         if (!filePath) {
-            setImportStatus('Guardando archivo temporal para procesamiento...');
+            setImportStatus(t('importWizard.savingTemp'));
             const ab = await readFileAsArrayBuffer(selectedFile);
             const tempRes = await window.electron?.fileUtils?.saveTempFile(selectedFile.name, ab);
             if (tempRes && tempRes.ok) {
@@ -1287,18 +1287,18 @@ const ImportWizardDialog = ({
             }
         }
         if (!filePath) {
-            throw new Error('No se pudo determinar la ruta del archivo seleccionado');
+            throw new Error(t('importWizard.pathUnknown'));
         }
 
         const res = await window.electron.import.importJoplinJex(filePath);
         if (!res || !res.ok) {
-            throw new Error(res?.error || 'Error al procesar el archivo');
+            throw new Error(res?.error || t('importWizard.processFileError'));
         }
 
         const result = res.result;
 
         setImportProgress(60);
-        setImportStatus('Guardando notas en la base de datos...');
+        setImportStatus(t('importWizard.savingNotes'));
 
         if (onImportComplete) {
             await onImportComplete({
@@ -1312,11 +1312,11 @@ const ImportWizardDialog = ({
                 targetVaultId: importTargetVaultId || DEFAULT_VAULT_ID
             });
         } else {
-            throw new Error('No se pudo actualizar la sidebar: falta el callback de importacion');
+            throw new Error(t('importWizard.sidebarCallbackMissing'));
         }
 
         setImportProgress(100);
-        setImportStatus('Completado');
+        setImportStatus(t('importWizard.completed'));
 
         setImportResult({
             success: true,
@@ -1328,20 +1328,20 @@ const ImportWizardDialog = ({
 
         showToastSafe({
             severity: 'success',
-            summary: 'Importación exitosa',
-            detail: `Se importaron ${result.structure?.noteCount || 0} notas de Joplin`,
+            summary: t('importWizard.importSuccess'),
+            detail: t('importWizard.importedJoplin', { count: result.structure?.noteCount || 0 }),
             life: 5000
         });
     };
 
     const importBrowser = async () => {
-        setImportStatus('Procesando contraseñas del navegador...');
+        setImportStatus(t('importWizard.processingBrowser'));
         setImportProgress(40);
 
         const nodes = mapBrowserEntriesToNodes(previewData.entries || []);
 
         setImportProgress(70);
-        setImportStatus('Guardando...');
+        setImportStatus(t('importWizard.saving'));
 
         const payload = {
             nodes,
@@ -1357,7 +1357,7 @@ const ImportWizardDialog = ({
         }
 
         setImportProgress(100);
-        setImportStatus('Completado');
+        setImportStatus(t('importWizard.completed'));
 
         setImportResult({
             success: true,
@@ -1369,20 +1369,20 @@ const ImportWizardDialog = ({
 
         showToastSafe({
             severity: 'success',
-            summary: 'Importación exitosa',
-            detail: `Se importaron ${nodes.length} contraseñas del navegador`,
+            summary: t('importWizard.importSuccess'),
+            detail: t('importWizard.importedBrowser', { count: nodes.length }),
             life: 5000
         });
     };
 
     const importPasswordCsv = async () => {
-        setImportStatus('Procesando contraseñas del archivo CSV...');
+        setImportStatus(t('importWizard.processingCsv'));
         setImportProgress(40);
 
         const nodes = previewData.nodes || [];
 
         setImportProgress(70);
-        setImportStatus('Guardando...');
+        setImportStatus(t('importWizard.saving'));
 
         const payload = {
             nodes,
@@ -1398,7 +1398,7 @@ const ImportWizardDialog = ({
         }
 
         setImportProgress(100);
-        setImportStatus('Completado');
+        setImportStatus(t('importWizard.completed'));
 
         setImportResult({
             success: true,
@@ -1411,21 +1411,21 @@ const ImportWizardDialog = ({
 
         showToastSafe({
             severity: 'success',
-            summary: 'Importación exitosa',
-            detail: `Se importaron ${nodes.length} contraseñas desde el archivo CSV`,
+            summary: t('importWizard.importSuccess'),
+            detail: t('importWizard.importedCsv', { count: nodes.length }),
             life: 5000
         });
     };
 
     const importKeePass = async () => {
-        setImportStatus('Procesando contraseñas...');
+        setImportStatus(t('importWizard.processingPasswords'));
         setImportProgress(30);
 
         const db = previewData.db;
         const nodes = await mapKeePassToNodes(db);
 
         setImportProgress(70);
-        setImportStatus('Guardando...');
+        setImportStatus(t('importWizard.saving'));
 
         const payload = {
             nodes,
@@ -1441,7 +1441,7 @@ const ImportWizardDialog = ({
         }
 
         setImportProgress(100);
-        setImportStatus('Completado');
+        setImportStatus(t('importWizard.completed'));
 
         setImportResult({
             success: true,
@@ -1453,8 +1453,8 @@ const ImportWizardDialog = ({
 
         showToastSafe({
             severity: 'success',
-            summary: 'Importación exitosa',
-            detail: `Se importaron ${previewData.stats.entries} contraseñas`,
+            summary: t('importWizard.importSuccess'),
+            detail: t('importWizard.importedPasswords', { count: previewData.stats.entries }),
             life: 5000
         });
     };
@@ -1463,14 +1463,14 @@ const ImportWizardDialog = ({
     const readFileAsText = (file) => new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = () => resolve(reader.result);
-        reader.onerror = () => reject(new Error('Error al leer el archivo'));
+        reader.onerror = () => reject(new Error(t('importWizard.readError')));
         reader.readAsText(file);
     });
 
     const readFileAsArrayBuffer = (file) => new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = () => resolve(reader.result);
-        reader.onerror = () => reject(new Error('Error al leer el archivo'));
+        reader.onerror = () => reject(new Error(t('importWizard.readError')));
         reader.readAsArrayBuffer(file);
     });
 
@@ -1479,8 +1479,8 @@ const ImportWizardDialog = ({
         const script = document.createElement('script');
         script.src = 'vendor/kdbxweb.min.js';
         script.async = true;
-        script.onload = () => window.kdbxweb ? resolve(window.kdbxweb) : reject(new Error('kdbxweb no se cargó'));
-        script.onerror = () => reject(new Error('No se pudo cargar kdbxweb'));
+        script.onload = () => window.kdbxweb ? resolve(window.kdbxweb) : reject(new Error(t('importWizard.kdbxLoadFailed')));
+        script.onerror = () => reject(new Error(t('importWizard.kdbxLoadError')));
         document.head.appendChild(script);
     });
 
@@ -1512,7 +1512,7 @@ const ImportWizardDialog = ({
             const key = genKey('password');
             return {
                 key,
-                label: title || username || url || '(Sin título)',
+                label: title || username || url || t('importWizard.untitled'),
                 data: { type: 'password', username, password, url, notes, group: groupPath },
                 uid: key,
                 createdAt: new Date().toISOString(),
@@ -1538,7 +1538,7 @@ const ImportWizardDialog = ({
 
         const processGroup = async (group, path = []) => {
             const currentPath = [...path, group.name].filter(Boolean);
-            const folder = toFolderNode(group.name || 'Carpeta');
+            const folder = toFolderNode(group.name || t('importWizard.folder'));
 
             if (Array.isArray(group.entries)) {
                 for (const entry of group.entries) {
@@ -1608,7 +1608,7 @@ const ImportWizardDialog = ({
         })
         : rawFolderOptions;
     const folderOptions = [
-        { label: 'Raíz', value: 'ROOT' },
+        { label: t('importWizard.root'), value: 'ROOT' },
         ...filteredFolderOptions
     ];
 
@@ -1657,7 +1657,7 @@ const ImportWizardDialog = ({
                             alignItems: 'center',
                             gap: '6px'
                         }}>
-                            <i className="pi pi-download" /> Exportar Datos
+                            <i className="pi pi-download" /> {t('importWizard.exportData')}
                         </h5>
                         <SourceCard
                             source={IMPORT_SOURCES.export_nodeterm}
@@ -1665,7 +1665,7 @@ const ImportWizardDialog = ({
                             onSelect={() => handleSourceSelect('export_nodeterm')}
                         />
                         <div style={{ fontSize: '11px', color: 'var(--text-color-secondary)', padding: '5px', lineHeight: '1.4' }}>
-                            Descarga una copia completa cifrada local de tus conexiones, contraseñas, conversaciones de IA, configuraciones y notas.
+                            {t('importWizard.exportHint')}
                         </div>
                     </div>
 
@@ -1692,7 +1692,7 @@ const ImportWizardDialog = ({
                             alignItems: 'center',
                             gap: '6px'
                         }}>
-                            <i className="pi pi-upload" /> Importar / Restaurar
+                            <i className="pi pi-upload" /> {t('importWizard.importRestore')}
                         </h5>
                         
                         {/* Sub-Secciones de Importación */}
@@ -1701,7 +1701,7 @@ const ImportWizardDialog = ({
                             {/* Grupo 1: Copias Locales */}
                             <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                                 <div style={{ fontSize: '10px', fontWeight: '700', color: 'var(--green-400)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-                                    ● Copias Locales
+                                    ● {t('importWizard.localCopies')}
                                 </div>
                                 <SourceCard
                                     source={IMPORT_SOURCES.nodeterm}
@@ -1713,7 +1713,7 @@ const ImportWizardDialog = ({
                             {/* Grupo 2: Sesiones SSH/RDP */}
                             <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                                 <div style={{ fontSize: '10px', fontWeight: '700', color: 'var(--blue-400)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-                                    ● Sesiones SSH/RDP
+                                    ● {t('importWizard.sshRdpSessions')}
                                 </div>
                                 <SourceCard
                                     source={IMPORT_SOURCES.mremoteng}
@@ -1725,7 +1725,7 @@ const ImportWizardDialog = ({
                             {/* Grupo 3: Seguridad y Navegador */}
                             <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                                 <div style={{ fontSize: '10px', fontWeight: '700', color: 'var(--primary-color)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-                                    ● Seguridad y Navegador
+                                    ● {t('importWizard.securityBrowser')}
                                 </div>
                                 <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                                     <SourceCard
@@ -1749,7 +1749,7 @@ const ImportWizardDialog = ({
                             {/* Grupo 4: APIs y Notas */}
                             <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                                 <div style={{ fontSize: '10px', fontWeight: '700', color: 'var(--orange-400)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-                                    ● APIs y Notas
+                                    ● {t('importWizard.apisNotes')}
                                 </div>
                                 <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                                     <SourceCard
@@ -1772,7 +1772,7 @@ const ImportWizardDialog = ({
                 <div style={{ padding: '8px 12px', background: 'rgba(255, 255, 255, 0.02)', border: '1px solid rgba(255, 255, 255, 0.05)', borderRadius: '8px', display: 'flex', alignItems: 'center', gap: '8px' }}>
                     <i className="pi pi-info-circle" style={{ color: 'var(--cyan-400, #00f2fe)', fontSize: '0.9rem', flexShrink: 0 }}></i>
                     <span style={{ fontSize: '11px', color: 'var(--text-color-secondary)' }}>
-                        <strong>Integraciones futuras:</strong> Soporte para PuTTY, SecureCRT y MobaXterm.
+                        <strong>{t('importWizard.futureIntegrations')}</strong> {t('importWizard.futureIntegrationsBody')}
                     </span>
                 </div>
             </div>
@@ -1784,14 +1784,14 @@ const ImportWizardDialog = ({
             <div className="import-wizard-config" style={{ padding: '0' }}>
                 <h4 className="import-wizard-section-title" style={{ marginBottom: '15px', fontSize: '14px', fontWeight: '600' }}>
                     <i className={source.icon} style={{ marginRight: '8px' }} />
-                    {source.label}
+                    {sourceLabel(source.id)}
                 </h4>
 
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
                     {/* Columna Izquierda: Selección de datos */}
                     <div>
                         <h5 style={{ margin: '0 0 12px 0', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--text-color)' }}>
-                            📦 Categorías a Exportar
+                            📦 {t('importWizard.exportCategories')}
                         </h5>
 
                         {exportVaultOptions.length > 1 && (
@@ -1812,7 +1812,7 @@ const ImportWizardDialog = ({
                                             display: 'block'
                                         }}
                                     >
-                                        Vaults a exportar
+                                        {t('importWizard.vaultsToExport')}
                                     </label>
                                     <span style={{ fontSize: 11, display: 'flex', gap: 8 }}>
                                         <button
@@ -1829,7 +1829,7 @@ const ImportWizardDialog = ({
                                                 fontSize: 11
                                             }}
                                         >
-                                            Seleccionar todos
+                                            {t('importWizard.selectAll')}
                                         </button>
                                         <button
                                             type="button"
@@ -1843,7 +1843,7 @@ const ImportWizardDialog = ({
                                                 fontSize: 11
                                             }}
                                         >
-                                            Ninguno
+                                            {t('importWizard.none')}
                                         </button>
                                     </span>
                                 </div>
@@ -1903,18 +1903,18 @@ const ImportWizardDialog = ({
                                 </div>
                                 {!exportVaultIds.includes('default') && exportVaultIds.length > 0 && (
                                     <small style={{ display: 'block', marginTop: 6, opacity: 0.8 }}>
-                                        Sin vault principal: configuración y grabaciones no se incluyen.
+                                        {t('importWizard.noMainVault')}
                                     </small>
                                 )}
                                 {exportVaultIds.length === 1 &&
                                     exportVaultIds[0] !== 'default' && (
                                     <small style={{ display: 'block', marginTop: 6, opacity: 0.8 }}>
-                                        Solo se exportarán las conexiones de este vault.
+                                        {t('importWizard.onlyThisVault')}
                                     </small>
                                 )}
                                 {exportVaultIds.length === 0 && (
                                     <small style={{ display: 'block', marginTop: 6, color: 'var(--red-400)' }}>
-                                        Selecciona al menos un vault.
+                                        {t('importWizard.selectOneVault')}
                                     </small>
                                 )}
                             </div>
@@ -1922,11 +1922,11 @@ const ImportWizardDialog = ({
                         
                         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px 15px' }}>
                             {[
-                                { key: 'connections', label: 'Conexiones', icon: 'pi pi-desktop', desc: 'Sesiones SSH/RDP/VNC' },
-                                { key: 'passwords', label: 'Contraseñas', icon: 'pi pi-key', desc: 'Credenciales cifradas' },
-                                { key: 'config', label: 'Configuración', icon: 'pi pi-cog', desc: 'Temas y preferencias' },
-                                { key: 'documents', label: 'Notas', icon: 'pi pi-file-edit', desc: 'Notas y documentos' },
-                                { key: 'recordings', label: 'Grabaciones', icon: 'pi pi-video', desc: 'Solo metadatos' }
+                                { key: 'connections', label: t('importWizard.optConnections'), icon: 'pi pi-desktop', desc: t('importWizard.optConnectionsDesc') },
+                                { key: 'passwords', label: t('importWizard.optPasswords'), icon: 'pi pi-key', desc: t('importWizard.optPasswordsDesc') },
+                                { key: 'config', label: t('importWizard.optConfig'), icon: 'pi pi-cog', desc: t('importWizard.optConfigDesc') },
+                                { key: 'documents', label: t('importWizard.optNotes'), icon: 'pi pi-file-edit', desc: t('importWizard.optNotesDesc') },
+                                { key: 'recordings', label: t('importWizard.optRecordings'), icon: 'pi pi-video', desc: t('importWizard.optRecordingsDesc') }
                             ].map(opt => (
                                 <div key={opt.key} className="p-field-checkbox" style={{ display: 'flex', alignItems: 'flex-start', gap: '8px' }}>
                                     <Checkbox
@@ -1947,7 +1947,7 @@ const ImportWizardDialog = ({
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
                         <div>
                             <h5 style={{ margin: '0 0 8px 0', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--text-color)' }}>
-                                📄 Nombre del archivo
+                                📄 {t('importWizard.fileName')}
                             </h5>
                             <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
                                 <InputText
@@ -1968,8 +1968,8 @@ const ImportWizardDialog = ({
                                     onChange={(e) => setUseEncryption(e.checked)}
                                 />
                                 <label htmlFor="exp-use-encryption" style={{ margin: 0, cursor: 'pointer', lineHeight: '1.2' }}>
-                                    <span style={{ fontSize: '12.5px', fontWeight: '600', display: 'block', color: 'var(--text-color)' }}>Proteger con contraseña adicional</span>
-                                    <span style={{ fontSize: '11px', color: 'var(--text-color-secondary)' }}>Cifrado robusto AES-256-GCM</span>
+                                    <span style={{ fontSize: '12.5px', fontWeight: '600', display: 'block', color: 'var(--text-color)' }}>{t('importWizard.extraPassword')}</span>
+                                    <span style={{ fontSize: '11px', color: 'var(--text-color-secondary)' }}>{t('importWizard.aesHint')}</span>
                                 </label>
                             </div>
 
@@ -1977,7 +1977,7 @@ const ImportWizardDialog = ({
                                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginTop: '12px' }}>
                                     <div>
                                         <label htmlFor="exp-encrypt-pwd" style={{ fontSize: '11px', color: 'var(--text-color-secondary)', marginBottom: '4px', display: 'block' }}>
-                                            Contraseña
+                                            {t('importWizard.password')}
                                         </label>
                                         <Password
                                             id="exp-encrypt-pwd"
@@ -1987,12 +1987,12 @@ const ImportWizardDialog = ({
                                             toggleMask
                                             style={{ width: '100%' }}
                                             inputStyle={{ width: '100%', padding: '6px 10px' }}
-                                            placeholder="Mínimo 8 caracteres"
+                                            placeholder={t('importWizard.min8')}
                                         />
                                     </div>
                                     <div>
                                         <label htmlFor="exp-confirm-pwd" style={{ fontSize: '11px', color: 'var(--text-color-secondary)', marginBottom: '4px', display: 'block' }}>
-                                            Confirmar
+                                            {t('importWizard.confirm')}
                                         </label>
                                         <Password
                                             id="exp-confirm-pwd"
@@ -2002,7 +2002,7 @@ const ImportWizardDialog = ({
                                             toggleMask
                                             style={{ width: '100%' }}
                                             inputStyle={{ width: '100%', padding: '6px 10px' }}
-                                            placeholder="Repetir contraseña"
+                                            placeholder={t('importWizard.repeatPassword')}
                                         />
                                     </div>
                                 </div>
@@ -2011,7 +2011,7 @@ const ImportWizardDialog = ({
                             {useEncryption && encryptPassword && confirmPassword && encryptPassword !== confirmPassword && (
                                 <div style={{ marginTop: '5px' }}>
                                     <small style={{ color: 'var(--red-500)', fontSize: '11px' }}>
-                                        ⚠️ Las contraseñas no coinciden
+                                        ⚠️ {t('importWizard.passwordsMismatch')}
                                     </small>
                                 </div>
                             )}
@@ -2035,14 +2035,14 @@ const ImportWizardDialog = ({
             <div className="import-wizard-config" style={{ padding: '0' }}>
                 <h4 className="import-wizard-section-title" style={{ marginBottom: '15px', fontSize: '14px', fontWeight: '600' }}>
                     <i className={source.icon} style={{ marginRight: '8px' }} />
-                    Importar desde {source.label}
+                    {t('importWizard.importFrom', { source: sourceLabel(source.id) })}
                 </h4>
 
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
                     {/* Columna Izquierda: Origen / Archivo / Credenciales */}
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                         <h5 style={{ margin: '0 0 5px 0', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--text-color)' }}>
-                            📁 Origen de Datos
+                            📁 {t('importWizard.dataOrigin')}
                         </h5>
                         
                         {/* Dropzone si requiere archivo */}
@@ -2068,7 +2068,7 @@ const ImportWizardDialog = ({
                                         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '5px' }}>
                                             <i className="pi pi-cloud-upload" style={{ fontSize: '1.5rem', color: 'var(--primary-color)' }} />
                                             <span style={{ fontSize: '12px', color: 'var(--text-color)' }}>
-                                                Arrastra tu archivo {source.extension} aquí o haz clic
+                                                {t('importWizard.dropFile', { extension: source.extension })}
                                             </span>
                                         </div>
                                     ) : (
@@ -2086,14 +2086,14 @@ const ImportWizardDialog = ({
                                                     className="p-button-outlined p-button-sm"
                                                     style={{ padding: '4px', width: '28px', height: '28px' }}
                                                     onClick={(e) => { e.stopPropagation(); handleChooseFile(); }}
-                                                    tooltip="Cambiar"
+                                                    tooltip={t('common.change')}
                                                 />
                                                 <Button
                                                     icon="pi pi-times"
                                                     className="p-button-outlined p-button-danger p-button-sm"
                                                     style={{ padding: '4px', width: '28px', height: '28px' }}
                                                     onClick={(e) => { e.stopPropagation(); setSelectedFile(null); }}
-                                                    tooltip="Quitar"
+                                                    tooltip={t('common.remove')}
                                                 />
                                             </div>
                                         </div>
@@ -2112,10 +2112,10 @@ const ImportWizardDialog = ({
                         {selectedSource === 'password_csv' && (
                             <div style={{ padding: '10px 12px', background: 'rgba(255, 255, 255, 0.03)', border: '1px solid rgba(255, 255, 255, 0.08)', borderRadius: '6px', fontSize: '11px', lineHeight: '1.4' }}>
                                 <div style={{ fontWeight: '600', color: 'var(--green-400)', display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '4px' }}>
-                                    <i className="pi pi-check-circle" /> Compatible con cualquier navegador o gestor
+                                    <i className="pi pi-check-circle" /> {t('importWizard.csvCompatible')}
                                 </div>
                                 <span style={{ color: 'var(--text-color-secondary)' }}>
-                                    Admite archivos CSV exportados desde <strong>Google Chrome</strong>, <strong>Microsoft Edge</strong>, <strong>Brave</strong>, <strong>Firefox</strong>, <strong>Bitwarden</strong> o <strong>1Password</strong>. Todas las contraseñas se importarán descifradas con sus títulos, URLs y usuarios.
+                                    {t('importWizard.csvHint')}
                                 </span>
                             </div>
                         )}
@@ -2124,14 +2124,14 @@ const ImportWizardDialog = ({
                         {selectedSource === 'nodeterm' && (
                             <div className="import-wizard-field">
                                 <label style={{ display: 'block', fontSize: '11px', color: 'var(--text-color-secondary)', marginBottom: '5px' }}>
-                                    <i className="pi pi-lock" style={{ marginRight: '4px' }} /> Contraseña (si está encriptado)
+                                    <i className="pi pi-lock" style={{ marginRight: '4px' }} /> {t('importWizard.passwordIfEncrypted')}
                                 </label>
                                 <Password
                                     value={password}
                                     onChange={(e) => setPassword(e.target.value)}
                                     toggleMask
                                     feedback={false}
-                                    placeholder="Contraseña del archivo"
+                                    placeholder={t('importWizard.filePassword')}
                                     style={{ width: '100%' }}
                                     inputStyle={{ width: '100%', padding: '6px 10px' }}
                                 />
@@ -2142,25 +2142,25 @@ const ImportWizardDialog = ({
                             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                                 <div className="import-wizard-field">
                                     <label style={{ display: 'block', fontSize: '11px', color: 'var(--text-color-secondary)', marginBottom: '5px' }}>
-                                        <i className="pi pi-lock" style={{ marginRight: '4px' }} /> Contraseña maestra KeePass
+                                        <i className="pi pi-lock" style={{ marginRight: '4px' }} /> {t('importWizard.keepassMaster')}
                                     </label>
                                     <Password
                                         value={password}
                                         onChange={(e) => setPassword(e.target.value)}
                                         toggleMask
                                         feedback={false}
-                                        placeholder="Contraseña de la base de datos"
+                                        placeholder={t('importWizard.dbPassword')}
                                         style={{ width: '100%' }}
                                         inputStyle={{ width: '100%', padding: '6px 10px' }}
                                     />
                                 </div>
                                 <div className="import-wizard-field">
                                     <label style={{ display: 'block', fontSize: '11px', color: 'var(--text-color-secondary)', marginBottom: '5px' }}>
-                                        <i className="pi pi-key" style={{ marginRight: '4px' }} /> Archivo de clave (.key - opcional)
+                                        <i className="pi pi-key" style={{ marginRight: '4px' }} /> {t('importWizard.keyFileOptional')}
                                     </label>
                                     {!selectedKeyFile ? (
                                         <Button
-                                            label="Seleccionar archivo .key"
+                                            label={t('importWizard.selectKeyFile')}
                                             icon="pi pi-plus"
                                             className="p-button-outlined p-button-sm"
                                             style={{ width: '100%', padding: '6px 12px' }}
@@ -2192,13 +2192,13 @@ const ImportWizardDialog = ({
                             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                                 <div className="import-wizard-field">
                                     <label style={{ display: 'block', fontSize: '11px', color: 'var(--text-color-secondary)', marginBottom: '5px' }}>
-                                        <i className="pi pi-user" style={{ marginRight: '4px' }} /> Perfil del navegador
+                                        <i className="pi pi-user" style={{ marginRight: '4px' }} /> {t('importWizard.browserProfile')}
                                     </label>
                                     <Dropdown
                                         value={selectedBrowserProfileId}
                                         options={browserProfiles.map(p => ({ label: `${p.browserLabel} — ${p.profileLabel}`, value: p.id }))}
                                         onChange={(e) => setSelectedBrowserProfileId(e.value)}
-                                        placeholder={browserProfiles.length ? 'Seleccionar perfil' : 'No se detectaron perfiles'}
+                                        placeholder={browserProfiles.length ? t('importWizard.selectProfile') : t('importWizard.noProfiles')}
                                         style={{ width: '100%' }}
                                     />
                                     <Button
@@ -2206,20 +2206,20 @@ const ImportWizardDialog = ({
                                         className="p-button-text p-button-sm"
                                         style={{ padding: '4px 0', marginTop: '4px' }}
                                         onClick={loadBrowserProfiles}
-                                        label="Actualizar perfiles"
+                                        label={t('importWizard.refreshProfiles')}
                                     />
                                 </div>
                                 {browserProfiles.find(p => p.id === selectedBrowserProfileId)?.type === 'firefox' && (
                                     <div className="import-wizard-field">
                                         <label style={{ display: 'block', fontSize: '11px', color: 'var(--text-color-secondary)', marginBottom: '5px' }}>
-                                            <i className="pi pi-lock" style={{ marginRight: '4px' }} /> Contraseña maestra Firefox (opcional)
+                                            <i className="pi pi-lock" style={{ marginRight: '4px' }} /> {t('importWizard.firefoxMaster')}
                                         </label>
                                         <Password
                                             value={firefoxMasterPassword}
                                             onChange={(e) => setFirefoxMasterPassword(e.target.value)}
                                             toggleMask
                                             feedback={false}
-                                            placeholder="Solo si la configuraste en Firefox"
+                                            placeholder={t('importWizard.firefoxMasterPlaceholder')}
                                             style={{ width: '100%' }}
                                             inputStyle={{ width: '100%', padding: '6px 10px' }}
                                         />
@@ -2227,14 +2227,14 @@ const ImportWizardDialog = ({
                                 )}
                                 <div style={{ marginTop: '8px', padding: '8px 10px', background: 'rgba(56, 189, 248, 0.06)', border: '1px solid rgba(56, 189, 248, 0.2)', borderRadius: '6px', fontSize: '11px', lineHeight: '1.4' }}>
                                     <div style={{ fontWeight: '600', color: 'var(--cyan-400, #38bdf8)', display: 'flex', alignItems: 'center', gap: '5px', marginBottom: '3px' }}>
-                                        <i className="pi pi-info-circle" /> ¿Chrome 127+ o claves protegidas por App-Bound?
+                                        <i className="pi pi-info-circle" /> {t('importWizard.appBoundTitle')}
                                     </div>
                                     <span style={{ color: 'var(--text-color-secondary)' }}>
-                                        Si tu navegador protege las claves mediante Windows App-Bound Encryption impidiendo extraerlas directamente, expórtalas a CSV desde la configuración de tu navegador e impórtalas con total compatibilidad.
+                                        {t('importWizard.appBoundBody')}
                                     </span>
                                     <div style={{ marginTop: '6px' }}>
                                         <Button
-                                            label="Importar archivo CSV"
+                                            label={t('importWizard.importCsv')}
                                             icon="pi pi-file-excel"
                                             className="p-button-sm p-button-outlined"
                                             style={{ fontSize: '11px', padding: '3px 8px' }}
@@ -2249,7 +2249,7 @@ const ImportWizardDialog = ({
                             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                                 <div className="import-wizard-field">
                                     <label style={{ display: 'block', fontSize: '11px', color: 'var(--text-color-secondary)', marginBottom: '4px' }}>
-                                        <i className="pi pi-link" /> URL API Wallix
+                                        <i className="pi pi-link" /> {t('importWizard.wallixUrl')}
                                     </label>
                                     <InputText
                                         value={wallixUrl}
@@ -2260,25 +2260,25 @@ const ImportWizardDialog = ({
                                 </div>
                                 <div className="import-wizard-field">
                                     <label style={{ display: 'block', fontSize: '11px', color: 'var(--text-color-secondary)', marginBottom: '4px' }}>
-                                        <i className="pi pi-user" /> Usuario
+                                        <i className="pi pi-user" /> {t('importWizard.user')}
                                     </label>
                                     <InputText
                                         value={wallixUsername}
                                         onChange={(e) => setWallixUsername(e.target.value)}
-                                        placeholder="Usuario API"
+                                        placeholder={t('importWizard.apiUser')}
                                         style={{ width: '100%', padding: '6px 10px' }}
                                     />
                                 </div>
                                 <div className="import-wizard-field">
                                     <label style={{ display: 'block', fontSize: '11px', color: 'var(--text-color-secondary)', marginBottom: '4px' }}>
-                                        <i className="pi pi-lock" /> Contraseña
+                                        <i className="pi pi-lock" /> {t('importWizard.password')}
                                     </label>
                                     <Password
                                         value={password}
                                         onChange={(e) => setPassword(e.target.value)}
                                         toggleMask
                                         feedback={false}
-                                        placeholder="Contraseña API"
+                                        placeholder={t('importWizard.apiPassword')}
                                         style={{ width: '100%' }}
                                         inputStyle={{ width: '100%', padding: '6px 10px' }}
                                     />
@@ -2290,21 +2290,21 @@ const ImportWizardDialog = ({
                     {/* Columna Derecha: Configuración Destino / Selección de datos */}
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                         <h5 style={{ margin: '0 0 5px 0', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--text-color)' }}>
-                            ⚙️ Opciones de Importación
+                            ⚙️ {t('importWizard.importOptions')}
                         </h5>
 
                         {selectedSource === 'nodeterm' ? (
                             <div className="import-wizard-field">
                                 <label style={{ display: 'block', fontSize: '11px', color: 'var(--text-color-secondary)', marginBottom: '8px' }}>
-                                    <i className="pi pi-list" style={{ marginRight: '4px' }} /> Seleccionar elementos a importar
+                                    <i className="pi pi-list" style={{ marginRight: '4px' }} /> {t('importWizard.selectItems')}
                                 </label>
                                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px 15px' }}>
                                     {[
-                                        { key: 'connections', label: 'Conexiones', icon: 'pi pi-desktop' },
-                                        { key: 'passwords', label: 'Contraseñas', icon: 'pi pi-key' },
-                                        { key: 'config', label: 'Ajustes', icon: 'pi pi-cog' },
-                                        { key: 'documents', label: 'Notas', icon: 'pi pi-file-edit' },
-                                        { key: 'recordings', label: 'Grabaciones', icon: 'pi pi-video' }
+                                        { key: 'connections', label: t('importWizard.optConnections'), icon: 'pi pi-desktop' },
+                                        { key: 'passwords', label: t('importWizard.optPasswords'), icon: 'pi pi-key' },
+                                        { key: 'config', label: t('importWizard.settings'), icon: 'pi pi-cog' },
+                                        { key: 'documents', label: t('importWizard.optNotes'), icon: 'pi pi-file-edit' },
+                                        { key: 'recordings', label: t('importWizard.optRecordings'), icon: 'pi pi-video' }
                                     ].map(opt => (
                                         <div key={opt.key} className="p-field-checkbox" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                                             <Checkbox
@@ -2333,17 +2333,17 @@ const ImportWizardDialog = ({
                                         />
                                         <label htmlFor="import-as-new-vault" style={{ margin: 0, cursor: 'pointer', lineHeight: 1.3 }}>
                                             <span style={{ fontSize: '12.5px', fontWeight: 600, display: 'block' }}>
-                                                Importar conexiones como vault nuevo
+                                                {t('importWizard.importAsNewVault')}
                                             </span>
                                             <span style={{ fontSize: '11px', color: 'var(--text-color-secondary)' }}>
-                                                Crea un vault extra con el blob cifrado (misma clave maestra del origen)
+                                                {t('importWizard.importAsNewVaultHint')}
                                             </span>
                                         </label>
                                     </div>
                                 )}
                                 {importIsAllVaultsBackup && (
                                     <small style={{ display: 'block', marginTop: 10, opacity: 0.85 }}>
-                                        Este backup incluye varios vaults: se restaurarán todos automáticamente.
+                                        {t('importWizard.allVaultsBackup')}
                                     </small>
                                 )}
                             </div>
@@ -2352,7 +2352,7 @@ const ImportWizardDialog = ({
                                 {showImportVaultSelector && (
                                     <div className="import-wizard-field">
                                         <label style={{ display: 'block', fontSize: '11px', color: 'var(--text-color-secondary)', marginBottom: '5px' }}>
-                                            <i className="pi pi-lock" /> Vault destino
+                                            <i className="pi pi-lock" /> {t('importWizard.targetVault')}
                                         </label>
                                         <Dropdown
                                             value={importTargetVaultId}
@@ -2364,7 +2364,7 @@ const ImportWizardDialog = ({
                                                 setImportTargetVaultId(e.value);
                                                 setTargetFolder('ROOT');
                                             }}
-                                            placeholder="Seleccionar vault"
+                                            placeholder={t('importWizard.selectVaultPlaceholder')}
                                             style={{ width: '100%' }}
                                         />
                                     </div>
@@ -2373,13 +2373,13 @@ const ImportWizardDialog = ({
                                 {/* Carpeta destino */}
                                 <div className="import-wizard-field">
                                     <label style={{ display: 'block', fontSize: '11px', color: 'var(--text-color-secondary)', marginBottom: '5px' }}>
-                                        <i className="pi pi-folder" /> Carpeta destino
+                                        <i className="pi pi-folder" /> {t('importWizard.targetFolder')}
                                     </label>
                                     <Dropdown
                                         value={targetFolder}
                                         options={folderOptions}
                                         onChange={(e) => setTargetFolder(e.value)}
-                                        placeholder="Seleccionar carpeta"
+                                        placeholder={t('importWizard.selectFolder')}
                                         style={{ width: '100%' }}
                                     />
                                 </div>
@@ -2394,7 +2394,7 @@ const ImportWizardDialog = ({
                                         />
                                         <label htmlFor="create-container" style={{ fontSize: '12px', cursor: 'pointer', margin: 0, display: 'flex', alignItems: 'center', gap: '4px' }}>
                                             <i className="pi pi-folder-open" />
-                                            Crear carpeta contenedora
+                                            {t('importWizard.createContainer')}
                                         </label>
                                     </div>
 
@@ -2403,7 +2403,7 @@ const ImportWizardDialog = ({
                                             <InputText
                                                 value={containerFolderName}
                                                 onChange={(e) => setContainerFolderName(e.target.value)}
-                                                placeholder="Nombre de la nueva carpeta"
+                                                placeholder={t('importWizard.newFolderName')}
                                                 style={{ width: '100%', padding: '6px 10px' }}
                                             />
                                         </div>
@@ -2414,7 +2414,7 @@ const ImportWizardDialog = ({
                                     <div style={{ borderTop: '1px solid rgba(255,255,255,0.05)', paddingTop: '10px' }}>
                                         <label style={{ display: 'block', fontSize: '11px', color: 'var(--text-color-secondary)', marginBottom: '6px' }}>
                                             <i className="pi pi-desktop" style={{ marginRight: '4px' }} />
-                                            {tDialogs('wallix.rdpClient', 'Cliente RDP')}
+                                            {t('wallix.rdpClient')}
                                         </label>
                                         <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
                                             {[
@@ -2429,7 +2429,7 @@ const ImportWizardDialog = ({
                                                         key={opt.value}
                                                         type="button"
                                                         disabled={disabled}
-                                                        title={disabled ? 'Cliente MSTSC disponible exclusivamente en Windows' : undefined}
+                                                        title={disabled ? t('wallix.mstscWindowsOnly') : undefined}
                                                         onClick={() => {
                                                             if (!disabled) setWallixRdpClientType(opt.value);
                                                         }}
@@ -2463,7 +2463,7 @@ const ImportWizardDialog = ({
                                             })}
                                         </div>
                                         <small style={{ display: 'block', marginTop: '6px', fontSize: '10px', color: 'var(--text-color-secondary)' }}>
-                                            {tDialogs(wallixRdpClientType === 'web-rdp' ? 'rdp.clientTypes.web-rdp' : (wallixRdpClientType === 'mstsc' ? 'rdp.clientTypes.mstsc' : 'rdp.clientTypes.guacamole'))}
+                                            {t(wallixRdpClientType === 'web-rdp' ? 'rdp.clientTypes.web-rdp' : (wallixRdpClientType === 'mstsc' ? 'rdp.clientTypes.mstsc' : 'rdp.clientTypes.guacamole'))}
                                         </small>
                                     </div>
                                 )}
@@ -2480,7 +2480,7 @@ const ImportWizardDialog = ({
                                             />
                                         </div>
                                         <small className="import-wizard-hint" style={{ fontSize: '11px', color: 'var(--text-color-secondary)' }}>
-                                            ℹ️ Se conservará la estructura de grupos de la base de datos KeePass.
+                                            ℹ️ {t('importWizard.keepassStructure')}
                                         </small>
                                     </div>
                                 )}
@@ -2515,36 +2515,36 @@ const ImportWizardDialog = ({
                 <div className="import-wizard-preview">
                     <h4 className="import-wizard-section-title">
                         <i className="pi pi-eye" />
-                        Análisis de Paquete a Exportar
+                        {t('importWizard.exportAnalysis')}
                     </h4>
                     
                     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px', marginTop: '10px' }}>
                         {/* Resumen técnico */}
                         <div style={{ background: 'rgba(0, 0, 0, 0.25)', border: '1px solid rgba(255,255,255,0.05)', borderRadius: '10px', padding: '15px' }}>
                             <h5 style={{ margin: '0 0 12px 0', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--green-400)' }}>
-                                📑 Ficha de Configuración
+                                📑 {t('importWizard.configSheet')}
                             </h5>
                             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '12.5px' }}>
-                                <div>Nombre: <strong style={{ color: '#fff' }}>{fileName}.nodeterm</strong></div>
-                                <div>Vaults: <strong style={{ color: '#fff' }}>{selectedVaultLabels}</strong></div>
-                                <div>Cifrado AES-256: <strong style={{ color: useEncryption ? 'var(--green-500)' : 'var(--red-500)' }}>{useEncryption ? 'ACTIVO' : 'INACTIVO'}</strong></div>
-                                <div>Tamaño Estimado: <strong style={{ color: 'var(--cyan-400)' }}>{sizeStr}</strong></div>
-                                <div>Destino: <strong style={{ color: 'var(--text-color-secondary)' }}>Diálogo del sistema</strong></div>
+                                <div>{t('importWizard.nameLabel')} <strong style={{ color: '#fff' }}>{fileName}.nodeterm</strong></div>
+                                <div>{t('importWizard.vaultsLabel')} <strong style={{ color: '#fff' }}>{selectedVaultLabels}</strong></div>
+                                <div>{t('importWizard.aesLabel')} <strong style={{ color: useEncryption ? 'var(--green-500)' : 'var(--red-500)' }}>{useEncryption ? t('importWizard.active') : t('importWizard.inactive')}</strong></div>
+                                <div>{t('importWizard.estimatedSize')} <strong style={{ color: 'var(--cyan-400)' }}>{sizeStr}</strong></div>
+                                <div>{t('importWizard.destination')} <strong style={{ color: 'var(--text-color-secondary)' }}>{t('importWizard.systemDialog')}</strong></div>
                             </div>
                         </div>
 
                         {/* Desglose de elementos */}
                         <div style={{ background: 'rgba(0, 0, 0, 0.25)', border: '1px solid rgba(255,255,255,0.05)', borderRadius: '10px', padding: '15px' }}>
                             <h5 style={{ margin: '0 0 12px 0', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--cyan-400)' }}>
-                                📊 Módulos Seleccionados
+                                📊 {t('importWizard.selectedModules')}
                             </h5>
                             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px 15px' }}>
                                 {[
-                                    { key: 'connections', label: 'Conexiones' },
-                                    { key: 'passwords', label: 'Contraseñas' },
-                                    { key: 'config', label: 'Configuración' },
-                                    { key: 'documents', label: 'Notas' },
-                                    { key: 'recordings', label: 'Grabaciones' }
+                                    { key: 'connections', label: t('importWizard.optConnections') },
+                                    { key: 'passwords', label: t('importWizard.optPasswords') },
+                                    { key: 'config', label: t('importWizard.optConfig') },
+                                    { key: 'documents', label: t('importWizard.optNotes') },
+                                    { key: 'recordings', label: t('importWizard.optRecordings') }
                                 ].map(opt => {
                                     const isSelected = nodetermOptions[opt.key];
                                     return (
@@ -2565,7 +2565,7 @@ const ImportWizardDialog = ({
             return (
                 <div className="import-wizard-loading">
                     <i className="pi pi-spin pi-spinner" style={{ fontSize: '2rem' }} />
-                    <p>{previewStatus || 'Procesando archivo...'}</p>
+                    <p>{previewStatus || t('importWizard.processingFile')}</p>
                     <ProgressBar mode="indeterminate" style={{ height: '6px', marginTop: '0.75rem' }} />
                 </div>
             );
@@ -2576,7 +2576,7 @@ const ImportWizardDialog = ({
                 <div className="import-wizard-error">
                     <Message severity="error" text={previewError} />
                     <Button
-                        label="Volver a intentar"
+                        label={t('common.retry')}
                         icon="pi pi-refresh"
                         className="p-button-outlined"
                         onClick={generatePreview}
@@ -2589,7 +2589,7 @@ const ImportWizardDialog = ({
         if (!previewData) {
             return (
                 <div className="import-wizard-loading">
-                    <p>Cargando vista previa...</p>
+                    <p>{t('importWizard.loadingPreview')}</p>
                 </div>
             );
         }
@@ -2598,7 +2598,7 @@ const ImportWizardDialog = ({
             <div className="import-wizard-preview">
                 <h4 className="import-wizard-section-title">
                     <i className="pi pi-eye" />
-                    Vista previa de la importación
+                    {t('importWizard.importPreview')}
                 </h4>
 
                 {/* Resumen estadístico */}
@@ -2608,7 +2608,7 @@ const ImportWizardDialog = ({
 
                 {(previewData.type === 'browser' || previewData.type === 'password_csv') && previewData.sampleUrls?.length > 0 && (
                     <div className="import-wizard-tree" style={{ marginTop: '1rem' }}>
-                        <h5>{previewData.type === 'password_csv' ? 'Muestra de cuentas detectadas:' : 'URLs de ejemplo:'}</h5>
+                        <h5>{previewData.type === 'password_csv' ? t('importWizard.sampleAccounts') : t('importWizard.sampleUrls')}</h5>
                         <ul style={{ fontSize: 13, marginLeft: 16, color: 'var(--text-color-secondary)' }}>
                             {previewData.sampleUrls.map((url, i) => (
                                 <li key={i} style={{ wordBreak: 'break-all' }}>{url}</li>
@@ -2620,7 +2620,7 @@ const ImportWizardDialog = ({
                 {/* Árbol de estructura (para mRemoteNG, Wallix y Joplin) */}
                 {(previewData.type === 'mremoteng' || previewData.type === 'wallix' || previewData.type === 'joplin') && previewData.treeNodes && (
                     <div className="import-wizard-tree">
-                        <h5>Estructura a importar:</h5>
+                        <h5>{t('importWizard.importStructure')}</h5>
                         <div className="import-wizard-tree-container">
                             <Tree
                                 value={previewData.treeNodes}
@@ -2635,7 +2635,7 @@ const ImportWizardDialog = ({
                     <div className="import-wizard-field">
                         <label>
                             <i className="pi pi-folder" />
-                            Destino: <strong>{containerFolderName || 'Raíz'}</strong>
+                            {t('importWizard.destinationValue', { name: containerFolderName || t('importWizard.root') })}
                         </label>
                     </div>
                 </div>
@@ -2650,14 +2650,14 @@ const ImportWizardDialog = ({
             case 'nodeterm':
                 return (
                     <div className="import-wizard-stats-grid">
-                        <StatCard icon="pi pi-desktop" label="Conexiones" value={previewData.stats.connections} />
-                        <StatCard icon="pi pi-key" label="Contraseñas" value={previewData.stats.passwords} />
+                        <StatCard icon="pi pi-desktop" label={t('importWizard.connections')} value={previewData.stats.connections} />
+                        <StatCard icon="pi pi-key" label={t('importWizard.passwords')} value={previewData.stats.passwords} />
                         <StatCard
                             icon="pi pi-lock"
-                            label="Vaults extras"
+                            label={t('importWizard.extraVaults')}
                             value={previewData.stats.extraVaults || 0}
                         />
-                        <StatCard icon="pi pi-cog" label="Configuración" value={previewData.stats.config ? 'Sí' : 'No'} />
+                        <StatCard icon="pi pi-cog" label={t('importWizard.config')} value={previewData.stats.config ? t('importWizard.yes') : t('importWizard.no')} />
                     </div>
                 );
             case 'mremoteng':
@@ -2665,22 +2665,22 @@ const ImportWizardDialog = ({
                     <div className="import-wizard-stats-grid">
                         <StatCard icon="pi pi-desktop" label="SSH" value={previewData.stats.sshCount} color="var(--green-500)" />
                         <StatCard icon="pi pi-microsoft" label="RDP" value={previewData.stats.rdpCount} color="var(--blue-500)" />
-                        <StatCard icon="pi pi-folder" label="Carpetas" value={previewData.stats.folders} color="var(--orange-500)" />
-                        <StatCard icon="pi pi-link" label="Total" value={previewData.stats.connections} color="var(--primary-color)" />
+                        <StatCard icon="pi pi-folder" label={t('importWizard.folders')} value={previewData.stats.folders} color="var(--orange-500)" />
+                        <StatCard icon="pi pi-link" label={t('importWizard.total')} value={previewData.stats.connections} color="var(--primary-color)" />
                     </div>
                 );
             case 'keepass':
                 return (
                     <div className="import-wizard-stats-grid">
-                        <StatCard icon="pi pi-key" label="Contraseñas" value={previewData.stats.entries} color="var(--green-500)" />
-                        <StatCard icon="pi pi-folder" label="Grupos" value={previewData.stats.groups} color="var(--orange-500)" />
+                        <StatCard icon="pi pi-key" label={t('importWizard.passwords')} value={previewData.stats.entries} color="var(--green-500)" />
+                        <StatCard icon="pi pi-folder" label={t('importWizard.groups')} value={previewData.stats.groups} color="var(--orange-500)" />
                     </div>
                 );
             case 'browser':
                 return (
                     <div className="import-wizard-stats-grid">
-                        <StatCard icon="pi pi-key" label="Contraseñas" value={previewData.stats.entries} color="var(--green-500)" />
-                        <StatCard icon="pi pi-ban" label="Omitidas" value={previewData.stats.skipped} color="var(--orange-500)" />
+                        <StatCard icon="pi pi-key" label={t('importWizard.passwords')} value={previewData.stats.entries} color="var(--green-500)" />
+                        <StatCard icon="pi pi-ban" label={t('importWizard.skippedStat')} value={previewData.stats.skipped} color="var(--orange-500)" />
                         {(previewData.stats.skippedAbe ?? 0) > 0 && (
                             <StatCard icon="pi pi-shield" label="App-Bound" value={previewData.stats.skippedAbe} color="var(--red-500)" />
                         )}
@@ -2689,10 +2689,10 @@ const ImportWizardDialog = ({
             case 'password_csv':
                 return (
                     <div className="import-wizard-stats-grid">
-                        <StatCard icon="pi pi-key" label="Contraseñas" value={previewData.stats?.total || previewData.stats?.entries || 0} color="var(--green-500)" />
-                        <StatCard icon="pi pi-user" label="Con usuario" value={previewData.stats?.withUsername || 0} color="var(--blue-500)" />
-                        <StatCard icon="pi pi-globe" label="Con URL" value={previewData.stats?.withUrl || 0} color="var(--cyan-400)" />
-                        <StatCard icon="pi pi-lock" label="Con clave" value={previewData.stats?.withPassword || 0} color="var(--purple-400)" />
+                        <StatCard icon="pi pi-key" label={t('importWizard.passwords')} value={previewData.stats?.total || previewData.stats?.entries || 0} color="var(--green-500)" />
+                        <StatCard icon="pi pi-user" label={t('importWizard.withUser')} value={previewData.stats?.withUsername || 0} color="var(--blue-500)" />
+                        <StatCard icon="pi pi-globe" label={t('importWizard.withUrl')} value={previewData.stats?.withUrl || 0} color="var(--cyan-400)" />
+                        <StatCard icon="pi pi-lock" label={t('importWizard.withPassword')} value={previewData.stats?.withPassword || 0} color="var(--purple-400)" />
                     </div>
                 );
             case 'wallix':
@@ -2700,15 +2700,15 @@ const ImportWizardDialog = ({
                     <div className="import-wizard-stats-grid">
                         <StatCard icon="pi pi-desktop" label="SSH" value={previewData.stats.sshCount} color="var(--green-500)" />
                         <StatCard icon="pi pi-microsoft" label="RDP" value={previewData.stats.rdpCount} color="var(--blue-500)" />
-                        <StatCard icon="pi pi-folder" label="Carpetas" value={previewData.stats.folders} color="var(--orange-500)" />
-                        <StatCard icon="pi pi-link" label="Total" value={previewData.stats.connections} color="var(--primary-color)" />
+                        <StatCard icon="pi pi-folder" label={t('importWizard.folders')} value={previewData.stats.folders} color="var(--orange-500)" />
+                        <StatCard icon="pi pi-link" label={t('importWizard.total')} value={previewData.stats.connections} color="var(--primary-color)" />
                     </div>
                 );
             case 'joplin':
                 return (
                     <div className="import-wizard-stats-grid">
-                        <StatCard icon="pi pi-file" label="Notas" value={previewData.stats.notes} color="var(--green-500)" />
-                        <StatCard icon="pi pi-folder" label="Libretas" value={previewData.stats.folders} color="var(--orange-500)" />
+                        <StatCard icon="pi pi-file" label={t('importWizard.notes')} value={previewData.stats.notes} color="var(--green-500)" />
+                        <StatCard icon="pi pi-folder" label={t('importWizard.notebooks')} value={previewData.stats.folders} color="var(--orange-500)" />
                     </div>
                 );
             default:
@@ -2723,7 +2723,7 @@ const ImportWizardDialog = ({
                 <div className="import-wizard-importing" style={{ textAlign: 'center', padding: '10px 0' }}>
                     <h4 className="import-wizard-section-title" style={{ marginBottom: '15px', fontSize: '14px', fontWeight: '600' }}>
                         <i className="pi pi-spin pi-spinner" style={{ marginRight: '8px', color: 'var(--cyan-400, #00f2fe)' }} />
-                        PROCESANDO IMPORTACIÓN...
+                        {t('importWizard.processingImport')}
                     </h4>
                     
                     {/* Cyberpunk Progress Bar */}
@@ -2762,11 +2762,11 @@ const ImportWizardDialog = ({
                         boxShadow: 'inset 0 0 8px rgba(0,0,0,0.5)',
                         lineHeight: '1.5'
                     }}>
-                        <div style={{ color: '#10b981' }}>[SYSTEM] Inicializando importación...</div>
-                        <div style={{ color: '#4facfe' }}>[SOURCE] Módulo de origen detectado: {IMPORT_SOURCES[selectedSource]?.label}</div>
-                        <div style={{ color: 'var(--text-color-secondary)' }}>[STATUS] {importStatus || 'Cargando buffers...'}</div>
-                        <div style={{ color: 'var(--cyan-400)' }}>&gt; Progreso de transmisión: {importProgress}%</div>
-                        {importProgress >= 100 && <div style={{ color: '#10b981', fontWeight: 'bold' }}>[SUCCESS] Escritura de datos finalizada con éxito.</div>}
+                        <div style={{ color: '#10b981' }}>{t('importWizard.initImport')}</div>
+                        <div style={{ color: '#4facfe' }}>{t('importWizard.sourceDetected', { source: sourceLabel(selectedSource) })}</div>
+                        <div style={{ color: 'var(--text-color-secondary)' }}>[STATUS] {importStatus || t('importWizard.loadingBuffers')}</div>
+                        <div style={{ color: 'var(--cyan-400)' }}>{t('importWizard.progress', { progress: importProgress })}</div>
+                        {importProgress >= 100 && <div style={{ color: '#10b981', fontWeight: 'bold' }}>{t('importWizard.writeDone')}</div>}
                     </div>
                 </div>
             );
@@ -2786,7 +2786,7 @@ const ImportWizardDialog = ({
                         <i className={importResult.success ? 'pi pi-check-circle' : 'pi pi-times-circle'} style={{ fontSize: '2.5rem', color: importResult.success ? 'var(--green-500)' : 'var(--red-500)' }} />
                     </div>
                     <h4 style={{ margin: '0 0 10px 0', fontSize: '15px', fontWeight: '700' }}>
-                        {importResult.success ? 'IMPORTACIÓN COMPLETADA CON ÉXITO' : 'ERROR EN LA IMPORTACIÓN'}
+                        {importResult.success ? t('importWizard.importCompleted') : t('importWizard.importFailed')}
                     </h4>
 
                     {importResult.success && importResult.stats && (
@@ -2827,7 +2827,7 @@ const ImportWizardDialog = ({
             <div className="app-dialog-footer-extra">
                 {currentStep > 0 && currentStep < 3 && (
                     <Button
-                        label="Atrás"
+                        label={t('importWizard.back')}
                         icon="pi pi-arrow-left"
                         className="p-button-text"
                         onClick={handleBack}
@@ -2838,7 +2838,7 @@ const ImportWizardDialog = ({
             <div className="app-dialog-footer-actions">
                 {currentStep < 2 && (
                     <Button
-                        label="Siguiente"
+                        label={t('importWizard.next')}
                         icon="pi pi-arrow-right"
                         iconPos="right"
                         className="p-button-primary app-dialog-btn-confirm"
@@ -2848,7 +2848,7 @@ const ImportWizardDialog = ({
                 )}
                 {currentStep === 2 && (
                     <Button
-                        label={selectedSource === 'export_nodeterm' ? 'Exportar' : 'Importar'}
+                        label={selectedSource === 'export_nodeterm' ? t('importWizard.export') : t('importWizard.import')}
                         icon="pi pi-download"
                         className="p-button-primary app-dialog-btn-confirm"
                         onClick={handleImport}
@@ -2857,14 +2857,14 @@ const ImportWizardDialog = ({
                 )}
                 {currentStep === 3 && importResult && (
                     <Button
-                        label="Cerrar"
+                        label={t('importWizard.close')}
                         icon="pi pi-check"
                         className="p-button-primary app-dialog-btn-confirm"
                         onClick={handleClose}
                     />
                 )}
                 <Button
-                    label="Cancelar"
+                    label={t('importWizard.cancel')}
                     icon="pi pi-times"
                     className="p-button-text app-dialog-btn-cancel"
                     onClick={handleClose}
@@ -2903,7 +2903,7 @@ const ImportWizardDialog = ({
             <Dialog
                 visible={visible}
                 onHide={handleClose}
-                header={<AppDialogHeader icon="pi pi-download" title="Importar a NodeTerm" />}
+                header={<AppDialogHeader icon="pi pi-download" title={t('importWizard.title')} />}
                 footer={renderFooter()}
                 style={{ width: '700px', maxWidth: '95vw' }}
                 modal
@@ -2931,6 +2931,7 @@ const ImportWizardDialog = ({
 
 // Componente auxiliar: Tarjeta de fuente
 const SourceCard = ({ source, selected, onSelect }) => {
+    const { t } = useTranslation('dialogs');
     const isDisabled = !source.implemented;
 
     return (
@@ -2942,9 +2943,9 @@ const SourceCard = ({ source, selected, onSelect }) => {
                 <i className={source.icon} />
             </div>
             <div className="import-source-card-content">
-                <div className="import-source-card-label">{source.label}</div>
+                <div className="import-source-card-label">{t(`importWizard.sources.${source.id}.label`)}</div>
                 <div className="import-source-card-desc">
-                    {isDisabled ? '🔜 Próximamente' : source.description}
+                    {isDisabled ? `🔜 ${t('importWizard.comingSoon')}` : t(`importWizard.sources.${source.id}.description`)}
                 </div>
             </div>
             {selected && (

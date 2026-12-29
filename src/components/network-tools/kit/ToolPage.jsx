@@ -5,6 +5,7 @@ import NetworkToolHistoryMenu from '../common/NetworkToolHistoryMenu';
 import ToolRunStatus from './ToolRunStatus';
 import { ToolAlert } from './ToolResults';
 import { ToolSwitch } from './ToolFields';
+import { useTranslation } from '../../../i18n/hooks/useTranslation';
 import '../../../styles/components/network-tools.css';
 
 const isToolSwitch = (child) => (
@@ -74,6 +75,7 @@ const ToolPage = ({
   hideHeader = false,
   children
 }) => {
+  const { t } = useTranslation('tools');
   const categoryColor = tool?.categoryColor || 'var(--nt-color-accent)';
   const shownError = error || (run && run.status === 'error' ? run.error : null);
 
@@ -115,7 +117,7 @@ const ToolPage = ({
 
       <div className={`nt-tool__body ${flush ? 'nt-tool__body--flush' : ''}`}>
         {run ? <ToolRunStatus run={run} label={runLabel} persistent={persistentStatus} /> : null}
-        {shownError ? <ToolAlert tone="danger" title="Error:">{shownError}</ToolAlert> : null}
+        {shownError ? <ToolAlert tone="danger" title={t('kit.errorColon')}>{shownError}</ToolAlert> : null}
         {children}
       </div>
     </div>
@@ -130,13 +132,17 @@ export const ToolQueryBar = ({
   children,
   onRun,
   running = false,
-  runLabel = 'Ejecutar',
-  runningLabel = 'Ejecutando…',
+  runLabel,
+  runningLabel,
   runIcon = 'Play',
   disabled = false,
   extra,
   hideRun = false
-}) => (
+}) => {
+  const { t } = useTranslation('tools');
+  const resolvedRun = runLabel ?? t('kit.run');
+  const resolvedRunning = runningLabel ?? t('kit.running');
+  return (
   <form
     className="nt-tool__query"
     onSubmit={(e) => {
@@ -150,18 +156,21 @@ export const ToolQueryBar = ({
         {extra}
         {!hideRun ? (
           <Button type="submit" variant="primary" icon={runIcon} loading={running} disabled={disabled}>
-            {running ? runningLabel : runLabel}
+            {running ? resolvedRunning : resolvedRun}
           </Button>
         ) : null}
       </div>
     ) : null}
   </form>
-);
+  );
+};
 
 /**
  * Sección plegable de opciones avanzadas. El estado abierto/cerrado se recuerda por herramienta.
  */
-export const ToolAdvanced = ({ toolId, children, changed = 0, onReset, title = 'Opciones avanzadas' }) => {
+export const ToolAdvanced = ({ toolId, children, changed = 0, onReset, title }) => {
+  const { t } = useTranslation('tools');
+  const resolvedTitle = title ?? t('kit.advanced');
   const storageKey = `nodeterm_tool_adv_open:${toolId}`;
   const [open, setOpen] = useState(() => {
     try { return localStorage.getItem(storageKey) === '1'; } catch { return false; }
@@ -180,8 +189,8 @@ export const ToolAdvanced = ({ toolId, children, changed = 0, onReset, title = '
       <button type="button" className="nt-adv__toggle" onClick={toggle} aria-expanded={open}>
         <Icon name="ChevronRight" size={13} className={`nt-adv__chevron ${open ? 'is-open' : ''}`} />
         <Icon name="SlidersHorizontal" size={13} />
-        <span>{title}</span>
-        {changed > 0 ? <span className="nt-badge nt-badge--accent">{changed} modificada{changed > 1 ? 's' : ''}</span> : null}
+        <span>{resolvedTitle}</span>
+        {changed > 0 ? <span className="nt-badge nt-badge--accent">{changed > 1 ? t('kit.modifiedMany', { count: changed }) : t('kit.modifiedOne', { count: changed })}</span> : null}
         <span className="nt-adv__spacer" />
         {open && onReset && changed > 0 ? (
           <span
@@ -192,7 +201,7 @@ export const ToolAdvanced = ({ toolId, children, changed = 0, onReset, title = '
             onClick={(e) => { e.stopPropagation(); onReset(); }}
             onKeyDown={(e) => { if (e.key === 'Enter') { e.stopPropagation(); onReset(); } }}
           >
-            Restablecer
+            {t('kit.reset')}
           </span>
         ) : null}
       </button>

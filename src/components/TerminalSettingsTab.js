@@ -12,6 +12,7 @@ import {
 } from './ui/SettingsPage';
 import Toggle from './ui/Toggle';
 import Icon from './ui/Icon';
+import { useTranslation } from '../i18n/hooks/useTranslation';
 import '../styles/components/ui/theme-pickers.css';
 
 const STORAGE_KEYS = {
@@ -32,21 +33,12 @@ const STORAGE_KEYS = {
 };
 
 const CURSOR_STYLES = [
-  { id: 'bar', label: 'Barra' },
-  { id: 'block', label: 'Bloque' },
-  { id: 'underline', label: 'Subrayado' }
+  { id: 'bar' },
+  { id: 'block' },
+  { id: 'underline' }
 ];
 
-const SCROLLBACK_OPTIONS = [
-  { label: '1.000 líneas', value: 1000 },
-  { label: '2.000 líneas', value: 2000 },
-  { label: '5.000 líneas', value: 5000 },
-  { label: '10.000 líneas', value: 10000 },
-  { label: '20.000 líneas', value: 20000 },
-  { label: '50.000 líneas (alto consumo)', value: 50000 },
-  { label: '100.000 líneas (alto consumo)', value: 100000 },
-  { label: '200.000 líneas (alto consumo)', value: 200000 }
-];
+const SCROLLBACK_VALUES = [1000, 2000, 5000, 10000, 20000, 50000, 100000, 200000];
 
 const TERMINAL_TYPES = [
   { id: 'ssh', name: 'SSH', icon: 'Server' },
@@ -118,6 +110,7 @@ const TerminalSettingsTab = ({
   localDockerFontSize,
   setLocalDockerFontSize
 }) => {
+  const { t } = useTranslation('settings');
   const [cursorStyle, setCursorStyle] = useState(
     () => localStorage.getItem(STORAGE_KEYS.CURSOR_STYLE) || 'bar'
   );
@@ -316,15 +309,19 @@ const TerminalSettingsTab = ({
   const previewContent = PREVIEW_CONTENT[activeProfile] || PREVIEW_CONTENT.ssh;
   const currentFont = getFontForType(activeProfile);
   const currentFontSize = getFontSizeForType(activeProfile);
+  const scrollbackOptions = SCROLLBACK_VALUES.map((value) => ({
+    label: t(`terminalUi.scrollbackOptions.n${value}`),
+    value
+  }));
 
   return (
     <SettingsPage
-      title="Terminal"
-      description="Configura el cursor, el historial y la apariencia tipográfica de cada entorno de terminal."
+      title={t('terminalUi.title')}
+      description={t('terminalUi.description')}
     >
-      <SettingsSection title="Perfiles por entorno">
+      <SettingsSection title={t('terminalUi.profiles')}>
         <div className="nt-catalog-toolbar">
-          <div className="nt-segmented" role="tablist" aria-label="Tipo de terminal">
+          <div className="nt-segmented" role="tablist" aria-label={t('terminalUi.typeAria')}>
             {TERMINAL_TYPES.map((type) => (
               <button
                 key={type.id}
@@ -380,8 +377,8 @@ const TerminalSettingsTab = ({
 
         <SettingRow
           icon="Palette"
-          label={`Esquema de color (${TERMINAL_TYPES.find(t => t.id === activeProfile)?.name})`}
-          description="Paleta ANSI y colores de fondo/texto aplicados a este tipo de sesión."
+          label={t('terminalUi.colorScheme', { name: TERMINAL_TYPES.find(type => type.id === activeProfile)?.name })}
+          description={t('terminalUi.colorSchemeDesc')}
           control={
             <Dropdown
               value={activeThemeName}
@@ -414,8 +411,8 @@ const TerminalSettingsTab = ({
 
         <SettingRow
           icon="Code"
-          label="Familia tipográfica"
-          description="Fuente monoespaciada utilizada para renderizar los caracteres del terminal."
+          label={t('terminalUi.fontFamily')}
+          description={t('terminalUi.fontFamilyDesc')}
           control={
             <Dropdown
               value={currentFont}
@@ -433,8 +430,8 @@ const TerminalSettingsTab = ({
 
         <SettingRow
           icon="SlidersHorizontal"
-          label={`Tamaño de fuente: ${currentFontSize}px`}
-          description="Ajusta la escala del texto entre 8px y 32px para este entorno."
+          label={t('terminalUi.fontSize', { size: currentFontSize })}
+          description={t('terminalUi.fontSizeDesc')}
           modified={currentFontSize !== 14}
           onReset={() => {
             handleFontSizeChange(activeProfile, 14);
@@ -453,11 +450,11 @@ const TerminalSettingsTab = ({
         </SettingRow>
       </SettingsSection>
 
-      <SettingsSection title="Comportamiento global">
+      <SettingsSection title={t('terminalUi.behavior')}>
         <SettingRow
           icon="Terminal"
-          label="Forma del cursor"
-          description="Aspecto visual del cursor en todas las sesiones interactivas."
+          label={t('terminalUi.cursorShape')}
+          description={t('terminalUi.cursorShapeDesc')}
           modified={cursorStyle !== 'bar'}
           onReset={() => handleCursorStyleChange('bar')}
           control={
@@ -469,7 +466,7 @@ const TerminalSettingsTab = ({
                   className={`nt-segmented__btn ${cursorStyle === s.id ? 'is-active' : ''}`}
                   onClick={() => handleCursorStyleChange(s.id)}
                 >
-                  {s.label}
+                  {t(`terminalUi.cursor.${s.id}`)}
                 </button>
               ))}
             </div>
@@ -478,8 +475,8 @@ const TerminalSettingsTab = ({
 
         <SettingRow
           icon="Sparkles"
-          label="Parpadeo del cursor"
-          description="Anima el cursor cuando la ventana del terminal tiene el foco."
+          label={t('terminalUi.cursorBlink')}
+          description={t('terminalUi.cursorBlinkDesc')}
           modified={cursorBlink !== true}
           onReset={() => handleCursorBlinkChange(true)}
           onRowClick={() => handleCursorBlinkChange(!cursorBlink)}
@@ -488,14 +485,14 @@ const TerminalSettingsTab = ({
 
         <SettingRow
           icon="History"
-          label="Líneas de historial (scrollback)"
-          description="Cantidad máxima de líneas conservadas en memoria por pestaña (valores muy altos usan más RAM)."
+          label={t('terminalUi.scrollback')}
+          description={t('terminalUi.scrollbackDesc')}
           modified={scrollbackLines !== DEFAULT_SCROLLBACK_LINES}
           onReset={() => handleScrollbackChange(DEFAULT_SCROLLBACK_LINES)}
           control={
             <Dropdown
               value={scrollbackLines}
-              options={SCROLLBACK_OPTIONS}
+              options={scrollbackOptions}
               onChange={(e) => handleScrollbackChange(e.value)}
               onBlur={handleScrollbackBlur}
               editable
@@ -507,8 +504,8 @@ const TerminalSettingsTab = ({
 
         <SettingRow
           icon="Activity"
-          label="Eco local en SSH"
-          description="Pinta la tecla al instante y quita el eco remoto coincidente (WAN). Se desactiva solo en contraseña, TUI (vim/htop) y Antigravity pensando."
+          label={t('terminalUi.localEcho')}
+          description={t('terminalUi.localEchoDesc')}
           modified={sshLocalEcho !== false}
           onReset={() => handleSshLocalEchoChange(false)}
           onRowClick={() => handleSshLocalEchoChange(!sshLocalEcho)}
@@ -517,8 +514,8 @@ const TerminalSettingsTab = ({
 
         <SettingRow
           icon="Eye"
-          label="Resaltado automático de logs"
-          description="Colorea niveles WARN/ERROR, direcciones IP y marcas de tiempo sin alterar programas TUI como vim o htop."
+          label={t('terminalUi.logHighlight')}
+          description={t('terminalUi.logHighlightDesc')}
           modified={sshLogHighlight !== true}
           onReset={() => handleSshLogHighlightChange(true)}
           onRowClick={() => handleSshLogHighlightChange(!sshLogHighlight)}

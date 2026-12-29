@@ -5,8 +5,10 @@ import React, { useState, useEffect } from 'react';
 import { appConfirm } from './ui/AppConfirm';
 import EmptyState from './ui/EmptyState';
 import Skeleton from './ui/Skeleton';
+import { useTranslation } from '../i18n/hooks/useTranslation';
 
 const AuditTab = ({ connectionInfo, onPlayRecording }) => {
+  const { t, locale } = useTranslation('session');
   const [recordings, setRecordings] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedRecording, setSelectedRecording] = useState(null);
@@ -67,11 +69,11 @@ const AuditTab = ({ connectionInfo, onPlayRecording }) => {
 
   const handleDeleteRecording = async (recordingId) => {
     const confirmed = await appConfirm({
-      header: 'Eliminar grabación',
-      message: '¿Seguro que quieres eliminar esta grabación de sesión?',
+      header: t('audit.deleteHeader'),
+      message: t('audit.deleteMessage'),
       severity: 'danger',
-      acceptLabel: 'Eliminar',
-      rejectLabel: 'Cancelar'
+      acceptLabel: t('audit.delete'),
+      rejectLabel: t('tabs.cancel')
     });
     if (!confirmed) {
       return;
@@ -83,24 +85,24 @@ const AuditTab = ({ connectionInfo, onPlayRecording }) => {
       if (result.success) {
         loadRecordings();
         loadStats();
-        notifyToast('success', 'Grabación eliminada', 'La grabación se eliminó correctamente.');
+        notifyToast('success', t('audit.deleted'), t('audit.deletedDetail'));
       } else {
-        notifyToast('error', 'No se pudo eliminar', result.error || 'Error eliminando la grabación.');
+        notifyToast('error', t('audit.deleteFailed'), result.error || t('audit.deleteFailedDetail'));
       }
     } catch (error) {
       console.error('Error eliminando grabación:', error);
-      notifyToast('error', 'Error', 'No se pudo eliminar la grabación.');
+      notifyToast('error', t('audit.deleteFailed'), t('audit.deleteError'));
     }
   };
 
   const handleExportRecording = async (recording) => {
     try {
       const result = await window.electron.dialog.showSaveDialog({
-        title: 'Exportar grabación',
+        title: t('audit.exportTitle'),
         defaultPath: `${recording.title || 'recording'}_${new Date(recording.createdAt).toISOString().split('T')[0]}.cast`,
         filters: [
           { name: 'Asciicast', extensions: ['cast'] },
-          { name: 'Todos los archivos', extensions: ['*'] }
+          { name: t('audit.allFiles'), extensions: ['*'] }
         ]
       });
 
@@ -111,14 +113,14 @@ const AuditTab = ({ connectionInfo, onPlayRecording }) => {
         });
 
         if (exportResult.success) {
-          notifyToast('success', 'Grabación exportada', 'El archivo Asciicast se guardó correctamente.');
+          notifyToast('success', t('audit.exported'), t('audit.exportedDetail'));
         } else {
-          notifyToast('error', 'Error al exportar', exportResult.error || 'No se pudo exportar la grabación.');
+          notifyToast('error', t('audit.exportFailed'), exportResult.error || t('audit.exportFailedDetail'));
         }
       }
     } catch (error) {
       console.error('Error exportando grabación:', error);
-      notifyToast('error', 'Error', 'Error al exportar la grabación.');
+      notifyToast('error', t('audit.exportFailed'), t('audit.exportError'));
     }
   };
 
@@ -138,7 +140,7 @@ const AuditTab = ({ connectionInfo, onPlayRecording }) => {
 
   const formatDate = (timestamp) => {
     const date = new Date(timestamp);
-    return date.toLocaleString('es-ES', {
+    return date.toLocaleString(locale === 'es' ? 'es-ES' : 'en-US', {
       year: 'numeric',
       month: 'short',
       day: 'numeric',
@@ -170,7 +172,7 @@ const AuditTab = ({ connectionInfo, onPlayRecording }) => {
           <span className="pi pi-video" style={{ fontSize: '32px', color: 'var(--ui-button-primary)' }}></span>
           <div>
             <h2 style={{ margin: 0, color: 'var(--ui-dialog-text)', fontSize: '24px' }}>
-              Auditoría de Sesiones
+              {t('audit.title')}
             </h2>
             <p style={{ margin: '4px 0 0 0', color: 'var(--ui-dialog-text)', opacity: 0.7, fontSize: '14px' }}>
               {connectionInfo.username}@{connectionInfo.host}:{connectionInfo.port || 22}
@@ -192,7 +194,7 @@ const AuditTab = ({ connectionInfo, onPlayRecording }) => {
             }}
           >
             <span className="pi pi-refresh"></span>
-            Actualizar
+            {t('audit.refresh')}
           </button>
         </div>
 
@@ -211,7 +213,7 @@ const AuditTab = ({ connectionInfo, onPlayRecording }) => {
                 {recordings.length}
               </div>
               <div style={{ fontSize: '12px', color: 'var(--ui-dialog-text)', opacity: 0.7 }}>
-                Grabaciones
+                {t('audit.recordings')}
               </div>
             </div>
             <div style={{ flex: 1, textAlign: 'center' }}>
@@ -219,7 +221,7 @@ const AuditTab = ({ connectionInfo, onPlayRecording }) => {
                 {formatDuration(recordings.reduce((sum, r) => sum + (r.duration || 0), 0))}
               </div>
               <div style={{ fontSize: '12px', color: 'var(--ui-dialog-text)', opacity: 0.7 }}>
-                Duración Total
+                {t('audit.totalDuration')}
               </div>
             </div>
             <div style={{ flex: 1, textAlign: 'center' }}>
@@ -227,7 +229,7 @@ const AuditTab = ({ connectionInfo, onPlayRecording }) => {
                 {formatBytes(recordings.reduce((sum, r) => sum + (r.bytesRecorded || 0), 0))}
               </div>
               <div style={{ fontSize: '12px', color: 'var(--ui-dialog-text)', opacity: 0.7 }}>
-                Tamaño Total
+                {t('audit.totalSize')}
               </div>
             </div>
           </div>
@@ -241,9 +243,9 @@ const AuditTab = ({ connectionInfo, onPlayRecording }) => {
         <EmptyState
           surface="content"
           icon="Video"
-          title="Sin grabaciones en este servidor"
-          description="Usa el menú contextual del terminal para iniciar una grabación o activa la grabación automática en Ajustes → Auditoría."
-          actionLabel="Ajustes de auditoría"
+          title={t('audit.emptyTitle')}
+          description={t('audit.emptyDesc')}
+          actionLabel={t('audit.emptyAction')}
           actionIcon="Settings"
           onAction={() => window.dispatchEvent(new CustomEvent('open-settings-dialog', { detail: { tab: 'security', subTab: 'audit' } }))}
         />
@@ -283,7 +285,7 @@ const AuditTab = ({ connectionInfo, onPlayRecording }) => {
                       fontWeight: '500',
                       color: 'var(--ui-dialog-text)'
                     }}>
-                      {recording.title || `Sesión ${index + 1}`}
+                      {recording.title || t('audit.sessionN', { n: index + 1 })}
                     </span>
                     {recording.useBastionWallix && (
                       <span style={{
@@ -305,7 +307,7 @@ const AuditTab = ({ connectionInfo, onPlayRecording }) => {
                   
                   {recording.sessionName && (
                     <div style={{ fontSize: '11px', color: 'var(--ui-dialog-text)', opacity: 0.5, marginTop: '4px' }}>
-                      Sesión: {recording.sessionName}
+                      {t('audit.sessionLabel', { name: recording.sessionName })}
                     </div>
                   )}
                 </div>
@@ -328,10 +330,10 @@ const AuditTab = ({ connectionInfo, onPlayRecording }) => {
                       gap: '6px',
                       fontWeight: '500'
                     }}
-                    title="Reproducir"
+                    title={t('audit.play')}
                   >
                     <span className="pi pi-play"></span>
-                    Reproducir
+                    {t('audit.play')}
                   </button>
                   
                   <button
@@ -347,7 +349,7 @@ const AuditTab = ({ connectionInfo, onPlayRecording }) => {
                       color: 'var(--ui-button-secondary-text)',
                       cursor: 'pointer'
                     }}
-                    title="Exportar"
+                    title={t('audit.export')}
                   >
                     <span className="pi pi-download"></span>
                   </button>
@@ -365,7 +367,7 @@ const AuditTab = ({ connectionInfo, onPlayRecording }) => {
                       color: '#d32f2f',
                       cursor: 'pointer'
                     }}
-                    title="Eliminar"
+                    title={t('audit.delete')}
                   >
                     <span className="pi pi-trash"></span>
                   </button>

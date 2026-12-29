@@ -1,5 +1,6 @@
 import React from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { translateOr } from '../i18n/translate.js';
 import { 
   // Iconos básicos
   faMicrochip, 
@@ -616,3 +617,17 @@ export const statusBarIconThemes = {
     }
   }
 };
+
+const STATUSBAR_ICON_THEME_NAME_FALLBACK = Object.fromEntries(
+  Object.entries(statusBarIconThemes).map(([id, item]) => [id, item.name])
+);
+
+for (const [id, item] of Object.entries(statusBarIconThemes)) {
+  Object.defineProperty(item, 'name', {
+    enumerable: true,
+    configurable: true,
+    get() {
+      return translateOr(`settings.appearance.statusBarIconThemes.${id}`, STATUSBAR_ICON_THEME_NAME_FALLBACK[id]);
+    }
+  });
+}

@@ -3,6 +3,7 @@ import FilterBadge from '../../../FilterBadge';
 import StandaloneStatusBar from '../../../StandaloneStatusBar';
 import { appConfirm } from '../../../ui/AppConfirm';
 import { CyberConnectionList, usePanelBreakpoints } from './CyberConnectionList';
+import { useTranslation } from '../../../../i18n/hooks/useTranslation';
 
 const SplitSessionsList = ({
 	connections,
@@ -12,6 +13,7 @@ const SplitSessionsList = ({
 	onEdit,
 	handleToggleFavoriteWithGroup
 }) => {
+	const { t } = useTranslation('home');
 	const { ref, className: breakpointClass } = usePanelBreakpoints(220);
 
 	return (
@@ -31,7 +33,7 @@ const SplitSessionsList = ({
 				accent={splitView === 'favorites' ? '#FFD700' : '#2196F3'}
 				title=""
 				subtitle=""
-				emptyMessage={`No hay ${splitView === 'favorites' ? 'favoritos' : 'recientes'}`}
+				emptyMessage={splitView === 'favorites' ? t('split.emptyFavorites') : t('split.emptyRecents')}
 				activeIds={activeIds}
 				onConnect={onConnectToHistory}
 				onEdit={onEdit}
@@ -76,6 +78,7 @@ export const HomeTerminalSplitPanel = ({
 	fontFamily,
 	terminalTheme = {}
 }) => {
+	const { t } = useTranslation('home');
 	const splitContext = splitView === 'favorites' ? 'favorites' : 'recents';
 	const activeFilters = splitView === 'favorites' ? activeFavFilters : activeRecentFilters;
 	const activeCount = getActiveFilterCount ? getActiveFilterCount(activeFilters) : 0;
@@ -109,7 +112,7 @@ export const HomeTerminalSplitPanel = ({
 								}}
 								onMouseEnter={e => e.currentTarget.style.background = 'rgba(255,255,255,0.2)'}
 								onMouseLeave={e => e.currentTarget.style.background = 'rgba(255,255,255,0.06)'}
-								title="Arrastrar para redimensionar"
+								title={t('split.resize')}
 							/>
 							<div style={{
 								width: panelW,
@@ -147,7 +150,7 @@ export const HomeTerminalSplitPanel = ({
 											gap: 3
 										}}
 									>
-										<i className="pi pi-clock" style={{ fontSize: '0.65rem' }} /> Recientes
+										<i className="pi pi-clock" style={{ fontSize: '0.65rem' }} /> {t('split.recents')}
 									</button>
 									<button
 										onClick={() => setSplitView('favorites')}
@@ -168,11 +171,11 @@ export const HomeTerminalSplitPanel = ({
 											gap: 3
 										}}
 									>
-										<i className="pi pi-star" style={{ fontSize: '0.65rem' }} /> Favoritos
+										<i className="pi pi-star" style={{ fontSize: '0.65rem' }} /> {t('split.favorites')}
 									</button>
 									<button
 										onClick={() => setSplitOpen(false)}
-										title="Cerrar split"
+										title={t('split.close')}
 										style={{
 											padding: '3px 5px',
 											border: 'none',
@@ -220,7 +223,7 @@ export const HomeTerminalSplitPanel = ({
 												alignItems: 'center',
 												transition: 'color 0.2s'
 											}}
-											title={filterOpen ? 'Cerrar panel de filtros' : 'Filtrar por protocolo'}
+											title={filterOpen ? t('split.closeFilters') : t('split.filterProtocol')}
 											onMouseEnter={e => e.currentTarget.style.color = '#4fc3f7'}
 											onMouseLeave={e => e.currentTarget.style.color = (filterOpen || activeCount > 0) ? '#4fc3f7' : 'rgba(255,255,255,0.4)'}
 										>
@@ -230,15 +233,15 @@ export const HomeTerminalSplitPanel = ({
 										{splitView === 'recent' && (
 											<button
 												type="button"
-												aria-label="Limpiar panel de recientes"
+												aria-label={t('split.clearRecents')}
 												onClick={(e) => {
 													e.stopPropagation();
 													appConfirm({
-														header: 'Limpiar recientes',
-														message: '¿Deseas limpiar el historial de conexiones recientes?',
+														header: t('split.clearRecentsHeader'),
+														message: t('split.clearRecentsMessage'),
 														severity: 'warn',
-														acceptLabel: 'Limpiar',
-														rejectLabel: 'Cancelar',
+														acceptLabel: t('split.clear'),
+														rejectLabel: t('split.cancel'),
 														accept: () => clearRecents?.()
 													});
 												}}
@@ -252,7 +255,7 @@ export const HomeTerminalSplitPanel = ({
 													alignItems: 'center',
 													transition: 'color 0.2s'
 												}}
-												title="Limpiar panel de recientes"
+												title={t('split.clearRecents')}
 												onMouseEnter={e => e.currentTarget.style.color = '#ff5f56'}
 												onMouseLeave={e => e.currentTarget.style.color = 'rgba(255,255,255,0.4)'}
 											>

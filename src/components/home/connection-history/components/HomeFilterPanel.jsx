@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import FilterPanel from '../../../FilterPanel';
 import favoriteGroupsStore from '../../../../utils/favoriteGroupsStore';
+import { useTranslation } from '../../../../i18n/hooks/useTranslation';
 
 export const HomeFilterPanel = ({
 	isOpen = false,
@@ -18,6 +19,7 @@ export const HomeFilterPanel = ({
 	onCreateGroup,
 	onDeleteGroup
 }) => {
+	const { t } = useTranslation('home');
 	const availableFilters = useMemo(() => ({
 		protocols: favoriteGroupsStore.getProtocolFilters().map(f => ({
 			...f,
@@ -44,7 +46,7 @@ export const HomeFilterPanel = ({
 						onClick={() => onContextChange('recents')}
 					>
 						<i className="pi pi-clock" />
-						Recientes
+						{t('dialogs.recents')}
 					</button>
 					<button
 						type="button"
@@ -52,7 +54,7 @@ export const HomeFilterPanel = ({
 						onClick={() => onContextChange('favorites')}
 					>
 						<i className="pi pi-star" />
-						Favoritos
+						{t('dialogs.favorites')}
 					</button>
 				</div>
 			)}

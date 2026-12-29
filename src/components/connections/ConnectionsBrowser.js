@@ -14,6 +14,7 @@ import {
   statusSectionId
 } from './connectionsBrowse';
 import '../../styles/components/sidebar-browser-layouts.css';
+import { useTranslation } from '../../i18n/hooks/useTranslation';
 
 const ICON_SIZE = {
   hosts: 36,
@@ -93,7 +94,7 @@ const ConnectionsBrowser = ({
   explorerFont,
   explorerFontSize = 14,
   favoritesView = false,
-  rootLabel = 'Conexiones',
+  rootLabel,
   openSessionNodeKeys,
   sessionKeyFor,
   isFavoriteFn,
@@ -101,7 +102,8 @@ const ConnectionsBrowser = ({
   onActivate,
   onContextMenu
 }) => {
-  const browse = resolveBrowse(nodes, browseStack, rootLabel);
+  const { t } = useTranslation('home');
+  const browse = resolveBrowse(nodes, browseStack, rootLabel || t('browse.connections'));
   const items = searching ? collectSearchHits(nodes, searchTerm) : browse.children;
   const fontStyle = {
     fontFamily: explorerFont || undefined,
@@ -128,10 +130,10 @@ const ConnectionsBrowser = ({
   let body;
   if (items.length === 0) {
     const message = searching
-      ? 'Sin resultados.'
+      ? t('browse.noResults')
       : browse.stack.length === 0
-        ? 'No hay elementos. Usa el botón + para crear una carpeta o conexión.'
-        : 'Esta carpeta está vacía.';
+        ? t('browse.emptyRoot')
+        : t('browse.emptyFolder');
     body = <div className="conn-browser-empty">{message}</div>;
   } else if (layout === 'protocols') {
     body = (
@@ -182,9 +184,9 @@ const ConnectionsBrowser = ({
   return (
     <div className="conn-browser" style={fontStyle}>
       {searching ? (
-        <div className="conn-browser-search">Resultados de «{searchTerm.trim()}»</div>
+        <div className="conn-browser-search">{t('browse.searchResults', { query: searchTerm.trim() })}</div>
       ) : (
-        <nav className="conn-browser-crumbs" aria-label="Ruta de la carpeta">
+        <nav className="conn-browser-crumbs" aria-label={t('browse.folderPath')}>
           {browse.crumbs.map((crumb, index) => {
             const last = index === browse.crumbs.length - 1;
             return (

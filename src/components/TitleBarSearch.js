@@ -5,6 +5,7 @@ import { helpers, isFavorite, toggleFavorite } from '../utils/connectionStore';
 import { writeText as clipboardWriteText } from '../utils/clipboard';
 import { SEARCH_CATEGORIES, highlightParts } from '../search/appSearchIndex';
 import { useAppSearchIndex } from '../search/useAppSearchIndex';
+import { useTranslation } from '../i18n/hooks/useTranslation';
 
 const KIND_META = {
   ssh: { icon: 'pi pi-bolt', label: 'SSH' },
@@ -15,18 +16,22 @@ const KIND_META = {
   sftp: { icon: 'pi pi-folder-open', label: 'SFTP' },
   ftp: { icon: 'pi pi-folder-open', label: 'FTP' },
   scp: { icon: 'pi pi-folder-open', label: 'SCP' },
-  'ssh-tunnel': { icon: 'pi pi-share-alt', label: 'Túnel' },
-  password: { icon: 'pi pi-key', label: 'Contraseña' },
+  'ssh-tunnel': { icon: 'pi pi-share-alt', labelKey: 'search.tunnel', label: 'Túnel' },
+  password: { icon: 'pi pi-key', labelKey: 'search.password', label: 'Contraseña' },
   api_key: { icon: 'pi pi-key', label: 'API' },
-  crypto_wallet: { icon: 'pi pi-wallet', label: 'Wallet' },
-  secure_note: { icon: 'pi pi-file-edit', label: 'Nota segura' },
-  document: { icon: 'pi pi-file', label: 'Nota' },
-  'quick-note': { icon: 'pi pi-file-edit', label: 'Nota rápida' },
-  'library-file': { icon: 'pi pi-file', label: 'Archivo' }
+  crypto_wallet: { icon: 'pi pi-wallet', labelKey: 'search.wallet', label: 'Wallet' },
+  secure_note: { icon: 'pi pi-file-edit', labelKey: 'search.secureNote', label: 'Nota segura' },
+  document: { icon: 'pi pi-file', labelKey: 'search.note', label: 'Nota' },
+  'quick-note': { icon: 'pi pi-file-edit', labelKey: 'search.quickNote', label: 'Nota rápida' },
+  'library-file': { icon: 'pi pi-file', labelKey: 'search.file', label: 'Archivo' }
 };
 
-function kindMeta(kind) {
-  return KIND_META[kind] || { icon: 'pi pi-link', label: kind || 'Elemento' };
+function kindMeta(kind, t) {
+  const meta = KIND_META[kind] || { icon: 'pi pi-link', labelKey: 'search.item', label: kind || 'Elemento' };
+  return {
+    ...meta,
+    label: meta.labelKey ? t(meta.labelKey) : meta.label
+  };
 }
 
 function Highlight({ text, query }) {
@@ -84,6 +89,11 @@ const TitleBarSearch = ({
   openEditRdpDialog,
   sidebarCallbacksRef
 }) => {
+  const { t, locale } = useTranslation('palette');
+  const searchCategories = useMemo(() => SEARCH_CATEGORIES.map((item) => ({
+    ...item,
+    label: t(`search.${item.id === 'all' ? 'all' : item.id === 'connection' ? 'connections' : item.id === 'password' ? 'passwords' : 'notes'}`)
+  })), [locale, t]);
   const { search, getNode, ready, vaultLocked } = useAppSearchIndex({
     allNodes,
     masterKey,
@@ -112,7 +122,7 @@ const TitleBarSearch = ({
 
   const result = useMemo(
     () => search(query, category),
-    [search, query, category]
+    [search, query, category, locale]
   );
   const flat = result.flat;
   const safeIndex = flat.length
@@ -327,7 +337,7 @@ const TitleBarSearch = ({
           onMouseDown={(event) => event.preventDefault()}
         >
           <div className="app-search-chips" role="tablist">
-            {SEARCH_CATEGORIES.map((item) => (
+            {searchCategories.map((item) => (
               <button
                 key={item.id}
                 type="button"
@@ -342,22 +352,22 @@ const TitleBarSearch = ({
           </div>
           <div className="app-search-results" id="app-search-list" role="listbox">
             {!ready && (
-              <div className="app-search-empty">Preparando búsqueda…</div>
+              <div className="app-search-empty">{t('preparingSearch')}</div>
             )}
             {ready && flat.length === 0 && (
-              <div className="app-search-empty">Sin resultados</div>
+              <div className="app-search-empty">{t('search.empty')}</div>
             )}
             {ready && result.groups.map((group) => (
               <section key={group.category}>
                 <div className="app-search-group-label">
-                  <span>{group.label}</span>
-                  <span>{group.items.length < group.total ? `${group.items.length} de ${group.total}` : group.total}</span>
+                  <span>{t(`search.${group.category === 'connection' ? 'connections' : group.category === 'password' ? 'passwords' : 'notes'}`)}</span>
+                  <span>{group.items.length < group.total ? t('search.of', { shown: group.items.length, total: group.total }) : group.total}</span>
                 </div>
                 {group.items.map((hit) => {
                   optionIndex += 1;
                   const index = optionIndex;
                   const node = getNode(hit.id);
-                  const meta = kindMeta(hit.kind);
+                  const meta = kindMeta(hit.kind, t);
                   const secondary = hit.subtitle || hit.snippet;
                   const secret = node ? copyableSecret(node) : '';
                   const showCopy = !!secret && (hit.category === 'password' || hit.category === 'connection');
@@ -401,7 +411,7 @@ const TitleBarSearch = ({
                             <button
                               type="button"
                               className="app-search-action"
-                              title="Copiar secreto"
+                              title={t('search.copySecret')}
                               onClick={(event) => {
                                 event.stopPropagation();
                                 copySecret(node);
@@ -414,7 +424,7 @@ const TitleBarSearch = ({
                             <button
                               type="button"
                               className={`app-search-action${favorite ? ' is-favorite' : ''}`}
-                              title={favorite ? 'Quitar de favoritos' : 'Agregar a favoritos'}
+                              title={favorite ? t('search.removeFavorite') : t('search.addFavorite')}
                               onClick={(event) => {
                                 event.stopPropagation();
                                 toggleHitFavorite(node);
@@ -427,7 +437,7 @@ const TitleBarSearch = ({
                             <button
                               type="button"
                               className="app-search-action"
-                              title="Editar conexión"
+                              title={t('search.editConnection')}
                               onClick={(event) => {
                                 event.stopPropagation();
                                 editHit(hit);
@@ -445,9 +455,9 @@ const TitleBarSearch = ({
             ))}
           </div>
           <div className="app-search-footer">
-            <span>↑↓ navegar · Enter abrir · Esc cerrar</span>
+            <span>{t('search.footer')}</span>
             {vaultLocked && (
-              <span>Desbloquea la caja fuerte para buscar contraseñas y notas</span>
+              <span>{t('search.vaultLocked')}</span>
             )}
           </div>
         </div>,

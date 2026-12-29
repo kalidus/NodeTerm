@@ -43,17 +43,17 @@ export const TunnelDiagram = ({ tunnelType, config }) => {
       
       {/* Título */}
       <text x="350" y="30" textAnchor="middle" fill={colors.text} fontSize="14" fontWeight="bold">
-        {t('sshTunnel.diagram.localTitle') || 'Local Port Forwarding (-L)'}
+        {t('sshTunnel.diagram.localTitle')}
       </text>
       <text x="350" y="50" textAnchor="middle" fill={colors.textMuted} fontSize="11">
-        {t('sshTunnel.diagram.localDesc') || 'Conexiones locales se reenvían al servidor remoto'}
+        {t('sshTunnel.diagram.localDesc')}
       </text>
       
       {/* Tu computadora */}
       <g transform="translate(50, 100)">
         <rect width="120" height="100" fill="#2d2d3d" rx="8" stroke={colors.primary} strokeWidth="2"/>
         <text x="60" y="-10" textAnchor="middle" fill={colors.primary} fontSize="12" fontWeight="bold">
-          {t('sshTunnel.diagram.yourComputer') || 'Tu Computadora'}
+          {t('sshTunnel.diagram.yourComputer')}
         </text>
         {/* Icono de monitor */}
         <rect x="25" y="15" width="70" height="45" fill="#1a1a2e" rx="4" stroke={colors.textMuted}/>
@@ -68,7 +68,7 @@ export const TunnelDiagram = ({ tunnelType, config }) => {
         <line x1="0" y1="0" x2="80" y2="0" stroke={colors.tunnel} strokeWidth="3" strokeDasharray="5,3"/>
         <polygon points="80,0 70,-6 70,6" fill={colors.tunnel}/>
         <text x="40" y="-10" textAnchor="middle" fill={colors.tunnel} fontSize="9">
-          {t('sshTunnel.diagram.sshTunnel') || 'SSH Tunnel'}
+          {t('sshTunnel.diagram.sshTunnel')}
         </text>
       </g>
       
@@ -94,7 +94,7 @@ export const TunnelDiagram = ({ tunnelType, config }) => {
       <g transform="translate(430, 80)">
         <rect width="100" height="70" fill="#2d2d3d" rx="8" stroke={colors.server} strokeWidth="2"/>
         <text x="50" y="-10" textAnchor="middle" fill={colors.server} fontSize="11" fontWeight="bold">
-          {t('sshTunnel.diagram.sshServer') || 'SSH Server'}
+          {t('sshTunnel.diagram.sshServer')}
         </text>
         {/* Icono de servidor */}
         <rect x="15" y="10" width="70" height="15" fill="#1a1a2e" rx="2"/>
@@ -116,7 +116,7 @@ export const TunnelDiagram = ({ tunnelType, config }) => {
       <g transform="translate(590, 80)">
         <rect width="90" height="70" fill="#2d3d2d" rx="8" stroke={colors.secondary} strokeWidth="2"/>
         <text x="45" y="-10" textAnchor="middle" fill={colors.secondary} fontSize="11" fontWeight="bold">
-          {t('sshTunnel.diagram.target') || 'Destino'}
+          {t('sshTunnel.diagram.target')}
         </text>
         <rect x="10" y="15" width="70" height="35" fill="#1a2e1a" rx="4"/>
         <text x="45" y="38" textAnchor="middle" fill={colors.secondary} fontSize="9">
@@ -131,7 +131,7 @@ export const TunnelDiagram = ({ tunnelType, config }) => {
       <g transform="translate(50, 230)">
         <rect width="600" height="40" fill="#252535" rx="4"/>
         <text x="15" y="25" fill={colors.textMuted} fontSize="10">
-          💡 {t('sshTunnel.diagram.localExample') || `Ejemplo: localhost:${config.localPort || 8080} → ${config.remoteHost || 'remote'}:${config.remotePort || 80}`}
+          💡 {t('sshTunnel.diagram.localExample', { localPort: config.localPort || 8080, remoteHost: config.remoteHost || 'remote', remotePort: config.remotePort || 80 })}
         </text>
       </g>
     </svg>
@@ -144,17 +144,17 @@ export const TunnelDiagram = ({ tunnelType, config }) => {
       
       {/* Título */}
       <text x="350" y="30" textAnchor="middle" fill={colors.text} fontSize="14" fontWeight="bold">
-        {t('sshTunnel.diagram.remoteTitle') || 'Remote Port Forwarding (-R)'}
+        {t('sshTunnel.diagram.remoteTitle')}
       </text>
       <text x="350" y="50" textAnchor="middle" fill={colors.textMuted} fontSize="11">
-        {t('sshTunnel.diagram.remoteDesc') || 'Conexiones remotas se reenvían a tu computadora'}
+        {t('sshTunnel.diagram.remoteDesc')}
       </text>
       
       {/* Servidor local (tu máquina) */}
       <g transform="translate(50, 100)">
         <rect width="120" height="100" fill="#2d3d2d" rx="8" stroke={colors.secondary} strokeWidth="2"/>
         <text x="60" y="-10" textAnchor="middle" fill={colors.secondary} fontSize="11" fontWeight="bold">
-          {t('sshTunnel.diagram.localServer') || 'Servidor Local'}
+          {t('sshTunnel.diagram.localServer')}
         </text>
         <rect x="25" y="15" width="70" height="45" fill="#1a2e1a" rx="4"/>
         <text x="60" y="45" textAnchor="middle" fill={colors.secondary} fontSize="10">
@@ -170,7 +170,7 @@ export const TunnelDiagram = ({ tunnelType, config }) => {
         <line x1="80" y1="0" x2="0" y2="0" stroke={colors.tunnel} strokeWidth="3" strokeDasharray="5,3"/>
         <polygon points="0,0 10,-6 10,6" fill={colors.tunnel}/>
         <text x="40" y="-10" textAnchor="middle" fill={colors.tunnel} fontSize="9">
-          ← {t('sshTunnel.diagram.sshTunnel') || 'SSH Tunnel'}
+          ← {t('sshTunnel.diagram.sshTunnel')}
         </text>
       </g>
       
@@ -195,7 +195,7 @@ export const TunnelDiagram = ({ tunnelType, config }) => {
       <g transform="translate(430, 80)">
         <rect width="100" height="70" fill="#2d2d3d" rx="8" stroke={colors.server} strokeWidth="2"/>
         <text x="50" y="-10" textAnchor="middle" fill={colors.server} fontSize="11" fontWeight="bold">
-          {t('sshTunnel.diagram.sshServer') || 'SSH Server'}
+          {t('sshTunnel.diagram.sshServer')}
         </text>
         <rect x="15" y="10" width="70" height="15" fill="#1a1a2e" rx="2"/>
         <circle cx="25" cy="17" r="3" fill={colors.secondary}/>
@@ -216,7 +216,7 @@ export const TunnelDiagram = ({ tunnelType, config }) => {
       <g transform="translate(590, 80)">
         <rect width="90" height="70" fill="#3d2d3d" rx="8" stroke={colors.accent} strokeWidth="2"/>
         <text x="45" y="-10" textAnchor="middle" fill={colors.accent} fontSize="11" fontWeight="bold">
-          {t('sshTunnel.diagram.remoteClients') || 'Clientes Remotos'}
+          {t('sshTunnel.diagram.remoteClients')}
         </text>
         {/* Iconos de personas */}
         <text x="25" y="45" fontSize="22">👤</text>
@@ -228,7 +228,7 @@ export const TunnelDiagram = ({ tunnelType, config }) => {
       <g transform="translate(50, 230)">
         <rect width="600" height="40" fill="#252535" rx="4"/>
         <text x="15" y="25" fill={colors.textMuted} fontSize="10">
-          💡 {t('sshTunnel.diagram.remoteExample') || `Ejemplo: Clientes → SSH:${config.remotePort || 8080} → localhost:${config.localPort || 3000}`}
+          💡 {t('sshTunnel.diagram.remoteExample', { remotePort: config.remotePort || 8080, localPort: config.localPort || 3000 })}
         </text>
       </g>
     </svg>
@@ -241,17 +241,17 @@ export const TunnelDiagram = ({ tunnelType, config }) => {
       
       {/* Título */}
       <text x="350" y="30" textAnchor="middle" fill={colors.text} fontSize="14" fontWeight="bold">
-        {t('sshTunnel.diagram.dynamicTitle') || 'Dynamic Port Forwarding (-D) - SOCKS Proxy'}
+        {t('sshTunnel.diagram.dynamicTitle')}
       </text>
       <text x="350" y="50" textAnchor="middle" fill={colors.textMuted} fontSize="11">
-        {t('sshTunnel.diagram.dynamicDesc') || 'Proxy SOCKS que enruta todo el tráfico a través del túnel SSH'}
+        {t('sshTunnel.diagram.dynamicDesc')}
       </text>
       
       {/* Aplicaciones locales */}
       <g transform="translate(30, 80)">
         <rect width="130" height="130" fill="#2d2d3d" rx="8" stroke={colors.primary} strokeWidth="2"/>
         <text x="65" y="-10" textAnchor="middle" fill={colors.primary} fontSize="11" fontWeight="bold">
-          {t('sshTunnel.diagram.localApps') || 'Aplicaciones'}
+          {t('sshTunnel.diagram.localApps')}
         </text>
         {/* Iconos de apps */}
         <text x="20" y="35" fontSize="20">🌐</text>
@@ -338,7 +338,7 @@ export const TunnelDiagram = ({ tunnelType, config }) => {
       <g transform="translate(50, 230)">
         <rect width="600" height="40" fill="#252535" rx="4"/>
         <text x="15" y="25" fill={colors.textMuted} fontSize="10">
-          💡 {t('sshTunnel.diagram.dynamicExample') || `Configura tus apps para usar proxy SOCKS5 en localhost:${config.localPort || 1080}`}
+          💡 {t('sshTunnel.diagram.dynamicExample', { localPort: config.localPort || 1080 })}
         </text>
       </g>
     </svg>
@@ -410,9 +410,9 @@ export function SSHTunnelDialog({
       setPrivateKeyPath(initialData.privateKeyPath || '');
       setPassphrase(initialData.passphrase || '');
       setLocalHost(initialData.localHost || '127.0.0.1');
-      setLocalPort(initialData.localPort?.toString() || '');
+      setLocalPort(initialData.localPort?.toString());
       setRemoteHost(initialData.remoteHost || '');
-      setRemotePort(initialData.remotePort?.toString() || '');
+      setRemotePort(initialData.remotePort?.toString());
       setBindHost(initialData.bindHost || '127.0.0.1');
     } else if (visible && !initialData) {
       // Reset para nuevo túnel
@@ -496,8 +496,8 @@ export function SSHTunnelDialog({
         <AppDialogHeader
           icon="pi pi-share-alt"
           title={mode === 'edit'
-            ? (t('sshTunnel.title.edit') || 'Editar Túnel SSH')
-            : (t('sshTunnel.title.new') || 'Nuevo Túnel SSH')}
+            ? (t('sshTunnel.title.edit'))
+            : (t('sshTunnel.title.new'))}
         />
       }
       visible={visible}
@@ -510,17 +510,17 @@ export function SSHTunnelDialog({
         <AppDialogFooter
           extra={onGoBack ? (
             <Button
-              label={tCommon('buttons.back') || 'Volver'}
+              label={tCommon('buttons.back')}
               icon="pi pi-arrow-left"
               className="p-button-text"
               onClick={onGoBack}
             />
           ) : null}
-          cancelLabel={tCommon('buttons.cancel') || 'Cancelar'}
+          cancelLabel={tCommon('buttons.cancel')}
           onCancel={onHide}
           confirmLabel={mode === 'edit'
-            ? (tCommon('buttons.save') || 'Guardar')
-            : (tCommon('buttons.create') || 'Crear')}
+            ? (tCommon('buttons.save'))
+            : (tCommon('buttons.create'))}
           confirmIcon={mode === 'edit' ? 'pi pi-check' : 'pi pi-plus'}
           onConfirm={handleConfirm}
           loading={loading}
@@ -554,7 +554,7 @@ export function SSHTunnelDialog({
                 onChange={(e) => setTunnelType(e.value)}
               />
               <span style={{ fontWeight: tunnelType === 'local' ? '600' : '400' }}>
-                {t('sshTunnel.types.local') || 'Local port forwarding'}
+                {t('sshTunnel.types.local')}
               </span>
             </label>
             
@@ -580,7 +580,7 @@ export function SSHTunnelDialog({
                 onChange={(e) => setTunnelType(e.value)}
               />
               <span style={{ fontWeight: tunnelType === 'remote' ? '600' : '400' }}>
-                {t('sshTunnel.types.remote') || 'Remote port forwarding'}
+                {t('sshTunnel.types.remote')}
               </span>
             </label>
             
@@ -606,7 +606,7 @@ export function SSHTunnelDialog({
                 onChange={(e) => setTunnelType(e.value)}
               />
               <span style={{ fontWeight: tunnelType === 'dynamic' ? '600' : '400' }}>
-                {t('sshTunnel.types.dynamic') || 'Dynamic port forwarding (SOCKS proxy)'}
+                {t('sshTunnel.types.dynamic')}
               </span>
             </label>
           </div>
@@ -624,21 +624,21 @@ export function SSHTunnelDialog({
             <h4 style={{ marginBottom: '0.5rem', color: 'var(--ui-dialog-text)', display: 'flex', alignItems: 'center', gap: '0.35rem', fontSize: '0.9rem' }}>
               <i className="pi pi-home" style={{ color: 'var(--ui-button-primary)', fontSize: '0.85rem' }}></i>
               {tunnelType === 'remote' 
-                ? (t('sshTunnel.sections.localServer') || 'Servidor Local')
-                : (t('sshTunnel.sections.localConfig') || 'Configuración Local')
+                ? (t('sshTunnel.sections.localServer'))
+                : (t('sshTunnel.sections.localConfig'))
               }
             </h4>
             
             {/* Nombre del túnel */}
             <div className="p-field" style={{ marginBottom: '0.5rem' }}>
               <label htmlFor="tunnelName" style={{ display: 'block', marginBottom: '0.25rem', fontWeight: '500', fontSize: '0.8rem' }}>
-                {t('sshTunnel.fields.name') || 'Nombre'} <span style={{ color: 'var(--ui-button-danger)' }}>*</span>
+                {t('sshTunnel.fields.name')} <span style={{ color: 'var(--ui-button-danger)' }}>*</span>
               </label>
               <InputText
                 id="tunnelName"
                 value={tunnelName}
                 onChange={(e) => setTunnelName(e.target.value)}
-                placeholder={t('sshTunnel.placeholders.name') || 'Mi túnel SSH'}
+                placeholder={t('sshTunnel.placeholders.name')}
                 style={{ width: '100%' }}
               />
             </div>
@@ -647,7 +647,7 @@ export function SSHTunnelDialog({
             {tunnelType === 'remote' && (
               <div className="p-field" style={{ marginBottom: '0.5rem' }}>
                 <label htmlFor="localHost" style={{ display: 'block', marginBottom: '0.25rem', fontWeight: '500', fontSize: '0.8rem' }}>
-                  {t('sshTunnel.fields.localServer') || 'Servidor local'}
+                  {t('sshTunnel.fields.localServer')}
                 </label>
                 <InputText
                   id="localHost"
@@ -663,8 +663,8 @@ export function SSHTunnelDialog({
             <div className="p-field" style={{ marginBottom: '0.5rem' }}>
               <label htmlFor="localPort" style={{ display: 'block', marginBottom: '0.25rem', fontWeight: '500', fontSize: '0.8rem' }}>
                 {tunnelType === 'dynamic' 
-                  ? (t('sshTunnel.fields.socksPort') || 'Puerto SOCKS')
-                  : (t('sshTunnel.fields.localPort') || 'Puerto local')
+                  ? (t('sshTunnel.fields.socksPort'))
+                  : (t('sshTunnel.fields.localPort'))
                 } <span style={{ color: 'var(--ui-button-danger)' }}>*</span>
               </label>
               <InputText
@@ -682,7 +682,7 @@ export function SSHTunnelDialog({
               <>
                 <div className="p-field" style={{ marginBottom: '0.5rem' }}>
                   <label htmlFor="remoteHost" style={{ display: 'block', marginBottom: '0.25rem', fontWeight: '500', fontSize: '0.8rem' }}>
-                    {t('sshTunnel.fields.remoteHost') || 'Host remoto'} <span style={{ color: 'var(--ui-button-danger)' }}>*</span>
+                    {t('sshTunnel.fields.remoteHost')} <span style={{ color: 'var(--ui-button-danger)' }}>*</span>
                   </label>
                   <InputText
                     id="remoteHost"
@@ -694,7 +694,7 @@ export function SSHTunnelDialog({
                 </div>
                 <div className="p-field" style={{ marginBottom: '0.5rem' }}>
                   <label htmlFor="remotePort" style={{ display: 'block', marginBottom: '0.25rem', fontWeight: '500', fontSize: '0.8rem' }}>
-                    {t('sshTunnel.fields.remotePort') || 'Puerto remoto'} <span style={{ color: 'var(--ui-button-danger)' }}>*</span>
+                    {t('sshTunnel.fields.remotePort')} <span style={{ color: 'var(--ui-button-danger)' }}>*</span>
                   </label>
                   <InputText
                     id="remotePort"
@@ -712,7 +712,7 @@ export function SSHTunnelDialog({
             {tunnelType === 'remote' && (
               <div className="p-field" style={{ marginBottom: '0.5rem' }}>
                 <label htmlFor="remotePort" style={{ display: 'block', marginBottom: '0.25rem', fontWeight: '500', fontSize: '0.8rem' }}>
-                  {t('sshTunnel.fields.forwardedPort') || 'Puerto reenviado (en servidor SSH)'} <span style={{ color: 'var(--ui-button-danger)' }}>*</span>
+                  {t('sshTunnel.fields.forwardedPort')} <span style={{ color: 'var(--ui-button-danger)' }}>*</span>
                 </label>
                 <InputText
                   id="remotePort"
@@ -730,26 +730,26 @@ export function SSHTunnelDialog({
           <div className="tunnel-form-section">
             <h4 style={{ marginBottom: '0.5rem', color: 'var(--ui-dialog-text)', display: 'flex', alignItems: 'center', gap: '0.35rem', fontSize: '0.9rem' }}>
               <i className="pi pi-server" style={{ color: 'var(--ui-button-primary)', fontSize: '0.85rem' }}></i>
-              {t('sshTunnel.sections.sshServer') || 'Servidor SSH'}
+              {t('sshTunnel.sections.sshServer')}
             </h4>
             
             {/* SSH Host */}
             <div style={{ display: 'grid', gridTemplateColumns: '1fr auto', gap: '0.5rem', marginBottom: '0.5rem' }}>
               <div className="p-field">
                 <label htmlFor="sshHost" style={{ display: 'block', marginBottom: '0.25rem', fontWeight: '500', fontSize: '0.8rem' }}>
-                  {t('sshTunnel.fields.sshServer') || 'Servidor SSH'} <span style={{ color: 'var(--ui-button-danger)' }}>*</span>
+                  {t('sshTunnel.fields.sshServer')} <span style={{ color: 'var(--ui-button-danger)' }}>*</span>
                 </label>
                 <InputText
                   id="sshHost"
                   value={sshHost}
                   onChange={(e) => setSshHost(e.target.value)}
-                  placeholder="ssh.ejemplo.com"
+                  placeholder={t('sshTunnel.placeholders.sshHost')}
                   style={{ width: '100%' }}
                 />
               </div>
               <div className="p-field">
                 <label htmlFor="sshPort" style={{ display: 'block', marginBottom: '0.25rem', fontWeight: '500', fontSize: '0.8rem' }}>
-                  {t('sshTunnel.fields.sshPort') || 'Puerto'}
+                  {t('sshTunnel.fields.sshPort')}
                 </label>
                 <InputText
                   id="sshPort"
@@ -765,7 +765,7 @@ export function SSHTunnelDialog({
             {/* Usuario SSH */}
             <div className="p-field" style={{ marginBottom: '0.5rem' }}>
               <label htmlFor="sshUser" style={{ display: 'block', marginBottom: '0.25rem', fontWeight: '500', fontSize: '0.8rem' }}>
-                {t('sshTunnel.fields.sshLogin') || 'Usuario SSH'} <span style={{ color: 'var(--ui-button-danger)' }}>*</span>
+                {t('sshTunnel.fields.sshLogin')} <span style={{ color: 'var(--ui-button-danger)' }}>*</span>
               </label>
               <InputText
                 id="sshUser"
@@ -779,7 +779,7 @@ export function SSHTunnelDialog({
             {/* Selector de tipo de autenticación */}
             <div className="p-field" style={{ marginBottom: '0.5rem' }}>
               <label style={{ display: 'block', marginBottom: '0.25rem', fontWeight: '500', fontSize: '0.8rem' }}>
-                {t('sshTunnel.fields.authType') || 'Autenticación'}
+                {t('sshTunnel.fields.authType')}
               </label>
               <div style={{ display: 'flex', gap: '1rem' }}>
                 <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer' }}>
@@ -789,7 +789,7 @@ export function SSHTunnelDialog({
                     checked={authType === 'password'} 
                     onChange={(e) => setAuthType(e.value)}
                   />
-                  <span>{t('sshTunnel.auth.password') || 'Contraseña'}</span>
+                  <span>{t('sshTunnel.auth.password')}</span>
                 </label>
                 <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer' }}>
                   <RadioButton 
@@ -798,7 +798,7 @@ export function SSHTunnelDialog({
                     checked={authType === 'key'} 
                     onChange={(e) => setAuthType(e.value)}
                   />
-                  <span>{t('sshTunnel.auth.key') || 'Clave privada'}</span>
+                  <span>{t('sshTunnel.auth.key')}</span>
                 </label>
               </div>
             </div>
@@ -807,7 +807,7 @@ export function SSHTunnelDialog({
             {authType === 'password' ? (
               <div className="p-field" style={{ marginBottom: '0.5rem' }}>
                 <label htmlFor="sshPassword" style={{ display: 'block', marginBottom: '0.25rem', fontWeight: '500', fontSize: '0.8rem' }}>
-                  {t('sshTunnel.fields.password') || 'Contraseña'} <span style={{ color: 'var(--ui-button-danger)' }}>*</span>
+                  {t('sshTunnel.fields.password')} <span style={{ color: 'var(--ui-button-danger)' }}>*</span>
                 </label>
                 <div style={{ display: 'flex', gap: '0.5rem' }}>
                   <InputText
@@ -830,7 +830,7 @@ export function SSHTunnelDialog({
               <>
                 <div className="p-field" style={{ marginBottom: '0.5rem' }}>
                   <label htmlFor="privateKeyPath" style={{ display: 'block', marginBottom: '0.25rem', fontWeight: '500', fontSize: '0.8rem' }}>
-                    {t('sshTunnel.fields.privateKey') || 'Ruta clave privada'} <span style={{ color: 'var(--ui-button-danger)' }}>*</span>
+                    {t('sshTunnel.fields.privateKey')} <span style={{ color: 'var(--ui-button-danger)' }}>*</span>
                   </label>
                   <InputText
                     id="privateKeyPath"
@@ -842,7 +842,7 @@ export function SSHTunnelDialog({
                 </div>
                 <div className="p-field" style={{ marginBottom: '0.5rem' }}>
                   <label htmlFor="passphrase" style={{ display: 'block', marginBottom: '0.25rem', fontWeight: '500', fontSize: '0.8rem' }}>
-                    {t('sshTunnel.fields.passphrase') || 'Passphrase (opcional)'}
+                    {t('sshTunnel.fields.passphrase')}
                   </label>
                   <InputText
                     id="passphrase"

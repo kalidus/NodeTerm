@@ -2,6 +2,7 @@ import React, { Suspense, useCallback, useEffect, useRef, useState } from 'react
 import HomePanelWrapper from '../HomePanelWrapper';
 import { findToolMetadata, TOOL_COMPONENTS } from '../network-tools/toolRegistry';
 import { allocHomePanelZ } from '../../utils/homePanelStack';
+import { useTranslation } from '../../i18n/hooks/useTranslation';
 
 const NetworkToolsDialog = React.lazy(() => import('../NetworkToolsDialog'));
 
@@ -24,6 +25,7 @@ export default function ToolsCyberPanels({
   smartSnap = true,
   frameBackground = null
 }) {
+  const { t, locale } = useTranslation('tools');
   const [tool, setTool] = useState(null);
   const [box, setBox] = useState(PANEL_BOX);
   const [compact, setCompact] = useState(false);
@@ -44,7 +46,7 @@ export default function ToolsCyberPanels({
       icon: detail.toolIcon || meta.icon || 'pi pi-cog'
     });
     raise();
-  }, [raise]);
+  }, [raise, locale]);
 
   useEffect(() => {
     const onOpen = (event) => {
@@ -139,7 +141,7 @@ export default function ToolsCyberPanels({
         <Suspense
           fallback={(
             <div className="tools-cyber-loading">
-              Cargando herramienta...
+              {t('home.loading')}
             </div>
           )}
         >

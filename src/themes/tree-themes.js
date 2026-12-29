@@ -15,6 +15,8 @@
  * - cssClass: Clase CSS a aplicar al árbol
  */
 
+import { translateOr } from '../i18n/translate.js';
+
 export const treeThemes = {
   minimal: {
     name: 'Minimal',
@@ -390,11 +392,32 @@ export const treeThemes = {
 
 };
 
-// Array para el dropdown del selector
+const TREE_THEME_FALLBACK = Object.fromEntries(
+  Object.entries(treeThemes).map(([id, theme]) => [id, { name: theme.name, description: theme.description }])
+);
+
+for (const [id, theme] of Object.entries(treeThemes)) {
+  Object.defineProperty(theme, 'name', {
+    enumerable: true,
+    configurable: true,
+    get() {
+      return translateOr(`settings.appearance.treeThemeUi.${id}.name`, TREE_THEME_FALLBACK[id].name);
+    }
+  });
+  Object.defineProperty(theme, 'description', {
+    enumerable: true,
+    configurable: true,
+    get() {
+      return translateOr(`settings.appearance.treeThemeUi.${id}.description`, TREE_THEME_FALLBACK[id].description);
+    }
+  });
+}
+
+// Array para el dropdown del selector. Los getters leen el locale actual.
 export const treeThemeOptions = Object.entries(treeThemes).map(([key, theme]) => ({
-  label: theme.name,
   value: key,
-  description: theme.description
+  get label() { return theme.name; },
+  get description() { return theme.description; }
 }));
 
 export const TREE_THEME_STORAGE_KEY = 'nodeterm_tree_theme';

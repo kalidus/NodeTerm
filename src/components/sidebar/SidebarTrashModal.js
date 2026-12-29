@@ -1,5 +1,6 @@
 import React from 'react';
 import ReactDOM from 'react-dom';
+import { useTranslation } from '../../i18n/hooks/useTranslation';
 
 /**
  * Modal portal de la papelera de conexiones.
@@ -15,6 +16,7 @@ export default function SidebarTrashModal({
   restoreFromTrash,
   deleteFromTrashPermanently,
 }) {
+  const { t } = useTranslation('common');
   if (!visible) return null;
 
   return ReactDOM.createPortal(
@@ -35,9 +37,9 @@ export default function SidebarTrashModal({
           <div className="app-dialog-header">
             <span className="app-dialog-header-icon" aria-hidden="true"><i className="pi pi-trash" /></span>
             <div className="app-dialog-header-text">
-              <span className="app-dialog-header-title">Papelera de conexiones</span>
+              <span className="app-dialog-header-title">{t('sidebarTrash.title')}</span>
               <span className="app-dialog-header-subtitle">
-                {trashedConnections.length === 0 ? 'Vacía' : `${trashedConnections.length} elemento${trashedConnections.length !== 1 ? 's' : ''} • Se pueden restaurar`}
+                {trashedConnections.length === 0 ? t('sidebarTrash.empty') : t('sidebarTrash.count', { count: trashedConnections.length, plural: trashedConnections.length !== 1 ? 's' : '' })}
               </span>
             </div>
           </div>
@@ -45,7 +47,7 @@ export default function SidebarTrashModal({
             type="button"
             className="app-dialog-portal-close"
             onClick={onClose}
-            title="Cerrar"
+            title={t('sidebarTrash.close')}
           >
             <i className="pi pi-times" />
           </button>
@@ -61,34 +63,34 @@ export default function SidebarTrashModal({
             <i className="pi pi-exclamation-triangle" style={{ color: '#f87171', fontSize: '14px', flexShrink: 0 }} />
             <span style={{ flex: 1, fontSize: '12px', color: '#fca5a5', lineHeight: 1.4 }}>
               {trashConfirm.type === 'empty'
-                ? '¿Vaciar toda la papelera? No se puede deshacer.'
-                : `¿Eliminar permanentemente «${trashConfirm.label}»?`
+                ? t('sidebarTrash.confirmEmpty')
+                : t('sidebarTrash.confirmDelete', { name: trashConfirm.label })
               }
             </span>
             <button
               onClick={executeTrashConfirm}
               style={{ background: '#ef4444', border: 'none', color: '#fff', borderRadius: '7px', padding: '5px 12px', fontSize: '11px', cursor: 'pointer', fontWeight: 700, flexShrink: 0 }}
             >
-              Confirmar
+              {t('sidebarTrash.confirm')}
             </button>
             <button
               onClick={() => setTrashConfirm(null)}
               style={{ background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.1)', color: '#94a3b8', borderRadius: '7px', padding: '5px 10px', fontSize: '11px', cursor: 'pointer', flexShrink: 0 }}
             >
-              Cancelar
+              {t('sidebarTrash.cancel')}
             </button>
           </div>
         )}
 
         {trashedConnections.length > 0 && (
           <div style={{ padding: '10px 16px', borderBottom: '1px solid rgba(255,255,255,0.05)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'rgba(0,0,0,0.15)' }}>
-            <span style={{ fontSize: '11px', color: '#475569' }}>Haz clic en «Restaurar» para recuperar un elemento</span>
+            <span style={{ fontSize: '11px', color: '#475569' }}>{t('sidebarTrash.restoreHint')}</span>
             <button
               className="trash-empty-btn"
               onClick={emptyTrash}
               style={{ background: 'rgba(239,68,68,0.12)', border: '1px solid rgba(239,68,68,0.25)', color: '#f87171', borderRadius: '7px', padding: '5px 12px', fontSize: '11px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '5px', fontWeight: 600 }}
             >
-              <i className="pi pi-trash" style={{ fontSize: '10px' }} /> Vaciar todo
+              <i className="pi pi-trash" style={{ fontSize: '10px' }} /> {t('sidebarTrash.emptyAll')}
             </button>
           </div>
         )}
@@ -105,8 +107,8 @@ export default function SidebarTrashModal({
               }}>
                 <i className="pi pi-check" style={{ fontSize: '24px', color: '#4ade80' }} />
               </div>
-              <div style={{ fontSize: '14px', fontWeight: 600, color: '#94a3b8', marginBottom: '6px' }}>Papelera vacía</div>
-              <div style={{ fontSize: '12px', color: '#475569' }}>Los elementos eliminados aparecerán aquí</div>
+              <div style={{ fontSize: '14px', fontWeight: 600, color: '#94a3b8', marginBottom: '6px' }}>{t('sidebarTrash.emptyTitle')}</div>
+              <div style={{ fontSize: '12px', color: '#475569' }}>{t('sidebarTrash.emptyHint')}</div>
             </div>
           ) : (
             trashedConnections.map((item, idx) => (
@@ -142,19 +144,19 @@ export default function SidebarTrashModal({
                   <button
                     className="trash-restore-btn"
                     onClick={() => restoreFromTrash(item.id)}
-                    title="Restaurar al árbol"
+                    title={t('sidebarTrash.restoreToTree')}
                     style={{
                       background: 'rgba(34,197,94,0.12)', border: '1px solid rgba(34,197,94,0.25)',
                       color: '#4ade80', borderRadius: '7px', padding: '5px 10px',
                       fontSize: '11px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px', fontWeight: 600,
                     }}
                   >
-                    <i className="pi pi-undo" style={{ fontSize: '10px' }} /> Restaurar
+                    <i className="pi pi-undo" style={{ fontSize: '10px' }} /> {t('sidebarTrash.restore')}
                   </button>
                   <button
                     className="trash-delete-btn"
                     onClick={() => deleteFromTrashPermanently(item.id, item.label)}
-                    title="Eliminar permanentemente"
+                    title={t('sidebarTrash.deleteForever')}
                     style={{
                       background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.22)',
                       color: '#f87171', borderRadius: '7px', padding: '5px 8px',

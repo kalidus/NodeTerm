@@ -37,6 +37,16 @@ function memoryStorage(initial) {
   };
 }
 
+const localeStore = { app_locale: 'en' };
+global.localStorage = {
+  getItem(key) {
+    return Object.prototype.hasOwnProperty.call(localeStore, key) ? localeStore[key] : null;
+  },
+  setItem(key, value) {
+    localeStore[key] = String(value);
+  }
+};
+
 describe('home clock config', () => {
   it('usa hora, fecha, saludo, ciudad, temperatura y 3 dias por defecto', () => {
     const config = normalizeClockConfig(null);
@@ -115,12 +125,12 @@ describe('home clock config', () => {
 
 describe('codigos de clima WMO', () => {
   it('mapea despejado, lluvia y tormenta', () => {
-    assert.deepStrictEqual(weatherCodeInfo(0), { label: 'Despejado', icon: 'pi pi-sun' });
+    assert.deepStrictEqual(weatherCodeInfo(0), { label: 'Clear', icon: 'pi pi-sun' });
     assert.strictEqual(weatherCodeInfo(0, false).icon, 'pi pi-moon');
-    assert.strictEqual(weatherCodeInfo(61).label, 'Lluvia debil');
+    assert.strictEqual(weatherCodeInfo(61).label, 'Light rain');
     assert.strictEqual(weatherCodeInfo(63).icon, 'pi pi-cloud');
-    assert.deepStrictEqual(weatherCodeInfo(95), { label: 'Tormenta', icon: 'pi pi-bolt' });
-    assert.strictEqual(weatherCodeInfo(999).label, 'Sin datos');
+    assert.deepStrictEqual(weatherCodeInfo(95), { label: 'Thunderstorm', icon: 'pi pi-bolt' });
+    assert.strictEqual(weatherCodeInfo(999).label, 'No data');
   });
 });
 
@@ -168,22 +178,22 @@ describe('fecha local', () => {
 
 describe('fase lunar', () => {
   it('marca luna nueva el 6 de enero de 2000 y llena hacia el 21', () => {
-    assert.strictEqual(moonPhase(new Date(2000, 0, 6)).name, 'Luna nueva');
+    assert.strictEqual(moonPhase(new Date(2000, 0, 6)).name, 'New moon');
     assert.strictEqual(moonPhase(new Date(2000, 0, 6)).index, 0);
-    assert.strictEqual(moonPhase(new Date(2000, 0, 21)).name, 'Luna llena');
+    assert.strictEqual(moonPhase(new Date(2000, 0, 21)).name, 'Full moon');
     assert.strictEqual(moonPhase(new Date(2000, 0, 21)).index, 4);
   });
 
   it('devuelve una fase conocida', () => {
     const names = [
-      'Luna nueva',
-      'Creciente',
-      'Cuarto creciente',
-      'Gibosa creciente',
-      'Luna llena',
-      'Gibosa menguante',
-      'Cuarto menguante',
-      'Menguante'
+      'New moon',
+      'Waxing crescent',
+      'First quarter',
+      'Waxing gibbous',
+      'Full moon',
+      'Waning gibbous',
+      'Last quarter',
+      'Waning crescent'
     ];
     const phase = moonPhase(new Date(2026, 9, 1));
     assert.ok(names.includes(phase.name));

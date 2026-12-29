@@ -2,6 +2,25 @@
 
 import { generateAdvancedCSS } from './tabThemeStyles.js';
 import { loadTabLayoutCss } from './deferredAppStyles.js';
+import { translateOr } from '../i18n/translate.js';
+
+function localizeTabTheme(id, theme) {
+  if (!theme) return theme;
+  return {
+    ...theme,
+    name: translateOr(`settings.appearance.tabThemeUi.themes.${id}.name`, theme.name),
+    description: translateOr(`settings.appearance.tabThemeUi.themes.${id}.description`, theme.description)
+  };
+}
+
+function localizeTabLayout(id, layout) {
+  if (!layout) return layout;
+  return {
+    ...layout,
+    name: translateOr(`settings.appearance.tabThemeUi.layouts.${id}.name`, layout.name),
+    description: translateOr(`settings.appearance.tabThemeUi.layouts.${id}.description`, layout.description)
+  };
+}
 
 const TAB_THEME_STORAGE_KEY = 'nodeterm_tab_theme';
 const TAB_LAYOUT_STORAGE_KEY = 'nodeterm_tab_layout';
@@ -2090,9 +2109,17 @@ export function getTabThemePreview(id) {
   };
 }
 
+export const getLocalizedTabTheme = (id) => {
+  const theme = Object.hasOwn(tabThemes, id) ? tabThemes[id] : tabThemes.default;
+  return localizeTabTheme(Object.hasOwn(tabThemes, id) ? id : 'default', theme);
+};
+
 export const getTabThemeList = () =>
   Object.entries(tabThemes)
-    .map(([id, theme]) => ({ id, name: theme.name, preview: getTabThemePreview(id) }))
+    .map(([id, theme]) => {
+      const localized = localizeTabTheme(id, theme);
+      return { id, name: localized.name, description: localized.description, preview: getTabThemePreview(id) };
+    })
     .sort((a, b) => a.name.localeCompare(b.name));
 
 // La geometría y las transiciones se comparten incluso al heredar la paleta UI.
@@ -2248,12 +2275,15 @@ export const loadSavedTabTheme = () => {
 };
 
 export const getTabLayoutList = () =>
-  Object.entries(tabLayouts).map(([id, layout]) => ({
-    id,
-    name: layout.name,
-    description: layout.description,
-    preview: layout.preview
-  }));
+  Object.entries(tabLayouts).map(([id, layout]) => {
+    const localized = localizeTabLayout(id, layout);
+    return {
+      id,
+      name: localized.name,
+      description: localized.description,
+      preview: layout.preview
+    };
+  });
 
 let tabLayoutSeq = 0;
 

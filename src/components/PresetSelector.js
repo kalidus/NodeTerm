@@ -109,7 +109,7 @@ const PresetSelector = () => {
 
           {isActive ? (
             <Badge variant="accent" icon="Check">
-              {t('presets.active') || 'Activo'}
+              {t('presets.active')}
             </Badge>
           ) : (
             <Button
@@ -118,7 +118,7 @@ const PresetSelector = () => {
               loading={isApplying}
               onClick={() => handleApply(preset)}
             >
-              {t('presets.apply') || 'Aplicar'}
+              {t('presets.apply')}
             </Button>
           )}
         </div>
@@ -127,22 +127,22 @@ const PresetSelector = () => {
           <div className="nt-preset-card__footer">
             {isConfirmingUpdate ? (
               <>
-                <Button variant="primary" size="sm" icon="Check" iconOnly title="Sobrescribir" onClick={() => handleUpdateConfirm(preset.id)} />
-                <Button variant="ghost" size="sm" icon="X" iconOnly title="Cancelar" onClick={() => setConfirmUpdateId(null)} />
+                <Button variant="primary" size="sm" icon="Check" iconOnly title={t('presets.confirmUpdate')} onClick={() => handleUpdateConfirm(preset.id)} />
+                <Button variant="ghost" size="sm" icon="X" iconOnly title={t('presets.cancel')} onClick={() => setConfirmUpdateId(null)} />
               </>
             ) : (
-              <Button variant="ghost" size="sm" icon="RefreshCw" iconOnly title={t('presets.update') || 'Actualizar con el estado actual'} onClick={() => setConfirmUpdateId(preset.id)} />
+              <Button variant="ghost" size="sm" icon="RefreshCw" iconOnly title={t('presets.update')} onClick={() => setConfirmUpdateId(preset.id)} />
             )}
 
-            <Button variant="ghost" size="sm" icon="Pencil" iconOnly title={t('presets.rename') || 'Renombrar'} onClick={() => handleRenameOpen(preset)} />
+            <Button variant="ghost" size="sm" icon="Pencil" iconOnly title={t('presets.rename')} onClick={() => handleRenameOpen(preset)} />
 
             {isConfirmingDelete ? (
               <>
-                <Button variant="danger" size="sm" icon="Check" iconOnly title="Confirmar borrado" onClick={() => handleDeleteConfirm(preset.id)} />
-                <Button variant="ghost" size="sm" icon="X" iconOnly title="Cancelar" onClick={() => setConfirmDeleteId(null)} />
+                <Button variant="danger" size="sm" icon="Check" iconOnly title={t('presets.confirmDelete')} onClick={() => handleDeleteConfirm(preset.id)} />
+                <Button variant="ghost" size="sm" icon="X" iconOnly title={t('presets.cancel')} onClick={() => setConfirmDeleteId(null)} />
               </>
             ) : (
-              <Button variant="ghost" size="sm" icon="Trash2" iconOnly title={t('presets.delete') || 'Eliminar'} onClick={() => setConfirmDeleteId(preset.id)} style={{ color: 'var(--nt-color-danger)' }} />
+              <Button variant="ghost" size="sm" icon="Trash2" iconOnly title={t('presets.delete')} onClick={() => setConfirmDeleteId(preset.id)} style={{ color: 'var(--nt-color-danger)' }} />
             )}
           </div>
         )}
@@ -153,36 +153,36 @@ const PresetSelector = () => {
   return (
     <SettingsPage
       wide
-      title={t('presets.title') || 'Presets visuales'}
-      description={t('presets.description') || 'Guarda y restaura combinaciones completas de tema, tipografía e iconos con un clic.'}
+      title={t('presets.title')}
+      description={t('presets.description')}
       headerRight={
         <Button variant="primary" size="sm" icon="Plus" onClick={handleSaveOpen}>
-          {t('presets.saveCurrent') || 'Guardar actual…'}
+          {t('presets.saveCurrent')}
         </Button>
       }
     >
       {userPresets.length > 0 && (
-        <SettingsSection title={t('presets.custom') || 'Mis presets'} padded>
+        <SettingsSection title={t('presets.custom')} padded>
           <div className="nt-preset-grid">
             {userPresets.map(renderPresetCard)}
           </div>
         </SettingsSection>
       )}
 
-      <SettingsSection title={t('presets.builtin') || 'Presets incluidos'} padded>
+      <SettingsSection title={t('presets.builtin')} padded>
         <div className="nt-preset-grid">
           {builtins.map(renderPresetCard)}
         </div>
       </SettingsSection>
 
       <AppDialog
-        headerTitle={t('presets.saveDialogTitle') || 'Guardar como preset'}
+        headerTitle={t('presets.saveDialogTitle')}
         headerIcon="pi pi-save"
         visible={saveDialogVisible}
         size="sm"
         onHide={() => setSaveDialogVisible(false)}
-        cancelLabel={t('presets.cancel') || 'Cancelar'}
-        confirmLabel={t('presets.save') || 'Guardar'}
+        cancelLabel={t('presets.cancel')}
+        confirmLabel={t('presets.save')}
         confirmIcon="pi pi-check"
         confirmDisabled={!newPresetName.trim()}
         onConfirm={handleSaveConfirm}
@@ -190,12 +190,12 @@ const PresetSelector = () => {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--nt-space-3)' }}>
           <div className="nt-field">
             <label className="nt-field__label">
-              {t('presets.nameLabel') || 'Nombre del preset'}
+              {t('presets.nameLabel')}
             </label>
             <InputText
               value={newPresetName}
               onChange={e => setNewPresetName(e.target.value)}
-              placeholder={t('presets.namePlaceholder') || 'Ej: Mi entorno de trabajo'}
+              placeholder={t('presets.namePlaceholder')}
               style={{ width: '100%' }}
               autoFocus
               onKeyDown={e => { if (e.key === 'Enter') handleSaveConfirm(); }}
@@ -203,7 +203,7 @@ const PresetSelector = () => {
           </div>
           <div className="nt-field">
             <label className="nt-field__label">
-              {t('presets.iconLabel') || 'Icono (emoji)'}
+              {t('presets.iconLabel')}
             </label>
             <InputText
               value={newPresetIcon}
@@ -217,13 +217,13 @@ const PresetSelector = () => {
       </AppDialog>
 
       <AppDialog
-        headerTitle={t('presets.renameDialogTitle') || 'Renombrar preset'}
+        headerTitle={t('presets.renameDialogTitle')}
         headerIcon="pi pi-pencil"
         visible={renameDialogVisible}
         size="sm"
         onHide={() => setRenameDialogVisible(false)}
-        cancelLabel={t('presets.cancel') || 'Cancelar'}
-        confirmLabel={t('presets.rename') || 'Renombrar'}
+        cancelLabel={t('presets.cancel')}
+        confirmLabel={t('presets.rename')}
         confirmIcon="pi pi-check"
         confirmDisabled={!renameValue.trim()}
         onConfirm={handleRenameConfirm}

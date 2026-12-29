@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { useTranslation } from '../../i18n/hooks/useTranslation';
 import {
   LAUNCHER_HIDDEN_ACTION_IDS,
   MAX_LAUNCHER_ACTION_PINS,
@@ -16,6 +17,7 @@ const LauncherQuickActions = ({
   onActionRun,
   onOpenSettings
 }) => {
+  const { t, locale } = useTranslation('palette');
   const [pins, setPins] = useState(() => getLauncherActionPins());
   const [collapsed, setCollapsed] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -31,7 +33,7 @@ const LauncherQuickActions = ({
     () => pins
       .map((id) => getDockAction(id))
       .filter((action) => action && !LAUNCHER_HIDDEN_ACTION_IDS.has(action.id)),
-    [pins]
+    [pins, locale]
   );
 
   const pinnedIds = useMemo(() => new Set(pins), [pins]);
@@ -68,13 +70,13 @@ const LauncherQuickActions = ({
       >
         <span className="launcher-actions-title-left">
           <i className="pi pi-bolt" />
-          Acciones ({actions.length})
+          {t('launcher.actions', { count: actions.length })}
         </span>
         <span className="launcher-actions-title-right">
           <button
             type="button"
             className={`launcher-actions-add${pickerOpen ? ' is-open' : ''}`}
-            title="Configurar acciones"
+            title={t('launcher.configure')}
             onClick={(event) => {
               event.preventDefault();
               event.stopPropagation();
@@ -91,7 +93,7 @@ const LauncherQuickActions = ({
       {!collapsed && (
         <>
           {actions.length === 0 ? (
-            <div className="launcher-actions-empty">Pinea acciones con +</div>
+            <div className="launcher-actions-empty">{t('launcher.empty')}</div>
           ) : (
             <div className="launcher-actions-grid">
               {actions.map((action) => (
@@ -100,7 +102,7 @@ const LauncherQuickActions = ({
                   type="button"
                   className="launcher-action-card"
                   style={{ '--action-color': action.color || 'var(--terminal-tab-accent, #00f2ff)' }}
-                  title={`${action.label} - clic derecho para quitar`}
+                  title={t('unpinHint', { label: action.label })}
                   onClick={(event) => handleRun(action.id, event)}
                   onContextMenu={(event) => handleUnpin(action.id, event)}
                 >
@@ -118,8 +120,8 @@ const LauncherQuickActions = ({
             <div className="launcher-actions-picker">
               <div className="launcher-actions-picker-hint">
                 {atLimit
-                  ? `Maximo ${MAX_LAUNCHER_ACTION_PINS} acciones. Quita una para anadir otra.`
-                  : 'Clic para pinear o quitar. Clic derecho en una card para quitarla.'}
+                  ? t('launcher.limit', { count: MAX_LAUNCHER_ACTION_PINS })
+                  : t('launcher.hint')}
               </div>
               <div className="launcher-actions-picker-grid">
                 {getLauncherCatalogActions().map((action) => {

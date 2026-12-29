@@ -13,6 +13,7 @@ import { sanitizeFileName, mimeForName } from '../../shared/library-mime';
 import { readText as readClipboardText } from '../../utils/clipboard';
 import NextcloudService from '../../services/NextcloudService';
 import { describeLibraryError } from './useLibraryFile';
+import { translate } from '../../i18n/translate';
 
 /** Abre un temporal en el visor sin insertarlo en el árbol. */
 function openPreview(file) {
@@ -20,7 +21,7 @@ function openPreview(file) {
   window.dispatchEvent(new CustomEvent('open-library-file-tab', {
     detail: {
       key: `preview_${Date.now()}`,
-      label: file.label || 'Archivo',
+      label: file.label || translate('notes.defaults.file'),
       mode: 'new',
       data: {
         storage: 'linked',
@@ -124,12 +125,12 @@ export function useLibraryIngest({ documentNodes, setDocumentNodes, setExpandedK
   const ensureWritable = useCallback((folderKey) => {
     const library = api();
     if (!library) {
-      notify('error', 'Biblioteca no disponible', 'La API de archivos no está cargada.');
+      notify('error', translate('notes.toast.libraryUnavailable'), translate('notes.toast.libraryApiMissing'));
       return null;
     }
     const policy = policyFor(folderKey);
     if (policy.vaultMode === 'encrypted' && !unlocked) {
-      notify('warn', 'Carpeta cifrada', 'Desbloquea el vault para añadir archivos a esta carpeta.');
+      notify('warn', translate('notes.toast.encryptedFolder'), translate('notes.toast.unlockToAdd'));
       return null;
     }
     return { library, encrypt: policy.vaultMode === 'encrypted' };
@@ -170,10 +171,10 @@ export function useLibraryIngest({ documentNodes, setDocumentNodes, setExpandedK
 
     setBusy(null);
     if (imported) {
-      notify('success', 'Archivos añadidos', imported === 1 ? '1 archivo añadido a la biblioteca' : `${imported} archivos añadidos`);
+      notify('success', translate('notes.toast.filesAdded'), imported === 1 ? translate('notes.toast.oneFileAdded') : translate('notes.toast.filesAddedCount', { count: imported }));
     }
     if (failures.length) {
-      notify('error', 'Algunos archivos no se pudieron añadir', failures.slice(0, 3).join('\n'));
+      notify('error', translate('notes.toast.someFilesFailed'), failures.slice(0, 3).join('\n'));
     }
     return imported;
   }, [ensureWritable, insertFileNode, notify]);
@@ -200,18 +201,18 @@ export function useLibraryIngest({ documentNodes, setDocumentNodes, setExpandedK
 
     const scan = await ctx.library.scanFolder({ sourcePath: picked.path });
     if (!scan?.success) {
-      notify('error', 'No se pudo leer la carpeta', describeLibraryError(scan));
+      notify('error', translate('notes.toast.folderReadFailed'), describeLibraryError(scan));
       return 0;
     }
     if (!scan.entries.length) {
-      notify('warn', 'Carpeta vacía', 'No se encontró ningún archivo para importar.');
+      notify('warn', translate('notes.toast.emptyFolder'), translate('notes.toast.noFilesToImport'));
       return 0;
     }
     if (scan.truncated) {
-      notify('warn', 'Carpeta muy grande', 'Solo se importarán los primeros 2000 archivos.');
+      notify('warn', translate('notes.toast.folderTooLarge'), translate('notes.toast.importFirst2000'));
     }
 
-    const rootName = picked.path.replace(/[\\/]+$/, '').split(/[\\/]/).pop() || 'Carpeta';
+    const rootName = picked.path.replace(/[\\/]+$/, '').split(/[\\/]/).pop() || translate('notes.defaults.folder');
     const rootFolder = createFolderNode(rootName);
     const folders = new Map([['', rootFolder]]);
 
@@ -242,7 +243,7 @@ export function useLibraryIngest({ documentNodes, setDocumentNodes, setExpandedK
     };
 
     const total = scan.entries.length;
-    setBusy({ total, done: 0, label: `Importando 1 de ${total}…` });
+    setBusy({ total, done: 0, label: translate('notes.toast.importingProgress', { done: 1, total }) });
     let imported = 0;
     for (let i = 0; i < total; i += 1) {
       const entry = scan.entries[i];
@@ -267,7 +268,7 @@ export function useLibraryIngest({ documentNodes, setDocumentNodes, setExpandedK
       }
       const done = i + 1;
       if (done % IMPORT_BATCH === 0 || done === total) {
-        setBusy({ total, done: i, label: `Importando ${done} de ${total}…` });
+        setBusy({ total, done: i, label: translate('notes.toast.importingProgress', { done, total }) });
         publish();
         if (done !== total) {
           await new Promise((resolve) => setTimeout(resolve, 0));
@@ -278,8 +279,8 @@ export function useLibraryIngest({ documentNodes, setDocumentNodes, setExpandedK
 
     notify(
       imported ? 'success' : 'error',
-      imported ? 'Carpeta importada' : 'No se pudo importar la carpeta',
-      `${imported} de ${total} archivos añadidos`
+      imported ? translate('notes.toast.folderImported') : translate('notes.toast.folderImportFailed'),
+      translate('notes.toast.importedOfTotal', { imported, total })
     );
     return imported;
   }, [ensureWritable, notify, setDocumentNodes, setExpandedKeys]);
@@ -290,7 +291,7 @@ export function useLibraryIngest({ documentNodes, setDocumentNodes, setExpandedK
     const node = createLinkedFolderNode(name, absPath);
     setDocumentNodes((prev) => addNodeToTree(prev, parentKey, node));
     if (parentKey) setExpandedKeys((prev) => ({ ...prev, [parentKey]: true }));
-    notify('success', 'Carpeta enlazada', `"${name}" se lee en su sitio, sin copiarse.`);
+    notify('success', translate('notes.toast.folderLinked'), translate('notes.toast.folderLinkedDetail', { name }));
     return true;
   }, [setDocumentNodes, setExpandedKeys, notify]);
 
@@ -332,7 +333,7 @@ export function useLibraryIngest({ documentNodes, setDocumentNodes, setExpandedK
       added += 1;
     }
     if (added) {
-      notify('success', 'Archivos enlazados', `${added} archivo(s) se leen desde su carpeta, sin copiarse.`);
+      notify('success', translate('notes.toast.filesLinked'), translate('notes.toast.filesLinkedDetail', { count: added }));
     }
     return added;
   }, [ensureWritable, importFromPaths, insertFileNode, notify]);
@@ -342,7 +343,7 @@ export function useLibraryIngest({ documentNodes, setDocumentNodes, setExpandedK
     const node = createCloudFolderNode(label, remotePath);
     setDocumentNodes((prev) => addNodeToTree(prev, parentKey, node));
     if (parentKey) setExpandedKeys((prev) => ({ ...prev, [parentKey]: true }));
-    notify('success', 'Carpeta de Nextcloud', `"${node.label}" se lee en el servidor, sin copiar los archivos.`);
+    notify('success', translate('notes.toast.cloudFolder'), translate('notes.toast.cloudFolderDetail', { name: node.label }));
     return node;
   }, [setDocumentNodes, setExpandedKeys, notify]);
 
@@ -359,21 +360,21 @@ export function useLibraryIngest({ documentNodes, setDocumentNodes, setExpandedK
         origin: { kind: 'local', ref: node.data.absPath, fetchedAt: Date.now() }
       });
       if (!result?.success) {
-        notify('error', 'No se pudo guardar la copia', describeLibraryError(result));
+        notify('error', translate('notes.toast.copySaveFailed'), describeLibraryError(result));
         return false;
       }
       insertFileNode(null, result.file);
-      notify('success', 'Copia guardada', `"${result.file.label}" quedó dentro de NodeTerm.`);
+      notify('success', translate('notes.toast.copySaved'), translate('notes.toast.copySavedDetail', { name: result.file.label }));
       return true;
     }
 
     if (node.data?.storage === 'webdav' && node.data.remotePath) {
       const account = await loadNextcloudAccount();
       if (!account) {
-        notify('warn', 'Nextcloud', 'Configura la cuenta en Ajustes → Sincronización.');
+        notify('warn', 'Nextcloud', translate('notes.toast.nextcloudSetup'));
         return false;
       }
-      setBusy({ total: 1, done: 0, label: 'Guardando copia…' });
+      setBusy({ total: 1, done: 0, label: translate('notes.toast.savingCopy') });
       try {
         const result = await ctx.library.importWebdav({
           ...account,
@@ -383,11 +384,11 @@ export function useLibraryIngest({ documentNodes, setDocumentNodes, setExpandedK
           encrypt: ctx.encrypt
         });
         if (!result?.success) {
-          notify('error', 'No se pudo guardar la copia', describeLibraryError(result));
+          notify('error', translate('notes.toast.copySaveFailed'), describeLibraryError(result));
           return false;
         }
         insertFileNode(null, result.file);
-        notify('success', 'Copia guardada', `"${result.file.label}" quedó dentro de NodeTerm.`);
+        notify('success', translate('notes.toast.copySaved'), translate('notes.toast.copySavedDetail', { name: result.file.label }));
         return true;
       } finally {
         setBusy(null);
@@ -402,15 +403,15 @@ export function useLibraryIngest({ documentNodes, setDocumentNodes, setExpandedK
   const importFromUrl = useCallback(async (folderKey, url, { allowPrivate, saveCopy = false } = {}) => {
     if (!url) return false;
     if (!saveCopy) {
-      setBusy({ total: 1, done: 0, label: 'Abriendo…' });
+      setBusy({ total: 1, done: 0, label: translate('notes.toast.opening') });
       try {
         const result = await api()?.stageUrl({ url, allowPrivate: !!allowPrivate });
         if (!result?.success) {
-          notify('error', 'No se pudo abrir', describeLibraryError(result));
+          notify('error', translate('notes.toast.openFailed'), describeLibraryError(result));
           return false;
         }
         openPreview(result);
-        notify('info', 'Abierto sin guardar', `"${result.label}" no se ha copiado a NodeTerm.`);
+        notify('info', translate('notes.toast.openedWithoutSave'), translate('notes.toast.openedWithoutSaveDetail', { name: result.label }));
         return true;
       } finally {
         setBusy(null);
@@ -420,7 +421,7 @@ export function useLibraryIngest({ documentNodes, setDocumentNodes, setExpandedK
     const ctx = ensureWritable(folderKey);
     if (!ctx) return false;
 
-    setBusy({ total: 1, done: 0, label: 'Descargando…' });
+    setBusy({ total: 1, done: 0, label: translate('notes.toast.downloading') });
     try {
       const result = await ctx.library.downloadUrl({
         folderKey,
@@ -429,11 +430,11 @@ export function useLibraryIngest({ documentNodes, setDocumentNodes, setExpandedK
         allowPrivate: !!allowPrivate
       });
       if (!result?.success) {
-        notify('error', 'Descarga fallida', describeLibraryError(result));
+        notify('error', translate('notes.toast.downloadFailed'), describeLibraryError(result));
         return false;
       }
       insertFileNode(folderKey, result.file);
-      notify('success', 'Descargado', `"${result.file.label}" añadido a la biblioteca.`);
+      notify('success', translate('notes.toast.downloaded'), translate('notes.toast.downloadedDetail', { name: result.file.label }));
       return true;
     } finally {
       setBusy(null);
@@ -449,15 +450,15 @@ export function useLibraryIngest({ documentNodes, setDocumentNodes, setExpandedK
 
     const image = await library.readClipboardImage();
     if (image?.success) {
-      const fileName = `Captura ${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')}.png`;
+      const fileName = translate('notes.defaults.screenshot', { stamp: new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-') });
       if (!saveCopy) {
         const staged = await library.stageBuffer({ fileName, data: image.data, mime: image.mime });
         if (!staged?.success) {
-          notify('error', 'No se pudo abrir la imagen', describeLibraryError(staged));
+          notify('error', translate('notes.toast.imageOpenFailed'), describeLibraryError(staged));
           return false;
         }
         openPreview(staged);
-        notify('info', 'Abierto sin guardar', `"${staged.label}" no se ha copiado a NodeTerm.`);
+        notify('info', translate('notes.toast.openedWithoutSave'), translate('notes.toast.openedWithoutSaveDetail', { name: staged.label }));
         return true;
       }
       const ctx = ensureWritable(folderKey);
@@ -472,27 +473,27 @@ export function useLibraryIngest({ documentNodes, setDocumentNodes, setExpandedK
       });
       if (result?.success) {
         insertFileNode(folderKey, result.file);
-        notify('success', 'Imagen guardada', `"${result.file.label}" quedó dentro de NodeTerm.`);
+        notify('success', translate('notes.toast.imageSaved'), translate('notes.toast.copySavedDetail', { name: result.file.label }));
         return true;
       }
-      notify('error', 'No se pudo pegar la imagen', describeLibraryError(result));
+      notify('error', translate('notes.toast.imagePasteFailed'), describeLibraryError(result));
       return false;
     }
 
     const text = await readClipboardText();
     if (!text.trim()) {
-      notify('warn', 'Portapapeles vacío', 'No hay imagen ni texto que pegar.');
+      notify('warn', translate('notes.toast.clipboardEmpty'), translate('notes.toast.clipboardEmptyDetail'));
       return false;
     }
-    const fileName = `Nota pegada ${new Date().toISOString().slice(0, 10)}.txt`;
+    const fileName = translate('notes.defaults.pastedNote', { date: new Date().toISOString().slice(0, 10) });
     if (!saveCopy) {
       const staged = await library.stageBuffer({ fileName, data: text, mime: 'text/plain' });
       if (!staged?.success) {
-        notify('error', 'No se pudo abrir el texto', describeLibraryError(staged));
+        notify('error', translate('notes.toast.textOpenFailed'), describeLibraryError(staged));
         return false;
       }
       openPreview(staged);
-      notify('info', 'Abierto sin guardar', `"${staged.label}" no se ha copiado a NodeTerm.`);
+      notify('info', translate('notes.toast.openedWithoutSave'), translate('notes.toast.openedWithoutSaveDetail', { name: staged.label }));
       return true;
     }
     const ctx = ensureWritable(folderKey);
@@ -507,10 +508,10 @@ export function useLibraryIngest({ documentNodes, setDocumentNodes, setExpandedK
     });
     if (result?.success) {
       insertFileNode(folderKey, result.file);
-      notify('success', 'Texto guardado', `"${result.file.label}" quedó dentro de NodeTerm.`);
+      notify('success', translate('notes.toast.textSaved'), translate('notes.toast.copySavedDetail', { name: result.file.label }));
       return true;
     }
-    notify('error', 'No se pudo pegar el texto', describeLibraryError(result));
+    notify('error', translate('notes.toast.textPasteFailed'), describeLibraryError(result));
     return false;
   }, [ensureWritable, insertFileNode, notify]);
 
@@ -537,7 +538,7 @@ export function useLibraryIngest({ documentNodes, setDocumentNodes, setExpandedK
         }
         if (!saveCopy) {
           insertFileNode(folderKey, {
-            label: info?.name || file.name || 'archivo',
+            label: info?.name || file.name || translate('notes.defaults.genericFile'),
             storage: 'linked',
             absPath: info?.path || realPath,
             size: info?.size || file.size || 0,
@@ -553,7 +554,7 @@ export function useLibraryIngest({ documentNodes, setDocumentNodes, setExpandedK
 
       try {
         const data = new Uint8Array(await file.arrayBuffer());
-        const fileName = sanitizeFileName(file.name || 'archivo');
+        const fileName = sanitizeFileName(file.name || translate('notes.defaults.genericFile'));
         const mime = file.type || mimeForName(fileName);
         if (!saveCopy) {
           const staged = await library.stageBuffer({ fileName, data, mime });
@@ -561,7 +562,7 @@ export function useLibraryIngest({ documentNodes, setDocumentNodes, setExpandedK
             openPreview(staged);
             added += 1;
           } else {
-            notify('error', 'No se pudo abrir el archivo', describeLibraryError(staged));
+            notify('error', translate('notes.toast.fileOpenFailed'), describeLibraryError(staged));
           }
           continue;
         }
@@ -580,7 +581,7 @@ export function useLibraryIngest({ documentNodes, setDocumentNodes, setExpandedK
           added += 1;
         }
       } catch (err) {
-        notify('error', 'No se pudo añadir el archivo', err?.message || String(err));
+        notify('error', translate('notes.toast.fileAddFailed'), err?.message || String(err));
       }
     }
 

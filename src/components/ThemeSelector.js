@@ -32,6 +32,7 @@ import Toggle from './ui/Toggle';
 import Button from './ui/Button';
 import Badge from './ui/Badge';
 import Icon from './ui/Icon';
+import { useTranslation } from '../i18n/hooks/useTranslation';
 import '../styles/components/ui/theme-pickers.css';
 
 const ANIM_SPEED_KEY = 'nodeterm_ui_anim_speed';
@@ -68,41 +69,17 @@ const FEATURED_KEYS = FEATURED_THEME_NAMES
   .filter(Boolean);
 
 const CATEGORIES = [
-  { id: 'featured', name: 'Destacados', keys: FEATURED_KEYS },
-  { id: 'favorites', name: 'Favoritos', keys: [] },
-  { id: 'all', name: 'Todos', keys: ALL_KEYS },
-  { id: 'classic', name: 'Clásicos', keys: CLASSIC_UI_KEYS },
-  { id: 'modern', name: 'Modernos', keys: MODERN_UI_KEYS },
-  { id: 'nature', name: 'Naturaleza', keys: NATURE_UI_KEYS },
-  { id: 'futuristic', name: 'Futuristas', keys: FUTURISTIC_UI_KEYS },
-  { id: 'animated', name: 'Animados', keys: ANIMATED_UI_KEYS }
+  { id: 'featured', keys: FEATURED_KEYS },
+  { id: 'favorites', keys: [] },
+  { id: 'all', keys: ALL_KEYS },
+  { id: 'classic', keys: CLASSIC_UI_KEYS },
+  { id: 'modern', keys: MODERN_UI_KEYS },
+  { id: 'nature', keys: NATURE_UI_KEYS },
+  { id: 'futuristic', keys: FUTURISTIC_UI_KEYS },
+  { id: 'animated', keys: ANIMATED_UI_KEYS }
 ];
 
-const THEME_DESCRIPTIONS = {
-  Light: 'Superficies claras y limpias para entornos muy iluminados.',
-  Dark: 'Contraste oscuro equilibrado para sesiones prolongadas.',
-  'Solarized Light': 'Paleta cálida de bajo contraste sobre fondo marfil.',
-  'Solarized Dark': 'Tonos azul petróleo diseñados para reducir la fatiga ocular.',
-  Dracula: 'Acentos violeta y cian sobre pizarra oscura.',
-  Monokai: 'Clásico de editores de código sobre carbón cálido.',
-  'Gruvbox Dark': 'Tonos tierra retro con excelente legibilidad.',
-  Nord: 'Paleta ártica sobria en azules grisáceos.',
-  'One Dark': 'Gris neutro técnico inspirado en Atom y VS Code.',
-  'Pro Moonlight': 'Azul pizarra sereno con acentos índigo.',
-  'Pro Catppuccin': 'Tonos pastel suaves sobre fondo mocha.',
-  'Pro Cobalt': 'Azul marino profundo de inspiración profesional.',
-  'Pro Everforest': 'Tonos bosque suaves para concentración continua.',
-  default: 'Esquema cromático completo para paneles, pestañas y diálogos.'
-};
-
-const SPEED_OPTIONS = [
-  { label: 'Lenta', value: 'slow' },
-  { label: 'Normal', value: 'normal' },
-  { label: 'Rápida', value: 'fast' },
-  { label: 'Instantánea', value: 'turbo' }
-];
-
-const HeroPreview = memo(({ theme }) => {
+const HeroPreview = memo(({ theme, t }) => {
   const c = theme.colors;
   return (
     <div className="nt-theme-mockup">
@@ -131,11 +108,11 @@ const HeroPreview = memo(({ theme }) => {
             className="nt-theme-mockup__nav-row"
             style={{ background: c.sidebarSelected, color: c.sidebarSelectedText || '#fff', fontWeight: 500 }}
           >
-            Producción
+            {t('appearance.themeUi.preview.production')}
           </div>
           <div className="nt-theme-mockup__nav-row" style={{ opacity: 0.78 }}>SSH · Kepler</div>
           <div className="nt-theme-mockup__nav-row" style={{ opacity: 0.78 }}>PostgreSQL</div>
-          <div className="nt-theme-mockup__nav-row" style={{ opacity: 0.6 }}>Bóvedas</div>
+          <div className="nt-theme-mockup__nav-row" style={{ opacity: 0.6 }}>{t('appearance.themeUi.preview.vaults')}</div>
         </div>
         <div className="nt-theme-mockup__main">
           <div
@@ -174,7 +151,7 @@ const HeroPreview = memo(({ theme }) => {
           borderTop: `1px solid ${c.statusBarBorder}`
         }}
       >
-        <span>SSH · Conectado</span>
+        <span>{t('appearance.themeUi.preview.connected')}</span>
         <span>UTF-8</span>
       </div>
     </div>
@@ -213,7 +190,7 @@ const MiniThemePreview = memo(({ theme }) => {
   );
 });
 
-const ThemeCard = memo(({ theme, isActive, isFavorite, onSelect, onToggleFavorite }) => (
+const ThemeCard = memo(({ theme, isActive, isFavorite, onSelect, onToggleFavorite, t }) => (
   <div
     role="button"
     tabIndex={0}
@@ -230,8 +207,8 @@ const ThemeCard = memo(({ theme, isActive, isFavorite, onSelect, onToggleFavorit
       <button
         type="button"
         className={`nt-picker-card__fav ${isFavorite ? 'is-fav' : ''}`}
-        title={isFavorite ? 'Quitar de favoritos' : 'Añadir a favoritos'}
-        aria-label={isFavorite ? 'Quitar de favoritos' : 'Añadir a favoritos'}
+        title={isFavorite ? t('appearance.themeUi.removeFavorite') : t('appearance.themeUi.addFavorite')}
+        aria-label={isFavorite ? t('appearance.themeUi.removeFavorite') : t('appearance.themeUi.addFavorite')}
         onClick={(e) => {
           e.stopPropagation();
           onToggleFavorite(theme.name);
@@ -263,6 +240,7 @@ const ThemeSelector = ({
   uiFont: uiFontProp,
   uiFontSize: uiFontSizeProp
 }) => {
+  const { t } = useTranslation('settings');
   const [currentTheme, setCurrentTheme] = useState('Light');
   const [usePrimaryColorsForTitlebar, setUsePrimaryColorsForTitlebar] = useState(false);
   const [customTitlebarColor, setCustomTitlebarColor] = useState(null);
@@ -506,27 +484,40 @@ const ThemeSelector = ({
     [currentTheme]
   );
 
+  const speedOptions = useMemo(() => ([
+    { label: t('appearance.themeUi.speed.slow'), value: 'slow' },
+    { label: t('appearance.themeUi.speed.normal'), value: 'normal' },
+    { label: t('appearance.themeUi.speed.fast'), value: 'fast' },
+    { label: t('appearance.themeUi.speed.turbo'), value: 'turbo' }
+  ]), [t]);
+
+  const themeDescription = t(`appearance.themeUi.descriptions.${activeTheme.name}`);
+  const resolvedThemeDescription = themeDescription === `settings.appearance.themeUi.descriptions.${activeTheme.name}`
+    || themeDescription === `appearance.themeUi.descriptions.${activeTheme.name}`
+    ? t('appearance.themeUi.descriptions.default')
+    : themeDescription;
+
   return (
     <SettingsPage
       wide
-      title="Tema e interfaz"
-      description="Elige la paleta de colores de NodeTerm, la fuente de la interfaz y el nivel de efectos visuales."
+      title={t('appearance.themeUi.title')}
+      description={t('appearance.themeUi.description')}
       headerRight={
         <Badge variant="accent" icon="Check">
           {activeTheme.name}
         </Badge>
       }
     >
-      <SettingsSection title="Tema activo y preferencias de interfaz">
+      <SettingsSection title={t('appearance.themeUi.activeSection')}>
         <div className="nt-theme-hero">
-          <HeroPreview theme={activeTheme} />
+          <HeroPreview theme={activeTheme} t={t} />
           <div className="nt-theme-hero__meta">
             <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--nt-space-2)' }}>
               <h3 className="nt-theme-hero__name">{activeTheme.name}</h3>
-              {isAnimatedActive && <Badge variant="warning">Animado</Badge>}
+              {isAnimatedActive && <Badge variant="warning">{t('appearance.themeUi.animated')}</Badge>}
             </div>
             <p className="nt-theme-hero__desc">
-              {THEME_DESCRIPTIONS[activeTheme.name] || THEME_DESCRIPTIONS.default}
+              {resolvedThemeDescription}
             </p>
             <div className="nt-swatch-row" style={{ marginTop: 'var(--nt-space-1)' }}>
               {[
@@ -549,19 +540,19 @@ const ThemeSelector = ({
 
         <SettingRow
           icon="Code"
-          label="Tipografía de la interfaz"
-          description={`Actual: ${uiFont} · ${formatUiFontSize(uiFontSize)}px. Recomendamos una fuente sans (Inter o del sistema) para menús, árbol y paneles.`}
+          label={t('appearance.themeUi.typography')}
+          description={t('appearance.themeUi.typographyDesc', { font: uiFont, size: formatUiFontSize(uiFontSize) })}
           control={
             <Button variant="secondary" size="sm" icon="Pencil" onClick={openUiTypography}>
-              Cambiar tipografía…
+              {t('appearance.themeUi.changeTypography')}
             </Button>
           }
         />
 
         <SettingRow
           icon="PanelTop"
-          label="Color de la barra superior"
-          description="Usa el color automático del tema, su color de acento o elige un tono personalizado."
+          label={t('appearance.themeUi.titlebarColor')}
+          description={t('appearance.themeUi.titlebarColorDesc')}
           modified={Boolean(customTitlebarColor || usePrimaryColorsForTitlebar)}
           onReset={handleSelectSidebarMode}
           control={
@@ -572,14 +563,14 @@ const ThemeSelector = ({
                   className={`nt-segmented__btn ${!customTitlebarColor && !usePrimaryColorsForTitlebar ? 'is-active' : ''}`}
                   onClick={handleSelectSidebarMode}
                 >
-                  Tema
+                  {t('appearance.themeUi.theme')}
                 </button>
                 <button
                   type="button"
                   className={`nt-segmented__btn ${!customTitlebarColor && usePrimaryColorsForTitlebar ? 'is-active' : ''}`}
                   onClick={handleSelectAccentMode}
                 >
-                  Acento
+                  {t('appearance.themeUi.accent')}
                 </button>
               </div>
               <div className="nt-swatch-row">
@@ -601,7 +592,7 @@ const ThemeSelector = ({
                   value={customTitlebarColor || sidebarAutoColor}
                   onChange={handleCustomColorChange}
                   onBlur={() => notifySettingSaved()}
-                  title="Color personalizado"
+                  title={t('appearance.themeUi.customColor')}
                   style={{
                     width: 24,
                     height: 22,
@@ -619,23 +610,23 @@ const ThemeSelector = ({
 
         <SettingRow
           icon="Sparkles"
-          label="Efectos translúcidos (Glass / Blur)"
-          description="Aplica desenfoque de fondo en paneles compatibles. Desactivado por defecto en Linux para máxima nitidez y fluidez."
+          label={t('appearance.themeUi.glass')}
+          description={t('appearance.themeUi.glassDesc')}
           onRowClick={() => handleLiteEffectsToggle(liteEffects)}
           control={<Toggle checked={!liteEffects} onChange={handleLiteEffectsToggle} />}
         />
 
         <SettingRow
           icon="Activity"
-          label="Animaciones de interfaz y temas animados"
-          description="Habilita transiciones suaves y efectos en temas animados (opcional)."
+          label={t('appearance.themeUi.animations')}
+          description={t('appearance.themeUi.animationsDesc')}
           onRowClick={() => handleReducedMotionToggle(reducedMotion)}
           control={
             <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--nt-space-2)' }}>
               {!reducedMotion && (
                 <Dropdown
                   value={animSpeed}
-                  options={SPEED_OPTIONS}
+                  options={speedOptions}
                   onChange={(e) => handleAnimSpeedChange(e.value)}
                   style={{ width: '132px' }}
                 />
@@ -646,9 +637,9 @@ const ThemeSelector = ({
         />
       </SettingsSection>
 
-      <SettingsSection title="Catálogo de temas">
+      <SettingsSection title={t('appearance.themeUi.catalogSection')}>
         <div className="nt-catalog-toolbar">
-          <div className="nt-segmented" role="tablist" aria-label="Categorías de temas">
+          <div className="nt-segmented" role="tablist" aria-label={t('appearance.themeUi.categoriesAria')}>
             {CATEGORIES.map((cat) => {
               const count = cat.id === 'favorites'
                 ? favorites.length
@@ -664,7 +655,7 @@ const ThemeSelector = ({
                 >
                   {cat.id === 'featured' && <Icon name="Sparkles" size={13} />}
                   {cat.id === 'favorites' && <Icon name="Star" size={13} />}
-                  <span>{cat.name}</span>
+                  <span>{t(`appearance.themeUi.categories.${cat.id}`)}</span>
                   <span className="nt-segmented__count">{count}</span>
                 </button>
               );
@@ -679,21 +670,21 @@ const ThemeSelector = ({
                 className="nt-inline-search__input"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Buscar tema…"
+                placeholder={t('appearance.themeUi.searchPlaceholder')}
               />
               {searchQuery && (
                 <button
                   type="button"
                   className="nt-inline-search__clear"
                   onClick={() => setSearchQuery('')}
-                  title="Limpiar búsqueda"
+                  title={t('appearance.themeUi.clearSearch')}
                 >
                   <Icon name="X" size={13} />
                 </button>
               )}
             </div>
 
-            <div className="nt-segmented" title="Columnas por fila">
+            <div className="nt-segmented" title={t('appearance.themeUi.columnsPerRow')}>
               {[2, 3, 4, 6].map((cols) => (
                 <button
                   key={cols}
@@ -717,13 +708,13 @@ const ThemeSelector = ({
             <Icon name={selectedCategory === 'favorites' ? 'Star' : 'Search'} size={20} />
             <p className="nt-empty-inline__title">
               {selectedCategory === 'favorites' && !searchQuery
-                ? 'Aún no tienes temas favoritos'
-                : 'Ningún tema coincide con la búsqueda'}
+                ? t('appearance.themeUi.emptyFavorites')
+                : t('appearance.themeUi.emptySearch')}
             </p>
             <p className="nt-empty-inline__desc">
               {selectedCategory === 'favorites' && !searchQuery
-                ? 'Pulsa la estrella en cualquier tarjeta de tema para guardarlo aquí.'
-                : 'Prueba con otro término o cambia de categoría.'}
+                ? t('appearance.themeUi.emptyFavoritesDesc')
+                : t('appearance.themeUi.emptySearchDesc')}
             </p>
           </div>
         ) : (
@@ -736,6 +727,7 @@ const ThemeSelector = ({
                 isFavorite={favorites.includes(theme.name)}
                 onSelect={() => handleThemeChange(theme.name)}
                 onToggleFavorite={handleToggleFavorite}
+                t={t}
               />
             ))}
           </div>

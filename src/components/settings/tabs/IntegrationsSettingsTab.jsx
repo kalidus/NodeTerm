@@ -16,10 +16,6 @@ import Icon from '../../ui/Icon';
 
 export const IntegrationsSettingsTab = ({ toastRef }) => {
   const { t } = useTranslation('settings');
-  const tr = (key, fallback) => {
-    const val = t(key);
-    return !val || val === key || val.startsWith('settings.') ? fallback : val;
-  };
 
   const [mcpConfig, setMcpConfig] = useState({
     enabled: false,
@@ -58,8 +54,8 @@ export const IntegrationsSettingsTab = ({ toastRef }) => {
     } else if (toastRef?.current) {
       toastRef.current.show({
         severity: 'error',
-        summary: 'Error',
-        detail: res?.error || 'Error guardando configuración MCP',
+        summary: t('integrationsUi.error'),
+        detail: res?.error || t('integrationsUi.saveError'),
         life: 3000
       });
     }
@@ -78,7 +74,7 @@ export const IntegrationsSettingsTab = ({ toastRef }) => {
     "command": "npx",
     "args": ["-y", "@kalidus/nodeterm-mcp"],
     "env": {
-      "NODETERM_API_KEY": "${mcpConfig.apiKey || 'GENERAR_CLAVE_PRIMERO'}",
+      "NODETERM_API_KEY": "${mcpConfig.apiKey || t('integrationsUi.generateFirst')}",
       "NODETERM_PORT": "${mcpConfig.port}"
     }
   }
@@ -87,31 +83,31 @@ export const IntegrationsSettingsTab = ({ toastRef }) => {
   const copyText = (text, detail) => {
     if (!text) return;
     navigator.clipboard.writeText(text);
-    toastRef?.current?.show({ severity: 'success', summary: 'Copiado', detail, life: 2000 });
+    toastRef?.current?.show({ severity: 'success', summary: t('integrationsUi.copied'), detail, life: 2000 });
   };
 
   const requirements = [
-    tr('mcp.req1', 'NodeTerm debe permanecer abierto'),
-    tr('mcp.req2', 'La bóveda de contraseñas debe estar desbloqueada'),
-    tr('mcp.req3', 'El servidor MCP debe estar habilitado arriba'),
-    tr('mcp.req4', 'La clave API configurada en el cliente debe coincidir')
+    t('mcp.req1'),
+    t('mcp.req2'),
+    t('mcp.req3'),
+    t('mcp.req4')
   ];
 
   return (
     <SettingsPage
-      title={tr('mcp.title', 'Integración MCP')}
-      description={tr('mcp.description', 'Permite que herramientas de IA externas interactúen con NodeTerm de forma controlada.')}
+      title={t('mcp.title')}
+      description={t('mcp.description')}
       headerRight={
         <Badge variant={mcpStatus.running ? 'success' : 'neutral'} dot>
-          {mcpStatus.running ? tr('mcp.running', 'Activo') : tr('mcp.stopped', 'Inactivo')}
+          {mcpStatus.running ? t('mcp.running') : t('mcp.stopped')}
         </Badge>
       }
     >
-      <SettingsSection title="Servidor MCP local">
+      <SettingsSection title={t('integrationsUi.localServer')}>
         <SettingRow
           icon="Server"
-          label={tr('mcp.enabled', 'Habilitar servidor MCP')}
-          description="Expone un endpoint local autenticado para agentes compatibles con Model Context Protocol."
+          label={t('mcp.enabled')}
+          description={t('integrationsUi.enabledDesc')}
           onRowClick={() => {
             const next = !mcpConfig.enabled;
             saveMcpConfig({ ...mcpConfig, enabled: next }).then(() => {
@@ -132,19 +128,19 @@ export const IntegrationsSettingsTab = ({ toastRef }) => {
 
         <SettingRow
           icon="ShieldAlert"
-          label={tr('mcp.allowRemoteExec', 'Permitir ejecución remota (SSH / terminal)')}
-          description="Desactivado por defecto. Permite a los clientes MCP ejecutar comandos en sesiones abiertas."
+          label={t('integrationsUi.allowRemoteExec')}
+          description={t('integrationsUi.allowRemoteExecDesc')}
           control={
             <Toggle
               checked={Boolean(mcpConfig.allowRemoteExec)}
               onChange={(enable) => {
                 if (enable) {
                   appConfirm({
-                    message: 'Los agentes MCP podrán ejecutar comandos SSH y en terminales abiertas. ¿Continuar?',
-                    header: 'Confirmar riesgo',
+                    message: t('integrationsUi.confirmRisk'),
+                    header: t('integrationsUi.confirmRiskHeader'),
                     severity: 'warn',
-                    acceptLabel: 'Activar',
-                    rejectLabel: 'Cancelar'
+                    acceptLabel: t('integrationsUi.enable'),
+                    rejectLabel: t('integrationsUi.cancel')
                   }).then((ok) => {
                     if (ok) saveMcpConfig({ ...mcpConfig, allowRemoteExec: true });
                   });
@@ -158,8 +154,8 @@ export const IntegrationsSettingsTab = ({ toastRef }) => {
 
         <SettingRow
           icon="Network"
-          label={tr('mcp.port', 'Puerto local')}
-          description="Puerto TCP de loopback donde escucha el servidor MCP."
+          label={t('mcp.port')}
+          description={t('integrationsUi.portDesc')}
           modified={mcpConfig.port !== 19800}
           onReset={() => saveMcpConfig({ ...mcpConfig, port: 19800 })}
           control={
@@ -178,15 +174,15 @@ export const IntegrationsSettingsTab = ({ toastRef }) => {
         <SettingRow
           icon="KeyRound"
           align="start"
-          label={tr('mcp.apiKey', 'Clave API')}
-          description="Credencial secreta requerida por cualquier cliente MCP para autenticarse."
+          label={t('mcp.apiKey')}
+          description={t('integrationsUi.apiKeyDesc')}
         >
           <div style={{ display: 'flex', gap: 'var(--nt-space-2)', alignItems: 'center', flexWrap: 'wrap' }}>
             <InputText
               value={mcpConfig.apiKey}
               readOnly
               type="password"
-              placeholder="Sin clave generada"
+              placeholder={t('integrationsUi.noKey')}
               style={{ flex: 1, minWidth: '200px', fontFamily: 'var(--nt-font-mono)' }}
             />
             <Button
@@ -194,9 +190,9 @@ export const IntegrationsSettingsTab = ({ toastRef }) => {
               size="sm"
               icon="Copy"
               disabled={!mcpConfig.apiKey}
-              onClick={() => copyText(mcpConfig.apiKey, 'API Key copiada al portapapeles')}
+              onClick={() => copyText(mcpConfig.apiKey, t('integrationsUi.apiKeyCopied'))}
             >
-              Copiar
+              {t('integrationsUi.copy')}
             </Button>
             <Button
               variant="secondary"
@@ -205,11 +201,11 @@ export const IntegrationsSettingsTab = ({ toastRef }) => {
               onClick={() => {
                 if (mcpConfig.apiKey) {
                   appConfirm({
-                    message: '¿Generar una nueva clave? Tendrás que actualizarla en tus clientes MCP.',
-                    header: 'Regenerar clave API',
+                    message: t('integrationsUi.regenConfirm'),
+                    header: t('integrationsUi.regenHeader'),
                     severity: 'warn',
-                    acceptLabel: 'Regenerar',
-                    rejectLabel: 'Cancelar'
+                    acceptLabel: t('integrationsUi.regenerate'),
+                    rejectLabel: t('integrationsUi.cancel')
                   }).then((ok) => {
                     if (ok) generateMcpApiKey();
                   });
@@ -218,24 +214,24 @@ export const IntegrationsSettingsTab = ({ toastRef }) => {
                 }
               }}
             >
-              {tr('mcp.generateKey', 'Generar')}
+              {t('mcp.generateKey')}
             </Button>
           </div>
         </SettingRow>
       </SettingsSection>
 
       <SettingsSection
-        title={tr('mcp.configSnippets', 'Configuración del cliente MCP')}
-        description="Pega este bloque en la configuración MCP de tu editor o agente (Cursor, Claude Desktop, Antigravity)."
+        title={t('mcp.configSnippets')}
+        description={t('integrationsUi.snippetDesc')}
         disabled={!mcpConfig.enabled}
         action={
           <Button
             variant="ghost"
             size="sm"
             icon="Copy"
-            onClick={() => copyText(snippet, 'Configuración copiada al portapapeles')}
+            onClick={() => copyText(snippet, t('integrationsUi.snippetCopied'))}
           >
-            Copiar JSON
+            {t('integrationsUi.copyJson')}
           </Button>
         }
         padded
@@ -244,7 +240,7 @@ export const IntegrationsSettingsTab = ({ toastRef }) => {
       </SettingsSection>
 
       <div className="nt-settings-grid-2">
-        <SettingsSection title={tr('mcp.requirements', 'Requisitos')} padded>
+        <SettingsSection title={t('mcp.requirements')} padded>
           <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 'var(--nt-space-2)' }}>
             {requirements.map((req) => (
               <li key={req} style={{ display: 'flex', alignItems: 'center', gap: 'var(--nt-space-2)', fontSize: 'var(--nt-text-sm)', color: 'var(--nt-color-text-muted)' }}>
@@ -255,10 +251,10 @@ export const IntegrationsSettingsTab = ({ toastRef }) => {
           </ul>
         </SettingsSection>
 
-        <SettingsSection title="Actividad en vivo">
+        <SettingsSection title={t('integrationsUi.liveActivity')}>
           <div className="nt-kv-grid">
             <div className="nt-kv-item">
-              <span className="nt-kv-item__label">Tiempo activo</span>
+              <span className="nt-kv-item__label">{t('integrationsUi.uptime')}</span>
               <span className="nt-kv-item__value">
                 {mcpStatus.uptime > 0
                   ? `${Math.floor(mcpStatus.uptime / 60)}m ${mcpStatus.uptime % 60}s`
@@ -266,11 +262,11 @@ export const IntegrationsSettingsTab = ({ toastRef }) => {
               </span>
             </div>
             <div className="nt-kv-item">
-              <span className="nt-kv-item__label">Peticiones</span>
+              <span className="nt-kv-item__label">{t('integrationsUi.requests')}</span>
               <span className="nt-kv-item__value">{mcpStatus.requestCount || 0}</span>
             </div>
             <div className="nt-kv-item">
-              <span className="nt-kv-item__label">Sesiones SSH</span>
+              <span className="nt-kv-item__label">{t('integrationsUi.sshSessions')}</span>
               <span className="nt-kv-item__value">{mcpStatus.activeConnections || 0}</span>
             </div>
           </div>

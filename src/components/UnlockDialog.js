@@ -21,7 +21,7 @@ const UnlockDialog = ({
   embedded = false,
   hint = ''
 }) => {
-  const { t } = useTranslation();
+  const { t } = useTranslation('dialogs');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -83,7 +83,7 @@ const UnlockDialog = ({
       const isValid = await secureStorage.verifyMasterPassword(password);
 
       if (!isValid) {
-        setError(t('dialogs.unlock.errors.incorrect', 'Contraseña incorrecta'));
+        setError(t('unlock.errors.incorrect'));
         setLoading(false);
         return;
       }
@@ -99,10 +99,7 @@ const UnlockDialog = ({
         console.error('[UnlockDialog] Error persistiendo clave:', persistErr);
         setError(
           persistErr?.message ||
-          t(
-            'dialogs.unlock.errors.persistFailed',
-            'No se pudo guardar la clave en el dispositivo'
-          )
+          t('unlock.errors.persistFailed')
         );
         setLoading(false);
         return;
@@ -111,7 +108,7 @@ const UnlockDialog = ({
       onSuccess(password);
     } catch (err) {
       console.error('[UnlockDialog] Error:', err);
-      setError(t('dialogs.unlock.errors.unlockFailed', 'Error al desbloquear la aplicación'));
+      setError(t('unlock.errors.unlockFailed'));
     } finally {
       setLoading(false);
     }
@@ -121,14 +118,11 @@ const UnlockDialog = ({
     if (previewMode || wiping || loading) return;
 
     const ok = await appConfirm({
-      message: t(
-        'dialogs.unlock.startFreshConfirm',
-        'Se borrarán permanentemente la clave maestra y todos los datos cifrados locales (conexiones, contraseñas, notas y sesiones). No se pueden recuperar. ¿Continuar?'
-      ),
-      header: t('dialogs.unlock.startFresh', 'Empezar de cero'),
+      message: t('unlock.startFreshConfirm'),
+      header: t('unlock.startFresh'),
       severity: 'danger',
-      acceptLabel: t('common.buttons.accept', 'Aceptar'),
-      rejectLabel: t('common.buttons.cancel', 'Cancelar')
+      acceptLabel: t('common.accept'),
+      rejectLabel: t('common.cancel')
     });
     if (!ok) return;
 
@@ -141,7 +135,7 @@ const UnlockDialog = ({
       console.error('[UnlockDialog] Wipe fallido:', err);
       setError(
         err?.message ||
-        t('dialogs.unlock.errors.wipeFailed', 'No se pudieron borrar los datos del vault')
+        t('unlock.errors.wipeFailed')
       );
     } finally {
       setWiping(false);
@@ -174,9 +168,9 @@ const UnlockDialog = ({
             </div>
           </div>
 
-          <h2 id="mk-unlock-title" className="mk-setup-title">Desbloquear vault</h2>
+          <h2 id="mk-unlock-title" className="mk-setup-title">{t('unlock.vaultTitle')}</h2>
           <p className="mk-setup-subtitle">
-            {hint || 'Introduce tu clave maestra. Terminal y pestañas siguen disponibles.'}
+            {hint || t('unlock.vaultHint')}
           </p>
 
           <div className="mk-setup-form">
@@ -187,10 +181,10 @@ const UnlockDialog = ({
                 type={revealed ? 'text' : 'password'}
                 value={password}
                 onChange={(e) => { setPassword(e.target.value); setError(''); }}
-                placeholder="Clave maestra"
+                placeholder={t('unlock.masterKey')}
                 autoComplete="current-password"
                 disabled={busy || !preferenceReady}
-                aria-label="Clave maestra"
+                aria-label={t('unlock.masterKey')}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') {
                     e.preventDefault();
@@ -201,7 +195,7 @@ const UnlockDialog = ({
               <button
                 type="button"
                 className="mk-setup-field-toggle"
-                aria-label={revealed ? 'Ocultar clave' : 'Mostrar clave'}
+                aria-label={revealed ? t('unlock.hideKey') : t('unlock.showKey')}
                 aria-pressed={revealed}
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => setRevealed((v) => !v)}
@@ -226,7 +220,7 @@ const UnlockDialog = ({
                 disabled={busy || !preferenceReady}
               />
               <span className="mk-setup-check-box" aria-hidden="true" />
-              <span>Recordar en este equipo (protegida por el sistema operativo)</span>
+              <span>{t('unlock.rememberDevice')}</span>
             </label>
 
             <button
@@ -238,11 +232,11 @@ const UnlockDialog = ({
               {loading ? (
                 <>
                   <i className="pi pi-spin pi-spinner" aria-hidden="true" />
-                  <span>Desbloqueando…</span>
+                  <span>{t('unlock.unlocking')}</span>
                 </>
               ) : (
                 <>
-                  <span>Desbloquear</span>
+                  <span>{t('unlock.confirm')}</span>
                   <i className="pi pi-arrow-right" aria-hidden="true" />
                 </>
               )}
@@ -254,7 +248,7 @@ const UnlockDialog = ({
               <i className="pi pi-desktop" aria-hidden="true" />
               <div>
                 <strong>Local</strong>
-                <span>Solo en tu dispositivo</span>
+                <span>{t('unlock.localOnly')}</span>
               </div>
             </div>
             <div className="mk-setup-trust-sep" aria-hidden="true" />
@@ -262,7 +256,7 @@ const UnlockDialog = ({
               <i className="pi pi-eye-slash" aria-hidden="true" />
               <div>
                 <strong>Zero-knowledge</strong>
-                <span>Nunca enviamos tu clave</span>
+                <span>{t('unlock.neverSendKey')}</span>
               </div>
             </div>
           </div>
@@ -272,8 +266,8 @@ const UnlockDialog = ({
             className="mk-setup-start-fresh-icon"
             onClick={handleStartFresh}
             disabled={busy}
-            title="Empezar de cero"
-            aria-label="Empezar de cero"
+            title={t('unlock.startFresh')}
+            aria-label={t('unlock.startFresh')}
           >
             <i className={wiping ? 'pi pi-spin pi-spinner' : 'pi pi-trash'} aria-hidden="true" />
           </button>

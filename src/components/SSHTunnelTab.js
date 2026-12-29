@@ -15,6 +15,7 @@ const SSHTunnelTab = ({
   onStatusChange
 }) => {
   const { t } = useTranslation('dialogs');
+  const { t: tSession } = useTranslation('session');
   
   const [status, setStatus] = useState('stopped');
   const [logs, setLogs] = useState([]);
@@ -89,7 +90,7 @@ const SSHTunnelTab = ({
     setIsLoading(true);
     setError(null);
     setStatus('connecting');
-    setLogs([{ timestamp: new Date().toISOString(), level: 'info', message: 'Iniciando túnel...' }]);
+    setLogs([{ timestamp: new Date().toISOString(), level: 'info', message: tSession('tunnel.starting') }]);
 
     try {
       const result = await window.electron.ipcRenderer.invoke('ssh-tunnel:start', tunnelConfig);
@@ -100,7 +101,7 @@ const SSHTunnelTab = ({
         setLogs(prev => [...prev, { 
           timestamp: new Date().toISOString(), 
           level: 'info', 
-          message: `Túnel activo con ID: ${result.tunnelId}` 
+          message: tSession('tunnel.activeWithId', { id: result.tunnelId }) 
         }]);
       } else {
         setStatus('error');
@@ -122,7 +123,7 @@ const SSHTunnelTab = ({
     } finally {
       setIsLoading(false);
     }
-  }, [tunnelConfig]);
+  }, [tunnelConfig, tSession]);
 
   // Detener túnel
   const stopTunnel = useCallback(async () => {
@@ -136,19 +137,19 @@ const SSHTunnelTab = ({
       setLogs(prev => [...prev, { 
         timestamp: new Date().toISOString(), 
         level: 'info', 
-        message: 'Túnel detenido' 
+        message: tSession('tunnel.stopped') 
       }]);
       activeTunnelIdRef.current = null;
     } catch (err) {
       setLogs(prev => [...prev, { 
         timestamp: new Date().toISOString(), 
         level: 'error', 
-        message: `Error al detener: ${err.message}` 
+        message: tSession('tunnel.stopError', { message: err.message }) 
       }]);
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [tSession]);
 
   // Reconectar túnel
   const reconnectTunnel = useCallback(async () => {
@@ -160,15 +161,15 @@ const SSHTunnelTab = ({
   const getStatusTag = () => {
     switch (status) {
       case 'active':
-        return <Tag severity="success" value={t('sshTunnel.status.active') || 'Activo'} icon="pi pi-check-circle" />;
+        return <Tag severity="success" value={t('sshTunnel.status.active')} icon="pi pi-check-circle" />;
       case 'connecting':
-        return <Tag severity="info" value={t('sshTunnel.status.connecting') || 'Conectando...'} icon="pi pi-spin pi-spinner" />;
+        return <Tag severity="info" value={t('sshTunnel.status.connecting')} icon="pi pi-spin pi-spinner" />;
       case 'error':
-        return <Tag severity="danger" value={t('sshTunnel.status.error') || 'Error'} icon="pi pi-times-circle" />;
+        return <Tag severity="danger" value={t('sshTunnel.status.error')} icon="pi pi-times-circle" />;
       case 'disconnected':
-        return <Tag severity="warning" value={t('sshTunnel.status.disconnected') || 'Desconectado'} icon="pi pi-exclamation-triangle" />;
+        return <Tag severity="warning" value={t('sshTunnel.status.disconnected')} icon="pi pi-exclamation-triangle" />;
       default:
-        return <Tag severity="secondary" value={t('sshTunnel.status.stopped') || 'Detenido'} icon="pi pi-stop-circle" />;
+        return <Tag severity="secondary" value={t('sshTunnel.status.stopped')} icon="pi pi-stop-circle" />;
     }
   };
 
@@ -182,7 +183,7 @@ const SSHTunnelTab = ({
       case 'dynamic':
         return `SOCKS Proxy: localhost:${tunnelConfig.localPort}`;
       default:
-        return 'Desconocido';
+        return tSession('tunnel.unknownType');
     }
   };
 
@@ -229,7 +230,7 @@ const SSHTunnelTab = ({
           <i className="pi pi-share-alt" style={{ fontSize: '1.5rem', color: '#89b4fa' }}></i>
           <div>
             <h3 style={{ margin: 0, fontSize: '1.1rem' }}>
-              {tunnelConfig?.name || 'Túnel SSH'}
+              {tunnelConfig?.name || tSession('tunnel.defaultName')}
             </h3>
             <span style={{ fontSize: '0.85rem', color: 'var(--ui-dialog-text-muted)' }}>
               {getTunnelTypeDescription()}
@@ -241,7 +242,7 @@ const SSHTunnelTab = ({
           {getStatusTag()}
           
           {connections > 0 && (
-            <Tag value={`${connections} ${t('sshTunnel.connections') || 'conexiones'}`} severity="info" />
+            <Tag value={`${connections} ${t('sshTunnel.connections')}`} severity="info" />
           )}
         </div>
       </div>
@@ -257,7 +258,7 @@ const SSHTunnelTab = ({
       }}>
         <div className="tunnel-info-item">
           <span style={{ color: 'var(--ui-dialog-text-muted)', fontSize: '0.8rem' }}>
-            {t('sshTunnel.fields.sshServer') || 'Servidor SSH'}
+            {t('sshTunnel.fields.sshServer')}
           </span>
           <span style={{ fontWeight: '500' }}>
             {tunnelConfig?.sshHost}:{tunnelConfig?.sshPort || 22}
@@ -265,7 +266,7 @@ const SSHTunnelTab = ({
         </div>
         <div className="tunnel-info-item">
           <span style={{ color: 'var(--ui-dialog-text-muted)', fontSize: '0.8rem' }}>
-            {t('sshTunnel.fields.sshLogin') || 'Usuario'}
+            {t('sshTunnel.fields.sshLogin')}
           </span>
           <span style={{ fontWeight: '500' }}>
             {tunnelConfig?.sshUser}
@@ -273,7 +274,7 @@ const SSHTunnelTab = ({
         </div>
         <div className="tunnel-info-item">
           <span style={{ color: 'var(--ui-dialog-text-muted)', fontSize: '0.8rem' }}>
-            {t('sshTunnel.fields.localPort') || 'Puerto local'}
+            {t('sshTunnel.fields.localPort')}
           </span>
           <span style={{ fontWeight: '500' }}>
             {tunnelConfig?.localPort}
@@ -283,8 +284,8 @@ const SSHTunnelTab = ({
           <div className="tunnel-info-item">
             <span style={{ color: 'var(--ui-dialog-text-muted)', fontSize: '0.8rem' }}>
               {tunnelConfig?.tunnelType === 'local' 
-                ? (t('sshTunnel.fields.remoteHost') || 'Host remoto')
-                : (t('sshTunnel.fields.forwardedPort') || 'Puerto reenviado')
+                ? (t('sshTunnel.fields.remoteHost'))
+                : (t('sshTunnel.fields.forwardedPort'))
               }
             </span>
             <span style={{ fontWeight: '500' }}>
@@ -333,7 +334,7 @@ const SSHTunnelTab = ({
             {isLoading ? (
               <ProgressSpinner style={{ width: '50px', height: '50px' }} />
             ) : (
-              <span>{t('sshTunnel.noLogs') || 'Sin logs disponibles'}</span>
+              <span>{t('sshTunnel.noLogs')}</span>
             )}
           </div>
         ) : (
@@ -376,7 +377,7 @@ const SSHTunnelTab = ({
         background: 'var(--ui-card-bg)'
       }}>
         <Button
-          label={t('sshTunnel.actions.clearLogs') || 'Limpiar logs'}
+          label={t('sshTunnel.actions.clearLogs')}
           icon="pi pi-trash"
           className="p-button-text p-button-secondary"
           onClick={() => setLogs([])}
@@ -386,14 +387,14 @@ const SSHTunnelTab = ({
         {status === 'active' ? (
           <>
             <Button
-              label={t('sshTunnel.actions.reconnect') || 'Reconectar'}
+              label={t('sshTunnel.actions.reconnect')}
               icon="pi pi-refresh"
               className="p-button-outlined"
               onClick={reconnectTunnel}
               loading={isLoading}
             />
             <Button
-              label={t('sshTunnel.actions.stop') || 'Detener'}
+              label={t('sshTunnel.actions.stop')}
               icon="pi pi-stop"
               className="p-button-danger"
               onClick={stopTunnel}
@@ -402,7 +403,7 @@ const SSHTunnelTab = ({
           </>
         ) : (
           <Button
-            label={t('sshTunnel.actions.start') || 'Iniciar'}
+            label={t('sshTunnel.actions.start')}
             icon="pi pi-play"
             className="p-button-success"
             onClick={startTunnel}

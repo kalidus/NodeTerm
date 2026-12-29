@@ -6,6 +6,7 @@
 import { getVersionInfo } from '../version-info';
 import { appDialogConfirm } from '../components/ui/AppDialogConfirm';
 import { clampFixedMenuPosition } from '../components/ui/AppMenu';
+import { translate, translateOr } from '../i18n/translate';
 
 const EXIT_CONFIRM_FALLBACK = '¿Estás seguro de que quieres salir de NodeTerm?';
 
@@ -19,7 +20,7 @@ export function requestAppExit(t) {
       const val = t('appMenu.exitConfirm');
       if (val && !val.includes('appMenu.') && !val.includes('common.')) return val;
     }
-    return EXIT_CONFIRM_FALLBACK;
+    return translateOr('common.appMenu.exitConfirm', EXIT_CONFIRM_FALLBACK);
   })();
 
   const doQuit = () => {
@@ -36,10 +37,10 @@ export function requestAppExit(t) {
 
   return appDialogConfirm({
     variant: 'cyber',
-    title: 'Salir de NodeTerm',
+    title: translateOr('common.appMenu.exitTitle', 'Salir de NodeTerm'),
     message,
-    acceptLabel: 'Aceptar',
-    rejectLabel: 'Abortar'
+    acceptLabel: translateOr('common.appMenu.accept', 'Aceptar'),
+    rejectLabel: translateOr('common.appMenu.abort', 'Abortar')
   }).then(ok => {
     if (ok) {
       doQuit();
@@ -84,7 +85,13 @@ export const createAppMenu = (onShowImportDialog, onShowExportDialog, onShowImpo
       'appMenu.version': 'Versión',
       'appMenu.close': 'Cerrar',
       'appMenu.exit': 'Salir',
-      'appMenu.exitConfirm': EXIT_CONFIRM_FALLBACK
+      'appMenu.exitConfirm': EXIT_CONFIRM_FALLBACK,
+      'appMenu.likeNodeTerm': '¿Te gusta NodeTerm?',
+      'appMenu.supportSponsors': 'Apoya su desarrollo en GitHub Sponsors.',
+      'appMenu.sponsorGithub': 'Patrocinar en GitHub',
+      'appMenu.exitTitle': 'Salir de NodeTerm',
+      'appMenu.accept': 'Aceptar',
+      'appMenu.abort': 'Abortar'
     };
     return fallbacks[key] || key;
   };
@@ -290,7 +297,7 @@ export const createAppMenu = (onShowImportDialog, onShowExportDialog, onShowImpo
             </div>
             <div style="margin-top: 16px; padding: 12px; background: rgba(234, 74, 170, 0.1); border: 1px solid rgba(234, 74, 170, 0.3); border-radius: 8px; text-align: center;">
               <p style="margin: 0 0 8px 0; font-size: calc(var(--ui-font-size, 14px) - 1px); color: var(--ui-dialog-text, var(--ui-text-primary, #fff));">
-                💖 <strong>¿Te gusta NodeTerm?</strong> Apoya su desarrollo en GitHub Sponsors.
+                💖 <strong>${getText('appMenu.likeNodeTerm')}</strong> ${getText('appMenu.supportSponsors')}
               </p>
               <button id="sponsorAboutBtn" style="
                 background: #ea4aaa;
@@ -301,7 +308,7 @@ export const createAppMenu = (onShowImportDialog, onShowExportDialog, onShowImpo
                 cursor: pointer;
                 font-size: calc(var(--ui-font-size, 14px) - 1px);
                 font-weight: 600;
-              ">💖 Patrocinar en GitHub</button>
+              ">💖 ${getText('appMenu.sponsorGithub')}</button>
             </div>
             <div style="margin-top: 20px; text-align: center;">
               <button id="closeAboutDialog" style="

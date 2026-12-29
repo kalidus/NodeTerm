@@ -248,9 +248,9 @@ const GeneralSettingsTab = ({
         {defaultLocalTerminal !== undefined && onDefaultTerminalChange && (
           <SettingRow
             icon="Terminal"
-            label="Terminal local por defecto"
+            label={t('general.defaultTerminal')}
             htmlFor="default-terminal"
-            description="Terminal que se abre al crear una nueva pestaña local."
+            description={t('general.defaultTerminalDescription')}
             control={
               <Dropdown
                 id="default-terminal"
@@ -266,7 +266,7 @@ const GeneralSettingsTab = ({
                   onDefaultTerminalChange(e.value);
                   notifySettingSaved();
                 }}
-                placeholder="Seleccionar terminal"
+                placeholder={t('general.selectTerminal')}
                 style={{ minWidth: '200px' }}
                 disabled={!terminalOptionsReady || defaultTerminalOptions.length === 0}
               />
@@ -396,7 +396,7 @@ const GeneralSettingsTab = ({
                 onClick={() => setIsCapturingShortcut(prev => !prev)}
               >
                 {isCapturingShortcut
-                  ? 'Cancelar'
+                  ? t('common.cancel')
                   : t('general.sections.behavior.connectionSearchShortcut.change')}
               </Button>
             </div>

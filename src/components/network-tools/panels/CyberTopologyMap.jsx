@@ -3,6 +3,7 @@
  */
 
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import { useTranslation } from '../../../i18n/hooks/useTranslation';
 import { Button } from 'primereact/button';
 import { Badge } from 'primereact/badge';
 import { ProgressSpinner } from 'primereact/progressspinner';
@@ -19,6 +20,7 @@ const CyberTopologyMap = ({
   isMobile = false,
   viewingSavedScan = null
 }) => {
+  const { t } = useTranslation('tools');
   // Estados internos del visualizador Cyberpunk
   const [selectedCyberHost, setSelectedCyberHost] = useState(null);
   const [cyberPortsCache, setCyberPortsCache] = useState({});
@@ -49,7 +51,7 @@ const CyberTopologyMap = ({
     if (switchToPortsTab) setCyberActiveTab('ports');
     try {
       const ipc = window?.electron?.ipcRenderer;
-      if (!ipc) throw new Error('IPC no disponible');
+      if (!ipc) throw new Error(t('kit.ipcShort'));
 
       const response = await ipc.invoke('network-tools:port-scan', {
         host: hostIp,
@@ -68,7 +70,7 @@ const CyberTopologyMap = ({
         return next;
       });
     }
-  }, []);
+  }, [t]);
 
   // Escaneo de vulnerabilidades del host seleccionado
   const cyberScanVulns = useCallback(async (hostIp, activeHostRef = null) => {
@@ -78,7 +80,7 @@ const CyberTopologyMap = ({
 
     try {
       const ipc = window?.electron?.ipcRenderer;
-      if (!ipc) throw new Error('IPC no disponible');
+      if (!ipc) throw new Error(t('kit.ipcShort'));
 
       const knownPorts = [];
       if (activeHostRef?.openPorts) {
@@ -133,7 +135,7 @@ const CyberTopologyMap = ({
         return next;
       });
     }
-  }, [cyberPortsCache]);
+  }, [cyberPortsCache, t]);
 
   // Cyber Live Ping
   const toggleCyberPing = (hostIp) => {
@@ -481,7 +483,7 @@ const CyberTopologyMap = ({
   // Renderizador de Gráfica de Latencia ASCII para Ping Continuo
   const renderPingGraph = () => {
     if (cyberPingResults.length === 0) {
-      return <div style={{ color: 'rgba(0, 240, 255, 0.4)', fontStyle: 'italic', padding: '0.5rem' }}>Esperando señales de ping...</div>;
+      return <div style={{ color: 'rgba(0, 240, 255, 0.4)', fontStyle: 'italic', padding: '0.5rem' }}>{t('cyber.waitPing')}</div>;
     }
     return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem', padding: '5px', border: '1px dashed rgba(0, 240, 255, 0.25)', background: '#02060b', borderRadius: '4px' }}>
@@ -869,7 +871,7 @@ const CyberTopologyMap = ({
           {hostPositions.map(({ host, x, y }) => renderNetworkNode(host, x, y, false))}
 
           <text x={cx} y={vb - pad + 4} textAnchor="middle" fill="rgba(0, 240, 255, 0.45)" fontSize="8" fontFamily="monospace">
-            {peripheralHosts.length} NODO{peripheralHosts.length !== 1 ? 'S' : ''} · CLICK PARA INSPECCIONAR
+            {t('cyber.inspect', { count: peripheralHosts.length, s: peripheralHosts.length !== 1 ? 'S' : '' })}
           </text>
         </svg>
       </div>
@@ -888,7 +890,7 @@ const CyberTopologyMap = ({
       if (host.netbiosName) return host.netbiosName;
       if (host.os && host.os !== 'Desconocido') return host.os;
       if (host.vendor) return host.vendor;
-      return 'Desconocido';
+      return t('cyber.unknown');
     };
     
     let progressPercent = 0;
@@ -1097,7 +1099,7 @@ const CyberTopologyMap = ({
               <div style={{ flex: 1, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '0.4rem', paddingRight: '2px' }}>
                 {currentHosts.length === 0 ? (
                   <div style={{ textAlign: 'center', padding: '2rem', color: 'rgba(0, 240, 255, 0.4)', fontStyle: 'italic', fontSize: '0.8rem' }}>
-                    {isScanning ? 'Buscando dispositivos activos...' : 'No se encontraron hosts activos en la red.'}
+                    {isScanning ? t('cyber.searching') : t('cyber.noHosts')}
                   </div>
                 ) : (
                   currentHosts.map(host => {
@@ -1146,7 +1148,7 @@ const CyberTopologyMap = ({
                 LIVE_FEED:
               </div>
               <div ref={cyberConsoleRef} className="cyber-console-logs" style={{ flex: 1 }}>
-                {liveOutput || 'LOG_PROBE: Esperando señales de red...'}
+                {liveOutput || t('cyber.waitNet')}
               </div>
             </div>
           </div>
@@ -1175,8 +1177,8 @@ const CyberTopologyMap = ({
                 border: '1px dashed rgba(0, 240, 255, 0.2)'
               }}>
                 <i className="pi pi-lock" style={{ fontSize: '1.5rem', marginBottom: '0.5rem', animation: 'cyber-flicker 4s infinite' }} />
-                <span>SELECCIONA UN NODO DE RED</span>
-                <span style={{ fontSize: '0.6rem', marginTop: '5px', opacity: 0.8 }}>[AGUARDANDO ANALIZADOR HUD]</span>
+                <span>{t('cyber.selectNode')}</span>
+                <span style={{ fontSize: '0.6rem', marginTop: '5px', opacity: 0.8 }}>{t('cyber.waitHud')}</span>
               </div>
             ) : (
               <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0 }}>
@@ -1189,7 +1191,7 @@ const CyberTopologyMap = ({
                       onClick={() => setSelectedCyberHost(null)} 
                       style={{ background: 'transparent', border: 'none', color: '#ff007f', cursor: 'pointer', fontSize: '0.75rem' }}
                     >
-                      Cerrar
+                      {t('cyber.close')}
                     </button>
                   </div>
                   <div style={{ fontSize: '1rem', fontWeight: 'bold', color: '#ffffff', marginTop: '0.25rem', fontFamily: 'monospace' }}>
@@ -1249,7 +1251,7 @@ const CyberTopologyMap = ({
                       <div style={{ background: 'rgba(0, 240, 255, 0.05)', padding: '0.5rem', borderRadius: '4px', border: '1px solid rgba(0, 240, 255, 0.15)' }}>
                         <div style={{ color: 'rgba(0, 240, 255, 0.6)', fontSize: '0.6rem' }}>MAC_ADDRESS</div>
                         <div style={{ fontWeight: 'bold', color: '#fff', fontSize: '0.75rem', fontFamily: 'monospace' }}>
-                          {activeHost.mac || '[NO RESUELTA]'}
+                          {activeHost.mac || t('cyber.macUnresolved')}
                         </div>
                         {activeHost.vendor && (
                           <div style={{ fontSize: '0.6rem', color: '#ffb700', marginTop: '2px' }}>{activeHost.vendor}</div>
@@ -1258,7 +1260,7 @@ const CyberTopologyMap = ({
 
                       <div style={{ background: 'rgba(0, 240, 255, 0.05)', padding: '0.5rem', borderRadius: '4px', border: '1px solid rgba(0, 240, 255, 0.15)' }}>
                         <div style={{ color: 'rgba(0, 240, 255, 0.6)', fontSize: '0.6rem' }}>OPERATING_SYSTEM</div>
-                        <div style={{ fontWeight: 'bold', color: '#39ff14', fontSize: '0.8rem' }}>{activeHost.os || 'Desconocido'}</div>
+                        <div style={{ fontWeight: 'bold', color: '#39ff14', fontSize: '0.8rem' }}>{activeHost.os && activeHost.os !== 'Desconocido' ? activeHost.os : t('cyber.unknown')}</div>
                         {activeHost.deviceType && (
                           <div style={{ fontSize: '0.6rem', color: 'rgba(255,255,255,0.5)', marginTop: '2px' }}>{activeHost.deviceType}</div>
                         )}
@@ -1276,7 +1278,7 @@ const CyberTopologyMap = ({
                             <div style={{ fontSize: '0.7rem', color: '#fff' }}>NetBIOS: {activeHost.netbiosName}</div>
                           )}
                           {activeHost.netbiosGroup && (
-                            <div style={{ fontSize: '0.65rem', color: 'rgba(255,255,255,0.5)' }}>Grupo: {activeHost.netbiosGroup}</div>
+                            <div style={{ fontSize: '0.65rem', color: 'rgba(255,255,255,0.5)' }}>{t('cyber.group', { group: activeHost.netbiosGroup })}</div>
                           )}
                           {activeHost.ttl != null && (
                             <div style={{ fontSize: '0.65rem', color: 'rgba(255,255,255,0.5)' }}>TTL: {activeHost.ttl}</div>
@@ -1311,7 +1313,7 @@ const CyberTopologyMap = ({
 
                       <div style={{ marginTop: 'auto', display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
                         <Button 
-                          label="Analizar Puertos 🔓" 
+                          label={t('cyber.scanPorts')} 
                           icon="pi pi-shield" 
                           onClick={() => cyberScanPorts(activeHost.ip, { switchToPortsTab: true })}
                           disabled={!!cyberPortsScanning[activeHost.ip]}
@@ -1329,7 +1331,7 @@ const CyberTopologyMap = ({
                         />
                         
                         <Button 
-                          label={cyberPingActive ? "Detener Ping ⏹" : "Ping Continuo ⚡"} 
+                          label={cyberPingActive ? t('cyber.stopPing') : t('cyber.contPing')} 
                           icon={cyberPingActive ? "pi pi-stop" : "pi pi-play"} 
                           onClick={() => toggleCyberPing(activeHost.ip)}
                           style={{
@@ -1352,7 +1354,7 @@ const CyberTopologyMap = ({
                       {cyberPortsScanning[activeHost.ip] ? (
                         <div style={{ textAlign: 'center', padding: '1.5rem', color: '#00f0ff' }}>
                           <ProgressSpinner style={{ width: '20px', height: '20px', marginBottom: '0.5rem' }} />
-                          <div>DESENCRIPTANDO PUERTOS...</div>
+                          <div>{t('cyber.decryptPorts')}</div>
                         </div>
                       ) : cyberPortsCache[activeHost.ip] ? (
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
@@ -1391,8 +1393,8 @@ const CyberTopologyMap = ({
                       ) : (
                         <div style={{ textAlign: 'center', padding: '1rem', color: 'rgba(255, 255, 255, 0.4)', fontStyle: 'italic' }}>
                           {loading || Object.keys(cyberPortsScanning).length > 0
-                            ? 'Escaneando puertos de los hosts detectados...'
-                            : 'No hay datos de puertos para este nodo.'}
+                            ? t('cyber.scanPortsWait')
+                            : t('cyber.noPortData')}
                         </div>
                       )}
                     </div>
@@ -1403,7 +1405,7 @@ const CyberTopologyMap = ({
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '3px', borderBottom: '1px dashed rgba(0, 240, 255, 0.2)', paddingBottom: '3px' }}>
                         <span style={{ fontSize: '0.65rem', color: '#00f0ff', fontWeight: 'bold' }}>[LATENCY_TRACE_HUD]</span>
                         <span style={{ fontSize: '0.65rem', color: '#ff007f', cursor: 'pointer' }} onClick={() => toggleCyberPing(activeHost.ip)}>
-                          {cyberPingActive ? '[DETENER]' : '[PROBAR]'}
+                          {cyberPingActive ? t('cyber.stop') : t('cyber.probe')}
                         </span>
                       </div>
                       {renderPingGraph()}
@@ -1416,10 +1418,10 @@ const CyberTopologyMap = ({
                         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '2rem', gap: '1rem', flex: 1 }}>
                           <ProgressSpinner style={{ width: '20px', height: '20px' }} />
                           <div style={{ color: '#00f0ff', fontSize: '0.75rem', fontWeight: 'bold', letterSpacing: '1px', textAlign: 'center' }}>
-                            ANALIZANDO VULNERABILIDADES...
+                            {t('cyber.analyzingVulns')}
                           </div>
                           <div style={{ color: 'rgba(255, 255, 255, 0.5)', fontSize: '0.65rem', fontStyle: 'italic', textAlign: 'center' }}>
-                            Analizando puertos y consultando base de datos de CVEs
+                            {t('cyber.analyzingHint')}
                           </div>
                         </div>
                       ) : cyberVulnsCache[activeHost.ip] ? (
@@ -1428,10 +1430,10 @@ const CyberTopologyMap = ({
                           if (!data.success) {
                             return (
                               <div style={{ padding: '1rem', background: 'rgba(239, 68, 68, 0.1)', border: '1px solid rgba(239, 68, 68, 0.3)', borderRadius: '6px', color: '#ef4444' }}>
-                                <div style={{ fontWeight: 'bold', marginBottom: '0.5rem' }}>Error al escanear:</div>
-                                <div>{data.error || 'Error desconocido'}</div>
+                                <div style={{ fontWeight: 'bold', marginBottom: '0.5rem' }}>{t('cyber.scanError')}</div>
+                                <div>{data.error || t('kit.unknownError')}</div>
                                 <Button
-                                  label="Reintentar escaneo"
+                                  label={t('cyber.retryScan')}
                                   icon="pi pi-refresh"
                                   onClick={() => cyberScanVulns(activeHost.ip, activeHost)}
                                   style={{
@@ -1481,7 +1483,7 @@ const CyberTopologyMap = ({
                                   textAlign: 'center',
                                   border: `1px solid ${getRiskColor(vulnSummary.riskScore || 0)}40`
                                 }}>
-                                  <div style={{ fontSize: '0.55rem', color: 'rgba(255,255,255,0.5)', marginBottom: '0.15rem' }}>SCORE RIESGO</div>
+                                  <div style={{ fontSize: '0.55rem', color: 'rgba(255,255,255,0.5)', marginBottom: '0.15rem' }}>{t('cyber.riskScore')}</div>
                                   <div style={{ 
                                     fontSize: '1.4rem', 
                                     fontWeight: 'bold', 
@@ -1503,7 +1505,7 @@ const CyberTopologyMap = ({
                                     textAlign: 'center',
                                     border: '1px solid rgba(0, 240, 255, 0.2)'
                                   }}>
-                                    <div style={{ fontSize: '0.55rem', color: 'rgba(255,255,255,0.5)', marginBottom: '0.15rem' }}>GRADO WEB</div>
+                                    <div style={{ fontSize: '0.55rem', color: 'rgba(255,255,255,0.5)', marginBottom: '0.15rem' }}>{t('cyber.webGrade')}</div>
                                     <div style={{ 
                                       fontSize: '1.4rem', 
                                       fontWeight: 'bold', 
@@ -1534,7 +1536,7 @@ const CyberTopologyMap = ({
                                   </div>
                                 </div>
                                 <div style={{ textAlign: 'center' }}>
-                                  <div style={{ fontSize: '0.5rem', color: '#f97316' }}>ALTA</div>
+                                  <div style={{ fontSize: '0.5rem', color: '#f97316' }}>{t('cyber.high')}</div>
                                   <div style={{ fontWeight: 'bold', fontSize: '0.9rem', color: vulnIssues.high > 0 ? '#f97316' : '#666' }}>
                                     {vulnIssues.high || 0}
                                   </div>
@@ -1546,7 +1548,7 @@ const CyberTopologyMap = ({
                                   </div>
                                 </div>
                                 <div style={{ textAlign: 'center' }}>
-                                  <div style={{ fontSize: '0.5rem', color: '#22c55e' }}>BAJA</div>
+                                  <div style={{ fontSize: '0.5rem', color: '#22c55e' }}>{t('cyber.low')}</div>
                                   <div style={{ fontWeight: 'bold', fontSize: '0.9rem', color: vulnIssues.low > 0 ? '#22c55e' : '#666' }}>
                                     {vulnIssues.low || 0}
                                   </div>
@@ -1557,7 +1559,7 @@ const CyberTopologyMap = ({
                               {vulnRes.ports && vulnRes.ports.length > 0 ? (
                                 <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
                                   <div style={{ fontSize: '0.65rem', color: '#00f0ff', fontWeight: 'bold', borderBottom: '1px dashed rgba(0, 240, 255, 0.2)', paddingBottom: '2px' }}>
-                                    [VULNERABILIDADES_POR_PUERTO]
+                                    {t('cyber.vulnByPort')}
                                   </div>
                                   {vulnRes.ports.map((port, pIdx) => {
                                     const hasVulns = port.vulnerabilities && port.vulnerabilities.length > 0;
@@ -1607,7 +1609,7 @@ const CyberTopologyMap = ({
                                           ))
                                         ) : (
                                           <div style={{ fontSize: '0.6rem', color: '#22c55e', fontStyle: 'italic' }}>
-                                            ✓ Sin vulnerabilidades conocidas
+                                            {t('cyber.noKnownVuln')}
                                           </div>
                                         )}
                                       </div>
@@ -1616,7 +1618,7 @@ const CyberTopologyMap = ({
                                 </div>
                               ) : (
                                 <div style={{ textAlign: 'center', padding: '1rem', color: '#22c55e', background: 'rgba(34, 197, 94, 0.05)', borderRadius: '4px', border: '1px solid rgba(34, 197, 94, 0.2)' }}>
-                                  ✓ Sin puertos vulnerables activos.
+                                  {t('cyber.noVulnPorts')}
                                 </div>
                               )}
 
@@ -1624,31 +1626,31 @@ const CyberTopologyMap = ({
                               {webSecRes.success && (
                                 <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', marginTop: '0.25rem' }}>
                                   <div style={{ fontSize: '0.65rem', color: '#00f0ff', fontWeight: 'bold', borderBottom: '1px dashed rgba(0, 240, 255, 0.2)', paddingBottom: '2px' }}>
-                                    [ANÁLISIS_SEGURIDAD_WEB]
+                                    {t('cyber.webAnalysis')}
                                   </div>
 
                                   {/* SSL/TLS Details */}
                                   {webSecRes.ssl && webSecRes.ssl.success && (
                                     <details style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.05)', borderRadius: '4px', padding: '0.4rem' }}>
                                       <summary style={{ cursor: 'pointer', fontWeight: 'bold', fontSize: '0.65rem', color: '#00f0ff', display: 'flex', justifyContent: 'space-between' }}>
-                                        <span>🔒 CERTIFICADO SSL/TLS</span>
+                                        <span>{t('cyber.sslCert')}</span>
                                         <span style={{ color: webSecRes.ssl.trust?.authorized || webSecRes.ssl.certificate?.isValid ? '#22c55e' : '#ef4444' }}>
                                           {webSecRes.ssl.trust?.statusLabel
                                             ? String(webSecRes.ssl.trust.statusLabel).toUpperCase()
-                                            : (webSecRes.ssl.certificate?.isValid ? 'VALIDO' : 'NO CONFIABLE')}
+                                            : (webSecRes.ssl.certificate?.isValid ? t('cyber.valid') : t('cyber.untrusted'))}
                                         </span>
                                       </summary>
                                       <div style={{ marginTop: '0.4rem', fontSize: '0.6rem', display: 'flex', flexDirection: 'column', gap: '0.2rem', paddingLeft: '0.5rem' }}>
                                         {webSecRes.ssl.certificate && (
                                           <>
-                                            <div><strong>Emisor:</strong> {webSecRes.ssl.certificate.issuer?.O || webSecRes.ssl.certificate.issuer?.CN || (typeof webSecRes.ssl.certificate.issuer === 'string' ? webSecRes.ssl.certificate.issuer : 'N/A')}</div>
-                                            <div><strong>Expira:</strong> {webSecRes.ssl.certificate.validTo || 'N/A'} ({webSecRes.ssl.certificate.daysUntilExpiry || 0} días restantes)</div>
-                                            <div><strong>Sujeto:</strong> {webSecRes.ssl.certificate.subject?.CN || webSecRes.ssl.certificate.subject?.O || (typeof webSecRes.ssl.certificate.subject === 'string' ? webSecRes.ssl.certificate.subject : 'N/A')}</div>
+                                            <div><strong>{t('cyber.issuer')}</strong> {webSecRes.ssl.certificate.issuer?.O || webSecRes.ssl.certificate.issuer?.CN || (typeof webSecRes.ssl.certificate.issuer === 'string' ? webSecRes.ssl.certificate.issuer : 'N/A')}</div>
+                                            <div><strong>{t('cyber.expires')}</strong> {webSecRes.ssl.certificate.validTo || 'N/A'} ({t('cyber.daysLeft', { days: webSecRes.ssl.certificate.daysUntilExpiry || 0 })})</div>
+                                            <div><strong>{t('cyber.subject')}</strong> {webSecRes.ssl.certificate.subject?.CN || webSecRes.ssl.certificate.subject?.O || (typeof webSecRes.ssl.certificate.subject === 'string' ? webSecRes.ssl.certificate.subject : 'N/A')}</div>
                                           </>
                                         )}
                                         {webSecRes.ssl.supportedProtocols && webSecRes.ssl.supportedProtocols.length > 0 && (
                                           <div style={{ marginTop: '3px' }}>
-                                            <strong>Protocolos Soportados:</strong>{' '}
+                                            <strong>{t('cyber.protocols')}</strong>{' '}
                                             {webSecRes.ssl.supportedProtocols.map((p, idx) => (
                                               <Badge 
                                                 key={idx} 
@@ -1667,7 +1669,7 @@ const CyberTopologyMap = ({
                                   {webSecRes.headers && Object.keys(webSecRes.headers).length > 0 && (
                                     <details style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.05)', borderRadius: '4px', padding: '0.4rem' }}>
                                       <summary style={{ cursor: 'pointer', fontWeight: 'bold', fontSize: '0.65rem', color: '#00f0ff', display: 'flex', justifyContent: 'space-between' }}>
-                                        <span>📋 CABECERAS HTTP DETECTADAS</span>
+                                        <span>{t('cyber.httpHeaders')}</span>
                                         <span style={{ color: 'rgba(255,255,255,0.4)' }}>
                                           {Object.keys(webSecRes.headers).length}
                                         </span>
@@ -1686,7 +1688,7 @@ const CyberTopologyMap = ({
                                   {webSecRes.cookies && webSecRes.cookies.length > 0 && (
                                     <details style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.05)', borderRadius: '4px', padding: '0.4rem' }}>
                                       <summary style={{ cursor: 'pointer', fontWeight: 'bold', fontSize: '0.65rem', color: '#00f0ff', display: 'flex', justifyContent: 'space-between' }}>
-                                        <span>🍪 COOKIES DE SESIÓN</span>
+                                        <span>{t('cyber.cookies')}</span>
                                         <span style={{ color: 'rgba(255,255,255,0.4)' }}>{webSecRes.cookies.length}</span>
                                       </summary>
                                       <div style={{ marginTop: '0.4rem', fontSize: '0.6rem', display: 'flex', flexDirection: 'column', gap: '0.3rem', paddingLeft: '0.5rem' }}>
@@ -1708,8 +1710,8 @@ const CyberTopologyMap = ({
                                   {webSecRes.checks && webSecRes.checks.length > 0 && (
                                     <details open style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.05)', borderRadius: '4px', padding: '0.4rem' }}>
                                       <summary style={{ cursor: 'pointer', fontWeight: 'bold', fontSize: '0.65rem', color: '#ef4444', display: 'flex', justifyContent: 'space-between' }}>
-                                        <span>⚠️ ALERTAS DE SEGURIDAD WEB</span>
-                                        <span>{webSecRes.checks.filter(c => c.status !== 'PASS').length} alertas</span>
+                                        <span>{t('cyber.webAlerts')}</span>
+                                        <span>{t('cyber.alertCount', { count: webSecRes.checks.filter(c => c.status !== 'PASS').length })}</span>
                                       </summary>
                                       <div style={{ marginTop: '0.4rem', display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
                                         {webSecRes.checks.filter(c => c.status !== 'PASS').slice(0, 5).map((check, cIdx) => (
@@ -1740,7 +1742,7 @@ const CyberTopologyMap = ({
                                         ))}
                                         {webSecRes.checks.filter(c => c.status !== 'PASS').length === 0 && (
                                           <div style={{ fontSize: '0.65rem', color: '#22c55e', fontStyle: 'italic' }}>
-                                            ✓ Aprobó todos los checks de cabeceras/cookies.
+                                            {t('cyber.allPassed')}
                                           </div>
                                         )}
                                       </div>
@@ -1753,7 +1755,7 @@ const CyberTopologyMap = ({
                               {vulnRes.recommendations && vulnRes.recommendations.length > 0 && (
                                 <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem', marginTop: '0.25rem' }}>
                                   <div style={{ fontSize: '0.65rem', color: '#fbbf24', fontWeight: 'bold', borderBottom: '1px dashed rgba(251, 191, 36, 0.2)', paddingBottom: '2px' }}>
-                                    [RECOMENDACIONES_SEGURIDAD]
+                                    {t('cyber.recs')}
                                   </div>
                                   {vulnRes.recommendations.slice(0, 3).map((rec, rIdx) => (
                                     <div key={rIdx} style={{
@@ -1772,7 +1774,7 @@ const CyberTopologyMap = ({
 
                               {/* Manual Scan button */}
                               <Button 
-                                label="Volver a Analizar 🔄" 
+                                label={t('cyber.rescan')} 
                                 icon="pi pi-shield" 
                                 onClick={() => cyberScanVulns(activeHost.ip, activeHost)}
                                 disabled={!!cyberVulnsScanning[activeHost.ip]}
@@ -1796,10 +1798,10 @@ const CyberTopologyMap = ({
                         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '2rem', gap: '1rem', flex: 1, border: '1px dashed rgba(0, 240, 255, 0.2)', borderRadius: '6px' }}>
                           <i className="pi pi-shield" style={{ fontSize: '1.5rem', color: '#00f0ff' }} />
                           <div style={{ fontSize: '0.7rem', color: 'rgba(255,255,255,0.7)', textAlign: 'center' }}>
-                            No se han analizado las vulnerabilidades para este nodo.
+                            {t('cyber.notAnalyzed')}
                           </div>
                           <Button 
-                            label="Analizar Vulnerabilidades 🔓" 
+                            label={t('cyber.scanVulns')} 
                             icon="pi pi-shield" 
                             onClick={() => cyberScanVulns(activeHost.ip, activeHost)}
                             style={{

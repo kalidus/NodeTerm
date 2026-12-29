@@ -7,12 +7,12 @@ import '../styles/components/ai-webview-tabs.css';
 
 const INITIAL_STATUS = {
   phase: 'init',
-  message: 'Preparando LibreChat...',
+  message: '',
   isRunning: false
 };
 
 const LibreChatTab = () => {
-  const { t } = useTranslation('common');
+  const { t } = useTranslation('settings');
   
   const [status, setStatus] = useState(INITIAL_STATUS);
   const [error, setError] = useState(null);
@@ -34,11 +34,11 @@ const LibreChatTab = () => {
 
   const invokeLibreChat = useCallback(async (method) => {
     if (!window.electron?.ipcRenderer) {
-      throw new Error('IPC no disponible.');
+      throw new Error(t('aiWebUi.ipcUnavailable'));
     }
     const response = await window.electron.ipcRenderer.invoke(`librechat:${method}`);
     if (!response || response.success === false) {
-      throw new Error(response?.error || 'No se pudo comunicar con LibreChat.');
+      throw new Error(response?.error || t('aiWebUi.communicateFailed', { name: 'LibreChat' }));
     }
     return response;
   }, []);
@@ -50,7 +50,7 @@ const LibreChatTab = () => {
     setStatus((prev) => ({
       ...prev,
       phase: 'starting',
-      message: 'Iniciando contenedores (App + Mongo)...'
+      message: t('aiWebUi.startingLibreChat')
     }));
     try {
       const response = await invokeLibreChat('start');
@@ -68,7 +68,7 @@ const LibreChatTab = () => {
       }
     } catch (err) {
       if (!mountedRef.current) return;
-      setError(err.message || 'No se pudo iniciar LibreChat.');
+      setError(err.message || t('aiWebUi.startFailed', { name: 'LibreChat' }));
     }
   }, [invokeLibreChat]);
 
@@ -85,14 +85,14 @@ const LibreChatTab = () => {
             console.log('[LibreChat] Servicio desactivado en configuración');
             setStatus({
               phase: 'disabled',
-              message: 'LibreChat está desactivado. Actívalo en Configuración → Clientes de IA',
+              message: t('aiWebUi.disabledMessage', { name: 'LibreChat' }),
               isRunning: false
             });
           }
         } else {
           setStatus({
             phase: 'disabled',
-            message: 'LibreChat está desactivado. Actívalo en Configuración → Clientes de IA',
+            message: t('aiWebUi.disabledMessage', { name: 'LibreChat' }),
             isRunning: false
           });
         }
@@ -100,7 +100,7 @@ const LibreChatTab = () => {
         console.error('[LibreChat] Error:', error);
         setStatus({
           phase: 'error',
-          message: 'Error al verificar configuración',
+          message: t('aiWebUi.configCheckErrorShort'),
           isRunning: false
         });
       }
@@ -131,7 +131,7 @@ const LibreChatTab = () => {
       
       console.error('[LibreChat:WebView] Fail load:', e);
       setWebviewState('error');
-      setWebviewError(`${e.errorDescription || 'Error desconocido'} (${e.errorCode})`);
+      setWebviewError(`${e.errorDescription || t('aiWebUi.unknownError')} (${e.errorCode})`);
     };
 
     const safetyTimeout = setTimeout(() => {
@@ -160,15 +160,15 @@ const LibreChatTab = () => {
   const renderStatusCard = () => (
     <div className="librechat-status-card">
       <ProgressSpinner style={{ width: '40px', height: '40px' }} />
-      <h3>Preparando LibreChat…</h3>
-      <p>{status.message || 'Inicializando servicios de Docker'}</p>
+      <h3>{t('aiWebUi.preparingNamed', { name: 'LibreChat' })}</h3>
+      <p>{status.message || t('aiWebUi.initializingDocker')}</p>
       <div className="librechat-meta">
         <div>
-          <span>Imagen</span>
+          <span>{t('aiWebUi.image')}</span>
           <span>{status.imageName || 'ghcr.io/danny-avila/librechat:latest'}</span>
         </div>
         <div>
-          <span>Base de datos</span>
+          <span>{t('aiWebUi.database')}</span>
           <span>MongoDB (Docker)</span>
         </div>
       </div>
@@ -177,10 +177,10 @@ const LibreChatTab = () => {
 
   const renderError = () => (
     <div className="librechat-error-card">
-      <h3>Problema al iniciar LibreChat</h3>
+      <h3>{t('aiWebUi.startProblem', { name: 'LibreChat' })}</h3>
       <p>{error}</p>
       <Button
-        label="Reintentar"
+        label={t('aiWebUi.retry')}
         icon="pi pi-sync"
         severity="warning"
         onClick={startService}
@@ -191,10 +191,10 @@ const LibreChatTab = () => {
   const renderDisabled = () => (
     <div className="librechat-disabled-card">
       <i className="pi pi-power-off" style={{ fontSize: '4rem', color: '#9E9E9E', marginBottom: '1.5rem' }} />
-      <h3>LibreChat Desactivado</h3>
-      <p>Este servicio está desactivado en la configuración.</p>
+      <h3>{t('aiWebUi.disabledNamed', { name: 'LibreChat' })}</h3>
+      <p>{t('aiWebUi.disabledShort')}</p>
       <Button
-        label="Ir a Configuración"
+        label={t('aiWebUi.goToSettings')}
         icon="pi pi-cog"
         severity="info"
         onClick={() => {
@@ -214,7 +214,7 @@ const LibreChatTab = () => {
         {webviewState !== 'ready' && (
           <div className={overlayClass}>
             <ProgressSpinner style={{ width: '36px', height: '36px' }} />
-            <p>{webviewState === 'error' ? `Error: ${webviewError || 'Error cargando la UI'}` : 'Cargando interfaz de LibreChat…'}</p>
+            <p>{webviewState === 'error' ? `Error: ${webviewError || t('aiWebUi.uiLoadError')}` : t('aiWebUi.loadingUi', { name: 'LibreChat' })}</p>
           </div>
         )}
         <webview
@@ -242,7 +242,7 @@ const LibreChatTab = () => {
       <div className="librechat-toolbar">
         <div className="librechat-status-pill">
           <span className={`state ${isReady ? 'ready' : 'pending'}`}>
-            {isReady ? 'Listo' : 'Preparando'}
+            {isReady ? t('aiWebUi.ready') : t('aiWebUi.preparing')}
           </span>
         </div>
         <div className="librechat-actions">
@@ -251,7 +251,7 @@ const LibreChatTab = () => {
             size="small"
             className="librechat-action-btn"
             onClick={startService}
-            tooltip={t('tooltips.retry')}
+            tooltip={t('aiWebUi.retry')}
             tooltipOptions={{ position: 'top' }}
           />
           <Button
@@ -260,7 +260,7 @@ const LibreChatTab = () => {
             className="librechat-action-btn"
             disabled={!isReady}
             onClick={handleReloadWebView}
-            tooltip={t('tooltips.reloadUI')}
+            tooltip={t('aiWebUi.reloadUi')}
             tooltipOptions={{ position: 'top' }}
           />
         </div>

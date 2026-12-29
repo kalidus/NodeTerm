@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from '../../i18n/hooks/useTranslation';
 
 /**
  * Outline / TOC de headings H1–H3 de la nota activa.
@@ -9,6 +10,7 @@ const NoteOutlinePanel = ({
   onClose,
   onNavigate
 }) => {
+  const { t } = useTranslation('notes');
   if (!open) return null;
 
   return (
@@ -16,15 +18,15 @@ const NoteOutlinePanel = ({
       <div className="note-outline-header">
         <span>
           <i className="pi pi-list" style={{ marginRight: 6 }} />
-          Outline
+          {t('outline.title')}
         </span>
-        <button type="button" className="note-outline-close" onClick={onClose} title="Cerrar outline">
+        <button type="button" className="note-outline-close" onClick={onClose} title={t('outline.close')}>
           <i className="pi pi-times" />
         </button>
       </div>
       <div className="note-outline-list">
         {headings.length === 0 ? (
-          <div className="note-outline-empty">Sin títulos H1–H3</div>
+          <div className="note-outline-empty">{t('outline.empty')}</div>
         ) : (
           headings.map((h) => (
             <button
@@ -34,7 +36,7 @@ const NoteOutlinePanel = ({
               onClick={() => onNavigate?.(h)}
               title={h.text}
             >
-              {h.text || '(sin texto)'}
+              {h.text || t('outline.noText')}
             </button>
           ))
         )}

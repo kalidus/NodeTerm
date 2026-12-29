@@ -3,6 +3,8 @@
  * Mirror ESM del catálogo CommonJS en src/main/utils/splash-styles.js.
  */
 
+import { translateOr } from '../../i18n/translate';
+
 export const SPLASH_STYLE_STORAGE_NOTE = 'splash-preferences.json (main process)';
 export const DEFAULT_SPLASH_STYLE = 'classic';
 
@@ -26,7 +28,7 @@ export const LEGACY_SPLASH_STYLE_MAP = {
   'terminal-minimalist': 'terminal'
 };
 
-export const SPLASH_STYLE_META = [
+const SPLASH_STYLE_META_DEFS = [
   {
     id: 'classic',
     nameKey: 'splashScreen.styles.classic.name',
@@ -127,6 +129,36 @@ export const SPLASH_STYLE_META = [
     bgColor: '#07070f'
   }
 ];
+
+const SPLASH_STYLE_I18N_ID = {
+  classic: 'classic',
+  'vault-gate': 'vaultGate',
+  terminal: 'terminal',
+  'premium-card': 'premiumCard',
+  'glass-hud': 'glassHud',
+  synthwave: 'synthwave',
+  aurora: 'aurora',
+  matrix: 'matrix',
+  ember: 'ember',
+  nord: 'nord',
+  midnight: 'midnight'
+};
+
+function localizeSplashStyleMeta(meta) {
+  if (!meta) return meta;
+  const key = SPLASH_STYLE_I18N_ID[meta.id] || meta.id;
+  return {
+    ...meta,
+    get name() {
+      return translateOr(`home.splashStyles.${key}.name`, meta.name);
+    },
+    get desc() {
+      return translateOr(`home.splashStyles.${key}.desc`, meta.desc);
+    }
+  };
+}
+
+export const SPLASH_STYLE_META = SPLASH_STYLE_META_DEFS.map(localizeSplashStyleMeta);
 
 export function isValidSplashStyle(style) {
   return SPLASH_STYLE_IDS.includes(style);

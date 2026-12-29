@@ -100,7 +100,7 @@ export default function EditConnectionTabContent({
 
   const handleTestConnection = async () => {
     setIsTesting(true);
-    setTimedStatus({ type: 'testing', message: 'Probando conectividad...' }, 0);
+    setTimedStatus({ type: 'testing', message: t('editConnection.testing') }, 0);
     try {
       if (connectionType === 'ssh') {
         const sshConfig = {
@@ -113,9 +113,9 @@ export default function EditConnectionTabContent({
         };
         const result = await window.electron.ipcRenderer.invoke('ssh:test-connection', { sshConfig });
         if (result.success) {
-          setTimedStatus({ type: 'success', message: '¡Conexión SSH establecida con éxito!' }, 4000);
+          setTimedStatus({ type: 'success', message: t('editConnection.sshOk') }, 4000);
         } else {
-          setTimedStatus({ type: 'error', message: `Fallo SSH: ${result.error || 'No se pudo conectar'}` }, 6000);
+          setTimedStatus({ type: 'error', message: t('editConnection.sshFail', { error: result.error || t('editConnection.sshFailGeneric') }) }, 6000);
         }
       } else {
         const targetHost = connectionType === 'rdp' ? (rdpFormData?.server || rdpFormData?.host)
@@ -124,7 +124,7 @@ export default function EditConnectionTabContent({
           : tunnelSshHost;
 
         if (!targetHost || !targetHost.trim()) {
-          setTimedStatus({ type: 'error', message: 'Indica un host antes de probar la conexión' }, 4000);
+          setTimedStatus({ type: 'error', message: t('editConnection.needHost') }, 4000);
           setIsTesting(false);
           return;
         }
@@ -132,13 +132,13 @@ export default function EditConnectionTabContent({
         const result = await window.electron.ipcRenderer.invoke('network-tools:ping', { host: targetHost.trim(), count: 2, timeout: 3 });
         if (result && result.success) {
           const avgTime = result.avgTime != null ? ` (${result.avgTime} ms)` : '';
-          setTimedStatus({ type: 'success', message: `¡Host accesible!${avgTime}` }, 4000);
+          setTimedStatus({ type: 'success', message: t('editConnection.hostReachable', { avgTime }) }, 4000);
         } else {
-          setTimedStatus({ type: 'error', message: result?.error || 'Host no responde al ping' }, 6000);
+          setTimedStatus({ type: 'error', message: result?.error || t('editConnection.hostNoPing') }, 6000);
         }
       }
     } catch (error) {
-      setTimedStatus({ type: 'error', message: `Error: ${error.message || error}` }, 6000);
+      setTimedStatus({ type: 'error', message: t('editConnection.errorPrefix', { error: error.message || error }) }, 6000);
     } finally {
       setIsTesting(false);
     }
@@ -559,7 +559,7 @@ export default function EditConnectionTabContent({
     setIsFav(prev => !prev);
     setTimedStatus({
       type: 'success',
-      message: isFav ? 'Quitado de Favoritos' : '★ ¡Añadido a Favoritos!'
+      message: isFav ? t('editConnection.removedFavorite') : t('editConnection.addedFavorite')
     }, 2500);
   };
 
@@ -651,7 +651,7 @@ export default function EditConnectionTabContent({
           icon: 'pi pi-share-alt',
           avatarClass: 'avatar-tunnel',
           badgeClass: 'badge-tunnel',
-          label: 'TÚNEL SSH',
+          label: t('editConnection.tunnelSsh'),
           accentColor: '#06b6d4'
         };
       default:
@@ -659,11 +659,11 @@ export default function EditConnectionTabContent({
           icon: 'pi pi-server',
           avatarClass: 'avatar-ssh',
           badgeClass: 'badge-ssh',
-          label: connectionType?.toUpperCase() || 'CONEXIÓN',
+          label: connectionType?.toUpperCase() || t('editConnection.connection'),
           accentColor: '#6366f1'
         };
     }
-  }, [connectionType, fileProtocol]);
+  }, [connectionType, fileProtocol, t]);
 
   // --- QUICK COPY COMMAND / URI ---
   const handleCopyCommand = (e) => {
@@ -693,7 +693,7 @@ export default function EditConnectionTabContent({
 
     if (cmd) {
       navigator.clipboard.writeText(cmd).then(() => {
-        setTimedStatus({ type: 'copied', message: `¡Comando copiado!` }, 2500);
+        setTimedStatus({ type: 'copied', message: t('editConnection.commandCopied') }, 2500);
       }).catch(() => {
         setTimedStatus({ type: 'copied', message: cmd }, 3000);
       });
@@ -705,7 +705,7 @@ export default function EditConnectionTabContent({
     const host = currentHostValue();
     if (host) {
       navigator.clipboard.writeText(host).then(() => {
-        setTimedStatus({ type: 'copied', message: `Host copiado: ${host}` }, 2000);
+        setTimedStatus({ type: 'copied', message: t('editConnection.hostCopied', { host }) }, 2000);
       });
     }
   };
@@ -736,22 +736,22 @@ export default function EditConnectionTabContent({
     if (e) e.stopPropagation();
     const pass = getCurrentPassword();
     if (!pass) {
-      setTimedStatus({ type: 'error', message: 'No hay contraseña configurada' }, 3000);
+      setTimedStatus({ type: 'error', message: t('editConnection.noPassword') }, 3000);
       return;
     }
 
     try {
       await clipboardWriteText(pass);
-      setTimedStatus({ type: 'copied', message: '✓ ¡Contraseña copiada al portapapeles!' }, 2500);
+      setTimedStatus({ type: 'copied', message: t('editConnection.passwordCopied') }, 2500);
     } catch (_) {
       if (navigator.clipboard?.writeText) {
         navigator.clipboard.writeText(pass).then(() => {
-          setTimedStatus({ type: 'copied', message: '✓ ¡Contraseña copiada al portapapeles!' }, 2500);
+          setTimedStatus({ type: 'copied', message: t('editConnection.passwordCopied') }, 2500);
         }).catch(() => {
-          setTimedStatus({ type: 'error', message: 'No se pudo copiar la contraseña' }, 3000);
+          setTimedStatus({ type: 'error', message: t('editConnection.passwordCopyFailed') }, 3000);
         });
       } else {
-        setTimedStatus({ type: 'error', message: 'No se pudo copiar la contraseña' }, 3000);
+        setTimedStatus({ type: 'error', message: t('editConnection.passwordCopyFailed') }, 3000);
       }
     }
   };
@@ -760,31 +760,31 @@ export default function EditConnectionTabContent({
   const handleDuplicateConnection = (e) => {
     if (e) e.stopPropagation();
     if (!isFormValid()) {
-      setTimedStatus({ type: 'error', message: 'Completa los campos obligatorios antes de duplicar' }, 3500);
+      setTimedStatus({ type: 'error', message: t('editConnection.needRequiredToDuplicate') }, 3500);
       return;
     }
 
     if (connectionType === 'ssh') {
-      const dupData = buildSshSavePayload({ name: `${sshName || 'SSH'} (Copia)` });
+      const dupData = buildSshSavePayload({ name: `${sshName || 'SSH'} ${t('editConnection.copySuffix')}` });
       handleSaveSshToSidebar(dupData, false, null);
-      setTimedStatus({ type: 'success', message: '✓ Conexión duplicada en la barra lateral' }, 3000);
+      setTimedStatus({ type: 'success', message: t('editConnection.duplicated') }, 3000);
     } else if (connectionType === 'rdp') {
       const dupData = {
         ...rdpFormData,
-        name: `${rdpFormData?.name || 'RDP'} (Copia)`
+        name: `${rdpFormData?.name || 'RDP'} ${t('editConnection.copySuffix')}`
       };
       handleSaveRdpToSidebar(dupData, false, null);
-      setTimedStatus({ type: 'success', message: '✓ Conexión duplicada en la barra lateral' }, 3000);
+      setTimedStatus({ type: 'success', message: t('editConnection.duplicated') }, 3000);
     } else if (connectionType === 'vnc' || connectionType === 'vnc-guacamole') {
       const dupData = {
         ...vncFormData,
-        name: `${vncFormData?.name || 'VNC'} (Copia)`
+        name: `${vncFormData?.name || 'VNC'} ${t('editConnection.copySuffix')}`
       };
       handleSaveVncToSidebar(dupData, false, null);
-      setTimedStatus({ type: 'success', message: '✓ Conexión duplicada en la barra lateral' }, 3000);
+      setTimedStatus({ type: 'success', message: t('editConnection.duplicated') }, 3000);
     } else if (['sftp', 'ftp', 'scp'].includes(connectionType)) {
       const dupData = {
-        name: `${fileName || 'Archivo'} (Copia)`,
+        name: `${fileName || t('editConnection.fileFallback')} ${t('editConnection.copySuffix')}`,
         host: fileHost,
         username: fileUser,
         password: filePassword,
@@ -794,10 +794,10 @@ export default function EditConnectionTabContent({
         targetFolder: fileTargetFolder
       };
       handleSaveFileConnectionToSidebar(dupData, false, null);
-      setTimedStatus({ type: 'success', message: '✓ Conexión duplicada en la barra lateral' }, 3000);
+      setTimedStatus({ type: 'success', message: t('editConnection.duplicated') }, 3000);
     } else if (connectionType === 'ssh-tunnel') {
       const dupData = {
-        name: `${tunnelName || 'Túnel'} (Copia)`,
+        name: `${tunnelName || t('editConnection.tunnelFallback')} ${t('editConnection.copySuffix')}`,
         tunnelType,
         sshHost: tunnelSshHost,
         sshPort: tunnelSshPort,
@@ -813,7 +813,7 @@ export default function EditConnectionTabContent({
         bindHost: tunnelBindHost
       };
       handleSaveSSHTunnelToSidebar(dupData, false, null);
-      setTimedStatus({ type: 'success', message: '✓ Túnel duplicado en la barra lateral' }, 3000);
+      setTimedStatus({ type: 'success', message: t('editConnection.tunnelDuplicated') }, 3000);
     }
   };
 
@@ -831,7 +831,7 @@ export default function EditConnectionTabContent({
   const handleConnect = (e) => {
     if (e) e.preventDefault();
     if (!isFormValid()) {
-      setTimedStatus({ type: 'error', message: 'Por favor, completa los campos requeridos' }, 3500);
+      setTimedStatus({ type: 'error', message: t('editConnection.needRequired') }, 3500);
       return;
     }
 
@@ -1167,7 +1167,7 @@ export default function EditConnectionTabContent({
             <div className="flex align-items-center gap-2 mb-3">
               <i className="pi pi-info-circle" style={{ color: 'var(--ui-button-primary, #6366f1)', fontSize: '0.85rem' }}></i>
               <span style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--ui-button-primary, #6366f1)', letterSpacing: '0.05em', textTransform: 'uppercase' }}>
-                Información General
+                {t('formHud.generalInfo')}
               </span>
             </div>
             <div className="terminal-row grid grid-nogutter gap-3 mb-3">
@@ -1213,7 +1213,7 @@ export default function EditConnectionTabContent({
             <div className="flex align-items-center gap-2 mb-2">
               <i className="pi pi-lock" style={{ color: 'var(--ui-button-primary, #6366f1)', fontSize: '0.85rem' }}></i>
               <span style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--ui-button-primary, #6366f1)', letterSpacing: '0.05em', textTransform: 'uppercase' }}>
-                Autenticación
+                {t('formHud.authentication')}
               </span>
             </div>
             <div className="grid grid-nogutter gap-3">
@@ -1255,7 +1255,7 @@ export default function EditConnectionTabContent({
             <div className="flex align-items-center gap-2 mb-3">
               <i className="pi pi-folder" style={{ color: 'var(--ui-button-primary, #6366f1)', fontSize: '0.85rem' }}></i>
               <span style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--ui-button-primary, #6366f1)', letterSpacing: '0.05em', textTransform: 'uppercase' }}>
-                Carpetas
+                {t('formHud.folders')}
               </span>
             </div>
             <div className="terminal-row mb-4">
@@ -1298,8 +1298,8 @@ export default function EditConnectionTabContent({
 
         if (layoutMode === 'sidebar') {
           const sidebarTabs = [
-            { id: 'general', label: 'General', icon: 'pi pi-info-circle' },
-            { id: 'folders', label: 'Carpetas', icon: 'pi pi-folder' }
+            { id: 'general', label: t('formHud.general'), icon: 'pi pi-info-circle' },
+            { id: 'folders', label: t('formHud.folders'), icon: 'pi pi-folder' }
           ];
 
           return (
@@ -1386,49 +1386,49 @@ export default function EditConnectionTabContent({
             <div className="flex align-items-center gap-2 mb-3">
               <i className="pi pi-home" style={{ color: 'var(--ui-button-primary, #6366f1)', fontSize: '0.85rem' }}></i>
               <span style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--ui-button-primary, #6366f1)', letterSpacing: '0.05em', textTransform: 'uppercase' }}>
-                Configuración Local del Túnel
+                {t('sshTunnel.localConfigTitle')}
               </span>
             </div>
             <div className="terminal-row mb-3">
-              <label className="terminal-label">NOMBRE DE CONEXIÓN *</label>
+              <label className="terminal-label">{t('ssh.fields.connectionName').toUpperCase()} *</label>
               <div className="terminal-input-wrap">
                 <i className="pi pi-tag terminal-icon-left"></i>
                 <InputText
                   value={tunnelName}
                   onChange={(e) => setTunnelName(e.target.value)}
-                  placeholder="Mi túnel SSH"
+                  placeholder={t('sshTunnel.placeholders.name')}
                   className="terminal-input"
                 />
               </div>
             </div>
 
             <div className="terminal-row mb-3">
-              <label className="terminal-label">TIPO DE TÚNEL</label>
+              <label className="terminal-label">{t('sshTunnel.fields.tunnelType').toUpperCase()}</label>
               <div className="terminal-auth-selector">
                 <div
                   className={`terminal-auth-chip ${tunnelType === 'local' ? 'active' : ''}`}
                   onClick={() => setTunnelType('local')}
                 >
-                  Local (-L)
+                  {t('sshTunnel.typeLocal')}
                 </div>
                 <div
                   className={`terminal-auth-chip ${tunnelType === 'remote' ? 'active' : ''}`}
                   onClick={() => setTunnelType('remote')}
                 >
-                  Remoto (-R)
+                  {t('sshTunnel.typeRemote')}
                 </div>
                 <div
                   className={`terminal-auth-chip ${tunnelType === 'dynamic' ? 'active' : ''}`}
                   onClick={() => setTunnelType('dynamic')}
                 >
-                  Dinámico (SOCKS)
+                  {t('sshTunnel.typeDynamic')}
                 </div>
               </div>
             </div>
 
             {tunnelType === 'remote' && (
               <div className="terminal-row mb-3">
-                <label className="terminal-label">SERVIDOR LOCAL</label>
+                <label className="terminal-label">{t('sshTunnel.fields.localServer').toUpperCase()}</label>
                 <div className="terminal-input-wrap">
                   <i className="pi pi-desktop terminal-icon-left"></i>
                   <InputText
@@ -1443,7 +1443,7 @@ export default function EditConnectionTabContent({
 
             <div className="terminal-row mb-3">
               <label className="terminal-label">
-                {tunnelType === 'dynamic' ? 'PUERTO SOCKS *' : 'PUERTO LOCAL *'}
+                {tunnelType === 'dynamic' ? `${t('sshTunnel.fields.socksPort').toUpperCase()} *` : `${t('sshTunnel.fields.localPort').toUpperCase()} *`}
               </label>
               <div className="terminal-input-wrap">
                 <i className="pi pi-hashtag terminal-icon-left"></i>
@@ -1460,7 +1460,7 @@ export default function EditConnectionTabContent({
             {tunnelType === 'local' && (
               <div className="terminal-row grid grid-nogutter gap-3 mb-3">
                 <div className="col">
-                  <label className="terminal-label">HOST REMOTO *</label>
+                  <label className="terminal-label">{t('sshTunnel.fields.remoteHost').toUpperCase()} *</label>
                   <div className="terminal-input-wrap">
                     <i className="pi pi-globe terminal-icon-left"></i>
                     <InputText
@@ -1472,7 +1472,7 @@ export default function EditConnectionTabContent({
                   </div>
                 </div>
                 <div className="col">
-                  <label className="terminal-label">PUERTO REMOTO *</label>
+                  <label className="terminal-label">{t('sshTunnel.fields.remotePort').toUpperCase()} *</label>
                   <div className="terminal-input-wrap">
                     <i className="pi pi-hashtag terminal-icon-left"></i>
                     <InputText
@@ -1489,7 +1489,7 @@ export default function EditConnectionTabContent({
 
             {tunnelType === 'remote' && (
               <div className="terminal-row mb-3">
-                <label className="terminal-label">PUERTO REENVIADO (EN SERVIDOR SSH) *</label>
+                <label className="terminal-label">{t('sshTunnel.fields.forwardedPort').toUpperCase()} *</label>
                 <div className="terminal-input-wrap">
                   <i className="pi pi-hashtag terminal-icon-left"></i>
                   <InputText
@@ -1510,24 +1510,24 @@ export default function EditConnectionTabContent({
             <div className="flex align-items-center gap-2 mb-3">
               <i className="pi pi-server" style={{ color: 'var(--ui-button-primary, #6366f1)', fontSize: '0.85rem' }}></i>
               <span style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--ui-button-primary, #6366f1)', letterSpacing: '0.05em', textTransform: 'uppercase' }}>
-                Servidor y Autenticación SSH
+                {t('sshTunnel.sshAuthTitle')}
               </span>
             </div>
             <div className="terminal-host-port-row mb-3">
               <div className="terminal-host-port-host">
-                <label className="terminal-label">SERVIDOR SSH *</label>
+                <label className="terminal-label">{t('sshTunnel.fields.sshServer').toUpperCase()} *</label>
                 <div className="terminal-input-wrap">
                   <i className="pi pi-server terminal-icon-left"></i>
                   <InputText
                     value={tunnelSshHost}
                     onChange={(e) => setTunnelSshHost(e.target.value)}
-                    placeholder="ssh.ejemplo.com"
+                    placeholder={t('sshTunnel.placeholders.sshHost')}
                     className="terminal-input"
                   />
                 </div>
               </div>
               <div className="terminal-host-port-port">
-                <label className="terminal-label">PUERTO</label>
+                <label className="terminal-label">{t('ssh.fields.port').toUpperCase()}</label>
                 <div className="terminal-input-wrap terminal-port-input-wrap">
                   <InputText
                     type="number"
@@ -1541,7 +1541,7 @@ export default function EditConnectionTabContent({
             </div>
 
             <div className="terminal-row mb-3">
-              <label className="terminal-label">USUARIO SSH *</label>
+              <label className="terminal-label">{t('sshTunnel.fields.sshLogin').toUpperCase()} *</label>
               <div className="terminal-input-wrap">
                 <i className="pi pi-user terminal-icon-left"></i>
                 <InputText
@@ -1554,26 +1554,26 @@ export default function EditConnectionTabContent({
             </div>
 
             <div className="terminal-row mb-3">
-              <label className="terminal-label">AUTENTICACIÓN</label>
+              <label className="terminal-label">{t('sshTunnel.fields.authType').toUpperCase()}</label>
               <div className="terminal-auth-selector">
                 <div
                   className={`terminal-auth-chip ${tunnelAuthType === 'password' ? 'active' : ''}`}
                   onClick={() => setTunnelAuthType('password')}
                 >
-                  <i className="pi pi-lock"></i> Contraseña
+                  <i className="pi pi-lock"></i> {t('sshTunnel.auth.password')}
                 </div>
                 <div
                   className={`terminal-auth-chip ${tunnelAuthType === 'key' ? 'active' : ''}`}
                   onClick={() => setTunnelAuthType('key')}
                 >
-                  <i className="pi pi-key"></i> Clave privada
+                  <i className="pi pi-key"></i> {t('sshTunnel.auth.key')}
                 </div>
               </div>
             </div>
 
             {tunnelAuthType === 'password' ? (
               <div className="terminal-row mb-3">
-                <label className="terminal-label">CONTRASEÑA *</label>
+                <label className="terminal-label">{t('sshTunnel.fields.password').toUpperCase()} *</label>
                 <div className="terminal-input-wrap">
                   <i className="pi pi-lock terminal-icon-left"></i>
                   <InputText
@@ -1592,7 +1592,7 @@ export default function EditConnectionTabContent({
             ) : (
               <div>
                 <div className="terminal-row mb-3">
-                  <label className="terminal-label">RUTA CLAVE PRIVADA *</label>
+                  <label className="terminal-label">{t('sshTunnel.fields.privateKey').toUpperCase()} *</label>
                   <div className="terminal-input-wrap">
                     <i className="pi pi-file terminal-icon-left"></i>
                     <InputText
@@ -1604,7 +1604,7 @@ export default function EditConnectionTabContent({
                   </div>
                 </div>
                 <div className="terminal-row mb-3">
-                  <label className="terminal-label">PASSPHRASE (OPCIONAL)</label>
+                  <label className="terminal-label">{t('sshTunnel.fields.passphrase').toUpperCase()}</label>
                   <div className="terminal-input-wrap">
                     <i className="pi pi-lock terminal-icon-left"></i>
                     <InputText
@@ -1623,8 +1623,8 @@ export default function EditConnectionTabContent({
 
         if (layoutMode === 'sidebar') {
           const sidebarTabs = [
-            { id: 'local', label: 'Local', icon: 'pi pi-home' },
-            { id: 'ssh', label: 'Servidor SSH', icon: 'pi pi-server' }
+            { id: 'local', label: t('sshTunnel.tabLocal'), icon: 'pi pi-home' },
+            { id: 'ssh', label: t('sshTunnel.tabSsh'), icon: 'pi pi-server' }
           ];
 
           return (
@@ -1661,14 +1661,14 @@ export default function EditConnectionTabContent({
                 <div className="grid" style={{ gap: '0', margin: 0 }}>
                   <div className="col-12 md:col-6" style={{ padding: '0 1rem 0 0' }}>
                     <h4 style={{ marginBottom: '1.25rem', color: 'var(--ui-button-primary)', display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.9rem', fontWeight: 600 }}>
-                      <i className="pi pi-home"></i> CONFIGURACIÓN LOCAL
+                      <i className="pi pi-home"></i> {t('sshTunnel.localConfigUpper')}
                     </h4>
                     {renderTunnelLocalConfig()}
                   </div>
                   
                   <div className="col-12 md:col-6" style={{ padding: '0 0 0 1rem', borderLeft: '1px solid var(--ui-content-border, rgba(255, 255, 255, 0.08))' }}>
                     <h4 style={{ marginBottom: '1.25rem', color: 'var(--ui-button-primary)', display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.9rem', fontWeight: 600 }}>
-                      <i className="pi pi-server"></i> SERVIDOR SSH
+                      <i className="pi pi-server"></i> {t('sshTunnel.sshServerUpper')}
                     </h4>
                     {renderTunnelSSHConfig()}
                   </div>
@@ -1683,11 +1683,11 @@ export default function EditConnectionTabContent({
             <div className="terminal-form-scroll-area" style={{ flex: '1 1 auto', minHeight: 0, overflowY: 'auto', paddingRight: '4px' }}>
               {renderDiagram()}
               <h4 style={{ marginBottom: '1.25rem', color: 'var(--ui-button-primary)', display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.9rem', fontWeight: 600 }}>
-                <i className="pi pi-home"></i> CONFIGURACIÓN LOCAL
+                <i className="pi pi-home"></i> {t('sshTunnel.localConfigUpper')}
               </h4>
               {renderTunnelLocalConfig()}
               <h4 style={{ marginBottom: '1.25rem', marginTop: '1.5rem', color: 'var(--ui-button-primary)', display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.9rem', fontWeight: 600 }}>
-                <i className="pi pi-server"></i> SERVIDOR SSH
+                <i className="pi pi-server"></i> {t('sshTunnel.sshServerUpper')}
               </h4>
               {renderTunnelSSHConfig()}
             </div>
@@ -1698,8 +1698,8 @@ export default function EditConnectionTabContent({
       default:
         return (
           <div className="text-center p-4">
-            <p>Tipo de conexión no soportado en pestañas: {connectionType}</p>
-            <Button label="Cerrar" onClick={handleCancel} />
+            <p>{t('editConnection.unsupportedType', { type: connectionType })}</p>
+            <Button label={t('editConnection.close')} onClick={handleCancel} />
           </div>
         );
     }
@@ -1733,14 +1733,14 @@ export default function EditConnectionTabContent({
           {/* Protocol Avatar Badge */}
           <div
             className={`header-protocol-avatar ${protocolMeta.avatarClass}`}
-            title={`Protocolo: ${protocolMeta.label}`}
+            title={t('editConnection.protocolTitle', { protocol: protocolMeta.label })}
           >
             <i className={protocolMeta.icon}></i>
           </div>
 
           {/* Title */}
-          <span className="tab-edit-header-title" title={currentConnName || (isNewConnection ? 'Nueva Conexión' : 'Editar Conexión')}>
-            {currentConnName || (isNewConnection ? 'Nueva Conexión' : 'Editar Conexión')}
+          <span className="tab-edit-header-title" title={currentConnName || (isNewConnection ? t('editConnection.newConnection') : t('editConnection.editConnection'))}>
+            {currentConnName || (isNewConnection ? t('editConnection.newConnection') : t('editConnection.editConnection'))}
           </span>
 
           {/* Protocol Pill */}
@@ -1753,8 +1753,8 @@ export default function EditConnectionTabContent({
             type="button"
             className={`btn-header-fav-star ${isFav ? 'is-favorite' : ''}`}
             onClick={handleToggleFavorite}
-            title={isFav ? 'Quitar de Favoritos' : 'Añadir a Favoritos'}
-            aria-label={isFav ? 'Quitar de Favoritos' : 'Añadir a Favoritos'}
+            title={isFav ? t('editConnection.removeFavorite') : t('editConnection.addFavorite')}
+            aria-label={isFav ? t('editConnection.removeFavorite') : t('editConnection.addFavorite')}
           >
             <i className={`pi ${isFav ? 'pi-star-fill' : 'pi-star'}`}></i>
           </button>
@@ -1766,7 +1766,7 @@ export default function EditConnectionTabContent({
             <span
               className="connection-host-chip"
               onClick={handleCopyHost}
-              title="Clic para copiar dirección host"
+              title={t('editConnection.copyHost')}
             >
               <i className="pi pi-server"></i>
               <span>{hostDisplay}</span>
@@ -1774,7 +1774,7 @@ export default function EditConnectionTabContent({
           )}
 
           {userDisplay && (
-            <span className="connection-user-chip" title={`Usuario: ${userDisplay}`}>
+            <span className="connection-user-chip" title={t('editConnection.userTitle', { user: userDisplay })}>
               <i className="pi pi-user"></i>
               <span>{userDisplay}</span>
             </span>
@@ -1794,7 +1794,7 @@ export default function EditConnectionTabContent({
               <i
                 className="pi pi-times status-pill-dismiss"
                 onClick={() => setTestStatus(null)}
-                title="Descartar"
+                title={t('editConnection.dismiss')}
                 style={{ cursor: 'pointer', fontSize: '0.7rem', opacity: 0.7, marginLeft: '0.25rem' }}
               ></i>
             )}
@@ -1811,8 +1811,8 @@ export default function EditConnectionTabContent({
               className="btn-header-tool btn-header-tool-test"
               onClick={handleTestConnection}
               disabled={isTesting}
-              title={isTesting ? "Probando conectividad..." : "Verificar conectividad de red con el host"}
-              aria-label="Probar conexión"
+              title={isTesting ? t('editConnection.testing') : t('editConnection.testHint')}
+              aria-label={t('editConnection.testAria')}
             >
               <i className={`pi ${isTesting ? 'pi-spin pi-spinner' : 'pi-bolt'}`}></i>
             </button>
@@ -1823,8 +1823,8 @@ export default function EditConnectionTabContent({
               className="btn-header-tool btn-header-tool-key"
               onClick={handleCopyPassword}
               disabled={!hasPassword}
-              title={hasPassword ? "Copiar contraseña al portapapeles" : "No hay contraseña configurada"}
-              aria-label="Copiar contraseña"
+              title={hasPassword ? t('editConnection.copyPassword') : t('editConnection.noPassword')}
+              aria-label={t('editConnection.copyPasswordAria')}
             >
               <i className="pi pi-key"></i>
             </button>
@@ -1834,8 +1834,8 @@ export default function EditConnectionTabContent({
               type="button"
               className="btn-header-tool btn-header-tool-copy"
               onClick={handleCopyCommand}
-              title="Copiar comando CLI o URI de conexión"
-              aria-label="Copiar comando"
+              title={t('editConnection.copyCli')}
+              aria-label={t('editConnection.copyCliAria')}
             >
               <i className="pi pi-code"></i>
             </button>
@@ -1845,8 +1845,8 @@ export default function EditConnectionTabContent({
               type="button"
               className="btn-header-tool btn-header-tool-dup"
               onClick={handleDuplicateConnection}
-              title="Duplicar conexión en la barra lateral"
-              aria-label="Duplicar conexión"
+              title={t('editConnection.duplicate')}
+              aria-label={t('editConnection.duplicateAria')}
               disabled={!isFormValid()}
             >
               <i className="pi pi-copy"></i>
@@ -1857,8 +1857,8 @@ export default function EditConnectionTabContent({
               type="button"
               className="btn-header-tool btn-header-tool-view"
               onClick={() => changeLayoutMode(layoutMode === 'sidebar' ? 'split' : 'sidebar')}
-              title={layoutMode === 'sidebar' ? 'Cambiar a vista en Columnas' : 'Cambiar a panel Lateral'}
-              aria-label={layoutMode === 'sidebar' ? 'Cambiar a vista en Columnas' : 'Cambiar a panel Lateral'}
+              title={layoutMode === 'sidebar' ? t('editConnection.toColumns') : t('editConnection.toSidebar')}
+              aria-label={layoutMode === 'sidebar' ? t('editConnection.toColumns') : t('editConnection.toSidebar')}
             >
               <i className={`pi ${layoutMode === 'sidebar' ? 'pi-table' : 'pi-bars'}`}></i>
             </button>
@@ -1874,8 +1874,8 @@ export default function EditConnectionTabContent({
               className="btn-header-save"
               onClick={handleSave}
               disabled={!isFormValid()}
-              title="Guardar cambios de la conexión"
-              aria-label="Guardar cambios"
+              title={t('editConnection.saveChanges')}
+              aria-label={t('editConnection.saveAria')}
             >
               <i className="pi pi-save"></i>
             </button>
@@ -1886,8 +1886,8 @@ export default function EditConnectionTabContent({
               className="btn-header-connect"
               onClick={handleConnect}
               disabled={!isFormValid()}
-              title="Guardar e iniciar sesión inmediatamente"
-              aria-label="Guardar y Conectar"
+              title={t('editConnection.saveAndConnect')}
+              aria-label={t('editConnection.saveAndConnectAria')}
             >
               <i className="pi pi-play"></i>
             </button>
@@ -1897,8 +1897,8 @@ export default function EditConnectionTabContent({
               type="button"
               className="btn-header-close"
               onClick={handleCancel}
-              title="Cerrar pestaña"
-              aria-label="Cerrar"
+              title={t('editConnection.closeTab')}
+              aria-label={t('editConnection.closeAria')}
             >
               <i className="pi pi-times"></i>
             </button>

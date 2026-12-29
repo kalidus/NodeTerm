@@ -1,6 +1,7 @@
 import { STORAGE_KEYS } from './constants';
 import { getPlatformDefaultTerminalType } from './defaultLocalTerminal';
 import { persistHomeTabSetting } from './homeTabSync';
+import { translate, translateOr } from '../i18n/translate';
 
 export const HOME_DOCK_PINS_KEY = STORAGE_KEYS.HOME_TAB_DOCK_PINS || 'nodeterm_home_dock_pins';
 export const HOME_JUMP_PINS_KEY = STORAGE_KEYS.HOME_TAB_JUMP_PINS || 'nodeterm_home_jump_pins';
@@ -10,15 +11,16 @@ export const DEFAULT_LAUNCHER_ACTION_PINS = ['new-connection', 'new-group', 'too
 export const LAUNCHER_HIDDEN_ACTION_IDS = new Set(['palette', 'stats', 'about']);
 
 export const DOCK_GROUPS = [
-  { id: 'connect', label: 'Conectar' },
-  { id: 'data', label: 'Datos' },
-  { id: 'system', label: 'Sistema' }
+  { id: 'connect', label: 'Conectar', labelKey: 'palette.groups.connect' },
+  { id: 'data', label: 'Datos', labelKey: 'palette.groups.data' },
+  { id: 'system', label: 'Sistema', labelKey: 'palette.groups.system' }
 ];
 
 export const DOCK_ACTIONS = [
   {
     id: 'new-connection',
     label: 'Nueva conexion',
+    labelKey: 'palette.dock.newConnection',
     icon: 'pi pi-plus',
     color: '#22c55e',
     keywords: 'nueva ssh rdp vnc host conexion',
@@ -28,6 +30,7 @@ export const DOCK_ACTIONS = [
   {
     id: 'new-group',
     label: 'Nuevo grupo',
+    labelKey: 'palette.dock.newGroup',
     icon: 'pi pi-th-large',
     color: '#ff9800',
     keywords: 'grupo pestanas tabs workspace',
@@ -37,6 +40,7 @@ export const DOCK_ACTIONS = [
   {
     id: 'tools',
     label: 'Herramientas de red',
+    labelKey: 'palette.dock.tools',
     icon: 'pi pi-wrench',
     color: '#06b6d4',
     keywords: 'ping dns scan red wol ssl',
@@ -46,6 +50,7 @@ export const DOCK_ACTIONS = [
   {
     id: 'forensics',
     label: 'Analisis forense',
+    labelKey: 'palette.dock.forensics',
     icon: 'pi pi-search',
     color: '#ef4444',
     keywords: 'forense dfir incidente compromiso triage ioc mitre hacking vulnerado',
@@ -55,6 +60,7 @@ export const DOCK_ACTIONS = [
   {
     id: 'local-terminal',
     label: 'Terminal local',
+    labelKey: 'palette.dock.localTerminal',
     icon: 'pi pi-desktop',
     color: '#4fc3f7',
     keywords: 'powershell wsl bash cmd shell',
@@ -64,6 +70,7 @@ export const DOCK_ACTIONS = [
   {
     id: 'vault',
     label: 'Vault / secretos',
+    labelKey: 'palette.dock.vault',
     icon: 'pi pi-lock',
     color: '#f59e0b',
     keywords: 'password secreto vault clave',
@@ -73,6 +80,7 @@ export const DOCK_ACTIONS = [
   {
     id: 'notes',
     label: 'Notas',
+    labelKey: 'palette.dock.notes',
     icon: 'pi pi-file-edit',
     color: '#64b5f6',
     keywords: 'nota notas documento markdown',
@@ -82,6 +90,7 @@ export const DOCK_ACTIONS = [
   {
     id: 'audit',
     label: 'Auditoria',
+    labelKey: 'palette.dock.audit',
     icon: 'pi pi-history',
     color: '#a855f7',
     keywords: 'grabacion audit recording',
@@ -91,6 +100,7 @@ export const DOCK_ACTIONS = [
   {
     id: 'import-export',
     label: 'Importar / Exportar',
+    labelKey: 'palette.dock.importExport',
     icon: 'pi pi-arrow-right-arrow-left',
     color: '#34d399',
     keywords: 'import export backup nodeterm mremoteng keepass',
@@ -100,6 +110,7 @@ export const DOCK_ACTIONS = [
   {
     id: 'sync',
     label: 'Sincronizacion',
+    labelKey: 'palette.dock.sync',
     icon: 'pi pi-cloud',
     color: '#60a5fa',
     keywords: 'nextcloud sync nube cloud',
@@ -109,6 +120,7 @@ export const DOCK_ACTIONS = [
   {
     id: 'settings',
     label: 'Configuracion',
+    labelKey: 'palette.dock.settings',
     icon: 'pi pi-cog',
     color: '#b0bec5',
     keywords: 'ajustes settings preferencias',
@@ -118,6 +130,7 @@ export const DOCK_ACTIONS = [
   {
     id: 'palette',
     label: 'Paleta de comandos',
+    labelKey: 'palette.dock.palette',
     icon: 'pi pi-search',
     color: '#818cf8',
     keywords: 'buscar palette comando ctrl k',
@@ -127,6 +140,7 @@ export const DOCK_ACTIONS = [
   {
     id: 'stats',
     label: 'Estadisticas',
+    labelKey: 'palette.dock.stats',
     icon: 'pi pi-chart-pie',
     color: '#ec4899',
     keywords: 'stats estadisticas metricas',
@@ -136,6 +150,7 @@ export const DOCK_ACTIONS = [
   {
     id: 'about',
     label: 'Acerca de',
+    labelKey: 'palette.dock.about',
     icon: 'pi pi-info-circle',
     color: '#94a3b8',
     keywords: 'about version informacion',
@@ -235,12 +250,26 @@ export function reorderDockPins(fromIndex, toIndex) {
   return saveDockPins(pins);
 }
 
+export function localizeDockAction(action) {
+  if (!action) return null;
+  return {
+    ...action,
+    label: action.labelKey ? translateOr(action.labelKey, action.label) : action.label
+  };
+}
+
+export function getLocalizedDockActions() {
+  return DOCK_ACTIONS.map(localizeDockAction);
+}
+
 export function getDockAction(id) {
-  return DOCK_ACTIONS.find((a) => a.id === id) || null;
+  return localizeDockAction(DOCK_ACTIONS.find((a) => a.id === id) || null);
 }
 
 export function getLauncherCatalogActions() {
-  return DOCK_ACTIONS.filter((action) => !LAUNCHER_HIDDEN_ACTION_IDS.has(action.id));
+  return DOCK_ACTIONS
+    .filter((action) => !LAUNCHER_HIDDEN_ACTION_IDS.has(action.id))
+    .map(localizeDockAction);
 }
 
 function normalizeLauncherPins(pins) {
@@ -298,15 +327,17 @@ export function groupDockActions(actions) {
   return DOCK_GROUPS
     .map((group) => ({
       ...group,
-      actions: list.filter((action) => action.group === group.id)
+      label: group.labelKey ? translateOr(group.labelKey, group.label) : group.label,
+      actions: list.filter((action) => action.group === group.id).map(localizeDockAction)
     }))
     .filter((group) => group.actions.length > 0);
 }
 
 export function filterPaletteActions(query) {
   const q = String(query || '').trim().toLowerCase();
-  if (!q) return DOCK_ACTIONS;
-  return DOCK_ACTIONS.filter((action) => {
+  const actions = getLocalizedDockActions();
+  if (!q) return actions;
+  return actions.filter((action) => {
     const hay = `${action.label} ${action.keywords} ${action.id}`.toLowerCase();
     return hay.includes(q);
   });
@@ -319,14 +350,14 @@ async function openGlobalAudit() {
       window.dispatchEvent(new CustomEvent('create-audit-tab', {
         detail: {
           tabId: `audit_global_${Date.now()}`,
-          title: 'Auditoria Global',
+          title: translate('palette.auditGlobal'),
           recordings: result.recordings
         }
       }));
       return;
     }
     if (window.showToast) {
-      window.showToast('info', 'Sin grabaciones', 'No hay grabaciones disponibles para mostrar');
+      window.showToast('info', translate('palette.auditEmptyTitle'), translate('palette.auditEmptyDetail'));
     }
   } catch (err) {
     console.warn('[HomeDock] Error abriendo auditoria:', err?.message || err);

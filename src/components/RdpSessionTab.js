@@ -5,8 +5,10 @@ import { Tag } from 'primereact/tag';
 import { ProgressSpinner } from 'primereact/progressspinner';
 import { Toast } from 'primereact/toast';
 import { Divider } from 'primereact/divider';
+import { useTranslation } from '../i18n/hooks/useTranslation';
 
 const RdpSessionTab = ({ rdpConfig, tabId, connectionStatus: tabConnectionStatus, connectionInfo: tabConnectionInfo, isActive, onEditConnection }) => {
+  const { t } = useTranslation('session');
   const [connectionStatus, setConnectionStatus] = useState(tabConnectionStatus || 'disconnected');
   const [connectionInfo, setConnectionInfo] = useState(tabConnectionInfo || null);
   const [error, setError] = useState(null);
@@ -32,8 +34,8 @@ const RdpSessionTab = ({ rdpConfig, tabId, connectionStatus: tabConnectionStatus
     
     toast.current?.show({
       severity: 'info',
-      summary: 'Desconectado',
-      detail: 'Conexión RDP terminada',
+      summary: t('rdp.sessionTab.disconnected'),
+      detail: t('rdp.sessionTab.connectionEnded'),
       life: 3000
     });
   };
@@ -50,11 +52,11 @@ const RdpSessionTab = ({ rdpConfig, tabId, connectionStatus: tabConnectionStatus
 
   const getStatusLabel = (status) => {
     switch (status) {
-      case 'connecting': return 'Conectando...';
-      case 'connected': return 'Conectado';
-      case 'error': return 'Error';
-      case 'disconnected': return 'Desconectado';
-      default: return 'Desconocido';
+      case 'connecting': return t('rdp.sessionTab.connecting');
+      case 'connected': return t('rdp.sessionTab.connected');
+      case 'error': return t('rdp.sessionTab.error');
+      case 'disconnected': return t('rdp.sessionTab.disconnected');
+      default: return t('rdp.sessionTab.unknown');
     }
   };
 
@@ -75,8 +77,8 @@ const RdpSessionTab = ({ rdpConfig, tabId, connectionStatus: tabConnectionStatus
             });
             toast.current?.show({
               severity: 'success',
-              summary: 'Conexión RDP iniciada',
-              detail: `Conexión RDP establecida con ${rdpConfig.server}`,
+              summary: t('rdp.sessionTab.started'),
+              detail: t('rdp.sessionTab.established', { server: rdpConfig.server }),
               life: 3000
             });
           } else {
@@ -84,7 +86,7 @@ const RdpSessionTab = ({ rdpConfig, tabId, connectionStatus: tabConnectionStatus
             setError(result.error);
             toast.current?.show({
               severity: 'error',
-              summary: 'Error de conexión RDP',
+              summary: t('rdp.sessionTab.connectError'),
               detail: result.error,
               life: 5000
             });
@@ -94,7 +96,7 @@ const RdpSessionTab = ({ rdpConfig, tabId, connectionStatus: tabConnectionStatus
           setError(err.message);
           toast.current?.show({
             severity: 'error',
-            summary: 'Error de conexión RDP',
+            summary: t('rdp.sessionTab.connectError'),
             detail: err.message,
             life: 5000
           });
@@ -114,8 +116,8 @@ const RdpSessionTab = ({ rdpConfig, tabId, connectionStatus: tabConnectionStatus
         
         toast.current?.show({
           severity: 'success',
-          summary: 'Conexión RDP iniciada',
-          detail: `Abriendo conexión RDP a ${rdpConfig.server}`,
+          summary: t('rdp.sessionTab.started'),
+          detail: t('rdp.sessionTab.opening', { server: rdpConfig.server }),
           life: 3000
         });
       }
@@ -123,7 +125,7 @@ const RdpSessionTab = ({ rdpConfig, tabId, connectionStatus: tabConnectionStatus
       setError(err.message);
       toast.current?.show({
         severity: 'error',
-        summary: 'Error al abrir RDP',
+        summary: t('rdp.sessionTab.openError'),
         detail: err.message,
         life: 5000
       });
@@ -137,14 +139,14 @@ const RdpSessionTab = ({ rdpConfig, tabId, connectionStatus: tabConnectionStatus
         if (result.success) {
           toast.current?.show({
             severity: 'success',
-            summary: 'Ventana RDP',
+            summary: t('rdp.sessionTab.window'),
             detail: result.message,
             life: 2000
           });
         } else {
           toast.current?.show({
             severity: 'warn',
-            summary: 'Ventana RDP',
+            summary: t('rdp.sessionTab.window'),
             detail: result.message || result.error,
             life: 3000
           });
@@ -152,16 +154,16 @@ const RdpSessionTab = ({ rdpConfig, tabId, connectionStatus: tabConnectionStatus
       } else {
         toast.current?.show({
           severity: 'warn',
-          summary: 'No disponible',
-          detail: 'Función no disponible en este entorno',
+          summary: t('rdp.sessionTab.unavailable'),
+          detail: t('rdp.sessionTab.unavailableDetail'),
           life: 2000
         });
       }
     } catch (err) {
       toast.current?.show({
         severity: 'warn',
-        summary: 'Error',
-        detail: 'Error al mostrar la ventana RDP',
+        summary: t('rdp.sessionTab.error'),
+        detail: t('rdp.sessionTab.showWindowError'),
         life: 2000
       });
     }
@@ -185,8 +187,8 @@ const RdpSessionTab = ({ rdpConfig, tabId, connectionStatus: tabConnectionStatus
           });
           toast.current?.show({
             severity: 'success',
-            summary: 'Reconectado',
-            detail: 'Conexión RDP restablecida',
+            summary: t('rdp.sessionTab.reconnected'),
+            detail: t('rdp.sessionTab.reconnectedDetail'),
             life: 3000
           });
         } else {
@@ -208,14 +210,14 @@ const RdpSessionTab = ({ rdpConfig, tabId, connectionStatus: tabConnectionStatus
         if (result.success) {
           toast.current?.show({
             severity: 'success',
-            summary: 'Sesión RDP',
+            summary: t('rdp.sessionTab.session'),
             detail: result.message,
             life: 2000
           });
         } else {
           toast.current?.show({
             severity: 'warn',
-            summary: 'Sesión RDP',
+            summary: t('rdp.sessionTab.session'),
             detail: result.message || result.error,
             life: 3000
           });
@@ -258,7 +260,7 @@ const RdpSessionTab = ({ rdpConfig, tabId, connectionStatus: tabConnectionStatus
               fontWeight: '600',
               color: 'var(--ui-content-text)'
             }}>
-              Sesión RDP
+              {t('rdp.sessionTab.title')}
             </h2>
             <p style={{ 
               margin: 0, 
@@ -291,7 +293,7 @@ const RdpSessionTab = ({ rdpConfig, tabId, connectionStatus: tabConnectionStatus
         justifyContent: 'center'
       }}>
         <Button
-          label="Conectar RDP"
+          label={t('rdp.sessionTab.connect')}
           icon="pi pi-external-link"
           severity="success"
           size="large"
@@ -305,7 +307,7 @@ const RdpSessionTab = ({ rdpConfig, tabId, connectionStatus: tabConnectionStatus
         />
         
         <Button
-          label="Editar Conexión"
+          label={t('rdp.sessionTab.edit')}
           icon="pi pi-pencil"
           severity="warning"
           size="large"
@@ -315,8 +317,8 @@ const RdpSessionTab = ({ rdpConfig, tabId, connectionStatus: tabConnectionStatus
             } else {
               toast.current?.show({
                 severity: 'info',
-                summary: 'Editar Conexión',
-                detail: 'Abriendo editor de conexión RDP...',
+                summary: t('rdp.sessionTab.edit'),
+                detail: t('rdp.sessionTab.editOpening'),
                 life: 3000
               });
             }
@@ -330,7 +332,7 @@ const RdpSessionTab = ({ rdpConfig, tabId, connectionStatus: tabConnectionStatus
         />
         
         <Button
-          label="Mostrar Ventana"
+          label={t('rdp.sessionTab.showWindow')}
           icon="pi pi-window-maximize"
           severity="info"
           size="large"
@@ -345,7 +347,7 @@ const RdpSessionTab = ({ rdpConfig, tabId, connectionStatus: tabConnectionStatus
         />
         
         <Button
-          label="Reconectar"
+          label={t('rdp.sessionTab.reconnect')}
           icon="pi pi-refresh"
           size="large"
           onClick={handleReconnect}
@@ -359,7 +361,7 @@ const RdpSessionTab = ({ rdpConfig, tabId, connectionStatus: tabConnectionStatus
         />
         
         <Button
-          label="Desconectar"
+          label={t('rdp.sessionTab.disconnect')}
           icon="pi pi-power-off"
           severity="danger"
           size="large"
@@ -383,7 +385,7 @@ const RdpSessionTab = ({ rdpConfig, tabId, connectionStatus: tabConnectionStatus
         
         {/* Configuración de Conexión */}
         <Card 
-          title="Configuración de Conexión" 
+          title={t('rdp.sessionTab.configTitle')} 
           style={{ 
             height: 'fit-content',
             background: 'var(--ui-content-bg)',
@@ -394,51 +396,51 @@ const RdpSessionTab = ({ rdpConfig, tabId, connectionStatus: tabConnectionStatus
         >
           <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span style={{ color: 'var(--text-color-secondary)', fontSize: '0.9rem' }}>Servidor:</span>
+              <span style={{ color: 'var(--text-color-secondary)', fontSize: '0.9rem' }}>{t('rdp.sessionTab.server')}</span>
               <span style={{ fontWeight: '600', color: 'var(--ui-content-text)' }}>{rdpConfig.server}</span>
             </div>
             <Divider style={{ margin: '0.5rem 0' }} />
             
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span style={{ color: 'var(--text-color-secondary)', fontSize: '0.9rem' }}>Puerto:</span>
+              <span style={{ color: 'var(--text-color-secondary)', fontSize: '0.9rem' }}>{t('rdp.sessionTab.port')}</span>
               <span style={{ fontWeight: '600', color: 'var(--ui-content-text)' }}>{rdpConfig.port}</span>
             </div>
             <Divider style={{ margin: '0.5rem 0' }} />
             
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span style={{ color: 'var(--text-color-secondary)', fontSize: '0.9rem' }}>Usuario:</span>
+              <span style={{ color: 'var(--text-color-secondary)', fontSize: '0.9rem' }}>{t('rdp.sessionTab.username')}</span>
               <span style={{ fontWeight: '600', color: 'var(--ui-content-text)' }}>{rdpConfig.username}</span>
             </div>
             <Divider style={{ margin: '0.5rem 0' }} />
             
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span style={{ color: 'var(--text-color-secondary)', fontSize: '0.9rem' }}>Resolución:</span>
+              <span style={{ color: 'var(--text-color-secondary)', fontSize: '0.9rem' }}>{t('rdp.sessionTab.resolution')}</span>
               <span style={{ fontWeight: '600', color: 'var(--ui-content-text)' }}>{rdpConfig.resolution}</span>
             </div>
             <Divider style={{ margin: '0.5rem 0' }} />
             
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span style={{ color: 'var(--text-color-secondary)', fontSize: '0.9rem' }}>Profundidad de Color:</span>
-              <span style={{ fontWeight: '600', color: 'var(--ui-content-text)' }}>{rdpConfig.colorDepth} bits</span>
+              <span style={{ color: 'var(--text-color-secondary)', fontSize: '0.9rem' }}>{t('rdp.sessionTab.colorDepth')}</span>
+              <span style={{ fontWeight: '600', color: 'var(--ui-content-text)' }}>{t('rdp.sessionTab.bits', { count: rdpConfig.colorDepth })}</span>
             </div>
             <Divider style={{ margin: '0.5rem 0' }} />
             
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span style={{ color: 'var(--text-color-secondary)', fontSize: '0.9rem' }}>Pantalla Completa:</span>
-              <span style={{ fontWeight: '600', color: 'var(--ui-content-text)' }}>{rdpConfig.fullscreen ? 'Sí' : 'No'}</span>
+              <span style={{ color: 'var(--text-color-secondary)', fontSize: '0.9rem' }}>{t('rdp.sessionTab.fullscreen')}</span>
+              <span style={{ fontWeight: '600', color: 'var(--ui-content-text)' }}>{rdpConfig.fullscreen ? t('rdp.sessionTab.yes') : t('rdp.sessionTab.no')}</span>
             </div>
             <Divider style={{ margin: '0.5rem 0' }} />
             
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span style={{ color: 'var(--text-color-secondary)', fontSize: '0.9rem' }}>Ajuste Automático:</span>
-              <span style={{ fontWeight: '600', color: 'var(--ui-content-text)' }}>{rdpConfig.smartSizing !== false ? 'Sí' : 'No'}</span>
+              <span style={{ color: 'var(--text-color-secondary)', fontSize: '0.9rem' }}>{t('rdp.sessionTab.smartSizing')}</span>
+              <span style={{ fontWeight: '600', color: 'var(--ui-content-text)' }}>{rdpConfig.smartSizing !== false ? t('rdp.sessionTab.yes') : t('rdp.sessionTab.no')}</span>
             </div>
             {rdpConfig.win11Compat !== undefined && (
               <>
                 <Divider style={{ margin: '0.5rem 0' }} />
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span style={{ color: 'var(--text-color-secondary)', fontSize: '0.9rem' }}>Compatibilidad Windows 11:</span>
-                  <span style={{ fontWeight: '600', color: 'var(--ui-content-text)' }}>{rdpConfig.win11Compat ? 'Activada' : 'Desactivada'}</span>
+                  <span style={{ color: 'var(--text-color-secondary)', fontSize: '0.9rem' }}>{t('rdp.sessionTab.win11Compat')}</span>
+                  <span style={{ fontWeight: '600', color: 'var(--ui-content-text)' }}>{rdpConfig.win11Compat ? t('rdp.sessionTab.enabledOn') : t('rdp.sessionTab.enabledOff')}</span>
                 </div>
               </>
             )}
@@ -447,7 +449,7 @@ const RdpSessionTab = ({ rdpConfig, tabId, connectionStatus: tabConnectionStatus
 
         {/* Opciones de Redirección */}
         <Card 
-          title="Opciones de Redirección" 
+          title={t('rdp.sessionTab.redirectTitle')} 
           style={{ 
             height: 'fit-content',
             background: 'var(--ui-content-bg)',
@@ -460,10 +462,10 @@ const RdpSessionTab = ({ rdpConfig, tabId, connectionStatus: tabConnectionStatus
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                 <i className="pi pi-folder" style={{ color: 'var(--primary-color)' }}></i>
-                <span style={{ color: 'var(--text-color-secondary)', fontSize: '0.9rem' }}>Carpetas:</span>
+                <span style={{ color: 'var(--text-color-secondary)', fontSize: '0.9rem' }}>{t('rdp.sessionTab.folders')}</span>
               </div>
               <Tag 
-                value={rdpConfig.redirectFolders ? 'Habilitado' : 'Deshabilitado'} 
+                value={rdpConfig.redirectFolders ? t('rdp.sessionTab.enabled') : t('rdp.sessionTab.disabled')} 
                 severity={rdpConfig.redirectFolders ? 'success' : 'secondary'}
               />
             </div>
@@ -472,10 +474,10 @@ const RdpSessionTab = ({ rdpConfig, tabId, connectionStatus: tabConnectionStatus
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                 <i className="pi pi-clipboard" style={{ color: 'var(--primary-color)' }}></i>
-                <span style={{ color: 'var(--text-color-secondary)', fontSize: '0.9rem' }}>Portapapeles:</span>
+                <span style={{ color: 'var(--text-color-secondary)', fontSize: '0.9rem' }}>{t('rdp.sessionTab.clipboard')}</span>
               </div>
               <Tag 
-                value={rdpConfig.redirectClipboard ? 'Habilitado' : 'Deshabilitado'} 
+                value={rdpConfig.redirectClipboard ? t('rdp.sessionTab.enabled') : t('rdp.sessionTab.disabled')} 
                 severity={rdpConfig.redirectClipboard ? 'success' : 'secondary'}
               />
             </div>
@@ -484,10 +486,10 @@ const RdpSessionTab = ({ rdpConfig, tabId, connectionStatus: tabConnectionStatus
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                 <i className="pi pi-print" style={{ color: 'var(--primary-color)' }}></i>
-                <span style={{ color: 'var(--text-color-secondary)', fontSize: '0.9rem' }}>Impresoras:</span>
+                <span style={{ color: 'var(--text-color-secondary)', fontSize: '0.9rem' }}>{t('rdp.sessionTab.printers')}</span>
               </div>
               <Tag 
-                value={rdpConfig.redirectPrinters ? 'Habilitado' : 'Deshabilitado'} 
+                value={rdpConfig.redirectPrinters ? t('rdp.sessionTab.enabled') : t('rdp.sessionTab.disabled')} 
                 severity={rdpConfig.redirectPrinters ? 'success' : 'secondary'}
               />
             </div>
@@ -496,10 +498,10 @@ const RdpSessionTab = ({ rdpConfig, tabId, connectionStatus: tabConnectionStatus
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                 <i className="pi pi-volume-up" style={{ color: 'var(--primary-color)' }}></i>
-                <span style={{ color: 'var(--text-color-secondary)', fontSize: '0.9rem' }}>Audio:</span>
+                <span style={{ color: 'var(--text-color-secondary)', fontSize: '0.9rem' }}>{t('rdp.sessionTab.audio')}</span>
               </div>
               <Tag 
-                value={rdpConfig.redirectAudio ? 'Habilitado' : 'Deshabilitado'} 
+                value={rdpConfig.redirectAudio ? t('rdp.sessionTab.enabled') : t('rdp.sessionTab.disabled')} 
                 severity={rdpConfig.redirectAudio ? 'success' : 'secondary'}
               />
             </div>
@@ -509,7 +511,7 @@ const RdpSessionTab = ({ rdpConfig, tabId, connectionStatus: tabConnectionStatus
         {/* Información de sesión (solo si está conectado) */}
         {connectionInfo && (
           <Card 
-            title="Información de Sesión" 
+            title={t('rdp.sessionTab.infoTitle')} 
             style={{ 
               height: 'fit-content',
               background: 'var(--ui-content-bg)',
@@ -520,7 +522,7 @@ const RdpSessionTab = ({ rdpConfig, tabId, connectionStatus: tabConnectionStatus
           >
             <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span style={{ color: 'var(--text-color-secondary)', fontSize: '0.9rem' }}>ID de Sesión:</span>
+                <span style={{ color: 'var(--text-color-secondary)', fontSize: '0.9rem' }}>{t('rdp.sessionTab.sessionId')}</span>
                 <span style={{ fontWeight: '600', color: 'var(--ui-content-text)', fontSize: '0.85rem' }}>
                   {connectionInfo.sessionId}
                 </span>
@@ -528,7 +530,7 @@ const RdpSessionTab = ({ rdpConfig, tabId, connectionStatus: tabConnectionStatus
               <Divider style={{ margin: '0.5rem 0' }} />
               
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span style={{ color: 'var(--text-color-secondary)', fontSize: '0.9rem' }}>Hora de Inicio:</span>
+                <span style={{ color: 'var(--text-color-secondary)', fontSize: '0.9rem' }}>{t('rdp.sessionTab.startTime')}</span>
                 <span style={{ fontWeight: '600', color: 'var(--ui-content-text)' }}>
                   {new Date(connectionInfo.startTime).toLocaleString()}
                 </span>
@@ -540,7 +542,7 @@ const RdpSessionTab = ({ rdpConfig, tabId, connectionStatus: tabConnectionStatus
         {/* Error (solo si hay error) */}
         {error && (
           <Card 
-            title="Error de Conexión" 
+            title={t('rdp.sessionTab.errorTitle')} 
             style={{ 
               height: 'fit-content',
               background: 'var(--ui-content-bg)',

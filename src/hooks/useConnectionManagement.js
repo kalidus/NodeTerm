@@ -6,6 +6,7 @@ import { writeText as clipboardWriteText } from '../utils/clipboard';
 import { findVaultIdForNode, DEFAULT_VAULT_ID } from '../shared/vault-connection-trees';
 import { getActiveConnectionVaultId } from '../utils/activeConnectionVault';
 import { appendTab, placeNewTabInOrder } from '../utils/tabOrder';
+import { translate } from '../i18n/translate';
 
 const SSH_LIKE_TYPES = ['ssh', 'sftp', 'ftp', 'scp', 'explorer'];
 
@@ -30,7 +31,7 @@ function showExistingTabNotice(toast, summary) {
     toast?.current?.show?.({
       severity: 'info',
       summary,
-      detail: 'Ya existe una pestaña para esta conexión',
+      detail: translate('session.connection.existingTab'),
       life: 3000
     });
   } catch (_) { /* noop */ }
@@ -132,7 +133,7 @@ export const useConnectionManagement = ({
         if (existingExplorer.embedInHome) {
           focusHomeSessionPanel(existingExplorer.key);
         } else {
-          showExistingTabNotice(toast, 'Archivos');
+          showExistingTabNotice(toast, translate('session.connection.files'));
         }
         return;
       }
@@ -205,7 +206,7 @@ export const useConnectionManagement = ({
         targetServer: node.targetServer
       });
       if (!matched?.data) {
-        showConnectionWarn(toast, 'Archivos', 'No se encontraron credenciales en el vault para esta conexión.');
+        showConnectionWarn(toast, translate('session.connection.files'), translate('session.connection.noVaultCreds'));
         return;
       }
       fileNode = {
@@ -226,7 +227,7 @@ export const useConnectionManagement = ({
     const port = fileNode.data?.port || (protocol === 'ftp' ? 21 : 22);
 
     if (!fileNode.data?.password && !fileNode.data?.privateKey) {
-      showConnectionWarn(toast, 'Archivos', 'No se encontró la contraseña/clave en el vault. Ábrela desde el árbol de conexiones.');
+      showConnectionWarn(toast, translate('session.connection.files'), translate('session.connection.noVaultPasswordKey'));
       return;
     }
 
@@ -311,7 +312,7 @@ export const useConnectionManagement = ({
 
     const authByKey = tunnelConfig.authType === 'key' || !!String(tunnelConfig.privateKeyPath || '').trim();
     if (!String(tunnelConfig.sshPassword || '').trim() && !authByKey) {
-      showConnectionWarn(toast, 'Túnel SSH', 'No se encontró la contraseña del túnel en el vault. Ábrelo desde el árbol de conexiones.');
+      showConnectionWarn(toast, translate('session.connection.tunnel'), translate('session.connection.noTunnelPassword'));
       return;
     }
 
@@ -344,7 +345,7 @@ export const useConnectionManagement = ({
       key: tunnelTabId,
       type: 'ssh-tunnel',
       tunnelConfig: tunnelConfig,
-      label: label || 'Túnel SSH',
+      label: label || translate('session.connection.tunnel'),
       createdAt: nowTs,
       nodeKey: key,
       ...(embedInHome ? { embedInHome: true } : {})
@@ -432,7 +433,7 @@ export const useConnectionManagement = ({
     // Si es un favorito de tipo Explorer o de transferencia de archivos, abrir explorador
     if (['explorer', 'sftp', 'ftp', 'scp'].includes(conn.type)) {
       if (!password && !privateKey) {
-        showConnectionWarn(toast, 'Archivos', 'No se encontró la contraseña/clave en el vault. Ábrela desde el árbol de conexiones.');
+        showConnectionWarn(toast, translate('session.connection.files'), translate('session.connection.noVaultPasswordKey'));
         return;
       }
       const sourceData = isSidebarNode ? nodeOrConn.data : nodeOrConn;
@@ -466,7 +467,7 @@ export const useConnectionManagement = ({
 
     // Auth por password sin credencial del vault → abortar (no enviar vacío)
     if (authMethod !== 'key' && !password && !privateKey) {
-      showConnectionWarn(toast, 'SSH', 'No se encontró la contraseña en el vault. Ábrela desde el árbol de conexiones o edita la entrada.');
+      showConnectionWarn(toast, translate('session.connection.ssh'), translate('session.connection.noSshPassword'));
       return;
     }
 
@@ -479,8 +480,8 @@ export const useConnectionManagement = ({
         if (window.toast?.current?.show) {
           window.toast.current.show({
             severity: 'success',
-            summary: 'Password copiado',
-            detail: 'Contraseña copiada al portapapeles automáticamente',
+            summary: translate('session.connection.passwordCopied'),
+            detail: translate('session.connection.passwordCopiedDetail'),
             life: 2000
           });
         }
@@ -777,7 +778,7 @@ export const useConnectionManagement = ({
       const engineLabel = isIronRdp ? 'IronRDP' : (baseRdp.clientType === 'guacamole' ? 'Guacamole' : 'RDP');
 
       if (!baseRdp.password) {
-        const msg = 'No se encontró la contraseña RDP en el vault. Ábrela desde el árbol de conexiones o edita la entrada.';
+        const msg = translate('session.connection.noRdpPassword');
         console.warn(`[RDP Connect][${engineLabel}] ${msg}`);
         showConnectionWarn(toast, 'RDP', msg);
         return;
@@ -918,8 +919,8 @@ export const useConnectionManagement = ({
         } else {
           toast.current?.show({
             severity: 'info',
-            summary: 'Conexión RDP',
-            detail: 'Ya existe una pestaña RDP para esta conexión',
+            summary: translate('session.connection.rdp'),
+            detail: translate('session.connection.existingRdpTab'),
             life: 3000
           });
         }
@@ -940,8 +941,8 @@ export const useConnectionManagement = ({
 
         toast.current?.show({
           severity: 'info',
-          summary: 'Conexión RDP',
-          detail: 'Ya existe una pestaña RDP para esta conexión',
+          summary: translate('session.connection.rdp'),
+          detail: translate('session.connection.existingRdpTab'),
           life: 3000
         });
       }
@@ -993,15 +994,15 @@ export const useConnectionManagement = ({
 
             toast.current?.show({
               severity: 'success',
-              summary: 'Conexión RDP',
-              detail: 'Conexión RDP iniciada correctamente',
+              summary: translate('session.connection.rdp'),
+              detail: translate('session.connection.rdpStarted'),
               life: 3000
             });
           } else {
             toast.current?.show({
               severity: 'error',
               summary: 'Error',
-              detail: result.error || 'Error al conectar RDP',
+              detail: result.error || translate('session.connection.rdpConnectError'),
               life: 3000
             });
           }
@@ -1011,7 +1012,7 @@ export const useConnectionManagement = ({
           toast.current?.show({
             severity: 'error',
             summary: 'Error',
-            detail: 'Error al conectar RDP',
+            detail: translate('session.connection.rdpConnectError'),
             life: 3000
           });
         });
@@ -1092,7 +1093,7 @@ export const useConnectionManagement = ({
       showConnectionWarn(
         toast,
         'VNC',
-        'No se encontró contraseña VNC en el vault. Si el servidor la requiere, ábrela desde el árbol de conexiones.'
+        translate('session.connection.noVncPassword')
       );
     }
 

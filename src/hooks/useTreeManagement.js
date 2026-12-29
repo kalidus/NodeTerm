@@ -1,6 +1,7 @@
 import { useCallback } from 'react';
 import connectionStore from '../utils/connectionStore';
 import { appConfirm } from '../components/ui/AppConfirm';
+import { translate } from '../i18n/translate';
 
 export const useTreeManagement = ({ toast, confirmDialog }) => {
 
@@ -220,7 +221,7 @@ export const useTreeManagement = ({ toast, confirmDialog }) => {
           toast.current?.show({
             severity: 'error',
             summary: 'Error',
-            detail: 'No se pudo encontrar el elemento a eliminar',
+            detail: translate('session.tree.notFound'),
             life: 3000
           });
         }
@@ -240,8 +241,8 @@ export const useTreeManagement = ({ toast, confirmDialog }) => {
       if (toast) {
         toast.current?.show({
           severity: 'success',
-          summary: 'Eliminado',
-          detail: 'Elemento eliminado correctamente',
+          summary: translate('session.tree.deleted'),
+          detail: translate('session.tree.deletedDetail'),
           life: 3000
         });
       }
@@ -253,7 +254,7 @@ export const useTreeManagement = ({ toast, confirmDialog }) => {
         toast.current?.show({
           severity: 'error',
           summary: 'Error',
-          detail: 'Error al eliminar el elemento',
+          detail: translate('session.tree.deleteError'),
           life: 3000
         });
       }
@@ -285,8 +286,8 @@ export const useTreeManagement = ({ toast, confirmDialog }) => {
       if (toast) {
         toast.current?.show({
           severity: 'warn',
-          summary: 'Operación no permitida',
-          detail: 'No se puede arrastrar elementos dentro de una sesión SSH. Solo las carpetas pueden contener otros elementos.',
+          summary: translate('session.tree.dropNotAllowed'),
+          detail: translate('session.tree.dropIntoSession'),
           life: 4000
         });
       }
@@ -298,15 +299,15 @@ export const useTreeManagement = ({ toast, confirmDialog }) => {
   // Confirm node deletion
   const confirmDeleteNode = useCallback((nodeKey, nodeName, hasChildren, nodes, setNodes) => {
     const message = hasChildren
-      ? `¿Estás seguro de que deseas eliminar la carpeta "${nodeName}" y todo su contenido?`
-      : `¿Estás seguro de que deseas eliminar "${nodeName}"?`;
+      ? translate('session.tree.confirmDeleteFolder', { name: nodeName })
+      : translate('session.tree.confirmDelete', { name: nodeName });
 
     appConfirm({
       message: message,
-      header: 'Confirmar eliminación',
+      header: translate('session.tree.confirmHeader'),
       severity: 'danger',
-      acceptLabel: 'Eliminar',
-      rejectLabel: 'Cancelar',
+      acceptLabel: translate('session.sidebarMenu.delete'),
+      rejectLabel: translate('session.tabs.cancel'),
       accept: () => deleteNode(nodes, setNodes, nodeKey)
     });
   }, [deleteNode]);

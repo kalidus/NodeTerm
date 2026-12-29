@@ -3,6 +3,28 @@
  */
 
 import React from 'react';
+import { translateOr } from '../../i18n/translate';
+
+function localizeTool(tool) {
+  if (!tool?.id) return tool;
+  return {
+    ...tool,
+    label: translateOr(`tools.items.${tool.id}.label`, tool.label),
+    description: translateOr(`tools.items.${tool.id}.description`, tool.description)
+  };
+}
+
+function localizeCategory(category) {
+  return {
+    ...category,
+    label: translateOr(`tools.categories.${category.id}`, category.label),
+    tools: (category.tools || []).map(localizeTool)
+  };
+}
+
+export function getLocalizedToolCategories() {
+  return TOOL_CATEGORIES.map(localizeCategory);
+}
 
 export const TOOL_CATEGORIES = [
   {
@@ -189,18 +211,31 @@ export const DNS_RECORD_TYPES = [
   { label: 'NS (Name Servers)', value: 'NS' },
   { label: 'SOA (Authority)', value: 'SOA' },
   { label: 'CNAME', value: 'CNAME' },
-  { label: 'Todos', value: 'ALL' }
+  { label: 'Todos', value: 'ALL', labelKey: 'tools.dns.all' }
 ];
 
+export function getLocalizedDnsRecordTypes() {
+  return DNS_RECORD_TYPES.map((item) => ({
+    ...item,
+    label: item.labelKey ? translateOr(item.labelKey, item.label) : item.label
+  }));
+}
+
 export const findToolMetadata = (toolId) => {
-  if (TOOL_ALIASES[toolId]) return { ...TOOL_ALIASES[toolId] };
+  if (TOOL_ALIASES[toolId]) {
+    const alias = TOOL_ALIASES[toolId];
+    return {
+      ...localizeTool(alias),
+      categoryLabel: translateOr(`tools.categories.${alias.categoryId}`, alias.categoryLabel)
+    };
+  }
   for (const cat of TOOL_CATEGORIES) {
     const tool = cat.tools.find(t => t.id === toolId);
     if (tool) {
       return {
-        ...tool,
+        ...localizeTool(tool),
         categoryId: cat.id,
-        categoryLabel: cat.label,
+        categoryLabel: translateOr(`tools.categories.${cat.id}`, cat.label),
         categoryColor: cat.color
       };
     }

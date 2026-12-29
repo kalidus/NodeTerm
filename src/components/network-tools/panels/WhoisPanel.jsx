@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { findToolMetadata } from '../toolRegistry';
 import { useNetworkToolHistory } from '../../../hooks/useNetworkToolHistory';
+import { useTranslation } from '../../../i18n/hooks/useTranslation';
 import {
   ToolPage,
   ToolQueryBar,
@@ -28,20 +29,15 @@ const DEFAULTS = {
   followReferral: true
 };
 
-const OUTPUT_VIEWS = [
-  { id: 'parsed', label: 'Parseado', icon: 'ListChecks' },
-  { id: 'raw', label: 'Crudo', icon: 'FileText' }
-];
-
-const FIELD_LABELS = {
-  registrar: 'Registrar',
-  registrantName: 'Titular',
-  registrantOrg: 'Organización titular',
-  creationDate: 'Fecha de creación',
-  expirationDate: 'Fecha de expiración',
-  updatedDate: 'Última actualización',
-  nameServers: 'Name servers',
-  status: 'Estado'
+const FIELD_LABEL_KEYS = {
+  registrar: null,
+  registrantName: 'whois.registrant',
+  registrantOrg: 'whois.registrantOrg',
+  creationDate: 'whois.created',
+  expirationDate: 'whois.expires',
+  updatedDate: 'whois.updated',
+  nameServers: 'whois.nameServers',
+  status: 'common.status'
 };
 
 const KNOWN_ORDER = ['registrar', 'registrantName', 'registrantOrg', 'creationDate', 'updatedDate', 'expirationDate', 'nameServers', 'status'];
@@ -52,15 +48,16 @@ const daysUntil = (value) => {
   return Math.round((time - Date.now()) / 86400000);
 };
 
-const expirationInfo = (value) => {
+const expirationInfo = (value, t) => {
   const days = daysUntil(value);
   if (days == null) return { tone: undefined, hint: null };
-  if (days < 0) return { tone: 'danger', hint: `Caducado hace ${Math.abs(days)} días` };
-  if (days <= 30) return { tone: 'warning', hint: `Caduca en ${days} días` };
-  return { tone: 'success', hint: `Quedan ${days} días` };
+  if (days < 0) return { tone: 'danger', hint: t('whois.expiredAgo', { days: Math.abs(days) }) };
+  if (days <= 30) return { tone: 'warning', hint: t('whois.expiresIn', { days }) };
+  return { tone: 'success', hint: t('whois.daysLeft', { days }) };
 };
 
 const WhoisPanel = ({ isMobile = false, views }) => {
+  const { t, locale } = useTranslation('tools');
   const tool = findToolMetadata('whois');
   const history = useNetworkToolHistory('whois');
   const run = useToolRun({ tool: 'whois', channel: 'network-tools:whois', history });
@@ -69,11 +66,16 @@ const WhoisPanel = ({ isMobile = false, views }) => {
   const [outputView, setOutputView] = useState('parsed');
   const [formError, setFormError] = useState(null);
 
+  const OUTPUT_VIEWS = useMemo(() => [
+    { id: 'parsed', label: t('whois.parsed'), icon: 'ListChecks' },
+    { id: 'raw', label: t('whois.raw'), icon: 'FileText' }
+  ], [t, locale]);
+
   const execute = async (overrides) => {
     const target = String(overrides?.domain ?? domain).trim();
     if (overrides?.domain != null) setDomain(target);
     if (!target) {
-      setFormError('Por favor, introduce un dominio o dirección IP.');
+      setFormError(t('whois.needTarget'));
       return;
     }
     setFormError(null);
@@ -100,14 +102,20 @@ const WhoisPanel = ({ isMobile = false, views }) => {
   const hasParsed = parsedKeys.length > 0;
   const shownView = hasParsed ? outputView : 'raw';
 
+  const fieldLabel = (key) => {
+    if (key === 'registrar') return 'Registrar';
+    const labelKey = FIELD_LABEL_KEYS[key];
+    return labelKey ? t(labelKey) : key;
+  };
+
   const query = (
-    <ToolQueryBar onRun={() => execute()} running={run.running} runLabel="Buscar" runningLabel="Consultando…" runIcon="Search">
+    <ToolQueryBar onRun={() => execute()} running={run.running} runLabel={t('kit.search')} runningLabel={t('kit.querying')} runIcon="Search">
       <ViewsSlot views={views} />
-      <ToolField label="Dominio / IP" grow>
+      <ToolField label={t('whois.domainIp')} grow>
         <ToolInput
           value={domain}
           onChange={(v) => { setDomain(v); setFormError(null); }}
-          placeholder="ejemplo.com o 8.8.8.8"
+          placeholder={t('common.exampleHostIp')}
           error={!!formError}
           autoFocus
         />
@@ -117,7 +125,7 @@ const WhoisPanel = ({ isMobile = false, views }) => {
 
   const advanced = (
     <ToolAdvanced toolId="whois" changed={changed} onReset={reset}>
-      <ToolField label="Servidor WHOIS" hint="Vacío = selección automática">
+      <ToolField label={t('whois.server')} hint={t('whois.serverHint')}>
         <ToolInput
           mono
           value={options.server}
@@ -128,8 +136,8 @@ const WhoisPanel = ({ isMobile = false, views }) => {
       <ToolSwitch
         checked={options.followReferral}
         onChange={(v) => set('followReferral', v)}
-        label="Seguir referrals"
-        hint="Consulta también el WHOIS del registrar"
+        label={t('whois.follow')}
+        hint={t('whois.followHint')}
       />
     </ToolAdvanced>
   );
@@ -137,7 +145,7 @@ const WhoisPanel = ({ isMobile = false, views }) => {
   const renderParsed = () => {
     const rows = parsedKeys.map((key) => {
       const value = parsed[key];
-      const label = FIELD_LABELS[key] || key;
+      const label = fieldLabel(key);
       if (Array.isArray(value)) {
         return {
           label,
@@ -159,7 +167,7 @@ const WhoisPanel = ({ isMobile = false, views }) => {
     return <ToolKeyValue rows={rows} />;
   };
 
-  const exp = hasParsed ? expirationInfo(parsed.expirationDate) : { tone: undefined, hint: null };
+  const exp = hasParsed ? expirationInfo(parsed.expirationDate, t) : { tone: undefined, hint: null };
   const nameServers = Array.isArray(parsed.nameServers) ? parsed.nameServers : [];
   return (
     <ToolPage
@@ -177,7 +185,7 @@ const WhoisPanel = ({ isMobile = false, views }) => {
         <ToolActions
           data={result}
           onClear={run.reset}
-          extra={result.rawData ? <CopyButton text={result.rawData} title="Copiar salida cruda" /> : null}
+          extra={result.rawData ? <CopyButton text={result.rawData} title={t('whois.copyRaw')} /> : null}
         />
       ) : null}
       query={query}
@@ -189,8 +197,8 @@ const WhoisPanel = ({ isMobile = false, views }) => {
       {!result && !run.running && run.status !== 'error' ? (
         <ToolEmpty
           icon="FileSearch"
-          title="Consulta los datos de registro"
-          description="Introduce un dominio o IP para ver registrar, fechas de creación y expiración, estado y servidores de nombres."
+          title={t('whois.emptyTitle')}
+          description={t('whois.emptyDesc')}
         />
       ) : null}
 
@@ -209,21 +217,21 @@ const WhoisPanel = ({ isMobile = false, views }) => {
             <ToolStatGrid
               items={[
                 { label: 'Registrar', value: parsed.registrar },
-                { label: 'Creación', value: parsed.creationDate },
-                { label: 'Expiración', value: parsed.expirationDate, tone: exp.tone, hint: exp.hint },
-                { label: 'Name servers', value: nameServers.length || null }
+                { label: t('whois.createdShort'), value: parsed.creationDate },
+                { label: t('whois.expiresShort'), value: parsed.expirationDate, tone: exp.tone, hint: exp.hint },
+                { label: t('whois.nameServers'), value: nameServers.length || null }
               ]}
             />
           ) : null}
 
           <ToolSection
-            title={shownView === 'raw' ? 'Respuesta WHOIS' : 'Datos parseados'}
+            title={shownView === 'raw' ? t('whois.rawTitle') : t('whois.parsedTitle')}
             actions={hasParsed ? <ToolSegmented items={OUTPUT_VIEWS} value={shownView} onChange={setOutputView} /> : null}
           >
             {shownView === 'raw' ? (
               result.rawData
                 ? <ToolCode maxHeight="480px">{result.rawData}</ToolCode>
-                : <ToolEmpty icon="FileText" title="Sin salida cruda" description="El servidor no devolvió datos." />
+                : <ToolEmpty icon="FileText" title={t('whois.noRaw')} description={t('whois.noRawDesc')} />
             ) : renderParsed()}
           </ToolSection>
         </>

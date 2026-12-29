@@ -9,6 +9,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { InputText } from 'primereact/inputtext';
 import AppDialog from './AppDialog';
+import { translate } from '../../i18n/translate';
 
 let hostRoot = null;
 let hostEl = null;
@@ -89,12 +90,12 @@ function PromptDialog({ header, message, defaultValue, placeholder, acceptLabel,
  */
 export function appPrompt(options = {}) {
   const {
-    header = 'Introducir valor',
+    header = translate('dialogs.prompt.header'),
     message = '',
     defaultValue = '',
     placeholder = '',
-    acceptLabel = 'Aceptar',
-    rejectLabel = 'Cancelar'
+    acceptLabel = translate('dialogs.prompt.accept'),
+    rejectLabel = translate('dialogs.prompt.cancel')
   } = options;
 
   return new Promise((resolve) => {

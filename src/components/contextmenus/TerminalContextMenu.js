@@ -3,6 +3,7 @@ import { getAgentSession, setHumanInputLocked } from '../../services/terminalAge
 import { openTerminalSearch } from '../../utils/terminalSearch';
 import { isSplittableLocal } from '../../utils/localPtyChannel';
 import { clampFixedMenuPosition } from '../ui/AppMenu';
+import { useTranslation } from '../../i18n/hooks/useTranslation';
 
 const TerminalContextMenu = ({
   terminalContextMenu,
@@ -23,6 +24,7 @@ const TerminalContextMenu = ({
   openInSplit,
   openLocalInSplit
 }) => {
+  const { t } = useTranslation('session');
   const menuRef = useRef(null);
   const [position, setPosition] = useState({ left: -9999, top: -9999, maxHeight: undefined });
 
@@ -237,7 +239,7 @@ const TerminalContextMenu = ({
           onClick={handleCopy}
         >
           <i className="pi pi-copy" style={{ width: '16px' }}></i>
-          Copiar selección
+          {t('terminal.menuCopy')}
           <span className="context-kbd">Ctrl+Shift+C</span>
         </div>
         <div
@@ -252,7 +254,7 @@ const TerminalContextMenu = ({
           onClick={handlePaste}
         >
           <i className="pi pi-clipboard" style={{ width: '16px' }}></i>
-          Pegar
+          {t('terminal.menuPaste')}
           <span className="context-kbd">Ctrl+Shift+V</span>
         </div>
         <div className="menu-separator" style={{ height: '1px', margin: '4px 0' }}></div>
@@ -268,7 +270,7 @@ const TerminalContextMenu = ({
           onClick={handleSelectAll}
         >
           <i className="pi pi-list" style={{ width: '16px' }}></i>
-          Seleccionar todo
+          {t('terminal.menuSelectAll')}
         </div>
         <div className="menu-separator" style={{ height: '1px', margin: '4px 0' }}></div>
         <div
@@ -283,7 +285,7 @@ const TerminalContextMenu = ({
           onClick={handleSearch}
         >
           <i className="pi pi-search" style={{ width: '16px' }}></i>
-          Buscar
+          {t('terminal.menuSearch')}
           <span className="context-kbd">Ctrl+F</span>
         </div>
         <div
@@ -298,7 +300,7 @@ const TerminalContextMenu = ({
           onClick={handleClear}
         >
           <i className="pi pi-eraser" style={{ width: '16px' }}></i>
-          Limpiar terminal
+          {t('terminal.menuClear')}
         </div>
         {terminalContextMenu?.tabKey && (() => {
           const isLocked = !!getAgentSession(terminalContextMenu.tabKey).humanInputLocked;
@@ -321,7 +323,7 @@ const TerminalContextMenu = ({
                 }}
               >
                 <i className={`pi ${isLocked ? 'pi-lock-open' : 'pi-lock'}`} style={{ width: '16px', color: isLocked ? '#f59e0b' : 'inherit' }}></i>
-                {isLocked ? 'Desbloquear teclado del terminal' : 'Bloquear teclado del terminal'}
+                {isLocked ? t('terminal.unlockKeyboard') : t('terminal.lockKeyboard')}
               </div>
             </>
           );
@@ -341,7 +343,7 @@ const TerminalContextMenu = ({
             onClick={handleToggleRecording}
           >
             <i className={isRecording ? 'pi pi-stop-circle' : 'pi pi-circle'} style={{ width: '16px', color: isRecording ? '#d32f2f' : '#4caf50' }}></i>
-            {isRecording ? '⏹ Detener grabación' : '⏺ Iniciar grabación'}
+            {isRecording ? t('terminal.menuStopRecording') : t('terminal.menuStartRecording')}
           </div>
         )}
         {handleToggleBroadcast && parentTab && (
@@ -364,13 +366,13 @@ const TerminalContextMenu = ({
               }}
             >
               <i className={`pi ${isBroadcasting ? 'pi-eye-slash' : 'pi-wifi'}`} style={{ width: '16px' }}></i>
-              {isBroadcasting ? 'Desactivar Broadcast (Input simultáneo)' : 'Activar Broadcast (Input simultáneo)'}
+              {isBroadcasting ? t('terminal.broadcastOff') : t('terminal.broadcastOnMenu')}
             </div>
 
             {isBroadcasting && terminalsInGroup.length > 0 && (
               <div style={{ marginTop: '4px' }}>
                 <div className="menu-header" style={{ padding: '8px 12px 4px 12px', fontWeight: 'bold', fontSize: 'calc(var(--ui-font-size, 14px) - 3px)', color: 'var(--ui-context-text)', opacity: 0.7, textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-                  Destinos del Broadcast
+                  {t('terminal.broadcastTargets')}
                 </div>
                 {terminalsInGroup.map(term => {
                   const isExcluded = parentTab.broadcastExcludedTargets?.includes(term.key);
@@ -427,7 +429,7 @@ const TerminalContextMenu = ({
               }}
             >
               <i className="pi pi-chart-bar" style={{ width: '16px', color: '#58a6ff' }} />
-              Monitor del Sistema
+              {t('terminal.systemMonitorMenu')}
             </div>
           </>
         )}
@@ -452,7 +454,7 @@ const TerminalContextMenu = ({
               }}
             >
               <i className="pi pi-folder-open" style={{ width: '16px', color: '#eab308' }} />
-              Explorar Archivos
+              {t('terminal.fileExplorerMenu')}
             </div>
           </>
         )}
@@ -476,7 +478,7 @@ const TerminalContextMenu = ({
               }}
             >
               <i className="pi pi-arrows-v" style={{ width: '16px', color: '#38bdf8' }} />
-              Abrir en Split (Vertical)
+              {t('terminal.splitVertical')}
             </div>
             <div
               className="menu-item"
@@ -493,7 +495,7 @@ const TerminalContextMenu = ({
               }}
             >
               <i className="pi pi-arrows-h" style={{ width: '16px', color: '#38bdf8' }} />
-              Abrir en Split (Horizontal)
+              {t('terminal.splitHorizontal')}
             </div>
           </>
         )}
@@ -514,7 +516,7 @@ const TerminalContextMenu = ({
               onClick={() => handleOpenLocalSplit('vertical')}
             >
               <i className="pi pi-arrows-v" style={{ width: '16px', color: '#38bdf8' }} />
-              Dividir vertical
+              {t('terminal.splitLocalVertical')}
             </div>
             <div
               className="menu-item"
@@ -529,7 +531,7 @@ const TerminalContextMenu = ({
               onClick={() => handleOpenLocalSplit('horizontal')}
             >
               <i className="pi pi-arrows-h" style={{ width: '16px', color: '#38bdf8' }} />
-              Dividir horizontal
+              {t('terminal.splitLocalHorizontal')}
             </div>
           </>
         )}

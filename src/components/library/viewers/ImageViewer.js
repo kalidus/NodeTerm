@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { useTranslation } from '../../../i18n/hooks/useTranslation';
 
 const ZOOM_STEPS = [0.1, 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 6, 8];
 
@@ -15,6 +16,7 @@ function nextZoom(current, direction) {
  * Expone sus controles al contenedor mediante `onControlsChange`.
  */
 const ImageViewer = ({ url, label, onControlsChange, onLoadError }) => {
+  const { t } = useTranslation('notes');
   const [zoom, setZoom] = useState(0); // 0 = ajustar a ventana
   const [rotation, setRotation] = useState(0);
   const [grabbing, setGrabbing] = useState(false);
@@ -32,19 +34,19 @@ const ImageViewer = ({ url, label, onControlsChange, onLoadError }) => {
   useEffect(() => {
     if (typeof onControlsChange !== 'function') return undefined;
     onControlsChange([
-      { id: 'zoom-out', icon: 'pi pi-search-minus', title: 'Alejar', onClick: zoomOut },
+      { id: 'zoom-out', icon: 'pi pi-search-minus', title: t('viewer.zoomOut'), onClick: zoomOut },
       {
         id: 'zoom-level',
-        label: fit ? 'Ajustar' : `${Math.round(zoom * 100)}%`,
-        title: 'Tamaño real',
+        label: fit ? t('viewer.fit') : `${Math.round(zoom * 100)}%`,
+        title: t('viewer.actualSize'),
         onClick: actualSize
       },
-      { id: 'zoom-in', icon: 'pi pi-search-plus', title: 'Acercar', onClick: zoomIn },
-      { id: 'fit', icon: 'pi pi-window-maximize', title: 'Ajustar a ventana', active: fit, onClick: resetZoom },
-      { id: 'rotate', icon: 'pi pi-replay', title: 'Rotar 90°', onClick: rotate }
+      { id: 'zoom-in', icon: 'pi pi-search-plus', title: t('viewer.zoomIn'), onClick: zoomIn },
+      { id: 'fit', icon: 'pi pi-window-maximize', title: t('viewer.fitWindow'), active: fit, onClick: resetZoom },
+      { id: 'rotate', icon: 'pi pi-replay', title: t('viewer.rotate'), onClick: rotate }
     ]);
     return () => onControlsChange([]);
-  }, [onControlsChange, zoom, fit, zoomIn, zoomOut, resetZoom, actualSize, rotate]);
+  }, [onControlsChange, zoom, fit, zoomIn, zoomOut, resetZoom, actualSize, rotate, t]);
 
   const handleWheel = useCallback((event) => {
     if (!event.ctrlKey) return;

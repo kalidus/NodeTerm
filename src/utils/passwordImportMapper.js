@@ -2,6 +2,8 @@
  * Convierte entradas importadas (navegador, CSV, etc.) al formato de nodos del gestor de contraseñas.
  */
 
+import { translateOr } from '../i18n/translate.js';
+
 export function generatePasswordKey(prefix = 'password') {
   return `${prefix}_${Date.now()}_${Math.floor(Math.random() * 1e6)}`;
 }
@@ -16,7 +18,7 @@ export function mapBrowserEntriesToNodes(entries = [], options = {}) {
     const password = entry.password || '';
     const title = entry.title || '';
     const notes = entry.notes || '';
-    const label = title || username || url || '(Sin título)';
+    const label = title || username || url || translateOr('dialogs.importWizard.untitled', '(Sin título)');
     const key = generatePasswordKey('password');
 
     return {

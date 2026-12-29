@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Badge from '../../ui/Badge';
 import { findToolMetadata } from '../toolRegistry';
 import { useNetworkToolHistory } from '../../../hooks/useNetworkToolHistory';
+import { useTranslation } from '../../../i18n/hooks/useTranslation';
 import {
   ToolPage,
   ToolQueryBar,
@@ -33,11 +34,11 @@ const DEFAULTS = {
 };
 
 const STATUS_BADGE = {
-  pending: { label: 'En cola', variant: 'neutral' },
-  running: { label: 'Consultando', variant: 'accent' },
+  pending: { labelKey: 'whoisIp.queued', variant: 'neutral' },
+  running: { labelKey: 'whoisIp.looking', variant: 'accent' },
   ok: { label: 'OK', variant: 'success' },
-  error: { label: 'Error', variant: 'danger' },
-  cancelled: { label: 'Cancelada', variant: 'warning' }
+  error: { labelKey: 'kit.error', variant: 'danger' },
+  cancelled: { labelKey: 'whoisIp.cancelled', variant: 'warning' }
 };
 
 /** Una IP por línea (también admite comas/espacios), sin vacíos, comentarios (#) ni duplicados. */
@@ -55,19 +56,8 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const rangeText = (r) => (r.startAddress && r.endAddress ? `${r.startAddress} – ${r.endAddress}` : '');
 
-const detailRows = (r) => [
-  { label: 'IP', value: r.ip, mono: true, copy: true },
-  { label: 'Nombre', value: r.name, copy: true },
-  { label: 'Handle', value: r.handle, mono: true, copy: true },
-  { label: 'País', value: r.country },
-  { label: 'Tipo', value: r.type },
-  { label: 'Rango', value: rangeText(r), mono: true, copy: true },
-  { label: 'CIDR', value: r.cidrs?.length ? r.cidrs.join(', ') : '', mono: true, copy: true },
-  { label: 'Organización', value: r.organizations?.length ? r.organizations.join(', ') : '', copy: true },
-  { label: 'WHOIS', value: r.port43, mono: true, copy: true }
-];
-
 const WhoisIpPanel = ({ isMobile = false, views }) => {
+  const { t, locale } = useTranslation('tools');
   const tool = findToolMetadata('whois-ip');
   const history = useNetworkToolHistory('whois-ip');
   const run = useToolRun({ tool: 'whois-ip', channel: 'network-tools:whois-ip', history });
@@ -78,6 +68,23 @@ const WhoisIpPanel = ({ isMobile = false, views }) => {
   const [formError, setFormError] = useState(null);
   const stopRef = useRef(false);
   const mountedRef = useRef(true);
+
+  const statusLabel = (status) => {
+    const meta = STATUS_BADGE[status] || STATUS_BADGE.pending;
+    return meta.labelKey ? t(meta.labelKey) : meta.label;
+  };
+
+  const detailRows = (r) => [
+    { label: 'IP', value: r.ip, mono: true, copy: true },
+    { label: t('common.name'), value: r.name, copy: true },
+    { label: 'Handle', value: r.handle, mono: true, copy: true },
+    { label: t('common.country'), value: r.country },
+    { label: t('common.type'), value: r.type },
+    { label: t('whoisIp.range'), value: rangeText(r), mono: true, copy: true },
+    { label: 'CIDR', value: r.cidrs?.length ? r.cidrs.join(', ') : '', mono: true, copy: true },
+    { label: t('common.org'), value: r.organizations?.length ? r.organizations.join(', ') : '', copy: true },
+    { label: 'WHOIS', value: r.port43, mono: true, copy: true }
+  ];
 
   useEffect(() => {
     mountedRef.current = true;
@@ -91,11 +98,11 @@ const WhoisIpPanel = ({ isMobile = false, views }) => {
     const ips = parseIps(overrides?.ip != null ? overrides.ip : ipsText);
     if (overrides?.ip != null) setIpsText(ips.join('\n'));
     if (!ips.length) {
-      setFormError('Introduce al menos una dirección IP.');
+      setFormError(t('whoisIp.needIp'));
       return;
     }
     if (ips.length > MAX_IPS) {
-      setFormError(`Máximo ${MAX_IPS} IPs por consulta (hay ${ips.length}).`);
+      setFormError(t('whoisIp.maxIps', { max: MAX_IPS, count: ips.length }));
       return;
     }
     setFormError(null);
@@ -129,7 +136,7 @@ const WhoisIpPanel = ({ isMobile = false, views }) => {
         summary: (r) => r.name || r.handle || 'RDAP',
         keepResult: true,
         errorMessage: (r) => {
-          message = r?.error || 'No hubo respuesta RDAP';
+          message = r?.error || t('whoisIp.noRdap');
           return message;
         }
       });
@@ -141,7 +148,7 @@ const WhoisIpPanel = ({ isMobile = false, views }) => {
         cancelFrom(i + 1);
         break;
       } else {
-        update(i, { status: 'error', error: message || 'Error en WHOIS de IP' });
+        update(i, { status: 'error', error: message || t('whoisIp.error') });
         if (options.stopOnError) {
           cancelFrom(i + 1);
           break;
@@ -186,7 +193,7 @@ const WhoisIpPanel = ({ isMobile = false, views }) => {
     return {
       ip: item.ip,
       status: item.status,
-      statusLabel: (STATUS_BADGE[item.status] || STATUS_BADGE.pending).label,
+      statusLabel: statusLabel(item.status),
       name: r.name || '',
       country: r.country || '',
       range: rangeText(r),
@@ -194,44 +201,45 @@ const WhoisIpPanel = ({ isMobile = false, views }) => {
       organization: r.organizations?.length ? r.organizations.join(', ') : '',
       error: item.error || ''
     };
-  }), [items]);
+  }), [items, t, locale]);
 
   const columns = useMemo(() => [
     { field: 'ip', header: 'IP', sortable: true, body: (r) => <CopyCell text={r.ip} /> },
     {
       field: 'statusLabel',
-      header: 'Estado',
+      header: t('common.status'),
       width: '120px',
       sortable: true,
       body: (r) => {
         const meta = STATUS_BADGE[r.status] || STATUS_BADGE.pending;
-        return <Badge variant={meta.variant}>{meta.label}</Badge>;
+        return <Badge variant={meta.variant}>{statusLabel(r.status)}</Badge>;
       }
     },
-    { field: 'name', header: 'Nombre', sortable: true, body: (r) => r.name || '—' },
-    { field: 'country', header: 'País', width: '80px', sortable: true, body: (r) => r.country || '—' },
-    { field: 'range', header: 'Rango', mono: true, body: (r) => r.range || '—' },
+    { field: 'name', header: t('common.name'), sortable: true, body: (r) => r.name || '—' },
+    { field: 'country', header: t('common.country'), width: '80px', sortable: true, body: (r) => r.country || '—' },
+    { field: 'range', header: t('whoisIp.range'), mono: true, body: (r) => r.range || '—' },
     { field: 'cidr', header: 'CIDR', mono: true, body: (r) => r.cidr || '—' },
-    { field: 'organization', header: 'Organización', body: (r) => r.organization || '—' },
-    { field: 'error', header: 'Detalle', body: (r) => (r.error ? <span className="nt-tone--danger">{r.error}</span> : '—') }
-  ], []);
+    { field: 'organization', header: t('common.org'), body: (r) => r.organization || '—' },
+    { field: 'error', header: t('common.detail'), body: (r) => (r.error ? <span className="nt-tone--danger">{r.error}</span> : '—') }
+  ], [t, locale]);
 
   const summaryText = () => okItems
     .map(({ result: r }) => [r.ip, r.name || '', r.country || '', r.cidrs?.join(' ') || rangeText(r), r.organizations?.join('; ') || ''].join('\t'))
     .join('\n');
 
   const go = () => execute();
+  const ipCount = parseIps(ipsText).length;
 
   const query = (
     <ToolQueryBar
       onRun={go}
       running={batchRunning || run.running}
-      runLabel={parseIps(ipsText).length > 1 ? `Consultar ${parseIps(ipsText).length} IPs` : 'Consultar'}
-      runningLabel="Consultando…"
+      runLabel={ipCount > 1 ? t('whoisIp.consultN', { count: ipCount }) : t('kit.query')}
+      runningLabel={t('kit.querying')}
       runIcon="Search"
     >
       <ViewsSlot views={views} />
-      <ToolField label="Direcciones IP" hint="Una por línea · Ctrl+Enter para consultar" grow>
+      <ToolField label={t('whoisIp.ips')} hint={t('whoisIp.ipsHint')} grow>
         <ToolTextarea
           mono
           rows={isMobile ? 3 : 2}
@@ -252,14 +260,14 @@ const WhoisIpPanel = ({ isMobile = false, views }) => {
 
   const advanced = (
     <ToolAdvanced toolId="whois-ip" changed={changed} onReset={reset}>
-      <ToolField label="Pausa entre consultas (ms)" hint="Útil ante límites de RDAP">
+      <ToolField label={t('whoisIp.pause')} hint={t('whoisIp.pauseHint')}>
         <ToolNumber value={options.pauseMs} onChange={(v) => set('pauseMs', v || 0)} min={0} max={5000} step={100} />
       </ToolField>
       <ToolSwitch
         checked={options.stopOnError}
         onChange={(v) => set('stopOnError', v)}
-        label="Detener al primer error"
-        hint="Si no, continúa con las demás IPs"
+        label={t('whoisIp.stopOnError')}
+        hint={t('whoisIp.stopOnErrorHint')}
       />
     </ToolAdvanced>
   );
@@ -281,7 +289,7 @@ const WhoisIpPanel = ({ isMobile = false, views }) => {
         <ToolActions
           data={multi ? okItems.map((i) => i.result) : okItems[0].result}
           onClear={clear}
-          extra={multi ? <CopyButton title="Copiar resumen (TSV)" text={summaryText} /> : null}
+          extra={multi ? <CopyButton title={t('whoisIp.copyTsv')} text={summaryText} /> : null}
         />
       ) : null}
       query={query}
@@ -293,8 +301,8 @@ const WhoisIpPanel = ({ isMobile = false, views }) => {
       {!batch && !batchRunning && !run.running && run.status !== 'error' ? (
         <ToolEmpty
           icon="MapPin"
-          title="Consulta RDAP de una o varias IPs"
-          description="Rango anunciado, país y organización. Pega varias IPs (una por línea) para consultarlas en serie."
+          title={t('whoisIp.emptyTitle')}
+          description={t('whoisIp.emptyDesc')}
         />
       ) : null}
 
@@ -318,10 +326,10 @@ const WhoisIpPanel = ({ isMobile = false, views }) => {
           <ToolResultHead
             icon={errorItems.length ? 'CircleAlert' : 'CircleCheck'}
             tone={errorItems.length ? 'warning' : 'success'}
-            title={`${items.length} direcciones IP`}
+            title={t('whoisIp.addressCount', { count: items.length })}
             badges={[
-              okItems.length ? { label: `${okItems.length} correcta${okItems.length === 1 ? '' : 's'}`, tone: 'success' } : null,
-              errorItems.length ? { label: `${errorItems.length} con error`, tone: 'danger' } : null
+              okItems.length ? { label: okItems.length === 1 ? t('whoisIp.okCount', { count: okItems.length }) : t('whoisIp.okCountPlural', { count: okItems.length }), tone: 'success' } : null,
+              errorItems.length ? { label: t('whoisIp.errorCount', { count: errorItems.length }), tone: 'danger' } : null
             ]}
           />
           <ToolTable
@@ -330,11 +338,11 @@ const WhoisIpPanel = ({ isMobile = false, views }) => {
             dataKey="ip"
             filter={rows.length > 8}
             exportName="whois-ip"
-            header="Resumen"
-            toolbar={okItems.length ? <CopyButton title="Copiar resumen (TSV)" text={summaryText} /> : null}
+            header={t('whoisIp.summary')}
+            toolbar={okItems.length ? <CopyButton title={t('whoisIp.copyTsv')} text={summaryText} /> : null}
           />
           {okItems.length ? (
-            <ToolSection title="Detalle por IP">
+            <ToolSection title={t('whoisIp.perIp')}>
               {okItems.map((item) => (
                 <ToolDetails key={item.ip} summary={`${item.ip}${item.result.name ? ` — ${item.result.name}` : ''}`}>
                   <ToolKeyValue rows={detailRows(item.result)} />
@@ -343,7 +351,7 @@ const WhoisIpPanel = ({ isMobile = false, views }) => {
             </ToolSection>
           ) : null}
           {!batchRunning && okItems.length === 0 && errorItems.length === items.length ? (
-            <ToolAlert tone="danger" title="Error:">Ninguna consulta devolvió datos RDAP.</ToolAlert>
+            <ToolAlert tone="danger" title={t('kit.errorColon')}>{t('whoisIp.noneOk')}</ToolAlert>
           ) : null}
         </div>
       ) : null}

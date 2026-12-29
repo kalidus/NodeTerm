@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useTranslation } from '../i18n/hooks/useTranslation';
 import '../styles/components/filter-panel.css';
 
 /**
@@ -16,6 +17,7 @@ const FilterPanel = ({
     onDeleteGroup,
     embedded = false,
 }) => {
+    const { t } = useTranslation('dialogs');
     const panelRef = useRef(null);
     const [searchQuery, setSearchQuery] = useState('');
     const [tempFilters, setTempFilters] = useState(activeFilters);
@@ -121,7 +123,7 @@ const FilterPanel = ({
                 <div className="filter-panel-header">
                     <div className="filter-panel-title">
                         <i className="pi pi-filter" />
-                        <h3>Filtros</h3>
+                        <h3>{t('filterPanel.title')}</h3>
                         {getTotalActiveCount() > 0 && (
                             <span className="filter-active-count">{getTotalActiveCount()}</span>
                         )}
@@ -129,7 +131,7 @@ const FilterPanel = ({
                     <button
                         className="filter-panel-close"
                         onClick={onClose}
-                        title="Cerrar (Esc)"
+                        title={t('filterPanel.close')}
                     >
                         <i className="pi pi-times" />
                     </button>
@@ -140,7 +142,7 @@ const FilterPanel = ({
                     <i className="pi pi-search" />
                     <input
                         type="text"
-                        placeholder="Buscar filtro..."
+                        placeholder={t('filterPanel.searchPlaceholder')}
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                         autoFocus
@@ -149,7 +151,7 @@ const FilterPanel = ({
                         <button
                             className="search-clear"
                             onClick={() => setSearchQuery('')}
-                            title="Limpiar búsqueda"
+                            title={t('filterPanel.clearSearch')}
                         >
                             <i className="pi pi-times" />
                         </button>
@@ -161,7 +163,7 @@ const FilterPanel = ({
                     {/* PROTOCOLOS */}
                     <FilterSection
                         id="protocols"
-                        title="PROTOCOLOS"
+                        title={t('filterPanel.protocols')}
                         icon="pi-server"
                         expanded={expandedSections.includes('protocols')}
                         onToggle={() => toggleSection('protocols')}
@@ -182,7 +184,7 @@ const FilterPanel = ({
                     {/* GRUPOS PERSONALIZADOS */}
                     <FilterSection
                         id="groups"
-                        title="GRUPOS PERSONALIZADOS"
+                        title={t('filterPanel.customGroups')}
                         icon="pi-folder"
                         expanded={expandedSections.includes('groups')}
                         onToggle={() => toggleSection('groups')}
@@ -202,7 +204,7 @@ const FilterPanel = ({
                         {availableFilters.groups.length === 0 && (
                             <div className="filter-empty-state">
                                 <i className="pi pi-folder-open" />
-                                <span>No hay grupos personalizados</span>
+                                <span>{t('filterPanel.noCustomGroups')}</span>
                             </div>
                         )}
                         <button
@@ -213,34 +215,34 @@ const FilterPanel = ({
                             }}
                         >
                             <i className="pi pi-plus" />
-                            <span>Nuevo grupo</span>
+                            <span>{t('filterPanel.newGroup')}</span>
                         </button>
                     </FilterSection>
 
                     {/* ESTADO */}
                     <FilterSection
                         id="states"
-                        title="ESTADO"
+                        title={t('filterPanel.states')}
                         icon="pi-check-circle"
                         expanded={expandedSections.includes('states')}
                         onToggle={() => toggleSection('states')}
                     >
                         <FilterCheckbox
-                            label="Solo favoritos"
+                            label={t('filterPanel.favoritesOnly')}
                             icon="pi-star"
                             checked={tempFilters.states?.includes('favorites')}
                             onChange={() => toggleFilter('states', 'favorites')}
                             color="#FFD700"
                         />
                         <FilterCheckbox
-                            label="Conectados"
+                            label={t('filterPanel.connected')}
                             icon="pi-circle-fill"
                             checked={tempFilters.states?.includes('connected')}
                             onChange={() => toggleFilter('states', 'connected')}
                             color="#4CAF50"
                         />
                         <FilterCheckbox
-                            label="Recientes (última semana)"
+                            label={t('filterPanel.recent')}
                             icon="pi-clock"
                             checked={tempFilters.states?.includes('recent')}
                             onChange={() => toggleFilter('states', 'recent')}
@@ -256,14 +258,14 @@ const FilterPanel = ({
                         onClick={handleClearAll}
                         disabled={getTotalActiveCount() === 0}
                     >
-                        Limpiar todo
+                        {t('filterPanel.clearAll')}
                     </button>
                     <button
                         className="filter-footer-btn primary"
                         onClick={handleApply}
                     >
                         <i className="pi pi-check" />
-                        Aplicar
+                        {t('filterPanel.apply')}
                     </button>
                 </div>
             </div>
@@ -302,6 +304,7 @@ const FilterSection = ({ id, title, icon, expanded, onToggle, children }) => {
  * FilterCheckbox - Checkbox individual para un filtro
  */
 const FilterCheckbox = ({ label, icon, count, checked, onChange, color, onDelete }) => {
+    const { t } = useTranslation('dialogs');
     return (
         <div className="filter-checkbox-wrapper">
             <label className="filter-checkbox" style={{ '--filter-color': color }}>
@@ -328,7 +331,7 @@ const FilterCheckbox = ({ label, icon, count, checked, onChange, color, onDelete
                         // User asked for "some way to delete".
                         onDelete();
                     }}
-                    title="Eliminar grupo"
+                    title={t('filterPanel.deleteGroup')}
                 >
                     <i className="pi pi-trash" />
                 </button>

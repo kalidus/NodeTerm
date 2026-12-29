@@ -1,4 +1,5 @@
 import React from 'react';
+import { translateOr } from '../i18n/translate.js';
 
 /**
  * Colección de iconos para grupos de pestañas.
@@ -324,4 +325,18 @@ export function setGroupTabIcon(iconKey) {
   localStorage.setItem('group_tab_icon', iconKey);
   // Disparar evento para que otros componentes se actualicen
   window.dispatchEvent(new Event('group-icon-changed'));
+}
+
+const GROUP_TAB_ICON_NAME_FALLBACK = Object.fromEntries(
+  Object.entries(groupTabIcons).map(([id, item]) => [id, item.name])
+);
+
+for (const [id, item] of Object.entries(groupTabIcons)) {
+  Object.defineProperty(item, 'name', {
+    enumerable: true,
+    configurable: true,
+    get() {
+      return translateOr(`settings.appearance.groupTabIcons.${id}`, GROUP_TAB_ICON_NAME_FALLBACK[id]);
+    }
+  });
 }

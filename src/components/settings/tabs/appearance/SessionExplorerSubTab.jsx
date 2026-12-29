@@ -111,11 +111,11 @@ export const SessionExplorerSubTab = ({
       title={t('appearance.sessionExplorer.title')}
       description={t('appearance.sessionExplorer.description')}
     >
-      <SettingsSection title="Árbol de conexiones">
+      <SettingsSection title={t('appearance.sessionExplorer.treeSection')}>
         <div className="nt-settings-preview">
           <div className="nt-settings-preview__label">
             <Icon name="Eye" size={12} />
-            <span>Vista previa</span>
+            <span>{t('appearance.sessionExplorer.preview')}</span>
           </div>
           <div
             className={`tree-preview-container tree-theme-${treeTheme}`}
@@ -123,13 +123,13 @@ export const SessionExplorerSubTab = ({
           >
             <div className="tree-preview-node" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
               {renderPreviewIcon(previewFolder, folderIconSize)}
-              <span style={{ fontWeight: 600 }}>Producción</span>
+              <span style={{ fontWeight: 600 }}>{t('appearance.sessionExplorer.previewProduction')}</span>
             </div>
             <div className="tree-preview-children">
               <div className="tree-preview-child">
                 <div className="tree-preview-node" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                   {renderPreviewIcon(previewFolder, folderIconSize)}
-                  <span>Servidores Web</span>
+                  <span>{t('appearance.sessionExplorer.previewWeb')}</span>
                 </div>
                 <div className="tree-preview-children">
                   <div className="tree-preview-child">
@@ -149,7 +149,7 @@ export const SessionExplorerSubTab = ({
               <div className="tree-preview-child">
                 <div className="tree-preview-node" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                   {renderPreviewIcon(previewFolder, folderIconSize)}
-                  <span>Bases de Datos</span>
+                  <span>{t('appearance.sessionExplorer.previewDb')}</span>
                 </div>
                 <div className="tree-preview-children">
                   <div className="tree-preview-child">
@@ -166,9 +166,9 @@ export const SessionExplorerSubTab = ({
 
         <SettingRow
           icon="ListTree"
-          label="Estilo del árbol"
+          label={t('appearance.sessionExplorer.treeStyle')}
           htmlFor="tree-theme"
-          description="Densidad, guías de indentación y resaltado de selección en el explorador."
+          description={t('appearance.sessionExplorer.treeStyleDescription')}
           control={
             <Dropdown
               id="tree-theme"
@@ -192,9 +192,9 @@ export const SessionExplorerSubTab = ({
 
         <SettingRow
           icon="Folder"
-          label="Iconos de carpetas y protocolos"
+          label={t('appearance.sessionExplorer.folderIcons')}
           htmlFor="icon-theme-sidebar"
-          description="Paquete de iconos mostrado junto a carpetas y conexiones SSH/RDP/VNC."
+          description={t('appearance.sessionExplorer.folderIconsDescription')}
           control={
             <Dropdown
               id="icon-theme-sidebar"
@@ -232,7 +232,7 @@ export const SessionExplorerSubTab = ({
           icon="Palette"
           label={t('appearance.sessionExplorer.treeColor')}
           htmlFor="sidebar-font-color-input"
-          description="Sobrescribe el color de texto del explorador o déjalo automático según el tema."
+          description={t('appearance.sessionExplorer.treeColorDescription')}
           modified={Boolean(sidebarFontColor)}
           onReset={() => {
             handleSidebarFontColorChange?.('');
@@ -260,19 +260,19 @@ export const SessionExplorerSubTab = ({
                 }}
               />
               <span style={{ fontFamily: 'var(--nt-font-mono)', fontSize: 'var(--nt-text-xs)', color: 'var(--nt-color-text-muted)', minWidth: '72px' }}>
-                {sidebarFontColor || 'Automático'}
+                {sidebarFontColor || t('appearance.sessionExplorer.automatic')}
               </span>
             </div>
           }
         />
       </SettingsSection>
 
-      <SettingsSection title="Acciones de cabecera">
+      <SettingsSection title={t('appearance.sessionExplorer.headerActions')}>
         <SettingRow
           icon="Sparkles"
-          label="Iconos de acción rápida"
+          label={t('appearance.sessionExplorer.quickActionIcons')}
           htmlFor="session-action-icon-theme"
-          description="Estilo de los botones de nueva conexión, carpeta y grupo en la barra lateral."
+          description={t('appearance.sessionExplorer.quickActionIconsDescription')}
           control={
             <Dropdown
               id="session-action-icon-theme"
@@ -285,7 +285,7 @@ export const SessionExplorerSubTab = ({
                 setSessionActionIconTheme?.(e.value);
                 notifySettingSaved();
               }}
-              placeholder="Seleccionar tema"
+              placeholder={t('appearance.sessionExplorer.selectTheme')}
               style={{ minWidth: '210px' }}
               itemTemplate={(option) => (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
@@ -299,11 +299,11 @@ export const SessionExplorerSubTab = ({
           {actionPack && (
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(96px, 1fr))', gap: 'var(--nt-space-2)' }}>
               {[
-                { key: 'collapseLeft', label: 'Colapsar' },
-                { key: 'newConnection', label: 'Conexión' },
-                { key: 'newFolder', label: 'Carpeta' },
-                { key: 'newGroup', label: 'Grupo' },
-                { key: 'passwordManager', label: 'Contraseñas' }
+                { key: 'collapseLeft', label: t('appearance.sessionExplorer.collapse') },
+                { key: 'newConnection', label: t('appearance.sessionExplorer.connection') },
+                { key: 'newFolder', label: t('appearance.sessionExplorer.folder') },
+                { key: 'newGroup', label: t('appearance.sessionExplorer.group') },
+                { key: 'passwordManager', label: t('appearance.sessionExplorer.passwords') }
               ].map((item) => (
                 <div
                   key={item.key}
@@ -338,12 +338,12 @@ export const SessionExplorerSubTab = ({
           htmlId="session-action-icon-color-mode"
         />
       </SettingsSection>
-      <SettingsSection title="Comportamiento">
+      <SettingsSection title={t('appearance.sessionExplorer.behavior')}>
         <SettingRow
           icon="FolderOpen"
-          label="Abrir explorador remoto al conectar por SSH"
+          label={t('appearance.sessionExplorer.openRemoteOnSsh')}
           htmlFor="auto-switch-remote-explorer"
-          description="Cambia automáticamente la barra lateral al directorio remoto al establecer una conexión SSH. Desactívalo para permanecer en el explorador de sesiones."
+          description={t('appearance.sessionExplorer.openRemoteOnSshDescription')}
           modified={autoSwitchRemoteExplorer !== true}
           onReset={() => handleAutoSwitchRemoteExplorerChange(true)}
           onRowClick={() => handleAutoSwitchRemoteExplorerChange(!autoSwitchRemoteExplorer)}

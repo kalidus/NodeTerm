@@ -15,6 +15,7 @@ const DocumentDetailsPanel = ({
   onClose
 }) => {
   const { t } = useTranslation('common');
+  const { t: tNotes } = useTranslation('notes');
   const [localCollapsed, setLocalCollapsed] = useState(false);
   const isControlled = controlledCollapsed !== undefined;
   const collapsed = isControlled ? controlledCollapsed : localCollapsed;
@@ -204,7 +205,7 @@ const DocumentDetailsPanel = ({
       icon="pi pi-times"
       className="p-button-text p-button-sm panel-toggle-button"
       onClick={(e) => { e.stopPropagation(); if (onClose) onClose(); else setCollapsed(true); }}
-      tooltip="Cerrar"
+      tooltip={tNotes('details.close')}
       tooltipOptions={{ showDelay: 500, position: 'bottom' }}
     />
   );
@@ -220,20 +221,20 @@ const DocumentDetailsPanel = ({
             className="p-button-text p-button-sm panel-toggle-button"
             onClick={handleToggleFav}
             style={{ color: favStatus ? '#ffd700' : undefined }}
-            tooltip={favStatus ? "Quitar de favoritos" : "Añadir a favoritos"}
+            tooltip={favStatus ? tNotes('menu.removeFavorite') : tNotes('menu.addFavorite')}
           />
           <Button
             icon="pi pi-home"
             className="p-button-text p-button-sm panel-toggle-button"
             onClick={handleAddToHome}
-            tooltip="Añadir a la home"
+            tooltip={tNotes('menu.addToHome')}
             tooltipOptions={{ showDelay: 500, position: 'bottom' }}
           />
           <Button
             icon="pi pi-external-link"
             className="p-button-text p-button-sm panel-toggle-button"
             onClick={handleOpenClick}
-            tooltip="Abrir nota"
+            tooltip={tNotes('menu.openNote')}
             tooltipOptions={{ showDelay: 500, position: 'bottom' }}
             style={{ color: 'var(--ui-primary-color, #4caf50)', opacity: 0.8 }}
           />
@@ -249,7 +250,7 @@ const DocumentDetailsPanel = ({
           />
         ) : (
           <div className="note-preview-empty">
-            Nota vacía
+            {tNotes('details.empty')}
           </div>
         )}
       </div>

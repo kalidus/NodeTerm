@@ -2,13 +2,14 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import AppDialog from '../ui/AppDialog';
 import NextcloudService from '../../services/NextcloudService';
 import { formatFileSize } from '../../shared/library-mime';
+import { useTranslation } from '../../i18n/hooks/useTranslation';
 import '../../styles/components/library-cloud-browser.css';
 
 /** El proceso principal devuelve el texto crudo de Node cuando el certificado no es de confianza. */
-function describeCloudError(message, fallback) {
+function describeCloudError(message, fallback, sslMessage) {
   const text = String(message || '');
   if (/self signed|unable to verify|certificate|CERT_|UNABLE_TO_VERIFY|use-system-ca/i.test(text)) {
-    return 'El certificado de Nextcloud no es de confianza. Activa «Ignorar SSL» en Ajustes → Sincronización y vuelve a guardar.';
+    return sslMessage;
   }
   return text || fallback;
 }
@@ -42,6 +43,7 @@ function toRelativePath(href, username) {
  * guardará la ruta y los archivos se leerán al abrirlos.
  */
 const LibraryCloudBrowserDialog = ({ visible, onHide, onMount }) => {
+  const { t } = useTranslation('notes');
   const [account, setAccount] = useState(null);
   const [path, setPath] = useState('');
   const [entries, setEntries] = useState([]);
@@ -64,7 +66,7 @@ const LibraryCloudBrowserDialog = ({ visible, onHide, onMount }) => {
         if (cancelled) return;
         if (!ok || !service.isConfigured) {
           setStatus('error');
-          setError('No hay ninguna cuenta de Nextcloud configurada, o el vault está bloqueado. Configúrala en Ajustes → Sincronización.');
+          setError(t('dialog.noCloudAccount'));
           return;
         }
         setAccount({
@@ -77,14 +79,14 @@ const LibraryCloudBrowserDialog = ({ visible, onHide, onMount }) => {
       .catch((err) => {
         if (cancelled) return;
         setStatus('error');
-        setError(describeCloudError(err?.message, 'No se pudo cargar la configuración de Nextcloud.'));
+        setError(describeCloudError(err?.message, t('dialog.cloudConfigFailed'), t('dialog.sslUntrusted')));
       });
 
     return () => {
       cancelled = true;
       serviceRef.current = null;
     };
-  }, [visible]);
+  }, [visible, t]);
 
   const listPath = useCallback(async (targetPath) => {
     if (!account) return;
@@ -93,12 +95,12 @@ const LibraryCloudBrowserDialog = ({ visible, onHide, onMount }) => {
     const result = await window.electron?.library?.listWebdav({ ...account, path: targetPath });
     if (!result?.success) {
       setStatus('error');
-      setError(describeCloudError(result?.error, 'No se pudo listar la carpeta.'));
+      setError(describeCloudError(result?.error, t('dialog.listFolderFailed'), t('dialog.sslUntrusted')));
       return;
     }
     setEntries(result.entries || []);
     setStatus('ready');
-  }, [account]);
+  }, [account, t]);
 
   useEffect(() => {
     if (!visible || !account) return;
@@ -116,12 +118,12 @@ const LibraryCloudBrowserDialog = ({ visible, onHide, onMount }) => {
 
   return (
     <AppDialog
-      headerTitle="Montar carpeta de Nextcloud"
+      headerTitle={t('dialog.mountNextcloud')}
       headerIcon="pi pi-cloud"
       visible={visible}
       onHide={onHide}
       size="md"
-      confirmLabel={`Montar «${mountLabel}»`}
+      confirmLabel={t('dialog.mountNamed', { name: mountLabel })}
       confirmIcon="pi pi-link"
       confirmDisabled={status !== 'ready'}
       onConfirm={handleMount}
@@ -142,14 +144,14 @@ const LibraryCloudBrowserDialog = ({ visible, onHide, onMount }) => {
 
         {status === 'loading' ? (
           <div className="library-cloud__state">
-            <i className="pi pi-spin pi-spinner" /> Cargando…
+            <i className="pi pi-spin pi-spinner" /> {t('dialog.loading')}
           </div>
         ) : status === 'error' ? (
           <div className="library-cloud__state library-cloud__state--error">
             <i className="pi pi-exclamation-triangle" /> {error}
           </div>
         ) : entries.length === 0 ? (
-          <div className="library-cloud__state">Esta carpeta está vacía.</div>
+          <div className="library-cloud__state">{t('dialog.cloudEmpty')}</div>
         ) : (
           <ul className="library-cloud__list">
             {entries.map((entry) => (
@@ -177,7 +179,7 @@ const LibraryCloudBrowserDialog = ({ visible, onHide, onMount }) => {
 
         <div className="library-cloud__footer">
           <span>
-            Se montará «{mountLabel}». Los archivos se leen en Nextcloud y no se copian a NodeTerm.
+            {t('dialog.mountHint', { name: mountLabel })}
           </span>
         </div>
       </div>

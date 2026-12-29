@@ -4,6 +4,7 @@
  */
 
 import { generatePasswordKey } from './passwordImportMapper.js';
+import { translateOr } from '../i18n/translate.js';
 
 /**
  * Normaliza una cabecera para comparaciones sin acentos ni espacios.
@@ -207,7 +208,7 @@ function mapHeaderIndices(headerRow = []) {
  */
 export function parsePasswordCsv(csvText, options = {}) {
   if (!csvText || typeof csvText !== 'string' || !csvText.trim()) {
-    return { ok: false, error: 'El archivo CSV está vacío.', entries: [], nodes: [] };
+    return { ok: false, error: translateOr('dialogs.importWizard.csvEmpty', 'El archivo CSV está vacío.'), entries: [], nodes: [] };
   }
 
   // Detectar delimitador: comprobar primera línea
@@ -216,7 +217,7 @@ export function parsePasswordCsv(csvText, options = {}) {
 
   const rows = tokenizeCsv(csvText, delimiter);
   if (!rows || rows.length < 2) {
-    return { ok: false, error: 'El archivo CSV no contiene filas de datos.', entries: [], nodes: [] };
+    return { ok: false, error: translateOr('dialogs.importWizard.csvNoRows', 'El archivo CSV no contiene filas de datos.'), entries: [], nodes: [] };
   }
 
   const headerRow = rows[0];
@@ -226,7 +227,7 @@ export function parsePasswordCsv(csvText, options = {}) {
   if (mapping.password === -1 && mapping.url === -1 && mapping.username === -1) {
     return {
       ok: false,
-      error: 'No se reconocieron las columnas esperadas (name, url, username, password).',
+      error: translateOr('dialogs.importWizard.csvColumns', 'No se reconocieron las columnas esperadas (name, url, username, password).'),
       entries: [],
       nodes: []
     };
@@ -258,7 +259,7 @@ export function parsePasswordCsv(csvText, options = {}) {
       } else if (username) {
         title = username;
       } else {
-        title = '(Sin título)';
+        title = translateOr('dialogs.importWizard.untitled', '(Sin título)');
       }
     }
 

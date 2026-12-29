@@ -8,6 +8,7 @@ import { themes } from '../themes';
 import { setUiDragging } from '../utils/uiDragPerformance';
 import { clampSplitRatio, layoutSplitTree, splitPathKey } from '../utils/splitTreeLayout';
 import { resolvePtyChannel } from '../utils/localPtyChannel';
+import { useTranslation } from '../i18n/hooks/useTranslation';
 
 const ACTION_BUTTON = {
   height: '18px',
@@ -130,6 +131,7 @@ export default function SplitRectLayout({
   onClosePanel,
   effectiveSplitterColor,
 }) {
+  const { t } = useTranslation('session');
   const [sizes, setSizes] = useState({});
   const dragRef = useRef(null);
 
@@ -287,7 +289,7 @@ export default function SplitRectLayout({
                     <button
                       type="button"
                       style={ACTION_BUTTON}
-                      title={zoomed ? 'Restaurar (Alt+Mayús+Intro)' : 'Ampliar panel (Alt+Mayús+Intro)'}
+                      title={zoomed ? t('terminal.restorePanel') : t('terminal.zoomPanel')}
                       onMouseDown={(e) => e.preventDefault()}
                       onClick={(e) => {
                         e.stopPropagation();
@@ -300,7 +302,7 @@ export default function SplitRectLayout({
                       <button
                         type="button"
                         style={ACTION_BUTTON}
-                        title="Igualar paneles (Alt+Mayús+=)"
+                        title={t('terminal.equalizePanels')}
                         onMouseDown={(e) => e.preventDefault()}
                         onClick={(e) => {
                           e.stopPropagation();
@@ -318,8 +320,8 @@ export default function SplitRectLayout({
                           color: isBroadcastActive && !(broadcastExcludedTargets || []).includes(pane.key) ? '#4da6ff' : '#d0d0d0',
                         }}
                         title={isBroadcastActive && !(broadcastExcludedTargets || []).includes(pane.key)
-                          ? 'Quitar este panel del broadcast'
-                          : (isBroadcastActive ? 'Añadir este panel al broadcast' : 'Activar broadcast en todos los paneles')}
+                          ? t('terminal.broadcastRemove')
+                          : (isBroadcastActive ? t('terminal.broadcastAdd') : t('terminal.broadcastOn'))}
                         onMouseDown={(e) => e.preventDefault()}
                         onClick={(e) => {
                           e.stopPropagation();
@@ -334,7 +336,7 @@ export default function SplitRectLayout({
                 {onClosePanel && (
                   <button
                     type="button"
-                    title="Cerrar terminal"
+                    title={t('terminal.closeTerminal')}
                     onMouseDown={(e) => e.preventDefault()}
                     onClick={(e) => {
                       e.stopPropagation();

@@ -26,6 +26,8 @@ import {
 import { clipRdpClipboardText, RDP_CLIPBOARD_TEXT_MAX_CHARS } from '../utils/rdpClipboardLimit';
 import { createRdpWebAudioPlayer } from '../utils/rdpWebAudio';
 import { isSessionHandoff } from '../utils/sessionHandoff';
+import { useTranslation } from '../i18n/hooks/useTranslation';
+import { translate } from '../i18n/translate';
 
 const {
   Backend,
@@ -94,7 +96,7 @@ const isGraphicsSubsystemFailure = (text) => (
 );
 
 const extractErrorMessage = (err) => {
-  if (!err) return 'Error desconocido de conexión RDP';
+  if (!err) return translate('session.rdp.unknownError');
   if (typeof err === 'string') return err;
 
   let msg = err.message || '';
@@ -103,15 +105,15 @@ const extractErrorMessage = (err) => {
     try {
       const k = err.kind();
       const kinds = [
-        'General (0)',
-        'Contraseña o usuario incorrecto (1)',
-        'Fallo de inicio de sesión / Logon Failure (2)',
-        'Acceso denegado (3)',
-        'RDCleanPath (4)',
-        'Error de conexión Proxy WebSocket (5)',
-        'Fallo de negociación RDP (6)'
+        translate('session.rdp.errorKindGeneral'),
+        translate('session.rdp.errorKindCredentials'),
+        translate('session.rdp.errorKindLogonFailure'),
+        translate('session.rdp.errorKindAccessDenied'),
+        translate('session.rdp.errorKindRdcleanPath'),
+        translate('session.rdp.errorKindWebsocket'),
+        translate('session.rdp.errorKindNegotiation')
       ];
-      const kindStr = kinds[k] || `Código ${k}`;
+      const kindStr = kinds[k] || translate('session.rdp.errorKindCode', { code: k });
       const backtrace = typeof err.backtrace === 'function' ? err.backtrace() : '';
       msg = `IronRDP: ${kindStr}${backtrace ? ` - ${backtrace}` : ''}`;
     } catch (e) {
@@ -133,14 +135,80 @@ const extractErrorMessage = (err) => {
   }
 
   if (msg.includes('read RDCleanPath request') || (msg.includes('not enough bytes') && msg.includes('RDCleanPath'))) {
-    return `La conexión RDP se cerró prematuramente durante el saludo inicial (${msg}). Verifica que la IP/puerto del servidor sea correcta y que el equipo esté encendido y accesible desde esta red.`;
+    return translate('session.rdp.handshakeClosed', { msg });
   }
 
   if (msg.includes('not enough bytes') || msg.includes('read frame by hint')) {
-    return `La sesion RDP se corto al leer el siguiente frame (${msg}).`;
+    return translate('session.rdp.frameReadCut', { msg });
   }
 
   return msg;
+};
+
+const TERMINATION_I18N = {
+  INACTIVITY_TIMEOUT: 'rdp.termination.inactivity',
+  LOGON_TIMEOUT: 'rdp.termination.logonTimeout',
+  DISPLACED_SESSION: 'rdp.termination.displaced',
+  SERVER_ORDERLY_DISCONNECT: 'rdp.termination.serverOrderly',
+  USER_LOGOFF: 'rdp.termination.userLogoff',
+  SERVER_SHUTDOWN: 'rdp.termination.serverShutdown',
+  AUTH_FAILED: 'rdp.termination.authFailed',
+  CLIPRDR_FILE_CONTENTS: 'rdp.termination.cliprdr',
+  CONNECTION_LOST: 'rdp.termination.connectionLost',
+  CONNECT_ERROR: 'rdp.termination.connectError',
+  DISCONNECTED: 'rdp.termination.disconnected'
+};
+
+const CANNED_TERMINATION_DESCRIPTIONS = {
+  CONNECT_ERROR: [
+    'No se pudo establecer la conexión RDP con el servidor.',
+    'Could not establish the RDP connection with the server.'
+  ],
+  DISCONNECTED: [
+    'La conexión con el equipo remoto se ha cerrado.',
+    'The connection to the remote computer has been closed.'
+  ]
+};
+
+const localizeTerminationDetails = (details) => {
+  if (!details?.category) return details;
+  const base = TERMINATION_I18N[details.category];
+  if (!base) return details;
+  const next = { ...details };
+  next.title = translate(`session.${base}.title`);
+  next.suggestion = translate(`session.${base}.suggestion`);
+  next.badge = translate(`session.${base}.badge`);
+  const cannedFallback = CANNED_TERMINATION_DESCRIPTIONS[details.category];
+  const cannedList = Array.isArray(cannedFallback) ? cannedFallback : (cannedFallback ? [cannedFallback] : []);
+  if (!cannedList.length || cannedList.includes(details.description)) {
+    next.description = translate(`session.${base}.description`);
+  }
+  return next;
+};
+
+const TRANSFER_HEADER_I18N = {
+  'Pegando en el remoto': 'rdp.transferPasting',
+  'Transferencias en curso': 'rdp.transferInProgress',
+  'Archivos listos para descargar': 'rdp.transferPendingDownload',
+  'Listo para pegar': 'rdp.transferReadyHeader',
+  'Error de transferencia': 'rdp.transferError',
+  Completado: 'rdp.transferComplete'
+};
+
+const TRANSFER_HINT_I18N = {
+  'La copia no transfiere bytes hasta pulsar Descargar': 'rdp.transferPendingHint',
+  'Pulsa Ctrl+V en el escritorio remoto': 'rdp.transferReadyHint'
+};
+
+const localizeTransferHeader = (header, tSession) => {
+  if (!header) return header;
+  const labelKey = TRANSFER_HEADER_I18N[header.headerLabel];
+  const hintKey = header.hint ? TRANSFER_HINT_I18N[header.hint] : null;
+  return {
+    ...header,
+    headerLabel: labelKey ? tSession(labelKey) : header.headerLabel,
+    hint: hintKey ? tSession(hintKey) : header.hint
+  };
 };
 
 // desynchronized presenta cada putImageData antes de cerrar el frame.
@@ -253,6 +321,7 @@ const RESOLUTION_OPTIONS = [
 ];
 
 const IronRdpCanvasTab = forwardRef(({ tabId, rdpConfig = {}, isActive = true, onClose }, ref) => {
+  const { t: tSession } = useTranslation('session');
   const canvasRef = useRef(null);
   const containerRef = useRef(null);
   const updateCanvasRectRef = useRef(null);
@@ -382,7 +451,7 @@ const IronRdpCanvasTab = forwardRef(({ tabId, rdpConfig = {}, isActive = true, o
     clipboardUnhealthyToastShownRef.current = true;
     toastRef.current?.show({
       severity: 'warn',
-      summary: 'Portapapeles RDP no disponible',
+      summary: translate('session.rdp.clipboardUnavailable'),
       detail: reasonStr,
       life: 4000
     });
@@ -444,7 +513,7 @@ const IronRdpCanvasTab = forwardRef(({ tabId, rdpConfig = {}, isActive = true, o
           return;
         }
         next[transferId] = {
-          name: fileTransferNameOf(files?.[fileIndex]) || existing?.name || 'Archivo',
+          name: fileTransferNameOf(files?.[fileIndex]) || existing?.name || translate('session.rdp.defaultFileName'),
           type: 'upload',
           percentage: existing?.percentage || 0,
           status: 'ready'
@@ -465,7 +534,7 @@ const IronRdpCanvasTab = forwardRef(({ tabId, rdpConfig = {}, isActive = true, o
       return {
         ...prev,
         [transferId]: {
-          name: extra.name || existing?.name || 'Archivo',
+          name: extra.name || existing?.name || translate('session.rdp.defaultFileName'),
           type: extra.type || existing?.type || 'upload',
           percentage: status === 'complete' ? 100 : (extra.percentage ?? existing?.percentage ?? 0),
           status
@@ -480,10 +549,10 @@ const IronRdpCanvasTab = forwardRef(({ tabId, rdpConfig = {}, isActive = true, o
   const showUploadReadyToast = (fileCount) => {
     toastRef.current?.show({
       severity: 'success',
-      summary: 'Archivo subido',
+      summary: translate('session.rdp.fileUploaded'),
       detail: fileCount > 1
-        ? `${fileCount} archivos listos. Pulsa Ctrl+V en el escritorio remoto para pegarlos.`
-        : 'Listo para pegar. Pulsa Ctrl+V en el escritorio remoto.',
+        ? translate('session.rdp.filesReady', { count: fileCount })
+        : translate('session.rdp.readyToPaste'),
       life: 6000
     });
   };
@@ -509,8 +578,8 @@ const IronRdpCanvasTab = forwardRef(({ tabId, rdpConfig = {}, isActive = true, o
     await window.electron.clipboard.writeFiles(copiedPaths);
     toastRef.current?.show({
       severity: 'success',
-      summary: 'Archivo Listo en Portapapeles',
-      detail: `${fileNames.join(', ')} copiado. Pulsa Ctrl+V en cualquier carpeta de tu PC para pegarlo.`,
+      summary: translate('session.rdp.fileReadyClipboard'),
+      detail: translate('session.rdp.copiedLocal', { names: fileNames.join(', ') }),
       life: 5000
     });
   };
@@ -551,7 +620,7 @@ const IronRdpCanvasTab = forwardRef(({ tabId, rdpConfig = {}, isActive = true, o
         const begin = await window.electron.clipboard.beginTempFile(entry.fileInfo.name);
         if (!begin?.success || !begin.filePath) {
           abortProviderDownload(provider, transferId);
-          throw new Error(begin?.error || 'No se pudo crear el fichero temporal');
+          throw new Error(begin?.error || translate('session.rdp.tempFileFailed'));
         }
         provider.attachStreamTarget(transferId, begin.filePath);
       }
@@ -569,7 +638,7 @@ const IronRdpCanvasTab = forwardRef(({ tabId, rdpConfig = {}, isActive = true, o
       await finishDownloadedFiles(
         copiedPaths,
         copiedPaths.length > 1
-          ? [`${copiedPaths.length} archivos`]
+          ? [translate('session.rdp.filesCount', { count: copiedPaths.length })]
           : [entry.name || entry.fileInfo.name]
       );
       setActiveTransfers((prev) => syncTransfersAndArm(removeTransfer(prev, transferId)));
@@ -609,8 +678,8 @@ const IronRdpCanvasTab = forwardRef(({ tabId, rdpConfig = {}, isActive = true, o
     if (wasStarted) {
       toastRef.current?.show({
         severity: 'info',
-        summary: 'Transferencia cancelada',
-        detail: 'Se detuvo la peticion de datos al remoto.',
+        summary: translate('session.rdp.transferCancelled'),
+        detail: translate('session.rdp.transferCancelledDetail'),
         life: 2500
       });
     }
@@ -1223,7 +1292,7 @@ const IronRdpCanvasTab = forwardRef(({ tabId, rdpConfig = {}, isActive = true, o
       const backendReason = lastBackendReasonRef.current;
       const details = mapTerminationReason(rawReason, backendReason, wasConnected, err);
 
-      details.rawReason = rawReason || (err ? extractErrorMessage(err) : (backendReason || 'Desconexión normal'));
+      details.rawReason = rawReason || (err ? extractErrorMessage(err) : (backendReason || translate('session.rdp.normalDisconnect')));
       details.timestamp = new Date().toLocaleTimeString();
 
       abortedTransferIdsRef.current.clear();
@@ -1248,7 +1317,7 @@ const IronRdpCanvasTab = forwardRef(({ tabId, rdpConfig = {}, isActive = true, o
         setDisconnectDetails(null);
 
         if (!window.electron || !window.electron.ipcRenderer) {
-          throw new Error('Electron IPC no está disponible');
+          throw new Error(translate('session.rdp.ipcUnavailable'));
         }
 
         // Origen de tiempos del renderer (incluye WASM init si no se precargo en idle).
@@ -1392,7 +1461,7 @@ const IronRdpCanvasTab = forwardRef(({ tabId, rdpConfig = {}, isActive = true, o
         const tokenResponse = await window.electron.ipcRenderer.invoke('rdp:create-native-bridge-token', configPayload);
 
         if (!tokenResponse || !tokenResponse.success || !tokenResponse.wsUrl) {
-          throw new Error(tokenResponse?.error || 'No se pudo inicializar el puente RDP nativo');
+          throw new Error(tokenResponse?.error || translate('session.rdp.nativeBridgeFailed'));
         }
 
         currentTokenIdRef.current = tokenResponse.tokenId;
@@ -1844,8 +1913,8 @@ const IronRdpCanvasTab = forwardRef(({ tabId, rdpConfig = {}, isActive = true, o
                 activePrintJobs.set(fileId, []);
                 toastRef.current?.show({
                   severity: 'info',
-                  summary: 'Impresión en Curso',
-                  detail: 'Recibiendo documento del servidor RDP...',
+                  summary: translate('session.rdp.printInProgress'),
+                  detail: translate('session.rdp.printReceiving'),
                   life: 3000
                 });
               },
@@ -1883,8 +1952,8 @@ const IronRdpCanvasTab = forwardRef(({ tabId, rdpConfig = {}, isActive = true, o
                   if (res?.success) {
                     toastRef.current?.show({
                       severity: 'success',
-                      summary: 'Documento Impreso Recibido',
-                      detail: `Guardado en Descargas: ${res.filename}`,
+                      summary: translate('session.rdp.printReceived'),
+                      detail: translate('session.rdp.printSaved', { filename: res.filename }),
                       life: 5000
                     });
                   }
@@ -1895,8 +1964,8 @@ const IronRdpCanvasTab = forwardRef(({ tabId, rdpConfig = {}, isActive = true, o
                 activePrintJobs.delete(fileId);
                 toastRef.current?.show({
                   severity: 'warn',
-                  summary: 'Error de Impresión',
-                  detail: `Fallo al recibir documento #${fileId}`,
+                  summary: translate('session.rdp.printError'),
+                  detail: translate('session.rdp.printFailed', { fileId }),
                   life: 4000
                 });
               }
@@ -1949,8 +2018,8 @@ const IronRdpCanvasTab = forwardRef(({ tabId, rdpConfig = {}, isActive = true, o
                       const preview = text.length > 50 ? `${text.slice(0, 50)}...` : text;
                       toastRef.current?.show({
                         severity: 'success',
-                        summary: 'Portapapeles Remoto',
-                        detail: `Texto copiado al portapapeles: "${preview}"`,
+                        summary: translate('session.rdp.remoteClipboard'),
+                        detail: translate('session.rdp.clipboardCopied', { preview }),
                         life: 2500
                       });
                     }
@@ -1959,8 +2028,8 @@ const IronRdpCanvasTab = forwardRef(({ tabId, rdpConfig = {}, isActive = true, o
                       filePathAsTextToastShownRef.current = true;
                       toastRef.current?.show({
                         severity: 'warn',
-                        summary: 'Fichero no transferido',
-                        detail: 'Este servidor RDP solo sincroniza texto. La ruta se copió como texto; no hay transferencia de ficheros por portapapeles.',
+                        summary: translate('session.rdp.fileNotTransferred'),
+                        detail: translate('session.rdp.fileNotTransferredDetail'),
                         life: 5000
                       });
                     }
@@ -2078,7 +2147,7 @@ const IronRdpCanvasTab = forwardRef(({ tabId, rdpConfig = {}, isActive = true, o
                 return {
                   ...prev,
                   [progress.transferId]: {
-                    name: progress.fileName || existing?.name || 'Archivo',
+                    name: progress.fileName || existing?.name || translate('session.rdp.defaultFileName'),
                     type: 'upload',
                     percentage: progress.percentage || 0,
                     status: reachedEnd ? 'complete' : 'pasting'
@@ -2096,7 +2165,7 @@ const IronRdpCanvasTab = forwardRef(({ tabId, rdpConfig = {}, isActive = true, o
                 console.log('[IronRDP FileTransfer] Pegado en el remoto:', file?.name);
               }
               markTransferStatus(transferId, 'complete', {
-                name: file?.name || 'Archivo',
+                name: file?.name || translate('session.rdp.defaultFileName'),
                 type: 'upload'
               });
             });
@@ -2131,7 +2200,7 @@ const IronRdpCanvasTab = forwardRef(({ tabId, rdpConfig = {}, isActive = true, o
                 return;
               }
               console.warn('[IronRDP FileTransfer] Error:', err);
-              const fileName = err?.fileName || 'Archivo';
+              const fileName = err?.fileName || translate('session.rdp.defaultFileName');
               const direction = err?.direction === 'download' ? 'download' : 'upload';
               if (transferId != null) {
                 uploadFailedIdsRef.current.add(transferId);
@@ -2139,8 +2208,8 @@ const IronRdpCanvasTab = forwardRef(({ tabId, rdpConfig = {}, isActive = true, o
               }
               toastRef.current?.show({
                 severity: 'warn',
-                summary: 'Error de transferencia',
-                detail: err?.fileName ? `${err.fileName}: ${err.message || 'fallo'}` : (err?.message || String(err || 'Error')),
+                summary: translate('session.rdp.transferError'),
+                detail: err?.fileName ? `${err.fileName}: ${err.message || translate('session.rdp.transferFailed')}` : (err?.message || String(err || 'Error')),
                 life: 5000
               });
             });
@@ -2905,10 +2974,10 @@ const IronRdpCanvasTab = forwardRef(({ tabId, rdpConfig = {}, isActive = true, o
 
       toastRef.current?.show({
         severity: 'info',
-        summary: 'Ajuste Dinámico',
+        summary: tSession('rdp.dynamicAdjust'),
         detail: supportsDisplayControlRef.current
-          ? 'Modo adaptativo activado (cambio de resolución al tamaño de ventana)'
-          : 'Modo adaptativo activado (ajuste automático a ventana)',
+          ? tSession('rdp.adaptiveDisplayControl')
+          : tSession('rdp.adaptiveCss'),
         life: 2000
       });
     } else {
@@ -2930,8 +2999,8 @@ const IronRdpCanvasTab = forwardRef(({ tabId, rdpConfig = {}, isActive = true, o
 
         toastRef.current?.show({
           severity: 'info',
-          summary: 'Resolución Cambiada',
-          detail: `Visualización configurada a ${targetW}x${targetH}`,
+          summary: tSession('rdp.resolutionChanged'),
+          detail: tSession('rdp.resolutionSet', { width: targetW, height: targetH }),
           life: 2000
         });
       }
@@ -2952,8 +3021,8 @@ const IronRdpCanvasTab = forwardRef(({ tabId, rdpConfig = {}, isActive = true, o
         sessionRef.current.applyInputs(transaction);
         toastRef.current?.show({
           severity: 'info',
-          summary: 'Teclado Remoto',
-          detail: 'Ctrl+Alt+Del enviado',
+          summary: tSession('rdp.remoteKeyboard'),
+          detail: tSession('rdp.ctrlAltDelSent'),
           life: 1500
         });
       } catch (e) {
@@ -2972,8 +3041,8 @@ const IronRdpCanvasTab = forwardRef(({ tabId, rdpConfig = {}, isActive = true, o
         sessionRef.current.applyInputs(transaction);
         toastRef.current?.show({
           severity: 'info',
-          summary: 'Teclado Remoto',
-          detail: 'Tecla Windows enviada',
+          summary: tSession('rdp.remoteKeyboard'),
+          detail: tSession('rdp.winKeySent'),
           life: 1500
         });
       } catch (e) {
@@ -2997,8 +3066,8 @@ const IronRdpCanvasTab = forwardRef(({ tabId, rdpConfig = {}, isActive = true, o
     if (hostFileClipUnavailableRef.current) {
       toastRef.current?.show({
         severity: 'warn',
-        summary: 'Transferencia no disponible',
-        detail: 'Este servidor RDP no ofrece transferencia de ficheros por portapapeles (solo texto).',
+        summary: translate('session.rdp.transferUnavailable'),
+        detail: translate('session.rdp.transferTextOnly'),
         life: 5000
       });
       return null;
@@ -3025,7 +3094,7 @@ const IronRdpCanvasTab = forwardRef(({ tabId, rdpConfig = {}, isActive = true, o
             }
             disarmFileTransfer();
           }).catch((completionErr) => {
-            const msg = completionErr?.message || String(completionErr || 'Error de transferencia');
+            const msg = completionErr?.message || String(completionErr || translate('session.rdp.transferError'));
             if (handle?.transferIds && typeof handle.transferIds.forEach === 'function') {
               handle.transferIds.forEach((transferId, fileIndex) => {
                 markTransferStatus(transferId, 'error', {
@@ -3036,7 +3105,7 @@ const IronRdpCanvasTab = forwardRef(({ tabId, rdpConfig = {}, isActive = true, o
             }
             toastRef.current?.show({
               severity: 'warn',
-              summary: 'Error de transferencia',
+              summary: translate('session.rdp.transferError'),
               detail: msg,
               life: 5000
             });
@@ -3057,11 +3126,11 @@ const IronRdpCanvasTab = forwardRef(({ tabId, rdpConfig = {}, isActive = true, o
         }
         toastRef.current?.show({
           severity: 'warn',
-          summary: 'Transferencia no disponible',
+          summary: translate('session.rdp.transferUnavailable'),
           detail: alreadyInProgress
-            ? 'Ya hay un archivo listo para pegar en el remoto. Pulsa Ctrl+V alli o espera a que termine.'
+            ? translate('session.rdp.fileAlreadyReady')
             : (msg.includes('Ready state') || msg.includes('not in Ready')
-              ? 'El canal de portapapeles aun no ha sido inicializado por el servidor o bastion remoto.'
+              ? translate('session.rdp.clipboardNotReady')
               : msg),
           life: 5000
         });
@@ -3071,6 +3140,10 @@ const IronRdpCanvasTab = forwardRef(({ tabId, rdpConfig = {}, isActive = true, o
     disarmFileTransfer();
     return null;
   };
+
+  const localizedDisconnect = disconnectDetails
+    ? localizeTerminationDetails(disconnectDetails)
+    : null;
 
   return (
     <div
@@ -3238,8 +3311,8 @@ const IronRdpCanvasTab = forwardRef(({ tabId, rdpConfig = {}, isActive = true, o
           }}
         >
           <i className="pi pi-cloud-upload text-blue-400 mb-3" style={{ fontSize: '3.5rem' }}></i>
-          <h3 className="m-0 font-medium text-white">Soltar archivos para transferir</h3>
-          <p className="m-0 mt-1 text-sm text-gray-300">Los archivos se subirán directamente a la sesión RDP</p>
+          <h3 className="m-0 font-medium text-white">{tSession('rdp.dropFiles')}</h3>
+          <p className="m-0 mt-1 text-sm text-gray-300">{tSession('rdp.dropFilesHint')}</p>
         </div>
       )}
 
@@ -3247,7 +3320,7 @@ const IronRdpCanvasTab = forwardRef(({ tabId, rdpConfig = {}, isActive = true, o
       {Object.keys(activeTransfers).length > 0 && (() => {
         const transferEntries = Object.entries(activeTransfers);
         const pendingIds = listPendingDownloadIds(activeTransfers);
-        const header = getTransferOverlayHeader(activeTransfers);
+        const header = localizeTransferHeader(getTransferOverlayHeader(activeTransfers), tSession);
         const stopOverlayEvent = (e) => {
           e.stopPropagation();
         };
@@ -3289,7 +3362,7 @@ const IronRdpCanvasTab = forwardRef(({ tabId, rdpConfig = {}, isActive = true, o
                   void startAllPendingDownloads();
                 }}
               >
-                Descargar todos
+                {tSession('rdp.downloadAll')}
               </button>
               <button
                 type="button"
@@ -3299,7 +3372,7 @@ const IronRdpCanvasTab = forwardRef(({ tabId, rdpConfig = {}, isActive = true, o
                   discardAllPendingDownloads();
                 }}
               >
-                Descartar todos
+                {tSession('rdp.discardAll')}
               </button>
             </div>
           )}
@@ -3313,9 +3386,9 @@ const IronRdpCanvasTab = forwardRef(({ tabId, rdpConfig = {}, isActive = true, o
             const sizeLabel = formatTransferSize(t.size);
             const itemColor = isComplete ? '#4ade80' : (isError ? '#f87171' : (isPending || isReady ? '#38bdf8' : '#93c5fd'));
             const itemLabel = isComplete
-              ? (t.type === 'upload' ? 'Pegado' : 'Listo')
-              : (isError ? 'Error' : (isReady ? 'Ctrl+V' : (isPending ? (sizeLabel || 'Copiado') : `${Math.round(t.percentage || 0)}%`)));
-            const actionLabel = isPending ? 'Descartar' : (isReady ? 'Ocultar' : 'Cancelar');
+              ? (t.type === 'upload' ? tSession('rdp.pasted') : tSession('rdp.ready'))
+              : (isError ? tSession('rdp.sessionTab.error') : (isReady ? 'Ctrl+V' : (isPending ? (sizeLabel || tSession('rdp.copied')) : `${Math.round(t.percentage || 0)}%`)));
+            const actionLabel = isPending ? tSession('rdp.discard') : (isReady ? tSession('rdp.hide') : tSession('rdp.cancel'));
             const showCancel = isPending || isReady || isPasting || isActive;
             return (
             <div key={id} className="mb-2 last:mb-0">
@@ -3333,7 +3406,7 @@ const IronRdpCanvasTab = forwardRef(({ tabId, rdpConfig = {}, isActive = true, o
                       void startDownloadById(id);
                     }}
                   >
-                    Descargar
+                    {tSession('rdp.download')}
                   </button>
                   <button
                     type="button"
@@ -3343,7 +3416,7 @@ const IronRdpCanvasTab = forwardRef(({ tabId, rdpConfig = {}, isActive = true, o
                       cancelTransferById(id);
                     }}
                   >
-                    Descartar
+                    {tSession('rdp.discard')}
                   </button>
                 </div>
               )}
@@ -3388,8 +3461,8 @@ const IronRdpCanvasTab = forwardRef(({ tabId, rdpConfig = {}, isActive = true, o
           }}
         >
           <ProgressSpinner style={{ width: '50px', height: '50px' }} />
-          <h4 className="m-0 font-medium text-blue-400">Conectando RDP WebAssembly...</h4>
-          <p className="m-0 text-xs text-gray-400">Iniciando motor IronRDP nativo en Node.js (Sin Docker / Sin WSL)</p>
+          <h4 className="m-0 font-medium text-blue-400">{tSession('rdp.connecting')}</h4>
+          <p className="m-0 text-xs text-gray-400">{tSession('rdp.connectingHint')}</p>
         </div>
       )}
 
@@ -3492,13 +3565,13 @@ const IronRdpCanvasTab = forwardRef(({ tabId, rdpConfig = {}, isActive = true, o
                       : '#93c5fd'
                 }}
               >
-                {disconnectDetails.badge}
+                {localizedDisconnect?.badge || disconnectDetails.badge}
               </span>
             )}
 
             {/* Título principal */}
             <h3 className="m-0 text-xl font-semibold text-white">
-              {disconnectDetails?.title || (connectionState === 'error' ? 'Error de Conexión RDP' : 'Sesión RDP Finalizada')}
+              {localizedDisconnect?.title || (connectionState === 'error' ? tSession('rdp.connectionError') : tSession('rdp.sessionEnded'))}
             </h3>
 
             {/* Host Badge */}
@@ -3512,7 +3585,7 @@ const IronRdpCanvasTab = forwardRef(({ tabId, rdpConfig = {}, isActive = true, o
               }}
             >
               <i className="pi pi-desktop text-xs"></i>
-              <span>{rdpConfig?.hostname || rdpConfig?.server || 'Servidor RDP'}:{rdpConfig?.port || 3389}</span>
+              <span>{rdpConfig?.hostname || rdpConfig?.server || tSession('rdp.serverFallback')}:{rdpConfig?.port || 3389}</span>
               {rdpConfig?.username && (
                 <>
                   <span style={{ opacity: 0.4 }}>•</span>
@@ -3523,20 +3596,20 @@ const IronRdpCanvasTab = forwardRef(({ tabId, rdpConfig = {}, isActive = true, o
 
             {/* Descripción en lenguaje natural */}
             <p className="m-0 text-sm text-gray-300 line-height-3">
-              {disconnectDetails?.description || errorMessage || 'La sesión de escritorio remoto se ha cerrado.'}
+              {localizedDisconnect?.description || errorMessage || tSession('rdp.sessionClosed')}
             </p>
 
             {/* Sugerencia o consejo de acción */}
-            {disconnectDetails?.suggestion && (
+            {(localizedDisconnect?.suggestion || disconnectDetails?.suggestion) && (
               <p className="m-0 text-xs text-blue-300 font-medium">
-                {disconnectDetails.suggestion}
+                {localizedDisconnect?.suggestion || disconnectDetails.suggestion}
               </p>
             )}
 
             {/* Botones de acción principales */}
             <div className="flex align-items-center gap-3 mt-2 w-full justify-content-center">
               <Button
-                label="Reconectar"
+                label={tSession('rdp.reconnect')}
                 icon="pi pi-replay"
                 className="p-button-sm font-semibold"
                 style={{
@@ -3549,7 +3622,7 @@ const IronRdpCanvasTab = forwardRef(({ tabId, rdpConfig = {}, isActive = true, o
                 onClick={handleReconnect}
               />
               <Button
-                label="Cerrar pestaña"
+                label={tSession('rdp.closeTab')}
                 icon="pi pi-times"
                 className="p-button-outlined p-button-secondary p-button-sm"
                 style={{
@@ -3578,7 +3651,7 @@ const IronRdpCanvasTab = forwardRef(({ tabId, rdpConfig = {}, isActive = true, o
                   }}
                 >
                   <i className={`pi ${showDiagnostics ? 'pi-chevron-up' : 'pi-chevron-down'}`} style={{ fontSize: '10px' }}></i>
-                  <span>{showDiagnostics ? 'Ocultar diagnóstico técnico' : 'Ver detalles técnicos'}</span>
+                  <span>{showDiagnostics ? tSession('rdp.hideDiagnostics') : tSession('rdp.showDiagnostics')}</span>
                 </button>
 
                 {showDiagnostics && (
@@ -3593,10 +3666,10 @@ const IronRdpCanvasTab = forwardRef(({ tabId, rdpConfig = {}, isActive = true, o
                       wordBreak: 'break-all'
                     }}
                   >
-                    <div><strong className="text-gray-400">Hora:</strong> {disconnectDetails.timestamp || 'N/A'}</div>
-                    <div><strong className="text-gray-400">Motivo:</strong> {disconnectDetails.rawReason}</div>
+                    <div><strong className="text-gray-400">{tSession('rdp.diagTime')}</strong> {disconnectDetails.timestamp || 'N/A'}</div>
+                    <div><strong className="text-gray-400">{tSession('rdp.diagReason')}</strong> {disconnectDetails.rawReason}</div>
                     {disconnectDetails.category && (
-                      <div><strong className="text-gray-400">Categoría:</strong> {disconnectDetails.category}</div>
+                      <div><strong className="text-gray-400">{tSession('rdp.diagCategory')}</strong> {disconnectDetails.category}</div>
                     )}
                   </div>
                 )}
@@ -3617,14 +3690,14 @@ const IronRdpCanvasTab = forwardRef(({ tabId, rdpConfig = {}, isActive = true, o
             {/* Host Badge */}
             <span className="ironrdp-badge-host">
               <i className="pi pi-globe"></i>
-              <span>{rdpConfig?.hostname || rdpConfig?.server || 'RDP Web'}</span>
+              <span>{rdpConfig?.hostname || rdpConfig?.server || tSession('rdp.webRdp')}</span>
             </span>
 
             <span className="ironrdp-cyber-divider" />
 
             <span
               className="ironrdp-badge-resolution is-fixed"
-              title="Códec negociado con el servidor"
+              title={tSession('rdp.codecTitle')}
             >
               <i className={`pi ${negotiatedCodec === 'h264' ? 'pi-video' : 'pi-bolt'}`} style={{ marginRight: '5px' }}></i>
               <span>{negotiatedCodec === 'h264' ? 'EGFX · H.264' : negotiatedCodec === 'clear' ? 'EGFX · ClearCodec' : negotiatedCodec === 'progressive' ? 'EGFX · Progressive' : negotiatedCodec === 'bitmap' ? 'Bitmap' : '—'}</span>
@@ -3637,7 +3710,7 @@ const IronRdpCanvasTab = forwardRef(({ tabId, rdpConfig = {}, isActive = true, o
               <button
                 type="button"
                 className={`ironrdp-badge-resolution clickable ${isAutoResize ? 'is-auto' : 'is-fixed'} ${showResolutionMenu ? 'is-open' : ''}`}
-                title="Hacer clic para cambiar la resolución instantáneamente"
+                title={tSession('rdp.changeResolution')}
                 onClick={(e) => {
                   e.preventDefault();
                   e.stopPropagation();
@@ -3655,7 +3728,7 @@ const IronRdpCanvasTab = forwardRef(({ tabId, rdpConfig = {}, isActive = true, o
                   onClick={(e) => e.stopPropagation()}
                 >
                   <div className="ironrdp-res-header">
-                    <span>⚡ Resolución RDP</span>
+                    <span>⚡ {tSession('rdp.resolutionTitle')}</span>
                     <span className="cyber-dot"></span>
                   </div>
 
@@ -3669,7 +3742,7 @@ const IronRdpCanvasTab = forwardRef(({ tabId, rdpConfig = {}, isActive = true, o
                   >
                     <div className="ironrdp-res-item-left">
                       <i className="pi pi-sync text-xs"></i>
-                      <span>Ajuste Dinámico</span>
+                      <span>{tSession('rdp.dynamicAdjust')}</span>
                     </div>
                     <span className="ironrdp-res-tag">AUTO</span>
                   </div>
@@ -3695,7 +3768,7 @@ const IronRdpCanvasTab = forwardRef(({ tabId, rdpConfig = {}, isActive = true, o
                           cursor: 'pointer'
                         }}
                       >
-                        Rellenar (Sin barras)
+                        {tSession('rdp.fillNoBars')}
                       </button>
                       <button
                         type="button"
@@ -3715,7 +3788,7 @@ const IronRdpCanvasTab = forwardRef(({ tabId, rdpConfig = {}, isActive = true, o
                           cursor: 'pointer'
                         }}
                       >
-                        Proporcional
+                        {tSession('rdp.proportional')}
                       </button>
                     </div>
                   )}
@@ -3764,7 +3837,7 @@ const IronRdpCanvasTab = forwardRef(({ tabId, rdpConfig = {}, isActive = true, o
                       borderBottomRightRadius: '6px'
                     }}
                   >
-                    <span style={{ fontSize: '10px', opacity: 0.85 }}>¿Escritorio nativo remoto?</span>
+                    <span style={{ fontSize: '10px', opacity: 0.85 }}>{tSession('rdp.nativeDesktopQuestion')}</span>
                     <button
                       type="button"
                       style={{
@@ -3781,7 +3854,7 @@ const IronRdpCanvasTab = forwardRef(({ tabId, rdpConfig = {}, isActive = true, o
                         gap: '4px',
                         transition: 'all 0.15s ease'
                       }}
-                      title="Reconectar la sesión con la resolución seleccionada para que Windows configure su escritorio nativo"
+                      title={tSession('rdp.reconnectNativeTitle')}
                       onClick={(e) => {
                         e.stopPropagation();
                         setShowResolutionMenu(false);
@@ -3789,7 +3862,7 @@ const IronRdpCanvasTab = forwardRef(({ tabId, rdpConfig = {}, isActive = true, o
                       }}
                     >
                       <i className="pi pi-refresh" style={{ fontSize: '9px' }}></i>
-                      <span>Reconectar</span>
+                      <span>{tSession('rdp.reconnect')}</span>
                     </button>
                   </div>
                 </div>
@@ -3801,7 +3874,7 @@ const IronRdpCanvasTab = forwardRef(({ tabId, rdpConfig = {}, isActive = true, o
             <button
               type="button"
               className="ironrdp-cyber-btn ironrdp-cyber-btn-cad"
-              title="Enviar Ctrl+Alt+Del a la sesión"
+              title={tSession('rdp.sendCtrlAltDel')}
               onClick={handleSendCtrlAltDel}
             >
               <i className="pi pi-key"></i>
@@ -3811,7 +3884,7 @@ const IronRdpCanvasTab = forwardRef(({ tabId, rdpConfig = {}, isActive = true, o
             <button
               type="button"
               className="ironrdp-cyber-btn ironrdp-cyber-btn-win"
-              title="Enviar Tecla Windows"
+              title={tSession('rdp.sendWinKey')}
               onClick={handleSendWinKey}
             >
               <i className="pi pi-microsoft"></i>
@@ -3821,7 +3894,7 @@ const IronRdpCanvasTab = forwardRef(({ tabId, rdpConfig = {}, isActive = true, o
             <button
               type="button"
               className="ironrdp-cyber-btn ironrdp-cyber-btn-clip"
-              title="Enviar texto al portapapeles remoto"
+              title={tSession('rdp.sendClipboard')}
               onClick={() => setShowClipboardDialog(true)}
             >
               <i className="pi pi-send"></i>
@@ -3830,7 +3903,7 @@ const IronRdpCanvasTab = forwardRef(({ tabId, rdpConfig = {}, isActive = true, o
             {isPrinterEnabled && (
               <span
                 className="ironrdp-cyber-badge-printer"
-                title="Impresora virtual PDF redirigida (NodeTerm PDF Printer)"
+                title={tSession('rdp.printerTitle')}
               >
                 <i className="pi pi-print"></i>
                 <span>PDF</span>
@@ -3841,7 +3914,7 @@ const IronRdpCanvasTab = forwardRef(({ tabId, rdpConfig = {}, isActive = true, o
               <button
                 type="button"
                 className="ironrdp-cyber-btn ironrdp-cyber-btn-upload"
-                title="Subir archivos a la sesión remota"
+                title={tSession('rdp.uploadFiles')}
                 onClick={async () => {
                   if (fileTransferProviderRef.current) {
                     try {
@@ -3862,7 +3935,7 @@ const IronRdpCanvasTab = forwardRef(({ tabId, rdpConfig = {}, isActive = true, o
             <button
               type="button"
               className="ironrdp-cyber-btn ironrdp-cyber-btn-screen"
-              title="Pantalla Completa"
+              title={tSession('rdp.fullscreen')}
               onClick={handleToggleFullscreen}
             >
               <i className="pi pi-window-maximize"></i>
@@ -3871,7 +3944,7 @@ const IronRdpCanvasTab = forwardRef(({ tabId, rdpConfig = {}, isActive = true, o
             <button
               type="button"
               className={`ironrdp-cyber-btn ironrdp-cyber-btn-pin ${isToolbarPinned ? 'active' : ''}`}
-              title={isToolbarPinned ? "Desfijar barra flotante" : "Fijar barra siempre visible"}
+              title={isToolbarPinned ? tSession('rdp.unpinToolbar') : tSession('rdp.pinToolbar')}
               onClick={() => setIsToolbarPinned(!isToolbarPinned)}
             >
               <i className={isToolbarPinned ? "pi pi-bookmark-fill" : "pi pi-bookmark"}></i>
@@ -3881,7 +3954,7 @@ const IronRdpCanvasTab = forwardRef(({ tabId, rdpConfig = {}, isActive = true, o
             <div
               onClick={() => setIsToolbarPinned(true)}
               className="ironrdp-cyber-handle"
-              title="Mostrar barra de herramientas RDP"
+              title={tSession('rdp.showToolbar')}
             >
               <i className="pi pi-chevron-down"></i>
             </div>
@@ -3891,13 +3964,13 @@ const IronRdpCanvasTab = forwardRef(({ tabId, rdpConfig = {}, isActive = true, o
 
       {/* Diálogo para inyectar texto */}
       <AppDialog
-        headerTitle="Enviar Texto a la Sesión RDP"
+        headerTitle={tSession('rdp.clipboardDialogTitle')}
         headerIcon="pi pi-clipboard"
         visible={showClipboardDialog}
         size="md"
         style={{ width: '420px' }}
         onHide={() => setShowClipboardDialog(false)}
-        confirmLabel="Enviar"
+        confirmLabel={tSession('rdp.send')}
         confirmIcon="pi pi-check"
         onConfirm={async () => {
           if (sessionRef.current && clipboardText) {
@@ -3906,8 +3979,8 @@ const IronRdpCanvasTab = forwardRef(({ tabId, rdpConfig = {}, isActive = true, o
               if (!text) {
                 toastRef.current?.show({
                   severity: 'warn',
-                  summary: 'Texto demasiado grande',
-                  detail: 'No se envía: cerraría la sesión RDP.',
+                  summary: tSession('rdp.textTooLarge'),
+                  detail: tSession('rdp.textTooLargeDetail'),
                   life: 4000
                 });
                 return;
@@ -3926,8 +3999,8 @@ const IronRdpCanvasTab = forwardRef(({ tabId, rdpConfig = {}, isActive = true, o
               setClipboardText('');
               toastRef.current?.show({
                 severity: 'success',
-                summary: 'Texto Enviado',
-                detail: 'Texto transmitido a la sesión RDP',
+                summary: tSession('rdp.textSent'),
+                detail: tSession('rdp.textSentDetail'),
                 life: 2500
               });
             } catch (e) {
@@ -3937,7 +4010,7 @@ const IronRdpCanvasTab = forwardRef(({ tabId, rdpConfig = {}, isActive = true, o
         }}
       >
         <div className="flex flex-column gap-2">
-          <label className="text-xs text-color-secondary">Escribe el texto a enviar a la máquina remota:</label>
+          <label className="text-xs text-color-secondary">{tSession('rdp.clipboardDialogHint')}</label>
           <InputTextarea
             value={clipboardText}
             onChange={(e) => setClipboardText(e.target.value)}
