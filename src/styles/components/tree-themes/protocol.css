@@ -10,7 +10,7 @@
   --tree-line-w: 1px;
   --tree-hline-w: 11px;
   --tree-line-radius: 6px;
-  --protocol-row-h: 22px;
+  --protocol-row-h: calc(var(--sidebar-icon-size, 20px) + 2px);
   --protocol-tone-ssh: #34d399;
   --protocol-tone-rdp: #60a5fa;
   --protocol-tone-vnc: #a78bfa;
@@ -152,8 +152,8 @@
 .sidebar-tree.tree-theme-protocol .protocol-folder-icon,
 .tree-preview-container.tree-theme-protocol .protocol-folder-icon {
   display: block;
-  width: 16px;
-  height: 16px;
+  width: var(--sidebar-icon-size, 20px);
+  height: var(--sidebar-icon-size, 20px);
   color: color-mix(in srgb, var(--ui-sidebar-text, #c5c8ce) 72%, transparent);
   flex-shrink: 0;
 }

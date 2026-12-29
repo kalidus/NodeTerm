@@ -6,6 +6,7 @@ import { Divider } from 'primereact/divider';
 import { uiThemes } from '../themes/ui-themes';
 import { iconThemes, ensureIconTheme, onIconThemeLoaded } from '../themes/icon-themes';
 import { applySurfaceTint, getSurfaceThemeIcons } from './sidebar/tintIconSvg';
+import { sizeTreeIcon, treeGlyphStyle } from './sidebar/sizeTreeIcon';
 import { migrateRemovedIconThemeSettings, resolveIconTint, resolveRemovedIconThemeId } from '../utils/iconThemeColor';
 import { getRebuiltGeneratedTheme } from '../themes/generatedIconRuntime';
 import { useIconColorTick } from '../hooks/useIconColorTick';
@@ -100,12 +101,16 @@ const LocalFileExplorerSidebar = ({
     // Solo eventos (storage + icon-theme-changed): sin poll periódico
     window.addEventListener('storage', handleStorageChange);
     window.addEventListener('icon-theme-changed', handleStorageChange);
+    window.addEventListener('settings-updated', handleStorageChange);
+    window.addEventListener('ui-font-size-changed', handleStorageChange);
 
     handleStorageChange();
 
     return () => {
       window.removeEventListener('storage', handleStorageChange);
       window.removeEventListener('icon-theme-changed', handleStorageChange);
+      window.removeEventListener('settings-updated', handleStorageChange);
+      window.removeEventListener('ui-font-size-changed', handleStorageChange);
     };
   }, [iconTheme, iconSize, folderIconSize]);
 
@@ -379,17 +384,11 @@ const LocalFileExplorerSidebar = ({
       const themeIcon = isExpanded ? fileIcons?.folderOpen : fileIcons?.folder;
 
       if (themeIcon) {
-        const sized = React.cloneElement(themeIcon, {
-          style: {
-            ...themeIcon.props.style,
-            color: folderColor,
-            '--icon-color': folderColor,
-            fontSize: `${folderIconSize}px`,
-            width: `${folderIconSize}px`,
-            height: `${folderIconSize}px`
-          },
-          'data-folder-color': folderColor
-        });
+        const sized = React.cloneElement(sizeTreeIcon(themeIcon, folderIconSize, {
+          color: folderColor,
+          '--icon-color': folderColor,
+          fontSize: `${folderIconSize}px`
+        }), { 'data-folder-color': folderColor });
         const tint = resolveIconTint('file', iconTheme);
         icon = (tint && getRebuiltGeneratedTheme('tree', iconTheme, tint))
           ? sized
@@ -400,14 +399,14 @@ const LocalFileExplorerSidebar = ({
               className="pi pi-folder-open" 
               style={{ 
                 color: folderColor,
-                fontSize: `${folderIconSize}px`
+                ...treeGlyphStyle(folderIconSize)
               }} 
             />
           : <span 
               className="pi pi-folder" 
               style={{ 
                 color: folderColor,
-                fontSize: `${folderIconSize}px`
+                ...treeGlyphStyle(folderIconSize)
               }} 
             />;
       }
@@ -688,7 +687,10 @@ const LocalFileExplorerSidebar = ({
               fontSize: `${explorerFontSize || 14}px`,
               backgroundColor: 'transparent',
               color: textPrimary,
-              width: '100%'
+              width: '100%',
+              '--sidebar-folder-icon-size': `${folderIconSize || 20}px`,
+              '--sidebar-icon-size': `${Math.max(folderIconSize || 20, iconSize || 20)}px`,
+              '--sidebar-row-min-h': `${Math.max(folderIconSize || 20, iconSize || 20) + 2}px`
             }}
           />
         )}

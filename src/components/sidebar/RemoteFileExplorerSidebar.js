@@ -16,6 +16,7 @@ import { appConfirm } from '../ui/AppConfirm';
 import { appPrompt } from '../ui/AppPrompt';
 import { CONNECTION_STATUS } from '../../utils/constants';
 import { applySurfaceTint, getSurfaceThemeIcons, getTintedSessionActionIcons } from './tintIconSvg';
+import { sizeTreeIcon, treeGlyphStyle } from './sizeTreeIcon';
 import { resolveIconTint } from '../../utils/iconThemeColor';
 import { getRebuiltGeneratedTheme } from '../../themes/generatedIconRuntime';
 import { useIconColorTick } from '../../hooks/useIconColorTick';
@@ -251,9 +252,7 @@ export default function RemoteFileExplorerSidebar({
     if (['sql', 'db', 'sqlite', 'mdb'].includes(extension)) return <FaDatabase style={style} />;
     const themeFile = getSurfaceThemeIcons(iconThemes, themeKey, 'sidebar')?.file;
     if (themeFile) {
-      const sized = React.cloneElement(themeFile, {
-        style: { ...themeFile.props?.style, fontSize: `${iconSize}px`, width: `${iconSize}px`, height: `${iconSize}px` }
-      });
+      const sized = sizeTreeIcon(themeFile, iconSize);
       const tint = resolveIconTint('sidebar', themeKey);
       return (tint && getRebuiltGeneratedTheme('tree', themeKey, tint))
         ? sized
@@ -269,22 +268,16 @@ export default function RemoteFileExplorerSidebar({
       const folderColor = getThemeDefaultColor(themeKey);
       const themeIcon = getSurfaceThemeIcons(iconThemes, themeKey, 'sidebar')?.folder;
       if (themeIcon) {
-        const sized = React.cloneElement(themeIcon, {
-          style: {
-            ...themeIcon.props?.style,
-            color: folderColor,
-            '--icon-color': folderColor,
-            fontSize: `${folderIconSize}px`,
-            width: `${folderIconSize}px`,
-            height: `${folderIconSize}px`
-          }
+        const sized = sizeTreeIcon(themeIcon, folderIconSize, {
+          color: folderColor,
+          '--icon-color': folderColor
         });
         const tint = resolveIconTint('sidebar', themeKey);
         return (tint && getRebuiltGeneratedTheme('tree', themeKey, tint))
           ? sized
           : applySurfaceTint(sized, 'sidebar', themeKey);
       }
-      return <i className="pi pi-folder" style={{ color: folderColor, fontSize: `${folderIconSize}px` }} />;
+      return <i className="pi pi-folder" style={{ color: folderColor, ...treeGlyphStyle(folderIconSize) }} />;
     }
     if (isLink) {
       return <FaLink style={{ fontSize: `${iconSize}px`, width: `${iconSize}px`, height: `${iconSize}px`, opacity: 0.85 }} />;
@@ -829,7 +822,7 @@ export default function RemoteFileExplorerSidebar({
     ...(explorerFontColor ? { color: explorerFontColor, '--ui-sidebar-text': explorerFontColor } : {}),
     '--sidebar-folder-icon-size': `${folderIconSize || 20}px`,
     '--sidebar-icon-size': `${Math.max(folderIconSize || 20, iconSize || 20)}px`,
-    '--sidebar-row-min-h': `${Math.max(folderIconSize || 20, iconSize || 20) + 4}px`
+    '--sidebar-row-min-h': `${Math.max(folderIconSize || 20, iconSize || 20) + 2}px`
   };
 
   return (

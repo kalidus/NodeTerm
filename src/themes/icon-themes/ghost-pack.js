@@ -4,9 +4,9 @@ import { registerGeneratedBuilder } from '../generatedIconRuntime';
 /** viewBox más cerrado = el trazo ghost ocupa más el recuadro óptico. */
 const VB = '1.5 1.5 21 21';
 
-function GhostSvg({ pid, children }) {
+function GhostSvg({ pid, children, width = 24, height = 24, style, className, preserveAspectRatio }) {
   return (
-    <svg width="24" height="24" viewBox={VB} fill="none">
+    <svg width={width} height={height} viewBox={VB} fill="none" style={style} className={className} preserveAspectRatio={preserveAspectRatio}>
       <defs>
         <filter id={pid} x="-50%" y="-50%" width="200%" height="200%">
           <feGaussianBlur stdDeviation="1.8" result="blur" />

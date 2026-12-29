@@ -423,6 +423,7 @@ const DocumentsSidebar = ({
   sidebarFilter = '',
   treeTheme = 'cursorCompact',
   iconTheme = 'nord',
+  iconSize = 20,
   setShowSettingsDialog,
   onShowImportDialog,
   onShowExportDialog,
@@ -1877,17 +1878,17 @@ const DocumentsSidebar = ({
       >
         <span
           style={{
-            minWidth: 20,
+            minWidth: iconSize,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            height: 20,
+            height: iconSize,
             flexShrink: 0
           }}
         >
           {renderDocumentNodeIcon(node, {
             iconTheme,
-            size: 18,
+            size: iconSize,
             expanded: Boolean(node.expanded),
             NotebookIcon
           })}
@@ -2689,7 +2690,10 @@ const DocumentsSidebar = ({
                   data-tree-theme={treeTheme}
                   style={{
                     border: 'none',
-                    background: 'transparent'
+                    background: 'transparent',
+                    '--sidebar-folder-icon-size': `${iconSize}px`,
+                    '--sidebar-icon-size': `${iconSize}px`,
+                    '--sidebar-row-min-h': `${iconSize + 2}px`
                   }}
                 />
               </div>

@@ -124,6 +124,7 @@ import {
   getThemeDefaultColor
 } from './sidebar/svgColorUtils';
 import { applySurfaceTint, getSurfaceThemeIcons, getTintedSessionActionIcons } from './sidebar/tintIconSvg';
+import { sizeTreeIcon } from './sidebar/sizeTreeIcon';
 import { resolveIconTint } from '../utils/iconThemeColor';
 import { getRebuiltGeneratedTheme } from '../themes/generatedIconRuntime';
 import { useIconColorTick } from '../hooks/useIconColorTick';
@@ -2663,49 +2664,9 @@ const Sidebar = React.memo(({
     const themeKey = (activeTreeAppearance.iconTheme || 'nord').toLowerCase();
     const themeIcons = getSurfaceThemeIcons(iconThemes, themeKey, 'sidebar');
 
-    // Helper para unificar el tamaño óptico de los iconos según el tema
     const getNormalizedIcon = (rawIcon, size, key) => {
       if (!rawIcon) return null;
-      
-      // Factores de escala correctores para temas con mucho padding interno
-      const SCALES = {
-        material: 1.12,
-        nord: 1.05,
-        cyberpunk: 1.04,
-        dracula: 1.08,
-        solarized: 1.08,
-        monokai: 1.08,
-        onedark: 1.08,
-        gruvbox: 1.06,
-        atom: 1.05,
-        vscode: 1.05,
-        linea: 1.06,
-        fluent: 1.0, // Ya es bastante grande
-        ghost_ui: 1.18,
-        lucidenative: 1.0,
-        phosphorduotone: 1.02,
-        fluentsystem: 1.0,
-        materialicons: 1.08,
-        symbols: 1.02,
-        catppuccin: 1.08,
-        tabler: 1.0,
-        iconoir: 1.02
-      };
-
-      const scale = SCALES[key] || (typeof key === 'string' && key.startsWith('ghost') ? 1.18 : 1.0);
-      const finalSize = Math.round(size * scale);
-
-      const sized = React.cloneElement(rawIcon, {
-        width: finalSize,
-        height: finalSize,
-        style: {
-          ...rawIcon.props.style,
-          width: `${finalSize}px`,
-          height: `${finalSize}px`,
-          flexShrink: 0,
-          display: 'block'
-        }
-      });
+      const sized = sizeTreeIcon(rawIcon, size);
       const tint = resolveIconTint('sidebar', key);
       if (tint && getRebuiltGeneratedTheme('tree', key, tint)) return sized;
       return applySurfaceTint(sized, 'sidebar', key);
@@ -2827,7 +2788,7 @@ const Sidebar = React.memo(({
         });
       }
     } else {
-      icon = themeIcons.file;
+      icon = getNormalizedIcon(themeIcons.file, connectionIconSize, themeKey) || themeIcons.file;
     }
 
     // Determinar el título según el tipo de nodo
@@ -2850,7 +2811,7 @@ const Sidebar = React.memo(({
     const isProtocolTree = activeTreeAppearance.treeTheme === 'protocol';
     if (isProtocolTree && isFolder && !(isVaultRootNode && node.data?.locked)) {
       folderBadge = false;
-      icon = options.expanded ? (
+      icon = sizeTreeIcon(options.expanded ? (
         <svg className="protocol-folder-icon" viewBox="0 0 16 16" width="20" height="20" fill="none" aria-hidden="true">
           <path
             d="M2 4.5h4.2l1.1 1.2H14V6.2l-1.2 5.3H3.1L2 6.2V4.5z"
@@ -2874,9 +2835,9 @@ const Sidebar = React.memo(({
             strokeLinejoin="round"
           />
         </svg>
-      );
+      ), folderIconSize);
     }
-    const iconSlotSize = (isProtocolTree && isFolder) ? 20 : (isFolder ? (folderIconSize || 20) : (connectionIconSize || 20));
+    const iconSlotSize = isFolder ? (folderIconSize || 20) : (connectionIconSize || 20);
     const iconSlotClass = [
       'sidebar-node-icon-slot',
       folderBadge ? 'sidebar-node-icon-slot--badge' : ''
@@ -4246,6 +4207,7 @@ const Sidebar = React.memo(({
             sidebarFilter={sidebarFilter}
             treeTheme={documentsAppearance.treeTheme}
             iconTheme={documentsAppearance.iconTheme}
+            iconSize={folderIconSize || iconSize || 20}
             setShowSettingsDialog={setShowSettingsDialog}
             onShowImportDialog={onShowImportDialog || setShowImportDialog}
             onShowExportDialog={onShowExportDialog}

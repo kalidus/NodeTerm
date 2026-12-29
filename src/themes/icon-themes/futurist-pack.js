@@ -13,10 +13,10 @@ function prism(cx, cy, s = 2) {
   return `M${cx} ${cy - s} L${cx + s * 0.92} ${cy + s * 0.7} L${cx - s * 0.92} ${cy + s * 0.7} Z`;
 }
 
-function HoloIcon({ pid, palette, shape, prismAt = [12, 14], under, children }) {
+function HoloIcon({ pid, palette, shape, prismAt = [12, 14], under, children, width = 20, height = 20, style, className, preserveAspectRatio }) {
   const [px, py] = prismAt;
   return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+    <svg width={width} height={height} viewBox="0 0 24 24" fill="none" style={style} className={className} preserveAspectRatio={preserveAspectRatio}>
       <defs>
         <linearGradient id={`${pid}-a`} x1="0%" y1="0%" x2="100%" y2="100%">
           <stop offset="0%" stopColor={palette.c1} />
@@ -125,10 +125,10 @@ function groundGrid(cx, y, accent, secondary) {
   );
 }
 
-function SynthSvg({ pid, palette, clip, children }) {
+function SynthSvg({ pid, palette, clip, children, width = 20, height = 20, style, className, preserveAspectRatio }) {
   const glow = Math.min(palette.glowOpacity ?? 0.4, 0.45);
   return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+    <svg width={width} height={height} viewBox="0 0 24 24" fill="none" style={style} className={className} preserveAspectRatio={preserveAspectRatio}>
       <defs>
         <linearGradient id={`${pid}-s`} x1="0%" y1="0%" x2="100%" y2="0%">
           <stop offset="0%" stopColor={palette.stroke} />
@@ -251,9 +251,9 @@ export function buildSynthwaveTheme(spec) {
   };
 }
 
-function CyberIcon({ pid, palette, shape, children }) {
+function CyberIcon({ pid, palette, shape, children, width = 20, height = 20, style, className, preserveAspectRatio }) {
   return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+    <svg width={width} height={height} viewBox="0 0 24 24" fill="none" style={style} className={className} preserveAspectRatio={preserveAspectRatio}>
       <defs>
         <filter id={`${pid}-f`} x="-30%" y="-30%" width="160%" height="160%">
           <feDropShadow dx="0" dy="0" stdDeviation="0.85" floodColor={palette.glow} floodOpacity="0.7" />
@@ -350,9 +350,9 @@ export function buildCyberTheme(spec) {
   };
 }
 
-function TronIcon({ pid, palette, shape, children }) {
+function TronIcon({ pid, palette, shape, children, width = 20, height = 20, style, className, preserveAspectRatio }) {
   return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+    <svg width={width} height={height} viewBox="0 0 24 24" fill="none" style={style} className={className} preserveAspectRatio={preserveAspectRatio}>
       <defs>
         <filter id={`${pid}-f`} x="-30%" y="-30%" width="160%" height="160%">
           <feDropShadow dx="0" dy="0" stdDeviation="0.8" floodColor={palette.glow} floodOpacity="0.75" />
@@ -449,10 +449,10 @@ export function buildTronTheme(spec) {
   };
 }
 
-function CrtSvg({ pid, palette, children }) {
+function CrtSvg({ pid, palette, children, width = 20, height = 20, style, className, preserveAspectRatio }) {
   const glow = Math.min(palette.glowOpacity ?? 0.4, 0.42);
   return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+    <svg width={width} height={height} viewBox="0 0 24 24" fill="none" style={style} className={className} preserveAspectRatio={preserveAspectRatio}>
       <defs>
         <filter id={`${pid}-f`} x="-22%" y="-22%" width="144%" height="144%">
           <feDropShadow dx="0" dy="0" stdDeviation="0.55" floodColor={palette.glow} floodOpacity={glow} />

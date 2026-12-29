@@ -2,6 +2,7 @@ import React from 'react';
 import { iconThemes } from '../../themes/icon-themes';
 import { FolderIconRenderer, FolderIconPresets } from '../FolderIconSelector';
 import { applySurfaceTint } from '../sidebar/tintIconSvg';
+import { sizeTreeIcon, treeGlyphStyle } from '../sidebar/sizeTreeIcon';
 
 const STANDARD_ICON_IDS = [
   'pi-key',
@@ -92,24 +93,12 @@ function renderStandardIcon(id, sizePx) {
   const index = Number(id) || 0;
   const cls = STANDARD_ICON_IDS[index % STANDARD_ICON_IDS.length];
   const color = STANDARD_ICON_COLORS[index % STANDARD_ICON_COLORS.length];
-  const glyphPx = Math.max(12, Math.round(sizePx * 0.76));
-  return <span className={`pi ${cls}`} style={{ color, fontSize: `${glyphPx}px`, lineHeight: 1 }} />;
+  return <span className={`pi ${cls}`} style={{ color, ...treeGlyphStyle(sizePx), lineHeight: 1 }} />;
 }
 
 function cloneThemeIcon(themeIcon, sizePx, color, themeKey) {
   if (!React.isValidElement(themeIcon)) return null;
-  return applySurfaceTint(React.cloneElement(themeIcon, {
-    width: sizePx,
-    height: sizePx,
-    style: {
-      ...themeIcon.props.style,
-      color,
-      width: `${sizePx}px`,
-      height: `${sizePx}px`,
-      flexShrink: 0,
-      display: 'block'
-    }
-  }), 'sidebar', themeKey);
+  return applySurfaceTint(sizeTreeIcon(themeIcon, sizePx, { color }), 'sidebar', themeKey);
 }
 
 function isSecretNode(node) {
@@ -129,7 +118,7 @@ export function renderPasswordNodeIcon(node, { iconTheme = 'nord', size = 20, ex
 
   if (isSecretNode(node)) {
     const secretType = node.data?.type || 'password';
-    const secretSize = Math.max(13, Math.round(size * 0.8));
+    const secretSize = size;
     if (node.data?.iconImage) {
       return (
         <img
@@ -200,6 +189,6 @@ export function renderPasswordNodeIcon(node, { iconTheme = 'nord', size = 20, ex
   }
   const themeIcon = expanded ? themeIcons.folderOpen : themeIcons.folder;
   return cloneThemeIcon(themeIcon, size, tintColor, themeKey) || (
-    <span className={expanded ? 'pi pi-folder-open' : 'pi pi-folder'} style={{ color: tintColor, fontSize: `${Math.max(13, Math.round(size * 0.8))}px` }} />
+    <span className={expanded ? 'pi pi-folder-open' : 'pi pi-folder'} style={{ color: tintColor, ...treeGlyphStyle(size) }} />
   );
 }

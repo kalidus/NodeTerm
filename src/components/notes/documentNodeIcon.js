@@ -2,6 +2,7 @@ import React from 'react';
 import { iconThemes } from '../../themes/icon-themes';
 import { FolderIconRenderer, FolderIconPresets } from '../FolderIconSelector';
 import { isNotebook, isQuickNotesGroup, isLibraryFile, isLinkedFolder, isCloudFolder, libraryFileKind } from './notesBrowse';
+import { sizeTreeIcon, treeGlyphStyle } from '../sidebar/sizeTreeIcon';
 
 /** Icono y color por categoría de visor, para los archivos de la biblioteca. */
 const FILE_KIND_ICON = {
@@ -14,18 +15,19 @@ const FILE_KIND_ICON = {
   unsupported: { icon: 'pi pi-box', color: '#8d9aa5' }
 };
 
-export function renderDocumentNodeIcon(node, { iconTheme = 'nord', size = 18, expanded = false, NotebookIcon } = {}) {
+export function renderDocumentNodeIcon(node, { iconTheme = 'nord', size = 20, expanded = false, NotebookIcon } = {}) {
   if (!node) return null;
+  const glyph = treeGlyphStyle(size);
 
   if (isQuickNotesGroup(node)) {
-    return <i className="pi pi-bolt" style={{ fontSize: `${Math.max(12, size - 2)}px`, color: '#ffc107' }} />;
+    return <i className="pi pi-bolt" style={{ ...glyph, color: '#ffc107' }} />;
   }
 
   if (isCloudFolder(node)) {
     return (
       <i
         className="pi pi-cloud"
-        style={{ fontSize: `${Math.max(12, size - 2)}px`, color: '#4fc3f7' }}
+        style={{ ...glyph, color: '#4fc3f7' }}
         title={node.data?.remotePath || 'Nextcloud'}
       />
     );
@@ -35,7 +37,7 @@ export function renderDocumentNodeIcon(node, { iconTheme = 'nord', size = 18, ex
     return (
       <i
         className={expanded ? 'pi pi-folder-open' : 'pi pi-folder'}
-        style={{ fontSize: `${Math.max(12, size - 2)}px`, color: '#26c6da' }}
+        style={{ ...glyph, color: '#26c6da' }}
         title={node.data?.absPath}
       />
     );
@@ -43,7 +45,7 @@ export function renderDocumentNodeIcon(node, { iconTheme = 'nord', size = 18, ex
 
   if (isLibraryFile(node)) {
     const { icon, color } = FILE_KIND_ICON[libraryFileKind(node)] || FILE_KIND_ICON.unsupported;
-    return <i className={icon} style={{ fontSize: `${Math.max(12, size - 2)}px`, color }} />;
+    return <i className={icon} style={{ ...glyph, color }} />;
   }
 
   if (isNotebook(node)) {
@@ -56,15 +58,13 @@ export function renderDocumentNodeIcon(node, { iconTheme = 'nord', size = 18, ex
     if (NotebookIcon) {
       return <NotebookIcon themeKey={iconTheme} isOpen={expanded} size={size} />;
     }
-    return <i className="pi pi-book" style={{ fontSize: `${size}px`, color: '#64b5f6' }} />;
+    return <i className="pi pi-book" style={{ ...glyph, color: '#64b5f6' }} />;
   }
 
   if (node.data?.icon) {
     return (
       <span style={{
-        fontSize: `${Math.max(12, size - 2)}px`,
-        width: size,
-        height: size,
+        ...glyph,
         display: 'inline-flex',
         alignItems: 'center',
         justifyContent: 'center'
@@ -75,19 +75,11 @@ export function renderDocumentNodeIcon(node, { iconTheme = 'nord', size = 18, ex
     );
   }
 
-  const themeIcons = iconThemes[iconTheme]?.icons || iconThemes.nord?.icons || {};
+  const themeKey = String(iconTheme || 'nord').toLowerCase();
+  const themeIcons = iconThemes[themeKey]?.icons || iconThemes[iconTheme]?.icons || iconThemes.nord?.icons || {};
   if (themeIcons.file && React.isValidElement(themeIcons.file)) {
-    return React.cloneElement(themeIcons.file, {
-      width: size,
-      height: size,
-      style: {
-        ...themeIcons.file.props.style,
-        width: `${size}px`,
-        height: `${size}px`,
-        flexShrink: 0
-      }
-    });
+    return sizeTreeIcon(themeIcons.file, size);
   }
 
-  return <i className="pi pi-file" style={{ fontSize: `${Math.max(12, size - 2)}px`, color: '#64b5f6' }} />;
+  return <i className="pi pi-file" style={{ ...glyph, color: '#64b5f6' }} />;
 }

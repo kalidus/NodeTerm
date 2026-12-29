@@ -468,6 +468,18 @@ body.theme-transitioning .content-main {
   flex-shrink: 0;
 }
 
+.sidebar-tree .sidebar-node-icon-slot:not(.sidebar-node-icon-slot--badge) > svg,
+.sidebar-tree .sidebar-node-icon-slot:not(.sidebar-node-icon-slot--badge) > .pi,
+.sidebar-tree svg.nt-tree-icon,
+.sidebar-tree .nt-tree-icon > svg {
+  width: var(--sidebar-icon-slot-size, var(--sidebar-icon-size, 20px)) !important;
+  height: var(--sidebar-icon-slot-size, var(--sidebar-icon-size, 20px)) !important;
+  display: block;
+  flex-shrink: 0;
+  max-width: none;
+  max-height: none;
+}
+
 .sidebar-tree .sidebar-node-icon-slot--badge {
   width: auto !important;
   min-width: var(--sidebar-icon-slot-size, var(--sidebar-icon-size, 20px)) !important;
@@ -1677,9 +1689,10 @@ body.layout-unified-compact .sidebar-icon-rail-bottom {
 .remote-explorer-row-icon svg,
 .remote-explorer-row-icon .pi,
 .remote-explorer-row-icon .file-icon {
+  width: var(--sidebar-folder-icon-size, var(--sidebar-icon-size, 20px));
+  height: var(--sidebar-folder-icon-size, var(--sidebar-icon-size, 20px));
   display: block;
-  max-width: 100%;
-  max-height: 100%;
+  flex-shrink: 0;
 }
 
 .remote-explorer-name {
